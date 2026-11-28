@@ -15,6 +15,7 @@ import type { FilterName } from '../../../../src/state';
 import { placeOf } from '../Hud';
 import { EMITTER_NAMES } from '../obelisk/Obelisk';
 import type { Emitter } from '../obelisk/Obelisk';
+import { tierMark } from '../stage';
 import { clearFilters, emphasisedCount, goCluster, goStack, goTier, setView, toggleFilter, useView } from '../store';
 import type { Lens } from '../store';
 
@@ -208,7 +209,7 @@ function OutlinePanel() {
       </Row>
       {data.tiers.map((tier) => (
         <div key={tier.id} className="branch">
-          <Row current={view.distance === 'tier' && view.tier === tier.id} onClick={() => goTier(tier.id)} lead={tier.id} count={tier.tools}>
+          <Row current={view.distance === 'tier' && view.tier === tier.id} onClick={() => goTier(tier.id)} lead={<span className="tier-mark">{tierMark(tier.id)}</span>} count={tier.tools}>
             {tier.label}
           </Row>
           {view.tier === tier.id && (

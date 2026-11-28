@@ -1,18 +1,21 @@
 /**
  * Obelisk: the standing stone that takes the rail's place. It is the black glass of the plates and
- * nothing more: a tapered shaft with its edges cut flat, and a pointed cap. What it projects or
- * shows (search, lens, filters, outline, and the legend of the decision classes) is cut into its
- * front face as marks: the icons the map's rail has where it stands as icons. They are part of the
- * stone, so they turn and grow with it. The tip of the cap is glass like the rest, and lights only
- * while a tool is selected. The stone stands on y = 0 with its front face towards +z.
+ * nothing more: a tapered shaft with its edges cut flat, and a pointed cap. What it switches is cut
+ * into it as marks. On the front face, from the top: the power mark that calls the stack up, then
+ * the icons the map's rail has for search, lens, filters and outline, and the legend of the decision
+ * classes. On the left face, the face turned to the stack: the short name of each tier, in the order
+ * the plates lie. The cuts are part of the stone, so they turn and grow with it. The tip of the cap
+ * is glass like the rest, and lights only while a tool is selected. The stone stands on y = 0 with
+ * its front face towards +z.
  */
 import { useThree } from '@react-three/fiber';
-import { Eye, ListFilter, ListTree, Search, Shapes } from 'lucide';
+import { Eye, ListFilter, ListTree, Power, Search, Shapes } from 'lucide';
 import type { IconNode } from 'lucide';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { Faces, GLASS, LOOK_HUES, stoneMaterial } from '../asset/glass';
 import type { StudioPanel } from '../asset/glass';
+import { roman, ROMAN_FACE } from '../roman';
 
 /** What the obelisk projects, from the top mark down. */
 export const SLOTS = ['search', 'lens', 'filters', 'outline'] as const;
@@ -22,7 +25,7 @@ export type Emitter = Slot | 'tool';
 
 export const EMITTER_NAMES: Record<Emitter, string> = { search: 'Search', lens: 'Lens', filters: 'Filters', outline: 'Outline', tool: 'Tool' };
 
-/** Every mark cut into the front face, from the top down: the four slots, and the legend of the decision classes. */
+/** The icons under the power mark, from the top down: the four slots, and the legend of the decision classes. */
 export const MARKS = [...SLOTS, 'legend'] as const;
 export type Mark = (typeof MARKS)[number];
 
@@ -37,16 +40,56 @@ export const OBELISK = {
   shaft: { base: 0.9, top: 0.6, to: 8.5 },
   apex: 9.7,
   chamfer: 0.06,
+  /** The power mark, at the head of the front face. */
+  power: { y: 7.6, side: 0.72 },
   /** The side of the square a mark is cut in. */
   mark: 0.58,
   /** The height of each mark's middle. */
-  marks: { search: 7, lens: 5.85, filters: 4.7, outline: 3.55, legend: 2.4 } satisfies Record<Mark, number>,
+  marks: { search: 6.45, lens: 5.35, filters: 4.25, outline: 3.15, legend: 2.05 } satisfies Record<Mark, number>,
+  /** The tiers' names on the left face: the heights of the first and the last, and the room of each. */
+  tiers: { from: 7.5, to: 1.4, width: 0.9, height: 0.5 },
   /** Where the tip of the cap begins. */
   capFrom: 9.25,
 } as const;
 
-/** A cut at rest, and the cut of what is on. Neither is a colour: the stone's one colour is its tip. */
-const CUT = { rest: '#7F7C76', on: '#F2EFE8' };
+/** How a cut is drawn: of a stone that is off, at rest, under the pointer, and on. */
+export type Tone = 'dormant' | 'rest' | 'hover' | 'on';
+/** None is a colour: the stone's one colour is its tip. */
+const CUT: Record<Tone, string> = { dormant: '#3B3936', rest: '#7F7C76', hover: '#C6C2BA', on: '#F2EFE8' };
+
+/** The id of the power mark, and of a tier's name. */
+export const POWER = 'power';
+export const tierCut = (tier: string): string => `tier:${tier}`;
+
+/** A cut in the stone: an icon or a few letters, on one face, with its middle at a height. */
+export interface Cut {
+  id: string;
+  face: 'front' | 'left';
+  y: number;
+  width: number;
+  height: number;
+  icon?: IconNode;
+  text?: string;
+}
+
+/** Every cut of a stone that names these tiers, the topmost first. */
+export function cutsOf(tiers: readonly string[]): Cut[] {
+  const { power, mark, marks, tiers: band } = OBELISK;
+  return [
+    { id: POWER, face: 'front', y: power.y, width: power.side, height: power.side, icon: Power },
+    ...MARKS.map((each): Cut => ({ id: each, face: 'front', y: marks[each], width: mark, height: mark, icon: MARK_ICONS[each] })),
+    ...tiers.map(
+      (tier, index): Cut => ({
+        id: tierCut(tier),
+        face: 'left',
+        y: tiers.length > 1 ? THREE.MathUtils.mapLinear(index, 0, tiers.length - 1, band.from, band.to) : (band.from + band.to) / 2,
+        width: band.width,
+        height: band.height,
+        text: roman(tier),
+      }),
+    ),
+  ];
+}
 
 /** The shaft's half width at a height. */
 const halfAt = (y: number): number => THREE.MathUtils.mapLinear(y, 0, OBELISK.shaft.to, OBELISK.shaft.base, OBELISK.shaft.top);
@@ -121,26 +164,26 @@ function tipGeometry(): THREE.BufferGeometry {
   return faces.geometry();
 }
 
-/** The four corners of a mark's square on the front face, in the stone's own space: lower left, lower right, upper right, upper left. */
-export function markCorners(mark: Mark): THREE.Vector3[] {
-  const y = OBELISK.marks[mark];
-  const half = OBELISK.mark / 2;
-  // The face leans back as the shaft tapers; the square lies in it.
+/** The four corners of a cut's room on its face, in the stone's own space: lower left, lower right, upper right, upper left. */
+export function cutCorners(cut: Cut): THREE.Vector3[] {
+  // The face leans back as the shaft tapers; the room lies in it.
   const lean = (OBELISK.shaft.base - OBELISK.shaft.top) / OBELISK.shaft.to;
-  const up = new THREE.Vector3(0, 1, -lean).normalize().multiplyScalar(half);
-  const middle = new THREE.Vector3(0, y, halfAt(y));
+  const up = new THREE.Vector3(0, 1, -lean).normalize().multiplyScalar(cut.height / 2);
+  const middle = new THREE.Vector3(0, cut.y, halfAt(cut.y));
   return [
-    [-half, -1],
-    [half, -1],
-    [half, 1],
-    [-half, 1],
-  ].map(([x, rise]) => middle.clone().addScaledVector(up, rise!).setX(x!));
+    [-cut.width / 2, -1],
+    [cut.width / 2, -1],
+    [cut.width / 2, 1],
+    [-cut.width / 2, 1],
+  ]
+    .map(([x, rise]) => middle.clone().addScaledVector(up, rise!).setX(x!))
+    .map((corner) => (cut.face === 'left' ? new THREE.Vector3(...turned(3, corner.toArray())) : corner));
 }
 
-/** A mark's square, as a face to draw its cut on. */
-function markGeometry(mark: Mark): THREE.BufferGeometry {
+/** A cut's room, as a face to draw it on. */
+function cutGeometry(cut: Cut): THREE.BufferGeometry {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(markCorners(mark).flatMap((corner) => corner.toArray()), 3));
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(cutCorners(cut).flatMap((corner) => corner.toArray()), 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   return geometry;
@@ -162,34 +205,58 @@ function outlineOf(tag: string, attrs: Record<string, string | number | undefine
   return path;
 }
 
+/** The face the tiers' names are cut in. */
+const LETTERS = `400 104px ${ROMAN_FACE}`;
+
 /**
- * A mark as a cut in the glass: the icon's line in white, for the material to tint, and beside it,
- * up and to the left, the wall of the cut that the light from the upper left leaves in shadow.
+ * A cut in the glass: the line in white, for the material to tint, and beside it, up and to the
+ * left, the wall of the cut that the light from the upper left leaves in shadow. `draw` draws it
+ * again, for letters whose face has come since.
  */
-function markTexture(mark: Mark): THREE.CanvasTexture {
-  const side = 256;
+function cutTexture(cut: Cut): { texture: THREE.CanvasTexture; draw: () => void } {
   const canvas = document.createElement('canvas');
-  canvas.width = side;
-  canvas.height = side;
+  canvas.width = 256;
+  canvas.height = Math.round((256 * cut.height) / cut.width);
   const context = canvas.getContext('2d')!;
-  context.scale(side / (GRID + 4), side / (GRID + 4));
-  context.translate(2, 2);
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  const cut = (colour: string, width: number, shift: number): void => {
-    context.save();
-    context.translate(shift, shift);
-    context.strokeStyle = colour;
-    context.lineWidth = width;
-    for (const [tag, attrs] of MARK_ICONS[mark]) context.stroke(outlineOf(tag, attrs));
-    context.restore();
-  };
-  cut('rgba(0, 0, 0, 0.85)', 1.9, -0.55);
-  cut('#FFFFFF', 1.5, 0);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
-  return texture;
+  const draw = (): void => {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    if (cut.icon) {
+      context.scale(canvas.width / (GRID + 4), canvas.height / (GRID + 4));
+      context.translate(2, 2);
+      for (const [colour, width, shift] of [['rgba(0, 0, 0, 0.85)', 1.9, -0.55], ['#FFFFFF', 1.5, 0]] as const) {
+        context.save();
+        context.translate(shift, shift);
+        context.strokeStyle = colour;
+        context.lineWidth = width;
+        for (const [tag, attrs] of cut.icon) context.stroke(outlineOf(tag, attrs));
+        context.restore();
+      }
+    } else if (cut.text) {
+      context.font = LETTERS;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      (context as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '10px';
+      // The left face is seen from the side, so its letters are cut a little wide.
+      context.translate(canvas.width / 2 + 4, canvas.height / 2 + 6);
+      context.scale(1.22, 1);
+      for (const [colour, width, shift] of [['rgba(0, 0, 0, 0.85)', 7, -4], ['#FFFFFF', 4, 0]] as const) {
+        context.fillStyle = colour;
+        context.strokeStyle = colour;
+        context.lineWidth = width;
+        context.strokeText(cut.text, shift, shift);
+        context.fillText(cut.text, shift, shift);
+      }
+    }
+    texture.needsUpdate = true;
+  };
+  draw();
+  return { texture, draw };
 }
 
 /**
@@ -203,33 +270,53 @@ export const OBELISK_STUDIO: readonly StudioPanel[] = [
   { colour: '#E6EBF2', strength: 5, position: [-9, 12, 4], size: [10, 8] },
 ];
 
-/** The stone. `tool` lights the tip of its cap, the one colour it ever shows; `on` names the marks whose cut is bright. */
-export function Obelisk({ tool = false, on = [] }: { tool?: boolean; on?: readonly Mark[] }) {
+/**
+ * The stone. `tool` lights the tip of its cap, the one colour it ever shows; `tiers` names the tiers
+ * cut in its left face, the topmost first; `tones` says how each cut is drawn, by its id, where it
+ * is not at rest.
+ */
+export function Obelisk({ tool = false, tiers = [], tones = {} }: { tool?: boolean; tiers?: readonly string[]; tones?: Readonly<Record<string, Tone>> }) {
   const stone = useMemo(obeliskGeometry, []);
   const tip = useMemo(tipGeometry, []);
   const glass = useMemo(stoneMaterial, []);
   const light = useMemo(() => new THREE.MeshBasicMaterial({ color: LOOK_HUES.accent, toneMapped: false }), []);
-  const cuts = useMemo(() => MARKS.map((mark) => ({ mark, face: markGeometry(mark), texture: markTexture(mark) })), []);
+  const named = tiers.join();
+  const cuts = useMemo(() => cutsOf(named ? named.split(',') : []).map((cut) => ({ cut, face: cutGeometry(cut), ...cutTexture(cut) })), [named]);
   useEffect(
     () => () => {
       stone.dispose();
       tip.dispose();
       glass.dispose();
       light.dispose();
-      cuts.forEach(({ face, texture }) => (face.dispose(), texture.dispose()));
     },
-    [stone, tip, glass, light, cuts],
+    [stone, tip, glass, light],
   );
+  useEffect(() => () => cuts.forEach(({ face, texture }) => (face.dispose(), texture.dispose())), [cuts]);
   const invalidate = useThree((state) => state.invalidate);
-  const lit = on.join();
-  useEffect(() => invalidate(), [tool, lit, invalidate]);
+  // The letters are drawn again once their face is there.
+  useEffect(() => {
+    let live = true;
+    void document.fonts
+      .load(LETTERS)
+      .catch(() => undefined)
+      .then(() => {
+        if (!live) return;
+        cuts.forEach(({ cut, draw }) => cut.text && draw());
+        invalidate();
+      });
+    return () => {
+      live = false;
+    };
+  }, [cuts, invalidate]);
+  const drawn = JSON.stringify(tones);
+  useEffect(() => invalidate(), [tool, drawn, cuts, invalidate]);
   return (
     <group>
       <mesh geometry={stone} material={glass} />
       <mesh geometry={tip} material={tool ? light : glass} />
-      {cuts.map(({ mark, face, texture }) => (
-        <mesh key={mark} geometry={face} renderOrder={1}>
-          <meshBasicMaterial map={texture} color={on.includes(mark) ? CUT.on : CUT.rest} transparent depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+      {cuts.map(({ cut, face, texture }) => (
+        <mesh key={cut.id} geometry={face} renderOrder={1}>
+          <meshBasicMaterial map={texture} color={CUT[tones[cut.id] ?? 'rest']} transparent depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
         </mesh>
       ))}
     </group>

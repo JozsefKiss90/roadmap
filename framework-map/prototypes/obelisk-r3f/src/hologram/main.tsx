@@ -1,10 +1,12 @@
 /**
- * The stack with the obelisk in the rail's place. The obelisk is no part of the tier plates: it
- * stands in a column of its own at the right of the page, as tall as the window, and projects what
- * the rail held (search, lens, filters, outline) and the selected tool as flat holograms into the
- * bay beside it. The bay has no ground of its own: the stack is drawn under it, up to the column,
- * and keeps its picture clear of the bay while a hologram is on, as it does for the detail card.
- * The title lies in one line at the foot of the page, under the legend.
+ * The stack with the obelisk in the rail's place. The page opens on the obelisk alone, in the middle
+ * and at its full size, with the stack off. Its power mark calls the stack up: the stone turns once
+ * about itself and goes to a column of its own at the right of the page, a little smaller, and the
+ * stack comes up in the room it left. There it projects what the rail held (search, lens, filters,
+ * outline) and the selected tool as flat holograms into the bay beside it. The bay has no ground of
+ * its own: the stack is drawn under it, up to the column, and keeps its picture clear of the bay
+ * while a hologram is on, as it does for the detail card. The title lies in one line at the foot of
+ * the page, under the legend.
  *
  * The scene lays its picture out for a window with a rail at its left. Here that window is the room
  * left of the column with the rail's width added, and it is hung so the rail's part of it lies off
@@ -18,6 +20,7 @@ import data from 'virtual:obelisk-data';
 import { railPxAt } from '../../../../src/page-layout';
 import type { WindowSize } from '../../../../src/page-layout';
 import '../../../../src/fonts.css';
+import '../marcellus.css';
 import { Hud } from '../Hud';
 import type { Emitter } from '../obelisk/Obelisk';
 import { Scene } from '../Scene';
@@ -26,7 +29,7 @@ import { constants, makeStage, page, pageLayoutOf, wrapsAt } from '../stage';
 import { stepOut, useView } from '../store';
 import '../styles.css';
 import { Bay } from './Bay';
-import { Column, FILL, STONE_ASPECT } from './Column';
+import { Column, DOCKED, FILL, STONE_ASPECT } from './Column';
 import './hologram.css';
 
 /** The bay the obelisk projects into, the clear space round the stone in its column, and round a hologram in the bay. */
@@ -35,13 +38,16 @@ const ZONE = { bay: 320, stonePad: 10, panelInset: 16 };
 // The stack's margins on this page: the legend and the title lie at the lower left, under the tier
 // labels, so the stack may come nearer the foot of the window than on the stack page.
 page.cardBeside = false;
-page.inset = { top: 60, right: 28, bottom: 44 };
+page.inset = { top: 40, right: 14, bottom: 34 };
+page.roman = true;
 page.bayPx = ZONE.bay;
 page.nameScales = [1, 0.86, 0.72, 0.6, 0.5];
 page.nameClearPx = 10;
 
-/** The column is as wide as the stone that fills the window's height needs, within reason. */
-const columnAt = (height: number): number => Math.min(300, Math.max(150, Math.round(((height - 2 * ZONE.stonePad) * FILL.height * STONE_ASPECT) / FILL.width)));
+/** The stone at its full size fills the window's height; this is the width its picture needs, within reason. */
+const stoneWidthAt = (height: number): number => Math.min(340, Math.max(170, Math.round(((height - 2 * ZONE.stonePad) * FILL.height * STONE_ASPECT) / FILL.width)));
+
+const TIERS = data.tiers.map((tier) => ({ id: tier.id, label: tier.label }));
 
 const windowNow = (): WindowSize => ({ width: window.innerWidth, height: window.innerHeight });
 
@@ -69,13 +75,16 @@ function App() {
       window.removeEventListener('keydown', onKey);
     };
   }, []);
-  const column = columnAt(size.height);
+  // The column kept for the stone beside the stack is as wide as the smaller stone that stands there.
+  const stoneWidth = stoneWidthAt(size.height);
+  const column = Math.round(stoneWidth * DOCKED);
   const map = useMemo(() => mapWindow(size, column), [size, column]);
   const wrapped = wrapsAt(map.size);
   const stage = useMemo(() => makeStage(wrapped), [wrapped]);
   const tools = Object.keys(data.tools).length;
   // The cap projects the selected tool; otherwise the mark that is on projects its own.
-  const emitter: Emitter | null = view.selected ? 'tool' : view.holo;
+  const power = view.power;
+  const emitter: Emitter | null = !power ? null : view.selected ? 'tool' : view.holo;
   const layout = pageLayoutOf(map.size);
   // Under the bar the legend would lie on the stack, so there it is on only when asked for.
   const legend = view.legend ?? (layout === 'full' || layout === 'compact');
@@ -83,12 +92,15 @@ function App() {
     const root = document.documentElement.style;
     root.setProperty('--column', `${column}px`);
     root.setProperty('--rail', `${map.rail}px`);
+    // The stone's picture keeps its full width: it lies about the middle of the column, or of the page.
+    root.setProperty('--stone-width', `${stoneWidth}px`);
+    root.setProperty('--stone-shift', `${power ? (stoneWidth - column) / 2 : -(size.width - stoneWidth) / 2}px`);
     // The legend keeps clear of the column, and of the bay while a hologram is on.
     root.setProperty('--legend-room', `${Math.max(200, size.width - column - (emitter ? ZONE.bay : 0) - 40)}px`);
-  }, [column, map.rail, size.width, emitter]);
+  }, [column, stoneWidth, power, map.rail, size.width, emitter]);
   return (
     <>
-      <main className="map" style={{ width: map.size.width - map.rail }}>
+      <main className="map" data-on={power} inert={!power} style={{ width: map.size.width - map.rail }}>
         <div className="map-window" style={{ left: -map.rail, width: map.size.width }}>
           <div
             className="stage"
@@ -110,9 +122,9 @@ function App() {
       </main>
       <div className="zone" style={{ width: ZONE.bay + column }}>
         <Bay emitter={emitter} />
-        <Column legend={legend} />
+        <Column legend={legend} power={power} tiers={TIERS} />
       </div>
-      <header className="page-foot">
+      <header className="page-foot" data-on={power}>
         <h1>Agentic OS tool framework</h1>
         <span>Obelisk · holograms</span>
         <span>
@@ -128,7 +140,7 @@ document.documentElement.style.setProperty('--stone-pad', `${ZONE.stonePad}px`);
 document.documentElement.style.setProperty('--panel-inset', `${ZONE.panelInset}px`);
 
 // The tier titles are drawn on a canvas, so the faces must be there before the first one is drawn.
-const faces = ['400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '600 13px "Geist"'];
+const faces = ['400 26px "Marcellus"', '400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '600 13px "Geist"'];
 void Promise.all(faces.map((face) => document.fonts.load(face)))
   .catch(() => undefined)
   .then(() => {

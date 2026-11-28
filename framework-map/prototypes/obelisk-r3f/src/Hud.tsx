@@ -9,7 +9,7 @@ import { DECISION_STEPS, STEP_NAMES } from '../../../src/display';
 import type { DecisionStep } from '../../../src/display';
 import type { PageLayout, WindowSize } from '../../../src/page-layout';
 import { isFiltered } from '../../../src/state';
-import { constants } from './stage';
+import { constants, tierMark } from './stage';
 import { goStack, goTier, setView, toggleOnly, useHover, useView } from './store';
 import { askedWindow, tileCorner } from './tiles';
 
@@ -45,10 +45,12 @@ function Rail({ layout }: { layout: PageLayout }) {
   );
 }
 
-function Breadcrumb() {
+/** `away` leaves the crumbs out while the whole stack is shown: there they lead nowhere. */
+function Breadcrumb({ away = false }: { away?: boolean }) {
   const view = useView();
   const tier = view.tier ? data.tiers.find((each) => each.id === view.tier) : undefined;
   const cluster = view.cluster ? data.clusters[view.cluster] : undefined;
+  if (away && view.distance === 'stack') return null;
   return (
     <nav className="crumbs" aria-label="Where the map is">
       <button type="button" className="crumb" aria-current={view.distance === 'stack' ? 'page' : undefined} onClick={goStack}>
@@ -60,7 +62,7 @@ function Breadcrumb() {
             /
           </span>
           <button type="button" className="crumb" aria-current={view.distance === 'tier' ? 'page' : undefined} onClick={() => goTier(tier.id)}>
-            {tier.id} <span className="crumb-name">{tier.label}</span>
+            <span className="tier-mark">{tierMark(tier.id)}</span> <span className="crumb-name">{tier.label}</span>
           </button>
         </>
       )}
@@ -114,7 +116,7 @@ function Legend() {
 export const placeOf = (tool: string): string => {
   const mark = data.flat.marks.find((each) => each.tool === tool)!;
   const position = data.flat.marks.filter((each) => each.cluster === mark.cluster).indexOf(mark) + 1;
-  return `${mark.tier} · ${mark.cluster} · ${String(position).padStart(2, '0')}`;
+  return `${tierMark(mark.tier)} · ${mark.cluster} · ${String(position).padStart(2, '0')}`;
 };
 
 function HoverLabel({ size }: { size: WindowSize }) {
@@ -180,12 +182,12 @@ export function Hud({ size, layout, bare = false, legend }: { size: WindowSize; 
       {bar ? (
         <header className="bar">
           {!bare && <span className="bar-title">Agentic OS tool framework</span>}
-          {layout === 'narrow' && <Breadcrumb />}
+          {layout === 'narrow' && <Breadcrumb away={bare} />}
         </header>
       ) : (
         !bare && <Rail layout={layout} />
       )}
-      {(!bar || layout === 'upright') && <Breadcrumb />}
+      {(!bar || layout === 'upright') && <Breadcrumb away={bare} />}
       {(legend ?? !bar) && <Legend />}
       <HoverLabel size={size} />
       {!bare && <DetailCard />}

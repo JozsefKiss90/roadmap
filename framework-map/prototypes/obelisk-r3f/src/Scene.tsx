@@ -24,7 +24,8 @@ import { floorMaterial, GLASS, PLATE, REST_VIEW, stoneMaterial, studio } from '.
 import { floorGeometry, plateGeometry } from './asset/Plate';
 import { outlineMaterial } from './outline';
 import { TOKENS } from './spec';
-import { constants, frameAt, labelSizesAt, limitsAt, page, placeAt, underBar } from './stage';
+import { ROMAN_FACE } from './roman';
+import { constants, frameAt, labelSizesAt, limitsAt, page, placeAt, tierMark, underBar } from './stage';
 import type { Form, Stage } from './stage';
 import { emphasised, getHover, getView, goCluster, goTier, reducedMotion, setHover, useHover, useView } from './store';
 import { tileCorner } from './tiles';
@@ -450,24 +451,36 @@ function TierTitles({ stage, size, roomAtRight }: { stage: Stage; size: WindowSi
   const titles = useMemo(() => {
     const sizes = labelSizesAt(rest.nameScale);
     const block = tierLabelBlock(sizes, rest.names);
+    const probe = document.createElement('canvas').getContext('2d')!;
+    // The counts keep the map's mono face: in the Roman face a figure 1 cannot be told from a numeral I.
+    const tagFace = '"Geist Mono", ui-monospace, monospace';
+    const tagPx = constants.tagPx;
+    // The Roman face is wider than the map's serif, so its names are set as large as the widest of them leaves room for.
+    let namePx = sizes.tierNamePx;
+    if (page.roman) {
+      probe.font = `400 ${namePx}px ${ROMAN_FACE}`;
+      const widest = Math.max(...data.tiers.map((tier) => probe.measureText(tier.label).width));
+      namePx *= Math.min(0.92, (sizes.labelColumnPx - 4) / widest);
+    }
+    const nameFace = page.roman ? ROMAN_FACE : '"Instrument Serif", serif';
     return data.tiers.map((tier) => {
       // A wrapped tier's title stands on its first row, which is the top one in the stack.
       const plate = stage.restPlates.find((each) => each.tier === tier.id)!;
       if (bar) {
         const roomPx = plate.width / stretch.along / (rest.place.range / pixelsPerTan);
-        const font = `400 ${constants.tierTitlePx}px "Geist Mono", ui-monospace, monospace`;
-        const probe = document.createElement('canvas').getContext('2d')!;
+        const font = `400 ${constants.tierTitlePx}px ${tagFace}`;
         probe.font = font;
         probe.letterSpacing = '0.1em';
-        let text = `${tier.id} ${tier.label}`.toUpperCase();
-        while (text.length > tier.id.length && probe.measureText(text).width > roomPx) text = `${text.slice(0, -2).trimEnd()}…`;
+        const mark = tierMark(tier.id);
+        let text = `${mark} ${tier.label}`.toUpperCase();
+        while (text.length > mark.length && probe.measureText(text).width > roomPx) text = `${text.slice(0, -2).trimEnd()}…`;
         const title = drawTitle([{ text, font, colour: TOKENS.ink, top: 0, height: constants.tierTitlePx + 2, spacing: '0.1em' }], constants.tierTitlePx + 2, 'left');
         return { tier: tier.id, plate, title: { ...title, belowPx: -constants.countOverPlatePx } };
       }
-      const count = { text: tierCountText(tier.id, tier.tools), font: `400 ${constants.tagPx}px "Geist Mono", ui-monospace, monospace`, colour: TOKENS.count, top: 0, height: constants.tagPx, spacing: '0.1em' };
+      const count = { text: tierCountText(tierMark(tier.id), tier.tools), font: `400 ${tagPx}px ${tagFace}`, colour: TOKENS.count, top: 0, height: constants.tagPx, spacing: '0.1em' };
       if (!rest.names) return { tier: tier.id, plate, title: { ...drawTitle([count], constants.tagPx, 'right'), belowPx: block.below } };
       const nameTop = block.above - sizes.labelRisePx;
-      const name = { text: tier.label, font: `400 ${sizes.tierNamePx}px "Instrument Serif", serif`, colour: TOKENS.ink, top: nameTop, height: block.above + block.below - nameTop };
+      const name = { text: tier.label, font: `400 ${namePx}px ${nameFace}`, colour: TOKENS.ink, top: nameTop, height: block.above + block.below - nameTop };
       return { tier: tier.id, plate, title: { ...drawTitle([count, name], block.above + block.below, 'right'), belowPx: block.below } };
     });
   }, [stage, bar, rest, stretch.along, pixelsPerTan]);

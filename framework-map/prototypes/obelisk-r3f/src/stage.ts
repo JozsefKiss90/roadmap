@@ -8,6 +8,7 @@ import { FLAT_CORNERS, pixelsPerTangent, placeToFit, placeToFitPoints, radians }
 import type { CameraPlace, Frame, Region } from '../../../src/camera';
 import { constants } from '../../../src/constants';
 import { createFold, rowsInStack } from '../../../src/fold';
+import { roman } from './roman';
 import { listShape, standingStretch, staircaseHeight, tierLabelBlock, tierNamesFit } from '../../../src/label-layout';
 import type { TierLabelSizes } from '../../../src/label-layout';
 import type { CellLayout, MarkLayout, PlateLayout, Point, StackLayout } from '../../../src/layout';
@@ -55,13 +56,17 @@ export interface Stage {
  * names are left out: the stack page has the one size of the production map. `nameClearPx` is more
  * clear space asked between one label and the next than the production map asks.
  */
-export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number } = {
+export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number; roman: boolean } = {
   cardBeside: true,
+  roman: false,
   inset: null,
   bayPx: null,
   nameScales: [1],
   nameClearPx: 0,
 };
+
+/** A tier as the page writes it: "T7", or "VII" on a page that numbers its tiers in Roman numerals. */
+export const tierMark = (tier: string): string => (page.roman ? roman(tier) : tier);
 
 /** The sizes of a tier's label with its name at a share of its full size. The count keeps its size. */
 export function labelSizesAt(scale: number): TierLabelSizes {

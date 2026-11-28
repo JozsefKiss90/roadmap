@@ -1,7 +1,7 @@
 /**
  * store: what the prototype shows, in step with the URL fragment. The fragment uses the production
  * map's names for the place (`tier=T6`, `cluster=1A`, `select=tool:…`) and adds its own: `only=` and
- * `zoom=`, and for the page with the obelisk `holo=`, `legend=`, `lens=` and one key for each filter.
+ * `zoom=`, and for the page with the obelisk `stack=`, `holo=`, `legend=`, `lens=` and one key for each filter.
  */
 import { useSyncExternalStore } from 'react';
 import data from 'virtual:obelisk-data';
@@ -31,6 +31,8 @@ export interface View {
   only: DecisionStep[];
   /** The camera's range as a multiple of the fitted one, for a closer look than a click gives. */
   zoom: number;
+  /** Whether the stack is called up, on the page that has the obelisk: off, the obelisk stands alone. */
+  power: boolean;
   /** The hologram the obelisk projects, on the page that has the obelisk. */
   holo: Panel | null;
   /** Whether the legend of the decision classes is on the page with the obelisk. Null leaves it to the page layout. */
@@ -70,6 +72,7 @@ function parse(fragment: string): View {
     selected: cluster ? selected : null,
     only: (params.get('only') ?? '').split(',').filter((step): step is DecisionStep => DECISION_STEPS.includes(step as DecisionStep)),
     zoom: Number.isFinite(zoom) && zoom > 0 ? Math.min(1.3, Math.max(0.4, zoom)) : 1,
+    power: params.get('stack') === 'on',
     holo: PANELS.find((panel) => panel === holo) ?? null,
     legend: params.get('legend') === 'on' ? true : params.get('legend') === 'off' ? false : null,
     lens: lens ? { type: lens, value: lensValue || null } : null,
@@ -84,6 +87,7 @@ function fragmentOf(view: View): string {
   if (view.selected) params.set('select', view.selected);
   if (view.only.length > 0) params.set('only', view.only.join(','));
   if (view.zoom !== 1) params.set('zoom', String(view.zoom));
+  if (view.power) params.set('stack', 'on');
   if (view.holo) params.set('holo', view.holo);
   if (view.legend !== null) params.set('legend', view.legend ? 'on' : 'off');
   if (view.lens) params.set('lens', view.lens.value ? `${view.lens.type}:${view.lens.value}` : view.lens.type);

@@ -1,6 +1,6 @@
 /**
  * The obelisk asset, on its own: the standing stone of black glass, a shaft and a cap, with its
- * marks cut into the front face. A drag turns the stone and the wheel brings it nearer.
+ * marks cut into the front face and the tiers' names into the left. A drag turns the stone and the wheel brings it nearer.
  *
  * Fragment: tool=on lights the tip of the cap, as a selected tool does; view=rest|front names the
  * camera.
@@ -9,12 +9,15 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
+import data from 'virtual:obelisk-data';
 import '../../../../src/fonts.css';
+import '../marcellus.css';
 import { GLASS, studio } from '../asset/glass';
 import '../asset/asset.css';
 import { Obelisk, OBELISK, OBELISK_STUDIO } from './Obelisk';
 import './obelisk.css';
 
+const TIERS = data.tiers.map((tier) => tier.id);
 const asked = new URLSearchParams(window.location.hash.slice(1));
 const VIEWS: Record<string, { position: THREE.Vector3Tuple; target: THREE.Vector3Tuple }> = {
   rest: { position: [-9.1, 7.2, 21.2], target: [0, OBELISK.apex / 2, 0] },
@@ -88,11 +91,11 @@ function App() {
         <ambientLight color={GLASS.ambient.colour} intensity={GLASS.ambient.strength} />
         <directionalLight color={GLASS.direct.colour} intensity={GLASS.direct.strength} position={[...GLASS.direct.position]} />
         <Rig />
-        <Obelisk tool={tool} />
+        <Obelisk tool={tool} tiers={TIERS} />
       </Canvas>
       <header className="title">
         <h1>Agentic OS tool framework</h1>
-        <p>Obelisk asset · shaft, cap and five marks</p>
+        <p>Obelisk asset · shaft, cap and its marks</p>
       </header>
       <footer className="legend emitters" role="group" aria-label="The state of the stone">
         <button type="button" className="emitter" aria-pressed={tool} onClick={() => setTool(!tool)}>
