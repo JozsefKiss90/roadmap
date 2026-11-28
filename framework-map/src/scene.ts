@@ -40,7 +40,9 @@
  */
 import ForceGraph3D from '3d-force-graph';
 import {
+  AmbientLight,
   BufferGeometry,
+  DirectionalLight,
   EdgesGeometry,
   Float32BufferAttribute,
   LineBasicMaterial,
@@ -53,7 +55,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import type { Object3D, PerspectiveCamera } from 'three';
+import type { Light, Object3D, PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FLAT_CORNERS, pictureOf, pixelsPerTangent, radians, towardCamera, placeToFit, placeToFitPoints } from './camera';
 import type { Box, Frame, Region, CameraPlace } from './camera';
@@ -85,6 +87,8 @@ import {
 import { pickOnStack } from './pick';
 import type { StackHit } from './pick';
 import { createPress } from './press';
+import { sceneSpec } from './scene-spec';
+import type { LightSpec } from './scene-spec';
 import type { PressPoint, PressPointer } from './press';
 import { createSelectionDrawing } from './selection-drawing';
 import { createTraceDrawing } from './trace-drawing';
@@ -113,6 +117,18 @@ const PLATE_SIDE = MAP_TOKENS['map-plate-side'];
  * down that steeply, and this keeps the sum whole if it should.
  */
 const LEAST_SHARE_OF_DROP_SEEN = 0.2;
+
+/**
+ * A light of the scene spec, as the renderer takes it. Nothing the map draws today takes light:
+ * its plates, marks and labels have their colours as they are. A material that does will be lit
+ * by what the spec lists.
+ */
+function lightOf(spec: LightSpec): Light {
+  const light = spec.type === 'ambient' ? new AmbientLight(spec.colour, spec.intensity) : new DirectionalLight(spec.colour, spec.intensity);
+  if (spec.type === 'directional' && spec.position) light.position.set(...spec.position);
+  light.name = spec.name;
+  return light;
+}
 
 /** Something the partner can click that is not a plate or a cell: it answers for a point of the picture. */
 export type Pickable = (x: number, y: number) => (() => void) | null;
@@ -429,6 +445,7 @@ export function createStage(
 
   graph
     .backgroundColor(colourOf(PAGE_ROLE).hex)
+    .lights(sceneSpec.lights.map(lightOf))
     .showNavInfo(false)
     .enableNodeDrag(false)
     // The renderer's own picking is for nodes and links. Plates and cells are picked below.
@@ -797,7 +814,7 @@ export function createStage(
           ),
           field,
           constants.clusterTiltDegrees,
-          0,
+          constants.clusterTurnDegrees,
           { mostPixelsPerUnit: constants.clusterMostPixelsPerUnit, align: 'top' },
         );
       // The names need their room above the cell, not above everything framed. Where a
@@ -821,7 +838,7 @@ export function createStage(
         room.right - (named ? constants.tierInsetRightPx : margins.side),
         room.bottom - margins.bottom,
       );
-      return placeToFit(flat(plate), frame, region, field, constants.tierTiltDegrees, 0, {
+      return placeToFit(flat(plate), frame, region, field, constants.tierTiltDegrees, constants.tierTurnDegrees, {
         mostPixelsPerUnit: constants.tierMostPixelsPerUnit,
         align: 'top',
       });

@@ -1,35 +1,45 @@
 /**
  * Sizes, spacings and durations settled by eye. The dev-only tuning panel changes the
  * title, camera, inset, motion and depth-blur values live; once a value is settled it is copied
- * back into this file by hand. The plate and label values are read once, so
- * changing one means a reload.
+ * back by hand: a camera value into src/scene-spec.json, and any other into this file. The plate
+ * and label values are read once, so changing one means a reload.
+ *
+ * The camera's angles, limits and field of view are written in the scene spec alone (see
+ * src/scene-spec.ts). They are taken from it here, so the tuning panel has a value to change.
  *
  * The spacings of the layout itself are in src/layout.ts (STACK_METRICS),
  * because the build computes the layout before the page runs.
  */
+import { cameraPreset, sceneSpec } from './scene-spec';
+
+const stackCamera = cameraPreset('stack');
+const tierCamera = cameraPreset('tier');
+const clusterCamera = cameraPreset('cluster');
+const { focusLimits } = sceneSpec.camera;
+
 export const constants = {
   titleSizePx: 32,
 
   /** The camera's vertical field of view: a narrow lens, for a near-axonometric look. */
-  fieldOfViewDegrees: 3,
+  fieldOfViewDegrees: sceneSpec.camera.fieldOfViewDegrees,
   /** The camera's tilt at rest, from straight down (0) toward level (90). */
-  restTiltDegrees: 55,
+  restTiltDegrees: stackCamera.tiltDegrees,
   /**
    * The camera's turn at rest, around the stack's vertical axis. Face on, at 0, the plates read as
    * flat strips. At a turn each plate runs back from its near end, and the stack reads as a solid.
    * A wider turn makes the stack taller in the picture, so it is drawn smaller to fit.
    */
-  restTurnDegrees: 20,
+  restTurnDegrees: stackCamera.turnDegrees,
   /** The limits on tilt. The upper one keeps the camera above every plate. */
-  minTiltDegrees: 46,
-  maxTiltDegrees: 72,
+  minTiltDegrees: stackCamera.limits.minTiltDegrees,
+  maxTiltDegrees: stackCamera.limits.maxTiltDegrees,
   /**
    * The limits on zoom, as multiples of the camera's range at rest. The tier labels
    * keep their size as the camera comes closer or stands back, so the farthest zoom
    * is also what keeps one label clear of the next.
    */
-  nearestZoom: 0.4,
-  farthestZoom: 1.1,
+  nearestZoom: stackCamera.limits.nearestZoom,
+  farthestZoom: stackCamera.limits.farthestZoom,
 
   /** The left rail's width. The picture, its names and the camera all keep right of it. */
   railPx: 240,
@@ -77,7 +87,7 @@ export const constants = {
   underBarEdgePx: 16,
   underBarTopPx: 44,
   /** The stack's tilt at rest in those two layouts: a little more level, so each tier's count has room over its plate. */
-  underBarRestTiltDegrees: 64,
+  underBarRestTiltDegrees: stackCamera.underBar.tiltDegrees,
   /**
    * In those two layouts the camera's angle at rest is fitted to the window, so that the stack fills
    * it (see `restAngleAt` in src/page-layout.ts): from the tilt above and `restTurnDegrees` up to
@@ -85,8 +95,8 @@ export const constants = {
    * more level, the marks are too flat. The last is the room a tag needs between the far edge of
    * its plate and the near edge of the next: its line, the plate's side, and a clear space.
    */
-  underBarMostTiltDegrees: 70,
-  underBarMostTurnDegrees: 35,
+  underBarMostTiltDegrees: stackCamera.underBar.mostTiltDegrees,
+  underBarMostTurnDegrees: stackCamera.underBar.mostTurnDegrees,
   underBarTagRoomPx: 22,
   /** The room the phase strip takes above the legend, while the phase scrub is on. The stack keeps clear of it. */
   phaseStripPx: 60,
@@ -105,20 +115,22 @@ export const constants = {
   legendSecondRowPx: 34,
 
   /**
-   * The camera at the tier and cluster distances. It tilts toward top-down,
+   * The camera at the tier and cluster distances. It tilts toward top-down, faces the plate with no turn,
    * and comes no closer than a number of pixels for each layout unit, so a
    * short plate or a small cell is not blown up to fill the window.
    */
-  tierTiltDegrees: 32,
-  tierMostPixelsPerUnit: 30,
-  clusterTiltDegrees: 24,
-  clusterMostPixelsPerUnit: 40,
+  tierTiltDegrees: tierCamera.tiltDegrees,
+  tierTurnDegrees: tierCamera.turnDegrees,
+  tierMostPixelsPerUnit: tierCamera.mostPixelsPerUnit,
+  clusterTiltDegrees: clusterCamera.tiltDegrees,
+  clusterTurnDegrees: clusterCamera.turnDegrees,
+  clusterMostPixelsPerUnit: clusterCamera.mostPixelsPerUnit,
   /** The limits at those two distances: tilt, turn to either side, and zoom as multiples of the range. */
-  focusTiltSlackDegrees: 10,
-  focusMaxTiltDegrees: 60,
-  focusTurnDegrees: 30,
-  focusNearestZoom: 0.7,
-  focusFarthestZoom: 1.3,
+  focusTiltSlackDegrees: focusLimits.tiltSlackDegrees,
+  focusMaxTiltDegrees: focusLimits.maxTiltDegrees,
+  focusTurnDegrees: focusLimits.turnDegrees,
+  focusNearestZoom: focusLimits.nearestZoom,
+  focusFarthestZoom: focusLimits.farthestZoom,
   /** The window's margins at those two distances, the left one from the rail. The right one at the tier distance is room for cluster names. */
   nearInsetSidePx: 48,
   tierInsetRightPx: 260,

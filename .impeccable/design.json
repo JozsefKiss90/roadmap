@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T13:09:42+00:00",
+  "title": "Design System: Agentic OS tool framework map",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Mint",
+        "canonical": "#4DF0B4",
+        "tonalRamp": [
+          "#133a2b",
+          "#1b6f50",
+          "#1cb07a",
+          "#22eca2",
+          "#6be6b9",
+          "#a6e8d0",
+          "#d1f0e4",
+          "#edf8f4"
+        ]
+      },
+      "count": {
+        "role": "secondary",
+        "displayName": "Tally Yellow",
+        "canonical": "#F5C842",
+        "tonalRamp": [
+          "#3b3112",
+          "#715b18",
+          "#b58d17",
+          "#f3bd1b",
+          "#eac967",
+          "#ead8a4",
+          "#f1e9d0",
+          "#f8f5ed"
+        ]
+      },
+      "mark-committed": {
+        "role": "tertiary",
+        "displayName": "Committed Green",
+        "canonical": "rgba(0, 238, 27, 0.9)",
+        "tonalRamp": [
+          "#0f3d15",
+          "#13761f",
+          "#0ebe22",
+          "#0fff2a",
+          "#5ff170",
+          "#a0eea9",
+          "#cef3d2",
+          "#ecf9ed"
+        ]
+      },
+      "mark-planned": {
+        "role": "tertiary",
+        "displayName": "Planned Cyan",
+        "canonical": "rgba(51, 202, 255, 0.9)",
+        "tonalRamp": [
+          "#0f313d",
+          "#135d76",
+          "#0e90be",
+          "#0fc1ff",
+          "#5fcbf1",
+          "#a0daee",
+          "#cee9f3",
+          "#ecf5f9"
+        ]
+      },
+      "mark-optional": {
+        "role": "tertiary",
+        "displayName": "Optional Lavender",
+        "canonical": "#A49BC4",
+        "tonalRamp": [
+          "#23202c",
+          "#3e3852",
+          "#594f7d",
+          "#7668a6",
+          "#9e96bb",
+          "#c1bdd1",
+          "#dedce5",
+          "#f1f1f4"
+        ]
+      },
+      "mark-guarded": {
+        "role": "tertiary",
+        "displayName": "Guarded Pink",
+        "canonical": "rgba(255, 83, 124, 1)",
+        "tonalRamp": [
+          "#3d0f1a",
+          "#76132b",
+          "#be0e38",
+          "#ff0f48",
+          "#f15f82",
+          "#eea0b2",
+          "#f3ced7",
+          "#f9ecef"
+        ]
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Stage Black",
+        "canonical": "#0D0D0E",
+        "tonalRamp": [
+          "#252527",
+          "#434347",
+          "#636369",
+          "#83838c",
+          "#a6a6ab",
+          "#c5c5c8",
+          "#e0e0e1",
+          "#f2f2f2"
+        ]
+      },
+      "plate-top": {
+        "role": "neutral",
+        "displayName": "Obsidian Top",
+        "canonical": "#1A1B20",
+        "tonalRamp": [
+          "#242529",
+          "#40414a",
+          "#5d606f",
+          "#7b7f94",
+          "#a1a3b0",
+          "#c3c4cb",
+          "#dfdfe2",
+          "#f2f2f3"
+        ]
+      },
+      "plate-top-lit": {
+        "role": "neutral",
+        "displayName": "Obsidian Top, Lit",
+        "canonical": "#282A31",
+        "tonalRamp": [
+          "#242529",
+          "#40424a",
+          "#5d616f",
+          "#7b8093",
+          "#a1a4b0",
+          "#c3c5cb",
+          "#dfdfe2",
+          "#f2f2f3"
+        ]
+      },
+      "plate-side": {
+        "role": "neutral",
+        "displayName": "Obsidian Side",
+        "canonical": "#101116",
+        "tonalRamp": [
+          "#23242a",
+          "#3d404d",
+          "#585d74",
+          "#747b9a",
+          "#9da1b4",
+          "#c1c3cd",
+          "#dedee3",
+          "#f1f2f3"
+        ]
+      },
+      "plate-side-lit": {
+        "role": "neutral",
+        "displayName": "Obsidian Side, Lit",
+        "canonical": "#242630",
+        "tonalRamp": [
+          "#23242a",
+          "#3e404c",
+          "#595e73",
+          "#767c98",
+          "#9ea1b3",
+          "#c1c3cd",
+          "#dedfe3",
+          "#f1f2f3"
+        ]
+      },
+      "cell-floor": {
+        "role": "neutral",
+        "displayName": "Cell Floor",
+        "canonical": "#16171B",
+        "tonalRamp": [
+          "#242529",
+          "#40424a",
+          "#5d616f",
+          "#7b8093",
+          "#a1a4b0",
+          "#c3c4cb",
+          "#dfdfe2",
+          "#f2f2f3"
+        ]
+      },
+      "rim": {
+        "role": "neutral",
+        "displayName": "Polished Rim",
+        "canonical": "#414550",
+        "tonalRamp": [
+          "#242529",
+          "#40424a",
+          "#5d626f",
+          "#7b8194",
+          "#a1a5b0",
+          "#c3c5cb",
+          "#dfe0e2",
+          "#f2f2f3"
+        ]
+      },
+      "rim-lit": {
+        "role": "neutral",
+        "displayName": "Polished Rim, Lit",
+        "canonical": "#777E8B",
+        "tonalRamp": [
+          "#242628",
+          "#414449",
+          "#5f646d",
+          "#7e8491",
+          "#a3a7ae",
+          "#c4c6ca",
+          "#dfe0e2",
+          "#f2f2f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#E6E2DA",
+        "tonalRamp": [
+          "#2b2822",
+          "#4e483b",
+          "#776c55",
+          "#9e8f70",
+          "#b6ad9a",
+          "#cfc9bf",
+          "#e4e2dd",
+          "#f3f3f1"
+        ]
+      },
+      "ink-strong": {
+        "role": "neutral",
+        "displayName": "Ink on Fill",
+        "canonical": "#0B0B0C",
+        "tonalRamp": [
+          "#252527",
+          "#434347",
+          "#62626a",
+          "#82828c",
+          "#a5a5ab",
+          "#c5c5c9",
+          "#e0e0e1",
+          "#f2f2f3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "#9C9890",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#6b6861",
+          "#8e8980",
+          "#acaaa4",
+          "#c9c8c5",
+          "#e1e1df",
+          "#f3f2f2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#26262A",
+        "tonalRamp": [
+          "#252527",
+          "#424247",
+          "#62626a",
+          "#81818d",
+          "#a5a5ac",
+          "#c5c5c9",
+          "#dfdfe1",
+          "#f2f2f3"
+        ]
+      },
+      "rule-solid": {
+        "role": "neutral",
+        "displayName": "Control Line",
+        "canonical": "#3C3C44",
+        "tonalRamp": [
+          "#252528",
+          "#424248",
+          "#61616b",
+          "#80808f",
+          "#a4a4ad",
+          "#c4c4c9",
+          "#dfdfe2",
+          "#f2f2f3"
+        ]
+      },
+      "faded": {
+        "role": "neutral",
+        "displayName": "Faded Mark",
+        "canonical": "rgba(255, 255, 255, 0.12)",
+        "tonalRamp": [
+          "#262626",
+          "#454545",
+          "#666666",
+          "#878787",
+          "#a8a8a8",
+          "#c7c7c7",
+          "#e0e0e0",
+          "#f2f2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The map's title at the head of the rail."
+      },
+      "tier-title": {
+        "displayName": "Tier title",
+        "purpose": "A tier's full title, standing in the scene at the left end of its plate."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The name at the head of the detail card and of the list of keys."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows, segments, filter values and detail card text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tier codes, counts, rail headings and tags, uppercase and tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "selected-bar",
+        "value": "inset 2px 0 #4DF0B4",
+        "purpose": "A flat bar at the left of a selected row. A line, not a shadow."
+      },
+      {
+        "name": "chosen-ring",
+        "value": "inset 0 0 0 2px #E6E2DA",
+        "purpose": "A flat ring on a chosen role or phase step. A line, not a shadow."
+      },
+      {
+        "name": "rim-glow",
+        "value": "0 0 2px rgba(119, 126, 139, 0.5)",
+        "purpose": "The most a lit length of rim may spill in the scene: 2px at the stack distance. Never on a panel or on text."
+      }
+    ],
+    "motion": [
+      {
+        "name": "flight",
+        "value": "700ms outQuad",
+        "purpose": "Camera flight between distances or to a selection."
+      },
+      {
+        "name": "fade",
+        "value": "250ms outQuad",
+        "purpose": "A change of lens or filters, and the fading of a plate."
+      },
+      {
+        "name": "panel",
+        "value": "200ms outQuad",
+        "purpose": "A panel opening or closing, by opacity."
+      },
+      {
+        "name": "phase-step",
+        "value": "300ms outQuad",
+        "purpose": "A step from one phase to another."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "full",
+        "value": "1366px"
+      },
+      {
+        "name": "compact",
+        "value": "1024px"
+      },
+      {
+        "name": "narrow-upright",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Search box",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "The search field at the head of the rail, with the key that leads to it.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search\"><kbd class=\"ds-key\">/</kbd></label>",
+      "css": ".ds-search{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:flex;align-items:center;gap:10px;height:40px;width:200px;padding:0 10px 0 12px;border:1px solid var(--ds-rule-solid);background:var(--ds-paper);} .ds-search:has(.ds-search-input:focus-visible){outline:2px solid var(--ds-accent);outline-offset:2px;} .ds-search-icon{flex:none;width:14px;height:14px;color:var(--ds-muted);} .ds-search-input{flex:1;min-width:0;align-self:stretch;padding:0;border:0;background:none;color:var(--ds-ink);font:400 14px/20px \"Geist\",system-ui,sans-serif;appearance:none;outline:none;} .ds-search-input::placeholder{color:var(--ds-muted);opacity:1;} .ds-key{min-width:20px;padding:1px 6px;border:1px solid var(--ds-rule-solid);color:var(--ds-muted);font:400 11px/16px \"Geist Mono\",ui-monospace,monospace;text-align:center;}"
+    },
+    {
+      "name": "Lens switch",
+      "kind": "nav",
+      "refersTo": "segment",
+      "description": "Chooses the lens. The chosen segment is the one filled control in the rail.",
+      "html": "<div class=\"ds-segments\"><label class=\"ds-segment\"><input type=\"radio\" name=\"ds-lens\" checked>None</label><label class=\"ds-segment\"><input type=\"radio\" name=\"ds-lens\">Role</label><label class=\"ds-segment\"><input type=\"radio\" name=\"ds-lens\">Need</label><label class=\"ds-segment\"><input type=\"radio\" name=\"ds-lens\">Phase</label></div>",
+      "css": ".ds-segments{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:flex;min-height:34px;width:200px;border:1px solid var(--ds-rule-solid);background:var(--ds-paper);} .ds-segment{position:relative;display:grid;flex:1;place-items:center;min-width:0;padding:0 2px;color:var(--ds-ink);font:400 13px/20px \"Geist\",system-ui,sans-serif;cursor:pointer;} .ds-segment + .ds-segment{border-left:1px solid var(--ds-rule-solid);} .ds-segment input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;} .ds-segment:hover{background:var(--ds-paper-2);} .ds-segment:has(:checked){background:var(--ds-ink);color:var(--ds-ink-strong);font-weight:600;} .ds-segment:has(:focus-visible){outline:2px solid var(--ds-accent);outline-offset:2px;}"
+    },
+    {
+      "name": "Checkbox",
+      "kind": "input",
+      "refersTo": "checkbox",
+      "description": "A filter value, or \"Committed only\".",
+      "html": "<label class=\"ds-check\"><input type=\"checkbox\" checked>Committed only</label>",
+      "css": ".ds-check{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:inline-flex;gap:8px;align-items:flex-start;padding:4px 8px;color:var(--ds-ink);font:500 13px/20px \"Geist\",system-ui,sans-serif;cursor:pointer;} .ds-check:hover{background:var(--ds-paper-2);} .ds-check input{flex:none;width:16px;height:16px;margin:2px 0;border:1px solid var(--ds-muted);background:var(--ds-paper);cursor:pointer;appearance:none;} .ds-check input:checked{border-color:var(--ds-ink);background:var(--ds-ink);} .ds-check input:checked::before{display:block;width:8px;height:8px;margin:3px;background:var(--ds-ink-strong);clip-path:polygon(12% 50%,0 64%,38% 100%,100% 20%,86% 8%,36% 72%);content:\"\";} .ds-check input:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;}"
+    },
+    {
+      "name": "Outline row",
+      "kind": "nav",
+      "refersTo": "outline-row",
+      "description": "A row of the outline tree: a tier with its code and count, and a selected tool under it.",
+      "html": "<div class=\"ds-outline\"><div class=\"ds-outline-row ds-outline-open\" tabindex=\"0\"><span class=\"ds-outline-code\">T1</span><span class=\"ds-outline-name\">Extension primitives</span><span class=\"ds-outline-count\">125</span></div><div class=\"ds-outline-row ds-outline-selected\" tabindex=\"0\"><span class=\"ds-outline-mark\"></span><span class=\"ds-outline-name\">Serena</span></div></div>",
+      "css": ".ds-outline{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;width:200px;padding:0 8px;background:var(--ds-paper);} .ds-outline-row{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;color:var(--ds-ink);font:400 13px/20px \"Geist\",system-ui,sans-serif;cursor:pointer;} .ds-outline-row:hover{background:var(--ds-paper-2);} .ds-outline-row:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;} .ds-outline-open{font-weight:600;border-bottom:1px solid var(--ds-rule);} .ds-outline-code{flex:none;width:20px;color:var(--ds-count);font:400 11px/20px \"Geist Mono\",ui-monospace,monospace;} .ds-outline-name{flex:1;} .ds-outline-count{color:var(--ds-muted);font:400 11px/20px \"Geist Mono\",ui-monospace,monospace;} .ds-outline-mark{flex:none;width:12px;height:12px;margin:4px 0;background:var(--ds-accent);} .ds-outline-selected{background:var(--ds-paper-2);box-shadow:inset 2px 0 var(--ds-accent);color:var(--ds-accent);font-weight:600;}"
+    },
+    {
+      "name": "Decision pills",
+      "kind": "chip",
+      "refersTo": "pill-decided",
+      "description": "Whose decision a tool is: filled for a decided one, outlined for a proposal.",
+      "html": "<span class=\"ds-pill ds-pill-decided\">Decided</span> <span class=\"ds-pill ds-pill-proposed\">Proposed here</span>",
+      "css": ".ds-pill{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:inline-block;padding:0 8px;border:1px solid var(--ds-ink);font:500 11px/20px \"Geist Mono\",ui-monospace,monospace;letter-spacing:0.08em;text-transform:uppercase;} .ds-pill-decided{background:var(--ds-ink);color:var(--ds-ink-strong);} .ds-pill-proposed{color:var(--ds-ink);}"
+    },
+    {
+      "name": "Legend",
+      "kind": "custom",
+      "refersTo": "legend-tag",
+      "description": "Names the four decision-class steps, each with a square in the form and colour of its mark.",
+      "html": "<div class=\"ds-legend\"><span class=\"ds-legend-tag\">Decision class</span><span class=\"ds-legend-step\"><i class=\"ds-sw ds-sw-committed\"></i>Committed</span><span class=\"ds-legend-step\"><i class=\"ds-sw ds-sw-planned\"></i>Planned</span><span class=\"ds-legend-step\"><i class=\"ds-sw ds-sw-optional\"></i>Optional</span><span class=\"ds-legend-step\"><i class=\"ds-sw ds-sw-guarded\"></i>Guarded</span></div>",
+      "css": ".ds-legend{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:inline-flex;border:1px solid var(--ds-rule);background:var(--ds-paper);} .ds-legend-tag{display:flex;align-items:center;padding:8px 10px;background:var(--ds-ink);color:var(--ds-ink-strong);font:500 11px/16px \"Geist Mono\",ui-monospace,monospace;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;} .ds-legend-step{display:flex;align-items:center;gap:10px;height:34px;padding:0 16px;border-left:1px solid var(--ds-rule);color:var(--ds-ink);font:400 13px/20px \"Geist\",system-ui,sans-serif;} .ds-sw{box-sizing:border-box;width:12px;height:12px;} .ds-sw-committed{background:rgba(0,238,27,0.9);} .ds-sw-planned{border:2px solid rgba(51,202,255,0.9);} .ds-sw-optional{border:1px solid #A49BC4;} .ds-sw-guarded{border:0;background:linear-gradient(#FF537C,#FF537C) 0 0/4px 1px,linear-gradient(#FF537C,#FF537C) 0 0/1px 4px,linear-gradient(#FF537C,#FF537C) 100% 0/4px 1px,linear-gradient(#FF537C,#FF537C) 100% 0/1px 4px,linear-gradient(#FF537C,#FF537C) 0 100%/4px 1px,linear-gradient(#FF537C,#FF537C) 0 100%/1px 4px,linear-gradient(#FF537C,#FF537C) 100% 100%/4px 1px,linear-gradient(#FF537C,#FF537C) 100% 100%/1px 4px;background-repeat:no-repeat;}"
+    },
+    {
+      "name": "Hover label",
+      "kind": "custom",
+      "refersTo": "hover-label",
+      "description": "Says where the mark under the pointer stands, and names its tool and its step.",
+      "html": "<div class=\"ds-hover\"><span class=\"ds-hover-place\">T4 · 4A</span><span class=\"ds-hover-name\">Serena</span><span class=\"ds-hover-class\"><i class=\"ds-hover-sw\"></i>Committed</span></div>",
+      "css": ".ds-hover{--ds-paper:#0D0D0E;--ds-paper-2:#1A1B20;--ds-ink:#E6E2DA;--ds-ink-strong:#0B0B0C;--ds-muted:#9C9890;--ds-rule:#26262A;--ds-rule-solid:#3C3C44;--ds-accent:#4DF0B4;--ds-count:#F5C842;display:inline-flex;flex-direction:column;gap:3px;max-width:280px;padding:8px 10px;border:1px solid var(--ds-accent);background:var(--ds-paper);color:var(--ds-ink);} .ds-hover-place{color:var(--ds-accent);font:400 11px/16px \"Geist Mono\",ui-monospace,monospace;letter-spacing:0.1em;text-transform:uppercase;} .ds-hover-name{font:400 13px/18px \"Geist\",system-ui,sans-serif;} .ds-hover-class{display:flex;align-items:center;gap:6px;color:var(--ds-muted);font:400 12px/16px \"Geist\",system-ui,sans-serif;} .ds-hover-sw{width:8px;height:8px;background:rgba(0,238,27,0.9);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Obsidian Obelisk",
+    "overview": "The map is one body of polished volcanic glass, cut into eight horizontal plates. Each plate has a dark top face, a side face under it and a chamfer between the two that catches the light. The cells are cut into the same stone. A tinted crystal cube stands at each tool's fixed place and shows its decision class. Each tier's title stands in the scene at the left end of its plate, as it does today.\n\nOne broad, cool-neutral light falls from the upper left. It gives the plates their depth: a dark mass, a side face that can be read, and a bright length of rim. A soft reflection band crosses several plates as if they shared one light. Colour still belongs to meaning alone, and the panels round the canvas stay quiet and flat.\n\nThis is the one direction. It replaces \"The Wireframe Stack\", the flat look the map has today.",
+    "keyCharacteristics": [
+      "One object in eight sections: shared left edge, parallel cuts, one light.",
+      "Depth comes from finish: mass, side face and rim. Glow comes last and stays small.",
+      "Geometry is fixed. Every plate, cell and mark keeps the place the layout gives it.",
+      "Form and colour together carry every signal; neither stands alone.",
+      "Material lives in the scene. Controls and text are crisp and flat.",
+      "Square corners everywhere. A chamfer is a flat cut and never a rounded corner."
+    ],
+    "rules": [
+      {
+        "name": "The Information First Rule",
+        "body": "Reflection and glow never outrank the data. A reviewer checks four things on a capture: With reflection and glow switched off, each plate's thickness, each tier gap, each cell's boundary and each mark's form can still be read. No surface is lighter than its `-lit` token: `plate-top-lit`, `plate-side-lit` or `rim-lit`. Glow is at most 2 CSS pixels wide at the stack distance. It never crosses a tier gap, joins two marks or lightens the stage. No reflection or glow falls on text, on a panel or on a control.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lit Surface Rule",
+        "body": "A mark, ring or line that can stand in the reflection band holds its contrast on the lit surface too: 3:1 on `plate-top-lit` for a meaningful cue and 4.5:1 for text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Signals Rule",
+        "body": "No state is shown by colour alone. Decision class has a form as well as a colour. Hover adds a ring, a cell outline and a label. Selection also shows in the detail card and the outline.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fade Rule",
+        "body": "A mark outside the lens or filter keeps its form and place and turns to `faded`. Its crystal highlights fade with it, so a highlight never suggests an active tool. It measures 1.42:1 on a cell floor, on purpose: it only has to hold its place.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Material Rule",
+        "body": "Decision colours stay out of the stone. Plates and cells are neutral. A crystal's highlight takes a little of its own mark's hue and nothing else does.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text Floor Rule",
+        "body": "No name is drawn below 12px on screen and no count or tag below 11px. Nothing is made to fit by drawing it smaller. One exception stays: the tier tag over a plate under the bar is 10px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label Place Rule",
+        "body": "A tier title lies in the scene along its plate, as built, and is not moved into a list on the screen. Cluster and tool names face the camera and keep their size at every angle.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep every plate, cell and mark where the layout puts it. Compare against `.scratch/framework-map/design-loop/baseline/baseline.json`.",
+      "Do make thickness readable from mass, side face and rim before adding any glow.",
+      "Do check every capture with reflection and glow switched off.",
+      "Do measure marks and text on the lit surface as well as the dark one.",
+      "Do give every state a second signal besides colour.",
+      "Do keep every corner square and every chamfer flat.",
+      "Do keep the panels flat and the text crisp.",
+      "Do keep the map still when the user is not interacting."
+    ],
+    "donts": [
+      "Don't taper the stack or join the plates across their gaps. It is an obelisk by its finish, and its outline is the data's.",
+      "Don't draw a white line round a plate or a cell.",
+      "Don't let a glow close a tier gap, join two marks or lighten the stage.",
+      "Don't put a decision colour into the stone.",
+      "Don't let a highlight stay on a faded mark.",
+      "Don't light, blur or shade a panel, a label or a control.",
+      "Don't shrink text to make it fit.",
+      "Don't move the tier titles into a list on the screen, or move the stack to make room for one.",
+      "Don't make it look like a typical graph-visualisation demo."
+    ]
+  }
+}

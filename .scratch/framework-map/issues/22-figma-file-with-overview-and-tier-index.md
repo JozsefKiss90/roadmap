@@ -1,20 +1,22 @@
-# 22: Figma file with the overview and tier index
+# 22: Figma file with the overview
 
-**What to build:** A Figma file for the redesign's 2D layer, structured as `docs/agents/figma-blueprint.md` requires. It holds the desktop overview with the tier index, the focused T6 tier, and the mobile tier picker. The plates, cells and marks are a placeholder stage here; they are built in three.js (ticket 23).
+**What to build:** A Figma file for the redesign's 2D layer, structured as `docs/agents/figma-blueprint.md` requires. It holds the desktop overview, the focused T6 tier and the phone overview, each in the layout the map has today. The plates, cells, marks and tier titles are a placeholder stage here; they are drawn in three.js (ticket 23).
 
-This is stage 2 of `docs/agents/design-loop.md`. Writes go through the official Figma MCP; load `/figma-use` first. Frame sizes and the tier index's content are in `.scratch/framework-map/redesign/figma/prompt.md`.
+The first version of this ticket asked for a tier index and a mobile tier picker. The user dropped both on 2026-11-28: see the last comment.
+
+This is stage 2 of `docs/agents/design-loop.md`. Writes go through the official Figma MCP; load `/figma-use` first. Frame sizes are in `.scratch/framework-map/redesign/figma/prompt.md`.
 
 **Blocked by:** 20, 21
 
-**Status:** ready-for-human
+**Status:** ready-for-agent
 
 - [x] The file has a `_Blueprints` page and a `_Wireframes` page, and its file key is written under Comments
-- [x] `_Blueprints` has a tier index row component with default, hover, keyboard-focus and active variants: obelisk, tier code, full title and count
-- [x] `_Wireframes` has the desktop overview and the focused T6 tier at 1920×1080, each with the eight rows T7 to T0, the legend, the search and the detail panel placed
-- [x] `_Wireframes` has the mobile picker at 390×844, closed and open, with rows of at least 44×44 px
+- [ ] `_Blueprints` has no tier index row, tier index or tier picker component
+- [ ] `_Wireframes` has the desktop overview and the focused T6 tier at 1920×1080, with the plates where the baseline record puts them, each tier's title beside its plate in the stage, and the legend, the search and the detail panel placed
+- [ ] `_Wireframes` has the phone overview at 390×844 in the upright layout as built, with no picker
 - [x] Spacing, radius and fills are bound to variables in the `Wireframe` collection, with values from `DESIGN.md`
 - [x] Every `3D_STAGE` frame names a camera preset that exists in the scene spec, and carries the spec's path
-- [x] The blueprint's "Before handing off" list passes on both pages
+- [ ] The blueprint's "Before handing off" list passes on both pages
 - [x] If the Figma plan allows only one variable mode per collection, that is written under Comments and the blueprint's line about mode swaps is corrected
 
 ## Comments
@@ -92,3 +94,24 @@ A standards review and a spec review ran on this ticket. The blueprint's rules o
 - **Legend.** It stands at y=1012 as built, 30px from the foot, where `panel-inset` is 32px.
 - **Key cap.** Its padding is 0 and 6px; `DESIGN.md` says 1px and 6px.
 - **What the reviewer could not confirm.** The variable bindings and the `sceneSpec` plugin data are not shown by the read tools, and the Starter plan's limit on MCP calls was reached during the review. The audit script reported under the first comment is the evidence for both.
+
+### 2026-11-28: the tier index is dropped, and the file is not yet corrected
+
+The user read the wireframes and rejected two things:
+
+- **The tier index.** The file takes the tier titles out of the scene and stacks them as a flat list of eight rows, each with its own small obelisk. What the user wants in the end is one 3D obelisk in place of the tier titles, and that is later work. For now only the plates matter.
+- **The moved layout.** The titles no longer stand beside the plates they name, and in the focused T6 screen the plates are moved 330px to make room for the list. The layout the map has today is to be kept.
+
+**Changed in the repo.** `DESIGN.md` no longer has a tier index, a tier picker or the `onyx`, `onyx-lit` and `marble` tokens. It says the tier titles stay in the scene as built and names the single obelisk as later work. The map tables, the Impeccable sidecar and `PRODUCT.md` follow. Tickets 24, 25 and 26 are changed to match. The four `wireframe-*.png` images of the rejected screens are deleted.
+
+**Not changed: the Figma file.** The Starter plan's limit on Figma MCP calls is still reached, so nothing could be written. The file still shows the rejected design. When calls are allowed again:
+
+1. On `_Wireframes`, delete `HUD_SLOT/TierIndex` from both desktop screens and `HUD_SLOT/TierPicker` from the phone screens.
+2. Move the plates of `3D_STAGE/FocusedTierT6` (`4:273`) back 330px, to where the `one-tier-T6` capture in the baseline record has them.
+3. Add each tier's title, code and count to the stage of both desktop screens, lying along the left end of its plate as in `baseline-stack-at-rest-1920x1080.png`. They are stage placeholders, bound to `color/ink` and `color/count`.
+4. Replace the two phone screens with one, `3D_STAGE/PhoneOverview`, with the bar, the breadcrumb and the plates as in `baseline-stack-at-rest-390x844.png`.
+5. On `_Blueprints`, delete `HUD_CARD/TierIndexRow` (`2:44`), `HUD_CARD/TierIndex` (`3:2`) and `HUD_CARD/TierPicker` (`3:160`).
+6. Delete the variables that only the index used (`color/onyx`, `color/onyx-lit`, `color/marble`, `space/index-row-gap`), and the text style `Wireframe/tier-title` if nothing else uses it.
+7. Run the "Before handing off" list again and save new images of the screens.
+
+The node tables and the "Choices made" list in the first comment describe the rejected version.

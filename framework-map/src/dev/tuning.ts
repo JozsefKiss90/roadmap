@@ -5,6 +5,9 @@
  * A duration changed here holds from the next change on the map. The depth
  * blur is drawn again at once.
  *
+ * A camera value settled here is copied back into src/scene-spec.json, and any
+ * other into src/constants.ts.
+ *
  * The layout's own spacings (STACK_METRICS in src/layout.ts) are not here: the
  * build computes the layout, so changing one means editing that file.
  */

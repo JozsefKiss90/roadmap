@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "camera": {
+    "fieldOfViewDegrees": 3,
+    "presets": {
+      "stack": {
+        "tiltDegrees": 55,
+        "turnDegrees": 20,
+        "limits": {
+          "minTiltDegrees": 46,
+          "maxTiltDegrees": 72,
+          "nearestZoom": 0.4,
+          "farthestZoom": 1.1
+        },
+        "underBar": {
+          "tiltDegrees": 64,
+          "mostTiltDegrees": 70,
+          "mostTurnDegrees": 35
+        }
+      },
+      "tier": {
+        "tiltDegrees": 32,
+        "turnDegrees": 0,
+        "mostPixelsPerUnit": 30
+      },
+      "cluster": {
+        "tiltDegrees": 24,
+        "turnDegrees": 0,
+        "mostPixelsPerUnit": 40
+      }
+    },
+    "focusLimits": {
+      "tiltSlackDegrees": 10,
+      "maxTiltDegrees": 60,
+      "turnDegrees": 30,
+      "nearestZoom": 0.7,
+      "farthestZoom": 1.3
+    }
+  },
+  "lights": [
+    { "name": "ambient", "type": "ambient", "colour": "#cccccc", "intensity": 3.141592653589793 },
+    { "name": "from-above", "type": "directional", "colour": "#ffffff", "intensity": 1.8849555921538759, "position": [0, 1, 0] }
+  ]
+}

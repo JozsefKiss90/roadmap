@@ -15,3 +15,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ### Figma blueprint
 
 Before creating or editing a Figma file, read `docs/agents/figma-blueprint.md`: pages, layer names, layout, variables and the scene spec for 3D wireframes.
+
+### Design loop
+
+Before changing the look of the framework map, read `docs/agents/design-loop.md`: the stages from brief to Figma to code and back, which design tool owns each, and the pass record.

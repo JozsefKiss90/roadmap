@@ -69,7 +69,7 @@ Run these from this folder, after `npm install`.
 
 **How the layout works.** Every cell uses one mark grid, four marks deep, so a cell's area follows its tool count and a plate's length follows its tier's. Plates share their left edge and their depth. A cell fills a column at a time, from its committed tools to its guarded ones and by name within a step.
 
-**The camera** orbits the stack's vertical axis. Its tilt and zoom limits, its field of view and the margins around the stack are in `src/constants.ts`, and the dev server's tuning panel changes them live.
+**The camera** orbits the stack's vertical axis. Its angles, its tilt and zoom limits and its field of view are written in the scene spec, `src/scene-spec.json`, as one preset for each distance, with the scene's lights. `src/constants.ts` takes them from there and holds the margins around the stack. The dev server's tuning panel changes them all live; a camera value that is settled is copied back into the scene spec.
 
 **The stack at rest is seen at a turn.** The camera stands 20 degrees round the stack, `restTurnDegrees`. Face on, the plates read as flat strips. At a turn each plate runs back from its near end, and the stack reads as a solid. `placeToFitPoints` in `src/camera.ts` then brings the camera as near as holds every corner of every plate, and every tier label, inside the window's insets. A wider turn makes the stack taller in the picture, so it is drawn smaller to fit.
 
