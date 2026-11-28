@@ -2,8 +2,8 @@
  * Bay: the part of the page the obelisk projects into. It shows one hologram at a time: the search,
  * the lens, the filters or the outline, as the slot that is on asks, or what is selected (a tool, a
  * cluster or a need), which the cap projects. What a hologram tells of a tool, a cluster or a need
- * is what the production map's detail card tells of it. Each is text laid straight on the page, over the stack: no panel, no fill, no border
- * but round what can be pressed.
+ * is what the production map's detail card tells of it. Each is text laid over the stack on a dim
+ * ground of its own, so it can be read over the plates; only what can be pressed has a border.
  * What they change is the same view the stack reads, so a lens or a filter fades the cubes at once.
  */
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';

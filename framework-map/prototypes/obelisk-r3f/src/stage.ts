@@ -10,7 +10,7 @@ import { constants } from '../../../src/constants';
 import { createFold, rowsInStack } from '../../../src/fold';
 import { roman } from './roman';
 import { listShape, standingStretch, staircaseHeight, tierLabelBlock, tierNamesFit } from '../../../src/label-layout';
-import type { TierLabelSizes } from '../../../src/label-layout';
+import type { ListShape, TierLabelSizes } from '../../../src/label-layout';
 import type { CellLayout, MarkLayout, PlateLayout, Point, StackLayout } from '../../../src/layout';
 import {
   clusterNamesFitAt,
@@ -55,9 +55,9 @@ export interface Stage {
  * of its own width. `nameScales` are the sizes a tier's name is tried at, largest first, before the
  * names are left out: the stack page has the one size of the production map. `nameClearPx` is more
  * clear space asked between one label and the next than the production map asks. `bar` is for the
- * windows whose layout has the bar: the margins of the stack at rest there, the clear space over a
- * focused tier or cluster (this page draws no names over them, so it keeps no room for any), and
- * whether a tier's title over its plate is written out in full.
+ * windows whose layout has the bar: the margins of the stack at rest there, and the clear space over
+ * a focused tier or cluster. This page draws no cluster names over a tier there, and keeps no room
+ * for any; the tools of a focused cluster are listed over its cell where `toolListAt` finds the room.
  */
 export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number; roman: boolean; bar: { inset: { top: number; right: number; bottom: number; left: number }; focusTopPx: number } | null } = {
   cardBeside: true,
@@ -197,10 +197,9 @@ export function placeAt(
 
   const cell = at.distance === 'cluster' ? layout.cells.find((each) => each.cluster === at.cluster) : undefined;
   if (cell) {
-    const shape = listShape(data.clusters[cell.cluster]!.tools, constants.toolListMostRows);
-    const named = toolNamesFitAt(size, constants, open, shape);
-    const listRoom = named ? shape.rows * constants.toolRowPx + constants.toolListGapPx : 0;
-    const region = inPicture(room.left + margins.side, room.top + (close ?? margins.top + listRoom), room.right - margins.side, room.bottom - margins.bottom);
+    const list = toolListAt(size, at.card, cell.cluster);
+    const listRoom = list ? list.shape.rows * constants.toolRowPx + constants.toolListGapPx : 0;
+    const region = inPicture(room.left + margins.side, room.top + (close ?? margins.top) + listRoom, room.right - margins.side, room.bottom - margins.bottom);
     const place = placeToFit(flat(cell), frame, region, field, constants.clusterTiltDegrees, constants.clusterTurnDegrees, {
       mostPixelsPerUnit: constants.clusterMostPixelsPerUnit,
       align: 'top',
@@ -276,15 +275,56 @@ export function roomAt(size: WindowSize, card: boolean): Region {
   return card && page.bayPx !== null && beside.right < size.width ? { ...beside, right: size.width - page.bayPx } : beside;
 }
 
+/** The list of a focused cluster's tools over its cell: its columns and rows, the most rows a column has, the least width a name is cut to, and the gap between two columns. */
+export interface ToolList {
+  shape: ListShape;
+  mostRows: number;
+  leastNamePx: number;
+  columnGapPx: number;
+}
+
+/** Under the bar of a page with margins of its own there, a tool's name may be cut shorter than the production map cuts it, so that more columns fit. Its columns stand closer, which leaves the names more of the width. */
+const UNDER_BAR_NAME_LEAST_PX = 48;
+const UNDER_BAR_COLUMN_GAP_PX = 20;
+
+/**
+ * The list of a focused cluster's tools, or null where it has no room.
+ *
+ * Beside the rail, and under the production map's bar, it is the production map's list. Under the
+ * bar of a page with margins of its own there, a window is too low for columns of twenty rows: the
+ * list gets as many columns as the room's width holds, and its rows may take all the height but
+ * the least a cell needs. Of the shapes that fit, the one is taken whose rows come nearest to half
+ * of that height, so neither the names nor the cell are pressed small.
+ */
+export function toolListAt(size: WindowSize, card: boolean, cluster: string): ToolList | null {
+  const count = data.clusters[cluster]!.tools;
+  if (!page.bar || !underBar(size)) {
+    const shape = listShape(count, constants.toolListMostRows);
+    if (!toolNamesFitAt(size, constants, { card, strip: false }, shape)) return null;
+    return { shape, mostRows: constants.toolListMostRows, leastNamePx: constants.toolNameLeastPx, columnGapPx: constants.toolColumnGapPx };
+  }
+  const room = roomAt(size, card);
+  const margins = pictureMarginsAt(size, constants);
+  const down = room.bottom - margins.bottom - (room.top + page.bar.focusTopPx) - constants.toolListGapPx - constants.leastCellHeightPx;
+  const across = room.right - room.left - 2 * constants.listEdgePx;
+  const leastRow = constants.toolIconPx + constants.toolPartGapPx + UNDER_BAR_NAME_LEAST_PX + constants.toolBadgeGapPx + constants.toolBadgeRoomPx;
+  const most = Math.min(constants.toolListMostRows, Math.floor(down / constants.toolRowPx));
+  for (let mostRows = Math.max(1, Math.ceil(most / 2)); mostRows <= most; mostRows += 1) {
+    const shape = listShape(count, mostRows);
+    if (shape.columns * leastRow + Math.max(0, shape.columns - 1) * UNDER_BAR_COLUMN_GAP_PX <= across) return { shape, mostRows, leastNamePx: UNDER_BAR_NAME_LEAST_PX, columnGapPx: UNDER_BAR_COLUMN_GAP_PX };
+  }
+  return null;
+}
+
 /**
  * Whether names stand over what is focused: the names of a focused tier's clusters, or of a focused
  * cluster's tools. `placeAt` keeps their room where this says so.
  */
 export function namesShownAt(size: WindowSize, at: { distance: 'stack' | 'tier' | 'cluster'; tier: string | null; cluster: string | null; card: boolean }): boolean {
-  // Under the bar a page with margins of its own there sets what is focused close under the bar, with no names.
+  if (at.distance === 'cluster' && at.cluster) return toolListAt(size, at.card, at.cluster) !== null;
+  // Under the bar a page with margins of its own there sets a focused tier close under the bar, with no names.
   if (page.bar && underBar(size)) return false;
   const open = { card: at.card, strip: false };
-  if (at.distance === 'cluster' && at.cluster) return toolNamesFitAt(size, constants, open, listShape(data.clusters[at.cluster]!.tools, constants.toolListMostRows));
   if (at.distance === 'tier' && at.tier) return clusterNamesFitAt(size, constants, open, Object.values(data.clusters).filter((cluster) => cluster.tier === at.tier).length);
   return false;
 }

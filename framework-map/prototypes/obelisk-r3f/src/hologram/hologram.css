@@ -1,10 +1,12 @@
 /*
  * The page with the obelisk: the stack's room, the bay and the column. The bay has no ground and no
- * frame: a hologram is text laid on the page over the stack, in Signal Mint where it is on. Only
- * what can be pressed has a border, and nothing has a fill. The legend is smaller than on the stack
+ * frame. A hologram is text laid over the stack, in Signal Mint where it is on, on a ground of its
+ * own: the page's colour, let through a little, so its text can be read over the plates and the
+ * cubes behind it. Only what can be pressed has a border. The legend is smaller than on the stack
  * page, and the title lies under it in one line.
  */
 :root {
+  --holo-ground: rgba(13, 13, 14, 0.84);
   --holo: #4df0b4;
   --holo-line: rgba(77, 240, 180, 0.34);
   --ink-over: #fff;
@@ -194,6 +196,8 @@
   --control: 28px;
   bottom: auto;
   max-height: calc(100% - 2 * var(--panel-inset));
+  background: var(--holo-ground);
+  backdrop-filter: blur(6px);
   pointer-events: auto;
   font-size: 12px;
   line-height: 18px;
@@ -662,6 +666,7 @@
   --optional: #6b56be;
   --guarded: #e5124e;
   --faded: rgba(0, 0, 0, 0.2);
+  --holo-ground: rgba(255, 255, 255, 0.86);
   --holo: #007a5a;
   --holo-line: rgba(0, 122, 90, 0.4);
   color-scheme: light;

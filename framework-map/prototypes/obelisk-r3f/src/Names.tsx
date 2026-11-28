@@ -22,7 +22,7 @@ import { drawKindIcon } from '../../../src/icons';
 import { listLayout, nameCap, staircaseRise } from '../../../src/label-layout';
 import type { WindowSize } from '../../../src/page-layout';
 import { TOKENS } from './spec';
-import { constants, frameAt, namesShownAt, roomAt } from './stage';
+import { constants, frameAt, namesShownAt, roomAt, toolListAt } from './stage';
 import type { Stage } from './stage';
 import { emphasised, goCluster, useView } from './store';
 import { tileCorner } from './tiles';
@@ -195,6 +195,11 @@ function ToolNames({ stage, size, cluster, card }: { stage: Stage; size: WindowS
   const cell = stage.layout.cells.find((each) => each.cluster === cluster);
   const room = roomAt(size, card);
   const listRoom = room.right - room.left - 2 * constants.listEdgePx;
+  // The list's shape is the one the camera's place kept room for.
+  const fitted = toolListAt(size, card, cluster);
+  const mostRows = fitted?.mostRows ?? constants.toolListMostRows;
+  const leastNamePx = fitted?.leastNamePx ?? constants.toolNameLeastPx;
+  const columnGapPx = fitted?.columnGapPx ?? constants.toolColumnGapPx;
 
   const plaques = useMemo<Plaque[]>(() => {
     if (!cell) return [];
@@ -212,13 +217,13 @@ function ToolNames({ stage, size, cluster, card }: { stage: Stage; size: WindowS
     // The longest names are cut short where the list is wider than its room.
     for (let pass = 0; pass < 4; pass += 1) {
       const names = rows.map((row) => widthOf(row.text, nameFont));
-      const cap = nameCap(names, rows.map((row) => row.extra), constants.toolListMostRows, constants.toolColumnGapPx, listRoom, constants.toolNameLeastPx);
+      const cap = nameCap(names, rows.map((row) => row.extra), mostRows, columnGapPx, listRoom, leastNamePx);
       const tooLong = rows.filter((_row, i) => names[i]! > cap + 0.5);
       if (tooLong.length === 0) break;
       for (const row of tooLong) row.text = cut(row.text, cap / widthOf(row.text, nameFont));
     }
     const widths = rows.map((row) => Math.ceil(widthOf(row.text, nameFont)) + 1 + row.extra);
-    const list = listLayout(widths, constants.toolListMostRows, constants.toolRowPx, constants.toolColumnGapPx);
+    const list = listLayout(widths, mostRows, constants.toolRowPx, columnGapPx);
     // The badges of a column start on one line, set by the widest badge in it.
     const widestBadgeAt = new Map<number, number>();
     rows.forEach((row, i) => widestBadgeAt.set(list.slots[i]!.x, Math.max(widestBadgeAt.get(list.slots[i]!.x) ?? 0, row.badgeWidth)));
@@ -254,7 +259,7 @@ function ToolNames({ stage, size, cluster, card }: { stage: Stage; size: WindowS
         press: () => goCluster(cluster, row.tool),
       };
     });
-  }, [stage, cell, cluster, listRoom, view.selected, view.only, view.lens, view.filters]);
+  }, [stage, cell, cluster, listRoom, mostRows, leastNamePx, columnGapPx, view.selected, view.only, view.lens, view.filters]);
 
   // The bracket: the cell's back edge, and a stem from its middle up to the list.
   const bracket = useMemo(() => {
