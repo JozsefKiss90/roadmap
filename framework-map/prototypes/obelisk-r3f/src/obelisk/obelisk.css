@@ -1,0 +1,43 @@
+/* The obelisk asset page: the row of emitters under the stone. The rest is asset.css. */
+.emitters {
+  pointer-events: auto;
+}
+
+.emitter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  font: 500 13px/1 'Geist', system-ui, sans-serif;
+  color: #9c9890;
+  background: none;
+  border: 1px solid #26262a;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.emitter:hover {
+  color: #e6e2da;
+  background: #1a1b20;
+}
+
+.emitter i {
+  width: 14px;
+  height: 4px;
+  background: #1f4a3c;
+}
+
+.emitter[aria-pressed='true'] {
+  color: #e6e2da;
+  border-color: #4df0b4;
+}
+
+.emitter[aria-pressed='true'] i {
+  background: #4df0b4;
+}
+
+.emitter:focus-visible {
+  outline: 2px solid #4df0b4;
+  outline-offset: 2px;
+}

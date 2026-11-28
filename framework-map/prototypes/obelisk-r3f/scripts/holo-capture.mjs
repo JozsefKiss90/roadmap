@@ -1,0 +1,71 @@
+/**
+ * Photographs the built page with the obelisk (dist/obelisk-hologram.html) in each of its states,
+ * into captures/, and fails if a state logs an error to the console.
+ *
+ * Usage, from this folder: node scripts/holo-capture.mjs [name ...]
+ */
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launchBrowser, prototypeDir } from './page.mjs';
+
+const named = process.argv.slice(2);
+const built = pathToFileURL(path.join(prototypeDir, 'dist', 'obelisk-hologram.html')).href;
+const desktop = { width: 1920, height: 1080 };
+
+/** @type {{ name: string, fragment: string, width: number, height: number, act?: (page: import('playwright').Page) => Promise<void> }[]} */
+const shots = [
+  { name: 'hologram-outline-1920x1080', fragment: '', ...desktop },
+  { name: 'hologram-outline-tier-1920x1080', fragment: 'tier=T6', ...desktop },
+  { name: 'hologram-search-1920x1080', fragment: 'holo=search', ...desktop, act: (page) => page.locator('.field input').fill('graph') },
+  { name: 'hologram-lens-1920x1080', fragment: 'holo=lens&lens=role:A', ...desktop },
+  { name: 'hologram-filters-1920x1080', fragment: 'holo=filters&kind=MCP server', ...desktop },
+  {
+    name: 'hologram-tool-1920x1080',
+    fragment: 'cluster=3D',
+    ...desktop,
+    act: async (page) => {
+      await page.locator('.tree .twigs .twigs .row').first().click();
+    },
+  },
+  { name: 'hologram-off-1920x1080', fragment: 'holo=off', ...desktop },
+  { name: 'hologram-floating-1180x800', fragment: 'holo=filters', width: 1180, height: 800 },
+];
+
+const atRest = async (/** @type {import('playwright').Page} */ page) => {
+  await page.waitForFunction(() => window.obelisk?.isMoving() === false, null, { timeout: 30_000 });
+  await page.waitForTimeout(700);
+};
+
+const browser = await launchBrowser();
+let failed = false;
+try {
+  for (const shot of shots) {
+    if (named.length > 0 && !named.some((name) => shot.name.includes(name))) continue;
+    const context = await browser.newContext({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    /** @type {string[]} */
+    const errors = [];
+    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+    page.on('pageerror', (error) => errors.push(error.message));
+    try {
+      await page.goto(`${built}#${shot.fragment}`, { timeout: 60_000 });
+      await page.waitForSelector('html[data-ready="true"]', { state: 'attached', timeout: 60_000 });
+      await atRest(page);
+      if (shot.act) {
+        await shot.act(page);
+        await atRest(page);
+      }
+      await page.screenshot({ path: path.join(prototypeDir, 'captures', `${shot.name}.png`), timeout: 60_000 });
+      if (errors.length > 0) throw new Error(`console errors: ${errors.join(' | ').slice(0, 300)}`);
+      console.log(`${shot.name}.png`);
+    } catch (error) {
+      failed = true;
+      console.log(`${shot.name}: FAILED  ${String(error).split('\n')[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+if (failed) process.exitCode = 1;

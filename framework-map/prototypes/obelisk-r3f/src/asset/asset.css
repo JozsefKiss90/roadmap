@@ -1,0 +1,89 @@
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  background: #0d0d0e;
+  color: #e6e2da;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.title {
+  position: fixed;
+  top: 28px;
+  left: 32px;
+  pointer-events: none;
+}
+
+.title h1 {
+  margin: 0;
+  font: 400 30px/1.1 'Instrument Serif', Georgia, serif;
+}
+
+.title p {
+  margin: 8px 0 0;
+  font: 400 11px/1.4 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c9890;
+}
+
+.legend {
+  position: fixed;
+  left: 32px;
+  right: 32px;
+  bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  font: 400 13px/1.4 'Geist', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.legend-name {
+  margin-right: auto;
+  font: 400 11px/1.4 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9c9890;
+}
+
+.legend-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-step b {
+  font: 400 12px/1 'Geist Mono', ui-monospace, monospace;
+  color: #f5c842;
+}
+
+.glyph {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+}
+
+.glyph-committed {
+  background: currentColor;
+}
+
+.glyph-planned {
+  border: 2px solid currentColor;
+}
+
+.glyph-optional {
+  border: 1px solid currentColor;
+}
+
+.glyph-guarded {
+  border: 1px dashed currentColor;
+}

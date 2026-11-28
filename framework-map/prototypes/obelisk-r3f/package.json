@@ -1,0 +1,23 @@
+{
+  "name": "obelisk-r3f-prototype",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Design prototype of the Obsidian Obelisk in React Three Fiber. Isolated from the production map: its own entry, its own build output.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "capture": "node scripts/capture.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}

@@ -8,12 +8,14 @@ The first version of this ticket was a tier index: eight flat rows beside the st
 
 **Status:** needs-info
 
-Wanted from the user before this can be specified:
+> **Open questions for the user.** This ticket cannot be specified or started until all four are answered. Write each answer under its question and then set the status to `ready-for-agent`.
 
-- What the obelisk shows: the eight titles, codes and counts on its faces, or something else
-- Where it stands in relation to the stack, and whether the stack moves for it
-- Whether it is a control that goes to a tier, as a tier title is today
-- What stands in its place on a phone held upright
+## Open questions
+
+- [ ] **Q1. What does the obelisk show?** The eight titles, codes and counts on its faces, or something else?
+- [ ] **Q2. Where does it stand?** In relation to the stack, and does the stack move for it?
+- [ ] **Q3. Is it a control?** Does choosing a part of it go to a tier, as choosing a tier title does today?
+- [ ] **Q4. What stands in its place on a phone held upright?**
 
 ## Comments
 

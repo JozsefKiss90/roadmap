@@ -1,0 +1,394 @@
+/* The panels of the prototype: flat, square, and in the tokens of DESIGN.md. */
+:root {
+  --stage: #0d0d0e;
+  --plate-top: #1a1b20;
+  --ink: #e6e2da;
+  --ink-strong: #0b0b0c;
+  --muted: #9c9890;
+  --rule: #26262a;
+  --rule-solid: #3c3c44;
+  --accent: #4df0b4;
+  --count: #f5c842;
+  --committed: rgba(0, 238, 27, 0.9);
+  --planned: rgba(51, 202, 255, 0.9);
+  --optional: #a49bc4;
+  --guarded: #ff537c;
+  --faded: rgba(255, 255, 255, 0.12);
+  --control: 32px;
+  color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--stage);
+  color: var(--ink);
+  font: 400 13px/20px 'Geist', system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.tag {
+  margin: 0;
+  font: 400 11px/16px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The rail */
+.rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 240px;
+  padding: 26px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: var(--stage);
+  border-right: 1px solid var(--rule);
+}
+
+.rail-icons {
+  width: 56px;
+  padding: 0;
+}
+
+.title {
+  margin: 0;
+  font: 400 32px/1.05 'Instrument Serif', serif;
+}
+
+.facts,
+.card-facts {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.facts > div,
+.card-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.facts dt,
+.card-facts dt {
+  font: 400 11px/20px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font: 400 11px/20px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  color: var(--count);
+}
+
+.card-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.stamp {
+  margin-top: auto;
+}
+
+/* The bar, in the two layouts under it */
+.bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--stage);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar-title {
+  font: 400 20px/1 'Instrument Serif', serif;
+  white-space: nowrap;
+}
+
+/* The breadcrumb */
+.crumbs {
+  position: absolute;
+  top: 25px;
+  left: 240px;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.crumbs > * {
+  pointer-events: auto;
+}
+
+.hud[data-layout='compact'] .crumbs {
+  left: 56px;
+}
+
+.hud[data-layout='upright'] .crumbs {
+  top: 52px;
+  left: 0;
+  height: 44px;
+  padding: 0 8px;
+  justify-content: flex-start;
+}
+
+.bar .crumbs {
+  position: static;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.crumb {
+  min-height: var(--control);
+  padding: 0 8px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 44px;
+}
+
+.crumb:hover {
+  background: var(--plate-top);
+  color: var(--ink);
+}
+
+.crumb[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.crumb-rule {
+  color: var(--muted);
+}
+
+.hud[data-layout='upright'] .crumb-name,
+.hud[data-layout='narrow'] .crumb-name {
+  display: none;
+}
+
+/* The legend */
+.legend {
+  position: absolute;
+  left: 273px;
+  bottom: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  min-height: 36px;
+  background: var(--stage);
+  border: 1px solid var(--rule);
+}
+
+.hud[data-layout='compact'] .legend {
+  left: 89px;
+}
+
+.legend-tag {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--ink);
+  color: var(--ink-strong);
+  font: 400 11px/16px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.legend-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 16px;
+  border-left: 1px solid var(--rule);
+  font-weight: 500;
+}
+
+button.legend-step:hover {
+  background: var(--plate-top);
+}
+
+button.legend-step[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+/* A mark's flat form, drawn from the same colours and widths as the top face of its cube */
+.square {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--stage);
+}
+
+.square-committed {
+  background: var(--committed);
+}
+
+.square-planned {
+  border: 2px solid var(--planned);
+}
+
+.square-optional {
+  border: 1px solid var(--optional);
+}
+
+.square-guarded {
+  --dash: 4px;
+  background:
+    linear-gradient(var(--guarded) 0 0) left top / var(--dash) 1px no-repeat,
+    linear-gradient(var(--guarded) 0 0) left top / 1px var(--dash) no-repeat,
+    linear-gradient(var(--guarded) 0 0) right top / var(--dash) 1px no-repeat,
+    linear-gradient(var(--guarded) 0 0) right top / 1px var(--dash) no-repeat,
+    linear-gradient(var(--guarded) 0 0) left bottom / var(--dash) 1px no-repeat,
+    linear-gradient(var(--guarded) 0 0) left bottom / 1px var(--dash) no-repeat,
+    linear-gradient(var(--guarded) 0 0) right bottom / var(--dash) 1px no-repeat,
+    linear-gradient(var(--guarded) 0 0) right bottom / 1px var(--dash) no-repeat;
+}
+
+.square-accent {
+  background: var(--accent);
+}
+
+.square-faded {
+  border: 1px solid var(--faded);
+}
+
+/* The hover label */
+.hover-label {
+  position: absolute;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 10px;
+  background: var(--stage);
+  border: 1px solid var(--rule-solid);
+  pointer-events: none;
+}
+
+.hover-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* The detail card */
+.card {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 360px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--stage);
+  border-left: 1px solid var(--rule);
+  overflow-y: auto;
+}
+
+.hud[data-layout='narrow'] .card {
+  top: 52px;
+  width: min(360px, 50%);
+}
+
+.hud[data-layout='upright'] .card {
+  inset: auto 0 0 0;
+  width: auto;
+  height: 45%;
+  padding: 20px 16px;
+  border-left: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.card-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: var(--control);
+  height: var(--control);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.card-close:hover {
+  background: var(--plate-top);
+  color: var(--ink);
+}
+
+.card-title {
+  margin: 0;
+  font: 600 20px/1.25 'Geist', system-ui, sans-serif;
+}
+
+.card-step {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-text {
+  margin: 0;
+  max-width: 60ch;
+}

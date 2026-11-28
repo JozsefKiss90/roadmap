@@ -8,12 +8,12 @@ This is stage 2 of `docs/agents/design-loop.md`. Writes go through the official 
 
 **Blocked by:** 20, 21
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [x] The file has a `_Blueprints` page and a `_Wireframes` page, and its file key is written under Comments
-- [ ] `_Blueprints` has no tier index row, tier index or tier picker component
-- [ ] `_Wireframes` has the desktop overview and the focused T6 tier at 1920×1080, with the plates where the baseline record puts them, each tier's title beside its plate in the stage, and the legend, the search and the detail panel placed
-- [ ] `_Wireframes` has the phone overview at 390×844 in the upright layout as built, with no picker
+- [ ] `_Blueprints` has no tier index row, tier index or tier picker component (Figma only; still open)
+- [x] The wireframes have the desktop overview and the focused T6 tier at 1920×1080, with the plates where the map draws them, each tier's title beside its plate in the stage, and the legend, the search and the detail panel placed (done as HTML, see the last comment)
+- [x] The wireframes have the phone overview at 390×844 in the upright layout as built, with no picker (done as HTML)
 - [x] Spacing, radius and fills are bound to variables in the `Wireframe` collection, with values from `DESIGN.md`
 - [x] Every `3D_STAGE` frame names a camera preset that exists in the scene spec, and carries the spec's path
 - [ ] The blueprint's "Before handing off" list passes on both pages
@@ -115,3 +115,33 @@ The user read the wireframes and rejected two things:
 7. Run the "Before handing off" list again and save new images of the screens.
 
 The node tables and the "Choices made" list in the first comment describe the rejected version.
+
+### 2026-11-28: the wireframes are made as HTML, because Figma takes no calls
+
+The Figma MCP still refuses every call on the Starter plan. At the user's word the wireframes were made another way. They are in `.scratch/framework-map/redesign/wireframes/`:
+
+| Screen | Size | Camera preset | Files |
+|---|---|---|---|
+| `3D_STAGE/DesktopOverview` | 1920×1080 | `stack` | `desktop-overview-1920x1080.html`, `.png` |
+| `3D_STAGE/FocusedTierT6` | 1920×1080 | `tier` | `focused-tier-T6-1920x1080.html`, `.png` |
+| `3D_STAGE/ClusterWithCard` | 1920×1080 | `cluster` | `cluster-with-card-1920x1080.html`, `.png` |
+| `3D_STAGE/PhoneOverview` | 390×844 | `stack` | `phone-overview-390x844.html`, `.png` |
+
+**How they are made.** `build-wireframes.mjs` in that folder opens the built map, reads where it draws each plate, cell, tier title, cluster name and panel, and draws the same places as a page. Nothing is moved. What it read is kept in `measured.json`, so the pages can be drawn again without opening the 3D map.
+
+**What is new in them.** A plate is a solid in the colours of `DESIGN.md`: a top face, the side faces that show and a rim line, 0.24 of a mark's pitch thick under its top face. On the phone a tier folded into several rows is drawn as its rows.
+
+**What they leave out.** The marks, the light and the reflection, which are ticket 23's. In the cluster screen the names the map draws at that distance are left out, because the map does not give their text to a script.
+
+**The detail card** shows only when a tool is chosen, and choosing one takes the map to the tool's cluster. So the card is shown on a cluster screen, and the T6 screen has none.
+
+**Blueprint rules kept.** Each element has its Figma layer name in `data-layer` (`3D_STAGE`, `HUD_SLOT`, `HUD_CARD`). Each stage has `data-cam-preset`, a key of the scene spec, and `data-scene-spec` with the spec's path. Colours are the tokens of `DESIGN.md`, as custom properties.
+
+**Checked by eye** against the baseline captures of the same views: the plates, the titles and the panels stand in the same places.
+
+**Not run.** The machine had almost no free memory during this work, and the 3D map lost WebGL in the headless browser several times. The pages were built over several runs from the kept measurements. `npm test` and `npm run typecheck` were not run again, since no source of the map changed.
+
+**For a person to decide.**
+
+- Whether these pages stand in for the Figma file from here on, or the Figma file is corrected when calls are allowed again (the seven steps of the comment above). Until then the Figma file shows the rejected design.
+- Ticket 26 asks that Figma agree with the map as built and that Framelink read it. If the pages stand in, that line and stage 3 of `docs/agents/design-loop.md` need another reader.
