@@ -192,7 +192,7 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
   const onSpots = useCallback((next: Spots) => setSpots(next), []);
   const ids = useMemo(() => tiers.map((tier) => tier.id), [tiers]);
   const cuts = useMemo(() => cutsOf(ids), [ids]);
-  const projected = view.selected ? null : view.holo;
+  const projected = view.selected || view.about ? null : view.holo;
 
   /** What a cut stands for: the power mark, a tier, or one of the icons. */
   const partOf = (cut: Cut) => {
@@ -203,7 +203,7 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
     if (tier) return { name: `Tier ${roman(tier.id)} · ${tier.label}`, on: view.tier === tier.id, press: () => (view.tier === tier.id ? goStack() : goTier(tier.id)) };
     const mark = cut.id as Mark;
     if (mark === 'legend') return { name: MARK_NAMES.legend, on: legend, press: () => setView({ legend: !legend }) };
-    return { name: MARK_NAMES[mark], on: projected === mark, press: () => setView({ holo: projected === mark ? null : mark, selected: null }) };
+    return { name: MARK_NAMES[mark], on: projected === mark, press: () => setView({ holo: projected === mark ? null : mark, selected: null, about: null }) };
   };
   /** With the stack off, only the power mark and the two modes can be pressed, and the other cuts are dark. */
   const always = (cut: Cut): boolean => cut.id === POWER || cut.id.startsWith('mode:');
@@ -231,7 +231,7 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
           }}
         >
           <Room key={view.theme} />
-          <Stone theme={view.theme} docked={power} cuts={cuts} onSpots={onSpots} tool={power && view.selected !== null} tiers={ids} tones={tones} />
+          <Stone theme={view.theme} docked={power} cuts={cuts} onSpots={onSpots} tool={power && (view.selected !== null || view.about !== null)} tiers={ids} tones={tones} />
         </Canvas>
         {spots && (
           <nav className="slots" aria-label="Marks of the obelisk">

@@ -17,6 +17,54 @@ declare module 'virtual:obelisk-data' {
     /** The needs it serves, and the phases they are scheduled in. */
     needs: string[];
     phases: string[];
+    /** The Lucide icon of its kind family, and the word on its gate badge, if it is gated. */
+    icon: import('../../../src/display').KindIcon;
+    badge: string | null;
+    tier: string;
+    cluster: string;
+    usedBy: string[];
+    operatedBy: string[];
+    hosting: string | null;
+    stream: string | null;
+    gate: string | null;
+    decisionSource: string;
+    /** The needs it is a best fit for, the clusters it implements, and the tools it overlaps with. */
+    bestFitFor: string[];
+    implements: string[];
+    overlap: { group: string; members: string[] } | null;
+    repo: string | null;
+    url: string | null;
+    stars: number | null;
+    lastCommit: string | null;
+    licence: string | null;
+    verification: string | null;
+    note: string | null;
+  }
+
+  export interface ClusterFacts {
+    label: string;
+    tier: string;
+    tools: number;
+    usedBy: string[];
+    operatedBy: string[];
+    hosting: string | null;
+    stream: string | null;
+    gate: string | null;
+    implementedBy: string[];
+    /** Its tools in the order its cell's grid is filled. */
+    order: string[];
+  }
+
+  export interface NeedFacts {
+    label: string;
+    domain: string | null;
+    phase: string | null;
+    verdict: string | null;
+    leadRole: string;
+    approach: string | null;
+    gap: string | null;
+    bestFits: string[];
+    others: string[];
   }
 
   export interface ObeliskData {
@@ -27,12 +75,13 @@ declare module 'virtual:obelisk-data' {
     metrics: StackMetrics;
     tools: Record<string, ToolFacts>;
     tiers: { id: string; label: string; tools: number }[];
-    clusters: Record<string, { label: string; tier: string; tools: number }>;
+    clusters: Record<string, ClusterFacts>;
     /** The seven filters, each with its values, their names and how many tools have each. */
     filters: { name: import('../../../src/state').FilterName; values: { value: string; label: string; tools: number }[] }[];
     /** The needs, under the phases they are scheduled in. */
     needs: { phase: string; needs: { id: string; label: string; tools: number }[] }[];
-    phases: { id: string; tools: number }[];
+    needInfo: Record<string, NeedFacts>;
+    phases: { id: string; tools: number; needs: number }[];
     generated: string;
   }
 

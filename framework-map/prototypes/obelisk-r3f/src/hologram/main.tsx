@@ -22,7 +22,6 @@ import type { WindowSize } from '../../../../src/page-layout';
 import '../../../../src/fonts.css';
 import '../marcellus.css';
 import { Hud } from '../Hud';
-import type { Emitter } from '../obelisk/Obelisk';
 import { Scene } from '../Scene';
 import { constants, makeStage, page, pageLayoutOf, underBar, wrapsAt } from '../stage';
 import { stepOut, useView } from '../store';
@@ -30,6 +29,7 @@ import '../styles.css';
 import { applyTheme } from '../theme';
 import { hang, isTurned, laidWindow } from '../turn';
 import { Bay } from './Bay';
+import type { Projected } from './Bay';
 import { Column, DOCKED, FILL, STONE_ASPECT } from './Column';
 import './hologram.css';
 
@@ -89,7 +89,7 @@ function App() {
   const tools = Object.keys(data.tools).length;
   // The cap projects the selected tool; otherwise the mark that is on projects its own.
   const power = view.power;
-  const emitter: Emitter | null = !power ? null : view.selected ? 'tool' : view.holo;
+  const emitter: Projected | null = !power ? null : view.selected ? 'tool' : (view.about?.type ?? view.holo);
   const layout = pageLayoutOf(map.size);
   // Under the bar the legend would lie on the stack, so there it is on only when asked for.
   const legend = view.legend ?? (layout === 'full' || layout === 'compact');
@@ -147,7 +147,7 @@ document.documentElement.style.setProperty('--stone-pad', `${ZONE.stonePad}px`);
 document.documentElement.style.setProperty('--panel-inset', `${ZONE.panelInset}px`);
 
 // The tier titles are drawn on a canvas, so the faces must be there before the first one is drawn.
-const faces = ['400 26px "Marcellus"', '400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '600 13px "Geist"'];
+const faces = ['400 26px "Marcellus"', '400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '500 12px "Geist"', '600 13px "Geist"'];
 void Promise.all(faces.map((face) => document.fonts.load(face)))
   .catch(() => undefined)
   .then(() => {

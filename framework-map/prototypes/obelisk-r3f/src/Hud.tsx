@@ -5,7 +5,7 @@
  * filters and outline are not rebuilt here.
  */
 import data from 'virtual:obelisk-data';
-import { DECISION_STEPS, STEP_NAMES } from '../../../src/display';
+import { DECISION_STEPS, fadedName, STEP_NAMES } from '../../../src/display';
 import type { DecisionStep } from '../../../src/display';
 import type { PageLayout, WindowSize } from '../../../src/page-layout';
 import { isFiltered } from '../../../src/state';
@@ -94,6 +94,9 @@ function Breadcrumb({ away = false }: { away?: boolean }) {
 /** The legend's squares keep the flat form of each mark: what the cubes show from above. */
 function Legend() {
   const view = useView();
+  // The faded state is named for what leaves tools out: a lens that leaves them out of reach, the filters, or both.
+  const outOfReach = view.lens !== null && view.lens.value !== null;
+  const filteredOut = view.only.length > 0 || isFiltered(view.filters);
   return (
     <div className="legend" role="group" aria-label="Decision class">
       <span className="legend-tag">Decision class</span>
@@ -114,10 +117,10 @@ function Legend() {
         <span className="square square-accent" aria-hidden="true" />
         Hover / selected
       </span>
-      {(view.only.length > 0 || isFiltered(view.filters) || (view.lens !== null && view.lens.value !== null)) && (
+      {(filteredOut || outOfReach) && (
         <span className="legend-step">
           <span className="square square-faded" aria-hidden="true" />
-          Filtered out
+          {fadedName(outOfReach, filteredOut)}
         </span>
       )}
     </div>

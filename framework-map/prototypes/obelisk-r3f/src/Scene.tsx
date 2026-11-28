@@ -22,6 +22,7 @@ import { Cubes } from './asset/Cubes';
 import type { CubeEvents, CubePlace } from './asset/Cubes';
 import { floorMaterial, GLASS, PLATE, REST_VIEW, stoneMaterial, studio } from './asset/glass';
 import { floorGeometry, plateGeometry } from './asset/Plate';
+import { Names } from './Names';
 import { outlineMaterial } from './outline';
 import { TOKENS } from './spec';
 import { ROMAN_FACE } from './roman';
@@ -216,7 +217,7 @@ function Studio() {
 }
 
 /** The plates of black glass. A click on one goes to its tier, or to the cell under the pointer on the focused plate. */
-function Plates({ stage, form }: { stage: Stage; form: Form }) {
+function Plates({ stage, form, quietly }: { stage: Stage; form: Form; quietly: boolean }) {
   const view = useView();
   const invalidate = useThree((state) => state.invalidate);
   const slabs = useMemo(
@@ -266,7 +267,7 @@ function Plates({ stage, form }: { stage: Stage; form: Form }) {
     const cell = cells.find(
       (each) => Math.abs(event.point.x - each.x) <= each.width / 2 && Math.abs(event.point.z - each.z) <= each.depth / 2,
     );
-    if (cell) goCluster(cell.cluster);
+    if (cell) goCluster(cell.cluster, null, quietly);
     else if (now.distance === 'cluster') goTier(tier);
   };
 
@@ -589,15 +590,19 @@ export function Scene({ stage, size, roomAtRight = false }: { stage: Stage; size
   const view = useView();
   // At the stack distance every row of a wrapped tier is a plate of its own; closer in, a tier lies on one plate.
   const form = view.distance === 'stack' ? stage.folded : stage.open;
+  const card = roomAtRight || (page.cardBeside && view.selected !== null);
+  // Under the bar a click on a cell goes to the cluster and opens nothing over the stack.
+  const quietly = page.bar !== null && underBar(size);
   return (
     <>
       <color attach="background" args={[TOKENS.stage]} />
       <Studio />
       <Rig stage={stage} size={size} roomAtRight={roomAtRight} />
-      <Plates stage={stage} form={form} />
+      <Plates stage={stage} form={form} quietly={quietly} />
       <Marks stage={stage} form={form} />
       <Outlines form={form} />
       <TierTitles stage={stage} size={size} roomAtRight={roomAtRight} />
+      <Names stage={stage} size={size} card={card} />
       <Probe stage={stage} form={form} />
     </>
   );

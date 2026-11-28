@@ -539,6 +539,108 @@
   background: var(--stage);
 }
 
+/* What a hologram tells of a tool, a cluster or a need: the parts of the production map's detail card. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eyebrow span {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.kind-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.part {
+  gap: 6px;
+}
+
+.part > .tag {
+  margin-bottom: 0;
+}
+
+.tool-step .tag {
+  font-size: 10px;
+}
+
+.tool-step .quiet {
+  flex: 1;
+}
+
+.pill {
+  flex: none;
+  align-self: flex-start;
+  padding: 1px 7px;
+  font: 400 10px/16px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--holo);
+  border: 1px solid var(--holo-line);
+}
+
+.inline {
+  color: var(--holo);
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--holo-line);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.inline:hover {
+  text-decoration-color: var(--holo);
+}
+
+.holo-body .card-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-end {
+  flex: none;
+  font: 400 10px/14px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.row-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+}
+
+.row[data-faded] {
+  opacity: 0.45;
+}
+
+.found {
+  display: contents;
+}
+
+.chip-alone {
+  flex: none;
+  align-self: flex-start;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /*
  * The light mode: ivory for the page and what is light on it, platinum and silver for the rules, and
  * their deeper shades for the text. The step colours are deeper and more saturated than on the dark

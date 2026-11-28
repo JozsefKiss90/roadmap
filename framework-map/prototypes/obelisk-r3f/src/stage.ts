@@ -270,6 +270,25 @@ export function placeAt(
   return { place: fit(inset.left - (constants.labelColumnPx - constants.labelCountPx), { sizes: constants, names: false }), names: false, nameScale: 1, restAngle };
 }
 
+/** The room of a window the picture is kept in: beside the rail, and clear of the detail card or the page's bay. */
+export function roomAt(size: WindowSize, card: boolean): Region {
+  const beside = pictureRoomAt(size, constants, { card, strip: false });
+  return card && page.bayPx !== null && beside.right < size.width ? { ...beside, right: size.width - page.bayPx } : beside;
+}
+
+/**
+ * Whether names stand over what is focused: the names of a focused tier's clusters, or of a focused
+ * cluster's tools. `placeAt` keeps their room where this says so.
+ */
+export function namesShownAt(size: WindowSize, at: { distance: 'stack' | 'tier' | 'cluster'; tier: string | null; cluster: string | null; card: boolean }): boolean {
+  // Under the bar a page with margins of its own there sets what is focused close under the bar, with no names.
+  if (page.bar && underBar(size)) return false;
+  const open = { card: at.card, strip: false };
+  if (at.distance === 'cluster' && at.cluster) return toolNamesFitAt(size, constants, open, listShape(data.clusters[at.cluster]!.tools, constants.toolListMostRows));
+  if (at.distance === 'tier' && at.tier) return clusterNamesFitAt(size, constants, open, Object.values(data.clusters).filter((cluster) => cluster.tier === at.tier).length);
+  return false;
+}
+
 export interface Limits {
   minTilt: number;
   maxTilt: number;

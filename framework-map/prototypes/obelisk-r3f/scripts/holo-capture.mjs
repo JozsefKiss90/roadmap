@@ -57,6 +57,18 @@ const shots = [
   },
   { name: 'hologram-light-switched-1920x1080', fragment: 'stack=on', ...desktop, act: (page) => page.getByRole('button', { name: 'Light mode' }).click() },
   { name: 'hologram-light-phone-844x390', fragment: 'stack=on&theme=light', width: 844, height: 390 },
+  // What the production map tells of clusters, tools and needs.
+  { name: 'hologram-names-tier-1920x1080', fragment: 'stack=on&tier=T3', ...desktop },
+  { name: 'hologram-names-cluster-1920x1080', fragment: 'stack=on&cluster=3D', ...desktop },
+  { name: 'hologram-about-cluster-1920x1080', fragment: 'stack=on&select=3D', ...desktop },
+  { name: 'hologram-about-tool-1920x1080', fragment: 'stack=on&select=tool:playwright-mcp-microsoft-playwright-mcp', ...desktop },
+  { name: 'hologram-about-need-1920x1080', fragment: 'stack=on&select=N01&lens=need:N01', ...desktop },
+  { name: 'hologram-lens-need-1920x1080', fragment: 'stack=on&holo=lens&lens=need:N01', ...desktop },
+  { name: 'hologram-lens-phase-1920x1080', fragment: 'stack=on&holo=lens&lens=phase:P1', ...desktop },
+  { name: 'hologram-filters-committed-1920x1080', fragment: 'stack=on&holo=filters&decision=Core v1|Core later|Build', ...desktop },
+  { name: 'hologram-outline-lens-1920x1080', fragment: 'stack=on&tier=T3&holo=outline&lens=role:T', ...desktop },
+  { name: 'hologram-light-names-cluster-1920x1080', fragment: 'stack=on&select=3D&theme=light', ...desktop },
+  { name: 'hologram-names-laptop-1536x730', fragment: 'stack=on&cluster=3D', width: 1536, height: 730 },
 ];
 
 const atRest = async (/** @type {import('playwright').Page} */ page) => {

@@ -24,12 +24,20 @@ export interface Lens {
 }
 const LENS_TYPES: Lens['type'][] = ['role', 'need', 'phase'];
 
+/** A cluster or a need the page tells of, as the production map's detail card does for one that is selected. */
+export interface About {
+  type: 'cluster' | 'need';
+  id: string;
+}
+
 export interface View {
   distance: 'stack' | 'tier' | 'cluster';
   tier: string | null;
   cluster: string | null;
   /** The selected tool's id. */
   selected: string | null;
+  /** The selected cluster or need. A selected tool takes its place. */
+  about: About | null;
   /** The steps left at full strength; every other mark fades. Empty for none faded. */
   only: DecisionStep[];
   /** The camera's range as a multiple of the fitted one, for a closer look than a click gives. */
@@ -72,7 +80,10 @@ function parse(fragment: string): View {
   const params = new URLSearchParams(fragment.replace(/^#/, ''));
   const select = params.get('select');
   const selected = select ? toolOf(select) : null;
-  const clusterId = params.get('cluster') ?? (selected ? (markOf(selected)?.cluster ?? null) : null);
+  // `select` names a tool, a cluster or a need, as in the production map.
+  const about: About | null =
+    !select || selected ? null : Object.hasOwn(data.clusters, select) ? { type: 'cluster', id: select } : Object.hasOwn(data.needInfo, select) ? { type: 'need', id: select } : null;
+  const clusterId = params.get('cluster') ?? (selected ? (markOf(selected)?.cluster ?? null) : about?.type === 'cluster' ? about.id : null);
   const cluster = clusterId && Object.hasOwn(data.clusters, clusterId) ? clusterId : null;
   const tierId = cluster ? data.clusters[cluster]!.tier : params.get('tier');
   const tier = tierId && data.tiers.some((each) => each.id === tierId) ? tierId : null;
@@ -86,6 +97,7 @@ function parse(fragment: string): View {
     tier,
     cluster,
     selected: cluster ? selected : null,
+    about: about?.type === 'cluster' && about.id !== cluster ? null : about,
     only: (params.get('only') ?? '').split(',').filter((step): step is DecisionStep => DECISION_STEPS.includes(step as DecisionStep)),
     zoom: Number.isFinite(zoom) && zoom > 0 ? Math.min(1.3, Math.max(0.4, zoom)) : 1,
     power: params.get('stack') === 'on',
@@ -102,6 +114,7 @@ function fragmentOf(view: View): string {
   if (view.cluster) params.set('cluster', view.cluster);
   else if (view.tier) params.set('tier', view.tier);
   if (view.selected) params.set('select', view.selected);
+  else if (view.about) params.set('select', view.about.id);
   if (view.only.length > 0) params.set('only', view.only.join(','));
   if (view.zoom !== 1) params.set('zoom', String(view.zoom));
   if (view.power) params.set('stack', 'on');
@@ -137,6 +150,8 @@ export const useHover = (): Hover | null => useSyncExternalStore(subscribe, getH
 
 export function setView(change: Partial<View>): void {
   view = { ...view, ...change };
+  // One thing is selected at a time: a tool takes the place of a cluster or a need.
+  if (change.selected && !('about' in change)) view.about = null;
   if (change.theme) {
     try {
       window.localStorage.setItem(THEME_KEY, change.theme);
@@ -155,14 +170,30 @@ export function setHover(next: Hover | null): void {
   tell();
 }
 
-export const goStack = (): void => setView({ distance: 'stack', tier: null, cluster: null, selected: null, zoom: 1 });
-export const goTier = (tier: string): void => setView({ distance: 'tier', tier, cluster: null, selected: null, zoom: 1 });
-export const goCluster = (cluster: string, selected: string | null = null): void =>
-  setView({ distance: 'cluster', tier: data.clusters[cluster]!.tier, cluster, selected, zoom: 1 });
+/** A selected need stays selected as the map moves; a selected cluster does not outlast its place. */
+const keptAbout = (): About | null => (view.about?.type === 'need' ? view.about : null);
+
+export const goStack = (): void => setView({ distance: 'stack', tier: null, cluster: null, selected: null, about: keptAbout(), zoom: 1 });
+export const goTier = (tier: string): void => setView({ distance: 'tier', tier, cluster: null, selected: null, about: keptAbout(), zoom: 1 });
+/** Goes to a cluster. With a tool, the tool is selected; without one the cluster is, unless `quietly`. */
+export const goCluster = (cluster: string, selected: string | null = null, quietly = false): void =>
+  setView({ distance: 'cluster', tier: data.clusters[cluster]!.tier, cluster, selected, about: selected ? null : quietly ? keptAbout() : { type: 'cluster', id: cluster }, zoom: 1 });
+
+/** Selects a need: its tools are traced, and the page tells of it. */
+export const showNeed = (need: string): void => setView({ lens: { type: 'need', value: need }, selected: null, about: { type: 'need', id: need } });
+
+/** Selects what an id names: a tool, a cluster or a need. */
+export function select(id: string): void {
+  const mark = markOf(id);
+  if (mark) goCluster(mark.cluster, id);
+  else if (Object.hasOwn(data.clusters, id)) goCluster(id);
+  else if (Object.hasOwn(data.needInfo, id)) showNeed(id);
+}
 
 /** Escape: closes the detail card first, then steps out one distance. */
 export function stepOut(): void {
   if (view.selected) setView({ selected: null });
+  else if (view.about) setView({ about: null });
   else if (view.distance === 'cluster' && view.tier) goTier(view.tier);
   else if (view.distance === 'tier') goStack();
 }

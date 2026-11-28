@@ -63,7 +63,7 @@ function App() {
 document.documentElement.style.background = TOKENS.stage;
 
 // The tier titles are drawn on a canvas, so the faces must be there before the first one is drawn.
-const faces = ['400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '600 13px "Geist"'];
+const faces = ['400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '500 12px "Geist"', '600 13px "Geist"'];
 void Promise.all(faces.map((face) => document.fonts.load(face)))
   .catch(() => undefined)
   .then(() => {
