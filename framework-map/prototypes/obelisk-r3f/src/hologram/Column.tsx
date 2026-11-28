@@ -1,7 +1,9 @@
 /**
  * Column: the obelisk, drawn on a canvas of its own. With the stack off it stands in the middle of
- * the page at its full size; with the stack on it stands where the rail stood, a little smaller. On
- * the way from one to the other it turns once about itself. The marks are cut into the stone and
+ * the page at its full size, seen level and straight from the front: only its front face shows, as
+ * a flat figure. With the stack on it stands where the rail stood, a little smaller, seen from the
+ * left and turned a little to the stack. On the way from one to the other it turns once about
+ * itself, and the camera goes from the one sight to the other. The marks are cut into the stone and
  * drawn with it; over each lies a button of the page with nothing drawn in it, so the marks can be
  * reached by pointer, by touch and by keyboard alike.
  */
@@ -27,10 +29,14 @@ interface Spot {
 type Spots = Record<string, Spot>;
 
 const FIELD = 22;
-/** The camera looks at the stone's front face from the left, as the asset page does, so the glass is lit the same way. */
+/** Beside the stack the camera looks at the stone's front face from the left, as the asset page does, so the glass is lit the same way. */
 const TOWARDS_CAMERA = new THREE.Vector3(-9.1, 2.35, 21.2).normalize();
-/** The stone is turned a little to the stack, so the tiers' names on its left face can be read. */
+/** With the stack off the camera stands level before the front face. */
+const FRONT = new THREE.Vector3(0, 0, 1);
+/** Beside the stack the stone is turned a little to it, so the tiers' names on its left face can be read. */
 const YAW = 0.21;
+/** How far the stone is turned at a place of its way: not at all in the middle of the page, and one whole turn more on the way. */
+const yawAt = (at: number): number => YAW * at + 2 * Math.PI * (1 - at);
 /** The size of the stone that stands beside the stack, as a share of its full size. */
 export const DOCKED = 0.88;
 /** The full stone's share of the canvas's height and of its width, at most. */
@@ -48,8 +54,9 @@ const UP = new THREE.Vector3(0, 1, 0);
 const TARGET = new THREE.Vector3(0, OBELISK.apex / 2, 0);
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Sets a camera so the whole stone stands in a canvas of this size, at a share of its full size. */
-function aim(camera: THREE.PerspectiveCamera, size: { width: number; height: number }, share: number): void {
+/** Sets a camera so the whole stone stands in a canvas of this size, as it stands at a place of its way: 0 in the middle of the page, 1 in its column. */
+function aim(camera: THREE.PerspectiveCamera, size: { width: number; height: number }, at: number): void {
+  const share = shareAt(at);
   const tan = Math.tan(THREE.MathUtils.degToRad(FIELD / 2));
   const aspect = size.width / size.height;
   // The foot of the shaft, seen cornerwise, is the widest the stone is drawn.
@@ -58,11 +65,15 @@ function aim(camera: THREE.PerspectiveCamera, size: { width: number; height: num
   camera.aspect = aspect;
   camera.near = 1;
   camera.far = range * 3;
-  camera.position.copy(TARGET).addScaledVector(TOWARDS_CAMERA, range);
+  camera.position.copy(TARGET).addScaledVector(sight.copy(FRONT).lerp(TOWARDS_CAMERA, at).normalize(), range);
   camera.lookAt(TARGET);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 }
+
+const sight = new THREE.Vector3();
+/** How far the studio is turned for the stone seen from the front: its tall softbox stands before the front face. */
+const FRONT_STUDIO = -Math.atan2(9, 16);
 
 const MODE_NAMES: Record<Theme, string> = { light: 'Light mode', dark: 'Dark mode' };
 
@@ -75,8 +86,6 @@ function Room() {
     const room = studio(gl, OBELISK_STUDIO);
     gl.setClearColor(GLASS.stage);
     scene.environment = room;
-    // The studio turns with the stone, twice as far, so each face still shows the softbox it showed unturned.
-    scene.environmentRotation.y = 2 * YAW;
     invalidate();
     return () => {
       scene.environment = null;
@@ -92,7 +101,9 @@ function Room() {
 }
 
 /** `at` is 0 for the stone in the middle of the page and 1 for the stone in its column. */
-const shareAt = (at: number): number => THREE.MathUtils.lerp(1, DOCKED, at);
+function shareAt(at: number): number {
+  return THREE.MathUtils.lerp(1, DOCKED, at);
+}
 
 /**
  * The stone and its camera. `docked` is whether it stands in its column; a change of it sends the
@@ -101,6 +112,7 @@ const shareAt = (at: number): number => THREE.MathUtils.lerp(1, DOCKED, at);
 function Stone({ docked, cuts, onSpots, theme, ...stone }: { docked: boolean; cuts: readonly Cut[]; onSpots: (spots: Spots) => void; theme: Theme; tool: boolean; tiers: readonly string[]; tones: Record<string, Tone> }) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const size = useThree((state) => state.size);
+  const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
   const turning = useRef<THREE.Group>(null);
   const way = useRef({ at: docked ? 1 : 0, from: 0, to: docked ? 1 : 0, since: 0, moving: false });
@@ -108,11 +120,14 @@ function Stone({ docked, cuts, onSpots, theme, ...stone }: { docked: boolean; cu
   const stand = useCallback(
     (at: number): void => {
       way.current.at = at;
-      aim(camera, size, shareAt(at));
-      if (turning.current) turning.current.rotation.y = YAW + 2 * Math.PI * (1 - at);
+      aim(camera, size, at);
+      if (turning.current) turning.current.rotation.y = yawAt(at);
+      // The studio turns with the stone, twice as far, so each face still shows the softbox it showed unturned.
+      // Seen from the front, the studio is turned so the front face shows the tall softbox.
+      scene.environmentRotation.y = THREE.MathUtils.lerp(FRONT_STUDIO, 2 * YAW, at);
       invalidate();
     },
-    [camera, size, invalidate],
+    [camera, size, scene, invalidate],
   );
 
   // A change of the place sets the stone going; a change of the canvas only draws it again where it is.
@@ -149,11 +164,11 @@ function Stone({ docked, cuts, onSpots, theme, ...stone }: { docked: boolean; cu
     stand(way.current.at);
     // The buttons lie where the cuts will be drawn once the stone stands.
     const standing = camera.clone();
-    aim(standing, size, shareAt(docked ? 1 : 0));
+    aim(standing, size, docked ? 1 : 0);
     const spots: Spots = Object.fromEntries(
         cuts.map((cut) => {
           const drawn = cutCorners(cut).map((corner) => {
-            const seen = corner.applyAxisAngle(UP, YAW).project(standing);
+            const seen = corner.applyAxisAngle(UP, docked ? YAW : 0).project(standing);
             return { x: ((seen.x + 1) / 2) * size.width, y: ((1 - seen.y) / 2) * size.height };
           });
           const xs = drawn.map((point) => point.x);
@@ -175,7 +190,7 @@ function Stone({ docked, cuts, onSpots, theme, ...stone }: { docked: boolean; cu
   }, [camera, size, docked, cuts, stand, onSpots]);
 
   return (
-    <group ref={turning} rotation-y={YAW}>
+    <group ref={turning} rotation-y={yawAt(docked ? 1 : 0)}>
       <Obelisk key={theme} {...stone} />
     </group>
   );
@@ -236,6 +251,8 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
         {spots && (
           <nav className="slots" aria-label="Marks of the obelisk">
             {cuts.map((cut) => {
+              // With the stack off the left face is out of sight, and its cuts have no button.
+              if (!power && cut.face === 'left') return null;
               const part = partOf(cut);
               return (
                 <button
