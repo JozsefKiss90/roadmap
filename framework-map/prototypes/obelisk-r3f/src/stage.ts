@@ -54,10 +54,14 @@ export interface Stage {
  * own bay, so no card takes room beside the picture; it has margins of its own at rest, and a bay
  * of its own width. `nameScales` are the sizes a tier's name is tried at, largest first, before the
  * names are left out: the stack page has the one size of the production map. `nameClearPx` is more
- * clear space asked between one label and the next than the production map asks.
+ * clear space asked between one label and the next than the production map asks. `bar` is for the
+ * windows whose layout has the bar: the margins of the stack at rest there, the clear space over a
+ * focused tier or cluster (this page draws no names over them, so it keeps no room for any), and
+ * whether a tier's title over its plate is written out in full.
  */
-export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number; roman: boolean } = {
+export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number; roman: boolean; bar: { inset: { top: number; right: number; bottom: number; left: number }; focusTopPx: number } | null } = {
   cardBeside: true,
+  bar: null,
   roman: false,
   inset: null,
   bayPx: null,
@@ -83,7 +87,19 @@ export function labelSizesAt(scale: number): TierLabelSizes {
 /** The margins the stack keeps at rest: the production map's, or the page's own beside the labels. */
 function insetsAt(size: WindowSize): { top: number; right: number; bottom: number; left: number } {
   const inset = restInsetsAt(size, constants);
-  return page.inset && !hasBar(pageLayoutAt(size, constants)) ? { ...inset, ...page.inset } : inset;
+  if (hasBar(pageLayoutAt(size, constants))) return page.bar ? page.bar.inset : inset;
+  return page.inset ? { ...inset, ...page.inset } : inset;
+}
+
+/**
+ * The camera's angle at rest. Under the bar the production map fits it to the room under its bar.
+ * A page with margins of its own there has more room, so it asks for a window that much taller.
+ */
+function restAngleOf(size: WindowSize, plates: readonly PlateLayout[]): { tiltDegrees: number; turnDegrees: number } {
+  if (!page.bar || !hasBar(pageLayoutAt(size, constants))) return restAngleAt(size, constants, plates);
+  const theirs = restInsetsAt(size, constants);
+  const taller = { width: size.width, height: size.height + theirs.top + theirs.bottom - page.bar.inset.top - page.bar.inset.bottom };
+  return restAngleAt(hasBar(pageLayoutAt(taller, constants)) ? taller : size, constants, plates);
 }
 
 const copy = <T extends object>(items: readonly T[]): T[] => items.map((item) => ({ ...item }));
@@ -174,15 +190,17 @@ export function placeAt(
     min: { x: rectangle.x - rectangle.width / 2, y: rectangle.y, z: rectangle.z - rectangle.depth / 2 },
     max: { x: rectangle.x + rectangle.width / 2, y: rectangle.y, z: rectangle.z + rectangle.depth / 2 },
   });
-  const restAngle = restAngleAt(size, constants, restPlates);
+  const restAngle = restAngleOf(size, restPlates);
   const margins = pictureMarginsAt(size, constants);
+  // Under the bar this page sets a focused plate or cell close under it, with no room kept for names.
+  const close = page.bar && underBar(size) ? page.bar.focusTopPx : null;
 
   const cell = at.distance === 'cluster' ? layout.cells.find((each) => each.cluster === at.cluster) : undefined;
   if (cell) {
     const shape = listShape(data.clusters[cell.cluster]!.tools, constants.toolListMostRows);
     const named = toolNamesFitAt(size, constants, open, shape);
     const listRoom = named ? shape.rows * constants.toolRowPx + constants.toolListGapPx : 0;
-    const region = inPicture(room.left + margins.side, room.top + margins.top + listRoom, room.right - margins.side, room.bottom - margins.bottom);
+    const region = inPicture(room.left + margins.side, room.top + (close ?? margins.top + listRoom), room.right - margins.side, room.bottom - margins.bottom);
     const place = placeToFit(flat(cell), frame, region, field, constants.clusterTiltDegrees, constants.clusterTurnDegrees, {
       mostPixelsPerUnit: constants.clusterMostPixelsPerUnit,
       align: 'top',
@@ -196,8 +214,8 @@ export function placeAt(
     const named = clusterNamesFitAt(size, constants, open, count);
     const region = inPicture(
       room.left + margins.side,
-      room.top + margins.top + (named ? staircaseHeight(count, constants.clusterRowPx, constants.clusterNameGapPx) : 0),
-      room.right - (named ? constants.tierInsetRightPx : margins.side),
+      room.top + (close ?? margins.top + (named ? staircaseHeight(count, constants.clusterRowPx, constants.clusterNameGapPx) : 0)),
+      room.right - (named && close === null ? constants.tierInsetRightPx : margins.side),
       room.bottom - margins.bottom,
     );
     const place = placeToFit(flat(plate), frame, region, field, constants.tierTiltDegrees, constants.tierTurnDegrees, {

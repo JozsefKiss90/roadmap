@@ -473,7 +473,7 @@ function TierTitles({ stage, size, roomAtRight }: { stage: Stage; size: WindowSi
         probe.letterSpacing = '0.1em';
         const mark = tierMark(tier.id);
         let text = `${mark} ${tier.label}`.toUpperCase();
-        while (text.length > mark.length && probe.measureText(text).width > roomPx) text = `${text.slice(0, -2).trimEnd()}…`;
+        while (!page.bar && text.length > mark.length && probe.measureText(text).width > roomPx) text = `${text.slice(0, -2).trimEnd()}…`;
         const title = drawTitle([{ text, font, colour: TOKENS.ink, top: 0, height: constants.tierTitlePx + 2, spacing: '0.1em' }], constants.tierTitlePx + 2, 'left');
         return { tier: tier.id, plate, title: { ...title, belowPx: -constants.countOverPlatePx } };
       }

@@ -46,6 +46,17 @@ function Rail({ layout }: { layout: PageLayout }) {
 }
 
 /** `away` leaves the crumbs out while the whole stack is shown: there they lead nowhere. */
+/** The bar of the page with the obelisk: it holds the breadcrumb alone, so it is there only while the breadcrumb is. */
+function CrumbBar() {
+  const view = useView();
+  if (view.distance === 'stack') return null;
+  return (
+    <header className="bar">
+      <Breadcrumb />
+    </header>
+  );
+}
+
 function Breadcrumb({ away = false }: { away?: boolean }) {
   const view = useView();
   const tier = view.tier ? data.tiers.find((each) => each.id === view.tier) : undefined;
@@ -179,15 +190,17 @@ export function Hud({ size, layout, bare = false, legend }: { size: WindowSize; 
   const bar = layout === 'narrow' || layout === 'upright';
   return (
     <div className="hud" data-layout={layout} style={askedWindow ? { inset: 'auto', left: -tileCorner.x, top: -tileCorner.y, width: askedWindow.width, height: askedWindow.height } : undefined}>
-      {bar ? (
+      {bar && bare ? (
+        <CrumbBar />
+      ) : bar ? (
         <header className="bar">
-          {!bare && <span className="bar-title">Agentic OS tool framework</span>}
-          {layout === 'narrow' && <Breadcrumb away={bare} />}
+          <span className="bar-title">Agentic OS tool framework</span>
+          {layout === 'narrow' && <Breadcrumb />}
         </header>
       ) : (
         !bare && <Rail layout={layout} />
       )}
-      {(!bar || layout === 'upright') && <Breadcrumb away={bare} />}
+      {(!bar || (layout === 'upright' && !bare)) && <Breadcrumb away={bare} />}
       {(legend ?? !bar) && <Legend />}
       <HoverLabel size={size} />
       {!bare && <DetailCard />}

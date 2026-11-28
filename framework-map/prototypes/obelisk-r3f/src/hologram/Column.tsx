@@ -12,6 +12,7 @@ import { GLASS, studio } from '../asset/glass';
 import { cutCorners, cutsOf, MARK_NAMES, Obelisk, OBELISK, OBELISK_STUDIO, POWER, tierCut } from '../obelisk/Obelisk';
 import type { Cut, Mark, Tone } from '../obelisk/Obelisk';
 import { roman } from '../roman';
+import { isTurned } from '../turn';
 import { goStack, goTier, reducedMotion, setView, useView } from '../store';
 
 /** Where a cut is drawn, in pixels of the canvas. */
@@ -180,6 +181,7 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
       <div className="stone">
         <Canvas
           aria-hidden="true"
+          resize={{ offsetSize: isTurned() }}
           frameloop="demand"
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: false }}

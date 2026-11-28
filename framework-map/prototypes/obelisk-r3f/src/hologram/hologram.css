@@ -497,3 +497,43 @@
     transition: none;
   }
 }
+
+/* Under the bar: the foot holds the title alone, and the breadcrumb names its tier and its cluster in full. */
+.page-foot[data-short='true'] span {
+  display: none;
+}
+
+.hud[data-layout] .bar .crumb-name {
+  display: inline;
+}
+
+.hud .bar {
+  height: auto;
+  min-height: 52px;
+  padding: 4px 8px;
+  background: none;
+  border-bottom: 0;
+  pointer-events: none;
+}
+
+.hud .bar .crumbs {
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.hud .bar .crumb {
+  flex: none;
+  max-width: 100%;
+  min-height: 32px;
+  font-size: 12px;
+  white-space: normal;
+  text-align: left;
+}
+
+/* Under the bar a focused tier may lie under the title: the title keeps a ground of its own there. */
+.page-foot[data-short='true'] {
+  left: 12px;
+  bottom: 8px;
+  padding: 4px 8px;
+  background: var(--stage);
+}

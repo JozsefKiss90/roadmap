@@ -37,6 +37,12 @@ const shots = [
   { name: 'hologram-laptop-1536x730', fragment: 'stack=on', width: 1536, height: 730 },
   { name: 'hologram-laptop-filters-1536x730', fragment: 'stack=on&holo=filters&kind=MCP server', width: 1536, height: 730 },
   { name: 'hologram-narrow-1180x800', fragment: 'stack=on&holo=filters', width: 1180, height: 800 },
+  { name: 'hologram-tablet-1024x768', fragment: 'stack=on', width: 1024, height: 768 },
+  { name: 'hologram-phone-844x390', fragment: 'stack=on', width: 844, height: 390 },
+  { name: 'hologram-phone-tier-844x390', fragment: 'stack=on&tier=T3', width: 844, height: 390 },
+  { name: 'hologram-phone-cluster-844x390', fragment: 'stack=on&tier=T6&cluster=6D', width: 844, height: 390 },
+  { name: 'hologram-phone-alone-844x390', fragment: '', width: 844, height: 390 },
+  { name: 'hologram-turned-390x844', fragment: 'stack=on', width: 390, height: 844 },
 ];
 
 const atRest = async (/** @type {import('playwright').Page} */ page) => {

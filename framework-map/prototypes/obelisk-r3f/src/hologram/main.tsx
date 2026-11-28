@@ -25,9 +25,10 @@ import { Hud } from '../Hud';
 import type { Emitter } from '../obelisk/Obelisk';
 import { Scene } from '../Scene';
 import { TOKENS } from '../spec';
-import { constants, makeStage, page, pageLayoutOf, wrapsAt } from '../stage';
+import { constants, makeStage, page, pageLayoutOf, underBar, wrapsAt } from '../stage';
 import { stepOut, useView } from '../store';
 import '../styles.css';
+import { hang, isTurned, laidWindow } from '../turn';
 import { Bay } from './Bay';
 import { Column, DOCKED, FILL, STONE_ASPECT } from './Column';
 import './hologram.css';
@@ -40,16 +41,17 @@ const ZONE = { bay: 320, stonePad: 10, panelInset: 16 };
 page.cardBeside = false;
 page.inset = { top: 40, right: 14, bottom: 34 };
 page.roman = true;
+// Under the bar the stack has the window to itself: the bar is there only for a tier or a cluster, and the foot holds the title alone.
+page.bar = { inset: { top: 30, right: 12, bottom: 20, left: 16 }, focusTopPx: 14 };
 page.bayPx = ZONE.bay;
 page.nameScales = [1, 0.86, 0.72, 0.6, 0.5];
 page.nameClearPx = 10;
 
 /** The stone at its full size fills the window's height; this is the width its picture needs, within reason. */
-const stoneWidthAt = (height: number): number => Math.min(340, Math.max(170, Math.round(((height - 2 * ZONE.stonePad) * FILL.height * STONE_ASPECT) / FILL.width)));
+const stoneWidthAt = (height: number, least: number): number => Math.min(340, Math.max(least, Math.round(((height - 2 * ZONE.stonePad) * FILL.height * STONE_ASPECT) / FILL.width)));
 
 const TIERS = data.tiers.map((tier) => ({ id: tier.id, label: tier.label }));
 
-const windowNow = (): WindowSize => ({ width: window.innerWidth, height: window.innerHeight });
 
 /** The window the scene is laid out for, and how much of its left lies off the page. */
 function mapWindow(size: WindowSize, zone: number): { size: WindowSize; rail: number } {
@@ -61,10 +63,10 @@ function mapWindow(size: WindowSize, zone: number): { size: WindowSize; rail: nu
 }
 
 function App() {
-  const [size, setSize] = useState(windowNow);
+  const [size, setSize] = useState(laidWindow);
   const view = useView();
   useEffect(() => {
-    const onResize = (): void => setSize(windowNow());
+    const onResize = (): void => setSize(laidWindow());
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') stepOut();
     };
@@ -76,7 +78,8 @@ function App() {
     };
   }, []);
   // The column kept for the stone beside the stack is as wide as the smaller stone that stands there.
-  const stoneWidth = stoneWidthAt(size.height);
+  // A small window keeps no more room for the stone than its picture and its buttons need.
+  const stoneWidth = stoneWidthAt(size.height, size.width < constants.narrowBelowPx ? 104 : 170);
   const column = Math.round(stoneWidth * DOCKED);
   const map = useMemo(() => mapWindow(size, column), [size, column]);
   const wrapped = wrapsAt(map.size);
@@ -88,6 +91,8 @@ function App() {
   const layout = pageLayoutOf(map.size);
   // Under the bar the legend would lie on the stack, so there it is on only when asked for.
   const legend = view.legend ?? (layout === 'full' || layout === 'compact');
+  const bar = underBar(map.size);
+  useLayoutEffect(() => hang(document.getElementById('app')!, size), [size]);
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     root.setProperty('--column', `${column}px`);
@@ -109,6 +114,7 @@ function App() {
           >
             <Canvas
               key={wrapped ? 'wrapped' : 'flat'}
+              resize={{ offsetSize: isTurned() }}
               frameloop="demand"
               dpr={[1, 2]}
               gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: NeutralToneMapping, toneMappingExposure: 1 }}
@@ -124,7 +130,7 @@ function App() {
         <Bay emitter={emitter} />
         <Column legend={legend} power={power} tiers={TIERS} />
       </div>
-      <header className="page-foot" data-on={power}>
+      <header className="page-foot" data-on={power} data-short={bar}>
         <h1>Agentic OS tool framework</h1>
         <span>Obelisk · holograms</span>
         <span>
