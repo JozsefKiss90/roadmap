@@ -1,10 +1,11 @@
 /**
  * Bay: the part of the page the obelisk projects into. It shows one hologram at a time: the search,
  * the lens, the filters or the outline, as the slot that is on asks, or the selected tool, which the
- * cap projects. Each is a flat panel of the page drawn as light: thin lines, no fill, no shadow.
+ * cap projects. Each is text laid straight on the page, over the stack: no panel, no fill, no border
+ * but round what can be pressed.
  * What they change is the same view the stack reads, so a lens or a filter fades the cubes at once.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import data from 'virtual:obelisk-data';
 import { STEP_NAMES } from '../../../../src/display';
@@ -294,53 +295,28 @@ function Reach() {
   );
 }
 
-/** Where the hologram stands in the bay, from the top of the page: the light is drawn to its edge. */
-export interface PanelBox {
-  top: number;
-  bottom: number;
-}
-
-export function Bay({ emitter, onPanel }: { emitter: Emitter | null; onPanel: (box: PanelBox | null) => void }) {
+export function Bay({ emitter }: { emitter: Emitter | null }) {
   const view = useView();
-  const panel = useRef<HTMLDivElement>(null);
-  // The hologram is as tall as what it shows, so its box is measured again whenever that changes.
-  useLayoutEffect(() => {
-    const element = panel.current;
-    if (!element) return onPanel(null);
-    const tell = (): void => onPanel({ top: element.offsetTop, bottom: element.offsetTop + element.offsetHeight });
-    tell();
-    const watch = new ResizeObserver(tell);
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, [emitter, onPanel]);
   const close = (): void => (emitter === 'tool' ? setView({ selected: null }) : setView({ holo: null }));
+  if (!emitter) return null;
   return (
     <section className="bay" aria-label="Holograms">
-      {emitter ? (
-        // The key makes the panel anew when another emitter comes on, so its light draws in again.
-        <div key={emitter} ref={panel} className="holo" data-emitter={emitter}>
-          <header className="holo-head">
-            <h2 className="holo-name">{EMITTER_NAMES[emitter]}</h2>
-            <button type="button" className="holo-close" aria-label={emitter === 'tool' ? 'Close the tool' : `Turn the ${EMITTER_NAMES[emitter].toLowerCase()} hologram off`} onClick={close}>
-              ×
-            </button>
-          </header>
-          <div className="holo-body">
-            {emitter === 'search' && <SearchPanel />}
-            {emitter === 'lens' && <LensPanel />}
-            {emitter === 'filters' && <FiltersPanel />}
-            {emitter === 'outline' && <OutlinePanel />}
-            {emitter === 'tool' && view.selected && <ToolPanel id={view.selected} />}
-          </div>
-          <Reach />
+      <div key={emitter} className="holo" data-emitter={emitter}>
+        <header className="holo-head">
+          <h2 className="holo-name">{EMITTER_NAMES[emitter]}</h2>
+          <button type="button" className="holo-close" aria-label={emitter === 'tool' ? 'Close the tool' : `Turn the ${EMITTER_NAMES[emitter].toLowerCase()} hologram off`} onClick={close}>
+            ×
+          </button>
+        </header>
+        <div className="holo-body">
+          {emitter === 'search' && <SearchPanel />}
+          {emitter === 'lens' && <LensPanel />}
+          {emitter === 'filters' && <FiltersPanel />}
+          {emitter === 'outline' && <OutlinePanel />}
+          {emitter === 'tool' && view.selected && <ToolPanel id={view.selected} />}
         </div>
-      ) : (
-        <div className="holo-off">
-          <p className="tag">No hologram</p>
-          <p className="quiet">Choose a slot on the obelisk: search, lens, filters or outline.</p>
-          <Reach />
-        </div>
-      )}
+        <Reach />
+      </div>
     </section>
   );
 }

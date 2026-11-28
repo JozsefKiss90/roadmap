@@ -1,4 +1,4 @@
-/* The obelisk asset page: the row of emitters under the stone. The rest is asset.css. */
+/* The obelisk asset page: the one switch under the stone. The rest is asset.css. */
 .emitters {
   pointer-events: auto;
 }
@@ -20,21 +20,6 @@
 .emitter:hover {
   color: #e6e2da;
   background: #1a1b20;
-}
-
-.emitter i {
-  width: 14px;
-  height: 4px;
-  background: #1f4a3c;
-}
-
-.emitter[aria-pressed='true'] {
-  color: #e6e2da;
-  border-color: #4df0b4;
-}
-
-.emitter[aria-pressed='true'] i {
-  background: #4df0b4;
 }
 
 .emitter:focus-visible {

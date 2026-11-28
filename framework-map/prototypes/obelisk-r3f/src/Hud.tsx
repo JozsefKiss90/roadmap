@@ -172,8 +172,8 @@ function DetailCard() {
   );
 }
 
-/** `bare` leaves out the rail and the detail card: the page with the obelisk shows both another way. */
-export function Hud({ size, layout, bare = false }: { size: WindowSize; layout: PageLayout; bare?: boolean }) {
+/** `bare` leaves out the rail and the detail card: the page with the obelisk shows both another way, and says itself whether the legend is on. */
+export function Hud({ size, layout, bare = false, legend }: { size: WindowSize; layout: PageLayout; bare?: boolean; legend?: boolean }) {
   const bar = layout === 'narrow' || layout === 'upright';
   return (
     <div className="hud" data-layout={layout} style={askedWindow ? { inset: 'auto', left: -tileCorner.x, top: -tileCorner.y, width: askedWindow.width, height: askedWindow.height } : undefined}>
@@ -186,7 +186,7 @@ export function Hud({ size, layout, bare = false }: { size: WindowSize; layout: 
         !bare && <Rail layout={layout} />
       )}
       {(!bar || layout === 'upright') && <Breadcrumb />}
-      {!bar && <Legend />}
+      {(legend ?? !bar) && <Legend />}
       <HoverLabel size={size} />
       {!bare && <DetailCard />}
     </div>

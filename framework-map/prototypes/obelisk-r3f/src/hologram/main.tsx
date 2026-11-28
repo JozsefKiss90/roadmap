@@ -1,15 +1,17 @@
 /**
  * The stack with the obelisk in the rail's place. The obelisk is no part of the tier plates: it
- * stands in a column of its own at the right of the page, under the title, and projects what the
- * rail held (search, lens, filters, outline) and the selected tool as flat holograms into the bay
- * beside it. The stack is the same scene as on the stack page, drawn in the room that is left.
+ * stands in a column of its own at the right of the page, as tall as the window, and projects what
+ * the rail held (search, lens, filters, outline) and the selected tool as flat holograms into the
+ * bay beside it. The bay has no ground of its own: the stack is drawn under it, up to the column,
+ * and keeps its picture clear of the bay while a hologram is on, as it does for the detail card.
+ * The title lies in one line at the foot of the page, under the legend.
  *
  * The scene lays its picture out for a window with a rail at its left. Here that window is the room
- * left of the bay with the rail's width added, and it is hung so the rail's part of it lies off the
- * page: the camera arithmetic is the production map's, untouched.
+ * left of the column with the rail's width added, and it is hung so the rail's part of it lies off
+ * the page: the camera arithmetic is the production map's, with this page's own margins.
  */
 import { Canvas } from '@react-three/fiber';
-import { StrictMode, useCallback, useEffect, useMemo, useState } from 'react';
+import { StrictMode, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NeutralToneMapping } from 'three';
 import data from 'virtual:obelisk-data';
@@ -24,17 +26,22 @@ import { constants, makeStage, page, pageLayoutOf, wrapsAt } from '../stage';
 import { stepOut, useView } from '../store';
 import '../styles.css';
 import { Bay } from './Bay';
-import type { PanelBox } from './Bay';
-import { Column } from './Column';
-import type { Spots } from './Column';
+import { Column, FILL, STONE_ASPECT } from './Column';
 import './hologram.css';
 
-page.cardBeside = false;
+/** The bay the obelisk projects into, the clear space round the stone in its column, and round a hologram in the bay. */
+const ZONE = { bay: 320, stonePad: 10, panelInset: 16 };
 
-/** The column the obelisk stands in, the bay it projects into, and where the stone's canvas begins and ends in the column. */
-const ZONE = { column: 240, bay: 360, stoneTop: 132, stoneBottom: 64, panelInset: 16, panelGap: 28 };
-/** Under this width the bay lies over the stack and takes no room from it. */
-const BAY_BESIDE_FROM = 1280;
+// The stack's margins on this page: the legend and the title lie at the lower left, under the tier
+// labels, so the stack may come nearer the foot of the window than on the stack page.
+page.cardBeside = false;
+page.inset = { top: 60, right: 28, bottom: 44 };
+page.bayPx = ZONE.bay;
+page.nameScales = [1, 0.86, 0.72, 0.6, 0.5];
+page.nameClearPx = 10;
+
+/** The column is as wide as the stone that fills the window's height needs, within reason. */
+const columnAt = (height: number): number => Math.min(300, Math.max(150, Math.round(((height - 2 * ZONE.stonePad) * FILL.height * STONE_ASPECT) / FILL.width)));
 
 const windowNow = (): WindowSize => ({ width: window.innerWidth, height: window.innerHeight });
 
@@ -47,28 +54,8 @@ function mapWindow(size: WindowSize, zone: number): { size: WindowSize; rail: nu
   return { size: { width: Math.max(320, size.width - zone), height: size.height }, rail: 0 };
 }
 
-/** The light from an emitter to the edge of the hologram, drawn on the page. */
-function Light({ spot, panel, height }: { spot: Spots[Emitter]; panel: PanelBox; height: number }) {
-  const edge = ZONE.bay - ZONE.panelGap;
-  const from = { x: ZONE.bay + spot.x, top: ZONE.stoneTop + spot.top, bottom: ZONE.stoneTop + spot.bottom };
-  return (
-    <svg className="light" width={ZONE.bay + ZONE.column} height={height} aria-hidden="true">
-      <defs>
-        <linearGradient id="light-fade" gradientUnits="userSpaceOnUse" x1={from.x} y1="0" x2={edge} y2="0">
-          <stop offset="0" stopColor="#4df0b4" stopOpacity="0.34" />
-          <stop offset="1" stopColor="#4df0b4" stopOpacity="0.04" />
-        </linearGradient>
-      </defs>
-      <polygon points={`${from.x},${from.top} ${edge},${panel.top} ${edge},${panel.bottom} ${from.x},${from.bottom}`} fill="url(#light-fade)" />
-      <line x1={from.x} y1={from.top} x2={edge} y2={panel.top} />
-      <line x1={from.x} y1={from.bottom} x2={edge} y2={panel.bottom} />
-    </svg>
-  );
-}
-
 function App() {
   const [size, setSize] = useState(windowNow);
-  const [spots, setSpots] = useState<Spots | null>(null);
   const view = useView();
   useEffect(() => {
     const onResize = (): void => setSize(windowNow());
@@ -82,16 +69,23 @@ function App() {
       window.removeEventListener('keydown', onKey);
     };
   }, []);
-  const floating = size.width < BAY_BESIDE_FROM;
-  const map = useMemo(() => mapWindow(size, ZONE.column + (floating ? 0 : ZONE.bay)), [size, floating]);
+  const column = columnAt(size.height);
+  const map = useMemo(() => mapWindow(size, column), [size, column]);
   const wrapped = wrapsAt(map.size);
   const stage = useMemo(() => makeStage(wrapped), [wrapped]);
   const tools = Object.keys(data.tools).length;
-  // The cap projects the selected tool; otherwise the slot that is on projects its own.
+  // The cap projects the selected tool; otherwise the mark that is on projects its own.
   const emitter: Emitter | null = view.selected ? 'tool' : view.holo;
-  const onSpots = useCallback((next: Spots) => setSpots(next), []);
-  const [panel, setPanel] = useState<PanelBox | null>(null);
-  const onPanel = useCallback((next: PanelBox | null) => setPanel((before) => (before?.top === next?.top && before?.bottom === next?.bottom ? before : next)), []);
+  const layout = pageLayoutOf(map.size);
+  // Under the bar the legend would lie on the stack, so there it is on only when asked for.
+  const legend = view.legend ?? (layout === 'full' || layout === 'compact');
+  useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--column', `${column}px`);
+    root.setProperty('--rail', `${map.rail}px`);
+    // The legend keeps clear of the column, and of the bay while a hologram is on.
+    root.setProperty('--legend-room', `${Math.max(200, size.width - column - (emitter ? ZONE.bay : 0) - 40)}px`);
+  }, [column, map.rail, size.width, emitter]);
   return (
     <>
       <main className="map" style={{ width: map.size.width - map.rail }}>
@@ -108,28 +102,30 @@ function App() {
               gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: NeutralToneMapping, toneMappingExposure: 1 }}
               camera={{ manual: true, fov: constants.fieldOfViewDegrees, near: 1, far: 5000, position: [300, 700, 900] }}
             >
-              <Scene stage={stage} size={map.size} />
+              <Scene stage={stage} size={map.size} roomAtRight={emitter !== null} />
             </Canvas>
           </div>
-          <Hud size={map.size} layout={pageLayoutOf(map.size)} bare />
+          <Hud size={map.size} layout={layout} bare legend={legend} />
         </div>
       </main>
-      <div className="zone" data-floating={floating} data-on={emitter !== null} style={{ width: ZONE.bay + ZONE.column }}>
-        <Bay emitter={emitter} onPanel={onPanel} />
-        <Column active={emitter} spots={spots} onSpots={onSpots} />
-        {emitter && spots && panel && <Light spot={spots[emitter]} panel={panel} height={size.height} />}
+      <div className="zone" style={{ width: ZONE.bay + column }}>
+        <Bay emitter={emitter} />
+        <Column legend={legend} />
       </div>
+      <header className="page-foot">
+        <h1>Agentic OS tool framework</h1>
+        <span>Obelisk · holograms</span>
+        <span>
+          Data {data.generated} · Build {__BUILD_ID__}
+        </span>
+      </header>
     </>
   );
 }
 
 document.documentElement.style.background = TOKENS.stage;
-document.documentElement.style.setProperty('--column', `${ZONE.column}px`);
-document.documentElement.style.setProperty('--bay', `${ZONE.bay}px`);
-document.documentElement.style.setProperty('--stone-top', `${ZONE.stoneTop}px`);
-document.documentElement.style.setProperty('--stone-bottom', `${ZONE.stoneBottom}px`);
+document.documentElement.style.setProperty('--stone-pad', `${ZONE.stonePad}px`);
 document.documentElement.style.setProperty('--panel-inset', `${ZONE.panelInset}px`);
-document.documentElement.style.setProperty('--panel-gap', `${ZONE.panelGap}px`);
 
 // The tier titles are drawn on a canvas, so the faces must be there before the first one is drawn.
 const faces = ['400 26px "Instrument Serif"', '400 11px "Geist Mono"', '400 13px "Geist"', '600 13px "Geist"'];

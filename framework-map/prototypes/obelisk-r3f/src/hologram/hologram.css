@@ -1,13 +1,12 @@
 /*
- * The page with the obelisk: the stack's room, the bay and the column. The panels of the stack keep
- * the flat tokens of styles.css. The bay alone is drawn as light: Signal Mint lines on the stage, a
- * faint grain of scan lines, no fill and no shadow.
+ * The page with the obelisk: the stack's room, the bay and the column. The bay has no ground and no
+ * frame: a hologram is text laid on the page over the stack, in Signal Mint where it is on. Only
+ * what can be pressed has a border, and nothing has a fill. The legend is smaller than on the stack
+ * page, and the title lies under it in one line.
  */
 :root {
   --holo: #4df0b4;
   --holo-line: rgba(77, 240, 180, 0.34);
-  --holo-faint: rgba(77, 240, 180, 0.14);
-  --holo-wash: rgba(77, 240, 180, 0.07);
 }
 
 /* The stack's room, with the window the scene is laid out for hung in it */
@@ -43,39 +42,19 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--column);
-  padding: 26px 20px 20px;
   background: var(--stage);
-  border-left: 1px solid var(--rule);
-}
-
-/* The title stands over the light that crosses the column. */
-.column .title,
-.column .tag {
-  position: relative;
-  z-index: 2;
-}
-
-.column .tag {
-  margin-top: 14px;
 }
 
 .stone {
   position: absolute;
-  inset: var(--stone-top) 0 var(--stone-bottom) 0;
+  inset: var(--stone-pad) 0;
 }
 
 .stone canvas {
   display: block;
 }
 
-.column .stamp {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  margin: 0;
-}
-
-/* A slot of the stone: a button of the page over its picture, with its name cut above it */
+/* A mark of the stone: a button of the page over its picture, with nothing drawn in it */
 .slots {
   position: absolute;
   inset: 0;
@@ -83,99 +62,93 @@
 
 .slot {
   position: absolute;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  font: 400 10px/14px 'Geist Mono', ui-monospace, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
-.slot:hover,
-.slot[aria-pressed='true'] {
-  color: var(--holo);
-}
-
-/* The light from the emitter to the hologram */
-.light {
-  z-index: 1;
-  position: absolute;
-  inset: 0 auto auto 0;
-  pointer-events: none;
-}
-
-.light line {
-  stroke: var(--holo);
-  stroke-opacity: 0.4;
-  stroke-width: 1;
+.slot:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .bay {
   position: absolute;
   inset: 0 var(--column) 0 0;
-  background: var(--stage);
-  border-left: 1px solid var(--rule);
+  pointer-events: none;
 }
 
-/* Under the width the bay stands beside the stack at, it lies over the stack, and only while a hologram is on. */
-.zone[data-floating='true'] .bay {
-  border-right: 0;
+.zone > .bay {
+  pointer-events: none;
 }
 
-.zone[data-floating='true'][data-on='false'] .bay {
-  display: none;
+/* The legend, smaller, and the title under it in one line */
+.hud .legend {
+  left: calc(var(--rail) + 20px);
+  bottom: 38px;
+  max-width: var(--legend-room);
+  min-height: 26px;
+}
+
+.hud .legend-tag {
+  padding: 4px 8px;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.hud .legend-step {
+  gap: 7px;
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.hud .legend .square {
+  width: 10px;
+  height: 10px;
+}
+
+.page-foot {
+  position: fixed;
+  left: 20px;
+  bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  max-width: var(--legend-room);
+  overflow: hidden;
+  white-space: nowrap;
+  font: 400 10px/14px 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-foot h1 {
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
 }
 
 /* A hologram */
-.holo,
-.holo-off {
+.holo {
   position: absolute;
-  inset: var(--panel-inset) var(--panel-gap) var(--panel-inset) var(--panel-inset);
+  inset: var(--panel-inset);
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
 .holo {
+  --control: 28px;
   bottom: auto;
   max-height: calc(100% - 2 * var(--panel-inset));
-  border: 1px solid var(--holo-line);
-  border-right-color: var(--holo);
-  background: repeating-linear-gradient(to bottom, var(--holo-wash) 0 1px, transparent 1px 4px);
-  animation: project 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  pointer-events: auto;
+  font-size: 12px;
+  line-height: 18px;
 }
 
-/* The light draws the panel from the edge it reaches first. */
-@keyframes project {
-  from {
-    clip-path: inset(0 0 0 100%);
-    opacity: 0.2;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (pointer: coarse) {
   .holo {
-    animation: none;
+    --control: 44px;
   }
-}
-
-.holo-off {
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 1px dashed var(--rule-solid);
-}
-
-.holo-off .reach {
-  position: absolute;
-  inset: auto 0 0 0;
-  border-top-color: var(--rule);
 }
 
 .holo-head {
@@ -185,12 +158,11 @@
   justify-content: space-between;
   min-height: 44px;
   padding: 0 4px 0 16px;
-  border-bottom: 1px solid var(--holo-line);
 }
 
 .holo-name {
   margin: 0;
-  font: 400 11px/16px 'Geist Mono', ui-monospace, monospace;
+  font: 400 10px/16px 'Geist Mono', ui-monospace, monospace;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--holo);
@@ -206,7 +178,6 @@
 
 .holo-close:hover {
   color: var(--holo);
-  background: var(--holo-faint);
 }
 
 .holo-body {
@@ -225,11 +196,14 @@
   flex: none;
   margin: 0;
   padding: 10px 16px;
-  border-top: 1px solid var(--holo-line);
+}
+
+.holo .tag {
+  font-size: 10px;
 }
 
 .count {
-  font: 400 11px/16px 'Geist Mono', ui-monospace, monospace;
+  font: 400 10px/16px 'Geist Mono', ui-monospace, monospace;
   letter-spacing: 0.06em;
   color: var(--count);
 }
@@ -264,17 +238,14 @@
   min-height: var(--control);
   padding: 4px 8px;
   text-align: left;
-  border-left: 1px solid transparent;
 }
 
 .row:hover {
-  background: var(--holo-faint);
+  color: #fff;
 }
 
 .row[aria-current='true'],
 .row[aria-pressed='true'] {
-  border-left-color: var(--holo);
-  background: var(--holo-faint);
   color: var(--holo);
 }
 
@@ -306,7 +277,6 @@
 
 .twigs {
   margin-left: 14px;
-  border-left: 1px solid var(--holo-faint);
 }
 
 /* The search field */
@@ -317,7 +287,7 @@
 
 .field input {
   width: 100%;
-  height: 36px;
+  height: 32px;
   padding: 0 10px;
   font: inherit;
   color: var(--ink);
@@ -357,12 +327,11 @@
 
 .segment:hover {
   color: var(--ink);
-  background: var(--holo-faint);
 }
 
 .segment[aria-checked='true'] {
-  color: var(--ink-strong);
-  background: var(--holo);
+  color: var(--holo);
+  outline: 1px solid var(--holo);
 }
 
 /* The filters */
@@ -381,7 +350,7 @@
 }
 
 .text-button:hover:enabled {
-  background: var(--holo-faint);
+  border-color: var(--holo);
 }
 
 .text-button:disabled {
@@ -404,21 +373,19 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  padding: 2px 8px;
+  gap: 7px;
+  min-height: 24px;
+  padding: 1px 7px;
   text-align: left;
-  border: 1px solid var(--holo-faint);
+  border: 1px solid var(--holo-line);
 }
 
 .chip:hover {
-  border-color: var(--holo-line);
-  background: var(--holo-faint);
+  border-color: var(--holo);
 }
 
 .chip[aria-pressed='true'] {
   border-color: var(--holo);
-  background: var(--holo-faint);
   color: var(--holo);
 }
 
@@ -431,7 +398,7 @@
 /* The selected tool */
 .tool-name {
   margin: 0;
-  font: 600 20px/1.25 'Geist', system-ui, sans-serif;
+  font: 600 17px/1.25 'Geist', system-ui, sans-serif;
 }
 
 .tool-step {
@@ -446,8 +413,7 @@
 }
 
 .holo-body .card-facts {
-  padding-top: 12px;
-  border-top: 1px solid var(--holo-faint);
+  padding-top: 4px;
 }
 
 .holo-body > .tag + .tool-name {

@@ -14,21 +14,24 @@ const desktop = { width: 1920, height: 1080 };
 
 /** @type {{ name: string, fragment: string, width: number, height: number, act?: (page: import('playwright').Page) => Promise<void> }[]} */
 const shots = [
-  { name: 'hologram-outline-1920x1080', fragment: '', ...desktop },
-  { name: 'hologram-outline-tier-1920x1080', fragment: 'tier=T6', ...desktop },
+  { name: 'hologram-outline-1920x1080', fragment: 'holo=outline', ...desktop },
+  { name: 'hologram-outline-tier-1920x1080', fragment: 'tier=T6&holo=outline', ...desktop },
   { name: 'hologram-search-1920x1080', fragment: 'holo=search', ...desktop, act: (page) => page.locator('.field input').fill('graph') },
   { name: 'hologram-lens-1920x1080', fragment: 'holo=lens&lens=role:A', ...desktop },
   { name: 'hologram-filters-1920x1080', fragment: 'holo=filters&kind=MCP server', ...desktop },
   {
     name: 'hologram-tool-1920x1080',
-    fragment: 'cluster=3D',
+    fragment: 'cluster=3D&holo=outline',
     ...desktop,
     act: async (page) => {
       await page.locator('.tree .twigs .twigs .row').first().click();
     },
   },
-  { name: 'hologram-off-1920x1080', fragment: 'holo=off', ...desktop },
-  { name: 'hologram-floating-1180x800', fragment: 'holo=filters', width: 1180, height: 800 },
+  { name: 'hologram-off-1920x1080', fragment: '', ...desktop },
+  { name: 'hologram-no-legend-1920x1080', fragment: 'legend=off', ...desktop },
+  { name: 'hologram-laptop-1536x730', fragment: '', width: 1536, height: 730 },
+  { name: 'hologram-laptop-filters-1536x730', fragment: 'holo=filters&kind=MCP server', width: 1536, height: 730 },
+  { name: 'hologram-narrow-1180x800', fragment: 'holo=filters', width: 1180, height: 800 },
 ];
 
 const atRest = async (/** @type {import('playwright').Page} */ page) => {

@@ -1,10 +1,9 @@
 /**
- * The obelisk asset, on its own: the standing stone of black glass with its four slots and its cap,
- * and the light the emitter that is on throws to a frame beside it. A drag turns the stone and the
- * wheel brings it nearer.
+ * The obelisk asset, on its own: the standing stone of black glass, a shaft and a cap, with its
+ * marks cut into the front face. A drag turns the stone and the wheel brings it nearer.
  *
- * Fragment: emit=search|lens|filters|outline|tool|off names the emitter that is on; view=rest|front
- * names the camera.
+ * Fragment: tool=on lights the tip of the cap, as a selected tool does; view=rest|front names the
+ * camera.
  */
 import { Canvas, useThree } from '@react-three/fiber';
 import { StrictMode, useEffect, useState } from 'react';
@@ -13,17 +12,12 @@ import * as THREE from 'three';
 import '../../../../src/fonts.css';
 import { GLASS, studio } from '../asset/glass';
 import '../asset/asset.css';
-import { Beam, EMITTER_NAMES, Obelisk, OBELISK, OBELISK_STUDIO, SLOTS } from './Obelisk';
-import type { Emitter } from './Obelisk';
+import { Obelisk, OBELISK, OBELISK_STUDIO } from './Obelisk';
 import './obelisk.css';
 
 const asked = new URLSearchParams(window.location.hash.slice(1));
-const EMITTERS: Emitter[] = [...SLOTS, 'tool'];
-const first = asked.get('emit');
-const FIRST: Emitter | null = first === 'off' ? null : (EMITTERS.find((each) => each === first) ?? 'search');
-
 const VIEWS: Record<string, { position: THREE.Vector3Tuple; target: THREE.Vector3Tuple }> = {
-  rest: { position: [-11.5, 7.2, 22], target: [-2.4, OBELISK.apex / 2, 0.8] },
+  rest: { position: [-9.1, 7.2, 21.2], target: [0, OBELISK.apex / 2, 0] },
   front: { position: [0, 5.4, 25], target: [0, OBELISK.apex / 2, 0] },
 };
 
@@ -74,7 +68,7 @@ function Rig() {
 }
 
 function App() {
-  const [active, setActive] = useState<Emitter | null>(FIRST);
+  const [tool, setTool] = useState(asked.get('tool') === 'on');
   return (
     <>
       <Canvas
@@ -94,21 +88,16 @@ function App() {
         <ambientLight color={GLASS.ambient.colour} intensity={GLASS.ambient.strength} />
         <directionalLight color={GLASS.direct.colour} intensity={GLASS.direct.strength} position={[...GLASS.direct.position]} />
         <Rig />
-        <Obelisk active={active} />
-        {active && <Beam emitter={active} />}
+        <Obelisk tool={tool} />
       </Canvas>
       <header className="title">
         <h1>Agentic OS tool framework</h1>
-        <p>Obelisk asset · plinth, shaft, cap, four slots</p>
+        <p>Obelisk asset · shaft, cap and five marks</p>
       </header>
-      <footer className="legend emitters" role="group" aria-label="The emitter that is on">
-        <span className="legend-name">Emitter</span>
-        {EMITTERS.map((emitter) => (
-          <button key={emitter} type="button" className="emitter" aria-pressed={active === emitter} onClick={() => setActive(active === emitter ? null : emitter)}>
-            <i aria-hidden="true" />
-            {EMITTER_NAMES[emitter]}
-          </button>
-        ))}
+      <footer className="legend emitters" role="group" aria-label="The state of the stone">
+        <button type="button" className="emitter" aria-pressed={tool} onClick={() => setTool(!tool)}>
+          Tool selected
+        </button>
       </footer>
     </>
   );

@@ -24,7 +24,7 @@ import { floorMaterial, GLASS, PLATE, REST_VIEW, stoneMaterial, studio } from '.
 import { floorGeometry, plateGeometry } from './asset/Plate';
 import { outlineMaterial } from './outline';
 import { TOKENS } from './spec';
-import { constants, frameAt, limitsAt, page, placeAt, underBar } from './stage';
+import { constants, frameAt, labelSizesAt, limitsAt, page, placeAt, underBar } from './stage';
 import type { Form, Stage } from './stage';
 import { emphasised, getHover, getView, goCluster, goTier, reducedMotion, setHover, useHover, useView } from './store';
 import { tileCorner } from './tiles';
@@ -48,7 +48,7 @@ function toWindow(point: Vector3, camera: PerspectiveCamera, canvas: WindowSize)
 }
 
 /** The camera: its lens, its place for the view, its flights and the limits on orbit and zoom. */
-function Rig({ stage, size }: { stage: Stage; size: WindowSize }) {
+function Rig({ stage, size, roomAtRight }: { stage: Stage; size: WindowSize; roomAtRight: boolean }) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
@@ -87,7 +87,7 @@ function Rig({ stage, size }: { stage: Stage; size: WindowSize }) {
     invalidate();
   }, [camera, size, canvas.width, canvas.height, invalidate]);
 
-  const card = page.cardBeside && view.selected !== null;
+  const card = roomAtRight || (page.cardBeside && view.selected !== null);
   useLayoutEffect(() => {
     const { place } = placeAt(stage, size, { distance: view.distance, tier: view.tier, cluster: view.cluster, card });
     const limits = limitsAt(view.distance, place);
@@ -438,16 +438,18 @@ function drawTitle(lines: { text: string; font: string; colour: string; top: num
  * of each plate and running along it, a count over a name. Under the bar each is one tag on the far
  * edge of its plate. They keep their size on screen, and they are drawn at the stack distance.
  */
-function TierTitles({ stage, size }: { stage: Stage; size: WindowSize }) {
+function TierTitles({ stage, size, roomAtRight }: { stage: Stage; size: WindowSize; roomAtRight: boolean }) {
   const view = useView();
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const bar = underBar(size);
-  const rest = useMemo(() => placeAt(stage, size, { distance: 'stack', tier: null, cluster: null, card: false }), [stage, size]);
+  // The labels are the ones the camera's place was fitted round: with room kept at the right, the names may be smaller.
+  const rest = useMemo(() => placeAt(stage, size, { distance: 'stack', tier: null, cluster: null, card: roomAtRight }), [stage, size, roomAtRight]);
   const stretch = standingStretch(rest.restAngle.tiltDegrees, rest.restAngle.turnDegrees);
   const pixelsPerTan = pixelsPerTangent(frameAt(size).frame.height, FIELD);
 
   const titles = useMemo(() => {
-    const block = tierLabelBlock(constants, rest.names);
+    const sizes = labelSizesAt(rest.nameScale);
+    const block = tierLabelBlock(sizes, rest.names);
     return data.tiers.map((tier) => {
       // A wrapped tier's title stands on its first row, which is the top one in the stack.
       const plate = stage.restPlates.find((each) => each.tier === tier.id)!;
@@ -464,8 +466,8 @@ function TierTitles({ stage, size }: { stage: Stage; size: WindowSize }) {
       }
       const count = { text: tierCountText(tier.id, tier.tools), font: `400 ${constants.tagPx}px "Geist Mono", ui-monospace, monospace`, colour: TOKENS.count, top: 0, height: constants.tagPx, spacing: '0.1em' };
       if (!rest.names) return { tier: tier.id, plate, title: { ...drawTitle([count], constants.tagPx, 'right'), belowPx: block.below } };
-      const nameTop = block.above - constants.labelRisePx;
-      const name = { text: tier.label, font: `400 ${constants.tierNamePx}px "Instrument Serif", serif`, colour: TOKENS.ink, top: nameTop, height: block.above + block.below - nameTop };
+      const nameTop = block.above - sizes.labelRisePx;
+      const name = { text: tier.label, font: `400 ${sizes.tierNamePx}px "Instrument Serif", serif`, colour: TOKENS.ink, top: nameTop, height: block.above + block.below - nameTop };
       return { tier: tier.id, plate, title: { ...drawTitle([count, name], block.above + block.below, 'right'), belowPx: block.below } };
     });
   }, [stage, bar, rest, stretch.along, pixelsPerTan]);
@@ -569,7 +571,8 @@ function Probe({ stage, form }: { stage: Stage; form: Form }) {
   return null;
 }
 
-export function Scene({ stage, size }: { stage: Stage; size: WindowSize }) {
+/** `roomAtRight` keeps the picture clear of the detail card's room at the right, whether or not a tool is selected. */
+export function Scene({ stage, size, roomAtRight = false }: { stage: Stage; size: WindowSize; roomAtRight?: boolean }) {
   const view = useView();
   // At the stack distance every row of a wrapped tier is a plate of its own; closer in, a tier lies on one plate.
   const form = view.distance === 'stack' ? stage.folded : stage.open;
@@ -577,11 +580,11 @@ export function Scene({ stage, size }: { stage: Stage; size: WindowSize }) {
     <>
       <color attach="background" args={[TOKENS.stage]} />
       <Studio />
-      <Rig stage={stage} size={size} />
+      <Rig stage={stage} size={size} roomAtRight={roomAtRight} />
       <Plates stage={stage} form={form} />
       <Marks stage={stage} form={form} />
       <Outlines form={form} />
-      <TierTitles stage={stage} size={size} />
+      <TierTitles stage={stage} size={size} roomAtRight={roomAtRight} />
       <Probe stage={stage} form={form} />
     </>
   );

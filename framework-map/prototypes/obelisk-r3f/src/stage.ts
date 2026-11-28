@@ -9,6 +9,7 @@ import type { CameraPlace, Frame, Region } from '../../../src/camera';
 import { constants } from '../../../src/constants';
 import { createFold, rowsInStack } from '../../../src/fold';
 import { listShape, standingStretch, staircaseHeight, tierLabelBlock, tierNamesFit } from '../../../src/label-layout';
+import type { TierLabelSizes } from '../../../src/label-layout';
 import type { CellLayout, MarkLayout, PlateLayout, Point, StackLayout } from '../../../src/layout';
 import {
   clusterNamesFitAt,
@@ -47,8 +48,38 @@ export interface Stage {
   centre: Point;
 }
 
-/** How the page stands round the picture. The page with the obelisk shows the selected tool in its own bay, so no card takes room beside the picture. */
-export const page = { cardBeside: true };
+/**
+ * How the page stands round the picture. The page with the obelisk shows the selected tool in its
+ * own bay, so no card takes room beside the picture; it has margins of its own at rest, and a bay
+ * of its own width. `nameScales` are the sizes a tier's name is tried at, largest first, before the
+ * names are left out: the stack page has the one size of the production map. `nameClearPx` is more
+ * clear space asked between one label and the next than the production map asks.
+ */
+export const page: { cardBeside: boolean; inset: { top: number; right: number; bottom: number } | null; bayPx: number | null; nameScales: number[]; nameClearPx: number } = {
+  cardBeside: true,
+  inset: null,
+  bayPx: null,
+  nameScales: [1],
+  nameClearPx: 0,
+};
+
+/** The sizes of a tier's label with its name at a share of its full size. The count keeps its size. */
+export function labelSizesAt(scale: number): TierLabelSizes {
+  if (scale === 1) return constants;
+  return {
+    ...constants,
+    labelColumnPx: constants.labelColumnPx * scale,
+    tierNamePx: constants.tierNamePx * scale,
+    labelRisePx: constants.labelRisePx * scale,
+    countGapPx: constants.countGapPx * scale,
+  };
+}
+
+/** The margins the stack keeps at rest: the production map's, or the page's own beside the labels. */
+function insetsAt(size: WindowSize): { top: number; right: number; bottom: number; left: number } {
+  const inset = restInsetsAt(size, constants);
+  return page.inset && !hasBar(pageLayoutAt(size, constants)) ? { ...inset, ...page.inset } : inset;
+}
 
 const copy = <T extends object>(items: readonly T[]): T[] => items.map((item) => ({ ...item }));
 
@@ -92,7 +123,7 @@ export const underBar = (size: WindowSize): boolean => hasBar(pageLayoutAt(size,
  * picture's top left corner lies in the window.
  */
 export function frameAt(size: WindowSize): { frame: Frame; origin: { x: number; y: number } } {
-  const inset = restInsetsAt(size, constants);
+  const inset = insetsAt(size);
   const extraX = inset.left - inset.right;
   const extraY = inset.top - inset.bottom;
   const width = size.width + Math.abs(extraX);
@@ -109,6 +140,8 @@ export interface Placed {
   place: CameraPlace;
   /** Whether each tier's label has its name under its count, at rest. */
   names: boolean;
+  /** The share of its full size a tier's name is drawn at. */
+  nameScale: number;
   /** The camera's angle at rest in this window. */
   restAngle: { tiltDegrees: number; turnDegrees: number };
 }
@@ -123,7 +156,9 @@ export function placeAt(
   const { frame, origin } = frameAt(size);
   const field = constants.fieldOfViewDegrees;
   const open = { card: at.card, strip: false };
-  const room = pictureRoomAt(size, constants, open);
+  const beside = pictureRoomAt(size, constants, open);
+  // The page's own bay takes the card's place at the right.
+  const room = at.card && page.bayPx !== null && beside.right < size.width ? { ...beside, right: size.width - page.bayPx } : beside;
   const inPicture = (left: number, top: number, right: number, bottom: number): Region => ({
     left: left - origin.x,
     top: top - origin.y,
@@ -147,7 +182,7 @@ export function placeAt(
       mostPixelsPerUnit: constants.clusterMostPixelsPerUnit,
       align: 'top',
     });
-    return { place, names: false, restAngle };
+    return { place, names: false, nameScale: 1, restAngle };
   }
 
   const plate = at.distance === 'stack' ? undefined : layout.plates.find((each) => each.tier === at.tier);
@@ -164,20 +199,20 @@ export function placeAt(
       mostPixelsPerUnit: constants.tierMostPixelsPerUnit,
       align: 'top',
     });
-    return { place, names: false, restAngle };
+    return { place, names: false, nameScale: 1, restAngle };
   }
 
   // At rest: every corner of every plate inside the rest insets, with the tier labels in the left one.
-  const inset = restInsetsAt(size, constants);
+  const inset = insetsAt(size);
   const pixelsPerTan = pixelsPerTangent(frame.height, field);
   const plateCorners: Point[] = restPlates.flatMap((each) =>
     [0, constants.plateThickness].flatMap((under) =>
       FLAT_CORNERS.map(([alongX, alongZ]) => ({ x: each.x + (alongX * each.width) / 2, y: each.y - under, z: each.z + (alongZ * each.depth) / 2 })),
     ),
   );
-  const labelCorners = (unitsPerPixel: number, names: boolean): Point[] => {
+  const labelCorners = (unitsPerPixel: number, sizes: TierLabelSizes, names: boolean): Point[] => {
     const stretch = standingStretch(restAngle.tiltDegrees, restAngle.turnDegrees);
-    const block = tierLabelBlock(constants, names);
+    const block = tierLabelBlock(sizes, names);
     return layout.plates.flatMap((each) =>
       [block.near, block.far].flatMap((along) =>
         [block.above, -block.below].map((over) => ({
@@ -188,24 +223,28 @@ export function placeAt(
       ),
     );
   };
-  const fit = (left: number, names: boolean | null): CameraPlace => {
+  const fit = (left: number, labels: { sizes: TierLabelSizes; names: boolean } | null): CameraPlace => {
     const region = inPicture(left, inset.top, room.right - inset.right, room.bottom - inset.bottom);
-    const within = (labels: Point[]): CameraPlace =>
-      placeToFitPoints(plateCorners, labels, centre, frame, region, field, restAngle.tiltDegrees, restAngle.turnDegrees);
+    const within = (corners: Point[]): CameraPlace =>
+      placeToFitPoints(plateCorners, corners, centre, frame, region, field, restAngle.tiltDegrees, restAngle.turnDegrees);
     let place = within([]);
-    if (names === null) return place;
-    for (let round = 0; round < 5; round += 1) place = within(labelCorners(place.range / pixelsPerTan, names));
+    if (labels === null) return place;
+    for (let round = 0; round < 5; round += 1) place = within(labelCorners(place.range / pixelsPerTan, labels.sizes, labels.names));
     return place;
   };
-  if (underBar(size)) return { place: fit(inset.left, null), names: false, restAngle };
-  const withNames = fit(inset.left, true);
+  if (underBar(size)) return { place: fit(inset.left, null), names: false, nameScale: 1, restAngle };
   const plateSpacing = Math.min(
     Infinity,
     ...layout.plates.flatMap((each) => layout.plates.map((other) => Math.abs(each.y - other.y)).filter((apart) => apart > 0)),
   );
-  const apartPx = (plateSpacing * Math.sin(radians(restAngle.tiltDegrees)) * pixelsPerTan) / withNames.range;
-  if (tierNamesFit(apartPx, constants)) return { place: withNames, names: true, restAngle };
-  return { place: fit(inset.left - (constants.labelColumnPx - constants.labelCountPx), false), names: false, restAngle };
+  for (const nameScale of page.nameScales) {
+    const sizes = labelSizesAt(nameScale);
+    // A smaller name needs a narrower column, and the stack takes the room it gives up.
+    const withNames = fit(inset.left - (constants.labelColumnPx - sizes.labelColumnPx), { sizes, names: true });
+    const apartPx = (plateSpacing * Math.sin(radians(restAngle.tiltDegrees)) * pixelsPerTan) / withNames.range;
+    if (tierNamesFit(apartPx - page.nameClearPx, sizes)) return { place: withNames, names: true, nameScale, restAngle };
+  }
+  return { place: fit(inset.left - (constants.labelColumnPx - constants.labelCountPx), { sizes: constants, names: false }), names: false, nameScale: 1, restAngle };
 }
 
 export interface Limits {
