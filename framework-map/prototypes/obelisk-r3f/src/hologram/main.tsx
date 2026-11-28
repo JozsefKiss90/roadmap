@@ -24,10 +24,10 @@ import '../marcellus.css';
 import { Hud } from '../Hud';
 import type { Emitter } from '../obelisk/Obelisk';
 import { Scene } from '../Scene';
-import { TOKENS } from '../spec';
 import { constants, makeStage, page, pageLayoutOf, underBar, wrapsAt } from '../stage';
 import { stepOut, useView } from '../store';
 import '../styles.css';
+import { applyTheme } from '../theme';
 import { hang, isTurned, laidWindow } from '../turn';
 import { Bay } from './Bay';
 import { Column, DOCKED, FILL, STONE_ASPECT } from './Column';
@@ -65,6 +65,8 @@ function mapWindow(size: WindowSize, zone: number): { size: WindowSize; rail: nu
 function App() {
   const [size, setSize] = useState(laidWindow);
   const view = useView();
+  // The scene's values are set to the mode before anything is made with them; the scene is made again for a new mode.
+  applyTheme(view.theme);
   useEffect(() => {
     const onResize = (): void => setSize(laidWindow());
     const onKey = (event: KeyboardEvent): void => {
@@ -120,7 +122,7 @@ function App() {
               gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: NeutralToneMapping, toneMappingExposure: 1 }}
               camera={{ manual: true, fov: constants.fieldOfViewDegrees, near: 1, far: 5000, position: [300, 700, 900] }}
             >
-              <Scene stage={stage} size={map.size} roomAtRight={emitter !== null} />
+              <Scene key={view.theme} stage={stage} size={map.size} roomAtRight={emitter !== null} />
             </Canvas>
           </div>
           <Hud size={map.size} layout={layout} bare legend={legend} />
@@ -141,7 +143,6 @@ function App() {
   );
 }
 
-document.documentElement.style.background = TOKENS.stage;
 document.documentElement.style.setProperty('--stone-pad', `${ZONE.stonePad}px`);
 document.documentElement.style.setProperty('--panel-inset', `${ZONE.panelInset}px`);
 

@@ -43,6 +43,20 @@ const shots = [
   { name: 'hologram-phone-cluster-844x390', fragment: 'stack=on&tier=T6&cluster=6D', width: 844, height: 390 },
   { name: 'hologram-phone-alone-844x390', fragment: '', width: 844, height: 390 },
   { name: 'hologram-turned-390x844', fragment: 'stack=on', width: 390, height: 844 },
+  { name: 'hologram-light-1920x1080', fragment: 'stack=on&theme=light', ...desktop },
+  { name: 'hologram-light-alone-1920x1080', fragment: 'theme=light', ...desktop },
+  { name: 'hologram-light-tier-1920x1080', fragment: 'stack=on&tier=T6&holo=outline&theme=light', ...desktop },
+  { name: 'hologram-light-cluster-1920x1080', fragment: 'stack=on&cluster=3D&holo=filters&kind=MCP server&theme=light', ...desktop },
+  {
+    name: 'hologram-light-tool-1920x1080',
+    fragment: 'stack=on&cluster=3D&holo=outline&theme=light',
+    ...desktop,
+    act: async (page) => {
+      await page.locator('.tree .twigs .twigs .row').first().click();
+    },
+  },
+  { name: 'hologram-light-switched-1920x1080', fragment: 'stack=on', ...desktop, act: (page) => page.getByRole('button', { name: 'Light mode' }).click() },
+  { name: 'hologram-light-phone-844x390', fragment: 'stack=on&theme=light', width: 844, height: 390 },
 ];
 
 const atRest = async (/** @type {import('playwright').Page} */ page) => {

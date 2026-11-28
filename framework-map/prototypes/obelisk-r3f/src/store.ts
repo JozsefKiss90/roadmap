@@ -1,7 +1,8 @@
 /**
  * store: what the prototype shows, in step with the URL fragment. The fragment uses the production
  * map's names for the place (`tier=T6`, `cluster=1A`, `select=tool:…`) and adds its own: `only=` and
- * `zoom=`, and for the page with the obelisk `stack=`, `holo=`, `legend=`, `lens=` and one key for each filter.
+ * `zoom=`, and for the page with the obelisk `stack=`, `holo=`, `legend=`, `lens=`, `theme=` and one key for each filter.
+ * The mode last chosen there is also kept by the browser, for a visit that names none.
  */
 import { useSyncExternalStore } from 'react';
 import data from 'virtual:obelisk-data';
@@ -9,6 +10,8 @@ import { DECISION_STEPS } from '../../../src/display';
 import type { DecisionStep } from '../../../src/display';
 import { FILTER_NAMES, NO_FILTERS, passes } from '../../../src/state';
 import type { FilterName, Filters } from '../../../src/state';
+import { THEMES } from './theme';
+import type { Theme } from './theme';
 
 /** What the obelisk can project from its slots. */
 export const PANELS = ['search', 'lens', 'filters', 'outline'] as const;
@@ -39,6 +42,8 @@ export interface View {
   legend: boolean | null;
   lens: Lens | null;
   filters: Filters;
+  /** The mode of the page with the obelisk. */
+  theme: Theme;
 }
 
 export interface Hover {
@@ -48,6 +53,16 @@ export interface Hover {
   y: number;
   /** Shown by a finger held in place. */
   held: boolean;
+}
+
+const THEME_KEY = 'obelisk-theme';
+/** The mode the browser keeps from the last visit. It may keep none, or not be asked. */
+function keptTheme(): string | null {
+  try {
+    return window.localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
 }
 
 const toolOf = (id: string): string | null => (Object.hasOwn(data.tools, id) ? id : null);
@@ -65,6 +80,7 @@ function parse(fragment: string): View {
   const holo = params.get('holo');
   const [lensType, lensValue] = (params.get('lens') ?? '').split(/:(.*)/s);
   const lens = LENS_TYPES.find((type) => type === lensType);
+  const asked = params.get('theme') ?? keptTheme();
   return {
     distance: cluster ? 'cluster' : tier ? 'tier' : 'stack',
     tier,
@@ -77,6 +93,7 @@ function parse(fragment: string): View {
     legend: params.get('legend') === 'on' ? true : params.get('legend') === 'off' ? false : null,
     lens: lens ? { type: lens, value: lensValue || null } : null,
     filters: Object.fromEntries(FILTER_NAMES.map((name) => [name, (params.get(name) ?? '').split('|').filter(Boolean)])) as unknown as Filters,
+    theme: THEMES.find((theme) => theme === asked) ?? 'dark',
   };
 }
 
@@ -91,6 +108,7 @@ function fragmentOf(view: View): string {
   if (view.holo) params.set('holo', view.holo);
   if (view.legend !== null) params.set('legend', view.legend ? 'on' : 'off');
   if (view.lens) params.set('lens', view.lens.value ? `${view.lens.type}:${view.lens.value}` : view.lens.type);
+  if (view.theme !== 'dark') params.set('theme', view.theme);
   for (const name of FILTER_NAMES) if (view.filters[name].length > 0) params.set(name, view.filters[name].join('|'));
   return params.toString().replaceAll('%3A', ':').replaceAll('%2C', ',').replaceAll('%7C', '|');
 }
@@ -119,6 +137,13 @@ export const useHover = (): Hover | null => useSyncExternalStore(subscribe, getH
 
 export function setView(change: Partial<View>): void {
   view = { ...view, ...change };
+  if (change.theme) {
+    try {
+      window.localStorage.setItem(THEME_KEY, change.theme);
+    } catch {
+      // The mode then lasts for this visit only.
+    }
+  }
   const fragment = fragmentOf(view);
   history.replaceState(null, '', fragment ? `#${fragment}` : window.location.pathname + window.location.search);
   tell();

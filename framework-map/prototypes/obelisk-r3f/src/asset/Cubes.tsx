@@ -9,7 +9,7 @@
 import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { crystalMaterial, Faces, LOOK_HUES, PLATE, STEPS } from './glass';
+import { CRYSTAL, crystalMaterial, Faces, GLASS, LOOK_HUES, PLATE, STEPS } from './glass';
 import type { Look, Step } from './glass';
 
 /** A tool's place: the centre of its mark, on the top plane of its plate (`y`, 0 where there is one plate). */
@@ -40,8 +40,6 @@ const OUTLINES: Record<Look, { width: number; arm: number } | null> = {
 
 /** The share of the cube's side its one flat chamfer takes. */
 const CHAMFER = 0.06;
-/** How much darker an outline is on a side face than on the top. */
-const SIDE_SHARE = 0.5;
 /** A lit cube stands this much larger than the cube it covers. */
 const ACCENT_GROWTH = 1.04;
 
@@ -75,6 +73,7 @@ function outlineGeometry(side: number, look: Look): THREE.BufferGeometry | null 
   const proud = side * 0.004;
   const centre = new THREE.Vector3(0, side / 2, 0);
   const hue = new THREE.Color(LOOK_HUES[look]);
+  const SIDE_SHARE = CRYSTAL.side;
   const sides: [THREE.Vector3, THREE.Vector3, THREE.Vector3, number][] = [
     [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), 1],
     [new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), SIDE_SHARE],
@@ -156,7 +155,8 @@ function Contacts({ places, side }: { places: CubePlace[]; side: number }) {
         depthWrite: false,
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
         fragmentShader:
-          'varying vec2 vUv; void main() { vec2 d = abs(vUv - 0.5) * 2.0; float edge = max(d.x, d.y); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.55 * (1.0 - smoothstep(0.62, 1.0, edge))); }',
+          'uniform float uDark; varying vec2 vUv; void main() { vec2 d = abs(vUv - 0.5) * 2.0; float edge = max(d.x, d.y); gl_FragColor = vec4(0.0, 0.0, 0.0, uDark * (1.0 - smoothstep(0.62, 1.0, edge))); }',
+        uniforms: { uDark: { value: GLASS.contact } },
       }),
     [],
   );

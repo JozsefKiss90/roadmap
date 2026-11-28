@@ -1,8 +1,9 @@
 /**
  * spec: the tokens of DESIGN.md the stack page draws with outside the glass. The glass itself, the
  * plate, the cells and the cubes, has its values in asset/glass.ts.
+ * The page with the obelisk sets them anew for its light mode (theme.ts).
  */
-export const TOKENS = {
+export const TOKENS: Record<'stage' | 'plateTop' | 'plateTopLit' | 'plateSide' | 'plateSideLit' | 'cellFloor' | 'rim' | 'rimLit' | 'accent' | 'count' | 'ink' | 'inkStrong' | 'muted', string> = {
   stage: '#0D0D0E',
   plateTop: '#1A1B20',
   plateTopLit: '#282A31',
@@ -16,7 +17,7 @@ export const TOKENS = {
   ink: '#E6E2DA',
   inkStrong: '#0B0B0C',
   muted: '#9C9890',
-} as const;
+};
 
 /** `#RRGGBB` as three numbers from 0 to 1, in sRGB: the shaders work in sRGB and write it out as it is. */
 export function rgb(hex: string): [number, number, number] {

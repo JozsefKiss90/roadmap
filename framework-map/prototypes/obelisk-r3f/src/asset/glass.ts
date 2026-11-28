@@ -5,11 +5,46 @@
  */
 import * as THREE from 'three';
 
-export const GLASS = {
+/** A flat light of the studio: its colour and strength, where it hangs, and its size. It faces the middle of the room. */
+export interface StudioPanel {
+  colour: string;
+  strength: number;
+  position: readonly [number, number, number];
+  size: readonly [number, number];
+}
+
+interface Surface {
+  roughness: number;
+  clearcoat: number;
+  clearcoatRoughness: number;
+  ior?: number;
+  envMapIntensity: number;
+}
+
+/** The glass's values. The page with the obelisk sets them anew for its light mode (theme.ts). */
+export const GLASS: {
+  stage: string;
+  topFace: string;
+  sideFace: string;
+  cellFloor: string;
+  room: string;
+  contact: number;
+  surface: Surface;
+  floor: Surface;
+  softbox: StudioPanel;
+  band: StudioPanel;
+  fill: StudioPanel;
+  ambient: { colour: string; strength: number };
+  direct: { colour: string; strength: number; position: readonly [number, number, number] };
+} = {
   stage: '#0D0D0E',
   topFace: '#1A1B20',
   sideFace: '#101116',
   cellFloor: '#16171B',
+  /** The walls of the room the glass reflects. */
+  room: '#030304',
+  /** How dark the patch under a cube is. */
+  contact: 0.55,
   /** The polished surface, as the specimen has it. */
   surface: { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, envMapIntensity: 1 },
   /** A cell floor reflects less than the face it is cut into. */
@@ -20,7 +55,7 @@ export const GLASS = {
   fill: { colour: '#C2C5CC', strength: 0.8, position: [-7, -5, 13], size: [18, 8] },
   ambient: { colour: '#FFFFFF', strength: 2.4 },
   direct: { colour: '#E6EBF2', strength: 1.2, position: [-9, 9, 4] },
-} as const;
+};
 
 /** Where the camera stands at rest, for a plate nine units wide: the specimen's own view. The studio is placed for it. */
 export const REST_VIEW: { position: THREE.Vector3Tuple; target: THREE.Vector3Tuple } = { position: [6.4, 5.4, 9.6], target: [0, -0.35, 0] };
@@ -44,21 +79,13 @@ export const STEP_HUES = {
 export type Step = keyof typeof STEP_HUES;
 export const STEPS = Object.keys(STEP_HUES) as Step[];
 
-/** A flat light of the studio: its colour and strength, where it hangs, and its size. It faces the middle of the room. */
-export interface StudioPanel {
-  colour: string;
-  strength: number;
-  position: readonly [number, number, number];
-  size: readonly [number, number];
-}
-
 /**
  * What the glass reflects: a dark room with the softbox, its far end and the fill in it. The room has
  * no place in the picture; only its directions count.
  */
 export function studio(renderer: THREE.WebGLRenderer, panels: readonly StudioPanel[] = [GLASS.softbox, GLASS.band, GLASS.fill]): THREE.Texture {
   const room = new THREE.Scene();
-  room.add(new THREE.Mesh(new THREE.BoxGeometry(60, 60, 60), new THREE.MeshBasicMaterial({ color: 0x030304, side: THREE.BackSide })));
+  room.add(new THREE.Mesh(new THREE.BoxGeometry(60, 60, 60), new THREE.MeshBasicMaterial({ color: GLASS.room, side: THREE.BackSide })));
   for (const panel of panels) {
     const light = new THREE.Mesh(
       new THREE.PlaneGeometry(panel.size[0], panel.size[1]),
@@ -87,6 +114,13 @@ export function floorMaterial(): THREE.MeshPhysicalMaterial {
 export type Look = Step | 'faded' | 'accent';
 export const LOOK_HUES: Record<Look, string> = { ...STEP_HUES, faded: '#34353A', accent: '#4DF0B4' };
 
+/**
+ * The body of a cube: the glass of an outlined cube and how much of its own hue is in it, how much
+ * light a solid cube gives off and an outlined one, and how much darker an outline is on a side
+ * face than on the top.
+ */
+export const CRYSTAL = { body: '#0B0B0C', tint: 0.05, glow: 0.45, veil: 0.03, side: 0.5 };
+
 /** How much of a committed cube covers what lies behind it. */
 export const COMMITTED_OPACITY = 0.82;
 
@@ -97,7 +131,7 @@ export const COMMITTED_OPACITY = 0.82;
 export function crystalMaterial(look: Look): THREE.MeshPhysicalMaterial {
   const hue = new THREE.Color(LOOK_HUES[look]);
   if (look === 'committed' || look === 'accent') {
-    const solid = new THREE.MeshPhysicalMaterial({ color: hue, emissive: hue, emissiveIntensity: 0.45, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9 });
+    const solid = new THREE.MeshPhysicalMaterial({ color: hue, emissive: hue, emissiveIntensity: CRYSTAL.glow, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9 });
     // A committed cube lets a little of the glass under it through; a lit cube stays whole.
     if (look === 'committed') {
       solid.transparent = true;
@@ -105,8 +139,8 @@ export function crystalMaterial(look: Look): THREE.MeshPhysicalMaterial {
     }
     return solid;
   }
-  const smoked = new THREE.Color('#0B0B0C').lerp(hue, 0.05);
-  return new THREE.MeshPhysicalMaterial({ color: smoked, emissive: hue, emissiveIntensity: 0.03, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1 });
+  const smoked = new THREE.Color(CRYSTAL.body).lerp(hue, CRYSTAL.tint);
+  return new THREE.MeshPhysicalMaterial({ color: smoked, emissive: hue, emissiveIntensity: CRYSTAL.veil, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1 });
 }
 
 /** Collects flat four-sided faces, each with its own colour, into one geometry. */

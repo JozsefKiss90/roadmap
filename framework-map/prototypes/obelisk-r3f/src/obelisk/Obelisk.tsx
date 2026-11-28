@@ -4,18 +4,23 @@
  * into it as marks. On the front face, from the top: the power mark that calls the stack up, then
  * the icons the map's rail has for search, lens, filters and outline, and the legend of the decision
  * classes. On the left face, the face turned to the stack: the short name of each tier, in the order
- * the plates lie. The cuts are part of the stone, so they turn and grow with it. The tip of the cap
+ * the plates lie. At the foot of the front face, side by side: a sun and a moon, for the light and the
+ * dark mode of the page. The cuts are part of the stone, so they turn and grow with it. The tip of the cap
  * is glass like the rest, and lights only while a tool is selected. The stone stands on y = 0 with
  * its front face towards +z.
  */
 import { useThree } from '@react-three/fiber';
-import { Eye, ListFilter, ListTree, Power, Search, Shapes } from 'lucide';
+import { Eye, ListFilter, ListTree, Moon, Power, Search, Shapes, Sun } from 'lucide';
 import type { IconNode } from 'lucide';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { Faces, GLASS, LOOK_HUES, stoneMaterial } from '../asset/glass';
 import type { StudioPanel } from '../asset/glass';
 import { roman, ROMAN_FACE } from '../roman';
+import { STONE } from '../theme';
+import type { Theme, Tone } from '../theme';
+
+export type { Tone };
 
 /** What the obelisk projects, from the top mark down. */
 export const SLOTS = ['search', 'lens', 'filters', 'outline'] as const;
@@ -48,24 +53,25 @@ export const OBELISK = {
   marks: { search: 6.45, lens: 5.35, filters: 4.25, outline: 3.15, legend: 2.05 } satisfies Record<Mark, number>,
   /** The tiers' names on the left face: the heights of the first and the last, and the room of each. */
   tiers: { from: 7.5, to: 1.4, width: 0.9, height: 0.5 },
+  /** The sun and the moon at the foot of the front face: their height, their side, and how far each lies from the middle. */
+  modes: { y: 0.95, side: 0.5, apart: 0.36 },
   /** Where the tip of the cap begins. */
   capFrom: 9.25,
 } as const;
 
-/** How a cut is drawn: of a stone that is off, at rest, under the pointer, and on. */
-export type Tone = 'dormant' | 'rest' | 'hover' | 'on';
-/** None is a colour: the stone's one colour is its tip. */
-const CUT: Record<Tone, string> = { dormant: '#3B3936', rest: '#7F7C76', hover: '#C6C2BA', on: '#F2EFE8' };
-
 /** The id of the power mark, and of a tier's name. */
 export const POWER = 'power';
 export const tierCut = (tier: string): string => `tier:${tier}`;
+/** The id of a mode's cut: the sun for the light mode, the moon for the dark. */
+export const modeCut = (theme: Theme): string => `mode:${theme}`;
 
 /** A cut in the stone: an icon or a few letters, on one face, with its middle at a height. */
 export interface Cut {
   id: string;
   face: 'front' | 'left';
   y: number;
+  /** How far its middle lies from the middle of the face, to the right. */
+  x?: number;
   width: number;
   height: number;
   icon?: IconNode;
@@ -74,10 +80,12 @@ export interface Cut {
 
 /** Every cut of a stone that names these tiers, the topmost first. */
 export function cutsOf(tiers: readonly string[]): Cut[] {
-  const { power, mark, marks, tiers: band } = OBELISK;
+  const { power, mark, marks, modes, tiers: band } = OBELISK;
   return [
     { id: POWER, face: 'front', y: power.y, width: power.side, height: power.side, icon: Power },
     ...MARKS.map((each): Cut => ({ id: each, face: 'front', y: marks[each], width: mark, height: mark, icon: MARK_ICONS[each] })),
+    { id: modeCut('light'), face: 'front', y: modes.y, x: -modes.apart, width: modes.side, height: modes.side, icon: Sun },
+    { id: modeCut('dark'), face: 'front', y: modes.y, x: modes.apart, width: modes.side, height: modes.side, icon: Moon },
     ...tiers.map(
       (tier, index): Cut => ({
         id: tierCut(tier),
@@ -176,7 +184,7 @@ export function cutCorners(cut: Cut): THREE.Vector3[] {
     [cut.width / 2, 1],
     [-cut.width / 2, 1],
   ]
-    .map(([x, rise]) => middle.clone().addScaledVector(up, rise!).setX(x!))
+    .map(([x, rise]) => middle.clone().addScaledVector(up, rise!).setX(x! + (cut.x ?? 0)))
     .map((corner) => (cut.face === 'left' ? new THREE.Vector3(...turned(3, corner.toArray())) : corner));
 }
 
@@ -210,7 +218,7 @@ const LETTERS = `400 104px ${ROMAN_FACE}`;
 
 /**
  * A cut in the glass: the line in white, for the material to tint, and beside it, up and to the
- * left, the wall of the cut that the light from the upper left leaves in shadow. `draw` draws it
+ * left, the wall of the cut that the light from the upper left leaves in shadow, where the mode draws one. `draw` draws it
  * again, for letters whose face has come since.
  */
 function cutTexture(cut: Cut): { texture: THREE.CanvasTexture; draw: () => void } {
@@ -229,7 +237,8 @@ function cutTexture(cut: Cut): { texture: THREE.CanvasTexture; draw: () => void 
     if (cut.icon) {
       context.scale(canvas.width / (GRID + 4), canvas.height / (GRID + 4));
       context.translate(2, 2);
-      for (const [colour, width, shift] of [['rgba(0, 0, 0, 0.85)', 1.9, -0.55], ['#FFFFFF', 1.5, 0]] as const) {
+      for (const [colour, width, shift] of [[STONE.wall, 1.9, -0.55], ['#FFFFFF', 1.5, 0]] as const) {
+        if (!colour) continue;
         context.save();
         context.translate(shift, shift);
         context.strokeStyle = colour;
@@ -245,7 +254,8 @@ function cutTexture(cut: Cut): { texture: THREE.CanvasTexture; draw: () => void 
       // The left face is seen from the side, so its letters are cut a little wide.
       context.translate(canvas.width / 2 + 4, canvas.height / 2 + 6);
       context.scale(1.22, 1);
-      for (const [colour, width, shift] of [['rgba(0, 0, 0, 0.85)', 7, -4], ['#FFFFFF', 4, 0]] as const) {
+      for (const [colour, width, shift] of [[STONE.wall, 7, -4], ['#FFFFFF', 4, 0]] as const) {
+        if (!colour) continue;
         context.fillStyle = colour;
         context.strokeStyle = colour;
         context.lineWidth = width;
@@ -316,7 +326,7 @@ export function Obelisk({ tool = false, tiers = [], tones = {} }: { tool?: boole
       <mesh geometry={tip} material={tool ? light : glass} />
       {cuts.map(({ cut, face, texture }) => (
         <mesh key={cut.id} geometry={face} renderOrder={1}>
-          <meshBasicMaterial map={texture} color={CUT[tones[cut.id] ?? 'rest']} transparent depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+          <meshBasicMaterial map={texture} color={STONE.cut[tones[cut.id] ?? 'rest']} transparent depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
         </mesh>
       ))}
     </group>

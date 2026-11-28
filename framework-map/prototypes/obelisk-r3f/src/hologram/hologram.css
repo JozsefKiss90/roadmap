@@ -7,6 +7,7 @@
 :root {
   --holo: #4df0b4;
   --holo-line: rgba(77, 240, 180, 0.34);
+  --ink-over: #fff;
 }
 
 /* The stack's room, with the window the scene is laid out for hung in it */
@@ -294,7 +295,7 @@
 }
 
 .row:hover {
-  color: #fff;
+  color: var(--ink-over);
 }
 
 .row[aria-current='true'],
@@ -536,4 +537,30 @@
   bottom: 8px;
   padding: 4px 8px;
   background: var(--stage);
+}
+
+/*
+ * The light mode: ivory for the page and what is light on it, platinum and silver for the rules, and
+ * their deeper shades for the text. The step colours are deeper and more saturated than on the dark
+ * page, where a colour looks stronger than it does on a light ground.
+ */
+:root[data-theme='light'] {
+  --stage: #ffffff;
+  --plate-top: #f1f1e4;
+  --ink: #262624;
+  --ink-strong: #fffff0;
+  --ink-over: #000;
+  --muted: #6a6966;
+  --rule: #e5e4e2;
+  --rule-solid: #c0c0c0;
+  --accent: #008a66;
+  --count: #7a5c00;
+  --committed: #009c18;
+  --planned: #0091e0;
+  --optional: #6b56be;
+  --guarded: #e5124e;
+  --faded: rgba(0, 0, 0, 0.2);
+  --holo: #007a5a;
+  --holo-line: rgba(0, 122, 90, 0.4);
+  color-scheme: light;
 }

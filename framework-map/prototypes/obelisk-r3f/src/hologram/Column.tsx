@@ -9,9 +9,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLASS, studio } from '../asset/glass';
-import { cutCorners, cutsOf, MARK_NAMES, Obelisk, OBELISK, OBELISK_STUDIO, POWER, tierCut } from '../obelisk/Obelisk';
+import { cutCorners, cutsOf, MARK_NAMES, modeCut, Obelisk, OBELISK, OBELISK_STUDIO, POWER, tierCut } from '../obelisk/Obelisk';
 import type { Cut, Mark, Tone } from '../obelisk/Obelisk';
 import { roman } from '../roman';
+import { THEMES } from '../theme';
+import type { Theme } from '../theme';
 import { isTurned } from '../turn';
 import { goStack, goTier, reducedMotion, setView, useView } from '../store';
 
@@ -62,6 +64,33 @@ function aim(camera: THREE.PerspectiveCamera, size: { width: number; height: num
   camera.updateMatrixWorld();
 }
 
+const MODE_NAMES: Record<Theme, string> = { light: 'Light mode', dark: 'Dark mode' };
+
+/** The room the stone stands in, for one mode: the ground behind it and the studio it reflects. */
+function Room() {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    const room = studio(gl, OBELISK_STUDIO);
+    gl.setClearColor(GLASS.stage);
+    scene.environment = room;
+    // The studio turns with the stone, twice as far, so each face still shows the softbox it showed unturned.
+    scene.environmentRotation.y = 2 * YAW;
+    invalidate();
+    return () => {
+      scene.environment = null;
+      room.dispose();
+    };
+  }, [gl, scene, invalidate]);
+  return (
+    <>
+      <ambientLight color={GLASS.ambient.colour} intensity={GLASS.ambient.strength} />
+      <directionalLight color={GLASS.direct.colour} intensity={GLASS.direct.strength} position={[...GLASS.direct.position]} />
+    </>
+  );
+}
+
 /** `at` is 0 for the stone in the middle of the page and 1 for the stone in its column. */
 const shareAt = (at: number): number => THREE.MathUtils.lerp(1, DOCKED, at);
 
@@ -69,7 +98,7 @@ const shareAt = (at: number): number => THREE.MathUtils.lerp(1, DOCKED, at);
  * The stone and its camera. `docked` is whether it stands in its column; a change of it sends the
  * stone on its way, one turn about itself. `onSpots` is told where the cuts are drawn once it stands.
  */
-function Stone({ docked, cuts, onSpots, ...stone }: { docked: boolean; cuts: readonly Cut[]; onSpots: (spots: Spots) => void; tool: boolean; tiers: readonly string[]; tones: Record<string, Tone> }) {
+function Stone({ docked, cuts, onSpots, theme, ...stone }: { docked: boolean; cuts: readonly Cut[]; onSpots: (spots: Spots) => void; theme: Theme; tool: boolean; tiers: readonly string[]; tones: Record<string, Tone> }) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -121,8 +150,7 @@ function Stone({ docked, cuts, onSpots, ...stone }: { docked: boolean; cuts: rea
     // The buttons lie where the cuts will be drawn once the stone stands.
     const standing = camera.clone();
     aim(standing, size, shareAt(docked ? 1 : 0));
-    onSpots(
-      Object.fromEntries(
+    const spots: Spots = Object.fromEntries(
         cuts.map((cut) => {
           const drawn = cutCorners(cut).map((corner) => {
             const seen = corner.applyAxisAngle(UP, YAW).project(standing);
@@ -134,13 +162,21 @@ function Stone({ docked, cuts, onSpots, ...stone }: { docked: boolean; cuts: rea
           const height = Math.max(LEAST_BUTTON, Math.max(...ys) - Math.min(...ys));
           return [cut.id, { left: (Math.min(...xs) + Math.max(...xs) - width) / 2, top: (Math.min(...ys) + Math.max(...ys) - height) / 2, width, height }];
         }),
-      ),
     );
+    // The sun and the moon lie side by side: on a small stone their buttons meet halfway and do not overlap.
+    const [sun, moon] = [spots[modeCut('light')], spots[modeCut('dark')]];
+    if (sun && moon && sun.left + sun.width > moon.left) {
+      const meet = (sun.left + sun.width + moon.left) / 2;
+      sun.width = meet - sun.left;
+      moon.width = moon.left + moon.width - meet;
+      moon.left = meet;
+    }
+    onSpots(spots);
   }, [camera, size, docked, cuts, stand, onSpots]);
 
   return (
     <group ref={turning} rotation-y={YAW}>
-      <Obelisk {...stone} />
+      <Obelisk key={theme} {...stone} />
     </group>
   );
 }
@@ -161,17 +197,20 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
   /** What a cut stands for: the power mark, a tier, or one of the icons. */
   const partOf = (cut: Cut) => {
     const tier = tiers.find((each) => tierCut(each.id) === cut.id);
+    const mode = THEMES.find((each) => modeCut(each) === cut.id);
+    if (mode) return { name: MODE_NAMES[mode], on: view.theme === mode, press: () => setView({ theme: mode }) };
     if (cut.id === POWER) return { name: power ? 'Stack: on' : 'Call up the stack', on: power, press: () => setView({ power: !power }) };
     if (tier) return { name: `Tier ${roman(tier.id)} · ${tier.label}`, on: view.tier === tier.id, press: () => (view.tier === tier.id ? goStack() : goTier(tier.id)) };
     const mark = cut.id as Mark;
     if (mark === 'legend') return { name: MARK_NAMES.legend, on: legend, press: () => setView({ legend: !legend }) };
     return { name: MARK_NAMES[mark], on: projected === mark, press: () => setView({ holo: projected === mark ? null : mark, selected: null }) };
   };
-  /** With the stack off, only the power mark can be pressed, and the other cuts are dark. */
-  const reachable = (cut: Cut): boolean => power || cut.id === POWER;
+  /** With the stack off, only the power mark and the two modes can be pressed, and the other cuts are dark. */
+  const always = (cut: Cut): boolean => cut.id === POWER || cut.id.startsWith('mode:');
+  const reachable = (cut: Cut): boolean => power || always(cut);
   const toneOf = (cut: Cut): Tone => {
     if (!reachable(cut)) return 'dormant';
-    if (power && partOf(cut).on) return 'on';
+    if ((power || cut.id.startsWith('mode:')) && partOf(cut).on) return 'on';
     return under === cut.id ? 'hover' : 'rest';
   };
   const tones = Object.fromEntries(cuts.map((cut) => [cut.id, toneOf(cut)]));
@@ -186,19 +225,13 @@ export function Column({ legend, power, tiers }: { legend: boolean; power: boole
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: false }}
           camera={{ fov: FIELD, near: 1, far: 400 }}
-          onCreated={({ gl, scene, invalidate }) => {
+          onCreated={({ gl }) => {
             gl.toneMapping = THREE.NeutralToneMapping;
             gl.toneMappingExposure = 1;
-            gl.setClearColor(GLASS.stage);
-            scene.environment = studio(gl, OBELISK_STUDIO);
-            // The studio turns with the stone, twice as far, so each face still shows the softbox it showed unturned.
-            scene.environmentRotation.y = 2 * YAW;
-            invalidate();
           }}
         >
-          <ambientLight color={GLASS.ambient.colour} intensity={GLASS.ambient.strength} />
-          <directionalLight color={GLASS.direct.colour} intensity={GLASS.direct.strength} position={[...GLASS.direct.position]} />
-          <Stone docked={power} cuts={cuts} onSpots={onSpots} tool={power && view.selected !== null} tiers={ids} tones={tones} />
+          <Room key={view.theme} />
+          <Stone theme={view.theme} docked={power} cuts={cuts} onSpots={onSpots} tool={power && view.selected !== null} tiers={ids} tones={tones} />
         </Canvas>
         {spots && (
           <nav className="slots" aria-label="Marks of the obelisk">
