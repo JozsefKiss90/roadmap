@@ -5,6 +5,7 @@ import type { Ledger } from './ledger.ts';
 import { ACTS } from './plan.ts';
 import type { PageSpec, Words } from './plan.ts';
 import { report } from './probe.ts';
+import { Drawing3D } from './three/Drawing3D.tsx';
 
 const ledger = ledgerJson as Ledger;
 
@@ -117,7 +118,7 @@ export function Page({ page }: { page: PageSpec }) {
       <p className="lede">
         <Runs words={page.lede} />
       </p>
-      <Drawing page={page} />
+      {page.three ? <Drawing3D page={page} scene={page.three} /> : <Drawing page={page} />}
       <footer className="sources">
         {page.sources.map((mark) => (
           <SourceMark key={mark.id} page={page} mark={mark} />

@@ -5,6 +5,8 @@
  */
 import type { Grade } from './ledger.ts';
 import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
+import type { Scene3D } from './three/Drawing3D.tsx';
+import { fewInputsUnderEverything } from './pages/few-inputs-under-everything/page.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -36,6 +38,8 @@ export type PageSpec = {
   sources: { id: string; label: string; places: string }[];
   /** The central drawing's <svg>, taken from its standalone source in diagrams/. */
   drawing: string;
+  /** For a 3D page, its scene; `drawing` is then its still (src/three/Drawing3D.tsx). */
+  three?: Scene3D;
 };
 
 /** Words as plain text. */
@@ -49,6 +53,7 @@ function svgOf(html: string): string {
 }
 
 export const PAGES: PageSpec[] = [
+  fewInputsUnderEverything,
   {
     id: 'tasks-have-moved',
     number: 12,
