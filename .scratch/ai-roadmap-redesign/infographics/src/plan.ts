@@ -5,6 +5,7 @@
  */
 import type { Grade } from './ledger.ts';
 import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
+import { PLAN_ACT_PAGES } from './plan-act.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -64,4 +65,5 @@ export const PAGES: PageSpec[] = [
     sources: [{ id: 'oecd-work-organisation', label: 'OECD and Eurofound 2026', places: 'figures 1 to 4' }],
     drawing: svgOf(tasksHaveMoved),
   },
+  ...PLAN_ACT_PAGES,
 ];

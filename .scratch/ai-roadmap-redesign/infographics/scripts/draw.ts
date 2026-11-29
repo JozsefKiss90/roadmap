@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { claimIn, signedPercent } from '../src/ledger.ts';
 import type { Ledger } from '../src/ledger.ts';
+import { drawPlanAct } from './draw-plan.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -140,3 +141,4 @@ ${panels.join('\n')}
 }
 
 for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
+for (const slug of drawPlanAct(ledger, JSON.parse(readFileSync(path.join(featureDir, 'page-plan.json'), 'utf8')), featureDir)) console.log(`wrote diagrams/${slug}.html`);
