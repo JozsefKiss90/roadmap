@@ -12,6 +12,7 @@ import { EXPOSURE_PAGES } from './exposure.ts';
 import { INSIDE_WORK_PAGES } from './inside-work.ts';
 import { MARKETS_PAGES } from './pages/markets.ts';
 import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
+import { PLAN_ACT_PAGES } from './plan-act.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -94,4 +95,5 @@ export const PAGES: PageSpec[] = [
     ],
     drawing: svgOf(sustainableZoneMoves),
   },
+  ...PLAN_ACT_PAGES,
 ];

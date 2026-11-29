@@ -481,7 +481,7 @@
       "number": 24,
       "id": "pitfalls",
       "act": "plan",
-      "headline": "Avoid automating broken work, building wrapper products and shipping unreviewed output",
+      "headline": "Avoid automating broken work, building what a provider will absorb, and shipping unreviewed output",
       "drawing": "The pitfalls as things to avoid, each with the evidence that names it",
       "diagramType": "fishbone (pitfalls by cause)",
       "grade": "commentary",

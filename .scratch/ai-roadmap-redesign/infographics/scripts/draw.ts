@@ -19,6 +19,7 @@ import { drawExposurePages } from './draw-exposure.ts';
 import './draw-inside-work.ts';
 import { drawMarkets } from './draw-markets.ts';
 import { sustainableZone } from './draw-sustainable-zone.ts';
+import { drawPlanAct } from './draw-plan.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -157,3 +158,4 @@ for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/
   writeFileSync(path.join(featureDir, 'diagrams', `${drawing.slug}.html`), standalone(drawing.eyebrow, drawing.heading, drawing.svg));
   console.log(`wrote diagrams/${drawing.slug}.html`);
 }
+for (const slug of drawPlanAct(ledger, JSON.parse(readFileSync(path.join(featureDir, 'page-plan.json'), 'utf8')), featureDir)) console.log(`wrote diagrams/${slug}.html`);
