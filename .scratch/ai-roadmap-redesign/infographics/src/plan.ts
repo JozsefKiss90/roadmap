@@ -5,6 +5,7 @@
  */
 import type { Grade } from './ledger.ts';
 import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
+import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -63,5 +64,21 @@ export const PAGES: PageSpec[] = [
     grade: 'measured',
     sources: [{ id: 'oecd-work-organisation', label: 'OECD and Eurofound 2026', places: 'figures 1 to 4' }],
     drawing: svgOf(tasksHaveMoved),
+  },
+  {
+    id: 'sustainable-zone-moves',
+    number: 19,
+    act: 'balance',
+    headline: ['The sustainable zone holds only while ', { claim: 'brief-zone-condition', text: 'adjustment keeps pace with displacement' }],
+    lede: [
+      { claim: 'zone-moves', text: 'The zone moves with the economy.' },
+      ' A response in time stays inside it; delay lets the economy fall out. A companion to the balance drawing.',
+    ],
+    grade: 'conceptual',
+    sources: [
+      { id: 'sustainable-zone', label: 'Sustainable zone fragment', places: 'map and scenarios' },
+      { id: 'owner-brief', label: 'Owner’s brief', places: 'first paragraph' },
+    ],
+    drawing: svgOf(sustainableZoneMoves),
   },
 ];

@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { claimIn, signedPercent } from '../src/ledger.ts';
 import type { Ledger } from '../src/ledger.ts';
+import { sustainableZone } from './draw-sustainable-zone.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -140,3 +141,10 @@ ${panels.join('\n')}
 }
 
 for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
+
+// Page 19, "The sustainable zone moves with the economy": drawn in its own module.
+{
+  const drawing = sustainableZone(ledger);
+  writeFileSync(path.join(featureDir, 'diagrams', `${drawing.slug}.html`), standalone(drawing.eyebrow, drawing.heading, drawing.svg));
+  console.log(`wrote diagrams/${drawing.slug}.html`);
+}
