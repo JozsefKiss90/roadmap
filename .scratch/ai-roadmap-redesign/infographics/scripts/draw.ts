@@ -17,6 +17,7 @@ import { frameDrawings } from './draw-frame.ts';
 import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everything.ts';
 import { drawExposurePages } from './draw-exposure.ts';
 import './draw-inside-work.ts';
+import { drawMarkets } from './draw-markets.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -147,3 +148,4 @@ for (const slug of frameDrawings()) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of [tasksHaveMoved(), fewInputsUnderEverything({ ledger, featureDir, standalone, escape })]) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawExposurePages(ledger, featureDir, standalone)) console.log(`wrote diagrams/${slug}.html`);
+for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/${slug}.html`);

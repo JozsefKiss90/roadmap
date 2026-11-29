@@ -1,0 +1,20 @@
+/*
+ * The grade marks the Markets pages are the first to use (styles.css draws measured). Conceptual: a dashed
+ * outline. Commentary: a dotted outline. The drawings use the same lines. Tokens only.
+ */
+.grade-glyph.conceptual rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  rx: var(--radius-sm);
+}
+
+.grade-glyph.commentary rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-dasharray: 0.5 3;
+  stroke-linecap: round;
+  rx: var(--radius-sm);
+}

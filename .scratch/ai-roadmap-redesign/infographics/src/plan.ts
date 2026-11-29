@@ -10,6 +10,7 @@ import { fewInputsUnderEverything } from './pages/few-inputs-under-everything/pa
 import { SHIFT_PAGES } from './pages/shift.ts';
 import { EXPOSURE_PAGES } from './exposure.ts';
 import { INSIDE_WORK_PAGES } from './inside-work.ts';
+import { MARKETS_PAGES } from './pages/markets.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -75,4 +76,5 @@ export const PAGES: PageSpec[] = [
   },
   ...EXPOSURE_PAGES,
   ...INSIDE_WORK_PAGES,
+  ...MARKETS_PAGES,
 ];
