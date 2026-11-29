@@ -10,7 +10,8 @@
     "drawings": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/draw.ts",
     "build": "npm run tokens && npm run drawings && tsc --noEmit && vite build",
     "export": "node scripts/export.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "check:ledger": "node scripts/ledger-check.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

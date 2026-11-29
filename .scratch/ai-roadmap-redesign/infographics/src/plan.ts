@@ -1,9 +1,10 @@
 /**
  * The page plan as built so far (spec.md, "The arc"): the acts of the arc, and each page's act, headline,
- * words and central drawing. The researcher agent's page plan (ticket 02) is the record; this is its build.
+ * words and central drawing. The researcher agent's page plan (../../page-plan.json, ticket 02) is the record;
+ * this is its build, and the check fails a built page whose number, id or act the plan does not give.
  */
 import type { Grade } from './ledger.ts';
-import tasksHaveMoved from '../../diagrams/10-tasks-have-moved.html?raw';
+import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -50,7 +51,7 @@ function svgOf(html: string): string {
 export const PAGES: PageSpec[] = [
   {
     id: 'tasks-have-moved',
-    number: 10,
+    number: 12,
     act: 'inside-work',
     headline: ['Tasks have already moved: ', { claim: 'wo-trend', text: 'less physical work, more repetition, reading and problem solving' }],
     lede: [

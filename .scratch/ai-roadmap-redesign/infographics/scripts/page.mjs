@@ -13,6 +13,7 @@ export const builtPath = path.join(featureDir, 'ai-disruption-infographics.html'
 export const exportDir = path.join(featureDir, 'export');
 export const ledgerPath = path.join(featureDir, 'ledger.json');
 export const glossaryPath = path.join(featureDir, 'GLOSSARY.md');
+export const planPath = path.join(featureDir, 'page-plan.json');
 
 /** The size of a page panel, and of its exported image. */
 export const PANEL = { width: 1920, height: 1080 };

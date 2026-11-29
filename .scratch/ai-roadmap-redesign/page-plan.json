@@ -1,0 +1,534 @@
+{
+  "about": "The page plan of the AI disruption infographics: each page's act, headline (a finding, not a topic), central drawing, diagram-design type, grade and the ledger rows it draws. Where a page moves, merges or splits against the starting plan in spec.md, \"change\" says why.",
+  "changes": [
+    "Starting plan 20 pages; this plan 26. No act is dropped; Frame and Record keep one page each.",
+    "Added: entry-level-first (6), because three sources report early-career decline on different measures.",
+    "Split: the starting page 7 into exposure-is-not-vulnerability (8) and plan-for-a-range (9); page 14 into working-knowledge-flows (16) and open-weights-exit (17); page 18 into start-now (21) and phases-after (22); page 19 into risks (23), pitfalls (24) and gaps (25).",
+    "Changed drawing: few-occupations-carry-the-loss (10) shows concentration, not pay against vulnerability (no pay per occupation in the print); wired-belts-rust-first (11) redraws values as ranked bars, not a cropped map (no licence, colour bins only).",
+    "Renumbered: tasks-have-moved, built as page 10 in ticket 01, is page 12."
+  ],
+  "pages": [
+    {
+      "number": 1,
+      "id": "arc",
+      "act": "frame",
+      "headline": "Six acts, from what is shifting to what to do about it",
+      "drawing": "Arc map of the six acts with every page as a stop; also the page index",
+      "diagramType": "timeline (a route map of acts and pages)",
+      "grade": "conceptual",
+      "claims": []
+    },
+    {
+      "number": 2,
+      "id": "agents-take-linked-tasks",
+      "act": "shift",
+      "headline": "Agents take linked tasks towards an objective, not single answers",
+      "drawing": "An earlier assistant (prompt, answer, the user acts) beside an agentic AI system (objective, plan-act-observe-adjust loop), then its components around the harness",
+      "diagramType": "flowchart (side-by-side comparison) with an architecture inset",
+      "grade": "conceptual",
+      "claims": [
+        "comp-shift-to-objectives",
+        "comp-fig1-earlier",
+        "comp-fig1-agentic",
+        "comp-fig2-components",
+        "comp-def-agentic-system",
+        "comp-harness",
+        "comp-not-binary"
+      ]
+    },
+    {
+      "number": 3,
+      "id": "few-inputs-under-everything",
+      "act": "shift",
+      "headline": "A few inputs sit under every agent",
+      "drawing": "The AI stack as an exploded stack in 3D, agentic systems at the application layer, bottleneck inputs marked",
+      "diagramType": "exploded axonometric (layer stack)",
+      "grade": "conceptual",
+      "claims": [
+        "comp-fig3-stack",
+        "comp-agentic-layer",
+        "comp-key-inputs",
+        "comp-bottlenecks"
+      ]
+    },
+    {
+      "number": 4,
+      "id": "labs-move-into-niches",
+      "act": "shift",
+      "headline": "Model makers are moving into the niches built on them",
+      "drawing": "Timeline of vertical launches, each with the share price move the commentator attributes to it",
+      "diagramType": "timeline",
+      "grade": "commentary",
+      "claims": [
+        "s1-vertical-launches",
+        "s1-thomson-reuters",
+        "s1-crowdstrike",
+        "s1-figma",
+        "s1-openai-sales",
+        "s1-filing-compete",
+        "s1-learn-then-sell"
+      ]
+    },
+    {
+      "number": 5,
+      "id": "ten-trends-five-forces",
+      "act": "shift",
+      "headline": "Ten trends for 2027 are five forces: labour, software supply, infrastructure, security and robots",
+      "drawing": "Ten trends grouped under the five forces they act on, one figure each",
+      "diagramType": "nested (five groups of trends)",
+      "grade": "commentary",
+      "claims": [
+        "s2-ten-trends",
+        "s2-job-cuts",
+        "s2-oss-slop",
+        "s2-disposable-software",
+        "s2-harness",
+        "s2-agent-use",
+        "s2-memory-shortage",
+        "s2-vulnerabilities",
+        "s2-robots"
+      ]
+    },
+    {
+      "number": 6,
+      "id": "entry-level-first",
+      "act": "exposure",
+      "headline": "Entry-level work shrinks first, by measures that must not be averaged",
+      "drawing": "The decline figures for young workers and entry-level postings, each on its own scale with its measure and grade",
+      "diagramType": "bar and dumbbell (separate bars, no shared axis)",
+      "grade": "commentary",
+      "claims": [
+        "s2-young-developers",
+        "ice-entry-level-cited",
+        "s2-entry-level"
+      ],
+      "change": "New page. Several sources report early-career decline with different measures; the ledger links them and records the disagreement, so one page shows them apart. The AI 2027 figure on the same point is left to the gap page, as that source serves the planning act only."
+    },
+    {
+      "number": 7,
+      "id": "visible-is-a-fifth",
+      "act": "exposure",
+      "headline": "The visible exposure is a fifth of the whole",
+      "drawing": "Iceberg in 3D: 2.2% of wage value (about $211 billion) above the surface, 11.7% (about $1.2 trillion) below, across 151 million workers",
+      "diagramType": "exploded axonometric (3D iceberg) with a stacked bar still",
+      "grade": "modelled",
+      "claims": [
+        "ice-surface-share",
+        "ice-surface-dollars",
+        "ice-surface-workers",
+        "ice-hidden-share",
+        "ice-hidden-dollars",
+        "ice-fivefold",
+        "ice-workers",
+        "ice-technical-exposure",
+        "ice-not-forecast"
+      ]
+    },
+    {
+      "number": 8,
+      "id": "exposure-is-not-vulnerability",
+      "act": "exposure",
+      "headline": "Exposure is not vulnerability: what AI can reach is not what will be lost",
+      "drawing": "Two measures side by side with no shared scale: exposure (skills AI can perform) and vulnerability (likely job loss), each with its definition and source",
+      "diagramType": "comparison pair (two panels, explicitly unjoined)",
+      "grade": "modelled",
+      "claims": [
+        "ice-index-definition",
+        "ice-baseline-maximum",
+        "dp-exposure-def",
+        "dp-vulnerability-def",
+        "dp-exposure-vs-vulnerability",
+        "wo-exposure-measure"
+      ],
+      "change": "The starting plan drew a funnel from exposed skills to jobs at risk. The two indices measure different things on different scales, so a funnel would chain them; the range moves to its own page."
+    },
+    {
+      "number": 9,
+      "id": "plan-for-a-range",
+      "act": "exposure",
+      "headline": "Plan for 2.7 to 19.5 million jobs, not for the 9.3 million median",
+      "drawing": "The range of jobs at risk over 2 to 5 years with its median, the income range beside it, and what the projection leaves out",
+      "diagramType": "bar and dumbbell (range with median)",
+      "grade": "modelled",
+      "claims": [
+        "dp-jobs-median",
+        "dp-jobs-low",
+        "dp-jobs-high",
+        "dp-jobs-range",
+        "dp-income-midpoint",
+        "dp-income-range",
+        "dp-horizon",
+        "dp-no-job-creation",
+        "dp-j-curve"
+      ],
+      "change": "Split from the starting plan's page 7 (see exposure-is-not-vulnerability)."
+    },
+    {
+      "number": 10,
+      "id": "few-occupations-carry-the-loss",
+      "act": "exposure",
+      "headline": "Half the projected loss falls on 26 occupations, and the jobs safe from it are the lowest paid",
+      "drawing": "Occupations as a unit grid: 26 carrying half the loss, 8 a quarter, 311 at zero; the 33 tipping-point occupations marked; the 38% least vulnerable and lowest paid",
+      "diagramType": "unit grid (with a treemap of loss shares)",
+      "grade": "modelled",
+      "claims": [
+        "dp-concentration-half",
+        "dp-concentration-quarter",
+        "dp-zero-loss-occupations",
+        "dp-tipping-point",
+        "dp-tipping-point-occupations",
+        "dp-ai-proof-low-paid",
+        "dp-high-income-vulnerable",
+        "dp-top-occupations",
+        "dp-least-vulnerable"
+      ],
+      "change": "The starting plan placed occupations by pay and vulnerability. The print gives no pay per occupation, so the page shows concentration and states the pay finding; the gap page records the missing pay data."
+    },
+    {
+      "number": 11,
+      "id": "wired-belts-rust-first",
+      "act": "exposure",
+      "headline": "The Wired Belts rust first",
+      "drawing": "Metros ranked by share of local jobs at risk, knowledge hubs and university towns marked; beside it, the states where hidden exposure most exceeds the visible",
+      "diagramType": "bar and dumbbell (ranked bars; surface against hidden as dumbbells)",
+      "grade": "modelled",
+      "claims": [
+        "dp-wired-belts",
+        "dp-metro-top-share",
+        "dp-university-towns",
+        "dp-metro-bottom-share",
+        "dp-state-share",
+        "dp-state-absolute",
+        "ice-hidden-states",
+        "ice-surprise-gap",
+        "ice-tennessee-ratio"
+      ],
+      "change": "The starting plan drew a map. Both reports' maps are colour bins with no values and no stated licence (crop needs permission), while the metro tables and the named states are values, so the page redraws them as ranked bars."
+    },
+    {
+      "number": 12,
+      "id": "tasks-have-moved",
+      "act": "inside-work",
+      "headline": "Tasks have already moved: less physical work, more repetition, reading and problem solving",
+      "drawing": "Ten-year changes in four task kinds as small-multiple bars",
+      "diagramType": "bar and dumbbell (small multiples)",
+      "grade": "measured",
+      "claims": [
+        "wo-period",
+        "wo-physical-work",
+        "wo-vibrations",
+        "wo-lifting-people",
+        "wo-heavy-loads",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min",
+        "wo-simple-problems",
+        "wo-complex-problems",
+        "wo-unforeseen-problems",
+        "wo-complex-tasks",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news",
+        "wo-trend",
+        "wo-no-attribution"
+      ],
+      "change": "Renumbered from 10 to 12: two exposure pages were added before it."
+    },
+    {
+      "number": 13,
+      "id": "no-new-taylorism",
+      "act": "inside-work",
+      "headline": "No new Taylorism so far: more say over work, more teamwork, mixed job quality",
+      "drawing": "Ten-year changes in autonomy, teamwork and job quality, with the null association with AI exposure",
+      "diagramType": "bar and dumbbell (small multiples)",
+      "grade": "measured",
+      "claims": [
+        "wo-autonomy-trend",
+        "wo-choose-hours",
+        "wo-choose-sequence",
+        "wo-choose-speed",
+        "wo-pace-machine",
+        "wo-pace-targets",
+        "wo-improving-organisation",
+        "wo-work-in-teams",
+        "wo-speeches",
+        "wo-teamwork-trend",
+        "wo-job-quality-mixed",
+        "wo-job-loss-worry",
+        "wo-long-hours",
+        "wo-tired-after-work",
+        "wo-high-speed",
+        "wo-no-new-taylorism",
+        "wo-ai-autonomy-null"
+      ]
+    },
+    {
+      "number": 14,
+      "id": "education-over-exposure",
+      "act": "inside-work",
+      "headline": "Education moves work more than AI exposure does; gains wait on workflow redesign",
+      "drawing": "Education and AI exposure compared outcome by outcome (size and significance, no shared unit), then the redesign step that productivity waits on",
+      "diagramType": "heatmap (outcome by factor) with a steps inset",
+      "grade": "measured",
+      "claims": [
+        "wo-education-vs-ai",
+        "wo-edu-physical",
+        "wo-edu-complex-problems",
+        "wo-edu-discretion",
+        "wo-ai-job-satisfaction",
+        "wo-education-rose",
+        "wo-ai-minor-impact",
+        "wo-productivity-workflow",
+        "wo-breadth-depth",
+        "wo-not-deterministic",
+        "wo-policy-education"
+      ]
+    },
+    {
+      "number": 15,
+      "id": "four-ways-competition-weakens",
+      "act": "markets",
+      "headline": "Competition in agentic AI can weaken in four ways: inputs, lock-in, steering and co-ordination",
+      "drawing": "The four mechanisms around the agent market, each with where a supplier can disadvantage a rival or a user; the concentration figure at the centre",
+      "diagramType": "quadrant (four mechanisms)",
+      "grade": "conceptual",
+      "claims": [
+        "comp-input-foreclosure",
+        "comp-interoperability",
+        "comp-distribution",
+        "comp-lockin-data",
+        "comp-steering",
+        "comp-own-biases",
+        "comp-gatekeepers",
+        "comp-collusion-mechanisms",
+        "comp-llm-pricing",
+        "comp-concentration-84",
+        "comp-entry-vs-expansion"
+      ]
+    },
+    {
+      "number": 16,
+      "id": "working-knowledge-flows",
+      "act": "markets",
+      "headline": "A company's working knowledge flows to its model provider",
+      "drawing": "Flow of prompts, procedures and usage into a provider and back out as the provider's own products, with the points where it can be stopped",
+      "diagramType": "sankey",
+      "grade": "commentary",
+      "claims": [
+        "s1-working-knowledge",
+        "s1-training-opt-out",
+        "s1-economic-index",
+        "s1-distribution",
+        "comp-feedback-loops",
+        "comp-lockin-data",
+        "s1-protect-procedures"
+      ]
+    },
+    {
+      "number": 17,
+      "id": "open-weights-exit",
+      "act": "markets",
+      "headline": "Companies are moving sensitive work to open-weights models",
+      "drawing": "Stated shares of the move to open-weights models, and the hot-swap set-up: open weights for sensitive work, a hosted model for the rest",
+      "diagramType": "bar and dumbbell (stated shares) with a flowchart inset",
+      "grade": "commentary",
+      "claims": [
+        "s1-open-weights-defined",
+        "s1-att-share",
+        "s1-att-goal",
+        "s1-survey-want",
+        "s1-survey-moved",
+        "s1-self-host-cost",
+        "s1-hot-swap",
+        "comp-open-weights",
+        "comp-openness-layers"
+      ],
+      "change": "Split from the starting plan's page 14: the flow of knowledge and the exit from it are two points."
+    },
+    {
+      "number": 18,
+      "id": "what-keeps-it-in-balance",
+      "act": "balance",
+      "headline": "Human residuals shape displacement; feedback loops decide adjustment",
+      "drawing": "The redrawn balance drawing: task bundle, two residual pathways, the scale in 3D, the reabsorption bottleneck and its two loops, animated",
+      "diagramType": "loop (two feedback loops) around a 3D scale",
+      "grade": "conceptual",
+      "claims": [
+        "bal-thesis",
+        "bal-task-bundle",
+        "bal-pathways-conditional",
+        "bal-thin-residual",
+        "bal-thick-residual",
+        "bal-scale",
+        "bal-anchors-demand",
+        "bal-equilibrium",
+        "bal-bottleneck",
+        "bal-insufficient",
+        "bal-sufficient",
+        "bal-contraction-loop",
+        "bal-response-loop",
+        "bal-delay",
+        "bal-thick-not-enough",
+        "bal-not-forecast",
+        "brief-image-oecd-link"
+      ]
+    },
+    {
+      "number": 19,
+      "id": "sustainable-zone-moves",
+      "act": "balance",
+      "headline": "The sustainable zone holds only while adjustment keeps pace with displacement",
+      "drawing": "A moving band of adjustment capacity against displacement pressure, with timely adjustment, delayed response and recovery as three paths",
+      "diagramType": "line (a band with three trajectories)",
+      "grade": "conceptual",
+      "claims": [
+        "zone-moves",
+        "zone-map",
+        "zone-timely",
+        "zone-delayed",
+        "zone-recovery",
+        "zone-no-scale",
+        "brief-zone-condition"
+      ]
+    },
+    {
+      "number": 20,
+      "id": "where-to-build",
+      "act": "plan",
+      "headline": "Build where platforms will not go soon: hands-on, accountable, relationship and judgment work",
+      "drawing": "Candidate areas placed by durability against platform absorption and by how soon AI reaches them",
+      "diagramType": "quadrant",
+      "grade": "commentary",
+      "claims": [
+        "s1-durable-niches",
+        "s1-no-wrapper",
+        "s1-opportunity-window",
+        "r27-durable-judgment",
+        "r27-tlc-score",
+        "r27-hands-on-time",
+        "r27-no-code-decline",
+        "r27-short-windows"
+      ]
+    },
+    {
+      "number": 21,
+      "id": "start-now",
+      "act": "plan",
+      "headline": "This quarter: set a baseline, guard working knowledge, and give agents checkable work",
+      "drawing": "The immediate tasks as one board, each pointing to the pages that justify it",
+      "diagramType": "kanban (now, next, later)",
+      "grade": "commentary",
+      "claims": [
+        "r27-phase0-baseline",
+        "r27-personal-eval",
+        "r27-trust-ladder",
+        "r27-eval-ten-runs",
+        "r27-spec-eval-skill",
+        "s1-protect-procedures",
+        "s1-hot-swap"
+      ],
+      "change": "Split from the starting plan's page 18: immediate tasks and phased milestones are two pages, one point each."
+    },
+    {
+      "number": 22,
+      "id": "phases-after",
+      "act": "plan",
+      "headline": "Each milestone waits on the one before: measure first, then tools, then judgment, then paying work",
+      "drawing": "Milestones in phases with their dependencies, the demand window marked",
+      "diagramType": "gantt (phases with dependencies)",
+      "grade": "commentary",
+      "claims": [
+        "r27-phase-order",
+        "r27-phase1-foundations",
+        "r27-phase2-judgment",
+        "r27-phase3-market",
+        "r27-phase4-shift",
+        "r27-demand-window",
+        "r27-bench-saturation",
+        "r27-peak-then-decline",
+        "r27-shift-to-advisory"
+      ],
+      "change": "Split from the starting plan's page 18."
+    },
+    {
+      "number": 23,
+      "id": "risks",
+      "act": "plan",
+      "headline": "The largest risks are a delayed response, lock-in and a thinning entry route, and each has a mitigation",
+      "drawing": "Risks placed by likelihood and effect, each with its mitigation and the pages behind it",
+      "diagramType": "quadrant (likelihood by effect)",
+      "grade": "commentary",
+      "claims": [
+        "bal-delay",
+        "comp-controls-limits",
+        "comp-adoption-governance",
+        "s2-vulnerabilities",
+        "s2-supply-chain",
+        "comp-steering",
+        "r27-review-limit"
+      ],
+      "change": "Split from the starting plan's page 19: risks, pitfalls and gaps are three points."
+    },
+    {
+      "number": 24,
+      "id": "pitfalls",
+      "act": "plan",
+      "headline": "Avoid automating broken work, building wrapper products and shipping unreviewed output",
+      "drawing": "The pitfalls as things to avoid, each with the evidence that names it",
+      "diagramType": "fishbone (pitfalls by cause)",
+      "grade": "commentary",
+      "claims": [
+        "r27-dont-automate-broken",
+        "r27-code-vs-ship",
+        "r27-merge-gap",
+        "s2-slopsquatting",
+        "s2-linux-slop",
+        "bal-thick-not-enough",
+        "r27-blast-radius"
+      ],
+      "change": "Split from the starting plan's page 19."
+    },
+    {
+      "number": 25,
+      "id": "gaps",
+      "act": "plan",
+      "headline": "No source measures job creation, timing or the owner's own setting",
+      "drawing": "Unanswered questions and the points where sources disagree, each tied to the claims behind it",
+      "diagramType": "heatmap (questions by source: answered, silent, disagreeing)",
+      "grade": "conceptual",
+      "claims": [
+        "ice-skill-transferability",
+        "ice-scope-limits",
+        "ice-measurement-gap",
+        "dp-scope",
+        "wo-exposure-not-adoption",
+        "wo-early-period",
+        "comp-concentration-not-ineffective",
+        "s2-click-approve"
+      ],
+      "change": "Split from the starting plan's page 19; it reads the ledger's gaps list."
+    },
+    {
+      "number": 26,
+      "id": "sources-and-method",
+      "act": "record",
+      "headline": "Every source, its grade, and what it leaves out",
+      "drawing": "Each source with what it measures, its limits, its grade and its licence",
+      "diagramType": "tree (sources by grade)",
+      "grade": "conceptual",
+      "claims": [
+        "wo-period",
+        "comp-scope",
+        "dp-vulnerability-method",
+        "ice-method-weighting",
+        "bal-not-forecast",
+        "zone-no-scale"
+      ]
+    }
+  ]
+}

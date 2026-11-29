@@ -53,9 +53,9 @@ ${svg}
 `;
 }
 
-/** Page 10, "Tasks have already moved": the change in the share of workers doing each task, in four task kinds. */
+/** Page 12, "Tasks have already moved": the change in the share of workers doing each task, in four task kinds. */
 function tasksHaveMoved(): string {
-  const slug = '10-tasks-have-moved';
+  const slug = '12-tasks-have-moved';
   const kinds: { name: string; rows: [claim: string, label: string, survey: 'PIAAC' | 'EWCS'][] }[] = [
     { name: 'Manual and physical work', rows: [['wo-physical-work', 'Physical work, long periods', 'PIAAC'], ['wo-vibrations', 'Exposure to vibrations', 'EWCS'], ['wo-lifting-people', 'Lifting or moving people', 'EWCS'], ['wo-heavy-loads', 'Moving heavy loads', 'EWCS']] },
     { name: 'Monotonous and administrative tasks', rows: [['wo-filling-forms', 'Filling in forms', 'PIAAC'], ['wo-repetitive-movements', 'Repetitive movements', 'EWCS'], ['wo-monotonous-tasks', 'Monotonous tasks', 'EWCS'], ['wo-repetitive-1min', 'Repeats under 1 minute', 'EWCS'], ['wo-repetitive-10min', 'Repeats under 10 minutes', 'EWCS']] },

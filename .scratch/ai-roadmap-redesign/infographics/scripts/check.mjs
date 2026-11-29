@@ -10,8 +10,9 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { builtPath, exportDir, exportName, featureDir, glossaryPath, launchBrowser, ledgerPath, openPage, PANEL } from './page.mjs';
+import { builtPath, exportDir, exportName, featureDir, glossaryPath, launchBrowser, openPage, PANEL } from './page.mjs';
 import { readPage } from './read-page.mjs';
+import { ACTS, ledgerProblems, PAGE_COUNT, readLedgerAndPlan } from './ledger-check.mjs';
 
 /** Measurements that cannot pass before the set is whole, and the ticket that makes them pass. */
 const EXPECTED = new Map([
@@ -21,13 +22,10 @@ const EXPECTED = new Map([
 // Measurement 8 has nothing to match until the feature glossary exists; it is then an expected failure, not a pass.
 if (!existsSync(glossaryPath)) EXPECTED.set('8', 'needs the feature glossary (ticket 02)');
 const MOST_WORDS = 60;
-const PAGE_COUNT = { least: 15, most: 40 };
-/** The acts of the arc (spec.md, "The arc"): Frame and Record around the six acts of the argument. */
-const ACTS = ['frame', 'shift', 'exposure', 'inside-work', 'markets', 'balance', 'plan', 'record'];
 /** The built file's size budget (ADR 0003). */
 const MOST_MB = 5;
 
-const ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+const { ledger, plan } = readLedgerAndPlan();
 const GRADES = ledger.grades;
 const sources = new Map(ledger.sources.map((source) => [source.id, source]));
 const rows = new Map(ledger.claims.map((claim) => [claim.id, claim]));
@@ -59,6 +57,9 @@ const shownNumber = (shown) => Number(shown.replace(/−/g, '-').replace(/[^\d.+
 /** @type {{ n: string, name: string, problems: string[], note?: string }[]} */
 const results = [];
 const measure = (n, name, problems, note) => results.push({ n, name, problems, note });
+
+// 0. The ledger and the page plan, before the built set is opened.
+measure('0', 'every ledger row has a source, a place and a grade, and names no page the page plan lacks', ledgerProblems(ledger, plan), `${ledger.claims.length} rows, ${plan.pages.length} planned pages`);
 
 const browser = await launchBrowser();
 /** What was read off each page, by page id. @type {Map<string, { moving: any, still: any, motion: string, stillMotion: string, sourceOpens: string[] }>} */
@@ -110,7 +111,9 @@ measure(
     const { moving, sourceOpens } = readings.get(each.id);
     if (moving.missing) return [`${each.id}: the page is not on show at its address`];
     const { headline, act, grade, sourceMarks } = moving.parts;
+    const planned = plan.pages.find((other) => other.number === each.number);
     return [
+      ...(planned?.id === each.id && planned.act === each.act ? [] : [`${each.id}: page ${each.number} is ${planned ? `${planned.id} (${planned.act}) in the page plan` : 'not in the page plan'}`]),
       ...(headline.length === 1 ? [] : [`${each.id}: ${headline.length} headlines`]),
       ...(act.length === 1 ? [] : [`${each.id}: ${act.length} act markers`]),
       ...(grade.length === 1 && GRADES.includes(grade[0]) ? [] : [`${each.id}: grade ${grade.join(', ') || 'missing'}`]),
@@ -213,14 +216,14 @@ measure(
   }),
 );
 
-// 8. No avoided word is visible.
+// 8. No avoided word is visible, in the singular or the plural ("wrapper" also finds "wrappers").
 const avoid = avoidWords();
 measure(
   '8',
   'no word from the feature glossary’s avoid lists is visible',
   avoid === null ? ['no feature glossary in the feature folder'] : pages.flatMap((each) => {
     const { visibleText } = readings.get(each.id).moving;
-    return avoid.filter((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(visibleText ?? '')).map((word) => `${each.id}: "${word}"`);
+    return avoid.filter((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?\\b`, 'i').test(visibleText ?? '')).map((word) => `${each.id}: "${word}"`);
   }),
   avoid === null ? 'no feature glossary yet: nothing measured' : `${avoid.length} avoided words`,
 );

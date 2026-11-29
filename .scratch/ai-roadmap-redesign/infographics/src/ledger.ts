@@ -16,6 +16,10 @@ export type Source = {
   file: string;
   /** The licence, and whether a figure may be redrawn or cropped. */
   licence: string;
+  /** The result of the licence check: whether a page may crop the source's figures without asking. */
+  cropAllowed: boolean;
+  /** Set for the AI 2027 roadmap and its transcripts: their claims may serve the planning act only. */
+  planningOnly?: boolean;
   /** What the source measures. */
   measures: string;
   grade: Grade;
@@ -41,7 +45,25 @@ export type Claim = {
   leavesOut: string;
 };
 
-export type Ledger = { about: string; grades: Grade[]; sources: Source[]; claims: Claim[] };
+/** A source figure a page may reuse: redrawn from its values, or cropped when they cannot be recovered. */
+export type Figure = {
+  id: string;
+  source: string;
+  place: string;
+  shows: string;
+  values: 'recoverable' | 'not-recoverable';
+  /** A crop on a page also needs Source.cropAllowed. */
+  treatment: 'redraw' | 'crop';
+  why: string;
+  /** Ids of the claims whose values come from the figure. */
+  claims: string[];
+  pages: number[];
+};
+
+/** For the gap page: a question no source answers, a point where sources disagree, or a limit that matters for planning. */
+export type Gap = { id: string; kind: 'unanswered' | 'disagreement' | 'limit'; question: string; claims: string[]; sources: string[] };
+
+export type Ledger = { about: string; grades: Grade[]; sources: Source[]; claims: Claim[]; figures: Figure[]; gaps: Gap[] };
 
 /** A value as a page shows a relative change: a sign, the number, and %. The minus is U+2212. */
 export const signedPercent = (value: number): string => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}%`;
