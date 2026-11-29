@@ -2,14 +2,15 @@
  * The read-only probe the check and the export read (spec.md, "A probe for checks"), modelled on the
  * obelisk prototype's window.obelisk. It reports; it changes nothing. Pages are reached by their address.
  */
-import { PAGES, plainText } from './plan.ts';
+import { SET } from './set.ts';
 
 export type Motion = 'moving' | 'still';
 
-type PageInfo = Readonly<{ id: string; number: number; act: string; headline: string }>;
+/** built is false for a page of the plan not built yet, shown as an empty panel. */
+type PageInfo = Readonly<{ id: string; number: number; act: string; headline: string; built: boolean }>;
 
 export type Probe = Readonly<{
-  /** Every page of the set, in order. */
+  /** Every page of the page plan, in plan order. */
   pages: readonly PageInfo[];
   /** The page on show. */
   current: () => PageInfo;
@@ -27,7 +28,7 @@ declare global {
   }
 }
 
-const state = { current: PAGES[0]?.id ?? '', settled: false, motion: 'still' as Motion };
+const state = { current: SET[0]?.id ?? '', settled: false, motion: 'still' as Motion };
 
 /** Set by the page on show; read by the probe. */
 export const report = {
@@ -46,14 +47,14 @@ export const report = {
 };
 
 const info = (id: string): PageInfo => {
-  const page = PAGES.find((each) => each.id === id) ?? PAGES[0];
+  const page = SET.find((each) => each.id === id) ?? SET[0];
   if (!page) throw new Error('The set has no page.');
-  return Object.freeze({ id: page.id, number: page.number, act: page.act, headline: plainText(page.headline) });
+  return Object.freeze({ id: page.id, number: page.number, act: page.act, headline: page.headline, built: page.built !== undefined });
 };
 
 export function installProbe(): void {
   const probe: Probe = Object.freeze({
-    pages: Object.freeze(PAGES.map((page) => info(page.id))),
+    pages: Object.freeze(SET.map((page) => info(page.id))),
     current: () => info(state.current),
     claims: () => {
       const shown = document.querySelector(`[data-page="${CSS.escape(state.current)}"]`);

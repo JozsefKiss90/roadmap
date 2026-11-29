@@ -13,7 +13,8 @@ mkdirSync(exportDir, { recursive: true });
 const browser = await launchBrowser();
 try {
   const first = await openPage(browser);
-  const pages = await first.page.evaluate(() => window.infographics.pages);
+  // A page not built yet is an empty panel: it has no image.
+  const pages = (await first.page.evaluate(() => window.infographics.pages)).filter((each) => each.built);
   await first.context.close();
   for (const each of pages) {
     const opened = await openPage(browser, { pageId: each.id, reducedMotion: 'reduce' });

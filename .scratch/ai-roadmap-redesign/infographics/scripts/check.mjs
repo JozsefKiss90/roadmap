@@ -13,6 +13,7 @@ import path from 'node:path';
 import { builtPath, exportDir, exportName, featureDir, glossaryPath, launchBrowser, openPage, PANEL } from './page.mjs';
 import { readPage } from './read-page.mjs';
 import { ACTS, ledgerProblems, PAGE_COUNT, readLedgerAndPlan } from './ledger-check.mjs';
+import { navigationProblems } from './navigation-check.mjs';
 
 /** Measurements that cannot pass before the set is whole, and the ticket that makes them pass. */
 const EXPECTED = new Map([
@@ -69,7 +70,8 @@ const errors = [];
 let pages = [];
 try {
   const first = await openPage(browser);
-  pages = await first.page.evaluate(() => window.infographics.pages);
+  // Pages of the plan not built yet are empty panels: navigation reaches them, the measurements do not.
+  pages = (await first.page.evaluate(() => window.infographics.pages)).filter((each) => each.built);
   await first.context.close();
 
   for (const each of pages) {
@@ -99,6 +101,7 @@ try {
     }
     readings.set(each.id, { moving: seen['no-preference'].page, still: seen.reduce.page, motion: seen['no-preference'].motion, stillMotion: seen.reduce.motion, sourceOpens: seen.sourceOpens });
   }
+  measure('nav', 'the probe lists the page plan in order; addresses, keys, controls, act marker and arc map open their pages', await navigationProblems(browser, plan));
 } finally {
   await browser.close();
 }
@@ -216,14 +219,16 @@ measure(
   }),
 );
 
-// 8. No avoided word is visible, in the singular or the plural ("wrapper" also finds "wrappers").
+// 8. No avoided word is visible, in the singular or the plural ("wrapper" also finds "wrappers"). The plural
+// takes "es" only after s, x, z, ch or sh, so that "stat" does not find "states".
 const avoid = avoidWords();
+const plural = (word) => (/(s|x|z|ch|sh)$/i.test(word) ? '(es)?' : 's?');
 measure(
   '8',
   'no word from the feature glossary’s avoid lists is visible',
   avoid === null ? ['no feature glossary in the feature folder'] : pages.flatMap((each) => {
     const { visibleText } = readings.get(each.id).moving;
-    return avoid.filter((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?\\b`, 'i').test(visibleText ?? '')).map((word) => `${each.id}: "${word}"`);
+    return avoid.filter((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${plural(word)}\\b`, 'i').test(visibleText ?? '')).map((word) => `${each.id}: "${word}"`);
   }),
   avoid === null ? 'no feature glossary yet: nothing measured' : `${avoid.length} avoided words`,
 );

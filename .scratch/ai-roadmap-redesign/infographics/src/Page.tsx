@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import ledgerJson from '../../ledger.json';
 import { sourceRecord } from './ledger.ts';
 import type { Ledger } from './ledger.ts';
-import { ACTS } from './plan.ts';
+import { ActMarker, LedgerMark, Pager } from './frame.tsx';
 import type { PageSpec, Words } from './plan.ts';
 import { report } from './probe.ts';
 
@@ -12,7 +12,7 @@ const GRADE_NAMES = { measured: 'Measured', modelled: 'Modelled', conceptual: 'C
 
 /** Words, with each run a claim carries marked by the claim's id. */
 function Runs({ words }: { words: Words }) {
-  return words.map((run, i) => (typeof run === 'string' ? run : <span key={i} data-claim={run.claim}>{run.text}</span>));
+  return words.map((run, i) => (typeof run === 'string' ? run : 'chrome' in run ? <span key={i} data-chrome="count">{run.chrome}</span> : <span key={i} data-claim={run.claim}>{run.text}</span>));
 }
 
 /** The grade's mark: the line and fill each grade is drawn with (spec.md, "Evidence grades"). */
@@ -91,21 +91,10 @@ function SourceMark({ page, mark }: { page: PageSpec; mark: PageSpec['sources'][
 
 /** One page: a fixed 16:9 panel with its act marker, grade, headline, words, central drawing and source marks. */
 export function Page({ page }: { page: PageSpec }) {
-  const act = ACTS.find((each) => each.id === page.act);
   return (
     <article className="panel" data-page={page.id}>
       <header className="marks">
-        <div className="act-marker" data-act-marker={page.act}>
-          <ol className="arc" aria-label="The arc">
-            {ACTS.map((each) => (
-              <li key={each.id} className={each.id === page.act ? 'current' : undefined} aria-label={each.name} />
-            ))}
-          </ol>
-          <span className="act-name">{act?.name}</span>
-          <span className="position" data-chrome="position">
-            {page.number}
-          </span>
-        </div>
+        <ActMarker page={page} />
         <div className="grade" data-grade={page.grade}>
           <GradeGlyph grade={page.grade} />
           {GRADE_NAMES[page.grade]}
@@ -122,6 +111,8 @@ export function Page({ page }: { page: PageSpec }) {
         {page.sources.map((mark) => (
           <SourceMark key={mark.id} page={page} mark={mark} />
         ))}
+        {page.sources.length === 0 && <LedgerMark page={page} />}
+        <Pager id={page.id} />
       </footer>
     </article>
   );

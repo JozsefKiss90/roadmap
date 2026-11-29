@@ -18,8 +18,8 @@ export const ACTS = [
 ] as const;
 export type ActId = (typeof ACTS)[number]['id'];
 
-/** A run of words, or a run carried by a claim (a number, or a finding drawn from one). */
-export type Words = (string | { claim: string; text: string })[];
+/** A run of words, a run carried by a claim (a number, or a finding drawn from one), or a run of the set's own furniture (a count of its acts). */
+export type Words = (string | { claim: string; text: string } | { chrome: string })[];
 
 export type PageSpec = {
   /** The page's address: the set opens at #<id>. */
@@ -39,7 +39,7 @@ export type PageSpec = {
 };
 
 /** Words as plain text. */
-export const plainText = (words: Words): string => words.map((run) => (typeof run === 'string' ? run : run.text)).join('');
+export const plainText = (words: Words): string => words.map((run) => (typeof run === 'string' ? run : 'chrome' in run ? run.chrome : run.text)).join('');
 
 /** The <svg> of a standalone drawing. */
 function svgOf(html: string): string {

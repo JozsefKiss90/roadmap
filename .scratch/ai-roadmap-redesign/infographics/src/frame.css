@@ -1,0 +1,81 @@
+/*
+ * The set's frame (ticket 03): act marker links, page controls, the empty panel of a page not built yet, and
+ * the conceptual grade's mark. Tokens only, as in styles.css.
+ */
+
+.arc li a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arc li a:focus-visible,
+.pager-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.position {
+  font-variant-numeric: tabular-nums;
+}
+
+.sources {
+  align-items: center;
+}
+
+.pager {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.pager-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border: 1px solid var(--rule-solid);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sublabel);
+  font-size: 18px;
+  color: var(--link);
+  text-decoration: none;
+}
+
+.pager-link:hover {
+  border-color: var(--link);
+}
+
+.pager-link[data-disabled] {
+  color: var(--soft);
+  border-style: dashed;
+}
+
+/* Conceptual: an outline only, dashed — a framework with no scale. */
+.grade-glyph.conceptual rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 2;
+}
+
+.placeholder-drawing {
+  margin-top: 12px;
+  border: 1px dashed var(--rule-solid);
+  border-radius: var(--radius-md);
+}
+
+.ledger-record ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.ledger-record li {
+  margin-bottom: 8px;
+}
+
+/* The arc map's links take the pointer; its stops are the page index. */
+.drawing svg a {
+  cursor: pointer;
+}

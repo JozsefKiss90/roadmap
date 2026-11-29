@@ -21,9 +21,10 @@ export function readPage() {
     runs.push({ holder, text });
   }
 
-  // 2. Numbers: a digit or a number word, outside anything a claim, the page's position or a source mark carries.
+  // 2. Numbers: a digit or a number word, outside anything a claim, the page's position, a source mark or a
+  // source's own ledger record (the sources page) carries.
   const NUMBER = /\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million|billion|trillion|half|third|quarter|fifth|twice|double|triple)\b/i;
-  const unclaimed = runs.filter(({ holder, text }) => NUMBER.test(text) && !holder.closest('[data-claim], [data-chrome], [data-source-mark]')).map(({ text }) => text);
+  const unclaimed = runs.filter(({ holder, text }) => NUMBER.test(text) && !holder.closest('[data-claim], [data-chrome], [data-source-mark], [data-source-record]')).map(({ text }) => text);
   const values = [...page.querySelectorAll('[data-value]')].filter(visible).map((element) => ({
     claim: element.closest('[data-claim]')?.dataset.claim ?? null,
     shown: element.textContent.trim(),
@@ -86,7 +87,7 @@ export function readPage() {
     if (!visible(shape) || shape.closest('defs, clipPath, mask, marker, pattern')) continue;
     const style = getComputedStyle(shape);
     const ground = behind(shape.ownerSVGElement);
-    const paints = [rgba(style.fill), Number(style.strokeWidth) > 0 ? rgba(style.stroke) : [0, 0, 0, 0]].filter((paint) => paint[3] >= 0.5);
+    const paints = [rgba(style.fill), parseFloat(style.strokeWidth) > 0 ? rgba(style.stroke) : [0, 0, 0, 0]].filter((paint) => paint[3] >= 0.5);
     // Translucent tints and hairline rules are decorative: no minimum, never the only carrier of meaning.
     if (paints.length === 0) continue;
     const best = Math.max(...paints.map((paint) => ratio(over(paint, ground), ground)));
