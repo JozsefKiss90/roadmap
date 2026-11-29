@@ -1,0 +1,14 @@
+/*
+ * Page 3's own rules. Tokens only.
+ *
+ * The conceptual grade's mark is set here because page 3 is the first conceptual page built: an outline with a
+ * dashed line and no fill, against the measured grade's solid fill (spec.md, "Evidence grades"). It belongs with
+ * the other grade marks in styles.css once the set is assembled; the colouring ticket decides its final look.
+ */
+.grade-glyph.conceptual rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  rx: var(--radius-sm);
+}

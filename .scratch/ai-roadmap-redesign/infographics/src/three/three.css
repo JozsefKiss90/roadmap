@@ -1,0 +1,57 @@
+/*
+ * The frame of a 3D drawing (Drawing3D.tsx): the canvas, the still's <svg> laid over it as the scene's labels,
+ * and the owner's action. Tokens only; sizes in panel pixels.
+ */
+
+.drawing-3d {
+  align-items: stretch;
+}
+
+.three-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The still's <svg>, at the same box as the canvas: its viewBox and the 3D camera's frame agree. */
+.three-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.three-overlay svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The still's solids: the scene draws them in 3D, so the overlay keeps only the words, dots and leaders. */
+.three-overlay [data-solid] {
+  display: none;
+}
+
+.three-action {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: inherit;
+  font-family: var(--font-sublabel);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.three-action:hover {
+  background: var(--paper-2);
+}
+
+.three-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}

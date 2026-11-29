@@ -90,6 +90,8 @@ export function readPage() {
     const paints = [rgba(style.fill), parseFloat(style.strokeWidth) > 0 ? rgba(style.stroke) : [0, 0, 0, 0]].filter((paint) => paint[3] >= 0.5);
     // Translucent tints and hairline rules are decorative: no minimum, never the only carrier of meaning.
     if (paints.length === 0) continue;
+    // A fill in the ground's own colour is a knock-out (an exploded view's opaque base hiding the part behind): it is not a mark.
+    if (paints.every((paint) => ratio(over(paint, ground), ground) < 1.01)) continue;
     const best = Math.max(...paints.map((paint) => ratio(over(paint, ground), ground)));
     if (best < 3) marks.push(`${shape.tagName} ${shape.getAttribute('class') ?? ''} in ${shape.closest('[data-claim]')?.dataset.claim ?? shape.ownerSVGElement.dataset.drawing ?? 'a mark'}: ${best.toFixed(2)}:1`);
   }

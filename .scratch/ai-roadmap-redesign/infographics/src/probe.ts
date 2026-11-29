@@ -38,6 +38,10 @@ export const report = {
     state.current = id;
     state.settled = false;
   },
+  /** The page's motion has started again (a 3D page, on the owner's action): it is not settled until it says so. */
+  moving(id: string) {
+    if (id === state.current) state.settled = false;
+  },
   motion(motion: Motion) {
     state.motion = motion;
   },
