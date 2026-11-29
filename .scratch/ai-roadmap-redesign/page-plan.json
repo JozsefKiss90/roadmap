@@ -264,7 +264,8 @@
         "wo-tired-after-work",
         "wo-high-speed",
         "wo-no-new-taylorism",
-        "wo-ai-autonomy-null"
+        "wo-ai-autonomy-null",
+        "wo-exposure-not-adoption"
       ]
     },
     {
@@ -286,7 +287,8 @@
         "wo-productivity-workflow",
         "wo-breadth-depth",
         "wo-not-deterministic",
-        "wo-policy-education"
+        "wo-policy-education",
+        "wo-exposure-not-adoption"
       ]
     },
     {
