@@ -1,0 +1,31 @@
+{
+  "name": "ai-disruption-infographics",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The AI disruption infographics: a multi-page planning atlas built from the claims ledger into one self-contained HTML file.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "tokens": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-tokens.ts",
+    "drawings": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/draw.ts",
+    "build": "npm run tokens && npm run drawings && tsc --noEmit && vite build",
+    "export": "node scripts/export.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.0",
+    "playwright": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

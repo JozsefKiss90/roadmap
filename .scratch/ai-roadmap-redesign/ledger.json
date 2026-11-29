@@ -1,0 +1,484 @@
+{
+  "about": "The claims ledger of the AI disruption infographics (spec.md, 'Claims ledger'). One row per claim. A page shows no number and no finding that has no row here.",
+  "grades": [
+    "measured",
+    "modelled",
+    "conceptual",
+    "commentary"
+  ],
+  "sources": [
+    {
+      "id": "oecd-work-organisation",
+      "title": "Artificial intelligence and work organisation",
+      "publisher": "OECD and Eurofound",
+      "year": 2026,
+      "doi": "10.1787/5a208f6b-en",
+      "file": "oecd-work-organisation.pdf",
+      "licence": "CC BY 4.0 (copyright page, PDF p. 4): figures may be redrawn or cropped with attribution",
+      "measures": "Changes in tasks and work organisation in the Survey of Adult Skills (PIAAC) and the European Working Conditions Survey (EWCS), and their link with occupational exposure to AI",
+      "grade": "measured"
+    }
+  ],
+  "claims": [
+    {
+      "id": "wo-period",
+      "wording": "The study compares work organisation over approximately ten years: 2011-2012 to 2022-2023 in PIAAC and 2015 to 2024 in the EWCS, a period that just captures the introduction of generative AI.",
+      "value": 10,
+      "unit": "years (approximately)",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 9 (PDF p. 11), executive summary; abstract on printed p. 3",
+      "grade": "measured",
+      "related": [
+        "wo-physical-work",
+        "wo-vibrations",
+        "wo-lifting-people",
+        "wo-heavy-loads",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min",
+        "wo-simple-problems",
+        "wo-complex-problems",
+        "wo-unforeseen-problems",
+        "wo-complex-tasks",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "The two surveys cover different countries and different years; PIAAC's first cycle ran from 2011 to 2018 depending on the country (printed p. 17)."
+    },
+    {
+      "id": "wo-physical-work",
+      "wording": "The share of workers working physically for a long period at least once a week fell by 5% between the two PIAAC cycles.",
+      "value": -5,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3.1, figure 1 panel A",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-vibrations",
+        "wo-lifting-people",
+        "wo-heavy-loads"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-vibrations",
+      "wording": "The share of EWCS respondents exposed to vibrations at least half of the time fell by 4% between 2015 and 2024.",
+      "value": -4,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3.1, figure 1 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-physical-work",
+        "wo-lifting-people",
+        "wo-heavy-loads"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-lifting-people",
+      "wording": "The share of EWCS respondents lifting or moving people at least half of the time fell by 4% between 2015 and 2024.",
+      "value": -4,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3.1, figure 1 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-physical-work",
+        "wo-vibrations",
+        "wo-heavy-loads"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-heavy-loads",
+      "wording": "The share of EWCS respondents moving heavy loads at least half of the time fell by 8% between 2015 and 2024.",
+      "value": -8,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3.1, figure 1 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-physical-work",
+        "wo-vibrations",
+        "wo-lifting-people"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-filling-forms",
+      "wording": "The share of workers filling in forms at least once a week rose by 6% between the two PIAAC cycles.",
+      "value": 6,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.2, figure 2 panel A",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-repetitive-movements",
+      "wording": "The share of EWCS respondents doing repetitive movements at least half of the time rose by 7% over ten years.",
+      "value": 7,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.2, figure 2 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-filling-forms",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-monotonous-tasks",
+      "wording": "The share of EWCS respondents doing monotonous tasks at least half of the time rose by 14% over ten years.",
+      "value": 14,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.2, figure 2 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-repetitive-1min",
+      "wording": "The share of EWCS respondents doing repetitive tasks of less than 1 minute rose by 38% over ten years.",
+      "value": 38,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.2, figure 2 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-10min"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-repetitive-10min",
+      "wording": "The share of EWCS respondents doing repetitive tasks of less than 10 minutes rose by 30% over ten years.",
+      "value": 30,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.2, figure 2 panel B",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-simple-problems",
+      "wording": "The share of workers solving simple problems (5 minutes or less) at least once a week rose by 4% between the two PIAAC cycles.",
+      "value": 4,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.3; figure 3 panel A on printed p. 21",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-complex-problems",
+        "wo-unforeseen-problems",
+        "wo-complex-tasks"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-complex-problems",
+      "wording": "The share of workers solving complex problems (30 minutes or more) at least once a week rose by 18% between the two PIAAC cycles.",
+      "value": 18,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.3; figure 3 panel A on printed p. 21",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-simple-problems",
+        "wo-unforeseen-problems",
+        "wo-complex-tasks"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-unforeseen-problems",
+      "wording": "The share of EWCS respondents who solve unforeseen problems in their job rose by 3% between 2015 and 2024.",
+      "value": 3,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.3; figure 3 panel B on printed p. 21",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-simple-problems",
+        "wo-complex-problems",
+        "wo-complex-tasks"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-complex-tasks",
+      "wording": "The share of EWCS respondents doing complex tasks rose by 6% between 2015 and 2024.",
+      "value": 6,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 20 (PDF p. 22), section 3.3; figure 3 panel B on printed p. 21",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-simple-problems",
+        "wo-complex-problems",
+        "wo-unforeseen-problems"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-writing-mail",
+      "wording": "The share of workers writing letters, memos or e-mails at least once a week rose by 17% between the two PIAAC cycles.",
+      "value": 17,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-reading-mail",
+      "wording": "The share of workers reading letters, memos or e-mails at least once a week rose by 15% between the two PIAAC cycles.",
+      "value": 15,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-writing-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-reading-directions",
+      "wording": "The share of workers reading directions or instructions at least once a week rose by 14% between the two PIAAC cycles.",
+      "value": 14,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-reading-manuals",
+      "wording": "The share of workers reading manuals or reference materials at least once a week rose by 19% between the two PIAAC cycles.",
+      "value": 19,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-reading-bills",
+      "wording": "The share of workers reading bills, invoices, bank statements or other financial statements at least once a week rose by 7% between the two PIAAC cycles.",
+      "value": 7,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-reading-news",
+      "wording": "The share of workers reading articles in newspapers, magazines or newsletters at least once a week fell by 10% between the two PIAAC cycles, the only information-processing task that fell.",
+      "value": -10,
+      "unit": "% relative change in the share of workers",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 21 (PDF p. 23), section 3.4; figure 4 on printed p. 22",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
+    },
+    {
+      "id": "wo-trend",
+      "wording": "Over the period studied, physical and manual work declined, monotonous and administrative tasks rose, workers spent more time solving problems, and information-processing tasks rose, perhaps the most significant change.",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3 introduction; also executive summary, printed p. 9",
+      "grade": "measured",
+      "related": [
+        "wo-period",
+        "wo-physical-work",
+        "wo-vibrations",
+        "wo-lifting-people",
+        "wo-heavy-loads",
+        "wo-filling-forms",
+        "wo-repetitive-movements",
+        "wo-monotonous-tasks",
+        "wo-repetitive-1min",
+        "wo-repetitive-10min",
+        "wo-simple-problems",
+        "wo-complex-problems",
+        "wo-unforeseen-problems",
+        "wo-complex-tasks",
+        "wo-writing-mail",
+        "wo-reading-mail",
+        "wo-reading-directions",
+        "wo-reading-manuals",
+        "wo-reading-bills",
+        "wo-reading-news"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "A summary of the figures in section 3; it does not attribute the changes to AI. Tiring positions (figure 1, panel B) has no value stated in the text and is not summarised."
+    },
+    {
+      "id": "wo-no-attribution",
+      "wording": "Section 3 describes these changes as the broader context in which AI operates, not as effects of AI. Neither survey measures AI adoption over time, so the study links work organisation to occupational exposure to AI instead.",
+      "source": "oecd-work-organisation",
+      "place": "printed p. 19 (PDF p. 21), section 3 introduction; printed p. 18 (PDF p. 20), section 2.3",
+      "grade": "measured",
+      "related": [
+        "wo-trend",
+        "wo-period"
+      ],
+      "pages": [
+        10
+      ],
+      "leavesOut": "The study's own analysis of AI exposure (sections 4 and 5) is not drawn on this page."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+/*
+ * The page panel. Every colour and family is a token from diagrams/tokens.css (the style guide's values);
+ * no value is written here. Sizes are in panel pixels: the panel is 1920×1080 and is scaled to the window.
+ */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.panel {
+  box-sizing: border-box;
+  width: 1920px;
+  height: 1080px;
+  flex: none;
+  transform: scale(var(--scale, 1));
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-node-name);
+  padding: 64px 96px 48px;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  row-gap: 20px;
+}
+
+.marks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-sublabel);
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.act-marker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.arc {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arc li {
+  width: 28px;
+  height: 8px;
+  background: var(--rule-solid);
+}
+
+.arc li.current {
+  background: var(--accent);
+}
+
+.act-name {
+  color: var(--ink);
+}
+
+.position::before {
+  content: '·';
+  margin-right: 16px;
+}
+
+.grade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.grade-glyph {
+  width: 18px;
+  height: 18px;
+}
+
+/* Measured: a solid fill. The other grades get their own line and fill when their first page is built. */
+.grade-glyph.measured rect {
+  fill: var(--ink);
+  rx: var(--radius-sm);
+}
+
+.headline {
+  margin: 12px 0 0;
+  max-width: 1500px;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 1.06;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  max-width: 1180px;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.drawing {
+  margin: 12px 0 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+}
+
+.sources {
+  display: flex;
+  gap: 24px;
+  border-top: 1px solid var(--rule-solid);
+  padding-top: 16px;
+}
+
+.source-mark {
+  font: inherit;
+  font-family: var(--font-sublabel);
+  font-size: 16px;
+  color: var(--link);
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.source-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.source-record {
+  max-width: 720px;
+  padding: 24px 28px;
+  border: 1px solid var(--rule-solid);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-node-name);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.source-record p {
+  margin: 0 0 12px;
+}
+
+.record-title {
+  font-family: var(--font-title);
+  font-size: 24px;
+}
+
+.record-small {
+  color: var(--muted);
+  font-size: 12px;
+}

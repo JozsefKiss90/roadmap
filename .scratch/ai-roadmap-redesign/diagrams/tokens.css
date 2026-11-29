@@ -1,0 +1,23 @@
+/* Generated from references/style-guide.md by scripts/write-tokens.ts. Do not edit: change the style guide and run npm run tokens. */
+:root {
+  --paper: #f6f1e7;
+  --paper-2: #ece6d8;
+  --ink: #14213d;
+  --ink-strong: #ffffff;
+  --muted: #46557a;
+  --soft: #55638a;
+  --rule: rgba(20,33,61,0.12);
+  --rule-solid: #c4bfb1;
+  --accent: #1f4fd8;
+  --accent-tint: rgba(31,79,216,0.08);
+  --link: #0d6b6b;
+  --font-title: 'Instrument Serif', serif;
+  --font-node-name: 'Geist', system-ui, sans-serif;
+  --font-sublabel: 'Geist Mono', ui-monospace, monospace;
+  --stroke-thin: 0.8;
+  --stroke-default: 1;
+  --stroke-strong: 1.2;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
