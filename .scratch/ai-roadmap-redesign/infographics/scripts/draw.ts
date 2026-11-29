@@ -16,6 +16,7 @@ import type { Ledger } from '../src/ledger.ts';
 import { frameDrawings } from './draw-frame.ts';
 import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everything.ts';
 import { drawExposurePages } from './draw-exposure.ts';
+import './draw-inside-work.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
