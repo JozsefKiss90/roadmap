@@ -15,6 +15,7 @@ import { claimIn, signedPercent } from '../src/ledger.ts';
 import type { Ledger } from '../src/ledger.ts';
 import { frameDrawings } from './draw-frame.ts';
 import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everything.ts';
+import { visibleIsAFifth } from './drawings/07-visible-is-a-fifth.ts';
 import { drawExposurePages } from './draw-exposure.ts';
 import './draw-inside-work.ts';
 import { drawMarkets } from './draw-markets.ts';
@@ -149,6 +150,7 @@ ${panels.join('\n')}
 for (const slug of frameDrawings()) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of [tasksHaveMoved(), fewInputsUnderEverything({ ledger, featureDir, standalone, escape })]) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawExposurePages(ledger, featureDir, standalone)) console.log(`wrote diagrams/${slug}.html`);
+console.log(`wrote diagrams/${visibleIsAFifth({ ledger, featureDir, standalone, escape })}.html`);
 for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/${slug}.html`);
 
 // Page 19, "The sustainable zone moves with the economy": drawn in its own module.

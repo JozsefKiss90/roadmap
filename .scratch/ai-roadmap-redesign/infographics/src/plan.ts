@@ -9,6 +9,7 @@ import type { Scene3D } from './three/Drawing3D.tsx';
 import { fewInputsUnderEverything } from './pages/few-inputs-under-everything/page.ts';
 import { SHIFT_PAGES } from './pages/shift.ts';
 import { EXPOSURE_PAGES } from './exposure.ts';
+import { visibleIsAFifth } from './pages/visible-is-a-fifth/page.ts';
 import { INSIDE_WORK_PAGES } from './inside-work.ts';
 import { MARKETS_PAGES } from './pages/markets.ts';
 import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
@@ -77,6 +78,7 @@ export const PAGES: PageSpec[] = [
     drawing: svgOf(tasksHaveMoved),
   },
   ...EXPOSURE_PAGES,
+  visibleIsAFifth,
   ...INSIDE_WORK_PAGES,
   ...MARKETS_PAGES,
   {
