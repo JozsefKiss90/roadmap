@@ -11,6 +11,7 @@ import { SHIFT_PAGES } from './pages/shift.ts';
 import { EXPOSURE_PAGES } from './exposure.ts';
 import { INSIDE_WORK_PAGES } from './inside-work.ts';
 import { MARKETS_PAGES } from './pages/markets.ts';
+import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -77,4 +78,20 @@ export const PAGES: PageSpec[] = [
   ...EXPOSURE_PAGES,
   ...INSIDE_WORK_PAGES,
   ...MARKETS_PAGES,
+  {
+    id: 'sustainable-zone-moves',
+    number: 19,
+    act: 'balance',
+    headline: ['The sustainable zone holds only while ', { claim: 'brief-zone-condition', text: 'adjustment keeps pace with displacement' }],
+    lede: [
+      { claim: 'zone-moves', text: 'The zone moves with the economy.' },
+      ' A response in time stays inside it; delay lets the economy fall out. A companion to the balance drawing.',
+    ],
+    grade: 'conceptual',
+    sources: [
+      { id: 'sustainable-zone', label: 'Sustainable zone fragment', places: 'map and scenarios' },
+      { id: 'owner-brief', label: 'Owner’s brief', places: 'first paragraph' },
+    ],
+    drawing: svgOf(sustainableZoneMoves),
+  },
 ];

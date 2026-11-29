@@ -18,6 +18,7 @@ import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everyth
 import { drawExposurePages } from './draw-exposure.ts';
 import './draw-inside-work.ts';
 import { drawMarkets } from './draw-markets.ts';
+import { sustainableZone } from './draw-sustainable-zone.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -149,3 +150,10 @@ for (const slug of [tasksHaveMoved(), fewInputsUnderEverything({ ledger, feature
 for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawExposurePages(ledger, featureDir, standalone)) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/${slug}.html`);
+
+// Page 19, "The sustainable zone moves with the economy": drawn in its own module.
+{
+  const drawing = sustainableZone(ledger);
+  writeFileSync(path.join(featureDir, 'diagrams', `${drawing.slug}.html`), standalone(drawing.eyebrow, drawing.heading, drawing.svg));
+  console.log(`wrote diagrams/${drawing.slug}.html`);
+}

@@ -114,6 +114,15 @@ body {
   stroke-dasharray: 3 2;
 }
 
+/* Conceptual: a dashed outline and no fill, a framework with no scale. */
+.grade-glyph.conceptual rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  rx: var(--radius-sm);
+}
+
 .headline {
   margin: 12px 0 0;
   max-width: 1500px;

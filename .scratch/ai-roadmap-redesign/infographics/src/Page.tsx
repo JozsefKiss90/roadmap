@@ -44,6 +44,9 @@ function Drawing({ page }: { page: PageSpec }) {
     }
     const bars = [...element.querySelectorAll<SVGElement>('[data-grow]')];
     const values = [...element.querySelectorAll<SVGElement>('[data-value]')];
+    // A clip that uncovers its drawing from left to right over data-reveal ms, and marks that fade in after data-appear ms.
+    const reveals = [...element.querySelectorAll<SVGRectElement>('[data-reveal]')];
+    const appears = [...element.querySelectorAll<SVGElement>('[data-appear]')];
     const animations = [
       ...bars.map((bar, i) => {
         bar.style.transformBox = 'view-box';
@@ -52,6 +55,8 @@ function Drawing({ page }: { page: PageSpec }) {
       }),
       ...values.map((value, i) => value.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 + i * 30, fill: 'backwards' })),
       ...playMotion(element),
+      ...reveals.map((clip) => clip.animate([{ width: '0px' }, { width: `${clip.getAttribute('width')}px` }], { duration: Number(clip.dataset.reveal), easing: 'linear', fill: 'backwards' })),
+      ...appears.map((mark) => mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: Number(mark.dataset.appear), fill: 'backwards' })),
     ];
     let live = true;
     void Promise.all(animations.map((animation) => animation.finished)).then(() => live && report.settled(page.id));
