@@ -5,6 +5,7 @@ import type { Ledger } from './ledger.ts';
 import { ACTS } from './plan.ts';
 import type { PageSpec, Words } from './plan.ts';
 import { report } from './probe.ts';
+import { playMotion } from './motion-paths.ts';
 
 const ledger = ledgerJson as Ledger;
 
@@ -49,6 +50,7 @@ function Drawing({ page }: { page: PageSpec }) {
         return bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 700, delay: i * 30, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' });
       }),
       ...values.map((value, i) => value.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 + i * 30, fill: 'backwards' })),
+      ...playMotion(element),
     ];
     let live = true;
     void Promise.all(animations.map((animation) => animation.finished)).then(() => live && report.settled(page.id));

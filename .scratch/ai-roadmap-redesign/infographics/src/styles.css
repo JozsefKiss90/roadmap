@@ -95,6 +95,19 @@ body {
   rx: var(--radius-sm);
 }
 
+/* Conceptual: an outline with no fill. Commentary: a dashed outline, never the weight of a measured fill. */
+.grade-glyph.conceptual rect,
+.grade-glyph.commentary rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  rx: var(--radius-sm);
+}
+
+.grade-glyph.commentary rect {
+  stroke-dasharray: 3 2;
+}
+
 .headline {
   margin: 12px 0 0;
   max-width: 1500px;

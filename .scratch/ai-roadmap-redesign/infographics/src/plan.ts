@@ -5,6 +5,7 @@
  */
 import type { Grade } from './ledger.ts';
 import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
+import { SHIFT_PAGES } from './pages/shift.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -49,6 +50,7 @@ function svgOf(html: string): string {
 }
 
 export const PAGES: PageSpec[] = [
+  ...SHIFT_PAGES,
   {
     id: 'tasks-have-moved',
     number: 12,
