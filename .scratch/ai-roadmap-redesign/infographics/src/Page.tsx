@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import ledgerJson from '../../ledger.json';
-import { sourceRecord } from './ledger.ts';
+import { sourceRecord, unstopped } from './ledger.ts';
 import type { Ledger } from './ledger.ts';
-import { ActMarker, LedgerMark, Pager } from './frame.tsx';
+import { ActMarker, LedgerMark, Pager, RelatedMark } from './frame.tsx';
 import type { PageSpec, Words } from './plan.ts';
 import { report } from './probe.ts';
 import { Drawing3D } from './three/Drawing3D.tsx';
@@ -59,7 +59,11 @@ function Drawing({ page }: { page: PageSpec }) {
       ...appears.map((mark) => mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: Number(mark.dataset.appear), fill: 'backwards' })),
     ];
     let live = true;
-    void Promise.all(animations.map((animation) => animation.finished)).then(() => live && report.settled(page.id));
+    // Leaving the page cancels its motion, which rejects these promises: that is not a fault, so nothing is reported.
+    void Promise.all(animations.map((animation) => animation.finished)).then(
+      () => live && report.settled(page.id),
+      () => undefined,
+    );
     return () => {
       live = false;
       animations.forEach((animation) => animation.cancel());
@@ -80,7 +84,7 @@ function SourceMark({ page, mark }: { page: PageSpec; mark: PageSpec['sources'][
       <div id={popover} className="source-record" popover="auto">
         <p className="record-title">{source.title}</p>
         <p>
-          {source.publisher}, {source.year}. {source.measures}.
+          {source.publisher}, {source.year}. {unstopped(source.measures)}.
         </p>
         <p>
           <b>Where:</b> {places.join('; ')}.
@@ -89,7 +93,7 @@ function SourceMark({ page, mark }: { page: PageSpec; mark: PageSpec['sources'][
           <b>What it leaves out:</b> {leavesOut.join(' ')}
         </p>
         <p className="record-small">
-          {source.licence}. File: {source.file}
+          {unstopped(source.licence)}. File: {source.file}
           {source.doi ? `, doi ${source.doi}` : ''}.
         </p>
       </div>
@@ -120,6 +124,7 @@ export function Page({ page }: { page: PageSpec }) {
           <SourceMark key={mark.id} page={page} mark={mark} />
         ))}
         {page.sources.length === 0 && <LedgerMark page={page} />}
+        <RelatedMark page={page} />
         <Pager id={page.id} />
       </footer>
     </article>

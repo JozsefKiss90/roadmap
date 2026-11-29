@@ -5,7 +5,7 @@
  *   stations on one line; each act's pages hang below it as stops. Every station and stop is a link to its page,
  *   so the map is also the page index.
  * - page 26, sources and method: the skill's tree type. The claims ledger at the root, the four evidence grades
- *   below it, and under each grade its sources, each with what it measures and what it leaves out.
+ *   beside it, and along each grade its sources, each with what it leaves out.
  *
  * Both are generated from the page plan and the claims ledger; nothing on them is typed by hand. Run from
  * draw.ts (npm run drawings). The frame of the standalone file mirrors draw.ts's.
@@ -216,99 +216,89 @@ function gradeGlyph(grade: Grade, x: number, y: number): string {
   return `<rect class="src-glyph ${grade}" x="${x}" y="${y}" width="16" height="16"/>`;
 }
 
-/** Page 26, sources and method: the ledger, its four grades, and each source with what it measures and leaves out. */
+/**
+ * Page 26, sources and method: the ledger, its four grades, and each source with what it leaves out. The tree is
+ * read from the left: the ledger, a row for each grade, and the grade's sources along the row. What a source
+ * measures, and its licence, are in the record the page's source mark opens (frame.tsx, LedgerMark): with them
+ * in the drawing its text was too small to read on a laptop.
+ */
 function sourcesAndMethod(): string {
   const slug = '26-sources-and-method';
   const page = plan.pages.find((each) => each.id === 'sources-and-method');
   if (!page) throw new Error('The page plan has no sources-and-method page.');
   const W = 1728;
   const GAP = 16;
+  const ROOT_W = 152;
+  const BUS_X = ROOT_W + 20;
+  const HEAD_X = BUS_X + 24; // the grade's mark and name
+  const CARD_X = 372;
   const grades = ledger.grades.map((grade) => ({ grade, sources: ledger.sources.filter((source) => source.grade === grade) }));
-  // A grade with one or two sources gives each its own column; more share columns two by two.
-  const columnsOf = (n: number) => (n <= 2 ? n : Math.ceil(n / 2));
-  const totalColumns = grades.reduce((sum, each) => sum + columnsOf(each.sources.length), 0);
-  const COLUMN = Math.floor((W - (totalColumns - 1) * GAP) / totalColumns / 4) * 4;
-  const PAD = 12;
-  const CHARS = Math.floor((COLUMN - 2 * PAD) / 6.9); // 13px Geist, generous
-  const TITLE_CHARS = Math.floor((COLUMN - 2 * PAD) / 8.2); // 15px Geist 600
-  const ROOT_Y = 0;
-  const BUS_Y = 64;
-  const GRADE_Y = 84;
-  const CARD_Y = 136;
-  const LINE = 17;
+  const ACROSS = Math.max(...grades.map((each) => each.sources.length));
+  const COLUMN = Math.floor((W - CARD_X - (ACROSS - 1) * GAP) / ACROSS / 4) * 4;
+  const PAD = 14;
+  /** A grade with one or two sources gives each a card two columns wide: its lines are longer and its row lower. */
+  const widthOf = (n: number) => (n <= 2 ? 2 * COLUMN + GAP : COLUMN);
+  const chars = (width: number) => Math.floor((width - 2 * PAD) / 6.5); // 14px Geist
+  const titleChars = (width: number) => Math.floor((width - 2 * PAD) / 8.2); // 16px Geist 600
+  const LINE = 19;
 
-  type Card = { source: Source; x: number; y: number; height: number; body: string };
-  const cards: Card[] = [];
-  const heads: string[] = [];
-  const links: string[] = [];
-  let column = 0;
+  const rows: string[] = [];
+  const centres: number[] = [];
+  let top = 0;
   for (const { grade, sources } of grades) {
-    const n = columnsOf(sources.length);
-    const x0 = column * (COLUMN + GAP);
-    const span = n * COLUMN + (n - 1) * GAP;
-    const gx = x0 + span / 2;
-    links.push(`<line class="src-tree" x1="${gx}" y1="${BUS_Y}" x2="${gx}" y2="${GRADE_Y}"/>`);
-    heads.push(`<g class="src-grade-head" data-grade-group="${grade}">
-  <line class="src-grade-rule" x1="${x0}" y1="${GRADE_Y + 36}" x2="${x0 + span}" y2="${GRADE_Y + 36}"/>
-  ${gradeGlyph(grade, x0, GRADE_Y + 6)}
-  <text class="src-grade-name" x="${x0 + 28}" y="${GRADE_Y + 22}">${GRADE_NAMES[grade]}</text>
-</g>`);
-    const heights = new Array<number>(n).fill(CARD_Y);
-    sources.forEach((source, i) => {
-      const c = n === sources.length ? i : i % n;
-      const x = x0 + c * (COLUMN + GAP);
-      const y = heights[c] ?? CARD_Y;
-      const title = wrap(sourceName(source), TITLE_CHARS);
-      const measures = wrap(source.measures, CHARS);
+    const cards = sources.map((source, i) => {
+      const width = widthOf(sources.length);
+      const x = CARD_X + i * (width + GAP);
+      const title = wrap(sourceName(source), titleChars(width));
       const out = leavesOut(source, page.number);
-      const outLines = wrap(out.text, CHARS);
-      let at = y + PAD + 14;
+      const outLines = wrap(out.text, chars(width));
+      let at = top + PAD + 15;
       const parts: string[] = [];
-      parts.push(`<text class="src-source-name" x="${x + PAD}" y="${at}">${tspans(title, x + PAD, 19)}</text>`);
-      at += (title.length - 1) * 19 + 20;
+      parts.push(`<text class="src-source-name" x="${x + PAD}" y="${at}">${tspans(title, x + PAD, 20)}</text>`);
+      at += (title.length - 1) * 20 + 20;
       parts.push(`<text class="src-publisher" x="${x + PAD}" y="${at}">${escape(`${publisherName(source)} · ${source.year}`)}</text>`);
-      at += 24;
-      parts.push(`<text class="src-eyebrow" x="${x + PAD}" y="${at}">MEASURES</text>`);
-      at += 18;
-      parts.push(`<text class="src-body" x="${x + PAD}" y="${at}">${tspans(measures, x + PAD, LINE)}</text>`);
-      at += (measures.length - 1) * LINE + 26;
-      parts.push(`<text class="src-eyebrow" x="${x + PAD}" y="${at}">LEAVES OUT</text>`);
-      at += 18;
+      at += 26;
       const body = `<text class="src-body" x="${x + PAD}" y="${at}">${tspans(outLines, x + PAD, LINE)}</text>`;
       parts.push(out.claim ? `<g data-claim="${out.claim}">${body}</g>` : body);
-      at += (outLines.length - 1) * LINE + PAD + 4;
-      const height = Math.ceil((at - y) / 4) * 4;
-      cards.push({ source, x, y, height, body: parts.join('\n  ') });
-      heights[c] = y + height + GAP;
+      at += (outLines.length - 1) * LINE + PAD;
+      return { source, x, width, height: Math.ceil((at - top) / 4) * 4, body: parts.join('\n  ') };
     });
-    column += n;
-  }
-  const busLeft = links.length ? Number(/x1="([\d.]+)"/.exec(links[0] ?? '')?.[1]) : 0;
-  const busRight = Number(/x1="([\d.]+)"/.exec(links.at(-1) ?? '')?.[1]);
-  const H = Math.max(...cards.map((card) => card.y + card.height)) + 4;
-
-  const root = `<g class="src-root">
-  <rect class="src-root-box" x="${W / 2 - 120}" y="${ROOT_Y}" width="240" height="44" rx="6"/>
-  <text class="src-root-name" x="${W / 2}" y="${ROOT_Y + 28}" text-anchor="middle">Claims ledger</text>
-</g>`;
-  const tree = `<line class="src-tree" x1="${W / 2}" y1="${ROOT_Y + 44}" x2="${W / 2}" y2="${BUS_Y}"/>
-<line class="src-tree" x1="${busLeft}" y1="${BUS_Y}" x2="${busRight}" y2="${BUS_Y}"/>
-${links.join('\n')}`;
-  const drawnCards = cards
-    .map(({ source, x, y, height, body }) => `<g class="src-source" data-source-record="${source.id}">
-  <rect class="src-card ${source.grade}" x="${x}" y="${y}" width="${COLUMN}" height="${height}" rx="6"/>
+    // The cards of a row are one height, so the row reads as a band.
+    const height = Math.max(...cards.map((card) => card.height));
+    const cy = top + height / 2;
+    centres.push(cy);
+    rows.push(`<g class="src-grade-head" data-grade-group="${grade}">
+  <line class="src-tree" x1="${BUS_X}" y1="${cy}" x2="${HEAD_X - 6}" y2="${cy}"/>
+  ${gradeGlyph(grade, HEAD_X, cy - 8)}
+  <text class="src-grade-name" x="${HEAD_X + 26}" y="${cy + 8}">${GRADE_NAMES[grade]}</text>
+</g>
+${cards
+  .map(({ source, x, width, body }) => `<g class="src-source" data-source-record="${source.id}">
+  <rect class="src-card ${source.grade}" x="${x}" y="${top}" width="${width}" height="${height}" rx="6"/>
   ${body}
 </g>`)
-    .join('\n');
+  .join('\n')}`);
+    top += height + GAP;
+  }
+  const H = top - GAP + 2;
+  const first = centres[0] ?? 0;
+  const last = centres.at(-1) ?? 0;
+  const mid = (first + last) / 2;
+
+  const root = `<g class="src-root">
+  <rect class="src-root-box" x="1" y="${mid - 22}" width="${ROOT_W - 1}" height="44" rx="6"/>
+  <text class="src-root-name" x="${ROOT_W / 2}" y="${mid + 6}" text-anchor="middle">Claims ledger</text>
+</g>`;
+  const tree = `<line class="src-tree" x1="${ROOT_W}" y1="${mid}" x2="${BUS_X}" y2="${mid}"/>
+<line class="src-tree" x1="${BUS_X}" y1="${first}" x2="${BUS_X}" y2="${last}"/>`;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${slug}-title ${slug}-desc" data-drawing="${slug}">
 <title id="${slug}-title">Every source, by evidence grade</title>
-<desc id="${slug}-desc">The claims ledger's ${ledger.sources.length} sources under their four evidence grades (measured, modelled, conceptual, commentary), each with what it measures and what it leaves out.</desc>
+<desc id="${slug}-desc">The claims ledger's ${ledger.sources.length} sources under their four evidence grades (measured, modelled, conceptual, commentary), each with what it leaves out.</desc>
 <style>
   .src-tree { stroke: var(--muted); stroke-width: var(--stroke-default); }
   .src-root-box { fill: var(--accent-tint); stroke: var(--accent); stroke-width: var(--stroke-strong); }
   .src-root-name { font-family: var(--font-node-name); font-weight: 600; font-size: 17px; fill: var(--ink); }
-  .src-grade-rule { stroke: var(--ink); stroke-width: var(--stroke-default); }
   .src-grade-name { font-family: var(--font-title); font-size: 26px; fill: var(--ink); }
   .src-glyph { stroke: var(--ink); stroke-width: 1.5; fill: none; }
   .src-glyph.measured { fill: var(--ink); }
@@ -320,15 +310,13 @@ ${links.join('\n')}`;
   .src-card.commentary { stroke-dasharray: 2 3; stroke: var(--muted); }
   .src-card.modelled { stroke: var(--muted); }
   .src-card.measured { stroke: var(--ink); stroke-width: var(--stroke-strong); }
-  .src-source-name { font-family: var(--font-node-name); font-weight: 600; font-size: 15px; fill: var(--ink); }
-  .src-publisher { font-family: var(--font-sublabel); font-size: 11px; fill: var(--muted); }
-  .src-eyebrow { font-family: var(--font-sublabel); font-size: 10px; letter-spacing: 0.14em; fill: var(--muted); }
-  .src-body { font-family: var(--font-node-name); font-size: 13px; fill: var(--ink); }
+  .src-source-name { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
+  .src-publisher { font-family: var(--font-sublabel); font-size: 12px; fill: var(--muted); }
+  .src-body { font-family: var(--font-node-name); font-size: 14px; fill: var(--ink); }
 </style>
 ${tree}
 ${root}
-${heads.join('\n')}
-${drawnCards}
+${rows.join('\n')}
 </svg>`;
   assertNoAvoidedWord(slug, svg);
   writeFileSync(path.join(featureDir, 'diagrams', `${slug}.html`), standalone('Record · conceptual', 'Every source, by evidence grade', svg));

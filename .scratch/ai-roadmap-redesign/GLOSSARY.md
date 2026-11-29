@@ -169,6 +169,10 @@ _Avoid_: Anecdata, rumour, hearsay
 The mark beside a claim on a page that opens its source, its place and what it leaves out.
 _Avoid_: Footnote, citation link
 
+**Cross-reference**:
+A link from one page to another page that shares a finding with it: a ledger row on both pages, or a row on one related to a row on the other. A page's cross-references open from its Related mark.
+_Avoid_: Backlink, see-also
+
 **Gap**:
 A question no source answers, a point where sources disagree, or a limit that matters for planning; the ledger's gaps list, drawn on the gap page.
 _Avoid_: Unknown unknown, blind spot

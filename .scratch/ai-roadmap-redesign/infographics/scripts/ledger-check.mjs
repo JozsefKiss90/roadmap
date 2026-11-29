@@ -46,6 +46,8 @@ export function ledgerProblems(ledger, plan) {
       if (!claims.has(other)) problems.push(`the row ${claim.id} is related to ${other}, which has no row`);
       else if (!(claims.get(other).related ?? []).includes(claim.id)) problems.push(`the row ${claim.id} is related to ${other}, but not the other way round`);
     }
+    // A row says which pages use it; a row no page uses says so with an empty list.
+    if (!Array.isArray(claim.pages)) problems.push(`the row ${claim.id} does not say which pages use it (an unused row names none)`);
     for (const number of claim.pages ?? []) {
       const page = planPages.get(number);
       if (!page) problems.push(`the row ${claim.id} names page ${number}, which the page plan lacks`);

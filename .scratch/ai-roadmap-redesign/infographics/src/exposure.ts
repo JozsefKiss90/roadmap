@@ -42,7 +42,7 @@ export const EXPOSURE_PAGES: PageSpec[] = [
     number: 8,
     act: 'exposure',
     headline: ['Exposure is not vulnerability: what AI can reach is not what will be lost'],
-    lede: ['Exposure says what AI can technically perform in a job. Vulnerability says how likely that becomes job loss. They are never added.'],
+    lede: ['Exposure is what AI can technically perform in a job. Vulnerability is how likely that becomes job loss. Never add them.'],
     grade: 'modelled',
     sources: [
       { ...ICEBERG, places: 'printed pp. 1, 6 and 7' },

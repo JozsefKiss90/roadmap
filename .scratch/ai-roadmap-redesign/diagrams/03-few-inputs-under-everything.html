@@ -46,13 +46,13 @@
   .leader { stroke: var(--ink); stroke-opacity: 0.4; stroke-width: var(--stroke-thin); }
   .focal .dot { fill: var(--accent); }
   .focal .leader { stroke: var(--accent); stroke-opacity: 1; }
-  .name { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
-  .holds { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.02em; fill: var(--muted); }
-  .control { font-family: var(--font-node-name); font-size: 13px; fill: var(--ink); }
+  .name { font-family: var(--font-node-name); font-weight: 600; font-size: 18px; fill: var(--ink); }
+  .holds { font-family: var(--font-sublabel); font-size: 15px; letter-spacing: 0.02em; fill: var(--muted); }
+  .control { font-family: var(--font-node-name); font-size: 15px; fill: var(--ink); }
   .focal .control { fill: var(--accent); font-weight: 600; }
   .across-title { font-family: var(--font-title); font-size: 24px; fill: var(--ink); }
-  .across { font-family: var(--font-node-name); font-size: 14px; fill: var(--muted); }
-  .note { font-family: var(--font-node-name); font-size: 12px; fill: var(--muted); }
+  .across { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
+  .note { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
 </style>
 <line data-role="trace" data-solid class="trace" x1="480" y1="632" x2="480" y2="136"/>
 <line data-role="trace" data-solid class="trace" x1="800" y1="632" x2="800" y2="136"/>
@@ -68,8 +68,8 @@
     <circle class="dot" cx="800" cy="624" r="2"/>
     <line data-role="leader" class="leader" x1="806" y1="624" x2="828" y2="624"/>
     <text data-role="name" class="name" x="840" y="629">Physical inputs</text>
-    <text class="holds" x="840" y="647" data-claim="comp-fig3-stack">energy, land, water, minerals</text>
-    <text class="control" x="840" y="663" data-claim="comp-bottlenecks">The paper names no supplier</text>
+    <text class="holds" x="840" y="649" data-claim="comp-fig3-stack">energy, land, water, minerals</text>
+    <text class="control" x="840" y="667" data-claim="comp-bottlenecks">The paper names no supplier</text>
   </g>
 </g>
 <g class="part" data-part="compute" data-name="Compute" data-rect="0 0 160 160 0" data-z="124" data-t="16" data-level="1">
@@ -83,8 +83,8 @@
     <circle class="dot" cx="800" cy="500" r="2"/>
     <line data-role="leader" class="leader" x1="806" y1="500" x2="828" y2="500"/>
     <text data-role="name" class="name" x="840" y="505">Compute</text>
-    <text class="holds" x="840" y="523" data-claim="comp-fig3-stack">chips, servers, data centres, cloud</text>
-    <text class="control" x="840" y="539" data-claim="comp-key-inputs">Access risk: compute</text>
+    <text class="holds" x="840" y="525" data-claim="comp-fig3-stack">chips, servers, data centres, cloud</text>
+    <text class="control" x="840" y="543" data-claim="comp-key-inputs">Access risk: compute</text>
   </g>
 </g>
 <g class="part" data-part="tooling" data-name="Tooling" data-rect="0 0 160 68 0" data-z="248" data-t="16" data-level="2">
@@ -98,8 +98,8 @@
     <circle class="dot" cx="800" cy="376" r="2"/>
     <line data-role="leader" class="leader" x1="806" y1="376" x2="828" y2="376"/>
     <text data-role="name" class="name" x="840" y="381">Tooling</text>
-    <text class="holds" x="840" y="399" data-claim="comp-fig3-stack">frameworks, libraries, APIs</text>
-    <text class="control" x="840" y="415" data-claim="comp-bottlenecks">The paper names no supplier</text>
+    <text class="holds" x="840" y="401" data-claim="comp-fig3-stack">frameworks, libraries, APIs</text>
+    <text class="control" x="840" y="419" data-claim="comp-bottlenecks">The paper names no supplier</text>
   </g>
 </g>
 <g class="part" data-part="data" data-name="Data" data-rect="0 116 160 160 0" data-z="248" data-t="16" data-level="2">
@@ -113,8 +113,8 @@
     <circle class="dot" cx="684" cy="434" r="2"/>
     <line data-role="leader" class="leader" x1="690" y1="434" x2="828" y2="434"/>
     <text data-role="name" class="name" x="840" y="439">Data</text>
-    <text class="holds" x="840" y="457" data-claim="comp-fig3-stack">training, labelled, synthetic data</text>
-    <text class="control" x="840" y="473" data-claim="comp-key-inputs">Access risk: data</text>
+    <text class="holds" x="840" y="459" data-claim="comp-fig3-stack">training, labelled, synthetic data</text>
+    <text class="control" x="840" y="477" data-claim="comp-key-inputs">Access risk: data</text>
   </g>
 </g>
 <g class="part" data-part="model" data-name="Model" data-rect="0 0 160 160 0" data-z="372" data-t="16" data-level="3">
@@ -128,8 +128,8 @@
     <circle class="dot" cx="800" cy="252" r="2"/>
     <line data-role="leader" class="leader" x1="806" y1="252" x2="828" y2="252"/>
     <text data-role="name" class="name" x="840" y="257">Model</text>
-    <text class="holds" x="840" y="275" data-claim="comp-fig3-stack">foundation and fine-tuned models</text>
-    <text class="control" x="840" y="291" data-claim="comp-bottlenecks">The paper names no supplier</text>
+    <text class="holds" x="840" y="277" data-claim="comp-fig3-stack">foundation and fine-tuned models</text>
+    <text class="control" x="840" y="295" data-claim="comp-bottlenecks">The paper names no supplier</text>
   </g>
 </g>
 <g class="part focal" data-part="application" data-name="Application software" data-rect="0 0 160 160 0" data-z="496" data-t="16" data-level="4" data-focal>
@@ -143,8 +143,8 @@
     <circle class="dot" cx="800" cy="128" r="2"/>
     <line data-role="leader" class="leader" x1="806" y1="128" x2="828" y2="128"/>
     <text data-role="name" class="name" x="840" y="133">Application software</text>
-    <text class="holds" x="840" y="151" data-claim="comp-agentic-layer">where agentic AI systems sit</text>
-    <text class="control" x="840" y="167" data-claim="comp-concentration-84">OpenAI, Google, Anthropic: over <tspan data-value="84">84%</tspan> of measured agent use, May 2026</text>
+    <text class="holds" x="840" y="153" data-claim="comp-agentic-layer">where agentic AI systems sit</text>
+    <text class="control" x="840" y="171" data-claim="comp-concentration-84">OpenAI, Google, Anthropic: over <tspan data-value="84">84%</tspan> of measured agent use, May 2026</text>
   </g>
 </g>
 </g>

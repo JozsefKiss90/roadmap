@@ -68,6 +68,9 @@ export type Ledger = { about: string; grades: Grade[]; sources: Source[]; claims
 /** A value as a page shows a relative change: a sign, the number, and %. The minus is U+2212. */
 export const signedPercent = (value: number): string => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}%`;
 
+/** A ledger text without its closing full stop, for a record that sets its own stops between parts. */
+export const unstopped = (text: string): string => text.replace(/\.\s*$/, '');
+
 /** Looks up a source; a page that names a source the ledger lacks fails the build. */
 export function sourceIn(ledger: Ledger, id: string): Source {
   const source = ledger.sources.find((each) => each.id === id);

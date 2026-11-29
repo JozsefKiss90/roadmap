@@ -521,7 +521,7 @@
       "id": "sources-and-method",
       "act": "record",
       "headline": "Every source, its grade, and what it leaves out",
-      "drawing": "Each source with what it measures, its limits, its grade and its licence",
+      "drawing": "Each source under its grade with its limits; what it measures and its licence are in the record its source mark opens",
       "diagramType": "tree (sources by grade)",
       "grade": "conceptual",
       "claims": [

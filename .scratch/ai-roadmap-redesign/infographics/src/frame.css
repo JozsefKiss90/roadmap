@@ -68,6 +68,44 @@
   margin-bottom: 8px;
 }
 
+/* The cross-references: the pages that share a finding, each with one finding as the thread to follow. */
+.related-record ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-record li {
+  margin-bottom: 14px;
+}
+
+.related-record a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+.related-record a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.related-number {
+  display: inline-block;
+  min-width: 24px;
+  font-family: var(--font-sublabel);
+  font-variant-numeric: tabular-nums;
+}
+
+.related-thread {
+  margin: 2px 0 0 28px;
+  color: var(--muted);
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 /* The arc map's links take the pointer; its stops are the page index. */
 .drawing svg a {
   cursor: pointer;

@@ -5,10 +5,12 @@
  */
 import { useEffect } from 'react';
 import ledgerJson from '../../ledger.json';
+import { unstopped } from './ledger.ts';
 import type { Ledger } from './ledger.ts';
-import { ACTS } from './plan.ts';
+import { ACTS, plainText } from './plan.ts';
 import type { ActId, PageSpec } from './plan.ts';
 import { report } from './probe.ts';
+import { relatedPages } from './related.ts';
 import { firstOfAct, neighbour, SET } from './set.ts';
 import type { SetPage } from './set.ts';
 import './frame.css';
@@ -63,6 +65,39 @@ export function Pager({ id }: { id: string }) {
   );
 }
 
+/**
+ * The cross-references of a page: a mark that opens the pages it shares a finding with, each a link to its
+ * address with one shared finding in the ledger's words. A page that shares none has no mark.
+ */
+export function RelatedMark({ page }: { page: PageSpec }) {
+  const related = relatedPages(page.number);
+  if (related.length === 0) return null;
+  const popover = `related-${page.id}`;
+  return (
+    <>
+      <button type="button" className="source-mark" data-related-mark popoverTarget={popover} aria-label={`Related pages: ${related.length}`}>
+        <span aria-hidden="true">⇄</span> Related
+      </button>
+      <div id={popover} className="source-record related-record" popover="auto">
+        <p className="record-title">Pages that share a finding with this one</p>
+        <ul>
+          {related.map(({ page: other, findings, thread }) => (
+            <li key={other.id}>
+              <a href={`#${other.id}`} data-related-page={other.number}>
+                <span className="related-number">{other.number}</span> {other.built ? plainText(other.built.headline) : other.headline}
+              </a>
+              <p className="related-thread">
+                {thread}
+                {findings > 1 ? ` And ${findings - 1} more.` : ''}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
 /** A page not built yet: its act marker, place and planned headline, and an empty panel where its drawing will be. */
 export function Placeholder({ page }: { page: SetPage }) {
   useEffect(() => {
@@ -99,7 +134,7 @@ export function LedgerMark({ page }: { page: PageSpec }) {
         <ul>
           {ledger.sources.map((source) => (
             <li key={source.id}>
-              <b>{source.title}</b>. {source.publisher}, {source.year}. {GRADE_NAMES[source.grade]}. File: {source.file}.
+              <b>{source.title}</b>. {source.publisher}, {source.year}. {GRADE_NAMES[source.grade]}. Measures: {unstopped(source.measures)}. {unstopped(source.licence)}. File: {source.file}.
             </li>
           ))}
         </ul>

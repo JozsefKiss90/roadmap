@@ -39,7 +39,7 @@
   svg[data-drawing="21-start-now"] .axis { stroke: var(--ink); stroke-width: var(--stroke-default); fill: none; }
   svg[data-drawing="21-start-now"] .link-line { stroke: var(--muted); stroke-width: var(--stroke-default); fill: none; }
   svg[data-drawing="21-start-now"] .mark { fill: none; stroke: var(--ink); stroke-width: var(--stroke-strong); }
-  svg[data-drawing="21-start-now"] .commentary .mark, svg[data-drawing="21-start-now"] .mark.commentary { stroke-dasharray: 4 3; }
+  svg[data-drawing="21-start-now"] .commentary .mark, svg[data-drawing="21-start-now"] .mark.commentary { stroke-dasharray: 1 4; stroke-linecap: round; }
   svg[data-drawing="21-start-now"] .focal .mark { fill: var(--accent-tint); stroke: var(--accent); }
   svg[data-drawing="21-start-now"] .focal .name { fill: var(--accent); }
   svg[data-drawing="21-start-now"] .letter { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
@@ -90,7 +90,7 @@
 <g class="legend-strip">
 <line class="rule" x1="0" y1="488" x2="1440" y2="488"/>
 <rect class="mark" x="-2" y="501" width="16" height="14" rx="2"/><text class="legend" x="20" y="512">Solid: also rests on measured, modelled or conceptual rows</text>
-<rect class="mark commentary" x="438" y="501" width="16" height="14" rx="2"/><text class="legend" x="460" y="512">Dashed: rests on commentary only</text>
+<rect class="mark commentary" x="438" y="501" width="16" height="14" rx="2"/><text class="legend" x="460" y="512">Dotted: rests on commentary only</text>
 <text class="legend" x="720" y="512">→ the earlier pages behind an item; hover an item for its ledger rows.</text>
 </g>
 </svg>

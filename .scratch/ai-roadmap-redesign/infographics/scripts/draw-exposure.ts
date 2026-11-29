@@ -12,7 +12,7 @@
  * `data-value` element shows exactly the row's value; the other numbers a row's wording gives are shown in
  * the row's element without `data-value`. No axis carries tick numbers: values are labelled on the marks.
  * Exposure (Iceberg Index, OECD AI Exposure Measure) and vulnerability (the American AI Jobs Risk Index) are
- * never drawn on one scale. Evidence grade shows in the line: measured marks are solid, commentary marks dashed.
+ * never drawn on one scale. Evidence grade shows in the line: measured marks are solid, commentary marks dotted.
  *
  * Called from draw.ts, which passes its page wrapper.
  */
@@ -77,7 +77,7 @@ const BASE_CSS = `
   .bar { fill: color-mix(in srgb, var(--muted) 15%, transparent); stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
   .focal .bar, .bar.focal { fill: var(--accent-tint); stroke: var(--accent); }
   .focal .value { fill: var(--accent); }
-  .commentary .bar { stroke-dasharray: 5 4; }
+  .commentary .bar { stroke-dasharray: 1 4; stroke-linecap: round; }
 `;
 
 /** Writes a drawing's standalone source and returns its slug. */
@@ -165,7 +165,7 @@ function entryLevelFirst(ledger: Ledger, featureDir: string, standalone: Standal
       }
       const shown = card.kind === 'change' ? `−${Math.abs(value)}%` : `${value}%`;
       return `<g class="card ${card.grade}${card.focal ? ' focal' : ''}" data-claim="${card.id}">
-  <rect class="frame${card.grade === 'commentary' ? ' dashed' : ''}" x="${x0 + 1}" y="1" width="${CARD_W - 2}" height="${H - 64}"/>
+  <rect class="frame${card.grade === 'commentary' ? ' dotted' : ''}" x="${x0 + 1}" y="1" width="${CARD_W - 2}" height="${H - 64}"/>
   ${txt('tag', pad, 36, card.tag)}
   ${para('h-sm', pad, 76, card.title, 30, 28)}
   ${txt('note', pad, 152, card.sub)}
@@ -177,7 +177,7 @@ function entryLevelFirst(ledger: Ledger, featureDir: string, standalone: Standal
     .join('\n');
 
   const css = `${BASE_CSS}
-  .frame.dashed { stroke-dasharray: 6 5; }
+  .frame.dotted { stroke-dasharray: 1 4; stroke-linecap: round; }
   .whole { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
 `;
   const svg = svgShell(
@@ -188,7 +188,7 @@ function entryLevelFirst(ledger: Ledger, featureDir: string, standalone: Standal
     'Early-career decline from a cited payroll study (measured) and two second-hand figures from a commentary video, each on its own card with its own measure, not averaged.',
     css,
     `${body}
-<text class="note" x="0" y="${H - 20}">Solid line: measured. Dashed line: commentary, unchecked. Each card has its own measure and base: the figures are not averaged.</text>`,
+<text class="note" x="0" y="${H - 20}">Solid line: measured. Dotted line: commentary, unchecked. Each card has its own measure and base: the figures are not averaged.</text>`,
   );
   return write(featureDir, standalone, slug, 'Exposure · commentary', 'Entry-level work: measures kept apart', svg);
 }

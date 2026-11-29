@@ -7,7 +7,7 @@
  * - page 4, a timeline (type-timeline.md) with the share price move hung below each launch, the largest focal;
  * - page 5, nested containment (type-nested.md): ten trends in five groups, the labour group focal.
  *
- * Pages 4 and 5 rest on video transcripts, so they are drawn in the commentary treatment: dashed outlines,
+ * Pages 4 and 5 rest on video transcripts, so they are drawn in the commentary treatment: dotted outlines,
  * figures said to be "as stated". Page 2 is conceptual: outlines with no fill.
  *
  * Motion hooks (played by src/motion-paths.ts, never needed by the still): data-draw on a path draws it in,
@@ -334,12 +334,12 @@ ${roles(
   `  [data-drawing="${slug}"] .event { fill: var(--muted); }
   [data-drawing="${slug}"] .hair-ink { stroke: var(--muted); stroke-width: var(--stroke-thin); }
   [data-drawing="${slug}"] .year { font-family: var(--font-sublabel); font-size: 14px; fill: var(--ink); }
-  /* Commentary: a dashed outline over a faint tint, never the solid fill of a measured bar. */
-  [data-drawing="${slug}"] .drop { fill: color-mix(in srgb, var(--muted) 10%, transparent); stroke: var(--muted); stroke-width: var(--stroke-strong); stroke-dasharray: 5 4; }
+  /* Commentary: a dotted outline over a faint tint, as the grade's mark is dotted; never the solid fill of a measured bar. */
+  [data-drawing="${slug}"] .drop { fill: color-mix(in srgb, var(--muted) 10%, transparent); stroke: var(--muted); stroke-width: var(--stroke-strong); stroke-dasharray: 1 4; stroke-linecap: round; }
   [data-drawing="${slug}"] .focal .drop { fill: var(--accent-tint); stroke: var(--accent); }
   [data-drawing="${slug}"] .v { font-family: var(--font-title); font-size: 32px; fill: var(--ink); }
   [data-drawing="${slug}"] .focal .v { fill: var(--accent); }
-  [data-drawing="${slug}"] .card { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 5 4; }`,
+  [data-drawing="${slug}"] .card { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 1 4; stroke-linecap: round; }`,
 )}
 ${markers(slug)}
 ${timeline}
@@ -449,10 +449,10 @@ ${figure.lines.map((line, i) => `<text class="s" x="${x0 + 16}" y="${414 + i * 1
 ${roles(
   slug,
   `  [data-drawing="${slug}"] .outer { fill: none; stroke: var(--rule); stroke-width: var(--stroke-default); }
-  /* Commentary: dashed outlines throughout. */
-  [data-drawing="${slug}"] .ring { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 5 4; }
+  /* Commentary: dotted outlines throughout, as the grade's mark is dotted. */
+  [data-drawing="${slug}"] .ring { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 1 4; stroke-linecap: round; }
   [data-drawing="${slug}"] .focal .ring { fill: var(--accent-tint); stroke: var(--accent); stroke-width: var(--stroke-strong); }
-  [data-drawing="${slug}"] .chip { fill: none; stroke: var(--soft); stroke-width: var(--stroke-thin); stroke-dasharray: 4 3; }
+  [data-drawing="${slug}"] .chip { fill: none; stroke: var(--soft); stroke-width: var(--stroke-thin); stroke-dasharray: 1 3; stroke-linecap: round; }
   [data-drawing="${slug}"] .n { font-size: 15px; }
   [data-drawing="${slug}"] .s { font-size: 11px; }
   [data-drawing="${slug}"] .v { font-family: var(--font-title); font-size: 48px; fill: var(--ink); }

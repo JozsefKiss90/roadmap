@@ -42,8 +42,8 @@
   [data-drawing="06-entry-level-first"] .bar { fill: color-mix(in srgb, var(--muted) 15%, transparent); stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
   [data-drawing="06-entry-level-first"] .focal .bar, [data-drawing="06-entry-level-first"] .bar.focal { fill: var(--accent-tint); stroke: var(--accent); }
   [data-drawing="06-entry-level-first"] .focal .value { fill: var(--accent); }
-  [data-drawing="06-entry-level-first"] .commentary .bar { stroke-dasharray: 5 4; }
-  [data-drawing="06-entry-level-first"] .frame.dashed { stroke-dasharray: 6 5; }
+  [data-drawing="06-entry-level-first"] .commentary .bar { stroke-dasharray: 1 4; stroke-linecap: round; }
+  [data-drawing="06-entry-level-first"] .frame.dotted { stroke-dasharray: 1 4; stroke-linecap: round; }
   [data-drawing="06-entry-level-first"] .whole { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
 
 </style>
@@ -59,7 +59,7 @@
   <text class="note" x="28" y="372"><tspan x="28" dy="0">US payroll data (Brynjolfsson, Chandar and Chen,</tspan><tspan x="28" dy="18">2025), cited by Project Iceberg; not an Index</tspan><tspan x="28" dy="18">output.</tspan></text>
 </g>
 <g class="card commentary" data-claim="s2-young-developers">
-  <rect class="frame dashed" x="497" y="1" width="446" height="416"/>
+  <rect class="frame dotted" x="497" y="1" width="446" height="416"/>
   <text class="tag" x="524" y="36">COMMENTARY · QUOTED SECOND-HAND</text>
   <text class="h-sm" x="524" y="76"><tspan x="524" dy="0">Employment of developers aged</tspan><tspan x="524" dy="28">22 to 25</tspan></text>
   <text class="note" x="524" y="152">Change from its peak</text>
@@ -70,7 +70,7 @@
   <text class="note" x="524" y="372"><tspan x="524" dy="0">Stanford AI Index figure as quoted in a commentary</tspan><tspan x="524" dy="18">video; the peak year is not given.</tspan></text>
 </g>
 <g class="card commentary" data-claim="s2-entry-level">
-  <rect class="frame dashed" x="993" y="1" width="446" height="416"/>
+  <rect class="frame dotted" x="993" y="1" width="446" height="416"/>
   <text class="tag" x="1020" y="36">COMMENTARY · QUOTED SECOND-HAND</text>
   <text class="h-sm" x="1020" y="76"><tspan x="1020" dy="0">US software job postings open</tspan><tspan x="1020" dy="28">to entry level</tspan></text>
   <text class="note" x="1020" y="152">Share of all postings</text>
@@ -80,7 +80,7 @@
   <text class="tag" x="1412" y="348" text-anchor="end">ALL POSTINGS</text>
   <text class="note" x="1020" y="372"><tspan x="1020" dy="0">Indeed figure as quoted in the same video; postings,</tspan><tspan x="1020" dy="18">not hires.</tspan></text>
 </g>
-<text class="note" x="0" y="460">Solid line: measured. Dashed line: commentary, unchecked. Each card has its own measure and base: the figures are not averaged.</text>
+<text class="note" x="0" y="460">Solid line: measured. Dotted line: commentary, unchecked. Each card has its own measure and base: the figures are not averaged.</text>
 </svg>
 </div>
 </main>

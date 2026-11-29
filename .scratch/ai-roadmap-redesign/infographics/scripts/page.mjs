@@ -44,10 +44,10 @@ export function builtFile() {
  * Opens the set at one page (by its id, or the first page) and waits until the probe says its motion has
  * settled. Collects console errors and every request that leaves the file.
  * @param {import('playwright').Browser} browser
- * @param {{ pageId?: string, reducedMotion?: 'reduce' | 'no-preference' }} options
+ * @param {{ pageId?: string, reducedMotion?: 'reduce' | 'no-preference', viewport?: { width: number, height: number } }} options
  */
-export async function openPage(browser, { pageId = '', reducedMotion = 'no-preference' } = {}) {
-  const context = await browser.newContext({ viewport: PANEL, deviceScaleFactor: 1, reducedMotion });
+export async function openPage(browser, { pageId = '', reducedMotion = 'no-preference', viewport = PANEL } = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion });
   const page = await context.newPage();
   /** @type {string[]} */
   const errors = [];

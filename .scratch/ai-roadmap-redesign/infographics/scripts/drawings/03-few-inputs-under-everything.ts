@@ -76,8 +76,8 @@ export function fewInputsUnderEverything({ ledger, featureDir, standalone, escap
     <circle class="dot" cx="${f(ax - 6)}" cy="${f(ay)}" r="2"/>
     <line data-role="leader" class="leader" x1="${f(ax)}" y1="${f(ay)}" x2="${VIEW.column - 12}" y2="${f(ay)}"/>
     <text data-role="name" class="name" x="${VIEW.column}" y="${f(y + 5)}">${escape(part.name)}</text>
-    <text class="holds" x="${VIEW.column}" y="${f(y + 23)}" data-claim="${part.holds.claim}">${words(part.holds, escape)}</text>
-    <text class="control" x="${VIEW.column}" y="${f(y + 39)}" data-claim="${part.control.claim}">${words(part.control, escape)}</text>
+    <text class="holds" x="${VIEW.column}" y="${f(y + 25)}" data-claim="${part.holds.claim}">${words(part.holds, escape)}</text>
+    <text class="control" x="${VIEW.column}" y="${f(y + 43)}" data-claim="${part.control.claim}">${words(part.control, escape)}</text>
   </g>
 </g>`;
   });
@@ -115,13 +115,13 @@ export function fewInputsUnderEverything({ ledger, featureDir, standalone, escap
   .leader { stroke: var(--ink); stroke-opacity: 0.4; stroke-width: var(--stroke-thin); }
   .focal .dot { fill: var(--accent); }
   .focal .leader { stroke: var(--accent); stroke-opacity: 1; }
-  .name { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
-  .holds { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.02em; fill: var(--muted); }
-  .control { font-family: var(--font-node-name); font-size: 13px; fill: var(--ink); }
+  .name { font-family: var(--font-node-name); font-weight: 600; font-size: 18px; fill: var(--ink); }
+  .holds { font-family: var(--font-sublabel); font-size: 15px; letter-spacing: 0.02em; fill: var(--muted); }
+  .control { font-family: var(--font-node-name); font-size: 15px; fill: var(--ink); }
   .focal .control { fill: var(--accent); font-weight: 600; }
   .across-title { font-family: var(--font-title); font-size: 24px; fill: var(--ink); }
-  .across { font-family: var(--font-node-name); font-size: 14px; fill: var(--muted); }
-  .note { font-family: var(--font-node-name); font-size: 12px; fill: var(--muted); }
+  .across { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
+  .note { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
 </style>
 ${traces}
 <g data-exploded data-origin="${VIEW.ox} ${VIEW.oy}" data-gap="${GAP}">

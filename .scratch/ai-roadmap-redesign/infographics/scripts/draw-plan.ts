@@ -15,7 +15,7 @@
  * - data-refs, the earlier pages that justify it, worked out from the ledger: the pages of the rows it rests
  *   on and of their related rows. Where the ledger links reach no earlier page, a page is given by hand with
  *   the reason, in `extra`. The refs are drawn as links to the pages' addresses in the page plan.
- * An item whose rows, and the related rows behind its refs, are all commentary is drawn dashed.
+ * An item whose rows, and the related rows behind its refs, are all commentary is drawn dotted, as the commentary grade's mark is.
  *
  * Nothing here is copied from the AI 2027 roadmap: its claims come in through their ledger rows, and every
  * label is written for this set.
@@ -80,7 +80,7 @@ function sharedStyle(slug: string): string {
   ${s} .axis { stroke: var(--ink); stroke-width: var(--stroke-default); fill: none; }
   ${s} .link-line { stroke: var(--muted); stroke-width: var(--stroke-default); fill: none; }
   ${s} .mark { fill: none; stroke: var(--ink); stroke-width: var(--stroke-strong); }
-  ${s} .commentary .mark, ${s} .mark.commentary { stroke-dasharray: 4 3; }
+  ${s} .commentary .mark, ${s} .mark.commentary { stroke-dasharray: 1 4; stroke-linecap: round; }
   ${s} .focal .mark { fill: var(--accent-tint); stroke: var(--accent); }
   ${s} .focal .name { fill: var(--accent); }
   ${s} .letter { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
@@ -179,16 +179,16 @@ ${arrowDefs(slug)}
 <style>${sharedStyle(slug)}${style}
 </style>`;
 
-/** The legend strip for the solid and dashed treatments, at the bottom of a drawing. */
+/** The legend strip for the solid and dotted treatments, at the bottom of a drawing. */
 function gradeLegend(x: number, y: number, shape: 'dot' | 'box', more = ''): string {
-  const sample = (cx: number, dashed: boolean) =>
+  const sample = (cx: number, dotted: boolean) =>
     shape === 'dot'
-      ? `<circle class="mark${dashed ? ' commentary' : ''}" cx="${cx}" cy="${y - 4}" r="6"/>`
-      : `<rect class="mark${dashed ? ' commentary' : ''}" x="${cx - 8}" y="${y - 11}" width="16" height="14" rx="2"/>`;
+      ? `<circle class="mark${dotted ? ' commentary' : ''}" cx="${cx}" cy="${y - 4}" r="6"/>`
+      : `<rect class="mark${dotted ? ' commentary' : ''}" x="${cx - 8}" y="${y - 11}" width="16" height="14" rx="2"/>`;
   return `<g class="legend-strip">
 <line class="rule" x1="0" y1="${y - 24}" x2="1440" y2="${y - 24}"/>
 ${sample(x + 6, false)}<text class="legend" x="${x + 20}" y="${y}">Solid: also rests on measured, modelled or conceptual rows</text>
-${sample(x + 446, true)}<text class="legend" x="${x + 460}" y="${y}">Dashed: rests on commentary only</text>
+${sample(x + 446, true)}<text class="legend" x="${x + 460}" y="${y}">Dotted: rests on commentary only</text>
 <text class="legend" x="${x + 720}" y="${y}">→ the earlier pages behind an item; hover an item for its ledger rows.${more ? ` ${escape(more)}` : ''}</text>
 </g>`;
 }
@@ -202,17 +202,18 @@ function whereToBuild(ctx: ReturnType<typeof planContext>): string {
   const CX = (L + R) / 2;
   const CY = (T + B) / 2;
   // u: durability against platform absorption (0 absorbed, 1 durable); v: how late AI reaches the work (0 soon, 1 later).
-  // Positions are an ordinal reading of the rows, not a measure: the legend says so.
+  // Positions are an ordinal reading of the rows, not a measure: the legend says so. The two most durable areas
+  // sit far enough from the right edge for their names to stay inside the frame.
   const areas: { name: string; at: [number, number]; side?: 'end'; focal?: boolean; spec: ItemSpec }[] = [
     { name: 'Niches tied to one new feature', at: [0.07, 0.34], spec: { claims: ['s1-opportunity-window', 'r27-short-windows'] } },
     { name: 'Drag-and-drop automation builds', at: [0.27, 0.24], spec: { claims: ['r27-no-code-decline'] } },
     { name: 'Coding and customer service', at: [0.04, 0.17], spec: { claims: ['r27-tlc-score'] } },
     { name: 'Thin products over a model', at: [0.3, 0.1], spec: { claims: ['s1-no-wrapper'] } },
     { name: 'Deciding what to build, and what good is', at: [0.57, 0.34], spec: { claims: ['r27-durable-judgment'] } },
-    { name: 'Narrow niches model providers skip', at: [0.56, 0.6], spec: { claims: ['s1-durable-niches'] } },
+    { name: 'Narrow niches model providers skip', at: [0.56, 0.58], spec: { claims: ['s1-durable-niches'] } },
     { name: 'Vendor and supplier relationships', at: [0.56, 0.84], spec: { claims: ['s1-durable-niches'] } },
-    { name: 'Accountable, regulated work', at: [0.8, 0.66], spec: { claims: ['s1-durable-niches', 'r27-tlc-score'] } },
-    { name: 'Hands-on work in the physical world', at: [0.8, 0.92], focal: true, spec: { claims: ['s1-durable-niches', 'r27-hands-on-time', 'r27-tlc-score'] } },
+    { name: 'Accountable, regulated work', at: [0.74, 0.7], spec: { claims: ['s1-durable-niches', 'r27-tlc-score'] } },
+    { name: 'Hands-on work in the physical world', at: [0.74, 0.96], focal: true, spec: { claims: ['s1-durable-niches', 'r27-hands-on-time', 'r27-tlc-score'] } },
   ];
   const drawn = areas
     .map(({ name, at: [u, v], focal, spec }) => {
