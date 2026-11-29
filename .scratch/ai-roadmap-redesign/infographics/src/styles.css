@@ -101,6 +101,12 @@ body {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.5;
+/* Modelled: a solid line, no fill. Commentary: a dashed line, no fill (ticket 06). */
+.grade-glyph.modelled rect,
+.grade-glyph.commentary rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
   rx: var(--radius-sm);
 }
 

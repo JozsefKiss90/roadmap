@@ -15,6 +15,7 @@ import { claimIn, signedPercent } from '../src/ledger.ts';
 import type { Ledger } from '../src/ledger.ts';
 import { frameDrawings } from './draw-frame.ts';
 import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everything.ts';
+import { drawExposurePages } from './draw-exposure.ts';
 
 const featureDir = path.resolve(import.meta.dirname, '../..');
 const ledger = JSON.parse(readFileSync(path.join(featureDir, 'ledger.json'), 'utf8')) as Ledger;
@@ -143,3 +144,5 @@ ${panels.join('\n')}
 
 for (const slug of frameDrawings()) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of [tasksHaveMoved(), fewInputsUnderEverything({ ledger, featureDir, standalone, escape })]) console.log(`wrote diagrams/${slug}.html`);
+for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
+for (const slug of drawExposurePages(ledger, featureDir, standalone)) console.log(`wrote diagrams/${slug}.html`);

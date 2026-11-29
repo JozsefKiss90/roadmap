@@ -8,6 +8,7 @@ import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
 import type { Scene3D } from './three/Drawing3D.tsx';
 import { fewInputsUnderEverything } from './pages/few-inputs-under-everything/page.ts';
 import { SHIFT_PAGES } from './pages/shift.ts';
+import { EXPOSURE_PAGES } from './exposure.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -71,4 +72,5 @@ export const PAGES: PageSpec[] = [
     sources: [{ id: 'oecd-work-organisation', label: 'OECD and Eurofound 2026', places: 'figures 1 to 4' }],
     drawing: svgOf(tasksHaveMoved),
   },
+  ...EXPOSURE_PAGES,
 ];
