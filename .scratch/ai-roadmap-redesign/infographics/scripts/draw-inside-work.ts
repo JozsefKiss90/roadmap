@@ -366,7 +366,7 @@ ${inset}
   .focal .step-number, .focal .step-title { fill: var(--accent); }
   .step-title { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
   .step-line { font-family: var(--font-node-name); font-size: 14px; fill: var(--muted); }
-  .aside { fill: none; stroke: var(--rule-solid); stroke-width: var(--stroke-default); stroke-dasharray: 3 2; rx: var(--radius-sm); }
+  .aside { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 3 2; rx: var(--radius-sm); }
 </style>
 ${header}
 ${grid}

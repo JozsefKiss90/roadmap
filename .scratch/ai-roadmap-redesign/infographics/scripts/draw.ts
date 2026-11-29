@@ -148,7 +148,6 @@ ${panels.join('\n')}
 
 for (const slug of frameDrawings()) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of [tasksHaveMoved(), fewInputsUnderEverything({ ledger, featureDir, standalone, escape })]) console.log(`wrote diagrams/${slug}.html`);
-for (const slug of [tasksHaveMoved()]) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawExposurePages(ledger, featureDir, standalone)) console.log(`wrote diagrams/${slug}.html`);
 for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/${slug}.html`);
 

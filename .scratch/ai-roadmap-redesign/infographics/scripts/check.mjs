@@ -17,8 +17,7 @@ import { navigationProblems } from './navigation-check.mjs';
 
 /** Measurements that cannot pass before the set is whole, and the ticket that makes them pass. */
 const EXPECTED = new Map([
-  ['1b', 'needs the whole set (ticket 13)'],
-  ['9', 'needs the planning pages (ticket 12)'],
+  ['9', 'two items on page 20 rest only on page 18, the balance drawing (ticket 10)'],
 ]);
 // Measurement 8 has nothing to match until the feature glossary exists; it is then an expected failure, not a pass.
 if (!existsSync(glossaryPath)) EXPECTED.set('8', 'needs the feature glossary (ticket 02)');

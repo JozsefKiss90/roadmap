@@ -95,32 +95,27 @@ body {
   rx: var(--radius-sm);
 }
 
-/* Conceptual: an outline with no fill. Commentary: a dashed outline, never the weight of a measured fill. */
+/*
+ * The other three grades, one rule each, so they can be told apart without colour: measured is the solid fill
+ * above; modelled a solid outline; conceptual a dashed outline; commentary a dotted outline. All grade marks live
+ * here (ticket 13 merge); the colouring ticket decides their final look.
+ */
+.grade-glyph.modelled rect,
 .grade-glyph.conceptual rect,
 .grade-glyph.commentary rect {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.5;
-/* Modelled: a solid line, no fill. Commentary: a dashed line, no fill (ticket 06). */
-.grade-glyph.modelled rect,
-.grade-glyph.commentary rect {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
   rx: var(--radius-sm);
 }
 
-.grade-glyph.commentary rect {
-  stroke-dasharray: 3 2;
-}
-
-/* Conceptual: a dashed outline and no fill, a framework with no scale. */
 .grade-glyph.conceptual rect {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2;
-  rx: var(--radius-sm);
+  stroke-dasharray: 4 2;
+}
+
+.grade-glyph.commentary rect {
+  stroke-dasharray: 1 2;
+  stroke-linecap: round;
 }
 
 .headline {

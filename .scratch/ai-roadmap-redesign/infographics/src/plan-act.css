@@ -1,25 +1,7 @@
 /*
- * What the Plan act's pages add to the panel. Tokens only.
- *
- * The grade marks for commentary and conceptual, which the Plan act is the first to need in this branch:
- * commentary is a dashed line with no fill, conceptual a solid line with no fill (measured, in styles.css, is
- * a solid fill). The drawings use the same dashed line for items that rest on commentary only.
+ * What the Plan act's pages add to the panel. Tokens only. The grade marks are in styles.css; the drawings mark
+ * items that rest on commentary only.
  */
-.grade-glyph.commentary rect {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2;
-  rx: var(--radius-sm);
-}
-
-.grade-glyph.conceptual rect {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  rx: var(--radius-sm);
-}
-
 /* The page links inside a drawing open the page they name. */
 .drawing svg a {
   cursor: pointer;
