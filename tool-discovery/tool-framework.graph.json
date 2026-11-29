@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-11-23",
+  "generated": "2026-11-29",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 805,
+   "tools": 832,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1617
+   "edges": 1660
   },
   "edge_types": [
    "contains",
@@ -326,7 +326,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 6,
+   "tools": 7,
    "layout": {
     "z": 0,
     "sector": 2,
@@ -347,7 +347,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 10,
+   "tools": 11,
    "layout": {
     "z": 0,
     "sector": 3,
@@ -368,7 +368,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 13,
+   "tools": 15,
    "layout": {
     "z": 0,
     "sector": 4,
@@ -436,7 +436,7 @@
    "hosting": "Hub",
    "stream": "Enable",
    "gate": "Admission review for third-party skills",
-   "tools": 59,
+   "tools": 63,
    "layout": {
     "z": 1,
     "sector": 0,
@@ -547,7 +547,7 @@
    "hosting": "n/a",
    "stream": "Enable",
    "gate": "Reference only",
-   "tools": 10,
+   "tools": 11,
    "layout": {
     "z": 1,
     "sector": 5,
@@ -591,7 +591,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 6,
+   "tools": 7,
    "layout": {
     "z": 2,
     "sector": 1,
@@ -654,7 +654,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 18,
+   "tools": 19,
    "layout": {
     "z": 2,
     "sector": 4,
@@ -677,7 +677,7 @@
    "hosting": "Cloud",
    "stream": "OS",
    "gate": "Guarded: account access",
-   "tools": 11,
+   "tools": 13,
    "layout": {
     "z": 2,
     "sector": 5,
@@ -699,7 +699,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Guarded: site terms and personal data",
-   "tools": 19,
+   "tools": 20,
    "layout": {
     "z": 3,
     "sector": 0,
@@ -742,7 +742,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 12,
+   "tools": 13,
    "layout": {
     "z": 3,
     "sector": 2,
@@ -764,7 +764,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "Guarded: acts with user sign-ins",
-   "tools": 11,
+   "tools": 12,
    "layout": {
     "z": 3,
     "sector": 3,
@@ -786,7 +786,7 @@
    "hosting": "Spoke",
    "stream": "Build",
    "gate": "None",
-   "tools": 11,
+   "tools": 12,
    "layout": {
     "z": 3,
     "sector": 4,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 30,
+   "tools": 33,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -852,7 +852,7 @@
    "hosting": "Cloud",
    "stream": "GTM",
    "gate": "Guarded: outbound publishing and ad spend",
-   "tools": 14,
+   "tools": 15,
    "layout": {
     "z": 3,
     "sector": 7,
@@ -894,7 +894,7 @@
    "hosting": "Hub",
    "stream": "Deliver",
    "gate": "Guarded: client data",
-   "tools": 10,
+   "tools": 11,
    "layout": {
     "z": 3,
     "sector": 9,
@@ -917,7 +917,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 16,
+   "tools": 17,
    "layout": {
     "z": 3,
     "sector": 10,
@@ -1090,7 +1090,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 17,
+   "tools": 18,
    "layout": {
     "z": 4,
     "sector": 6,
@@ -1197,7 +1197,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "None",
-   "tools": 9,
+   "tools": 10,
    "layout": {
     "z": 5,
     "sector": 3,
@@ -1219,7 +1219,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 32,
+   "tools": 33,
    "layout": {
     "z": 5,
     "sector": 4,
@@ -1262,7 +1262,7 @@
    "hosting": "Hub",
    "stream": "Trade",
    "gate": "None",
-   "tools": 7,
+   "tools": 8,
    "layout": {
     "z": 5,
     "sector": 6,
@@ -2086,10 +2086,10 @@
    "origin": "Hermes catalogue",
    "repo": "stanfordnlp/dspy",
    "url": "https://github.com/stanfordnlp/dspy",
-   "stars": 39097,
-   "last_commit": "2026-11-12",
+   "stars": 39300,
+   "last_commit": "2026-11-29",
    "licence": "MIT",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-11-29",
    "note": null,
    "size": 5.59
   },
@@ -7809,6 +7809,37 @@
    "size": 1
   },
   {
+   "id": "tool:mobile-agent-testers",
+   "type": "tool",
+   "label": "mobile-agent-testers",
+   "tier": "T5",
+   "cluster": "5D",
+   "kind": "Testing pattern/tooling",
+   "capability": "Claude Code agents test an app on 20 iOS simulators and Android emulators in parallel on free GitHub runners",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Cloud",
+   "stream": "Build",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "pierridotite/mobile-agent-testers",
+   "url": "https://github.com/pierridotite/mobile-agent-testers",
+   "stars": 2801,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.45
+  },
+  {
    "id": "tool:promptfoo-promptfoo-promptfoo",
    "type": "tool",
    "label": "promptfoo / promptfoo/promptfoo",
@@ -8833,6 +8864,37 @@
    "size": 4.72
   },
   {
+   "id": "tool:claude-x-jev",
+   "type": "tool",
+   "label": "claude-x-jev",
+   "tier": "T5",
+   "cluster": "5E",
+   "kind": "Plugin",
+   "capability": "Claude Code plugin that hands sort, check, score and gate decisions to a small typed model on OpenRouter",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Admission review: routes prompts through third parties",
+   "origin": "Discovery",
+   "repo": "charlesdove977/claude-x-jev",
+   "url": "https://github.com/charlesdove977/claude-x-jev",
+   "stars": 104,
+   "last_commit": "2026-10-23",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 3.02
+  },
+  {
    "id": "tool:code-review-and-ultrareview",
    "type": "tool",
    "label": "/code-review and ultrareview",
@@ -9489,6 +9551,38 @@
    "verification": "Verified 2026-11-22",
    "note": "Does the same job as skfolio.",
    "size": 4.66
+  },
+  {
+   "id": "tool:hikyuu",
+   "type": "tool",
+   "label": "Hikyuu",
+   "tier": "T5",
+   "cluster": "5G",
+   "kind": "Framework",
+   "capability": "High-performance C++/Python framework for strategy analysis and backtesting",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "T"
+   ],
+   "used_by": [
+    "T",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Trade",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "fasiondog/hikyuu",
+   "url": "https://github.com/fasiondog/hikyuu",
+   "stars": 3796,
+   "last_commit": "2026-11-26",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": "Documentation is mostly in Chinese.",
+   "size": 4.58
   },
   {
    "id": "tool:dev-graph",
@@ -12175,6 +12269,39 @@
    "size": 4.75
   },
   {
+   "id": "tool:claudian",
+   "type": "tool",
+   "label": "Claudian",
+   "tier": "T4",
+   "cluster": "4G",
+   "kind": "Obsidian plugin",
+   "capability": "Obsidian plugin that embeds Claude Code, Codex and other agents in the vault",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "YishenTu/claudian",
+   "url": "https://github.com/YishenTu/claudian",
+   "stars": 16122,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 5.21
+  },
+  {
    "id": "tool:karpathy-llm-wiki-blueprint",
    "type": "tool",
    "label": "karpathy_llm_wiki blueprint",
@@ -13062,6 +13189,39 @@
    "size": 5.01
   },
   {
+   "id": "tool:yt-dlp",
+   "type": "tool",
+   "label": "yt-dlp",
+   "tier": "T3",
+   "cluster": "3A",
+   "kind": "CLI",
+   "capability": "Downloads audio, video and subtitles from YouTube and many other sites",
+   "decision_class": "Core later",
+   "decision": "Core later",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Guarded: site terms",
+   "origin": "Discovery",
+   "repo": "yt-dlp/yt-dlp",
+   "url": "https://github.com/yt-dlp/yt-dlp",
+   "stars": 211600,
+   "last_commit": "2026-11-24",
+   "licence": "Unlicense",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 6.33
+  },
+  {
    "id": "tool:docling",
    "type": "tool",
    "label": "Docling",
@@ -13882,6 +14042,38 @@
    "size": 5.5
   },
   {
+   "id": "tool:software-income-playbooks",
+   "type": "tool",
+   "label": "Software income playbooks",
+   "tier": "T3",
+   "cluster": "3C",
+   "kind": "Catalogue",
+   "capability": "Curated software-income playbooks and API ideas for founders, agencies and automation builders",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "M"
+   ],
+   "hosting": "n/a",
+   "stream": "GTM",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "cporter202/software-income-playbooks",
+   "url": "https://github.com/cporter202/software-income-playbooks",
+   "stars": 225,
+   "last_commit": "2026-10-17",
+   "licence": "Not found at default path",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 3.35
+  },
+  {
    "id": "tool:playwright",
    "type": "tool",
    "label": "Playwright",
@@ -14235,6 +14427,37 @@
    "size": 1
   },
   {
+   "id": "tool:phone-harness",
+   "type": "tool",
+   "label": "phone-harness",
+   "tier": "T3",
+   "cluster": "3D",
+   "kind": "Agent harness",
+   "capability": "Lets an agent operate a phone",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "OS",
+   "gate": "Guarded: account access",
+   "origin": "Discovery",
+   "repo": "phone-harness/phone-harness",
+   "url": "https://github.com/phone-harness/phone-harness",
+   "stars": 6422,
+   "last_commit": "2026-11-28",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.81
+  },
+  {
    "id": "tool:design-knowledge-work-plugin",
    "type": "tool",
    "label": "design (knowledge-work plugin)",
@@ -14585,6 +14808,38 @@
    "verification": "Verified 2026-11-17",
    "note": null,
    "size": 4.98
+  },
+  {
+   "id": "tool:better-icons",
+   "type": "tool",
+   "label": "better-icons",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Library + MCP",
+   "capability": "Skill and MCP server that searches 200+ Iconify icon sets and returns SVGs",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review (mcp-auditor)",
+   "origin": "Discovery",
+   "repo": "better-auth/better-icons",
+   "url": "https://github.com/better-auth/better-icons",
+   "stars": 1504,
+   "last_commit": "2026-04-02",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.18
   },
   {
    "id": "tool:diagram-design",
@@ -15002,12 +15257,12 @@
    "origin": "Discovery",
    "repo": "remotion-dev/remotion",
    "url": "https://github.com/remotion-dev/remotion",
-   "stars": 73681,
-   "last_commit": "2026-11-16",
-   "licence": "MIT",
-   "verification": "Verified 2026-11-17",
+   "stars": 76527,
+   "last_commit": "2026-11-28",
+   "licence": "Remotion licence (source-available)",
+   "verification": "Verified 2026-11-29",
    "note": null,
-   "size": 5.87
+   "size": 5.88
   },
   {
    "id": "tool:whisperx",
@@ -15282,10 +15537,10 @@
    "origin": "Discovery",
    "repo": "pmndrs/react-three-fiber",
    "url": "https://github.com/pmndrs/react-three-fiber",
-   "stars": 33775,
-   "last_commit": "2026-10-14",
+   "stars": 34024,
+   "last_commit": "2026-10-21",
    "licence": "MIT",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-11-29",
    "note": null,
    "size": 5.53
   },
@@ -15849,6 +16104,101 @@
    "size": 5.18
   },
   {
+   "id": "tool:higgsfield-mcp",
+   "type": "tool",
+   "label": "Higgsfield MCP",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "MCP server",
+   "capability": "Hosted MCP server that lets any agent generate images and video on Higgsfield",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Cloud",
+   "stream": "GTM",
+   "gate": "Admission review (mcp-auditor)",
+   "origin": "Discovery",
+   "repo": null,
+   "url": null,
+   "stars": null,
+   "last_commit": null,
+   "licence": null,
+   "verification": "Page seen 2026-11-29",
+   "note": "Paid service; no public repository. Page: higgsfield.ai/mcp.",
+   "size": 1
+  },
+  {
+   "id": "tool:ffmpeg",
+   "type": "tool",
+   "label": "FFmpeg",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "CLI",
+   "capability": "Converts, cuts and encodes audio and video; underlies Remotion and most media tools",
+   "decision_class": "Core later",
+   "decision": "Core later",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "FFmpeg/FFmpeg",
+   "url": "https://github.com/FFmpeg/FFmpeg",
+   "stars": 68400,
+   "last_commit": "2026-11-29",
+   "licence": "LGPL-2.1 or GPL, by build",
+   "verification": "Verified 2026-11-29",
+   "note": "GitHub repository is a mirror of git.ffmpeg.org.",
+   "size": 5.84
+  },
+  {
+   "id": "tool:cap",
+   "type": "tool",
+   "label": "Cap",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "App (desktop)",
+   "capability": "Open-source Loom alternative for shareable screen recordings",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "Enable",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "CapSoftware/Cap",
+   "url": "https://github.com/CapSoftware/Cap",
+   "stars": 25767,
+   "last_commit": "2026-11-29",
+   "licence": "Other (see LICENSE)",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 5.41
+  },
+  {
    "id": "tool:marketing-knowledge-work-plugin",
    "type": "tool",
    "label": "marketing (knowledge-work plugin)",
@@ -16295,6 +16645,38 @@
    "verification": "Catalogued, not re-checked",
    "note": null,
    "size": 1
+  },
+  {
+   "id": "tool:vidiq-mcp",
+   "type": "tool",
+   "label": "vidIQ MCP",
+   "tier": "T3",
+   "cluster": "3H",
+   "kind": "MCP server",
+   "capability": "Official vidIQ MCP plugin for growth on YouTube, Instagram and TikTok",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "M"
+   ],
+   "hosting": "Cloud",
+   "stream": "GTM",
+   "gate": "Guarded: account access",
+   "origin": "Discovery",
+   "repo": "vid-io/vidiq-mcp",
+   "url": "https://github.com/vid-io/vidiq-mcp",
+   "stars": 14,
+   "last_commit": "2026-11-28",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": "Needs a vidIQ account.",
+   "size": 2.18
   },
   {
    "id": "tool:sales-knowledge-work-plugin",
@@ -17043,6 +17425,38 @@
    "size": 1
   },
   {
+   "id": "tool:youtube-analytics-api",
+   "type": "tool",
+   "label": "YouTube Analytics API",
+   "tier": "T3",
+   "cluster": "3J",
+   "kind": "Platform",
+   "capability": "Reports a channel's views, watch time, audience and revenue",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "M"
+   ],
+   "used_by": [
+    "M",
+    "D"
+   ],
+   "hosting": "Cloud",
+   "stream": "GTM",
+   "gate": "Guarded: account access",
+   "origin": "Discovery",
+   "repo": null,
+   "url": null,
+   "stars": null,
+   "last_commit": null,
+   "licence": null,
+   "verification": "Page seen 2026-11-29",
+   "note": "Google API; needs OAuth on the channel.",
+   "size": 1
+  },
+  {
    "id": "tool:claude-howto",
    "type": "tool",
    "label": "claude-howto",
@@ -17569,6 +17983,37 @@
    "verification": "Verified 2026-11-21",
    "note": null,
    "size": 4.3
+  },
+  {
+   "id": "tool:agentic-sdlc-handbook",
+   "type": "tool",
+   "label": "Agentic SDLC Handbook",
+   "tier": "T3",
+   "cluster": "3K",
+   "kind": "Course material",
+   "capability": "Guide to the agentic software lifecycle for leaders and practitioners",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "n/a",
+   "stream": "Enable",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "danielmeppiel/agentic-sdlc-handbook",
+   "url": "https://github.com/danielmeppiel/agentic-sdlc-handbook",
+   "stars": 176,
+   "last_commit": "2026-06-16",
+   "licence": "Other (see LICENSE)",
+   "verification": "Verified 2026-11-29",
+   "note": "No commits since Jun 2026.",
+   "size": 3.25
   },
   {
    "id": "tool:ccxt",
@@ -18868,6 +19313,39 @@
    "size": 3.92
   },
   {
+   "id": "tool:odysseus",
+   "type": "tool",
+   "label": "Odysseus",
+   "tier": "T2",
+   "cluster": "2B",
+   "kind": "App (self-hosted)",
+   "capability": "Self-hosted AI workspace for chat, agents, research, documents, email, notes, calendar and local models",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Guarded: personal data and outbound email",
+   "origin": "Discovery",
+   "repo": "odysseus-dev/odysseus",
+   "url": "https://github.com/odysseus-dev/odysseus",
+   "stars": 96071,
+   "last_commit": "2026-11-29",
+   "licence": "AGPL-3.0",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 5.98
+  },
+  {
    "id": "tool:openclaw",
    "type": "tool",
    "label": "OpenClaw",
@@ -19798,6 +20276,37 @@
    "size": 6.67
   },
   {
+   "id": "tool:artex",
+   "type": "tool",
+   "label": "ARTEX",
+   "tier": "T2",
+   "cluster": "2E",
+   "kind": "App (self-hosted)",
+   "capability": "Self-hosted, model-agnostic AI penetration testing with evidence-backed findings",
+   "decision_class": "Delay / guarded",
+   "decision": "Delay / guarded",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Guarded: authorised targets only",
+   "origin": "Discovery",
+   "repo": "BaaRai/ARTEX",
+   "url": "https://github.com/BaaRai/ARTEX",
+   "stars": 25461,
+   "last_commit": "2026-11-28",
+   "licence": "AGPL-3.0",
+   "verification": "Verified 2026-11-29",
+   "note": "Community continuation of an earlier project; overlaps Strix.",
+   "size": 5.41
+  },
+  {
    "id": "tool:telegram",
    "type": "tool",
    "label": "Telegram",
@@ -20157,6 +20666,68 @@
    "verification": "Verified 2026-11-19",
    "note": null,
    "size": 4.58
+  },
+  {
+   "id": "tool:tuios",
+   "type": "tool",
+   "label": "TUIOS",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "App",
+   "capability": "Terminal window manager that shows what each coding agent is doing, with sessions that survive restarts and one inbox",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Gaurav-Gosain/tuios",
+   "url": "https://github.com/Gaurav-Gosain/tuios",
+   "stars": 6857,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.84
+  },
+  {
+   "id": "tool:agent-standup",
+   "type": "tool",
+   "label": "agent-standup",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "IDE plug-in",
+   "capability": "VS Code extension that shows Claude Code, Codex and Mistral Vibe sessions as a live team call: who works, who waits, who needs you",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Atoll92/agent-standup",
+   "url": "https://github.com/Atoll92/agent-standup",
+   "stars": 408,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 3.61
   },
   {
    "id": "tool:anthropics-skills",
@@ -22102,6 +22673,134 @@
    "verification": "Verified 2026-11-22",
    "note": "Given as tradermonty/claude-trading-skill, which does not exist; this is the repository of that name.",
    "size": 4.89
+  },
+  {
+   "id": "tool:no-ai-slop",
+   "type": "tool",
+   "label": "no-ai-slop",
+   "tier": "T1",
+   "cluster": "1A",
+   "kind": "Skill",
+   "capability": "Removes more than 20 patterns of AI slop from a piece of writing",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "petergyang/no-ai-slop",
+   "url": "https://github.com/petergyang/no-ai-slop",
+   "stars": 13879,
+   "last_commit": "2026-09-02",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 5.14
+  },
+  {
+   "id": "tool:threejs-skills",
+   "type": "tool",
+   "label": "threejs-skills",
+   "tier": "T1",
+   "cluster": "1A",
+   "kind": "Skill library",
+   "capability": "Agent skills for three.js scenes, materials, shaders, loaders and React Three Fiber",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "CloudAI-X/threejs-skills",
+   "url": "https://github.com/CloudAI-X/threejs-skills",
+   "stars": 4557,
+   "last_commit": "2026-10-19",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.66
+  },
+  {
+   "id": "tool:ui-ux-pro-max",
+   "type": "tool",
+   "label": "UI UX Pro Max",
+   "tier": "T1",
+   "cluster": "1A",
+   "kind": "Skill",
+   "capability": "Design-intelligence skill with searchable styles, palettes, font pairings and UX rules",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+   "stars": 155856,
+   "last_commit": "2026-11-28",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 6.19
+  },
+  {
+   "id": "tool:100x-engineer-skill",
+   "type": "tool",
+   "label": "100x engineer skill",
+   "tier": "T1",
+   "cluster": "1A",
+   "kind": "Skill",
+   "capability": "Skill that turns a prompt into formally verified, production-ready code",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "DeadInternetStudios/100x-engineer-skill",
+   "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+   "stars": 2196,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.34
   },
   {
    "id": "tool:claude-plugins-official",
@@ -24213,6 +24912,37 @@
    "size": 5.49
   },
   {
+   "id": "tool:awesome",
+   "type": "tool",
+   "label": "awesome",
+   "tier": "T1",
+   "cluster": "1F",
+   "kind": "Tool discovery source",
+   "capability": "The list of awesome lists on every topic",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "n/a",
+   "stream": "Enable",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "sindresorhus/awesome",
+   "url": "https://github.com/sindresorhus/awesome",
+   "stars": 544840,
+   "last_commit": "2026-09-02",
+   "licence": "CC0-1.0",
+   "verification": "Verified 2026-11-29",
+   "note": "Pull requests are paused by the owner.",
+   "size": 6.74
+  },
+  {
    "id": "tool:anthropic",
    "type": "tool",
    "label": "Anthropic",
@@ -25463,6 +26193,37 @@
    "size": 1
   },
   {
+   "id": "tool:switchyard",
+   "type": "tool",
+   "label": "Switchyard",
+   "tier": "T0",
+   "cluster": "0C",
+   "kind": "Gateway",
+   "capability": "Routes LLM traffic across models and providers behind native OpenAI and Anthropic APIs",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "NVIDIA-NeMo/Switchyard",
+   "url": "https://github.com/NVIDIA-NeMo/Switchyard",
+   "stars": 3775,
+   "last_commit": "2026-11-28",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.58
+  },
+  {
    "id": "tool:bge-m3",
    "type": "tool",
    "label": "BGE-M3",
@@ -25771,6 +26532,37 @@
    "verification": "Catalogued, not re-checked",
    "note": null,
    "size": 1
+  },
+  {
+   "id": "tool:sie",
+   "type": "tool",
+   "label": "SIE",
+   "tier": "T0",
+   "cluster": "0D",
+   "kind": "Model serving route",
+   "capability": "Open-source inference server and cluster for the embedding, reranking and other models an agent needs",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "superlinked/sie",
+   "url": "https://github.com/superlinked/sie",
+   "stars": 3571,
+   "last_commit": "2026-11-29",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 4.55
   },
   {
    "id": "tool:docker",
@@ -26174,6 +26966,68 @@
    "verification": "Verified 2026-11-19",
    "note": null,
    "size": 5.05
+  },
+  {
+   "id": "tool:watchtower",
+   "type": "tool",
+   "label": "Watchtower",
+   "tier": "T0",
+   "cluster": "0E",
+   "kind": "Container orchestration",
+   "capability": "Updates running Docker containers when their base image changes",
+   "decision_class": "Delay / guarded",
+   "decision": "Delay / guarded",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Operator approval",
+   "origin": "Discovery",
+   "repo": "containrrr/watchtower",
+   "url": "https://github.com/containrrr/watchtower",
+   "stars": 24570,
+   "last_commit": "2025-12-17",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": "Archived by its owners in Dec 2025; unattended updates also bypass operator approval.",
+   "size": 5.39
+  },
+  {
+   "id": "tool:coolify",
+   "type": "tool",
+   "label": "Coolify",
+   "tier": "T0",
+   "cluster": "0E",
+   "kind": "App (self-hosted)",
+   "capability": "Self-hosted PaaS that deploys sites, databases, apps and services to your own servers",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "coollabsio/coolify",
+   "url": "https://github.com/coollabsio/coolify",
+   "stars": 67268,
+   "last_commit": "2026-11-29",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-11-29",
+   "note": null,
+   "size": 5.83
   },
   {
    "id": "tool:vaultwarden",
@@ -30814,6 +31668,22 @@
    "type": "contains"
   },
   {
+   "source": "5D",
+   "target": "tool:mobile-agent-testers",
+   "type": "contains"
+  },
+  {
+   "source": "tool:mobile-agent-testers",
+   "target": "N07",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:mobile-agent-testers",
+   "target": "3D",
+   "type": "implements"
+  },
+  {
    "source": "5E",
    "target": "tool:promptfoo-promptfoo-promptfoo",
    "type": "contains"
@@ -31082,6 +31952,11 @@
    "best_fit": false
   },
   {
+   "source": "5E",
+   "target": "tool:claude-x-jev",
+   "type": "contains"
+  },
+  {
    "source": "5F",
    "target": "tool:code-review-and-ultrareview",
    "type": "contains"
@@ -31262,6 +32137,11 @@
   {
    "source": "5G",
    "target": "tool:riskfolio-lib",
+   "type": "contains"
+  },
+  {
+   "source": "5G",
+   "target": "tool:hikyuu",
    "type": "contains"
   },
   {
@@ -31756,6 +32636,11 @@
    "type": "contains"
   },
   {
+   "source": "4G",
+   "target": "tool:claudian",
+   "type": "contains"
+  },
+  {
    "source": "4H",
    "target": "tool:karpathy-llm-wiki-blueprint",
    "type": "contains"
@@ -31911,6 +32796,11 @@
   {
    "source": "3A",
    "target": "tool:defuddle",
+   "type": "contains"
+  },
+  {
+   "source": "3A",
+   "target": "tool:yt-dlp",
    "type": "contains"
   },
   {
@@ -32121,6 +33011,17 @@
    "type": "contains"
   },
   {
+   "source": "3C",
+   "target": "tool:software-income-playbooks",
+   "type": "contains"
+  },
+  {
+   "source": "tool:software-income-playbooks",
+   "target": "N24",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "3D",
    "target": "tool:playwright",
    "type": "contains"
@@ -32236,6 +33137,17 @@
    "best_fit": false
   },
   {
+   "source": "3D",
+   "target": "tool:phone-harness",
+   "type": "contains"
+  },
+  {
+   "source": "tool:phone-harness",
+   "target": "N07",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "3E",
    "target": "tool:design-knowledge-work-plugin",
    "type": "contains"
@@ -32288,6 +33200,11 @@
   {
    "source": "3E",
    "target": "tool:replica-skill",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:better-icons",
    "type": "contains"
   },
   {
@@ -32707,6 +33624,39 @@
    "best_fit": false
   },
   {
+   "source": "3G",
+   "target": "tool:higgsfield-mcp",
+   "type": "contains"
+  },
+  {
+   "source": "tool:higgsfield-mcp",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:ffmpeg",
+   "type": "contains"
+  },
+  {
+   "source": "tool:ffmpeg",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:cap",
+   "type": "contains"
+  },
+  {
+   "source": "tool:cap",
+   "target": "N18",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "3H",
    "target": "tool:marketing-knowledge-work-plugin",
    "type": "contains"
@@ -32863,6 +33813,17 @@
   {
    "source": "tool:x-twitter",
    "target": "N27",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3H",
+   "target": "tool:vidiq-mcp",
+   "type": "contains"
+  },
+  {
+   "source": "tool:vidiq-mcp",
+   "target": "N33",
    "type": "serves",
    "best_fit": false
   },
@@ -33161,6 +34122,17 @@
    "best_fit": false
   },
   {
+   "source": "3J",
+   "target": "tool:youtube-analytics-api",
+   "type": "contains"
+  },
+  {
+   "source": "tool:youtube-analytics-api",
+   "target": "N33",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "3K",
    "target": "tool:claude-howto",
    "type": "contains"
@@ -33364,6 +34336,11 @@
   {
    "source": "3K",
    "target": "tool:obsidian-help",
+   "type": "contains"
+  },
+  {
+   "source": "3K",
+   "target": "tool:agentic-sdlc-handbook",
    "type": "contains"
   },
   {
@@ -33593,6 +34570,11 @@
   {
    "source": "2B",
    "target": "tool:laya-command-centre",
+   "type": "contains"
+  },
+  {
+   "source": "2B",
+   "target": "tool:odysseus",
    "type": "contains"
   },
   {
@@ -33872,6 +34854,17 @@
    "type": "contains"
   },
   {
+   "source": "2E",
+   "target": "tool:artex",
+   "type": "contains"
+  },
+  {
+   "source": "tool:artex",
+   "target": "N25",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "2G",
    "target": "tool:telegram",
    "type": "contains"
@@ -33936,6 +34929,16 @@
   {
    "source": "2G",
    "target": "tool:phonebox",
+   "type": "contains"
+  },
+  {
+   "source": "2G",
+   "target": "tool:tuios",
+   "type": "contains"
+  },
+  {
+   "source": "2G",
+   "target": "tool:agent-standup",
    "type": "contains"
   },
   {
@@ -34453,6 +35456,58 @@
    "type": "contains"
   },
   {
+   "source": "1A",
+   "target": "tool:no-ai-slop",
+   "type": "contains"
+  },
+  {
+   "source": "tool:no-ai-slop",
+   "target": "N33",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:no-ai-slop",
+   "target": "3H",
+   "type": "implements"
+  },
+  {
+   "source": "1A",
+   "target": "tool:threejs-skills",
+   "type": "contains"
+  },
+  {
+   "source": "tool:threejs-skills",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:threejs-skills",
+   "target": "3G",
+   "type": "implements"
+  },
+  {
+   "source": "1A",
+   "target": "tool:ui-ux-pro-max",
+   "type": "contains"
+  },
+  {
+   "source": "tool:ui-ux-pro-max",
+   "target": "3E",
+   "type": "implements"
+  },
+  {
+   "source": "1A",
+   "target": "tool:100x-engineer-skill",
+   "type": "contains"
+  },
+  {
+   "source": "tool:100x-engineer-skill",
+   "target": "5D",
+   "type": "implements"
+  },
+  {
    "source": "1B",
    "target": "tool:claude-plugins-official",
    "type": "contains"
@@ -34932,6 +35987,11 @@
    "type": "contains"
   },
   {
+   "source": "1F",
+   "target": "tool:awesome",
+   "type": "contains"
+  },
+  {
    "source": "0A",
    "target": "tool:anthropic",
    "type": "contains"
@@ -35182,6 +36242,11 @@
    "type": "contains"
   },
   {
+   "source": "0C",
+   "target": "tool:switchyard",
+   "type": "contains"
+  },
+  {
    "source": "0D",
    "target": "tool:bge-m3",
    "type": "contains"
@@ -35229,6 +36294,11 @@
   {
    "source": "0D",
    "target": "tool:voyage-reranker",
+   "type": "contains"
+  },
+  {
+   "source": "0D",
+   "target": "tool:sie",
    "type": "contains"
   },
   {
@@ -35300,6 +36370,16 @@
   {
    "source": "0E",
    "target": "tool:kiri",
+   "type": "contains"
+  },
+  {
+   "source": "0E",
+   "target": "tool:watchtower",
+   "type": "contains"
+  },
+  {
+   "source": "0E",
+   "target": "tool:coolify",
    "type": "contains"
   },
   {
