@@ -16,9 +16,7 @@ import { ACTS, ledgerProblems, PAGE_COUNT, readLedgerAndPlan } from './ledger-ch
 import { navigationProblems } from './navigation-check.mjs';
 
 /** Measurements that cannot pass before the set is whole, and the ticket that makes them pass. */
-const EXPECTED = new Map([
-  ['9', 'two items on page 20 rest only on page 18, the balance drawing (ticket 10)'],
-]);
+const EXPECTED = new Map();
 // Measurement 8 has nothing to match until the feature glossary exists; it is then an expected failure, not a pass.
 if (!existsSync(glossaryPath)) EXPECTED.set('8', 'needs the feature glossary (ticket 02)');
 const MOST_WORDS = 60;

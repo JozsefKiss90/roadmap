@@ -16,6 +16,7 @@ import type { Ledger } from '../src/ledger.ts';
 import { frameDrawings } from './draw-frame.ts';
 import { fewInputsUnderEverything } from './drawings/03-few-inputs-under-everything.ts';
 import { visibleIsAFifth } from './drawings/07-visible-is-a-fifth.ts';
+import { whatKeepsItInBalance } from './drawings/18-what-keeps-it-in-balance.ts';
 import { drawExposurePages } from './draw-exposure.ts';
 import './draw-inside-work.ts';
 import { drawMarkets } from './draw-markets.ts';
@@ -159,4 +160,6 @@ for (const slug of drawMarkets(ledger, featureDir)) console.log(`wrote diagrams/
   writeFileSync(path.join(featureDir, 'diagrams', `${drawing.slug}.html`), standalone(drawing.eyebrow, drawing.heading, drawing.svg));
   console.log(`wrote diagrams/${drawing.slug}.html`);
 }
+// Page 18, "What keeps AI disruption in balance": the still of the balance drawing, drawn in its own module.
+console.log(`wrote diagrams/${whatKeepsItInBalance({ ledger, featureDir, standalone, escape })}.html`);
 for (const slug of drawPlanAct(ledger, JSON.parse(readFileSync(path.join(featureDir, 'page-plan.json'), 'utf8')), featureDir)) console.log(`wrote diagrams/${slug}.html`);

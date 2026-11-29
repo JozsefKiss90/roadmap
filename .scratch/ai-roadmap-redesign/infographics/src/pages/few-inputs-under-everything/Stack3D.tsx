@@ -164,6 +164,8 @@ function Stack({ stack, open, overlay, moving, settled }: { stack: Part[]; open:
       }));
     }
     const frame = frameIn(size.width, size.height);
+    // The camera may have been turned this frame; project against its current matrices.
+    camera.updateMatrixWorld();
     for (const { part, line, dot } of leaders.current ?? []) {
       // The world point of the part's right extreme at mid-thickness: model (x1, y0, z + t/2).
       point.set(part.rect[2], (levelZ(part.level, gap.current) + THICKNESS / 2) * HEIGHT, part.rect[1]).project(camera);
