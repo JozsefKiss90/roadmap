@@ -95,6 +95,19 @@ body {
   rx: var(--radius-sm);
 }
 
+/* Modelled: a solid line, no fill. Commentary: a dashed line, no fill (ticket 06). */
+.grade-glyph.modelled rect,
+.grade-glyph.commentary rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  rx: var(--radius-sm);
+}
+
+.grade-glyph.commentary rect {
+  stroke-dasharray: 3 2;
+}
+
 .headline {
   margin: 12px 0 0;
   max-width: 1500px;
