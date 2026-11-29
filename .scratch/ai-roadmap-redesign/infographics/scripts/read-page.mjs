@@ -87,7 +87,9 @@ export function readPage() {
     if (!visible(shape) || shape.closest('defs, clipPath, mask, marker, pattern')) continue;
     const style = getComputedStyle(shape);
     const ground = behind(shape.ownerSVGElement);
-    const paints = [rgba(style.fill), parseFloat(style.strokeWidth) > 0 ? rgba(style.stroke) : [0, 0, 0, 0]].filter((paint) => paint[3] >= 0.5);
+    // A line has no inside: its fill paints nothing, whatever the fill is (black, unless a rule says otherwise).
+    const fill = shape.tagName === 'line' ? [0, 0, 0, 0] : rgba(style.fill);
+    const paints = [fill, parseFloat(style.strokeWidth) > 0 ? rgba(style.stroke) : [0, 0, 0, 0]].filter((paint) => paint[3] >= 0.5);
     // Translucent tints and hairline rules are decorative: no minimum, never the only carrier of meaning.
     if (paints.length === 0) continue;
     // A fill in the ground's own colour is a knock-out (an exploded view's opaque base hiding the part behind): it is not a mark.

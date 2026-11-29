@@ -1,19 +1,50 @@
 /**
- * The named tokens of the infographics, read from the repo's style guide (references/style-guide.md).
+ * The named tokens of the infographics. Colour and type are the set's own identity, held in identity.json at the
+ * feature root (ticket 14); stroke widths and radii are read from the repo's style guide
+ * (references/style-guide.md), which the set does not change.
  *
- * The first prototype draws in the guide's light "Ivory and cobalt" skin (spec.md, "Identity for the first
- * prototype"). No colour or font value is written into a page or a drawing: they use the custom properties
- * this module writes, and the values come from the guide's tables. The colouring ticket changes the values
- * here, or the guide, and no page.
+ * No colour or font value is written into a page or a drawing: they use the custom properties this module
+ * writes. A page's accent is its act's colour: the element that carries data-act (the document in the built set
+ * and in a standalone drawing, an act's group on the arc map) sets --accent for everything inside it.
  */
 
-/** The semantic colour roles the infographics use, as the guide names them. */
-export const COLOUR_ROLES = ['paper', 'paper-2', 'ink', 'ink-strong', 'muted', 'soft', 'rule', 'rule-solid', 'accent', 'accent-tint', 'link'] as const;
+/** The semantic colour roles the identity must give. */
+export const COLOUR_ROLES = ['paper', 'paper-2', 'ink', 'ink-strong', 'muted', 'soft', 'rule', 'rule-solid', 'link'] as const;
 
-/** The typography roles, and the generic family each falls back to (the guide's "Font source", system mode). */
-export const FONT_ROLES = { title: 'serif', 'node-name': 'system-ui, sans-serif', sublabel: 'ui-monospace, monospace' } as const;
+/** The typography roles. */
+export const FONT_ROLES = ['title', 'node-name', 'sublabel'] as const;
 
-export type Tokens = { colours: Record<string, string>; fonts: Record<string, string>; strokes: Record<string, string> };
+/** The evidence grades drawn with a broken line; measured and modelled are solid. */
+export const DASHED_GRADES = ['conceptual', 'commentary'] as const;
+
+type Face = { family: string; generic: string };
+
+export type Identity = {
+  name: string;
+  scheme: 'dark' | 'light';
+  colours: Record<(typeof COLOUR_ROLES)[number], string>;
+  accent: { default: string; tintShare: number };
+  acts: Record<string, string>;
+  grades: Record<(typeof DASHED_GRADES)[number], { dash: string; small: string }>;
+  masks: { keep: string; cut: string };
+  fonts: Record<(typeof FONT_ROLES)[number], Face> & { web: string; titleScale: number };
+};
+
+/** A 3D drawing reads these tokens as colours, and can read only an opaque hex value (three/colours.ts). */
+const OPAQUE = /^#[0-9a-f]{6}$/i;
+
+/** Reads the identity from the text of identity.json. Fails when a role is missing, or when a colour a 3D drawing reads is not an opaque hex. */
+export function readIdentity(json: string, acts: readonly string[]): Identity {
+  const identity = JSON.parse(json) as Identity;
+  for (const role of COLOUR_ROLES) if (!identity.colours?.[role]) throw new Error(`The identity gives no colour for the role "${role}".`);
+  if (!(identity.fonts?.titleScale > 0)) throw new Error('The identity gives no titleScale for its title face.');
+  for (const role of FONT_ROLES) if (!identity.fonts?.[role]?.family) throw new Error(`The identity gives no family for the type role "${role}".`);
+  for (const act of acts) if (!identity.acts?.[act]) throw new Error(`The identity gives no colour for the act "${act}".`);
+  for (const grade of DASHED_GRADES) if (!identity.grades?.[grade]?.dash || !identity.grades[grade].small) throw new Error(`The identity gives no line for the grade "${grade}".`);
+  const opaque = { paper: identity.colours.paper, ink: identity.colours.ink, muted: identity.colours.muted, accent: identity.accent?.default, ...Object.fromEntries(acts.map((act) => [`act ${act}`, identity.acts[act]])) };
+  for (const [name, value] of Object.entries(opaque)) if (!OPAQUE.test(value ?? '')) throw new Error(`The identity's ${name} is not an opaque hex colour ("${value}").`);
+  return identity;
+}
 
 /** The rows of the markdown table that follows `heading`, as arrays of trimmed cells. */
 function tableAfter(markdown: string, heading: string): string[][] {
@@ -35,36 +66,42 @@ function tableAfter(markdown: string, heading: string): string[][] {
 /** The text inside a cell's `code span`, or the cell as it is. */
 const codeSpan = (cell: string): string => /`([^`]+)`/.exec(cell)?.[1] ?? cell;
 
-/** Reads the tokens from the text of the style guide. Fails when a role the infographics use is missing. */
-export function readTokens(styleGuide: string): Tokens {
-  const colours: Record<string, string> = {};
-  for (const [role, , light] of tableAfter(styleGuide, '### Semantic roles')) {
-    if (role && light) colours[codeSpan(role)] = codeSpan(light);
-  }
-  const fonts: Record<string, string> = {};
-  for (const [role, family] of tableAfter(styleGuide, '## Typography')) {
-    if (role && family) fonts[codeSpan(role)] = family.replace(/\s*\(.*?\)/g, ''); // "Geist (sans)" names the family Geist
-  }
+/** The stroke widths and radii of the style guide, by token name. */
+export function readStrokes(styleGuide: string): Record<string, string> {
   const strokes: Record<string, string> = {};
   for (const [token, value] of tableAfter(styleGuide, '## Stroke, radius, spacing')) {
-    if (token && value) strokes[codeSpan(token)] = codeSpan(value);
+    if (token && value && /^(stroke|radius)-/.test(codeSpan(token))) strokes[codeSpan(token)] = codeSpan(value);
   }
-  for (const role of COLOUR_ROLES) if (!colours[role]) throw new Error(`The style guide gives no light value for the colour role "${role}".`);
-  for (const role of Object.keys(FONT_ROLES)) if (!fonts[role]) throw new Error(`The style guide gives no family for the type role "${role}".`);
-  return { colours, fonts, strokes };
+  return strokes;
 }
 
-/** The tokens as CSS custom properties on :root. */
-export function tokensCss({ colours, fonts, strokes }: Tokens, from: string): string {
+/** The tint of an accent: a share of it over whatever is behind. */
+const tint = (share: number): string => `color-mix(in srgb, var(--accent) ${Math.round(share * 100)}%, transparent)`;
+
+/** The tokens as CSS custom properties: the identity on :root, and each act's accent on whatever carries data-act. */
+export function tokensCss(identity: Identity, strokes: Record<string, string>): string {
   const lines = [
-    `/* Generated from ${from} by scripts/write-tokens.ts. Do not edit: change the style guide and run npm run tokens. */`,
+    `/* Generated from identity.json ("${identity.name}") and references/style-guide.md by scripts/write-tokens.ts. Do not edit: change identity.json and run npm run tokens. */`,
     ':root {',
-    ...COLOUR_ROLES.map((role) => `  --${role}: ${colours[role]};`),
-    ...Object.entries(FONT_ROLES).map(([role, generic]) => `  --font-${role}: '${fonts[role]}', ${generic};`),
-    ...Object.entries(strokes)
-      .filter(([token]) => /^(stroke|radius)-/.test(token))
-      .map(([token, value]) => `  --${token}: ${value}${token.startsWith('radius-') ? 'px' : ''};`),
+    `  color-scheme: ${identity.scheme};`,
+    ...COLOUR_ROLES.map((role) => `  --${role}: ${identity.colours[role]};`),
+    `  --accent: ${identity.accent.default};`,
+    `  --accent-tint: ${tint(identity.accent.tintShare)};`,
+    ...Object.entries(identity.acts)
+      .filter(([act]) => act !== 'about')
+      .map(([act, colour]) => `  --act-${act}: ${colour};`),
+    ...DASHED_GRADES.flatMap((grade) => [`  --dash-${grade}: ${identity.grades[grade].dash};`, `  --dash-${grade}-small: ${identity.grades[grade].small};`]),
+    `  --mask-keep: ${identity.masks.keep};`,
+    `  --mask-cut: ${identity.masks.cut};`,
+    // Every size set in the title face is multiplied by this: the pages were laid out for a narrower face.
+    `  --title-scale: ${identity.fonts.titleScale};`,
+    ...FONT_ROLES.map((role) => `  --font-${role}: '${identity.fonts[role].family}', ${identity.fonts[role].generic};`),
+    ...Object.entries(strokes).map(([token, value]) => `  --${token}: ${value}${token.startsWith('radius-') ? 'px' : ''};`),
     '}',
+    // The tint is declared again with each accent: a custom property is worked out where it is declared.
+    ...Object.keys(identity.acts)
+      .filter((act) => act !== 'about')
+      .map((act) => `[data-act='${act}'] { --accent: var(--act-${act}); --accent-tint: ${tint(identity.accent.tintShare)}; }`),
   ];
   return `${lines.join('\n')}\n`;
 }

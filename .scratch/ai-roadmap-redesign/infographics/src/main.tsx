@@ -40,6 +40,8 @@ function App() {
       removeEventListener('keydown', onKey);
     };
   }, []);
+  // The page's accent is its act's colour: tokens.css sets it on whatever carries data-act.
+  document.documentElement.dataset.act = page.act;
   report.page(page.id);
   return <main className="stage">{page.built ? <Page key={page.id} page={page.built} /> : <Placeholder key={page.id} page={page} />}</main>;
 }

@@ -302,7 +302,7 @@ ${PATHWAYS.map((key) => {
   .sub, .way { font-family: var(--font-node-name); font-size: 14px; fill: var(--muted); }
   .way { fill: var(--ink); }
   .icon { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-  .callout { font-family: var(--font-title); font-style: italic; font-size: 18px; fill: var(--ink); }
+  .callout { font-family: var(--font-title); font-style: italic; font-size: calc(18px * var(--title-scale)); fill: var(--ink); }
   /* A source mark inside the drawing: the link token, as the page's own source marks. */
   .evidence { font-family: var(--font-sublabel); font-size: 13px; fill: var(--link); }
   .evidence a { fill: var(--link); text-decoration: underline; }
@@ -313,7 +313,7 @@ ${PATHWAYS.map((key) => {
   .focal .token { fill: var(--accent); }
   .step { font-family: var(--font-node-name); font-weight: 600; font-size: 14px; fill: var(--ink); }
   .loop-name { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink); }
-  .letter { font-family: var(--font-title); font-size: 26px; fill: var(--ink); }
+  .letter { font-family: var(--font-title); font-size: calc(26px * var(--title-scale)); fill: var(--ink); }
   .turn { fill: none; stroke: var(--ink); stroke-width: 1.6; }
   .turn-head { fill: var(--ink); }
   .focal .letter, .focal .turn-head { fill: var(--accent); }
@@ -329,7 +329,7 @@ ${PATHWAYS.map((key) => {
   .people { fill: var(--muted); }
   .sign { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .pan-name { font-family: var(--font-node-name); font-weight: 600; font-size: 17px; fill: var(--ink); }
-  .rest { font-family: var(--font-title); font-size: 28px; fill: var(--ink); }
+  .rest { font-family: var(--font-title); font-size: calc(28px * var(--title-scale)); fill: var(--ink); }
   .rule { stroke: var(--rule-solid); stroke-width: var(--stroke-default); }
   .bullet { fill: var(--muted); }
   .note { font-family: var(--font-node-name); font-size: 14px; fill: var(--ink); }

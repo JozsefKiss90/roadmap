@@ -118,7 +118,7 @@ ${tones}
   ${scope} .focal .dot { fill: var(--accent); }
   ${scope} .focal .leader { stroke: var(--accent); stroke-opacity: 1; }
   ${scope} .name { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
-  ${scope} .big { font-family: var(--font-title); font-size: 44px; fill: var(--ink); }
+  ${scope} .big { font-family: var(--font-title); font-size: calc(44px * var(--title-scale)); fill: var(--ink); }
   ${scope} .focal .big { fill: var(--accent); }
   ${scope} .unit { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.02em; fill: var(--muted); }
   ${scope} .body { font-family: var(--font-node-name); font-size: 14px; fill: var(--ink); }

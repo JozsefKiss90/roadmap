@@ -119,7 +119,7 @@ export function fewInputsUnderEverything({ ledger, featureDir, standalone, escap
   .holds { font-family: var(--font-sublabel); font-size: 15px; letter-spacing: 0.02em; fill: var(--muted); }
   .control { font-family: var(--font-node-name); font-size: 15px; fill: var(--ink); }
   .focal .control { fill: var(--accent); font-weight: 600; }
-  .across-title { font-family: var(--font-title); font-size: 24px; fill: var(--ink); }
+  .across-title { font-family: var(--font-title); font-size: calc(24px * var(--title-scale)); fill: var(--ink); }
   .across { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
   .note { font-family: var(--font-node-name); font-size: 15px; fill: var(--muted); }
 </style>

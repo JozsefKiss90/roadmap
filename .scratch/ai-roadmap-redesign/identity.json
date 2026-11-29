@@ -1,0 +1,46 @@
+{
+  "name": "Obelisk dark",
+  "about": "The set's own identity (ticket 14): every colour and family the pages and drawings use. It is the dark mode of the obelisk hologram page (framework-map/prototypes/obelisk-r3f: src/spec.ts TOKENS, src/styles.css, src/marcellus.css): the black stage, the warm ink, Signal Mint, and the hologram's step hues, one to an act. The two rules are lighter than the hologram's, because here they frame cards on the bare stage; `rule` is the ink let through a little, a hairline that carries no meaning and so has no contrast minimum. infographics/scripts/write-tokens.ts writes diagrams/tokens.css from this file; no page or drawing holds a value. Stroke widths and radii are still the repo style guide's.",
+  "scheme": "dark",
+  "colours": {
+    "paper": "#0d0d0e",
+    "paper-2": "#1a1b20",
+    "ink": "#e6e2da",
+    "ink-strong": "#0b0b0c",
+    "muted": "#9c9890",
+    "soft": "#8f8b84",
+    "rule": "rgba(230, 226, 218, 0.2)",
+    "rule-solid": "#5f6471",
+    "link": "#7fdcff"
+  },
+  "accent": { "default": "#4df0b4", "tintShare": 0.14 },
+  "acts": {
+    "about": "The colour a page's accent takes from its act. The six hues are the hologram's: its accent, its count, and its four decision classes. The two book-end acts take the stone's own grey.",
+    "frame": "#c6c2ba",
+    "shift": "#33caff",
+    "exposure": "#ff537c",
+    "inside-work": "#a49bc4",
+    "markets": "#f5c842",
+    "balance": "#4df0b4",
+    "plan": "#00ee1b",
+    "record": "#c6c2ba"
+  },
+  "grades": {
+    "about": "The line each evidence grade is drawn with, as SVG dash patterns. Measured is a solid fill and modelled a solid outline, so they have none. No grade is told by colour: the treatment is line and fill only, and survives greyscale. The small pattern is for marks under 24 px.",
+    "conceptual": { "dash": "6 4", "small": "4 2.5" },
+    "commentary": { "dash": "1 4", "small": "0.5 3" }
+  },
+  "masks": {
+    "about": "The two values an SVG luminance mask is painted with. They are not colours of the identity and do not change with it.",
+    "keep": "#ffffff",
+    "cut": "#000000"
+  },
+  "fonts": {
+    "about": "The family of each type role, with the generic family it falls back to. `web` is the Google Fonts request the standalone drawings load the three with; the built set bundles the files (infographics/src/fonts.css). `titleScale` multiplies every size set in the title face: the pages were laid out for a narrower face than Marcellus, and at this scale its lines run as long as theirs did.",
+    "title": { "family": "Marcellus", "generic": "serif" },
+    "titleScale": 0.78,
+    "node-name": { "family": "Geist", "generic": "system-ui, sans-serif" },
+    "sublabel": { "family": "Geist Mono", "generic": "ui-monospace, monospace" },
+    "web": "https://fonts.googleapis.com/css2?family=Marcellus&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap"
+  }
+}

@@ -1,8 +1,9 @@
 /**
  * The acceptance check of the AI disruption infographics (spec.md, "Testing Decisions"). It builds nothing:
  * it opens the built file in a headless browser, walks every page through the probe, and passes or fails on
- * the spec's nine measurements, and on three more the complete set needs: moving between pages (nav), the
- * cross-references between pages (x), and the panel's fit at laptop and large-screen sizes (fit).
+ * the spec's nine measurements, and on four more the complete set needs: moving between pages (nav), the
+ * cross-references between pages (x), the panel's fit at laptop and large-screen sizes (fit), and the
+ * identity's tokens (t, from tokens-check.mjs, which reads the sources and not the built file).
  *
  * Usage, from infographics/: npm run check
  *
@@ -15,6 +16,7 @@ import { builtPath, exportDir, exportName, featureDir, glossaryPath, launchBrows
 import { readPage } from './read-page.mjs';
 import { ACTS, ledgerProblems, PAGE_COUNT, readLedgerAndPlan } from './ledger-check.mjs';
 import { navigationProblems } from './navigation-check.mjs';
+import { tokenFaults } from './tokens-check.mjs';
 
 /** Measurements that cannot pass before the set is whole, and the ticket that makes them pass. */
 const EXPECTED = new Map();
@@ -330,6 +332,9 @@ measure('9', 'every planning item points to at least one earlier page', [
     ];
   }),
 ]);
+
+// t. The identity: tokens only, its contrast, and grades that survive greyscale (tokens-check.mjs).
+measure('t', 'no page or drawing holds a colour or font value; the identity keeps its contrast contract; the evidence grades are told apart by line and fill alone', tokenFaults());
 
 // x. Cross-references: pages that share a finding point at each other, and every link inside the set opens a built page.
 const builtIds = new Set(pages.map((each) => each.id));

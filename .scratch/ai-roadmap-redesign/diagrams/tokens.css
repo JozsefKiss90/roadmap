@@ -1,17 +1,33 @@
-/* Generated from references/style-guide.md by scripts/write-tokens.ts. Do not edit: change the style guide and run npm run tokens. */
+/* Generated from identity.json ("Obelisk dark") and references/style-guide.md by scripts/write-tokens.ts. Do not edit: change identity.json and run npm run tokens. */
 :root {
-  --paper: #f6f1e7;
-  --paper-2: #ece6d8;
-  --ink: #14213d;
-  --ink-strong: #ffffff;
-  --muted: #46557a;
-  --soft: #55638a;
-  --rule: rgba(20,33,61,0.12);
-  --rule-solid: #c4bfb1;
-  --accent: #1f4fd8;
-  --accent-tint: rgba(31,79,216,0.08);
-  --link: #0d6b6b;
-  --font-title: 'Instrument Serif', serif;
+  color-scheme: dark;
+  --paper: #0d0d0e;
+  --paper-2: #1a1b20;
+  --ink: #e6e2da;
+  --ink-strong: #0b0b0c;
+  --muted: #9c9890;
+  --soft: #8f8b84;
+  --rule: rgba(230, 226, 218, 0.2);
+  --rule-solid: #5f6471;
+  --link: #7fdcff;
+  --accent: #4df0b4;
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  --act-frame: #c6c2ba;
+  --act-shift: #33caff;
+  --act-exposure: #ff537c;
+  --act-inside-work: #a49bc4;
+  --act-markets: #f5c842;
+  --act-balance: #4df0b4;
+  --act-plan: #00ee1b;
+  --act-record: #c6c2ba;
+  --dash-conceptual: 6 4;
+  --dash-conceptual-small: 4 2.5;
+  --dash-commentary: 1 4;
+  --dash-commentary-small: 0.5 3;
+  --mask-keep: #ffffff;
+  --mask-cut: #000000;
+  --title-scale: 0.78;
+  --font-title: 'Marcellus', serif;
   --font-node-name: 'Geist', system-ui, sans-serif;
   --font-sublabel: 'Geist Mono', ui-monospace, monospace;
   --stroke-thin: 0.8;
@@ -21,3 +37,11 @@
   --radius-md: 6px;
   --radius-lg: 8px;
 }
+[data-act='frame'] { --accent: var(--act-frame); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='shift'] { --accent: var(--act-shift); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='exposure'] { --accent: var(--act-exposure); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='inside-work'] { --accent: var(--act-inside-work); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='markets'] { --accent: var(--act-markets); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='balance'] { --accent: var(--act-balance); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='plan'] { --accent: var(--act-plan); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }
+[data-act='record'] { --accent: var(--act-record); --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent); }

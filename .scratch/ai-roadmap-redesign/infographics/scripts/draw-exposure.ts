@@ -61,15 +61,15 @@ ${body}
 
 /** Styles the drawings of this act share; each drawing adds its own. */
 const BASE_CSS = `
-  .h { font-family: var(--font-title); font-size: 28px; fill: var(--ink); }
-  .h-sm { font-family: var(--font-title); font-size: 24px; fill: var(--ink); }
-  .big { font-family: var(--font-title); font-size: 44px; fill: var(--ink); }
+  .h { font-family: var(--font-title); font-size: calc(28px * var(--title-scale)); fill: var(--ink); }
+  .h-sm { font-family: var(--font-title); font-size: calc(24px * var(--title-scale)); fill: var(--ink); }
+  .big { font-family: var(--font-title); font-size: calc(44px * var(--title-scale)); fill: var(--ink); }
   .name { font-family: var(--font-node-name); font-weight: 600; font-size: 16px; fill: var(--ink); }
   .body { font-family: var(--font-node-name); font-size: 15px; fill: var(--ink); }
   .note { font-family: var(--font-node-name); font-size: 13px; fill: var(--muted); }
   .tag { font-family: var(--font-sublabel); font-size: 11px; letter-spacing: 0.08em; fill: var(--soft); }
   .value { font-family: var(--font-sublabel); font-size: 14px; fill: var(--muted); }
-  .callout { font-family: var(--font-title); font-style: italic; font-size: 20px; fill: var(--ink); }
+  .callout { font-family: var(--font-title); font-style: italic; font-size: calc(20px * var(--title-scale)); fill: var(--ink); }
   .accent-text { fill: var(--accent); }
   .frame { fill: none; stroke: var(--rule); stroke-width: var(--stroke-default); rx: var(--radius-md); }
   .axis { stroke: var(--muted); stroke-width: var(--stroke-default); }
@@ -77,7 +77,7 @@ const BASE_CSS = `
   .bar { fill: color-mix(in srgb, var(--muted) 15%, transparent); stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
   .focal .bar, .bar.focal { fill: var(--accent-tint); stroke: var(--accent); }
   .focal .value { fill: var(--accent); }
-  .commentary .bar { stroke-dasharray: 1 4; stroke-linecap: round; }
+  .commentary .bar { stroke-dasharray: var(--dash-commentary); stroke-linecap: round; }
 `;
 
 /** Writes a drawing's standalone source and returns its slug. */
@@ -177,7 +177,7 @@ function entryLevelFirst(ledger: Ledger, featureDir: string, standalone: Standal
     .join('\n');
 
   const css = `${BASE_CSS}
-  .frame.dotted { stroke-dasharray: 1 4; stroke-linecap: round; }
+  .frame.dotted { stroke-dasharray: var(--dash-commentary); stroke-linecap: round; }
   .whole { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); rx: var(--radius-sm); }
 `;
   const svg = svgShell(
@@ -242,7 +242,7 @@ ${right}
 <text class="tag" x="${cx}" y="${H - 28}" text-anchor="middle">NO SHARED SCALE · NEVER ADDED</text>`;
 
   const css = `${BASE_CSS}
-  .term { font-family: var(--font-title); font-size: 40px; fill: var(--ink); }
+  .term { font-family: var(--font-title); font-size: calc(40px * var(--title-scale)); fill: var(--ink); }
   .card { fill: none; stroke: var(--rule); stroke-width: var(--stroke-default); rx: var(--radius-md); }
   .emph { fill: var(--ink); }
   .divide { stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 2 6; }
@@ -482,7 +482,7 @@ ${label(zeroStart + COLS * 4, 'dp-zero-loss-occupations', zero, String(zero), 'o
 </g>`;
 
   const css = `${BASE_CSS}
-  .num { font-family: var(--font-title); font-size: 32px; fill: var(--ink); }
+  .num { font-family: var(--font-title); font-size: calc(32px * var(--title-scale)); fill: var(--ink); }
   .c-quarter { fill: var(--accent); }
   .c-half { fill: var(--accent-tint); stroke: var(--accent); stroke-width: var(--stroke-strong); }
   .c-rest { fill: color-mix(in srgb, var(--muted) 40%, transparent); }

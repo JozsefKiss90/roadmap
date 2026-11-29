@@ -1,5 +1,5 @@
 /*
- * The page panel. Every colour and family is a token from diagrams/tokens.css (the style guide's values);
+ * The page panel. Every colour and family is a token from diagrams/tokens.css (the set's identity, identity.json);
  * no value is written here. Sizes are in panel pixels: the panel is 1920×1080 and is scaled to the window.
  */
 
@@ -7,7 +7,7 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--paper-2);
+  background: var(--paper);
   overflow: hidden;
 }
 
@@ -71,7 +71,7 @@ body {
 }
 
 .act-name {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .position::before {
@@ -79,11 +79,32 @@ body {
   margin-right: 16px;
 }
 
+/*
+ * The grade's mark is a chip drawn in the grade's own line and fill, so the four are told apart at a glance and
+ * without colour: measured a solid fill, modelled a solid outline, conceptual a dashed outline, commentary a
+ * dotted one. The glyph beside the name is the same line at the size a drawing's legend uses.
+ */
 .grade {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 7px 14px 7px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
   color: var(--ink);
+}
+
+.grade[data-grade='measured'] {
+  background: var(--ink);
+  color: var(--ink-strong);
+}
+
+.grade[data-grade='conceptual'] {
+  border-style: dashed;
+}
+
+.grade[data-grade='commentary'] {
+  border-style: dotted;
 }
 
 .grade-glyph {
@@ -91,16 +112,16 @@ body {
   height: 18px;
 }
 
-/* Measured: a solid fill. The other grades get their own line and fill when their first page is built. */
+/* Measured: a solid fill, in the chip's own text colour. */
 .grade-glyph.measured rect {
-  fill: var(--ink);
+  fill: currentColor;
   rx: var(--radius-sm);
 }
 
 /*
  * The other three grades, one rule each, so they can be told apart without colour: measured is the solid fill
  * above; modelled a solid outline; conceptual a dashed outline; commentary a dotted outline. All grade marks live
- * here (ticket 13 merge); the colouring ticket decides their final look.
+ * here; their broken lines are the identity's (identity.json, grades).
  */
 .grade-glyph.modelled rect,
 .grade-glyph.conceptual rect,
@@ -112,11 +133,11 @@ body {
 }
 
 .grade-glyph.conceptual rect {
-  stroke-dasharray: 4 2;
+  stroke-dasharray: var(--dash-conceptual-small);
 }
 
 .grade-glyph.commentary rect {
-  stroke-dasharray: 1 2;
+  stroke-dasharray: var(--dash-commentary-small);
   stroke-linecap: round;
 }
 
@@ -125,7 +146,7 @@ body {
   max-width: 1500px;
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: 64px;
+  font-size: calc(64px * var(--title-scale));
   line-height: 1.06;
   letter-spacing: -0.005em;
   text-wrap: balance;
@@ -199,7 +220,7 @@ body {
 
 .record-title {
   font-family: var(--font-title);
-  font-size: 24px;
+  font-size: calc(24px * var(--title-scale));
 }
 
 .record-small {

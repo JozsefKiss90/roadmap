@@ -1,7 +1,7 @@
 /**
  * The named tokens as three.js colours. A 3D drawing writes no colour value: it reads the custom properties
- * diagrams/tokens.css puts on :root (the style guide's values), so the colouring ticket recolours the 3D pages
- * by changing tokens, as it does every other page.
+ * diagrams/tokens.css puts on the document (the identity's values, with the page's act as its accent), so a change of
+ * identity recolours the 3D pages as it does every other page.
  */
 import { Color, SRGBColorSpace } from 'three';
 

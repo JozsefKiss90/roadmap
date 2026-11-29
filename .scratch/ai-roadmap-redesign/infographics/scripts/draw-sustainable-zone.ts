@@ -102,7 +102,7 @@ export function sustainableZone(ledger: Ledger): Drawing {
   .axis { fill: none; stroke: var(--muted); stroke-width: var(--stroke-strong); }
   .axis-head { fill: var(--muted); }
   .eyebrow { font-family: var(--font-sublabel); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; fill: var(--muted); }
-  .zone-name { font-family: var(--font-title); font-size: 32px; fill: var(--ink); }
+  .zone-name { font-family: var(--font-title); font-size: calc(32px * var(--title-scale)); fill: var(--ink); }
   .zone-sub { font-family: var(--font-node-name); font-size: 16px; fill: var(--muted); }
   /* The band: one tint in three steps, strongest at the edge and fading upward, because the zone has an edge to fall over and no ceiling. */
   .band-1 { fill: color-mix(in srgb, var(--muted) 22%, transparent); }
@@ -123,10 +123,10 @@ export function sustainableZone(ledger: Ledger): Drawing {
   .recovery .mark { fill: var(--muted); }
   .end-name { font-family: var(--font-node-name); font-weight: 600; font-size: 20px; fill: var(--ink); }
   .end-sub { font-family: var(--font-node-name); font-size: 16px; fill: var(--muted); }
-  .region { font-family: var(--font-title); font-size: 28px; font-style: italic; fill: var(--muted); }
+  .region { font-family: var(--font-title); font-size: calc(28px * var(--title-scale)); font-style: italic; fill: var(--muted); }
   .condition { font-family: var(--font-node-name); font-size: 16px; fill: var(--ink); }
   .condition-key { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--muted); }
-  .callout { font-family: var(--font-title); font-style: italic; font-size: 24px; fill: var(--ink); }
+  .callout { font-family: var(--font-title); font-style: italic; font-size: calc(24px * var(--title-scale)); fill: var(--ink); }
   .leader { fill: none; stroke: var(--muted); stroke-width: var(--stroke-default); }
   .note { font-family: var(--font-sublabel); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--muted); }
 </style>
