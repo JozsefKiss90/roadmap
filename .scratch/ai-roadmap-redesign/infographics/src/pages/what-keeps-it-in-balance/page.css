@@ -1,0 +1,54 @@
+/*
+ * Page 18's own rules. Tokens only; sizes in panel pixels. Its grade mark is with the others in styles.css.
+ */
+
+/* The drawing holds the whole system, so the headline and the words above it take one line each. */
+[data-page='what-keeps-it-in-balance'] .headline,
+[data-page='what-keeps-it-in-balance'] .lede {
+  max-width: none;
+}
+
+/* The overlay lets the pointer through to the canvas, except on what the owner can press or open. */
+.balance-stage .three-overlay [data-pathway],
+.balance-stage .three-overlay .evidence,
+.balance-stage .three-overlay a {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.balance-stage .three-overlay [data-pathway] {
+  outline: none;
+}
+
+.balance-stage .three-overlay [data-pathway]:hover .box,
+.balance-stage .three-overlay [data-pathway].chosen .box {
+  fill: var(--paper-2);
+}
+
+.balance-stage .three-overlay [data-pathway].chosen .box,
+.balance-stage .three-overlay [data-arrow].chosen {
+  stroke-width: 3;
+}
+
+.balance-stage .three-overlay [data-pathway]:focus-visible .box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+/* Between the two residuals, above the scale: 864 of 1728 across, 126 of 688 down. */
+.balance-hint {
+  position: absolute;
+  left: 50%;
+  top: 18.3%;
+  width: 200px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-family: var(--font-sublabel);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+}

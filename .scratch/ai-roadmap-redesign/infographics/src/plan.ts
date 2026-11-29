@@ -13,6 +13,7 @@ import { INSIDE_WORK_PAGES } from './inside-work.ts';
 import { MARKETS_PAGES } from './pages/markets.ts';
 import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
 import { PLAN_ACT_PAGES } from './plan-act.ts';
+import { whatKeepsItInBalance } from './pages/what-keeps-it-in-balance/page.ts';
 
 export const ACTS = [
   { id: 'frame', name: 'Frame' },
@@ -79,6 +80,7 @@ export const PAGES: PageSpec[] = [
   ...EXPOSURE_PAGES,
   ...INSIDE_WORK_PAGES,
   ...MARKETS_PAGES,
+  whatKeepsItInBalance,
   {
     id: 'sustainable-zone-moves',
     number: 19,
