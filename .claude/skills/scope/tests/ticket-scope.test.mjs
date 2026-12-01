@@ -213,3 +213,12 @@ test('a packet whose tickets lack their fields is a request that cannot be answe
   assert.equal(status, 2);
   assert.match(scope.error, /scope packet/);
 });
+
+test('a packet whose specs or wayfinding map are not what a packet holds is a request that cannot be answered', () => {
+  const nullSpec = ticket('01', { withGraph: false, packet: (p) => { p.specs = [null]; } });
+  assert.equal(nullSpec.status, 2);
+  assert.match(nullSpec.json.error, /scope packet/);
+  const badMap = ticket('01', { withGraph: false, packet: (p) => { p.wayfinding_map = { decisions: 'x' }; } });
+  assert.equal(badMap.status, 2);
+  assert.match(badMap.json.error, /scope packet/);
+});

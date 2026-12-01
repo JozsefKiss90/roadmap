@@ -33,6 +33,11 @@ export function packetAt(path) {
   if (!sound) throw new Unanswerable(`${path} is not a scope packet: a ticket lacks its number, title, file, blockers or header`);
   const lists = ['headings', 'files', 'specs', 'faults', 'uncommitted'].every((key) => packet[key] === undefined || Array.isArray(packet[key]));
   if (!lists) throw new Unanswerable(`${path} is not a scope packet: its headings, files, specs, faults and uncommitted files are lists`);
+  const isObject = (value) => typeof value === 'object' && value !== null;
+  const specs = (packet.specs ?? []).every((spec) => isObject(spec) && typeof spec.file === 'string');
+  const map = packet.wayfinding_map ?? null;
+  const mapSound = map === null || (isObject(map) && typeof map.file === 'string' && Array.isArray(map.decisions) && map.decisions.every(isObject));
+  if (!specs || !mapSound) throw new Unanswerable(`${path} is not a scope packet: a spec lacks its file, or the wayfinding map lacks its file or its list of decisions`);
   return packet;
 }
 

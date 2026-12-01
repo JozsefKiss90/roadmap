@@ -26,7 +26,7 @@ A name is matched against the graph's concepts: an `id` first, then a label writ
 | Field | Holds | Read from |
 |---|---|---|
 | `concept` | `id`, `label`, `in_graph`, and `place`: where the concept stands (null when `in_graph` is false) | the graph |
-| `named` | each place whose text writes the concept's name, with the `lines` that write it | the files: the effort's markdown, the glossary and the ADRs |
+| `named` | each place whose text writes the concept's name, with the `lines` that write it; the concept's own place (`concept.place`) is left out, since the `concept` panel already cites it | the files: the effort's markdown, the glossary and the ADRs |
 | `direct` | each further place one relation from the concept, read directly | the graph |
 | `indirect` | each further place two relations away, the whole way read directly | the graph |
 | `inferred` | each further place the graph reaches only by a way with an inferred relation on it | the graph |
