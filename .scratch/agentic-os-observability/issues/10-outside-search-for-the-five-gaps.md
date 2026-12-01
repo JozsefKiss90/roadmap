@@ -40,4 +40,5 @@ Still open, not settled by the approval:
 - The lint needs highlight, tag and comment parsing on to see those constructs, while the one-pass fixed point held only with them off.
 - The allow-list in the findings also rejects block quotes, images, thematic breaks and strikethrough, which ticket 05 names in neither of its lists.
 - Whether the activity clause applies to each package inside the `unified` row or to the row as a whole.
-- The three matrix rows (`yaml`, `fast-check`, Alfa) are not yet added.
+
+The three matrix rows were added on 2026-12-01: `yaml` in 3B, `fast-check` and Siteimprove Alfa in 5D.

@@ -5,3 +5,7 @@ pbakaus/impeccable	200	pbakaus/impeccable	120099	The design vocabulary for your 
 d3/d3-force	200	d3/d3-force	2017	Force-directed graph layout using velocity Verlet integration.
 colinhacks/zod	200	colinhacks/zod	44545	TypeScript-first schema validation with static type inference
 vercel/next.js	200	vercel/next.js	143888	The React Framework
+eemeli/yaml	200	eemeli/yaml	1709	YAML parser and serialiser for JavaScript
+dubzzz/fast-check	200	dubzzz/fast-check	5350	Property based testing framework for JavaScript (like QuickCheck) written in TypeScript
+Siteimprove/alfa	200	Siteimprove/alfa	135	:wheelchair: Suite of open and standards-based tools for performing reliable accessibility conformance testing at scale
+Siteimprove/alfa-integrations	200	Siteimprove/alfa-integrations	10	Integrations of Alfa with various external tools

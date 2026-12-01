@@ -220,10 +220,10 @@ describe('layoutStack on the real graph', () => {
   const index = realIndex();
   const layout = layoutStack(index);
 
-  it('places 8 plates, 57 cells and 839 marks', () => {
+  it('places 8 plates, 57 cells and 842 marks', () => {
     expect(layout.plates).toHaveLength(8);
     expect(layout.cells).toHaveLength(57);
-    expect(layout.marks).toHaveLength(839);
+    expect(layout.marks).toHaveLength(842);
   });
 
   it('is sound: marks inside cells, cells inside plates, no overlap', () => {

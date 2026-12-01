@@ -4,11 +4,11 @@
   "generated": "2026-12-01",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 839,
+   "tools": 842,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1667
+   "edges": 1670
   },
   "edge_types": [
    "contains",
@@ -720,7 +720,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 15,
+   "tools": 16,
    "layout": {
     "z": 3,
     "sector": 1,
@@ -1197,7 +1197,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "None",
-   "tools": 10,
+   "tools": 12,
    "layout": {
     "z": 5,
     "sector": 3,
@@ -28609,6 +28609,100 @@
    "verification": "Verified 2026-12-01",
    "note": null,
    "size": 6.16
+  },
+  {
+   "id": "tool:yaml",
+   "type": "tool",
+   "label": "yaml",
+   "tier": "T3",
+   "cluster": "3B",
+   "kind": "Library",
+   "capability": "YAML parser that keeps source positions; the Markdown Engine splices a frontmatter edit by node range so untouched bytes stay as they were",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "eemeli/yaml",
+   "url": "https://github.com/eemeli/yaml",
+   "stars": 1709,
+   "last_commit": "2026-09-23",
+   "licence": "ISC",
+   "verification": "Verified 2026-12-01",
+   "note": "Never write back with Document.toString(). See ticket 10 of the observability increment.",
+   "size": 4.23
+  },
+  {
+   "id": "tool:fast-check",
+   "type": "tool",
+   "label": "fast-check",
+   "tier": "T5",
+   "cluster": "5D",
+   "kind": "Library",
+   "capability": "Property-based tests for TypeScript; runs the fixed-point test of the Markdown Engine under Vitest",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "dubzzz/fast-check",
+   "url": "https://github.com/dubzzz/fast-check",
+   "stars": 5350,
+   "last_commit": "2026-12-01",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": "Called from plain Vitest tests; the @fast-check/vitest connector needs Vitest 4.1 or later.",
+   "size": 4.73
+  },
+  {
+   "id": "tool:siteimprove-alfa",
+   "type": "tool",
+   "label": "Siteimprove Alfa",
+   "tier": "T5",
+   "cluster": "5D",
+   "kind": "Library",
+   "capability": "Accessibility conformance checker; audits Jarvis pages under Playwright",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Siteimprove/alfa",
+   "url": "https://github.com/Siteimprove/alfa",
+   "stars": 135,
+   "last_commit": "2026-12-01",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": "Chosen over axe-core, which is MPL-2.0. The Playwright packages come from Siteimprove/alfa-integrations (last commit 2026-11-17).",
+   "size": 3.13
   }
  ],
  "edges": [
@@ -36928,6 +37022,21 @@
   {
    "source": "3E",
    "target": "tool:next-js",
+   "type": "contains"
+  },
+  {
+   "source": "3B",
+   "target": "tool:yaml",
+   "type": "contains"
+  },
+  {
+   "source": "5D",
+   "target": "tool:fast-check",
+   "type": "contains"
+  },
+  {
+   "source": "5D",
+   "target": "tool:siteimprove-alfa",
    "type": "contains"
   },
   {
