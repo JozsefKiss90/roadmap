@@ -46,7 +46,18 @@ _Avoid_: Wiki, vault engine
 
 **Jarvis**:
 The live dashboard of the Agentic OS, from which a partner oversees its tools, their status and their health.
-_Avoid_: Obsidian Jarvis (that is the prototype), console, cockpit
+_Avoid_: Obsidian Jarvis (that was the lost prototype), Jarvis UI, console, cockpit
+
+**Obsidian Jarvis**:
+The first prototype of Jarvis, which no longer exists. Nothing is built from it; the Jarvis references take its place.
+
+**Jarvis references**:
+The three reference images that stand in for the lost prototype. They give Jarvis its panel arrangement and density, and nothing of its colour, type or wording.
+_Avoid_: Jarvis prototype, mock-up
+
+**G kit**:
+The set of panel and chart parts taken from FounderOS, and the only one Jarvis is built from, so that a FounderOS page fits into Jarvis and a Jarvis part fits back.
+_Avoid_: Component library, design system
 
 **Knowledge Visualizer**:
 The panel of Jarvis that draws the tiers as galaxies, the clusters as constellations and the tools as stars, and the main place where cross-references are followed.
