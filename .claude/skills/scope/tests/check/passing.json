@@ -1,0 +1,148 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Frontier map: trail",
+    "subtitle": "Effort trail \u00b7 commit 1111111 \u00b7 uncommitted changes in the effort \u00b7 drawn 2026-12-01",
+    "quality_profile": "standard",
+    "animation": "none",
+    "output": "frontier.html",
+    "repository": {
+      "url": "https://example.invalid/trail",
+      "revision": "1111111111111111111111111111111111111111"
+    }
+  },
+  "lanes": [
+    {
+      "id": "r0",
+      "label": "No blockers"
+    },
+    {
+      "id": "r1",
+      "label": "Blockers 1 deep"
+    },
+    {
+      "id": "r2",
+      "label": "Blockers 2 deep"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "t01",
+      "lane": "r0",
+      "col": 0,
+      "type": "backend",
+      "label": "01 First question",
+      "sublabel": "research \u00b7 resolved",
+      "explanation": "First question",
+      "sources": [
+        {
+          "path": ".scratch/trail/issues/01-first-question.md",
+          "line": 1,
+          "end_line": 6,
+          "label": "ticket 01"
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "lane": "r0",
+      "col": 1,
+      "type": "security",
+      "label": "05 Fifth question",
+      "sublabel": "fault \u00b7 research \u00b7 open",
+      "explanation": "Fifth question",
+      "sources": [
+        {
+          "path": ".scratch/trail/issues/05-fifth-question.md",
+          "line": 1,
+          "end_line": 6,
+          "label": "ticket 05"
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "lane": "r1",
+      "col": 0,
+      "type": "messagebus",
+      "label": "02 Second question",
+      "sublabel": "grilling \u00b7 claimed",
+      "explanation": "Second question",
+      "sources": [
+        {
+          "path": ".scratch/trail/issues/02-second-question.md",
+          "line": 1,
+          "end_line": 6,
+          "label": "ticket 02"
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "lane": "r1",
+      "col": 1,
+      "type": "frontend",
+      "label": "04 Fourth question",
+      "sublabel": "task \u00b7 open \u00b7 frontier",
+      "explanation": "Fourth question",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": ".scratch/trail/issues/04-fourth-question.md",
+          "line": 1,
+          "end_line": 6,
+          "label": "ticket 04"
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "lane": "r2",
+      "col": 0,
+      "type": "security",
+      "label": "03 Build the thing",
+      "sublabel": "uncommitted \u00b7 ticket \u00b7 ready-for-agent",
+      "explanation": "Build the thing. Source: .scratch/trail/issues/03-build-the-thing.md:1-5 (uncommitted)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "b01-02",
+      "from": "t01",
+      "to": "t02"
+    },
+    {
+      "id": "b01-03",
+      "from": "t01",
+      "to": "t03"
+    },
+    {
+      "id": "b02-03",
+      "from": "t02",
+      "to": "t03"
+    },
+    {
+      "id": "b01-04",
+      "from": "t01",
+      "to": "t04"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Drawn from",
+      "items": [
+        "Commit 1111111",
+        "Uncommitted in the effort: issues/03-build-the-thing.md"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Faults (1)",
+      "items": [
+        "Blocker names no ticket (1): ticket 05 is blocked by 09, which is not a ticket of this effort"
+      ]
+    }
+  ]
+}

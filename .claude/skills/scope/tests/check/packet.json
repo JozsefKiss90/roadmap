@@ -1,0 +1,209 @@
+{
+  "effort": "trail",
+  "path": ".scratch/trail",
+  "commit": "1111111111111111111111111111111111111111",
+  "dirty": true,
+  "uncommitted": [
+    ".scratch/trail/issues/03-build-the-thing.md"
+  ],
+  "tickets": [
+    {
+      "number": "01",
+      "slug": "first-question",
+      "title": "First question",
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 6
+      },
+      "type": "research",
+      "status": "resolved",
+      "blockers": [],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "resolved",
+      "links": []
+    },
+    {
+      "number": "02",
+      "slug": "second-question",
+      "title": "Second question",
+      "file": ".scratch/trail/issues/02-second-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 6
+      },
+      "type": "grilling",
+      "status": "claimed",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "claimed",
+      "links": []
+    },
+    {
+      "number": "03",
+      "slug": "build-the-thing",
+      "title": "Build the thing",
+      "file": ".scratch/trail/issues/03-build-the-thing.md",
+      "header": {
+        "line": 1,
+        "end_line": 5
+      },
+      "type": "implementation",
+      "status": "ready-for-agent",
+      "blockers": [
+        "01",
+        "02"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "blocked",
+      "links": []
+    },
+    {
+      "number": "04",
+      "slug": "fourth-question",
+      "title": "Fourth question",
+      "file": ".scratch/trail/issues/04-fourth-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 6
+      },
+      "type": "task",
+      "status": "open",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "open",
+      "links": []
+    },
+    {
+      "number": "05",
+      "slug": "fifth-question",
+      "title": "Fifth question",
+      "file": ".scratch/trail/issues/05-fifth-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 6
+      },
+      "type": "research",
+      "status": "open",
+      "blockers": [
+        "09"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "blocked",
+      "links": []
+    }
+  ],
+  "frontier": [
+    "04"
+  ],
+  "headings": [
+    {
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "level": 1,
+      "text": "01: First question",
+      "line": 1,
+      "end_line": 20
+    },
+    {
+      "file": ".scratch/trail/issues/02-second-question.md",
+      "level": 1,
+      "text": "02: Second question",
+      "line": 1,
+      "end_line": 20
+    },
+    {
+      "file": ".scratch/trail/issues/03-build-the-thing.md",
+      "level": 1,
+      "text": "03: Build the thing",
+      "line": 1,
+      "end_line": 20
+    },
+    {
+      "file": ".scratch/trail/issues/04-fourth-question.md",
+      "level": 1,
+      "text": "04: Fourth question",
+      "line": 1,
+      "end_line": 20
+    },
+    {
+      "file": ".scratch/trail/issues/05-fifth-question.md",
+      "level": 1,
+      "text": "05: Fifth question",
+      "line": 1,
+      "end_line": 20
+    },
+    {
+      "file": ".scratch/trail/map.md",
+      "level": 1,
+      "text": "Map: trail",
+      "line": 1,
+      "end_line": 12
+    }
+  ],
+  "files": [
+    {
+      "path": ".scratch/trail/issues/01-first-question.md",
+      "kind": "markdown",
+      "lines": 20
+    },
+    {
+      "path": ".scratch/trail/issues/02-second-question.md",
+      "kind": "markdown",
+      "lines": 20
+    },
+    {
+      "path": ".scratch/trail/issues/03-build-the-thing.md",
+      "kind": "markdown",
+      "lines": 20
+    },
+    {
+      "path": ".scratch/trail/issues/04-fourth-question.md",
+      "kind": "markdown",
+      "lines": 20
+    },
+    {
+      "path": ".scratch/trail/issues/05-fifth-question.md",
+      "kind": "markdown",
+      "lines": 20
+    },
+    {
+      "path": ".scratch/trail/map.md",
+      "kind": "markdown",
+      "lines": 12
+    },
+    {
+      "path": ".scratch/trail/research/diagram.pdf",
+      "kind": "pdf",
+      "lines": null
+    }
+  ],
+  "faults": [
+    {
+      "kind": "missing-blocker",
+      "message": "ticket 05 is blocked by 09, which is not a ticket of this effort",
+      "tickets": [
+        "05"
+      ],
+      "blocker": "09"
+    }
+  ]
+}

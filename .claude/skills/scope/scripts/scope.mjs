@@ -8,13 +8,20 @@
 // Exit codes: 0 a packet (or the list of efforts) was printed, 2 the request
 // could not be answered (the JSON printed has an `error`).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, posix as posixPath, relative, resolve, sep } from 'node:path';
+import { check } from './check.mjs';
 
 // Statuses that close a ticket whatever its boxes say. `done` and `wontfix`
 // are how implementation tickets in this tracker are closed by hand.
 const CLOSING_STATUSES = ['resolved', 'done', 'wontfix'];
 const IMPLEMENTATION = 'implementation';
+// The wayfinder states and the five triage roles. Any other status is kept as written and reported.
+const KNOWN_STATUSES = [
+  'open', 'claimed', 'resolved',
+  'needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human', 'wontfix',
+];
+const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif', '.bmp', '.ico'];
 
 class RequestError extends Error {
   constructor(message, detail = {}) {
@@ -45,7 +52,8 @@ function markdownLines(text) {
       if (mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && mark[2].trim() === '') fence = null;
       return { line, fenced: true };
     }
-    if (mark) {
+    // an opening fence of backticks has none after it: "```sh``` text" is a code span
+    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) {
       fence = mark[1];
       return { line, fenced: true };
     }
@@ -98,6 +106,87 @@ function field(head, name) {
 const word = (value) =>
   value === null ? null : value.replace(/[`*]/g, '').replace(/\([^)]*\)/g, '').trim().replace(/\.$/, '').trim();
 
+/** A status as the packet holds it: the known word when it is one, otherwise the value as written. */
+function statusOf(value) {
+  if (value === null || value.trim() === '') return null;
+  const known = word(value).toLowerCase();
+  return KNOWN_STATUSES.includes(known) || CLOSING_STATUSES.includes(known) ? known : value;
+}
+
+/**
+ * Inline markdown links and images, outside fenced code, code spans and HTML
+ * comments. Reference-style links are not read.
+ */
+const CODE_SPAN = /(`+).*?\1/g;
+// link text may hold one level of square brackets, a target one level of round ones
+const INLINE_LINK = /!?\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+[^)]*)?\)/g;
+
+function rawLinksOf(lines) {
+  const links = [];
+  let commented = false;
+  lines.forEach(({ line, fenced }, index) => {
+    if (fenced) return;
+    let visible = '';
+    // code spans go first, so that a comment mark quoted in one opens no comment
+    let rest = commented ? line : line.replace(CODE_SPAN, '');
+    while (rest !== '') {
+      const at = rest.indexOf(commented ? '-->' : '<!--');
+      if (!commented) visible += at === -1 ? rest : rest.slice(0, at);
+      if (at === -1) break;
+      rest = rest.slice(at + (commented ? 3 : 4));
+      commented = !commented;
+    }
+    const take = (text) => {
+      for (const match of text.matchAll(INLINE_LINK)) {
+        take(match[1]); // an image inside the link text is a link too
+        links.push({ line: index + 1, text: match[1], target: match[2].replace(/^<|>$/g, '') });
+      }
+    };
+    take(visible.replace(CODE_SPAN, ''));
+  });
+  return links;
+}
+
+/** The anchors a markdown file's headings get on GitHub: lower case, punctuation dropped, a count on repeats. */
+function anchorsOf(headings) {
+  const seen = new Map();
+  return headings.map(({ text }) => {
+    const anchor = text
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      // emphasis marks around words are not part of the anchor; an underscore inside a word is
+      .replace(/(^|[\s(])([*_]{1,3})(\S(?:.*?\S)?)\2(?=$|[\s).,;:!?])/g, '$1$3')
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+      .replace(/ /g, '-');
+    const count = seen.get(anchor) ?? 0;
+    seen.set(anchor, count + 1);
+    return count === 0 ? anchor : `${anchor}-${count}`;
+  });
+}
+
+/**
+ * Where a link points: a path from the repository root and a fragment. A
+ * relative target is resolved against the file it is in, a target that starts
+ * with a slash against the repository root. An address with a scheme has no path.
+ */
+function resolveLink(link, file) {
+  if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(link.target)) return { ...link, path: null, fragment: null };
+  const hash = link.target.indexOf('#');
+  let fragment = hash === -1 ? null : link.target.slice(hash + 1);
+  try {
+    fragment = fragment === null ? null : decodeURIComponent(fragment);
+  } catch {}
+  let target = (hash === -1 ? link.target : link.target.slice(0, hash)).replace(/\?.*$/, '');
+  try {
+    target = decodeURIComponent(target);
+  } catch {}
+  let path = file;
+  if (target.startsWith('/')) path = posixPath.normalize(target.slice(1));
+  else if (target !== '') path = posixPath.normalize(posixPath.join(posixPath.dirname(file), target));
+  return { ...link, path, fragment };
+}
+
 const TICKET_NUMBER = /\d+[a-z]?/;
 
 /** A ticket number as the tracker writes it: at least two digits, then an optional letter. */
@@ -112,8 +201,9 @@ function ticketNumber(text) {
  */
 function blockersOf(value) {
   if (value === null || /^none\b/i.test(value)) return [];
-  const found = value.replace(/\([^)]*\)/g, '').match(new RegExp(`\\b${TICKET_NUMBER.source}\\b`, 'g')) ?? [];
-  return [...new Set(found.map(ticketNumber))];
+  // up to three digits standing alone: a year or a part of a date is no ticket
+  const found = value.replace(/\([^)]*\)/g, '').match(/(?<![\w-])\d{1,3}[a-z]?(?![\w-])/gi) ?? [];
+  return [...new Set(found.map((text) => ticketNumber(text.toLowerCase())))];
 }
 
 /** The acceptance boxes: every task-list box above the ticket's comments. */
@@ -141,7 +231,7 @@ function ticketOf(fileName, file, lines) {
     file,
     header: headerRange(lines),
     type: word(field(head, 'Type'))?.toLowerCase() || IMPLEMENTATION,
-    status: word(field(head, 'Status'))?.toLowerCase() ?? null,
+    status: statusOf(field(head, 'Status')),
     blockers: blockersOf(field(head, 'Blocked by')),
     checklist: checklistOf(lines),
   };
@@ -152,20 +242,103 @@ function ticketOf(fileName, file, lines) {
  * triage status when the work is done, so ticked acceptance boxes close it too.
  */
 function isResolved(ticket) {
-  if (CLOSING_STATUSES.includes(ticket.status)) return true;
+  if (CLOSING_STATUSES.includes(ticket.status)) return true; // an unknown status is never a closing one
   const { ticked, total } = ticket.checklist;
   return ticket.type === IMPLEMENTATION && total > 0 && ticked === total;
 }
 
 function withStates(tickets) {
-  const resolved = new Set(tickets.filter(isResolved).map((ticket) => ticket.number));
+  // tickets can share a number in a faulty effort: the number stops blocking once all of them are resolved
+  const unresolved = new Set(tickets.filter((ticket) => !isResolved(ticket)).map((ticket) => ticket.number));
+  const resolved = new Set(tickets.map((ticket) => ticket.number).filter((number) => !unresolved.has(number)));
   return tickets.map((ticket) => {
     let state = 'open';
-    if (resolved.has(ticket.number)) state = 'resolved';
+    if (isResolved(ticket)) state = 'resolved';
     else if (ticket.status === 'claimed') state = 'claimed';
     else if (ticket.blockers.some((blocker) => !resolved.has(blocker))) state = 'blocked';
     return { ...ticket, state };
   });
+}
+
+/** Sets of tickets that block each other in a cycle, each in number order. */
+function blockingCycles(tickets) {
+  const blockers = new Map();
+  for (const ticket of tickets) blockers.set(ticket.number, [...(blockers.get(ticket.number) ?? []), ...ticket.blockers]);
+  const reaches = (from, to, seen = new Set()) =>
+    (blockers.get(from) ?? []).some((next) => {
+      if (next === to) return true;
+      if (seen.has(next)) return false;
+      seen.add(next);
+      return reaches(next, to, seen);
+    });
+  const cycles = [];
+  const placed = new Set();
+  for (const number of blockers.keys()) {
+    if (placed.has(number) || !reaches(number, number)) continue;
+    // tickets on a cycle with this one: each reaches the other
+    const cycle = [...blockers.keys()].filter((other) => other === number || (reaches(number, other) && reaches(other, number)));
+    cycle.forEach((member) => placed.add(member));
+    cycles.push(cycle.sort(compareNumbers));
+  }
+  return cycles;
+}
+
+const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+
+/** What is wrong with the effort. A fault is reported, never a reason to stop reading. */
+function faultsOf(tickets, linked, deadLinkReason) {
+  const faults = [];
+  const numbers = new Set(tickets.map((ticket) => ticket.number));
+  for (const ticket of tickets) {
+    for (const blocker of ticket.blockers.filter((number) => !numbers.has(number))) {
+      faults.push({
+        kind: 'missing-blocker',
+        message: `ticket ${ticket.number} is blocked by ${blocker}, which is not a ticket of this effort`,
+        tickets: [ticket.number],
+        blocker,
+      });
+    }
+  }
+  for (const cycle of blockingCycles(tickets)) {
+    const message =
+      cycle.length === 1 ? `ticket ${cycle[0]} is blocked by itself` : `tickets ${listed(cycle)} block each other in a cycle`;
+    faults.push({ kind: 'blocking-cycle', message, tickets: cycle });
+  }
+  for (const number of numbers) {
+    const sharing = tickets.filter((ticket) => ticket.number === number);
+    if (sharing.length > 1) {
+      faults.push({
+        kind: 'duplicate-number',
+        message: `${sharing.length} tickets share the number ${number}`,
+        tickets: [number],
+        files: sharing.map((ticket) => ticket.file),
+      });
+    }
+  }
+  for (const ticket of tickets) {
+    if (KNOWN_STATUSES.includes(ticket.status)) continue;
+    const message =
+      ticket.status === null
+        ? `ticket ${ticket.number} has no status line`
+        : `ticket ${ticket.number} has the status "${ticket.status}", which is not a known status`;
+    faults.push({ kind: 'status', message, tickets: [ticket.number], status: ticket.status });
+  }
+  for (const { file, ticket, links } of linked) {
+    for (const link of links) {
+      const reason = deadLinkReason(link);
+      if (reason === null) continue;
+      faults.push({
+        kind: 'dead-link',
+        message: `${file}:${link.line} links to ${link.target}: ${reason}`,
+        tickets: ticket ? [ticket] : [],
+        file,
+        line: link.line,
+        target: link.target,
+        reason,
+      });
+    }
+  }
+  return faults;
 }
 
 /**
@@ -184,20 +357,37 @@ function uncommittedUnder(dir, base) {
     else paths.push(path);
     if (/[RC]/.test(entries[i].slice(0, 2))) i += 1; // a rename is followed by the path it came from
   }
-  return paths.sort();
+  const effort = `${posix(relative(base, dir))}/`;
+  return paths.filter((path) => path.startsWith(effort)).filter((path) => !path.slice(effort.length).split('/').slice(0, -1).some(isSkippedFolder)).sort();
 }
+
+const isSkippedFolder = (name) => name === 'node_modules' || name.startsWith('.');
 
 function filesUnder(dir) {
   const found = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
+    // installed packages and hidden folders are not part of an effort's work
+    if (entry.isDirectory() && isSkippedFolder(entry.name)) continue;
     if (entry.isDirectory()) found.push(...filesUnder(path));
     else if (entry.isFile()) found.push(path);
   }
   return found;
 }
 
-const markdownFilesUnder = (dir) => filesUnder(dir).filter((path) => path.toLowerCase().endsWith('.md'));
+const isMarkdown = (path) => path.toLowerCase().endsWith('.md');
+
+/** What a file of the effort is. A spec is a file at the top of the effort named `spec.md` or `spec-<name>.md`. */
+function kindOf(file, effortPath, isTicket) {
+  if (isTicket) return 'ticket';
+  const name = file.slice(effortPath.length + 1);
+  if (name === 'map.md') return 'wayfinding-map';
+  if (/^spec(-[^/]+)?\.md$/.test(name)) return 'spec';
+  if (isMarkdown(file)) return 'markdown';
+  const extension = extname(file).toLowerCase();
+  if (extension === '.pdf') return 'pdf';
+  return IMAGE_EXTENSIONS.includes(extension) ? 'image' : 'other';
+}
 
 function effortNames(tracker) {
   if (!existsSync(tracker)) return [];
@@ -214,33 +404,116 @@ function readEffort(tracker, name) {
   }
   // Paths are given from the repository root, which is what a page cites.
   const base = git(dir, 'rev-parse', '--show-toplevel') ?? resolve(tracker, '..');
+  const effortPath = posix(relative(base, dir));
   const issuesDir = join(dir, 'issues');
   const tickets = [];
   const headings = [];
-  const files = markdownFilesUnder(dir)
+  const files = [];
+  const documents = new Map(); // markdown read so far, by path from the repository root
+
+  // Only markdown is opened; every other file is listed and left alone.
+  const document = (file) => {
+    if (!documents.has(file)) {
+      const lines = markdownLines(readFileSync(join(base, file), 'utf8'));
+      documents.set(file, { lines, headings: headingsOf(lines, file) });
+    }
+    return documents.get(file);
+  };
+
+  const found = filesUnder(dir)
     .map((path) => ({ path, file: posix(relative(base, path)) }))
     .sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
-  for (const { path, file } of files) {
-    const lines = markdownLines(readFileSync(path, 'utf8'));
-    headings.push(...headingsOf(lines, file));
+  for (const { path, file } of found) {
     const fileName = path.split(sep).at(-1);
     // A file in the issues folder is a ticket when its name starts with a ticket number.
-    if (resolve(path, '..') === resolve(issuesDir) && new RegExp(`^${TICKET_NUMBER.source}-`).test(fileName)) {
-      tickets.push(ticketOf(fileName, file, lines));
+    const isTicket =
+      isMarkdown(path) && resolve(path, '..') === resolve(issuesDir) && new RegExp(`^${TICKET_NUMBER.source}-`).test(fileName);
+    const kind = kindOf(file, effortPath, isTicket);
+    if (!isMarkdown(path)) {
+      files.push({ path: file, kind, lines: null });
+      continue;
     }
+    const { lines, headings: own } = document(file);
+    files.push({ path: file, kind, lines: lines.length });
+    headings.push(...own);
+    if (isTicket) tickets.push(ticketOf(fileName, file, lines));
   }
-  const stated = withStates(tickets.sort((a, b) => compareNumbers(a.number, b.number)));
+
+  const ticketByFile = new Map(tickets.map((ticket) => [ticket.file, ticket.number]));
+  const linksOf = (file) =>
+    rawLinksOf(document(file).lines).map((raw) => {
+      const link = resolveLink(raw, file);
+      return { ...link, ticket: ticketByFile.get(link.path) ?? null };
+    });
+  const titleOf = (file) => document(file).headings.find((heading) => heading.level === 1)?.text ?? null;
+
+  const stated = withStates(tickets.sort((a, b) => compareNumbers(a.number, b.number) || a.file.localeCompare(b.file))).map(
+    (ticket) => ({ ...ticket, links: linksOf(ticket.file) }),
+  );
+
+  const mapFile = files.find((file) => file.kind === 'wayfinding-map')?.path;
+  const map = mapFile ? mapOf(mapFile, document(mapFile), linksOf(mapFile), titleOf(mapFile)) : null;
+  const specs = files
+    .filter((file) => file.kind === 'spec')
+    .map(({ path: file }) => ({
+      file,
+      title: titleOf(file),
+      status: statusOf(field(headOf(document(file).lines), 'Status')),
+      links: linksOf(file),
+    }));
+
+  /** Why a link leads nowhere, or null when it leads somewhere or is an outside address. */
+  const deadLinkReason = (link) => {
+    if (link.path === null) return null;
+    const target = join(base, link.path);
+    if (!existsSync(target)) return 'no such file';
+    if (!link.fragment || !isMarkdown(link.path) || !statSync(target).isFile()) return null;
+    if (/^L\d+(-L\d+)?$/.test(link.fragment)) return null; // a line range, not a heading
+    return anchorsOf(document(link.path).headings).includes(link.fragment.toLowerCase()) ? null : 'no such heading';
+  };
+  const linked = [
+    ...stated.map((ticket) => ({ file: ticket.file, ticket: ticket.number, links: ticket.links })),
+    ...(map ? [{ file: map.file, ticket: null, links: map.links }] : []),
+    ...specs.map((spec) => ({ file: spec.file, ticket: null, links: spec.links })),
+  ].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+
   const uncommitted = uncommittedUnder(dir, base);
   return {
     effort: name,
-    path: posix(relative(base, dir)),
+    path: effortPath,
     commit: git(dir, 'rev-parse', 'HEAD'),
     dirty: uncommitted === null ? null : uncommitted.length > 0,
     uncommitted: uncommitted ?? [],
     tickets: stated,
     frontier: stated.filter((ticket) => ticket.state === 'open').map((ticket) => ticket.number),
+    wayfinding_map: map,
+    specs,
+    files,
     headings,
+    faults: faultsOf(stated, linked, deadLinkReason),
   };
+}
+
+/**
+ * The wayfinding map: its sections, and each line under "Decisions so far"
+ * with the ticket its first ticket link leads to.
+ */
+function mapOf(file, { lines, headings }, links, title) {
+  const sections = headings
+    .filter((heading) => heading.level === 2)
+    .map(({ text, line, end_line }) => ({ text, line, end_line }));
+  const settled = sections.find((section) => /^decisions so far$/i.test(section.text));
+  const decisions = [];
+  for (let line = settled ? settled.line + 1 : Infinity; settled && line <= settled.end_line; line += 1) {
+    if (lines[line - 1].fenced || !/^[-*]\s+/.test(lines[line - 1].line)) continue;
+    const onLine = links.filter((link) => link.line === line);
+    decisions.push({
+      line,
+      title: onLine[0]?.text ?? null,
+      ticket: onLine.find((link) => link.ticket !== null)?.ticket ?? null,
+    });
+  }
+  return { file, title, sections, decisions, links };
 }
 
 function read(tracker, name) {
@@ -255,7 +528,14 @@ function read(tracker, name) {
 
 function main(argv) {
   const [command, name, ...rest] = argv;
-  if (command !== 'read' || rest.length > 0) throw new RequestError('usage: scope.mjs read [<effort>]');
+  if (command === 'check') {
+    const { output, exitCode } = check(argv.slice(1));
+    process.exitCode = exitCode;
+    return output;
+  }
+  if (command !== 'read' || rest.length > 0) {
+    throw new RequestError('usage: scope.mjs read [<effort>] | scope.mjs check <candidate.json> <packet.json> [--page frontier-map]');
+  }
   return read(resolve('.scratch'), name);
 }
 

@@ -21,7 +21,17 @@
         "ticked": 0,
         "total": 0
       },
-      "state": "resolved"
+      "state": "resolved",
+      "links": [
+        {
+          "line": 6,
+          "text": "a sample trail",
+          "target": "../map.md",
+          "path": ".scratch/trail/map.md",
+          "fragment": null,
+          "ticket": null
+        }
+      ]
     },
     {
       "number": "02",
@@ -41,7 +51,8 @@
         "ticked": 0,
         "total": 0
       },
-      "state": "claimed"
+      "state": "claimed",
+      "links": []
     },
     {
       "number": "03",
@@ -62,7 +73,8 @@
         "ticked": 0,
         "total": 0
       },
-      "state": "blocked"
+      "state": "blocked",
+      "links": []
     },
     {
       "number": "04",
@@ -82,7 +94,8 @@
         "ticked": 0,
         "total": 0
       },
-      "state": "open"
+      "state": "open",
+      "links": []
     },
     {
       "number": "05",
@@ -100,12 +113,79 @@
         "ticked": 0,
         "total": 0
       },
-      "state": "open"
+      "state": "open",
+      "links": []
     }
   ],
   "frontier": [
     "04",
     "05"
+  ],
+  "wayfinding_map": {
+    "file": ".scratch/trail/map.md",
+    "title": "Map: a sample trail",
+    "sections": [
+      {
+        "text": "Destination",
+        "line": 5,
+        "end_line": 8
+      },
+      {
+        "text": "Decisions so far",
+        "line": 9,
+        "end_line": 11
+      }
+    ],
+    "decisions": [
+      {
+        "line": 11,
+        "title": "First question",
+        "ticket": "01"
+      }
+    ],
+    "links": [
+      {
+        "line": 11,
+        "text": "First question",
+        "target": "issues/01-first-question.md",
+        "path": ".scratch/trail/issues/01-first-question.md",
+        "fragment": null,
+        "ticket": "01"
+      }
+    ]
+  },
+  "specs": [],
+  "files": [
+    {
+      "path": ".scratch/trail/issues/01-first-question.md",
+      "kind": "ticket",
+      "lines": 23
+    },
+    {
+      "path": ".scratch/trail/issues/02-second-question.md",
+      "kind": "ticket",
+      "lines": 9
+    },
+    {
+      "path": ".scratch/trail/issues/03-third-question.md",
+      "kind": "ticket",
+      "lines": 9
+    },
+    {
+      "path": ".scratch/trail/issues/04-fourth-question.md",
+      "kind": "ticket",
+      "lines": 9
+    },
+    {
+      "path": ".scratch/trail/issues/05-fifth-question.md",
+      "kind": "ticket",
+      "lines": 9
+    },
+    {
+      "path": ".scratch/trail/map.md",
+      "kind": "wayfinding-map",
+      "lines": 11
+    }
   ],
   "headings": [
     {
@@ -213,5 +293,6 @@
       "line": 9,
       "end_line": 11
     }
-  ]
+  ],
+  "faults": []
 }
