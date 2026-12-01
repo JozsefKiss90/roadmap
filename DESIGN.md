@@ -32,6 +32,11 @@ typography:
     fontFamily: "Instrument Serif, serif"
     fontSize: "26px"
     fontWeight: 400
+  tier-numeral:
+    fontFamily: "Marcellus, Instrument Serif, serif"
+    fontSize: "13px"
+    fontWeight: 400
+    letterSpacing: "0.06em"
   title:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "20px"
@@ -217,19 +222,22 @@ Known and accepted: Signal Mint sits close to committed green (1.32:1) and plann
 **Display Font:** Instrument Serif (with serif)
 **Body Font:** Geist (with system-ui, sans-serif)
 **Label/Mono Font:** Geist Mono (with ui-monospace, monospace)
+**Inscription Font:** Marcellus (with Instrument Serif, serif), on the page with the obelisk only
 
-**Character:** A narrow serif names the map and its tiers. Everything read while working is plain sans. Everything counted or tagged is tracked uppercase mono. All three faces are bundled in the file, and no font is fetched.
+**Character:** A narrow serif names the map and its tiers. Everything read while working is plain sans. Everything counted or tagged is tracked uppercase mono. The page with the obelisk numbers its tiers in Roman numerals, and sets them and its tier titles in a Roman inscription face. Every face is bundled in the file, and no font is fetched.
 
 | What | Typeface |
 |---|---|
 | Tier titles in the scene, and the map's title | Instrument Serif |
 | Controls: search, lens switch, filters, outline, detail card | Geist |
 | Tier codes, counts and tags | Geist Mono |
+| On the page with the obelisk: Roman tier numerals (cut in the stone, in the breadcrumb and in the outline) and tier titles in the scene | Marcellus |
 
 ### Hierarchy
 
 - **Display** (400, 32px, 1.05): the map's title at the head of the rail.
 - **Tier title** (400, 26px): a tier's full title, standing in the scene at the left end of its plate. Unchanged.
+- **Tier numeral** (Marcellus, 400, 13px, tracked 0.06em): a tier's Roman numeral in the breadcrumb and the outline of the page with the obelisk. That page's tier titles in the scene are Marcellus too, at the tier title's size or smaller where the plates stand close. Counts stay in Geist Mono there: in Marcellus a figure 1 cannot be told from a numeral I.
 - **Title** (600, 20px): the name at the head of the detail card and of the list of keys.
 - **Body** (400, 13px, 20px line): controls and rows. 600 marks a row that is opened, selected or current. Cluster names are 13px at 600; tool names are 12px at 500.
 - **Label** (Geist Mono, 400, 11px, tracked 0.10em, uppercase): tier codes, counts, rail headings and tags.
