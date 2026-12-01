@@ -315,6 +315,18 @@ test('a subtitle that misstates the effort, the commit or the uncommitted change
   }
 });
 
+test('the subtitle is the whole line the packet gives, not a line that merely contains its parts', () => {
+  // "no uncommitted changes in the effort" contains "uncommitted changes in the effort"
+  for (const [from, to] of [
+    ['uncommitted changes in the effort', 'no uncommitted changes in the effort'],
+    ['Effort trail', 'Effort trail-two'],
+    [' · drawn 2026-12-01', ''],
+    ['Effort trail', 'Not really · Effort trail'],
+  ]) {
+    assertOnlyFault(check({ candidate: (c) => (c.meta.subtitle = c.meta.subtitle.replace(from, to)) }), 'page/subtitle', null);
+  }
+});
+
 test('a packet read outside git has every file uncommitted, so the text form is the right one', () => {
   const result = check({
     packet: (p) => Object.assign(p, { commit: null, dirty: null, uncommitted: [] }),

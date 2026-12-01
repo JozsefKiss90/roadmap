@@ -65,6 +65,10 @@ Mirror the files again, then `graphify update $G`. Graphify re-reads only files 
 
 To bring the concepts layer up to date as well, follow the Graphify skill's `--update` runbook with `$G` as the working directory. It sends the model only the changed files, plus any file that yielded no concept last time. Ask the partner first when more than five files would be sent.
 
+## The graph of the skills
+
+No scope page reads a graph of the skills today. The skill chain is the namings in the skill files, which the skills packet already holds; a structure layer built over the chain's 30 `SKILL.md` files held headings only, and no relation between two skills. Build one (in `.scope-graphs/_skills/`, mirroring the packet's `file` paths) only when the partner asks what the skills share beyond their hand-offs, and then with the concepts layer, under Build above.
+
 ## Asking the graph
 
 Run from the repository root and always name the graph:
@@ -78,4 +82,4 @@ graphify section "<heading>" --graph $G/graphify-out/graph.json
 
 Exit code 3 means the name matches several nodes, and the candidates are printed: show them to the partner and ask. Exit code 4 means nothing matches: say so plainly, and never present an empty answer as "nothing is related".
 
-Every edge taken from an answer keeps its tag. `EXTRACTED` is drawn as a plain relation, `INFERRED` is drawn as inferred, and `AMBIGUOUS` is left off the page and counted in a note.
+Every edge taken from an answer keeps its tag, and the tag decides how it is drawn: see "Relations from the graph" in the skill.

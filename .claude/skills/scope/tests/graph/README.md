@@ -11,3 +11,5 @@ It is the graph Graphify 0.9.124 builds, without a model, over the `wayfinder` s
 | `Trail end` (map) → `Climb` (ticket 03) | `AMBIGUOUS`, score 0.2 |
 
 Community fields were removed; nothing reads them.
+
+`route.json` is written by hand for the `decided` sample effort (`samples/decided/route`), in the same shape: three heading nodes, seven concept nodes, one structural edge and six concept edges with all three tags. One concept sits in an ADR outside the effort. The decision trace tests read it.

@@ -1,0 +1,216 @@
+{
+  "skills_folder": ".claude/skills",
+  "commit": "1111111111111111111111111111111111111111",
+  "dirty": false,
+  "uncommitted": [],
+  "skills": [
+    {
+      "name": "build",
+      "file": ".claude/skills/build/SKILL.md",
+      "description": "Implement one ticket: tests first.",
+      "header": {
+        "line": 1,
+        "end_line": 4
+      },
+      "lines": 12,
+      "names": [
+        {
+          "skill": "lint",
+          "line": 10,
+          "lines": [
+            10
+          ],
+          "installed": false
+        },
+        {
+          "skill": "review",
+          "line": 8,
+          "lines": [
+            8
+          ],
+          "installed": true
+        }
+      ],
+      "tracker_paths": [
+        {
+          "path": ".scratch/",
+          "line": 8,
+          "root": ".scratch",
+          "access": "read"
+        },
+        {
+          "path": "docs/adr/",
+          "line": 10,
+          "root": "docs/adr",
+          "access": "read"
+        }
+      ],
+      "named_by": [
+        "plan",
+        "review"
+      ]
+    },
+    {
+      "name": "handoff",
+      "file": ".claude/skills/handoff/SKILL.md",
+      "description": "Write a handoff document for a fresh session.",
+      "header": {
+        "line": 1,
+        "end_line": 4
+      },
+      "lines": 8,
+      "names": [],
+      "tracker_paths": [],
+      "named_by": []
+    },
+    {
+      "name": "paint",
+      "file": ".claude/skills/paint/SKILL.md",
+      "description": null,
+      "header": {
+        "line": 1,
+        "end_line": 1
+      },
+      "lines": 3,
+      "names": [],
+      "tracker_paths": [],
+      "named_by": []
+    },
+    {
+      "name": "plan",
+      "file": ".claude/skills/plan/SKILL.md",
+      "description": "Turn a conversation into a spec and tickets.",
+      "header": {
+        "line": 1,
+        "end_line": 4
+      },
+      "lines": 18,
+      "names": [
+        {
+          "skill": "build",
+          "line": 10,
+          "lines": [
+            10,
+            18
+          ],
+          "installed": true
+        }
+      ],
+      "tracker_paths": [
+        {
+          "path": ".scratch/<feature>/spec.md",
+          "line": 8,
+          "root": ".scratch",
+          "access": "write"
+        },
+        {
+          "path": ".scratch/<feature>/issues/",
+          "line": 8,
+          "root": ".scratch",
+          "access": "write"
+        },
+        {
+          "path": "GLOSSARY.md",
+          "line": 10,
+          "root": "GLOSSARY.md",
+          "access": "read"
+        }
+      ],
+      "named_by": [
+        "review"
+      ]
+    },
+    {
+      "name": "review",
+      "file": ".claude/skills/review/SKILL.md",
+      "description": "Review a diff against the standards and the spec.",
+      "header": {
+        "line": 1,
+        "end_line": 4
+      },
+      "lines": 12,
+      "names": [
+        {
+          "skill": "build",
+          "line": 12,
+          "lines": [
+            12
+          ],
+          "installed": true
+        },
+        {
+          "skill": "plan",
+          "line": 10,
+          "lines": [
+            10,
+            12
+          ],
+          "installed": true
+        }
+      ],
+      "tracker_paths": [
+        {
+          "path": "GLOSSARY.md",
+          "line": 8,
+          "root": "GLOSSARY.md",
+          "access": "read"
+        },
+        {
+          "path": "docs/agents/issue-tracker.md",
+          "line": 8,
+          "root": "docs/agents",
+          "access": "read"
+        }
+      ],
+      "named_by": [
+        "build"
+      ]
+    }
+  ],
+  "chain": [
+    "build",
+    "plan",
+    "review"
+  ],
+  "outside_chain": [
+    "handoff",
+    "paint"
+  ],
+  "files": [
+    {
+      "path": ".claude/skills/build/SKILL.md",
+      "kind": "skill",
+      "lines": 12
+    },
+    {
+      "path": ".claude/skills/handoff/SKILL.md",
+      "kind": "skill",
+      "lines": 8
+    },
+    {
+      "path": ".claude/skills/paint/SKILL.md",
+      "kind": "skill",
+      "lines": 3
+    },
+    {
+      "path": ".claude/skills/plan/SKILL.md",
+      "kind": "skill",
+      "lines": 18
+    },
+    {
+      "path": ".claude/skills/review/SKILL.md",
+      "kind": "skill",
+      "lines": 12
+    }
+  ],
+  "faults": [
+    {
+      "kind": "missing-skill",
+      "skill": "build",
+      "names": "lint",
+      "file": ".claude/skills/build/SKILL.md",
+      "line": 10,
+      "message": "build names the skill \"lint\" at .claude/skills/build/SKILL.md:10, and no such skill is installed"
+    }
+  ]
+}

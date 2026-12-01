@@ -1,0 +1,64 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "id": "plan_spec",
+      "label": "Spec",
+      "_origin": "semantic",
+      "file_type": "document",
+      "source_file": ".claude/skills/plan/SKILL.md",
+      "source_location": "L8"
+    },
+    {
+      "id": "review_spec",
+      "label": "Spec under review",
+      "_origin": "semantic",
+      "file_type": "document",
+      "source_file": ".claude/skills/review/SKILL.md",
+      "source_location": "L10"
+    },
+    {
+      "id": "build_ticket",
+      "label": "Ticket",
+      "_origin": "semantic",
+      "file_type": "document",
+      "source_file": ".claude/skills/build/SKILL.md",
+      "source_location": "L8"
+    },
+    {
+      "id": "plan_ticket",
+      "label": "Ticket per file",
+      "_origin": "semantic",
+      "file_type": "document",
+      "source_file": ".claude/skills/plan/SKILL.md",
+      "source_location": "L8"
+    }
+  ],
+  "links": [
+    {
+      "source": "plan_spec",
+      "target": "review_spec",
+      "relation": "conceptually_related_to",
+      "_origin": "semantic",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": ".claude/skills/review/SKILL.md",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "build_ticket",
+      "target": "plan_ticket",
+      "relation": "semantically_similar_to",
+      "_origin": "semantic",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.2,
+      "source_file": ".claude/skills/build/SKILL.md",
+      "source_location": "L8",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}

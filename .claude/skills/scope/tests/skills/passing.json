@@ -1,0 +1,179 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Skill chain",
+    "subtitle": "Skills .claude/skills \u00b7 commit 1111111 \u00b7 no uncommitted changes \u00b7 drawn 2026-12-01",
+    "quality_profile": "standard",
+    "animation": "none",
+    "output": "skill-chain.html",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Named by no skill"
+        },
+        "backend": {
+          "label": "Names and is named"
+        },
+        "messagebus": {
+          "label": "Names no skill"
+        }
+      }
+    },
+    "repository": {
+      "url": "https://github.com/JozsefKiss90/roadmap.git",
+      "revision": "1111111111111111111111111111111111111111",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    {
+      "id": "g0_0",
+      "label": "Named 2 deep"
+    },
+    {
+      "id": "g1_0",
+      "label": "Named 3 deep"
+    },
+    {
+      "id": "g2_0",
+      "label": "Named 4 deep"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s-build",
+      "lane": "g0_0",
+      "col": 0,
+      "type": "backend",
+      "label": "build",
+      "sublabel": "fault \u00b7 names 1 \u00b7 named by 2",
+      "explanation": "Implement one ticket: tests first. Hands to: review (line 8). Tracker: reads .scratch/ (line 8); reads docs/adr/ (line 10).",
+      "sources": [
+        {
+          "path": ".claude/skills/build/SKILL.md",
+          "line": 1,
+          "end_line": 4,
+          "label": "skill build"
+        },
+        {
+          "path": ".claude/skills/build/SKILL.md",
+          "line": 8,
+          "end_line": 8,
+          "label": "names review"
+        }
+      ]
+    },
+    {
+      "id": "s-review",
+      "lane": "g1_0",
+      "col": 0,
+      "type": "backend",
+      "label": "review",
+      "sublabel": "names 2 \u00b7 named by 1",
+      "explanation": "Review a diff against the standards and the spec. Hands to: build (line 12), plan (line 10). Tracker: reads GLOSSARY.md (line 8); reads docs/agents/ (line 8).",
+      "sources": [
+        {
+          "path": ".claude/skills/review/SKILL.md",
+          "line": 1,
+          "end_line": 4,
+          "label": "skill review"
+        },
+        {
+          "path": ".claude/skills/review/SKILL.md",
+          "line": 12,
+          "end_line": 12,
+          "label": "names build"
+        },
+        {
+          "path": ".claude/skills/review/SKILL.md",
+          "line": 10,
+          "end_line": 10,
+          "label": "names plan"
+        }
+      ]
+    },
+    {
+      "id": "s-plan",
+      "lane": "g2_0",
+      "col": 0,
+      "type": "backend",
+      "label": "plan",
+      "sublabel": "names 1 \u00b7 named by 1",
+      "explanation": "Turn a conversation into a spec and tickets. Hands to: build (line 10). Tracker: writes .scratch/ (line 8); reads GLOSSARY.md (line 10).",
+      "sources": [
+        {
+          "path": ".claude/skills/plan/SKILL.md",
+          "line": 1,
+          "end_line": 4,
+          "label": "skill plan"
+        },
+        {
+          "path": ".claude/skills/plan/SKILL.md",
+          "line": 10,
+          "end_line": 10,
+          "label": "names build"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "h-build--review",
+      "from": "s-build",
+      "to": "s-review"
+    },
+    {
+      "id": "h-plan--build",
+      "from": "s-plan",
+      "to": "s-build"
+    },
+    {
+      "id": "h-review--build",
+      "from": "s-review",
+      "to": "s-build"
+    },
+    {
+      "id": "h-review--plan",
+      "from": "s-review",
+      "to": "s-plan"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How to read this",
+      "items": [
+        "An arrow runs from the skill that names another to the skill it names",
+        "Each skill states the line that names the other, and what it does with the tracker files",
+        "Reads, writes and mentions are read off the nearest such word on the cited line"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Drawn from",
+      "items": [
+        "Commit 1111111",
+        "Uncommitted skill files: nothing",
+        "2 of 5 skills take no part in the chain and are left out"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Tracker files",
+      "items": [
+        ".scratch/: build reads (line 8); plan writes (line 8)",
+        "GLOSSARY.md: plan reads (line 10); review reads (line 8)",
+        "docs/adr/: build reads (line 10)",
+        "docs/agents/: review reads (line 8)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Faults (1)",
+      "items": [
+        "Skill not installed (1): build names the skill \"lint\" at .claude/skills/build/SKILL.md:10, and no such skill is installed"
+      ]
+    }
+  ]
+}

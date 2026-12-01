@@ -1,0 +1,145 @@
+{
+ "nodes": [
+  {
+   "id": "spec_start",
+   "label": "Start",
+   "_origin": "ast",
+   "node_kind": "heading",
+   "file_type": "document",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L7"
+  },
+  {
+   "id": "spec_stops",
+   "label": "Stops",
+   "_origin": "ast",
+   "node_kind": "heading",
+   "file_type": "document",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L11"
+  },
+  {
+   "id": "adr_decision",
+   "label": "Decision",
+   "_origin": "ast",
+   "node_kind": "heading",
+   "file_type": "document",
+   "source_file": "docs/adr/0001-routes-start-at-car-parks.md",
+   "source_location": "L5"
+  },
+  {
+   "id": "car_park",
+   "label": "Valley car park",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/issues/01-where-the-route-starts.md",
+   "source_location": "L14"
+  },
+  {
+   "id": "numbered_post",
+   "label": "Numbered post",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/issues/02-how-stops-are-marked.md",
+   "source_location": "L14"
+  },
+  {
+   "id": "start_point",
+   "label": "Start point",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L9"
+  },
+  {
+   "id": "stop_order",
+   "label": "Stop order",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L13"
+  },
+  {
+   "id": "shelter",
+   "label": "Shelter",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L17"
+  },
+  {
+   "id": "free_parking",
+   "label": "Free parking",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": ".scratch/route/spec.md",
+   "source_location": "L21"
+  },
+  {
+   "id": "car_park_rule",
+   "label": "Car park rule",
+   "_origin": "semantic",
+   "file_type": "concept",
+   "source_file": "docs/adr/0001-routes-start-at-car-parks.md",
+   "source_location": "L7"
+  }
+ ],
+ "links": [
+  {
+   "source": "spec_start",
+   "target": "spec_stops",
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "_origin": "ast"
+  },
+  {
+   "source": "start_point",
+   "target": "car_park",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "_origin": "semantic"
+  },
+  {
+   "source": "stop_order",
+   "target": "car_park",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "_origin": "semantic"
+  },
+  {
+   "source": "shelter",
+   "target": "car_park",
+   "relation": "conceptually_related_to",
+   "confidence": "INFERRED",
+   "confidence_score": 0.7,
+   "_origin": "semantic"
+  },
+  {
+   "source": "free_parking",
+   "target": "car_park",
+   "relation": "semantically_similar_to",
+   "confidence": "AMBIGUOUS",
+   "confidence_score": 0.2,
+   "_origin": "semantic"
+  },
+  {
+   "source": "car_park_rule",
+   "target": "car_park",
+   "relation": "rationale_for",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "_origin": "semantic"
+  },
+  {
+   "source": "numbered_post",
+   "target": "stop_order",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "_origin": "semantic"
+  }
+ ]
+}

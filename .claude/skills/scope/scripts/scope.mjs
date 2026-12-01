@@ -4,13 +4,26 @@
 // it writes nothing and needs nothing beyond Node.
 //
 //   node scope.mjs read [<effort>]    (run from the repository root)
+//   node scope.mjs drift <effort> <graph.json> [--glossary <path>]    (see drift.mjs)
+//   node scope.mjs read --skills [<folder>]    (the skills packet; see skills.mjs)
+//   node scope.mjs ticket <packet.json> <number> [<graph.json>]    (one ticket's scope; see ticket.mjs)
+//   node scope.mjs blast <packet.json> <graph.json> <concept>    (a concept's blast radius; see blast.mjs)
+//   node scope.mjs trace <packet.json> [<number>] [<graph.json>]    (a decision's trace; see trace.mjs)
 //
-// Exit codes: 0 a packet (or the list of efforts) was printed, 2 the request
-// could not be answered (the JSON printed has an `error`).
+//   node scope.mjs check <candidate.json> <packet.json> [<graph.json>] [--page <page>] [--ticket <number>] [--concept <name>]    (see check.mjs)
+//
+// Exit codes of `read`: 0 a packet (or the list of efforts) was printed, 2 the
+// request could not be answered (the JSON printed has an `error`). Each other
+// subcommand gives its own in its file.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix as posixPath, relative, resolve, sep } from 'node:path';
+import { blast } from './blast.mjs';
 import { check } from './check.mjs';
+import { drift } from './drift.mjs';
+import { readSkills } from './skills.mjs';
+import { ticket } from './ticket.mjs';
+import { trace } from './trace.mjs';
 
 // Statuses that close a ticket whatever its boxes say. `done` and `wontfix`
 // are how implementation tickets in this tracker are closed by hand.
@@ -533,8 +546,28 @@ function main(argv) {
     process.exitCode = exitCode;
     return output;
   }
+  if (command === 'ticket') {
+    const { output, exitCode } = ticket(argv.slice(1));
+    process.exitCode = exitCode;
+    return output;
+  }
+  if (command === 'blast' || command === 'trace') {
+    const { output, exitCode } = (command === 'blast' ? blast : trace)(argv.slice(1));
+    process.exitCode = exitCode;
+    return output;
+  }
+  if (command === 'drift') {
+    const { output, exitCode } = drift(argv.slice(1), (effort) => readEffort(resolve('.scratch'), effort));
+    process.exitCode = exitCode;
+    return output;
+  }
+  if (command === 'read' && name === '--skills') {
+    const { output, exitCode } = readSkills(rest);
+    process.exitCode = exitCode;
+    return output;
+  }
   if (command !== 'read' || rest.length > 0) {
-    throw new RequestError('usage: scope.mjs read [<effort>] | scope.mjs check <candidate.json> <packet.json> [--page frontier-map]');
+    throw new RequestError('usage: scope.mjs read [<effort>] | read --skills [<folder>] | check <candidate.json> <packet.json> [<graph.json>] [--page <page>] [--ticket <number>] [--concept <name>] | ticket <packet.json> <number> [<graph.json>] | drift <effort> <graph.json> [--glossary <path>] | blast <packet.json> <graph.json> <concept> | trace <packet.json> [<number>] [<graph.json>]');
   }
   return read(resolve('.scratch'), name);
 }
