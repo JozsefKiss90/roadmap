@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-11-29",
+  "generated": "2026-12-01",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 832,
+   "tools": 839,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1660
+   "edges": 1667
   },
   "edge_types": [
    "contains",
@@ -720,7 +720,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 14,
+   "tools": 15,
    "layout": {
     "z": 3,
     "sector": 1,
@@ -786,7 +786,7 @@
    "hosting": "Spoke",
    "stream": "Build",
    "gate": "None",
-   "tools": 12,
+   "tools": 15,
    "layout": {
     "z": 3,
     "sector": 4,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 33,
+   "tools": 34,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -1154,7 +1154,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 11,
+   "tools": 12,
    "layout": {
     "z": 5,
     "sector": 1,
@@ -1283,7 +1283,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Operator approval",
-   "tools": 22,
+   "tools": 23,
    "layout": {
     "z": 6,
     "sector": 0,
@@ -28389,6 +28389,226 @@
    "verification": "Catalogued, not re-checked",
    "note": null,
    "size": 1
+  },
+  {
+   "id": "tool:unified",
+   "type": "tool",
+   "label": "unified",
+   "tier": "T3",
+   "cluster": "3B",
+   "kind": "Library",
+   "capability": "Markdown and HTML syntax trees with remark and rehype; the Markdown Engine translates markdown to HTML and back with it",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "unifiedjs/unified",
+   "url": "https://github.com/unifiedjs/unified",
+   "stars": 5054,
+   "last_commit": "2026-10-03",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": "One row for the unified, remark and rehype pipeline.",
+   "size": 4.7
+  },
+  {
+   "id": "tool:g-kit",
+   "type": "tool",
+   "label": "G kit",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Library",
+   "capability": "Panel and chart parts taken from FounderOS; the only component kit Jarvis is built from",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Bennettxai/FounderOS",
+   "url": "https://github.com/Bennettxai/FounderOS",
+   "stars": 1599,
+   "last_commit": "2026-11-21",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": "Lives in components/g of FounderOS. See ADR 0005.",
+   "size": 4.2
+  },
+  {
+   "id": "tool:founderos",
+   "type": "tool",
+   "label": "FounderOS",
+   "tier": "T6",
+   "cluster": "6A",
+   "kind": "App (self-hosted)",
+   "capability": "Business command centre whose Knowledge Visualizer, brain observatory, skills catalogue and Usage parts are copied into the Agentic OS",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "Bennettxai/FounderOS",
+   "url": "https://github.com/Bennettxai/FounderOS",
+   "stars": 1599,
+   "last_commit": "2026-11-21",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": "Source of copied parts; never run as it comes.",
+   "size": 4.2
+  },
+  {
+   "id": "tool:impeccable",
+   "type": "tool",
+   "label": "Impeccable",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Skill",
+   "capability": "Design skill that shapes, critiques and audits an existing interface; makes the design calls in the design loop",
+   "decision_class": "Skill / rule",
+   "decision": "Skill / rule",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Build",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "pbakaus/impeccable",
+   "url": "https://github.com/pbakaus/impeccable",
+   "stars": 120092,
+   "last_commit": "2026-12-01",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-01",
+   "note": null,
+   "size": 6.08
+  },
+  {
+   "id": "tool:d3-force",
+   "type": "tool",
+   "label": "d3-force",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Library",
+   "capability": "Force simulation for graph layout; lays out the Knowledge Visualizer",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "d3/d3-force",
+   "url": "https://github.com/d3/d3-force",
+   "stars": 2017,
+   "last_commit": "2026-11-21",
+   "licence": "ISC",
+   "verification": "Verified 2026-12-01",
+   "note": null,
+   "size": 4.3
+  },
+  {
+   "id": "tool:zod",
+   "type": "tool",
+   "label": "zod",
+   "tier": "T5",
+   "cluster": "5B",
+   "kind": "Schema/contracts library",
+   "capability": "TypeScript schemas with run-time validation; holds the vault note schema and the graph schema",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "colinhacks/zod",
+   "url": "https://github.com/colinhacks/zod",
+   "stars": 44545,
+   "last_commit": "2026-11-22",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": null,
+   "size": 5.65
+  },
+  {
+   "id": "tool:next-js",
+   "type": "tool",
+   "label": "Next.js",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Framework",
+   "capability": "React framework with server routes; the stack of the Agentic OS repo and of Jarvis",
+   "decision_class": "Core v1",
+   "decision": "Core v1",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "vercel/next.js",
+   "url": "https://github.com/vercel/next.js",
+   "stars": 143888,
+   "last_commit": "2026-12-01",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-01",
+   "note": null,
+   "size": 6.16
   }
  ],
  "edges": [
@@ -36673,6 +36893,41 @@
   {
    "source": "0G",
    "target": "tool:just",
+   "type": "contains"
+  },
+  {
+   "source": "3B",
+   "target": "tool:unified",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:g-kit",
+   "type": "contains"
+  },
+  {
+   "source": "6A",
+   "target": "tool:founderos",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:impeccable",
+   "type": "contains"
+  },
+  {
+   "source": "3G",
+   "target": "tool:d3-force",
+   "type": "contains"
+  },
+  {
+   "source": "5B",
+   "target": "tool:zod",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:next-js",
    "type": "contains"
   },
   {

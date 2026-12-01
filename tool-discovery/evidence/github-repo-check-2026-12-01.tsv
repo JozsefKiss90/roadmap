@@ -1,0 +1,7 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+unifiedjs/unified	200	unifiedjs/unified	5054	Parse, inspect, transform, and serialize content with syntax trees
+Bennettxai/FounderOS	200	Bennettxai/FounderOS	1599	An open-source, single-operator business command center: run a one-person operated company as AI-assisted departments (comms, funnel, social, finances, agents, and a knowledge graph) from one live dashboard.
+pbakaus/impeccable	200	pbakaus/impeccable	120099	The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.
+d3/d3-force	200	d3/d3-force	2017	Force-directed graph layout using velocity Verlet integration.
+colinhacks/zod	200	colinhacks/zod	44545	TypeScript-first schema validation with static type inference
+vercel/next.js	200	vercel/next.js	143888	The React Framework
