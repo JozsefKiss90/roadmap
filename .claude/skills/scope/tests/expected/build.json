@@ -1,0 +1,183 @@
+{
+  "effort": "build",
+  "path": ".scratch/build",
+  "commit": "<commit>",
+  "dirty": false,
+  "uncommitted": [],
+  "tickets": [
+    {
+      "number": "01",
+      "slug": "lay-the-ground",
+      "title": "Lay the ground",
+      "file": ".scratch/build/issues/01-lay-the-ground.md",
+      "header": {
+        "line": 1,
+        "end_line": 10
+      },
+      "type": "implementation",
+      "status": "ready-for-agent",
+      "blockers": [],
+      "checklist": {
+        "ticked": 2,
+        "total": 2
+      },
+      "state": "resolved"
+    },
+    {
+      "number": "02",
+      "slug": "first-slice",
+      "title": "First slice",
+      "file": ".scratch/build/issues/02-first-slice.md",
+      "header": {
+        "line": 1,
+        "end_line": 10
+      },
+      "type": "implementation",
+      "status": "ready-for-agent",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 1,
+        "total": 2
+      },
+      "state": "open"
+    },
+    {
+      "number": "03",
+      "slug": "second-slice",
+      "title": "Second slice",
+      "file": ".scratch/build/issues/03-second-slice.md",
+      "header": {
+        "line": 1,
+        "end_line": 9
+      },
+      "type": "implementation",
+      "status": "ready-for-human",
+      "blockers": [
+        "02"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 1
+      },
+      "state": "blocked"
+    },
+    {
+      "number": "03b",
+      "slug": "follow-up",
+      "title": "Follow-up to the ground",
+      "file": ".scratch/build/issues/03b-follow-up.md",
+      "header": {
+        "line": 1,
+        "end_line": 10
+      },
+      "type": "implementation",
+      "status": "done",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 1,
+        "total": 2
+      },
+      "state": "resolved"
+    },
+    {
+      "number": "04",
+      "slug": "last-slice",
+      "title": "Last slice",
+      "file": ".scratch/build/issues/04-last-slice.md",
+      "header": {
+        "line": 1,
+        "end_line": 9
+      },
+      "type": "implementation",
+      "status": "needs-info",
+      "blockers": [
+        "03",
+        "03b"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 1
+      },
+      "state": "blocked"
+    }
+  ],
+  "frontier": [
+    "02"
+  ],
+  "headings": [
+    {
+      "file": ".scratch/build/issues/01-lay-the-ground.md",
+      "level": 1,
+      "text": "01: Lay the ground",
+      "line": 1,
+      "end_line": 16
+    },
+    {
+      "file": ".scratch/build/issues/01-lay-the-ground.md",
+      "level": 2,
+      "text": "Comments",
+      "line": 12,
+      "end_line": 16
+    },
+    {
+      "file": ".scratch/build/issues/01-lay-the-ground.md",
+      "level": 3,
+      "text": "2026-01-02: done",
+      "line": 14,
+      "end_line": 16
+    },
+    {
+      "file": ".scratch/build/issues/02-first-slice.md",
+      "level": 1,
+      "text": "02: First slice",
+      "line": 1,
+      "end_line": 10
+    },
+    {
+      "file": ".scratch/build/issues/03-second-slice.md",
+      "level": 1,
+      "text": "03: Second slice",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/build/issues/03b-follow-up.md",
+      "level": 1,
+      "text": "03b: Follow-up to the ground",
+      "line": 1,
+      "end_line": 10
+    },
+    {
+      "file": ".scratch/build/issues/04-last-slice.md",
+      "level": 1,
+      "text": "04: Last slice",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/build/spec.md",
+      "level": 1,
+      "text": "Spec: a sample build",
+      "line": 1,
+      "end_line": 11
+    },
+    {
+      "file": ".scratch/build/spec.md",
+      "level": 2,
+      "text": "Problem Statement",
+      "line": 5,
+      "end_line": 8
+    },
+    {
+      "file": ".scratch/build/spec.md",
+      "level": 2,
+      "text": "Solution",
+      "line": 9,
+      "end_line": 11
+    }
+  ]
+}

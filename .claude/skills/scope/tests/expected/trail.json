@@ -1,0 +1,217 @@
+{
+  "effort": "trail",
+  "path": ".scratch/trail",
+  "commit": "<commit>",
+  "dirty": false,
+  "uncommitted": [],
+  "tickets": [
+    {
+      "number": "01",
+      "slug": "first-question",
+      "title": "First question",
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 6
+      },
+      "type": "research",
+      "status": "resolved",
+      "blockers": [],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "resolved"
+    },
+    {
+      "number": "02",
+      "slug": "second-question",
+      "title": "Second question",
+      "file": ".scratch/trail/issues/02-second-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 5
+      },
+      "type": "grilling",
+      "status": "claimed",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "claimed"
+    },
+    {
+      "number": "03",
+      "slug": "third-question",
+      "title": "Third question",
+      "file": ".scratch/trail/issues/03-third-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 5
+      },
+      "type": "prototype",
+      "status": "open",
+      "blockers": [
+        "01",
+        "02"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "blocked"
+    },
+    {
+      "number": "04",
+      "slug": "fourth-question",
+      "title": "Fourth question",
+      "file": ".scratch/trail/issues/04-fourth-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 5
+      },
+      "type": "research",
+      "status": "open",
+      "blockers": [
+        "01"
+      ],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "open"
+    },
+    {
+      "number": "05",
+      "slug": "fifth-question",
+      "title": "Fifth question",
+      "file": ".scratch/trail/issues/05-fifth-question.md",
+      "header": {
+        "line": 1,
+        "end_line": 5
+      },
+      "type": "task",
+      "status": "open",
+      "blockers": [],
+      "checklist": {
+        "ticked": 0,
+        "total": 0
+      },
+      "state": "open"
+    }
+  ],
+  "frontier": [
+    "04",
+    "05"
+  ],
+  "headings": [
+    {
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "level": 1,
+      "text": "01: First question",
+      "line": 1,
+      "end_line": 23
+    },
+    {
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "level": 2,
+      "text": "Question",
+      "line": 8,
+      "end_line": 16
+    },
+    {
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "level": 2,
+      "text": "Answer",
+      "line": 17,
+      "end_line": 23
+    },
+    {
+      "file": ".scratch/trail/issues/01-first-question.md",
+      "level": 3,
+      "text": "Evidence",
+      "line": 21,
+      "end_line": 23
+    },
+    {
+      "file": ".scratch/trail/issues/02-second-question.md",
+      "level": 1,
+      "text": "02: Second question",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/02-second-question.md",
+      "level": 2,
+      "text": "Question",
+      "line": 7,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/03-third-question.md",
+      "level": 1,
+      "text": "03: Third question",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/03-third-question.md",
+      "level": 2,
+      "text": "Question",
+      "line": 7,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/04-fourth-question.md",
+      "level": 1,
+      "text": "04: Fourth question",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/04-fourth-question.md",
+      "level": 2,
+      "text": "Question",
+      "line": 7,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/05-fifth-question.md",
+      "level": 1,
+      "text": "05: Fifth question",
+      "line": 1,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/issues/05-fifth-question.md",
+      "level": 2,
+      "text": "Question",
+      "line": 7,
+      "end_line": 9
+    },
+    {
+      "file": ".scratch/trail/map.md",
+      "level": 1,
+      "text": "Map: a sample trail",
+      "line": 1,
+      "end_line": 11
+    },
+    {
+      "file": ".scratch/trail/map.md",
+      "level": 2,
+      "text": "Destination",
+      "line": 5,
+      "end_line": 8
+    },
+    {
+      "file": ".scratch/trail/map.md",
+      "level": 2,
+      "text": "Decisions so far",
+      "line": 9,
+      "end_line": 11
+    }
+  ]
+}

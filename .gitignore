@@ -46,3 +46,5 @@ offtopic
 .scratch/rm-ai-adoption/
 
 .claude/worktrees
+# Scope pages and other Archify output (disposable; see .claude/skills/scope)
+.archify/
