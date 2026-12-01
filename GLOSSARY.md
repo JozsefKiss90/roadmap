@@ -343,3 +343,21 @@ _Avoid_: Theme, mode, colour scheme
 **View**:
 A distinct spatial arrangement of the map.
 _Avoid_: Layout, mode
+
+### Scope pages
+
+**Effort**:
+One piece of work in the issue tracker, with everything written for it kept together: its tickets, specs, wayfinding map and research, whichever of them it has. It is not a ticket, which is one unit of work inside it, and not its wayfinding map, which is one file of it.
+_Avoid_: Feature, project, epic, initiative
+
+**Wayfinding map**:
+The file in which an effort keeps its destination, its decisions so far and what is not yet specified. An effort has one or none. It is not the map.
+_Avoid_: Map (that is the presentation of the framework), plan, roadmap
+
+**Scope packet**:
+The facts a program reads from one effort, the same on every reading: its tickets with their statuses and blockers, its headings, its links and its faults. Nothing in it comes from a model. It is not a scope page: a partner does not read it, a scope page is drawn from it.
+_Avoid_: Context, snapshot (that is the matrix snapshot), bundle, payload
+
+**Scope page**:
+A disposable page or list drawn from a scope packet to answer one question about an effort, such as what can be picked up next. It is thrown away after use and changes nothing in the effort. It is not the map or Jarvis, which show the framework and its tools and not the work in progress, and it is not a lens, which re-colours the map.
+_Avoid_: Lens, view (that is an arrangement of the map), dashboard, report
