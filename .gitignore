@@ -48,3 +48,5 @@ offtopic
 .claude/worktrees
 # Scope pages and other Archify output (disposable; see .claude/skills/scope)
 .archify/
+# Per-effort Graphify graphs for scope pages (disposable; see .claude/skills/scope/graph.md)
+.scope-graphs/

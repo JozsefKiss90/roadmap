@@ -1,0 +1,471 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.124"
+  },
+  "nodes": [
+    {
+      "id": "scratch_trail_issues_01_first_question",
+      "label": "01-first-question.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "01-first-question.md",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_map",
+      "label": "map.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "map.md",
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_map_decisions_so_far",
+      "label": "Decisions so far",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "decisions so far",
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L9"
+    },
+    {
+      "id": "scratch_trail_map_destination",
+      "label": "Destination",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "destination",
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L5"
+    },
+    {
+      "id": "scratch_trail_map_map_a_sample_trail",
+      "label": "Map: a sample trail",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "map: a sample trail",
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_01_first_question_01_first_question",
+      "label": "01: First question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "01: first question",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_01_first_question_answer",
+      "label": "Answer",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "answer",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L17"
+    },
+    {
+      "id": "scratch_trail_issues_01_first_question_evidence",
+      "label": "Evidence",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "evidence",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L21"
+    },
+    {
+      "id": "scratch_trail_issues_01_first_question_question",
+      "label": "Question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "question",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L8"
+    },
+    {
+      "id": "scratch_trail_issues_02_second_question",
+      "label": "02-second-question.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "02-second-question.md",
+      "source_file": ".scratch/trail/issues/02-second-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_02_second_question_02_second_question",
+      "label": "02: Second question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "02: second question",
+      "source_file": ".scratch/trail/issues/02-second-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_02_second_question_question",
+      "label": "Question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "question",
+      "source_file": ".scratch/trail/issues/02-second-question.md",
+      "source_location": "L7"
+    },
+    {
+      "id": "scratch_trail_issues_03_third_question",
+      "label": "03-third-question.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "03-third-question.md",
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_03_third_question_03_third_question",
+      "label": "03: Third question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "03: third question",
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_03_third_question_question",
+      "label": "Question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "question",
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L7"
+    },
+    {
+      "id": "scratch_trail_issues_04_fourth_question",
+      "label": "04-fourth-question.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "04-fourth-question.md",
+      "source_file": ".scratch/trail/issues/04-fourth-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_04_fourth_question_04_fourth_question",
+      "label": "04: Fourth question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "04: fourth question",
+      "source_file": ".scratch/trail/issues/04-fourth-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_04_fourth_question_question",
+      "label": "Question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "question",
+      "source_file": ".scratch/trail/issues/04-fourth-question.md",
+      "source_location": "L7"
+    },
+    {
+      "id": "scratch_trail_issues_05_fifth_question",
+      "label": "05-fifth-question.md",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "05-fifth-question.md",
+      "source_file": ".scratch/trail/issues/05-fifth-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_05_fifth_question_05_fifth_question",
+      "label": "05: Fifth question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "05: fifth question",
+      "source_file": ".scratch/trail/issues/05-fifth-question.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_trail_issues_05_fifth_question_question",
+      "label": "Question",
+      "_origin": "ast",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "question",
+      "source_file": ".scratch/trail/issues/05-fifth-question.md",
+      "source_location": "L7"
+    },
+    {
+      "id": "scratch_trail_issues_01_first_question_trailhead",
+      "label": "Trailhead",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "trailhead",
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L19",
+      "source_url": null
+    },
+    {
+      "id": "scratch_trail_issues_03_third_question_climb",
+      "label": "Climb",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "climb",
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L9",
+      "source_url": null
+    },
+    {
+      "id": "scratch_trail_map_trail_end",
+      "label": "Trail end",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "contributor": null,
+      "file_type": "concept",
+      "norm_label": "trail end",
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L7",
+      "source_url": null
+    }
+  ],
+  "links": [
+    {
+      "source": "scratch_trail_issues_01_first_question",
+      "target": "scratch_trail_issues_01_first_question_01_first_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_01_first_question_01_first_question",
+      "target": "scratch_trail_issues_01_first_question_answer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_01_first_question_01_first_question",
+      "target": "scratch_trail_issues_01_first_question_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_01_first_question_answer",
+      "target": "scratch_trail_issues_01_first_question_evidence",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_02_second_question",
+      "target": "scratch_trail_issues_02_second_question_02_second_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/02-second-question.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_02_second_question_02_second_question",
+      "target": "scratch_trail_issues_02_second_question_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/02-second-question.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_03_third_question",
+      "target": "scratch_trail_issues_03_third_question_03_third_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_03_third_question_03_third_question",
+      "target": "scratch_trail_issues_03_third_question_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_04_fourth_question",
+      "target": "scratch_trail_issues_04_fourth_question_04_fourth_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/04-fourth-question.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_04_fourth_question_04_fourth_question",
+      "target": "scratch_trail_issues_04_fourth_question_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/04-fourth-question.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_05_fifth_question",
+      "target": "scratch_trail_issues_05_fifth_question_05_fifth_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/05-fifth-question.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_05_fifth_question_05_fifth_question",
+      "target": "scratch_trail_issues_05_fifth_question_question",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/05-fifth-question.md",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_map",
+      "target": "scratch_trail_map_map_a_sample_trail",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_map_map_a_sample_trail",
+      "target": "scratch_trail_map_destination",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_map_map_a_sample_trail",
+      "target": "scratch_trail_map_decisions_so_far",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_01_first_question",
+      "target": "scratch_trail_map",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_01_first_question_answer",
+      "target": "scratch_trail_issues_01_first_question_trailhead",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".scratch/trail/issues/01-first-question.md",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_issues_03_third_question_climb",
+      "target": "scratch_trail_issues_01_first_question_trailhead",
+      "relation": "conceptually_related_to",
+      "_origin": "semantic",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": ".scratch/trail/issues/03-third-question.md",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "scratch_trail_map_trail_end",
+      "target": "scratch_trail_issues_03_third_question_climb",
+      "relation": "semantically_similar_to",
+      "_origin": "semantic",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.2,
+      "source_file": ".scratch/trail/map.md",
+      "source_location": "L7",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}
