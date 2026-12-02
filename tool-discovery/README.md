@@ -14,6 +14,18 @@ Then check the result with `npm run validate` in `framework-map/`. From that fol
 
 The generator stops without writing anything if it cannot translate a cell. It names each problem and its CSV row.
 
+## Tools that hold state
+
+The generator also stops without writing anything if `tool-state.json` lists a tool that the CSV has no row for. It names each missing ID. A tool that is implemented or retired in the Agentic OS vault holds state, so its row cannot be deleted here.
+
+- **No file** means no tool holds state. The generator runs as it does without one.
+- **The file is written** by `export-state --out tool-discovery/tool-state.json` in the Agentic OS repo. Never write it by hand.
+- **The generator reads** `version`, and `id` and `status` of each entry in `tools`. It ignores every other key. An entry whose status is `catalogued` holds no state.
+- **`tools` has one of two shapes.** It is an object whose keys are the tool IDs, or a list of entries that each have `id`. The spec says "keyed by id" and does not choose between them, so the generator reads both.
+- **It reads version 1.** Any other `version` stops it with a message.
+- **The graph does not depend on the file.** Nothing from it reaches `tool-framework.graph.json`, the CSV or the spreadsheet.
+- **Pass `--state PATH`** to read the file from another place.
+
 ## Which files are edited by hand
 
 | File | Edited by | Holds |
@@ -24,6 +36,7 @@ The generator stops without writing anything if it cannot translate a cell. It n
 | `overlaps.json` | Hand | Groups of tools that do the same job, by tool ID |
 | `vocabulary.json` | Hand | The allowed kind, decision class, hosting, value stream and gate values |
 | `tool-framework.graph.json` | Generator | The graph the map reads. Never edit it. |
+| `tool-state.json` | Generator (Agentic OS repo) | The tools that hold state. Written by that repo's `export-state` command. Never edit it. It may be absent. |
 | `evidence/` | Repository check | What was read from GitHub, kept as a record |
 
 `Agentic OS tool matrix.xlsx` at the repository root is an export of the CSV. Edits made there are lost.

@@ -282,6 +282,99 @@ class Command(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertFalse((self.folder / "graph.json").exists())
 
+    def state_file(self, content):
+        path = self.folder / "tool-state.json"
+        path.write_text(json.dumps(content), encoding="utf-8")
+        return path
+
+    def test_a_matrix_lacking_a_tool_that_holds_state_fails_with_each_id_and_writes_nothing(self):
+        state = self.state_file({"version": 1, "tools": [
+            {"id": "ghost-one", "status": "implemented"},
+            {"id": "openevolve", "status": "implemented"},
+            {"id": "ghost-two", "status": "retired"},
+        ]})
+        out = self.folder / "graph.json"
+        result = run_generator("--out", out, "--state", state)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2 problem(s)", result.stderr)
+        self.assertIn("'ghost-one' (implemented)", result.stderr)
+        self.assertIn("'ghost-two' (retired)", result.stderr)
+        self.assertNotIn("openevolve", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(out.exists())
+
+    def test_a_tool_state_file_keyed_by_id_is_read_the_same_as_a_list_of_entries(self):
+        out = self.folder / "graph.json"
+        state = self.state_file({"version": 1, "tools": {
+            "ghost-one": {"status": "implemented", "moved_on": "2026-12-01"},
+            "openevolve": {"status": "implemented"},
+            "ghost-two": {"status": "retired", "replaced_by": "openevolve"},
+            "ghost-three": {"status": "catalogued"},
+        }})
+        result = run_generator("--out", out, "--state", state)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2 problem(s)", result.stderr)
+        self.assertIn("'ghost-one' (implemented)", result.stderr)
+        self.assertIn("'ghost-two' (retired)", result.stderr)
+        self.assertNotIn("ghost-three", result.stderr)
+        self.assertNotIn("openevolve", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(out.exists())
+
+        state = self.state_file({"version": 1, "tools": {"openevolve": {"status": "retired", "later": 1}}})
+        result = run_generator("--out", out, "--state", state)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(out.exists())
+
+    def test_without_a_tool_state_file_no_tool_holds_state(self):
+        out = self.folder / "graph.json"
+        result = run_generator("--out", out, "--state", self.folder / "absent.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(out.exists())
+
+    def test_keys_the_guard_does_not_know_are_ignored_and_the_graph_is_the_same(self):
+        state = self.state_file({
+            "version": 1, "vault_commit": "abc123", "matrix_commit": "def456", "later": {"any": "thing"},
+            "tools": [{"id": "openevolve", "status": "retired", "moved_on": "2026-12-01",
+                       "presence": "absent", "replaced_by": "ghost", "later": ["x"]}],
+        })
+        with_state, without = self.folder / "with.json", self.folder / "without.json"
+        result = run_generator("--out", with_state, "--date", "2026-01-02", "--state", state)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            run_generator("--out", without, "--date", "2026-01-02", "--state", self.folder / "absent.json").returncode, 0)
+        self.assertEqual(with_state.read_bytes(), without.read_bytes())
+
+    def test_a_tool_state_file_version_the_generator_cannot_read_stops_it_with_a_message(self):
+        out = self.folder / "graph.json"
+        for version in (2, "1", None):
+            state = self.state_file({"version": version, "tools": {"ghost": "a later shape"}})
+            result = run_generator("--out", out, "--state", state)
+            self.assertEqual(result.returncode, 1, version)
+            self.assertIn("tool-state.json", result.stderr)
+            self.assertIn(f"version {version!r}", result.stderr)
+            self.assertIn("reads version 1", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(out.exists())
+
+    def test_a_listed_tool_that_is_only_catalogued_holds_no_state(self):
+        state = self.state_file({"version": 1, "tools": [{"id": "no-such-tool", "status": "catalogued"}]})
+        result = run_generator("--out", self.folder / "graph.json", "--state", state)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_tool_state_file_that_cannot_be_read_fails_with_its_path_and_no_traceback(self):
+        out = self.folder / "graph.json"
+        for content in ("{", "[]", '{"version": 1}', '{"version": 1, "tools": {"openevolve": {}}}',
+                        '{"version": 1, "tools": ["openevolve"]}', '{"version": 1, "tools": [{"id": "openevolve"}]}',
+                        '{"version": 1, "tools": {"openevolve": "retired"}}', '{"version": 1, "tools": "openevolve"}'):
+            state = self.folder / "tool-state.json"
+            state.write_text(content, encoding="utf-8")
+            result = run_generator("--out", out, "--state", state)
+            self.assertEqual(result.returncode, 1, content)
+            self.assertIn("tool-state.json", result.stderr, content)
+            self.assertNotIn("Traceback", result.stderr, content)
+            self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

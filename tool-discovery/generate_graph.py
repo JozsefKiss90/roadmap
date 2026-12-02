@@ -1,10 +1,11 @@
 """Generates the graph JSON from the tool matrix CSV.
 
-Usage: python tool-discovery/generate_graph.py [--date YYYY-MM-DD] [--out PATH]
+Usage: python tool-discovery/generate_graph.py [--date YYYY-MM-DD] [--state PATH] [--out PATH]
 
 Reads tool-matrix.csv, clusters.json, needs.json and overlaps.json from this
-folder and writes tool-framework.graph.json beside them. README.md in this
-folder says which of these files are edited by hand. Standard library only.
+folder and writes tool-framework.graph.json beside them. If tool-state.json
+is there, it refuses a matrix that lacks a tool that file lists. README.md in
+this folder says which of these files are edited by hand. Standard library only.
 """
 import argparse
 import csv
@@ -37,6 +38,9 @@ STREAMS = [
     ("Trade", "Trading"),
 ]
 PHASES = ["P0", "P1", "P2", "P3", "P4"]
+
+# The version of the tool state file this generator can read.
+TOOL_STATE_VERSION = 1
 
 COLUMNS = [
     "Tool", "Tier", "Cluster", "Decision class", "Needs", "Used by", "Capability", "Kind",
@@ -353,6 +357,49 @@ def read_json(path, *keys):
     return content
 
 
+def tool_state_entries(tools, path):
+    """Returns the (id, status) pair of each entry in the tool state file's 'tools'.
+
+    The spec says the entries are "keyed by id". That reads as an object whose
+    keys are the IDs, or as a list of entries that each carry an 'id'. Both are
+    accepted, so the guard does not depend on which one export-state writes.
+    """
+    if isinstance(tools, dict):
+        pairs = [(tool_id, entry) for tool_id, entry in tools.items()]
+    elif isinstance(tools, list) and all(isinstance(entry, dict) and "id" in entry for entry in tools):
+        pairs = [(entry["id"], entry) for entry in tools]
+    else:
+        pairs = [(None, None)]
+    if not all(isinstance(entry, dict) and "status" in entry for _, entry in pairs):
+        raise GeneratorError([
+            f"{path}: 'tools' must be an object keyed by tool ID, or a list of entries that each have 'id'. "
+            "Each entry must have 'status'."
+        ])
+    return [(tool_id, entry["status"]) for tool_id, entry in pairs]
+
+
+def check_tool_state(rows, path):
+    """Refuses a matrix that lacks a tool the tool state file at `path` lists as holding state."""
+    if not path.exists():
+        return  # no export yet: no tool holds state
+    state = read_json(path, "version", "tools")
+    version = state["version"]
+    if type(version) is not int or version != TOOL_STATE_VERSION:
+        raise GeneratorError([
+            f"{path}: is version {version!r}, and this generator reads version {TOOL_STATE_VERSION}. "
+            "Update the roadmap repo's generator, or export the file again."
+        ])
+    matrix_ids = {row["ID"] for row in rows}
+    problems = [
+        f"{path}: lists {tool_id!r} ({status}), but the CSV has no row with that ID. "
+        "A tool that holds state cannot be removed from the matrix."
+        for tool_id, status in tool_state_entries(state["tools"], path)
+        if status != "catalogued" and tool_id not in matrix_ids
+    ]
+    if problems:
+        raise GeneratorError(problems)
+
+
 def iso_date(text):
     return datetime.date.fromisoformat(text).isoformat()
 
@@ -363,19 +410,23 @@ def main(argv=None):
     parser.add_argument("--clusters", type=Path, default=HERE / "clusters.json")
     parser.add_argument("--needs", type=Path, default=HERE / "needs.json")
     parser.add_argument("--overlaps", type=Path, default=HERE / "overlaps.json")
+    parser.add_argument("--state", type=Path, default=HERE / "tool-state.json",
+                        help="the tool state file exported by the Agentic OS repo; it may be absent")
     parser.add_argument("--out", type=Path, default=HERE / "tool-framework.graph.json")
     parser.add_argument("--date", type=iso_date, default=datetime.date.today().isoformat(),
                         help="generation date for the metadata (default: today)")
     args = parser.parse_args(argv)
 
     try:
+        rows = read_rows(args.csv)
         graph = build_graph(
-            read_rows(args.csv),
+            rows,
             read_json(args.clusters, "tiers", "clusters"),
             read_json(args.needs, "needs")["needs"],
             read_json(args.overlaps, "groups")["groups"],
             args.date,
         )
+        check_tool_state(rows, args.state)
     except KeyError as error:
         print(f"Cannot generate the graph: an entry in an input file lacks the field {error}.", file=sys.stderr)
         return 1
