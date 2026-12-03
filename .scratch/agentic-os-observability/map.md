@@ -48,7 +48,7 @@ A spec for the first observability increment of the Agentic OS: the Markdown Eng
 - **SQLite index**: a derived, uncommitted index built from the matrix snapshot and the vault, planned as the first use of storage in the next increment. Still open: its tables, when it is rebuilt and which routes read it. All reads already go through one module so it can slot in.
 - **Kind colours and shapes**: the Obelisk has no colours for the five node kinds. Chosen in the direction stage of the Agentic OS repo's design loop.
 - **A 3D layer in Jarvis**: a crystal or particle layer behind the radial, as the Jarvis references have. Decorative, and after this increment.
-- **Spec assembly**: how the closed decisions are laid out as the final spec, and which repo it lands in.
+- **Spec assembly**: the Markdown Engine half is written as [spec-markdown-engine.md](spec-markdown-engine.md) (2026-12-01). The Jarvis half can now be written: ticket 08 settled the layout (variant A, catalogued stars dimmed) on 2026-12-03. Still open: which repo the specs land in once the Agentic OS repo exists.
 
 ## Out of scope
 
