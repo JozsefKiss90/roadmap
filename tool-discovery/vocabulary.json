@@ -309,7 +309,8 @@
       "Structured job file",
       "Structured result format",
       "Tool discovery source",
-      "Typed execution artifact"
+      "Typed execution artifact",
+      "Asset store"
     ],
     "Internal build": [
       "Internal build",

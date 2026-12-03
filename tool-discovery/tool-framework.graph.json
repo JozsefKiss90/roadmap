@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-12-01",
+  "generated": "2026-12-03",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 842,
+   "tools": 850,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1670
+   "edges": 1682
   },
   "edge_types": [
    "contains",
@@ -391,7 +391,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Guarded: credentials",
-   "tools": 14,
+   "tools": 15,
    "layout": {
     "z": 0,
     "sector": 5,
@@ -786,7 +786,7 @@
    "hosting": "Spoke",
    "stream": "Build",
    "gate": "None",
-   "tools": 15,
+   "tools": 18,
    "layout": {
     "z": 3,
     "sector": 4,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 34,
+   "tools": 36,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -917,7 +917,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 17,
+   "tools": 18,
    "layout": {
     "z": 3,
     "sector": 10,
@@ -1067,7 +1067,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Admission review",
-   "tools": 8,
+   "tools": 9,
    "layout": {
     "z": 4,
     "sector": 5,
@@ -5821,7 +5821,7 @@
    "tier": "T6",
    "cluster": "6E",
    "kind": "App",
-   "capability": "Annotate agent plans, specs and diffs and send the feedback back; no licence file found",
+   "capability": "Annotate agent plans, specs and diffs and send the feedback back",
    "decision_class": "Optional / benchmark",
    "decision": "Optional / benchmark",
    "decision_source": "Proposed here",
@@ -5834,16 +5834,16 @@
    ],
    "hosting": "Hub",
    "stream": "OS",
-   "gate": "Licence check",
+   "gate": "None",
    "origin": "tools.md",
    "repo": "backnotprop/plannotator",
    "url": "https://github.com/backnotprop/plannotator",
-   "stars": 12518,
-   "last_commit": "2026-11-16",
-   "licence": "Not found at default path",
-   "verification": "Verified 2026-11-17",
-   "note": null,
-   "size": 5.1
+   "stars": 16315,
+   "last_commit": "2026-12-03",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-03",
+   "note": "Apache-2.0 licence file added since 2026-11-17.",
+   "size": 5.21
   },
   {
    "id": "tool:ralph-loop-plugin",
@@ -11708,6 +11708,37 @@
    "size": 4.06
   },
   {
+   "id": "tool:lcm-x",
+   "type": "tool",
+   "label": "LCM-X",
+   "tier": "T4",
+   "cluster": "4F",
+   "kind": "Plugin",
+   "capability": "Hermes Agent plug-in that keeps every turn in a local searchable store instead of compacting it away",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "electricsheephq/lcm-x",
+   "url": "https://github.com/electricsheephq/lcm-x",
+   "stars": 859,
+   "last_commit": "2026-12-03",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-03",
+   "note": "Selected as Hermes context engine (context.engine lcm-x); cloud embeddings and reranking are optional.",
+   "size": 3.93
+  },
+  {
    "id": "tool:dataview",
    "type": "tool",
    "label": "Dataview",
@@ -15506,12 +15537,12 @@
    "origin": "Discovery",
    "repo": "ahujasid/mcp-for-blender",
    "url": "https://github.com/ahujasid/mcp-for-blender",
-   "stars": 34663,
-   "last_commit": "2026-11-15",
-   "licence": "MIT",
-   "verification": "Verified 2026-11-17",
-   "note": "Moved from ahujasid/blender-mcp.",
-   "size": 5.54
+   "stars": 37002,
+   "last_commit": "2026-12-03",
+   "licence": "GPL-3.0",
+   "verification": "Verified 2026-12-03",
+   "note": "Moved from ahujasid/blender-mcp. Licence changed from MIT to GPL-3.0.",
+   "size": 5.57
   },
   {
    "id": "tool:react-three-fiber",
@@ -18014,6 +18045,38 @@
    "verification": "Verified 2026-11-29",
    "note": "No commits since Jun 2026.",
    "size": 3.25
+  },
+  {
+   "id": "tool:aigoat",
+   "type": "tool",
+   "label": "AIGoat",
+   "tier": "T3",
+   "cluster": "3K",
+   "kind": "App (self-hosted)",
+   "capability": "Deliberately vulnerable local playground with labs and CTFs for LLM red teaming: prompt injection, RAG poisoning, agents and MCP",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "M"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "AISecurityConsortium/AIGoat",
+   "url": "https://github.com/AISecurityConsortium/AIGoat",
+   "stars": 558,
+   "last_commit": "2026-10-18",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-03",
+   "note": "Vulnerable by design: run it in a sandbox, off the hub network.",
+   "size": 3.75
   },
   {
    "id": "tool:ccxt",
@@ -27492,6 +27555,37 @@
    "size": 4.54
   },
   {
+   "id": "tool:bbot",
+   "type": "tool",
+   "label": "BBOT",
+   "tier": "T0",
+   "cluster": "0F",
+   "kind": "CLI",
+   "capability": "Recursive OSINT and attack-surface scanner: subdomains, ports, web and cloud findings",
+   "decision_class": "Delay / guarded",
+   "decision": "Delay / guarded",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Guarded: authorised targets only",
+   "origin": "Discovery",
+   "repo": "blacklanternsecurity/bbot",
+   "url": "https://github.com/blacklanternsecurity/bbot",
+   "stars": 11448,
+   "last_commit": "2026-12-02",
+   "licence": "AGPL-3.0",
+   "verification": "Verified 2026-12-03",
+   "note": "Scan only domains you own or are authorised to test.",
+   "size": 5.06
+  },
+  {
    "id": "tool:uv",
    "type": "tool",
    "label": "uv",
@@ -28548,6 +28642,69 @@
    "size": 4.3
   },
   {
+   "id": "tool:unity-mcp",
+   "type": "tool",
+   "label": "Unity MCP",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "MCP server",
+   "capability": "Lets an agent drive the Unity Editor: scenes, assets, scripts and tests",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review (mcp-auditor)",
+   "origin": "Discovery",
+   "repo": "CoplayDev/unity-mcp",
+   "url": "https://github.com/CoplayDev/unity-mcp",
+   "stars": 16399,
+   "last_commit": "2026-11-17",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-03",
+   "note": "Does the same job for Unity as Blender MCP and Godot MCP do for their editors.",
+   "size": 5.21
+  },
+  {
+   "id": "tool:steven-mcfarlane-design",
+   "type": "tool",
+   "label": "Steven McFarlane Design",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Asset store",
+   "capability": "Paid video and sound packs: VHS, CRT, Super 8 and glitch textures and minimal loops in 4K ProRes",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Cloud",
+   "stream": "GTM",
+   "gate": "Licence check",
+   "origin": "Discovery",
+   "repo": null,
+   "url": null,
+   "stars": null,
+   "last_commit": null,
+   "licence": null,
+   "verification": "Page seen 2026-12-03",
+   "note": "Paid shop; no repository. Page: stevenmcfarlane.design. Files are for manual editing in Premiere, After Effects, Resolve or Final Cut.",
+   "size": 1
+  },
+  {
    "id": "tool:zod",
    "type": "tool",
    "label": "zod",
@@ -28609,6 +28766,100 @@
    "verification": "Verified 2026-12-01",
    "note": null,
    "size": 6.16
+  },
+  {
+   "id": "tool:unslop-anything",
+   "type": "tool",
+   "label": "unslop-anything",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Skill",
+   "capability": "Agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps and websites",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Build",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "erkamyaman/unslop-anything",
+   "url": "https://github.com/erkamyaman/unslop-anything",
+   "stars": 2558,
+   "last_commit": "2026-12-02",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-03",
+   "note": "Overlaps Impeccable on UI critique.",
+   "size": 4.41
+  },
+  {
+   "id": "tool:figcraft",
+   "type": "tool",
+   "label": "FigCraft",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "App (desktop)",
+   "capability": "Open-source native app for interface design and prototyping: frames, auto layout, components, variables",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Spoke",
+   "stream": "Build",
+   "gate": "Legal review: cloning third-party products",
+   "origin": "Discovery",
+   "repo": "storytold/figcraft",
+   "url": "https://github.com/storytold/figcraft",
+   "stars": 5697,
+   "last_commit": "2026-12-03",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-03",
+   "note": "Clean-room reimplementation of Figma-style workflows in Rust; part of ArtCraft. Overlaps Penpot.",
+   "size": 4.76
+  },
+  {
+   "id": "tool:fox-rockett-studio",
+   "type": "tool",
+   "label": "Fox Rockett Studio",
+   "tier": "T3",
+   "cluster": "3E",
+   "kind": "Asset store",
+   "capability": "Paid design assets: vectors, display fonts, gradients, textures and PSD layout templates",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Cloud",
+   "stream": "Build",
+   "gate": "Licence check",
+   "origin": "Discovery",
+   "repo": null,
+   "url": null,
+   "stars": null,
+   "last_commit": null,
+   "licence": null,
+   "verification": "Page seen 2026-12-03",
+   "note": "Paid shop; no repository. Page: foxrockettstudio.com. Commercial and extended licences are sold separately.",
+   "size": 1
   },
   {
    "id": "tool:yaml",
@@ -32847,6 +33098,11 @@
    "type": "contains"
   },
   {
+   "source": "4F",
+   "target": "tool:lcm-x",
+   "type": "contains"
+  },
+  {
    "source": "4G",
    "target": "tool:dataview",
    "type": "contains"
@@ -34656,6 +34912,17 @@
    "source": "3K",
    "target": "tool:agentic-sdlc-handbook",
    "type": "contains"
+  },
+  {
+   "source": "3K",
+   "target": "tool:aigoat",
+   "type": "contains"
+  },
+  {
+   "source": "tool:aigoat",
+   "target": "N10",
+   "type": "serves",
+   "best_fit": false
   },
   {
    "source": "3L",
@@ -36821,6 +37088,17 @@
    "best_fit": true
   },
   {
+   "source": "0F",
+   "target": "tool:bbot",
+   "type": "contains"
+  },
+  {
+   "source": "tool:bbot",
+   "target": "N29",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "0G",
    "target": "tool:uv",
    "type": "contains"
@@ -37015,6 +37293,28 @@
    "type": "contains"
   },
   {
+   "source": "3G",
+   "target": "tool:unity-mcp",
+   "type": "contains"
+  },
+  {
+   "source": "tool:unity-mcp",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:steven-mcfarlane-design",
+   "type": "contains"
+  },
+  {
+   "source": "tool:steven-mcfarlane-design",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "5B",
    "target": "tool:zod",
    "type": "contains"
@@ -37022,6 +37322,21 @@
   {
    "source": "3E",
    "target": "tool:next-js",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:unslop-anything",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:figcraft",
+   "type": "contains"
+  },
+  {
+   "source": "3E",
+   "target": "tool:fox-rockett-studio",
    "type": "contains"
   },
   {

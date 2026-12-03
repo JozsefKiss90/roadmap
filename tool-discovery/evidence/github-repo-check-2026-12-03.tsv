@@ -1,0 +1,9 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+CoplayDev/unity-mcp	200	CoplayDev/unity-mcp	16399	Unity MCP acts as a bridge between AI assistants and your Unity Editor. Give your LLM tools to manage assets, control scenes, edit scripts, and automate tasks within Unity.
+ahujasid/mcp-for-blender	200	ahujasid/mcp-for-blender	37002	Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.
+electricsheephq/lcm-x	200	electricsheephq/lcm-x	859	Lossless memory for Hermes Agent: every turn kept in a local store, not compacted away, and searchable by your agent.
+erkamyaman/unslop-anything	200	erkamyaman/unslop-anything	2559	Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites.
+AISecurityConsortium/AIGoat	200	AISecurityConsortium/AIGoat	558	AIGoat - Open-source AI security playground for hands-on LLM red teaming. Explore prompt injection, RAG poisoning, AI agents, MCP security, and OWASP Top 10 for LLM Applications through practical attack labs, CTF challenges, and progressive defenses all running locally.
+blacklanternsecurity/bbot	200	blacklanternsecurity/bbot	11448	The recursive internet scanner for hackers. 🧡
+storytold/figcraft	200	storytold/figcraft	5697	FigCraft: interface design and prototyping; an open-source, clean-room reimplementation of collaborative design workflows in pure Rust
+backnotprop/plannotator	200	backnotprop/plannotator	16315	The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click. 
