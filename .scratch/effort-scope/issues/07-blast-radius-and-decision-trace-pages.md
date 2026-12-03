@@ -12,7 +12,7 @@ Both reuse the grounding rules and the treatment for inferred relations unchange
 **Status:** ready-for-agent
 
 - [x] Blast radius lists what depends on the named concept, each item with its file and heading
-- [ ] The list is ordered by how directly each item depends on the concept
+- [x] The list is ordered by how directly each item depends on the concept
 - [x] A concept name that matches several things lists the candidates and draws no page
 - [x] A concept name that matches nothing says so plainly and draws no page
 - [x] Decision trace follows a decision from its ticket answer to its map line and to each spec section that links to the ticket

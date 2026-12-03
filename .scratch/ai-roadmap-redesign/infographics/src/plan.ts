@@ -4,7 +4,7 @@
  * this is its build, and the check fails a built page whose number, id or act the plan does not give.
  */
 import type { Grade } from './ledger.ts';
-import tasksHaveMoved from '../../diagrams/12-tasks-have-moved.html?raw';
+import tasksHaveMoved from '../../diagrams/13-tasks-have-moved.html?raw';
 import type { Scene3D } from './three/Drawing3D.tsx';
 import { fewInputsUnderEverything } from './pages/few-inputs-under-everything/page.ts';
 import { SHIFT_PAGES } from './pages/shift.ts';
@@ -12,7 +12,7 @@ import { EXPOSURE_PAGES } from './exposure.ts';
 import { visibleIsAFifth } from './pages/visible-is-a-fifth/page.ts';
 import { INSIDE_WORK_PAGES } from './inside-work.ts';
 import { MARKETS_PAGES } from './pages/markets.ts';
-import sustainableZoneMoves from '../../diagrams/19-sustainable-zone-moves.html?raw';
+import sustainableZoneMoves from '../../diagrams/20-sustainable-zone-moves.html?raw';
 import { PLAN_ACT_PAGES } from './plan-act.ts';
 import { whatKeepsItInBalance } from './pages/what-keeps-it-in-balance/page.ts';
 
@@ -65,7 +65,7 @@ export const PAGES: PageSpec[] = [
   ...SHIFT_PAGES,
   {
     id: 'tasks-have-moved',
-    number: 12,
+    number: 13,
     act: 'inside-work',
     headline: ['Tasks have already moved: ', { claim: 'wo-trend', text: 'less physical work, more repetition, reading and problem solving' }],
     lede: [
@@ -85,7 +85,7 @@ export const PAGES: PageSpec[] = [
   whatKeepsItInBalance,
   {
     id: 'sustainable-zone-moves',
-    number: 19,
+    number: 20,
     act: 'balance',
     headline: ['The sustainable zone holds only while ', { claim: 'brief-zone-condition', text: 'adjustment keeps pace with displacement' }],
     lede: [

@@ -1,9 +1,9 @@
 /**
- * Draws the standalone sources of pages 13 and 14, the rest of the Inside work act (ticket 08), into
+ * Draws the standalone sources of pages 14 and 15, the rest of the Inside work act (ticket 08), into
  * ../diagrams/, from the claims ledger. scripts/draw.ts imports this file, so npm run drawings writes them.
  *
- * Page 13 uses the diagram-design skill's bar chart type, diverging, in small multiples (references/type-bar.md),
- * as page 12 does, so the act reads as one family. Page 14 uses its heatmap type (references/type-heatmap.md,
+ * Page 14 uses the diagram-design skill's bar chart type, diverging, in small multiples (references/type-bar.md),
+ * as page 13 does, so the act reads as one family. Page 15 uses its heatmap type (references/type-heatmap.md,
  * outcome by factor) beside its steps type (references/type-steps.md). Every number is read from a ledger row,
  * or checked against its wording, and carried inside that row's id.
  *
@@ -28,13 +28,13 @@ function inWording(claim: Claim, ...printed: string[]): void {
   for (const text of printed) if (!claim.wording.includes(text)) throw new Error(`The ledger row ${claim.id} does not state ${text}.`);
 }
 
-/** The survey a bar is tagged with must be the one its ledger row records (as page 12 checks). */
+/** The survey a bar is tagged with must be the one its ledger row records (as page 13 checks). */
 function surveyOf(claim: Claim, survey: 'PIAAC' | 'EWCS'): 'PIAAC' | 'EWCS' {
   if (!claim.leavesOut.includes(`Survey: ${survey},`)) throw new Error(`The ledger row ${claim.id} does not record the survey ${survey}.`);
   return survey;
 }
 
-/** Type and paint shared by the act's drawings: page 12's classes, so the three pages read alike. */
+/** Type and paint shared by the act's drawings: page 13's classes, so the three pages read alike. */
 const SHARED_STYLE = `
   .kind-name { font-family: var(--font-title); font-size: calc(24px * var(--title-scale)); fill: var(--ink); }
   .kind-sub { font-family: var(--font-node-name); font-size: 14px; fill: var(--muted); }
@@ -55,9 +55,9 @@ const SHARED_STYLE = `
 const gradeTag = (grade: 'measured' | 'conceptual', x: number, y: number): string =>
   `<rect class="grade-${grade}" x="${x}" y="${y - 10}" width="12" height="12"/><text class="grade-name" x="${x + 20}" y="${y}">${grade}</text>`;
 
-/** Page 13, "No new Taylorism so far": ten-year changes in say over work, teamwork and job quality, and the null link with AI exposure. */
+/** Page 14, "No new Taylorism so far": ten-year changes in say over work, teamwork and job quality, and the null link with AI exposure. */
 function noNewTaylorism(): string {
-  const slug = '13-no-new-taylorism';
+  const slug = '14-no-new-taylorism';
   type Row = [claim: string, label: string, survey: 'PIAAC' | 'EWCS'];
   const kinds: { name: string; summary: [claim: string, text: string]; rows: Row[]; x0: number; y0: number }[] = [
     {
@@ -188,9 +188,9 @@ ${ai}
   return slug;
 }
 
-/** Page 14, "Education moves work more than AI exposure does": the two links compared outcome by outcome, then the redesign step. */
+/** Page 15, "Changes in work track education more than AI exposure": the two links compared outcome by outcome, then the redesign step. */
 function educationOverExposure(): string {
-  const slug = '14-education-over-exposure';
+  const slug = '15-education-over-exposure';
   type Cell = { shown: string; significant: boolean; level: string; value?: number };
   const rows: { claim: string; outcome: string; survey: string; education: Cell; ai: Cell; stronger: 'Education' | 'AI exposure' }[] = [];
 

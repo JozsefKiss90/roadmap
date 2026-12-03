@@ -4,7 +4,7 @@
  * - page 1, the arc map: the diagram-design skill's timeline type, drawn as a route map. The acts are the
  *   stations on one line; each act's pages hang below it as stops. Every station and stop is a link to its page,
  *   so the map is also the page index.
- * - page 26, sources and method: the skill's tree type. The claims ledger at the root, the four evidence grades
+ * - page 27, sources and method: the skill's tree type. The claims ledger at the root, the four evidence grades
  *   beside it, and along each grade its sources, each with what it leaves out.
  *
  * Both are generated from the page plan and the claims ledger; nothing on them is typed by hand. Run from
@@ -186,13 +186,13 @@ function gradeGlyph(grade: Grade, x: number, y: number): string {
 }
 
 /**
- * Page 26, sources and method: the ledger, its four grades, and each source with what it leaves out. The tree is
+ * Page 27, sources and method: the ledger, its four grades, and each source with what it leaves out. The tree is
  * read from the left: the ledger, a row for each grade, and the grade's sources along the row. What a source
  * measures, and its licence, are in the record the page's source mark opens (frame.tsx, LedgerMark): with them
  * in the drawing its text was too small to read on a laptop.
  */
 function sourcesAndMethod(): string {
-  const slug = '26-sources-and-method';
+  const slug = '27-sources-and-method';
   const page = plan.pages.find((each) => each.id === 'sources-and-method');
   if (!page) throw new Error('The page plan has no sources-and-method page.');
   const W = 1728;

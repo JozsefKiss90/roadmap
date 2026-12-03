@@ -1,10 +1,10 @@
 /**
- * The central drawings of the Markets act (pages 15 to 17, ticket 09), written as standalone sources into
+ * The central drawings of the Markets act (pages 16 to 18, ticket 09), written as standalone sources into
  * ../diagrams/ from the claims ledger. Called by draw.ts.
  *
- * Each is made with the diagram-design skill: page 15 a quadrant (four named cells around a hub,
- * references/type-quadrant.md, consultant variant), page 16 a data flow across the line between a company and
- * its model provider (type-data-flow.md), page 17 a bar and dumbbell chart (type-bar.md) with a flowchart inset
+ * Each is made with the diagram-design skill: page 16 a quadrant (four named cells around a hub,
+ * references/type-quadrant.md, consultant variant), page 17 a data flow across the line between a company and
+ * its model provider (type-data-flow.md), page 18 a bar and dumbbell chart (type-bar.md) with a flowchart inset
  * (type-flowchart.md). One focal element each. Every number and finding is carried by the id of its ledger row.
  *
  * The grades are drawn as lines: a conceptual claim (the OECD paper) has a dashed outline, a commentary claim
@@ -63,10 +63,10 @@ const STYLE = `
   .mk-xref { font-family: var(--font-sublabel); font-size: 13px; fill: var(--link); text-decoration: underline; }
 `;
 
-/** Page 15, "four ways competition can weaken": the four mechanisms around the agent market. */
+/** Page 16, "four ways competition can weaken": the four mechanisms around the agent market. */
 function fourWays(ledger: Ledger, featureDir: string): string {
-  const slug = '15-four-ways-competition-weakens';
-  const page = 15;
+  const slug = '16-four-ways-competition-weakens';
+  const page = 16;
   const W = 1440;
   const H = 560;
   const CELL_W = 480;
@@ -86,7 +86,7 @@ function fourWays(ledger: Ledger, featureDir: string): string {
       points: [
         { claim: 'comp-lockin-data', text: 'Histories, workflows and approvals that cannot be exported raise the cost of switching' },
         { claim: 'comp-lockin-data', text: 'Portable memories and settings would lower it' },
-        { xref: { href: '#working-knowledge-flows', text: 'How a company’s working knowledge feeds it: page 16' }, text: '' },
+        { xref: { href: '#working-knowledge-flows', text: 'How a company’s working knowledge feeds it: page 17' }, text: '' },
       ],
     },
     {
@@ -179,10 +179,10 @@ ${hub}
   return slug;
 }
 
-/** Page 16, "working knowledge flows to the provider": what leaves a company, and where it can be stopped. */
+/** Page 17, "working knowledge flows to the provider": what leaves a company, and where it can be stopped. */
 function knowledgeFlows(ledger: Ledger, featureDir: string): string {
-  const slug = '16-working-knowledge-flows';
-  const page = 16;
+  const slug = '17-working-knowledge-flows';
+  const page = 17;
   const W = 1440;
   const H = 600;
   const LINE = 672; // the line between the company and the provider
@@ -286,7 +286,7 @@ ${pulses}
 </g>
 ${nodes.map(drawNode).join('\n')}
 ${stopMarks}
-<a href="#open-weights-exit" data-chrome="xref"><text class="mk-xref" x="0" y="372">The exit, open-weights models: page 17 →</text></a>
+<a href="#open-weights-exit" data-chrome="xref"><text class="mk-xref" x="0" y="372">The exit, open-weights models: page 18 →</text></a>
 <line class="mk-strip" x1="0" y1="${STRIP - 20}" x2="${W}" y2="${STRIP - 20}"/>
 ${stopKey}
 ${gradeKey}
@@ -296,10 +296,10 @@ ${gradeKey}
   return slug;
 }
 
-/** Page 17, "the open-weights exit": the stated shares, and the hot-swap set-up. */
+/** Page 18, "the open-weights exit": the stated shares, and the hot-swap set-up. */
 function openWeightsExit(ledger: Ledger, featureDir: string): string {
-  const slug = '17-open-weights-exit';
-  const page = 17;
+  const slug = '18-open-weights-exit';
+  const page = 18;
   const W = 1440;
   const H = 560;
   // The shares, on one 0 to 100% scale. Data positions are exempt from the 4px grid (type-bar.md).
@@ -353,7 +353,7 @@ ${bar('s1-survey-moved', R3, moved, '', true)}
 <text class="mk-small" x="${X1}" y="360" text-anchor="middle">100%</text>
 </g>
 <text class="mk-note" x="0" y="420">Shares as one commentator gives them: different groups, unchecked, not added up.</text>
-<a href="#working-knowledge-flows" data-chrome="xref"><text class="mk-xref" x="0" y="452">What leaks without the exit: page 16 →</text></a>
+<a href="#working-knowledge-flows" data-chrome="xref"><text class="mk-xref" x="0" y="452">What leaks without the exit: page 17 →</text></a>
 </g>`;
 
   // The inset: the hot-swap set-up, as a flowchart.

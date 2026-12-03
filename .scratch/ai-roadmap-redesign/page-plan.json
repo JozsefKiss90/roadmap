@@ -1,11 +1,12 @@
 {
   "about": "The page plan of the AI disruption infographics: each page's act, headline (a finding, not a topic), central drawing, diagram-design type, grade and the ledger rows it draws. Where a page moves, merges or splits against the starting plan in spec.md, \"change\" says why.",
   "changes": [
-    "Starting plan 20 pages; this plan 26. No act is dropped; Frame and Record keep one page each.",
+    "Starting plan 20 pages; this plan 27. No act is dropped; Frame and Record keep one page each.",
     "Added: entry-level-first (6), because three sources report early-career decline on different measures.",
-    "Split: the starting page 7 into exposure-is-not-vulnerability (8) and plan-for-a-range (9); page 14 into working-knowledge-flows (16) and open-weights-exit (17); page 18 into start-now (21) and phases-after (22); page 19 into risks (23), pitfalls (24) and gaps (25).",
+    "Split: the starting page 7 into exposure-is-not-vulnerability (8) and plan-for-a-range (9); page 14 into working-knowledge-flows (17) and open-weights-exit (18); page 18 into start-now (22) and phases-after (23); page 19 into risks (24), pitfalls (25) and gaps (26).",
     "Changed drawing: few-occupations-carry-the-loss (10) shows concentration, not pay against vulnerability (no pay per occupation in the print); wired-belts-rust-first (11) redraws values as ranked bars, not a cropped map (no licence, colour bins only).",
-    "Renumbered: tasks-have-moved, built as page 10 in ticket 01, is page 12."
+    "Renumbered: tasks-have-moved, built as page 10 in ticket 01, is page 13.",
+    "Added: few-cuts-so-far (12), from the OECD AI surveys of employers and workers (2026), the only source that measures reported headcount change; it closes the Exposure act, and the pages after it moved up by one."
   ],
   "pages": [
     {
@@ -94,7 +95,7 @@
       "number": 6,
       "id": "entry-level-first",
       "act": "exposure",
-      "headline": "Entry-level work shrinks first, by measures that must not be averaged",
+      "headline": "Entry-level work is shrinking, by measures that must not be averaged",
       "drawing": "The decline figures for young workers and entry-level postings, each on its own scale with its measure and grade",
       "diagramType": "bar and dumbbell (separate bars, no shared axis)",
       "grade": "commentary",
@@ -129,7 +130,7 @@
       "number": 8,
       "id": "exposure-is-not-vulnerability",
       "act": "exposure",
-      "headline": "Exposure is not vulnerability: what AI can reach is not what will be lost",
+      "headline": "Exposure is what AI can reach; vulnerability is what will be lost",
       "drawing": "Two measures side by side with no shared scale: exposure (skills AI can perform) and vulnerability (likely job loss), each with its definition and source",
       "diagramType": "comparison pair (two panels, explicitly unjoined)",
       "grade": "modelled",
@@ -208,6 +209,35 @@
     },
     {
       "number": 12,
+      "id": "few-cuts-so-far",
+      "act": "exposure",
+      "headline": "AI has driven few headcount cuts so far, and the cuts fall more on early-career workers",
+      "drawing": "Three panels from the OECD surveys of employers and workers: the past year's headcount change among AI-adopting employers as a unit grid of 100, who AI-related cuts fell on as two whole bars, and the next year's expected change against workers' worry",
+      "diagramType": "unit grid (canonical 100 cells) with stacked bars",
+      "grade": "measured",
+      "claims": [
+        "emp-survey-scope",
+        "emp-closed-employers",
+        "emp-reduced-headcount",
+        "emp-ai-major-role",
+        "emp-increased-headcount",
+        "emp-increase-ai-role",
+        "emp-larger-employers",
+        "emp-early-career",
+        "emp-low-skilled",
+        "emp-early-career-share",
+        "emp-hiring-freeze",
+        "emp-graduate-trend",
+        "emp-worry",
+        "emp-know-cuts",
+        "emp-worry-groups",
+        "emp-worry-shift",
+        "emp-expect"
+      ],
+      "change": "New page, added after the set was built: the OECD AI surveys of employers and workers (2026) measure what employers and workers report has happened, which closes the act's modelled pages with measured outcomes. Pages 12 to 26 became 13 to 27."
+    },
+    {
+      "number": 13,
       "id": "tasks-have-moved",
       "act": "inside-work",
       "headline": "Tasks have already moved: less physical work, more repetition, reading and problem solving",
@@ -238,10 +268,10 @@
         "wo-trend",
         "wo-no-attribution"
       ],
-      "change": "Renumbered from 10 to 12: two exposure pages were added before it."
+      "change": "Renumbered from 10 to 13: three exposure pages were added before it."
     },
     {
-      "number": 13,
+      "number": 14,
       "id": "no-new-taylorism",
       "act": "inside-work",
       "headline": "No new Taylorism so far: more say over work, more teamwork, mixed job quality",
@@ -270,10 +300,10 @@
       ]
     },
     {
-      "number": 14,
+      "number": 15,
       "id": "education-over-exposure",
       "act": "inside-work",
-      "headline": "Education moves work more than AI exposure does; gains wait on workflow redesign",
+      "headline": "Changes in work track education more than AI exposure; gains may wait on workflow redesign",
       "drawing": "Education and AI exposure compared outcome by outcome (size and significance, no shared unit), then the redesign step that productivity waits on",
       "diagramType": "heatmap (outcome by factor) with a steps inset",
       "grade": "measured",
@@ -293,7 +323,7 @@
       ]
     },
     {
-      "number": 15,
+      "number": 16,
       "id": "four-ways-competition-weakens",
       "act": "markets",
       "headline": "Competition in agentic AI can weaken in four ways: inputs, lock-in, steering and co-ordination",
@@ -315,7 +345,7 @@
       ]
     },
     {
-      "number": 16,
+      "number": 17,
       "id": "working-knowledge-flows",
       "act": "markets",
       "headline": "A company's working knowledge flows to its model provider",
@@ -333,10 +363,10 @@
       ]
     },
     {
-      "number": 17,
+      "number": 18,
       "id": "open-weights-exit",
       "act": "markets",
-      "headline": "Companies are moving sensitive work to open-weights models",
+      "headline": "Some companies are moving sensitive work to open-weights models",
       "drawing": "Stated shares of the move to open-weights models, and the hot-swap set-up: open weights for sensitive work, a hosted model for the rest",
       "diagramType": "bar and dumbbell (stated shares) with a flowchart inset",
       "grade": "commentary",
@@ -354,7 +384,7 @@
       "change": "Split from the starting plan's page 14: the flow of knowledge and the exit from it are two points."
     },
     {
-      "number": 18,
+      "number": 19,
       "id": "what-keeps-it-in-balance",
       "act": "balance",
       "headline": "Human residuals shape displacement; feedback loops decide adjustment",
@@ -382,7 +412,7 @@
       ]
     },
     {
-      "number": 19,
+      "number": 20,
       "id": "sustainable-zone-moves",
       "act": "balance",
       "headline": "The sustainable zone holds only while adjustment keeps pace with displacement",
@@ -400,7 +430,7 @@
       ]
     },
     {
-      "number": 20,
+      "number": 21,
       "id": "where-to-build",
       "act": "plan",
       "headline": "Build where platforms will not go soon: hands-on, accountable, relationship and judgment work",
@@ -419,7 +449,7 @@
       ]
     },
     {
-      "number": 21,
+      "number": 22,
       "id": "start-now",
       "act": "plan",
       "headline": "This quarter: set a baseline, guard working knowledge, and give agents checkable work",
@@ -438,7 +468,7 @@
       "change": "Split from the starting plan's page 18: immediate tasks and phased milestones are two pages, one point each."
     },
     {
-      "number": 22,
+      "number": 23,
       "id": "phases-after",
       "act": "plan",
       "headline": "Each milestone waits on the one before: measure first, then tools, then judgment, then paying work",
@@ -459,7 +489,7 @@
       "change": "Split from the starting plan's page 18."
     },
     {
-      "number": 23,
+      "number": 24,
       "id": "risks",
       "act": "plan",
       "headline": "The largest risks are a delayed response, lock-in and a thinning entry route, and each has a mitigation",
@@ -478,7 +508,7 @@
       "change": "Split from the starting plan's page 19: risks, pitfalls and gaps are three points."
     },
     {
-      "number": 24,
+      "number": 25,
       "id": "pitfalls",
       "act": "plan",
       "headline": "Avoid automating broken work, building what a provider will absorb, and shipping unreviewed output",
@@ -497,7 +527,7 @@
       "change": "Split from the starting plan's page 19."
     },
     {
-      "number": 25,
+      "number": 26,
       "id": "gaps",
       "act": "plan",
       "headline": "No source measures job creation, timing or the owner's own setting",
@@ -517,7 +547,7 @@
       "change": "Split from the starting plan's page 19; it reads the ledger's gaps list."
     },
     {
-      "number": 26,
+      "number": 27,
       "id": "sources-and-method",
       "act": "record",
       "headline": "Every source, its grade, and what it leaves out",

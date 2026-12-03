@@ -1,11 +1,11 @@
 /**
- * Draws the standalone sources of the Plan act's central drawings (pages 20 to 25) into ../diagrams/, from the
+ * Draws the standalone sources of the Plan act's central drawings (pages 21 to 26) into ../diagrams/, from the
  * claims ledger and the page plan. Called by draw.ts (npm run drawings).
  *
  * Each drawing is made with the diagram-design skill: a quadrant (type-quadrant.md), a kanban board
  * (type-kanban.md), a Gantt chart with dependencies (type-gantt.md), a risk grid (type-quadrant.md, likelihood
  * by effect), a fishbone (type-fishbone.md) and a gap matrix (type-heatmap.md, categorical cells). Like
- * page 12's drawing, each is a self-contained HTML file that links diagrams/tokens.css; the built set takes
+ * page 13's drawing, each is a self-contained HTML file that links diagrams/tokens.css; the built set takes
  * its <svg>.
  *
  * Every planning item (an opportunity, a task, a milestone, a risk, a pitfall, a gap) is a group marked
@@ -159,9 +159,9 @@ ${sample(x + 446, true)}<text class="legend" x="${x + 460}" y="${y}">Dotted: res
 </g>`;
 }
 
-/** Page 20, "Where to build": candidate areas by durability against platform absorption and by how late AI reaches them. */
+/** Page 21, "Where to build": candidate areas by durability against platform absorption and by how late AI reaches them. */
 function whereToBuild(ctx: ReturnType<typeof planContext>): string {
-  const slug = '20-where-to-build';
+  const slug = '21-where-to-build';
   const W = 1440;
   const H = 520;
   const [L, R, T, B] = [120, 1320, 24, 448];
@@ -211,9 +211,9 @@ ${gradeLegend(0, H - 8, 'dot', 'Places are a reading of the rows, not a measure.
   return write(slug, 'Plan · commentary', 'Where to build, by durability and reach', svg);
 }
 
-/** Page 21, "Start now": the immediate tasks as one board. */
+/** Page 22, "Start now": the immediate tasks as one board. */
 function startNow(ctx: ReturnType<typeof planContext>): string {
-  const slug = '21-start-now';
+  const slug = '22-start-now';
   const W = 1440;
   const H = 520;
   const COL_W = 448;
@@ -227,7 +227,7 @@ function startNow(ctx: ReturnType<typeof planContext>): string {
         {
           title: 'Set a baseline of your own work',
           detail: [`Re-run ${ctx.claimed('r27-personal-eval', 'ten to fifteen real tasks on each new model;')}`, `${ctx.claimed('r27-personal-eval', 'one speaker went from under 10% to over')} ${ctx.claimed('r27-personal-eval', '50%', 50)}`],
-          spec: { claims: ['r27-phase0-baseline', 'r27-personal-eval'], extra: { pages: [8, 12], because: 'the exposure and task measures describe occupations and surveys, not the owner’s own tasks, so a baseline of one’s own work is the first step (pages 8 and 12).' } },
+          spec: { claims: ['r27-phase0-baseline', 'r27-personal-eval'], extra: { pages: [8, 13], because: 'the exposure and task measures describe occupations and surveys, not the owner’s own tasks, so a baseline of one’s own work is the first step (pages 8 and 13).' } },
         },
         {
           title: 'Keep working knowledge out of hosted models',
@@ -257,7 +257,7 @@ function startNow(ctx: ReturnType<typeof planContext>): string {
         {
           title: 'Say what good work is',
           detail: 'Specs, rubrics and evals in one vocabulary',
-          spec: { claims: ['r27-spec-eval-skill'], extra: { pages: [14], because: 'gains wait on workflow redesign (page 14), and saying what a good result is comes first in a redesign.' } },
+          spec: { claims: ['r27-spec-eval-skill'], extra: { pages: [15], because: 'gains wait on workflow redesign (page 15), and saying what a good result is comes first in a redesign.' } },
         },
       ],
     },
@@ -288,15 +288,15 @@ ${it.close}`;
   svg[data-drawing="${slug}"] .detail { font-size: 13px; }`;
   const svg = `${svgOpen(slug, W, H, 'The immediate tasks', 'Five tasks from the ledger on one board: this quarter, set a baseline of one’s own work, keep working knowledge out of hosted models and give agents small checkable tasks; next, a harness that can swap models; later, saying what good work is.', style)}
 ${drawn}
-<text class="refs" data-chrome="next-page" x="${2 * (COL_W + GUTTER) + 16}" y="216">Milestones after these: <a href="#${ctx.address(22)}">the phases, page 22</a></text>
+<text class="refs" data-chrome="next-page" x="${2 * (COL_W + GUTTER) + 16}" y="216">Milestones after these: <a href="#${ctx.address(23)}">the phases, page 23</a></text>
 ${gradeLegend(0, H - 8, 'box')}
 </svg>`;
   return write(slug, 'Plan · commentary', 'The immediate tasks', svg);
 }
 
-/** Page 22, "Phases after": milestones in phases with their dependencies, the demand window marked. */
+/** Page 23, "Phases after": milestones in phases with their dependencies, the demand window marked. */
 function phasesAfter(ctx: ReturnType<typeof planContext>): string {
-  const slug = '22-phases-after';
+  const slug = '23-phases-after';
   const W = 1440;
   const H = 540;
   const X0 = 320;
@@ -315,7 +315,7 @@ function phasesAfter(ctx: ReturnType<typeof planContext>): string {
       detail: 'while demand rises, measured against the baseline',
       span: [6, 11],
       claim: 'r27-phase3-market',
-      spec: { claims: ['r27-phase3-market', 'r27-demand-window'], extra: { pages: [21], because: 'results are measured against the baseline set this quarter (page 21).' } },
+      spec: { claims: ['r27-phase3-market', 'r27-demand-window'], extra: { pages: [22], because: 'results are measured against the baseline set this quarter (page 22).' } },
     },
     {
       name: 'Advice and assets',
@@ -342,7 +342,7 @@ ${months.map((m, i) => `<line class="rule" x1="${x(i)}" y1="88" x2="${x(i)}" y2=
   ${bar}
   <text class="name" x="0" y="${top + 30}">${escape(name)}</text>
   <text class="detail" x="0" y="${top + 48}">${escape(detail)}</text>
-  ${ctx.links([21], 0, top + 64)}
+  ${ctx.links([22], 0, top + 64)}
 </g>`;
       }
       const it = ctx.item(spec);
@@ -386,9 +386,9 @@ ${gradeLegend(0, H - 8, 'box', 'Dates and dependencies are inferred, not stated.
   return write(slug, 'Plan · commentary', 'Milestones in phases, with their dependencies', svg);
 }
 
-/** Page 23, "Risks": risks placed by likelihood and effect, each with its mitigation. */
+/** Page 24, "Risks": risks placed by likelihood and effect, each with its mitigation. */
 function risks(ctx: ReturnType<typeof planContext>): string {
-  const slug = '23-risks';
+  const slug = '24-risks';
   const W = 1440;
   const H = 520;
   const [GX, GY, CW, CH] = [104, 24, 176, 136];
@@ -401,7 +401,7 @@ function risks(ctx: ReturnType<typeof planContext>): string {
     {
       key: 'C',
       name: 'A thinning entry route',
-      detail: 'entry-level work shrinks first',
+      detail: 'entry-level work is shrinking',
       mitigation: 'Give beginners review and evaluation work (no source tests a fix)',
       at: [1, 0, 0],
       spec: { cites: ['s2-young-developers', 's2-entry-level', 'ice-entry-level-cited', 'r27-spec-eval-skill'], claims: [] },
@@ -460,9 +460,9 @@ ${gradeLegend(0, H - 8, 'dot', 'Places are a reading of the rows, not a measure.
   return write(slug, 'Plan · commentary', 'Risks by likelihood and effect', svg);
 }
 
-/** Page 24, "Pitfalls": the things to avoid, as a fishbone of causes of one effect. */
+/** Page 25, "Pitfalls": the things to avoid, as a fishbone of causes of one effect. */
 function pitfalls(ctx: ReturnType<typeof planContext>): string {
-  const slug = '24-pitfalls';
+  const slug = '25-pitfalls';
   const W = 1440;
   const H = 520;
   const CY = 240;
@@ -551,9 +551,9 @@ ${gradeLegend(0, H - 8, 'box')}
   return write(slug, 'Plan · commentary', 'Pitfalls, by cause', svg);
 }
 
-/** Page 25, "Gaps": the questions no source answers and the points where sources disagree, by source. */
+/** Page 26, "Gaps": the questions no source answers and the points where sources disagree, by source. */
 function gaps(ctx: ReturnType<typeof planContext>, ledger: Ledger): string {
-  const slug = '25-gaps';
+  const slug = '26-gaps';
   const W = 1440;
   const H = 580;
   const columns: { label: [string, string]; sources: string[] }[] = [
@@ -613,10 +613,10 @@ function gaps(ctx: ReturnType<typeof planContext>, ledger: Ledger): string {
     body.push(`<text class="eyebrow" x="0" y="${y + 15}">${label}</text>`);
     for (const gap of group) {
       const name = names[gap.id];
-      if (!name) throw new Error(`The gap ${gap.id} has no short name on page 25.`);
+      if (!name) throw new Error(`The gap ${gap.id} has no short name on page 26.`);
       // The rows on this page that the gap rests on are drawn; the rest are cited.
-      const here = gap.claims.filter((id) => ctx.row(id).pages.includes(25));
-      const cites = gap.claims.filter((id) => !here.includes(id) && ctx.row(id).pages.some((number) => number < 25));
+      const here = gap.claims.filter((id) => ctx.row(id).pages.includes(26));
+      const cites = gap.claims.filter((id) => !here.includes(id) && ctx.row(id).pages.some((number) => number < 26));
       const it = ctx.item({ claims: here, cites, about: gap.question });
       const focal = gap.id === 'gap-own-setting';
       const cells = columns
@@ -663,9 +663,9 @@ function write(slug: string, eyebrow: string, heading: string, svg: string): str
   return slug;
 }
 
-/** Draws pages 20 to 25 and returns their slugs. */
+/** Draws pages 21 to 26 and returns their slugs. */
 export function drawPlanAct(ledger: Ledger, plan: Plan, dir: string): string[] {
   featureDir = dir;
   const at = (page: number) => planContext(ledger, plan, page);
-  return [whereToBuild(at(20)), startNow(at(21)), phasesAfter(at(22)), risks(at(23)), pitfalls(at(24)), gaps(at(25), ledger)];
+  return [whereToBuild(at(21)), startNow(at(22)), phasesAfter(at(23)), risks(at(24)), pitfalls(at(25)), gaps(at(26), ledger)];
 }

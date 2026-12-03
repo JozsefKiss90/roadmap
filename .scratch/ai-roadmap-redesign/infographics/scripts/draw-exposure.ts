@@ -1,8 +1,8 @@
 /**
- * The central drawings of the Exposure act (ticket 06): pages 6, 8, 9, 10 and 11 of the page plan. Page 7, the
- * iceberg, is ticket 07.
+ * The central drawings of the Exposure act (ticket 06): pages 6, 8, 9, 10 and 11 of the page plan, and page 12,
+ * added later from the OECD AI surveys of employers and workers. Page 7, the iceberg, is ticket 07.
  *
- * Each drawing is made with the diagram-design skill, as page 12's is, using the type the page plan names:
+ * Each drawing is made with the diagram-design skill, as page 13's is, using the type the page plan names:
  * bar and dumbbell (references/type-bar.md) for pages 6, 9 and 11, a comparison pair for page 8, and a unit
  * grid (references/type-unit-grid.md) for page 10. Page 10's occupation grid is a declared variant of the
  * skill's grid: one square per occupation, 784 squares, because the denominator is 784 occupations and the
@@ -99,7 +99,7 @@ function inWording(ledger: Ledger, id: string, ...shown: string[]): void {
   for (const each of shown) if (!wording.includes(each)) throw new Error(`The ledger row ${id} does not give "${each}".`);
 }
 
-/** Page 6, "Entry-level work shrinks first": each decline figure on its own card, with its measure and grade. */
+/** Page 6, "Entry-level work is shrinking": each decline figure on its own card, with its measure and grade. */
 function entryLevelFirst(ledger: Ledger, featureDir: string, standalone: Standalone): string {
   const slug = '06-entry-level-first';
   const W = 1440;
@@ -615,7 +615,173 @@ ${para('note', PX, 382, 'The panels measure different things; neither explains t
   return write(featureDir, standalone, slug, 'Exposure · modelled', 'Where projected job loss is highest', svg);
 }
 
+/**
+ * Page 12, "Few cuts so far": what employers and workers report, measured, after the act's modelled pages. Three
+ * panels: the past year among 100 AI-adopting employers (a canonical unit grid, one square per 1%), who the
+ * AI-related cuts fell on (two whole bars), and the next year as employers expect it and workers fear it (two
+ * whole bars). Every share is the survey's cross-country average, as the brief's text gives it.
+ */
+function fewCutsSoFar(ledger: Ledger, featureDir: string, standalone: Standalone): string {
+  const slug = '12-few-cuts-so-far';
+  const W = 1440;
+  const H = 500;
+  const cut = valueOf(ledger, 'emp-reduced-headcount');
+  const major = valueOf(ledger, 'emp-ai-major-role');
+  const grew = valueOf(ledger, 'emp-increased-headcount');
+  const grewMajor = valueOf(ledger, 'emp-increase-ai-role');
+  const large = valueOf(ledger, 'emp-larger-employers');
+  const early = valueOf(ledger, 'emp-early-career');
+  const low = valueOf(ledger, 'emp-low-skilled');
+  const earlyShare = valueOf(ledger, 'emp-early-career-share');
+  const freeze = valueOf(ledger, 'emp-hiring-freeze');
+  const worried = valueOf(ledger, 'emp-worry');
+  const know = valueOf(ledger, 'emp-know-cuts');
+  const worryLow = valueOf(ledger, 'emp-worry-groups');
+  const expectCut = valueOf(ledger, 'emp-expect');
+  inWording(ledger, 'emp-ai-major-role', '9%', '24%', '64%');
+  inWording(ledger, 'emp-increased-headcount', 'three times');
+  inWording(ledger, 'emp-larger-employers', '250', 'under 50 (6%)', 'three times');
+  inWording(ledger, 'emp-early-career', '9% say the opposite', '44%');
+  inWording(ledger, 'emp-low-skilled', '18%', '33%', '4%');
+  inWording(ledger, 'emp-hiring-freeze', '28%');
+  inWording(ledger, 'emp-graduate-trend', 'decade');
+  inWording(ledger, 'emp-worry', '39%', '43%');
+  inWording(ledger, 'emp-worry-groups', '18 to 24');
+  inWording(ledger, 'emp-expect', '19%', '71%');
+  if (!(major < cut && cut + grew <= 100 && [cut, major, grew].every(Number.isInteger))) throw new Error('The unit grid draws whole cells: 1% < cut, cut + grew <= 100.');
+
+  // Panel 1: the past year. The grid reads in rows: the cut that AI drove, the other cuts, the growth, the rest.
+  const CELL = 16;
+  const PITCH = 20;
+  const GY = 44;
+  const cells: string[] = [];
+  for (let i = 0; i < 100; i += 1) {
+    const cls = i < major ? 'u-ai' : i < cut ? 'u-cut' : i < cut + grew ? 'u-grew' : 'u-rest';
+    cells.push(`<rect class="${cls}" x="${(i % 10) * PITCH}" y="${GY + Math.floor(i / 10) * PITCH}" width="${CELL}" height="${CELL}"/>`);
+  }
+  const LX = 232;
+  /** A key row: its square, its share, and its words centred on the share. */
+  const key = (y: number, cls: string, claim: string, value: number, words: string, focal = false) => {
+    const lines = wrap(words, 24).length;
+    return `<g${focal ? ' class="focal"' : ''} data-claim="${claim}">
+  <rect class="${cls}" x="${LX}" y="${y - 24}" width="${CELL}" height="${CELL}"/>
+  <text class="num${focal ? ' accent-text' : ''}" data-value="${value}" x="${LX + 28}" y="${y - 8}">${value}%</text>
+  ${para('body', LX + 100, y - 12 - (lines - 1) * 9, words, 24, 18)}
+</g>`;
+  };
+  const past = `<g data-claim="emp-reduced-headcount">${txt('tag', 0, 20, 'THE PAST YEAR · AI-ADOPTING EMPLOYERS, ONE SQUARE PER 1%')}</g>
+<g class="grid">${cells.join('')}</g>
+${key(76, 'u-cut', 'emp-reduced-headcount', cut, 'cut headcount')}
+${key(140, 'u-ai', 'emp-ai-major-role', major, 'cut it, and say AI played a major role', true)}
+${key(204, 'u-grew', 'emp-increased-headcount', grew, 'grew headcount: over three times as many as cut it')}
+${txt('note', 0, 268, 'Faint squares: no change, don’t know or not applicable.')}
+<g data-claim="emp-ai-major-role">${txt('note', 0, 312, 'Of those that cut, 9% say AI played a major role, 24% a minor one, 64% none.')}</g>
+<g data-claim="emp-increase-ai-role"><text class="note" x="0" y="336">Of those that grew, <tspan data-value="${grewMajor}">${grewMajor}%</tspan> say AI played a major role.</text></g>
+<g data-claim="emp-larger-employers">
+  <text class="note" x="0" y="372">Among employers that cut, those with 250 or more staff name AI a major</text>
+  <text class="note" x="0" y="390">role three times as often as those under 50: <tspan data-value="${large}">${large}%</tspan> against 6%.</text>
+</g>`;
+
+  // Panels 2 and 3: whole bars, each segment to scale. The focal segment grows from its own start.
+  const BAR_H = 28;
+  type Segment = { share: number; cls: string; label?: string; inside?: boolean };
+  const bar = (x0: number, width: number, y: number, segments: Segment[]) => {
+    const unit = width / 100;
+    let x = x0;
+    return segments
+      .map(({ share, cls, label, inside }) => {
+        const w = share * unit;
+        const mark = `<rect class="seg ${cls}"${cls === 'focal-seg' ? ` data-grow data-zero="${x}"` : ''} x="${x}" y="${y}" width="${w}" height="${BAR_H}"/>`;
+        const words = inside && label ? `<text class="in-bar" x="${x + w / 2}" y="${y + 19}" text-anchor="middle">${esc(label)}</text>` : '';
+        x += w;
+        return mark + words;
+      })
+      .join('');
+  };
+
+  const BX = 552;
+  const BW = 424;
+  const who = `<g data-claim="emp-early-career">
+  ${txt('tag', BX, 20, 'WHERE AI PLAYED ANY ROLE IN THE CUTS, WHO WAS HIT MORE')}
+  ${txt('name', BX, 56, 'Career stage')}
+  ${bar(BX, BW, 68, [{ share: early, cls: 'focal-seg' }, { share: 44, cls: 'even', label: 'both equally 44%', inside: true }, { share: 9, cls: 'other' }])}
+  <text class="value accent-text" x="${BX}" y="116">Early-career <tspan data-value="${early}">${early}%</tspan></text>
+  <text class="value" x="${BX + BW}" y="116" text-anchor="end">Advanced-career 9%</text>
+</g>
+<g data-claim="emp-low-skilled">
+  ${txt('name', BX, 156, 'Skill level')}
+  ${bar(BX, BW, 168, [{ share: low, cls: 'focal-seg' }, { share: 33, cls: 'even', label: 'both equally 33%', inside: true }, { share: 4, cls: 'unknown' }, { share: 18, cls: 'other' }])}
+  <text class="value accent-text" x="${BX}" y="216">Low-skilled <tspan data-value="${low}">${low}%</tspan></text>
+  <text class="value" x="${BX + BW}" y="216" text-anchor="end">High-skilled 18%</text>
+  ${txt('note', BX, 240, 'The open sliver: don’t know, 4%.')}
+</g>
+<g data-claim="emp-early-career-share">
+  <text class="num" data-value="${earlyShare}" x="${BX}" y="308">${earlyShare}%</text>
+  ${para('body', BX + 100, 290, 'of all AI-adopting employers made AI-related cuts that fell more on early-career staff', 40, 18)}
+</g>
+<g data-claim="emp-hiring-freeze"><text class="note" x="${BX}" y="352">The cuts came more through hiring freezes (<tspan data-value="${freeze}">${freeze}%</tspan>) than</text>
+  <text class="note" x="${BX}" y="370">redundancies (28%): a freeze removes openings, not</text>
+  <text class="note" x="${BX}" y="388">people in post.</text></g>
+<g data-claim="emp-graduate-trend">${para('note', BX, 424, 'Young graduates’ unemployment has worsened against the overall rate for at least a decade in some countries: AI may reinforce the trend, not have started it.', 62, 18)}</g>`;
+
+  const NX = 1032;
+  const NW = 408;
+  const next = `<g data-claim="emp-expect">
+  ${txt('tag', NX, 20, 'THE NEXT YEAR · EXPECTED AND FEARED')}
+  ${txt('name', NX, 56, 'Employers: AI’s effect on their headcount')}
+  ${bar(NX, NW, 68, [{ share: expectCut, cls: 'cut-seg' }, { share: 71, cls: 'even', label: 'no effect 71%', inside: true }, { share: 19, cls: 'grew-seg' }])}
+  <text class="value" x="${NX}" y="116">Reduce <tspan data-value="${expectCut}">${expectCut}%</tspan></text>
+  <text class="value" x="${NX + NW}" y="116" text-anchor="end">Increase 19%</text>
+</g>
+<g data-claim="emp-worry">
+  ${txt('name', NX, 156, 'Workers: worried about losing their job to AI')}
+  ${bar(NX, NW, 168, [{ share: worried, cls: 'cut-seg' }, { share: 39, cls: 'even', label: '39%', inside: true }, { share: 43, cls: 'unknown', label: 'not at all 43%', inside: true }])}
+  <text class="value" x="${NX}" y="216">Extremely or very <tspan data-value="${worried}">${worried}%</tspan></text>
+  ${txt('note', NX, 240, 'Shaded: moderately or slightly worried.')}
+</g>
+<g data-claim="emp-know-cuts">
+  <text class="num" data-value="${know}" x="${NX}" y="308">${know}%</text>
+  ${para('body', NX + 72, 290, 'of workers know of AI-related job cuts in their own organisation last year', 40, 18)}
+</g>
+<g data-claim="emp-worry-groups"><text class="note" x="${NX}" y="352">Worry is highest without secondary education (<tspan data-value="${worryLow}">${worryLow}%</tspan>)</text>
+  <text class="note" x="${NX}" y="370">and among workers aged 18 to 24.</text></g>
+<g data-claim="emp-worry-shift">${para('note', NX, 406, 'As high as in 2022, but it has moved: then AI users and graduates worried more, now non-users and the less educated do.', 58, 18)}</g>`;
+
+  const body = `${past}
+<line class="divide" x1="520" y1="8" x2="520" y2="${H - 60}"/>
+${who}
+<line class="divide" x1="1000" y1="8" x2="1000" y2="${H - 60}"/>
+${next}
+<g data-claim="emp-survey-scope">${txt('note', 0, H - 12, 'Employers’ and workers’ own reports in 2026, averaged across countries: what happened, not what AI could reach. Solid marks: measured.')}</g>`;
+
+  const css = `${BASE_CSS}
+  .num { font-family: var(--font-title); font-size: calc(32px * var(--title-scale)); fill: var(--ink); }
+  .u-ai { fill: var(--accent); }
+  .u-cut { fill: var(--ink); }
+  .u-grew { fill: none; stroke: var(--ink); stroke-width: var(--stroke-default); }
+  .u-rest { fill: none; stroke: var(--muted); stroke-width: var(--stroke-thin); }
+  .seg { rx: 0; }
+  .focal-seg { fill: var(--accent-tint); stroke: var(--accent); stroke-width: var(--stroke-default); }
+  .even { fill: color-mix(in srgb, var(--muted) 15%, transparent); stroke: var(--muted); stroke-width: var(--stroke-default); }
+  .other, .grew-seg { fill: none; stroke: var(--ink); stroke-width: var(--stroke-default); }
+  .cut-seg { fill: var(--ink); }
+  .unknown { fill: none; stroke: var(--muted); stroke-width: var(--stroke-thin); }
+  .in-bar { font-family: var(--font-sublabel); font-size: 13px; fill: var(--ink); }
+  .divide { stroke: var(--muted); stroke-width: var(--stroke-default); stroke-dasharray: 2 6; }
+`;
+  const svg = svgShell(
+    slug,
+    W,
+    H,
+    'Few headcount cuts so far, from the OECD surveys',
+    'Among AI-adopting employers in the 2026 OECD surveys, 11% cut headcount over the past year and 1% say AI played a major role, while 39% grew headcount. Where AI played any role in cuts, 47% of employers say early-career staff were hit more and 45% low-skilled staff, a group that is 1.7% of all AI-adopting employers. For the next year, 9% of employers expect AI to reduce headcount and 71% expect no effect, while 16% of workers are extremely or very worried about losing their job and 8% know of AI-related job cuts where they work.',
+    css,
+    body,
+  );
+  return write(featureDir, standalone, slug, 'Exposure · measured', 'Few headcount cuts so far', svg);
+}
+
 /** Draws the Exposure act's pages and returns their slugs. */
 export function drawExposurePages(ledger: Ledger, featureDir: string, standalone: Standalone): string[] {
-  return [entryLevelFirst, exposureIsNotVulnerability, planForARange, fewOccupationsCarryTheLoss, wiredBeltsRustFirst].map((draw) => draw(ledger, featureDir, standalone));
+  return [entryLevelFirst, exposureIsNotVulnerability, planForARange, fewOccupationsCarryTheLoss, wiredBeltsRustFirst, fewCutsSoFar].map((draw) => draw(ledger, featureDir, standalone));
 }

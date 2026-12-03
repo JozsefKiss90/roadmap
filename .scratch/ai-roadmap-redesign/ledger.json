@@ -20,6 +20,18 @@
       "cropAllowed": true
     },
     {
+      "id": "oecd-ai-surveys",
+      "title": "The employment impact of AI: Evidence from the 2026 OECD AI Surveys of Employers and Workers",
+      "publisher": "OECD",
+      "year": 2026,
+      "doi": "10.1787/2d7de510-en",
+      "file": "The employment impact of AI.pdf",
+      "licence": "CC BY 4.0 (PDF p. 9): figures may be redrawn or cropped with attribution; an adaptation must not be presented as the OECD's view, and the OECD logo may not be used",
+      "measures": "What over 8 000 employers and over 22 000 workers in 13 OECD countries (and Japan, through JILPT) report about headcount change over the past year, the role AI played in it, who it affected, what they expect next year and how worried workers are, in the 2026 OECD AI Surveys of Employers and Workers",
+      "grade": "measured",
+      "cropAllowed": true
+    },
+    {
       "id": "iceberg",
       "title": "The Iceberg Index: Measuring Skills-centered Exposure in the AI Economy",
       "publisher": "Project Iceberg (MIT with Oak Ridge National Laboratory); authors Chopra, Bhattacharya, Salvador, Paul, Wright, Garg, Ahmad, Schwarze, Raskar, Balaprakash",
@@ -165,8 +177,8 @@
         "wo-no-attribution"
       ],
       "pages": [
-        12,
-        26
+        13,
+        27
       ],
       "leavesOut": "The two surveys cover different countries and different years; PIAAC's first cycle ran from 2011 to 2018 depending on the country (printed p. 17)."
     },
@@ -192,7 +204,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -212,7 +224,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -232,7 +244,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -252,7 +264,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -273,7 +285,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -294,7 +306,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -315,7 +327,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -336,7 +348,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -357,7 +369,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -377,7 +389,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -397,7 +409,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -417,7 +429,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -437,7 +449,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -459,7 +471,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -481,7 +493,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -503,7 +515,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -525,7 +537,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -547,7 +559,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -569,7 +581,7 @@
         "wo-trend"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "Counts how often workers report doing a task in two survey waves. It does not attribute the change to AI: the study measures occupational exposure to AI, not adoption. A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The study states the changes as percentages; its figure 3 (complex problems, 0.35 to 0.41, stated as +18%) shows they are relative changes, not percentage points."
     },
@@ -603,7 +615,7 @@
         "wo-no-attribution"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "A summary of the figures in section 3; it does not attribute the changes to AI. Tiring positions (figure 1, panel B) has no value stated in the text and is not summarised."
     },
@@ -618,7 +630,7 @@
         "wo-period"
       ],
       "pages": [
-        12
+        13
       ],
       "leavesOut": "The study's own analysis of AI exposure (sections 4 and 5) is not drawn on this page."
     },
@@ -730,7 +742,7 @@
         "ice-automatable-skill"
       ],
       "pages": [
-        26
+        27
       ],
       "leavesOut": "The formula itself is not given; the weights and the role of the 'likelihood of adoption' component are not specified, which sits uneasily with the claim that the baseline makes no adoption assumptions."
     },
@@ -1155,7 +1167,7 @@
         "ice-scope-limits"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "Technical exposure only (where AI tools can perform skills), not displacement, adoption or timing; the paper says it does not predict job losses or net employment effects."
     },
@@ -1176,7 +1188,7 @@
         "dp-physicality"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "Technical exposure only (where AI tools can perform skills), not displacement, adoption or timing; the paper says it does not predict job losses or net employment effects. The 'conservative' (tools only) and 'upper bound' (skill transfer) framings point in opposite directions; the paper does not reconcile them."
     },
@@ -1191,7 +1203,8 @@
       "related": [
         "s2-young-developers",
         "r27-junior-collapse",
-        "s2-entry-level"
+        "s2-entry-level",
+        "emp-early-career"
       ],
       "pages": [
         6
@@ -1208,7 +1221,7 @@
         "ice-index-definition"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "Framing argument, no measured scale."
     },
@@ -1226,7 +1239,7 @@
         "dp-zero-loss-occupations"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "United States only. OEWS wage-and-salary employment: self-employed and gig work are not in OEWS counts. Occupations with no exposure data are dropped from the exposure calculations."
     },
@@ -1285,7 +1298,8 @@
         "ice-index-definition",
         "dp-exposure-vs-vulnerability",
         "wo-exposure-measure",
-        "wo-exposure-not-adoption"
+        "wo-exposure-not-adoption",
+        "emp-ai-major-role"
       ],
       "pages": [
         8
@@ -1328,7 +1342,8 @@
         "wo-job-loss-worry",
         "dp-vulnerability-def",
         "dp-jobs-low",
-        "dp-jobs-high"
+        "dp-jobs-high",
+        "emp-ai-major-role"
       ],
       "pages": [
         9
@@ -1949,7 +1964,8 @@
         "dp-j-curve",
         "bal-bottleneck",
         "bal-thick-not-enough",
-        "ice-not-forecast"
+        "ice-not-forecast",
+        "emp-increased-headcount"
       ],
       "pages": [
         9
@@ -2009,7 +2025,7 @@
         "dp-augmentation-def"
       ],
       "pages": [
-        26
+        27
       ],
       "leavesOut": "Usage of two AI products stands in for automation across the economy; the median and range differ only by the distance tasks are moved along the curve. Detailed method is on a separate page not in this print."
     },
@@ -2073,7 +2089,7 @@
         "comp-concentration-not-ineffective"
       ],
       "pages": [
-        26
+        27
       ],
       "leavesOut": "No new data or model; no forecast of market structure. Leaves out wider effects (macroeconomic productivity, privacy, democracy, safety) except where they touch competition (printed p. 27)."
     },
@@ -2225,7 +2241,7 @@
         "comp-fig2-components"
       ],
       "pages": [
-        23
+        24
       ],
       "leavesOut": "Cites one evaluation without its numbers; technical safeguards are outside the paper's scope (endnote 4)."
     },
@@ -2314,7 +2330,7 @@
         "comp-adoption-developers"
       ],
       "pages": [
-        23
+        24
       ],
       "leavesOut": "Quoted from Bayiates (2026); self-assessed maturity, no definition of 'mature' given in the paper."
     },
@@ -2354,7 +2370,7 @@
       ],
       "pages": [
         3,
-        15
+        16
       ],
       "leavesOut": "Quoted second-hand (Sensor Tower via the French authority); a usage share of measured apps, not revenue or a defined market; one month; no split between the three firms."
     },
@@ -2371,7 +2387,7 @@
         "comp-scope"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "No market definition (out of scope, printed p. 21)."
     },
@@ -2492,7 +2508,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "No share of deployments using open-weight models."
     },
@@ -2510,7 +2526,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "Conceptual distinctions; no survey of which components are open."
     },
@@ -2529,7 +2545,7 @@
         "comp-open-weights"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Relies on the French authority's opinion (July 2026, about 40 consultation responses); no measured entry or exit."
     },
@@ -2547,7 +2563,7 @@
         "comp-policy-mergers"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Conditions under which foreclosure is likely; no case of foreclosure in agentic AI is assessed."
     },
@@ -2562,7 +2578,7 @@
         "comp-openness-layers"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Endnote 22: it is unclear how necessary APIs will be, since agents can navigate websites manually at a cost."
     },
@@ -2585,7 +2601,7 @@
         "comp-entry-vs-expansion"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "No data on which channels users reach agents through."
     },
@@ -2618,8 +2634,8 @@
         "comp-entry-vs-expansion"
       ],
       "pages": [
-        15,
-        16
+        16,
+        17
       ],
       "leavesOut": "Significance depends on whether the data are unique, transferable and important for competing (printed p. 26); no measured switching costs."
     },
@@ -2689,7 +2705,7 @@
         "comp-managerial-barriers"
       ],
       "pages": [
-        16
+        17
       ],
       "leavesOut": "Endnote 6: how far deployed agents will learn from outcomes rather than rely on pre-trained models is uncertain."
     },
@@ -2733,8 +2749,8 @@
         "comp-consumer-search"
       ],
       "pages": [
-        15,
-        23
+        16,
+        24
       ],
       "leavesOut": "The French authority reports that outcomes already diverge by provider, but the paper gives no measured extent of steering."
     },
@@ -2749,7 +2765,7 @@
         "comp-consumer-search"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Experimental and emerging evidence cited without numbers; real-market effects unknown."
     },
@@ -2773,7 +2789,7 @@
         "comp-policy-studies"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "The paper calls this an open empirical question depending on adoption, business models and interoperability."
     },
@@ -2820,7 +2836,7 @@
         "comp-merchants-pricing"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Earlier software cases (Trod/GBE, RealPage) concern familiar collusion through software, not autonomous agent strategies (endnote 36)."
     },
@@ -2834,7 +2850,7 @@
         "comp-collusion-mechanisms"
       ],
       "pages": [
-        15
+        16
       ],
       "leavesOut": "Laboratory experiments and simulations cited without numbers; outcomes depend on market conditions and instructions; endnote 39: some learning algorithms provably do not collude."
     },
@@ -2952,12 +2968,13 @@
         "ice-index-definition",
         "dp-exposure-def",
         "dp-exposure-vs-vulnerability",
-        "dp-vulnerability-def"
+        "dp-vulnerability-def",
+        "emp-survey-scope"
       ],
       "pages": [
-        13,
         14,
-        25
+        15,
+        26
       ],
       "leavesOut": "Says why the associations are weak evidence about AI use; it does not estimate how far exposure and adoption diverge."
     },
@@ -3062,7 +3079,7 @@
         "wo-education-vs-ai"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "Composition of the workforce only; says nothing about the quality of education or training."
     },
@@ -3078,7 +3095,7 @@
         "wo-autonomy-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The figure has no value labels; the change is stated in the text."
     },
@@ -3108,7 +3125,7 @@
         "wo-autonomy-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The figure has no value labels; the change is stated in the text."
     },
@@ -3124,7 +3141,7 @@
         "wo-autonomy-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The figure has no value labels; the change is stated in the text."
     },
@@ -3170,7 +3187,7 @@
         "wo-ai-pace-targets"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3187,7 +3204,7 @@
         "wo-ai-pace-machine"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3231,7 +3248,7 @@
         "wo-autonomy-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3300,7 +3317,7 @@
         "wo-team-timetable"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Describes trends, not effects of AI. The two surveys partly disagree; the study calls the EWCS picture 'more mixed, although not inconsistent'."
     },
@@ -3316,7 +3333,7 @@
         "wo-teamwork-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3374,7 +3391,7 @@
         "wo-teamwork-trend"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: PIAAC, 26 countries in both cycles, 2011-2012 to 2022-2023. The figure has no value labels; the change is stated in the text."
     },
@@ -3423,7 +3440,7 @@
         "wo-ai-teamwork"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Describes trends, not effects of AI."
     },
@@ -3467,7 +3484,7 @@
         "wo-job-quality-mixed"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3509,10 +3526,11 @@
       "grade": "measured",
       "related": [
         "wo-job-quality-mixed",
-        "dp-jobs-median"
+        "dp-jobs-median",
+        "emp-worry-shift"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3571,7 +3589,7 @@
         "wo-pace-increase-lit"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3615,7 +3633,7 @@
         "wo-job-quality-mixed"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Counts how often workers report a practice in two survey waves; it does not attribute the change to AI (the study measures occupational exposure to AI, not adoption). A relative change says nothing about how large the share is. Survey: EWCS, 27 EU member states, 2015 to 2024. The figure has no value labels; the change is stated in the text."
     },
@@ -3702,7 +3720,7 @@
         "wo-ai-job-quality"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "Describes trends, not effects of AI. Mostly EWCS (EU-27); most negative changes are small (1-5%), except tiredness after work (+17%)."
     },
@@ -3722,7 +3740,7 @@
         "wo-ai-pace-machine"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI. No significant association is not proof of no effect; effects may sit in sectors or occupations that the aggregate hides. 'As of 2025' goes beyond the data, which end in 2024."
     },
@@ -3740,7 +3758,7 @@
         "wo-edu-discretion"
       ],
       "pages": [
-        13
+        14
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI. PIAAC, 881 occupation-country cells, specification (ii) with education, sex and age controls and country fixed effects."
     },
@@ -3857,7 +3875,7 @@
         "wo-no-new-taylorism"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI. PIAAC, 881 occupation-country cells, specification (ii) with education, sex and age controls and country fixed effects."
     },
@@ -3885,7 +3903,7 @@
         "wo-early-period"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI."
     },
@@ -3909,7 +3927,7 @@
         "wo-ai-problem-solving"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI. The study states that the direction of causality cannot be established: a more educated workforce may change work organisation, or new work organisation may need more educated workers. The executive summary says 'some changes'; the conclusion says 'changes in work organisation' in general."
     },
@@ -3926,7 +3944,7 @@
         "wo-ai-physical-null"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI."
     },
@@ -3943,7 +3961,7 @@
         "wo-ai-problem-solving"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI. PIAAC, 881 occupation-country cells, specification (ii) with education, sex and age controls and country fixed effects."
     },
@@ -3960,7 +3978,7 @@
         "wo-ai-autonomy-null"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An association across occupation-country cells, not causation: the study says its associations cannot necessarily be read as causal. AI is occupational exposure (OECD AI Exposure Measure), not adoption, and is fixed per occupation. Coefficients are average annual changes per one standard deviation of the regressor; the paper calls the unit p.p. per year, but its outcomes are plotted as 0-1 shares, so 0.0010 most likely means 0.1 p.p. a year. Data end in 2023 (PIAAC) and 2024 (EWCS), the first years of generative AI."
     },
@@ -3982,7 +4000,7 @@
         "wo-policy-education"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "An interpretation the authors draw from weak associations, not a tested result; the study measures neither productivity nor workflow redesign."
     },
@@ -3998,7 +4016,7 @@
         "ice-tasks-16pct"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "Drawn from the literature reviewed, not from the study's own data."
     },
@@ -4032,7 +4050,7 @@
         "wo-policy-education"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "A framing drawn from the cited literature, not a result of this study's data."
     },
@@ -4140,7 +4158,7 @@
         "wo-ai-minor-impact"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "A stated limitation; the study does not estimate sector-level effects."
     },
@@ -4158,7 +4176,7 @@
         "brief-image-oecd-link"
       ],
       "pages": [
-        14
+        15
       ],
       "leavesOut": "A recommendation; the direction of causality between education and work organisation is not established, and the paper names no specific policy instruments."
     },
@@ -4335,7 +4353,7 @@
         "comp-feedback-loops"
       ],
       "pages": [
-        16
+        17
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. Consumer terms as the commentator quotes them; enterprise and API terms are not discussed. Lab names corrected (xAI from \"XSI\")."
     },
@@ -4357,7 +4375,7 @@
         "wo-augmentation-share"
       ],
       "pages": [
-        16
+        17
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. As the commentator describes the report; the report itself is not among the sources."
     },
@@ -4380,7 +4398,7 @@
         "comp-distribution"
       ],
       "pages": [
-        16
+        17
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. User numbers are the commentator's rough figure."
     },
@@ -4399,7 +4417,7 @@
         "comp-feedback-loops"
       ],
       "pages": [
-        16
+        17
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. The commentator calls it \"knowledge alpha\"; this set calls it working knowledge (see GLOSSARY.md)."
     },
@@ -4420,7 +4438,7 @@
         "comp-openness-layers"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. Says nothing of the quality gap between open-weights and frontier models."
     },
@@ -4441,7 +4459,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. One company, as the commentator reports it (\"something like\")."
     },
@@ -4460,7 +4478,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. One company's goal, not an outcome; no date is given."
     },
@@ -4481,7 +4499,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. The survey is not named; sample and date unknown."
     },
@@ -4502,7 +4520,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. The survey is not named; \"some work\" has no size."
     },
@@ -4521,7 +4539,7 @@
         "s1-hot-swap"
       ],
       "pages": [
-        17
+        18
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. No figure for the saving, nor for the cost of running and keeping models current."
     },
@@ -4539,7 +4557,7 @@
         "s2-disposable-software"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. \"Wrapper\" corrected from \"rapper\". Advice, not a finding."
     },
@@ -4563,7 +4581,7 @@
         "r27-tlc-score"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. Advice, not a finding; \"at least in the short term\", in the commentator's words."
     },
@@ -4582,8 +4600,8 @@
         "comp-feedback-loops"
       ],
       "pages": [
-        16,
-        21
+        17,
+        22
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. Advice; whether providers do this is not shown."
     },
@@ -4607,8 +4625,8 @@
         "comp-fig2-components"
       ],
       "pages": [
-        17,
-        21
+        18,
+        22
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. Advice; the commentator grants it is \"really annoying to do\"."
     },
@@ -4625,7 +4643,7 @@
         "r27-short-windows"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "A machine transcription of one commentator's video; figures are unchecked and unsourced in the video. The video ends in an advertisement for the commentator's course; no figures support the claim."
     },
@@ -4663,7 +4681,7 @@
         "bal-thin-residual"
       ],
       "pages": [
-        25
+        26
       ],
       "leavesOut": "A machine transcription of a commentary video (a sponsored segment included); figures are quoted second-hand and unchecked. A joke as much as a claim; no measure of how much work is approved without review."
     },
@@ -4792,7 +4810,7 @@
         "s2-slopsquatting"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "A machine transcription of a commentary video (a sponsored segment included); figures are quoted second-hand and unchecked. An estimate by maintainers in a survey the video does not name."
     },
@@ -4832,7 +4850,7 @@
         "comp-controls-limits"
       ],
       "pages": [
-        23
+        24
       ],
       "leavesOut": "A machine transcription of a commentary video (a sponsored segment included); figures are quoted second-hand and unchecked. The worms' names are garbled in the transcription and left out."
     },
@@ -4851,7 +4869,7 @@
         "s2-supply-chain"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "A machine transcription of a commentary video (a sponsored segment included); figures are quoted second-hand and unchecked. One study, not named."
     },
@@ -4987,7 +5005,7 @@
       ],
       "pages": [
         5,
-        23
+        24
       ],
       "leavesOut": "A machine transcription of a commentary video (a sponsored segment included); figures are quoted second-hand and unchecked. Name corrected (curl from \"Kurl\"). Counts are the commentator's."
     },
@@ -5031,7 +5049,7 @@
         "bal-equilibrium"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5056,7 +5074,7 @@
         "comp-managerial-barriers"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5072,7 +5090,7 @@
         "bal-thick-residual"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5094,7 +5112,7 @@
         "s2-click-approve"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5125,7 +5143,7 @@
         "r27-tlc-score"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5141,7 +5159,7 @@
         "bal-thesis"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5159,7 +5177,7 @@
         "bal-thick-not-enough"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5176,7 +5194,7 @@
         "zone-map"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5194,7 +5212,7 @@
         "ice-not-forecast"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5211,7 +5229,7 @@
         "bal-delay"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5227,7 +5245,7 @@
         "bal-response-loop"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5243,7 +5261,7 @@
         "zone-delayed"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5263,7 +5281,7 @@
         "brief-image-oecd-link"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5280,8 +5298,8 @@
         "dp-j-curve"
       ],
       "pages": [
-        18,
-        23
+        19,
+        24
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5299,8 +5317,8 @@
         "ice-not-forecast"
       ],
       "pages": [
-        18,
-        24
+        19,
+        25
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5316,8 +5334,8 @@
         "dp-horizon"
       ],
       "pages": [
-        18,
-        26
+        19,
+        27
       ],
       "leavesOut": "A framework with no scale and no data: it says which parts and relations matter, not how large they are or when they act."
     },
@@ -5335,7 +5353,7 @@
         "brief-zone-condition"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative. The fragment states this in its heading but draws a fixed zone; the motion is the set's to draw."
     },
@@ -5354,7 +5372,7 @@
         "bal-equilibrium"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative."
     },
@@ -5373,7 +5391,7 @@
         "bal-response-loop"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative."
     },
@@ -5394,7 +5412,7 @@
         "dp-j-curve"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative."
     },
@@ -5413,7 +5431,7 @@
         "bal-response-loop"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative."
     },
@@ -5429,8 +5447,8 @@
         "dp-horizon"
       ],
       "pages": [
-        19,
-        26
+        20,
+        27
       ],
       "leavesOut": "The fragment has no measured scales or calibrated thresholds; positions on its map are illustrative."
     },
@@ -5449,7 +5467,7 @@
         "bal-response-loop"
       ],
       "pages": [
-        19
+        20
       ],
       "leavesOut": "A condition stated by the owner, with no scale or threshold."
     },
@@ -5470,7 +5488,7 @@
         "bal-response-loop"
       ],
       "pages": [
-        18
+        19
       ],
       "leavesOut": "The owner's reading; which OECD findings support which part is recorded claim by claim in this ledger."
     },
@@ -5489,7 +5507,7 @@
         "r27-junior-collapse"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. The ten-year horizon is a personal bet. It concerns software work only. The five-to-ten-year remark is in the same video, near 'somewhere between five and 10 years'. Says nothing about adoption speed or headcount."
     },
@@ -5506,7 +5524,7 @@
         "r27-merge-gap"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "The speaker gives no study, sample or date for the figure and asks the audience to trust it. Lines of code and shipping speed are rough proxies for value."
     },
@@ -5528,7 +5546,7 @@
         "bal-thick-residual"
       ],
       "pages": [
-        23
+        24
       ],
       "leavesOut": "No source is given for the rate. It concerns code review only."
     },
@@ -5551,7 +5569,7 @@
         "r27-blast-radius"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "The study behind the numbers is not named in the transcript (the page attributes it to Cognition). One benchmark of coding tasks; leaves out other kinds of work."
     },
@@ -5583,7 +5601,7 @@
         "r27-phase0-baseline"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "A rule of thumb with no scoring scale, weights or data. Exposure, not displacement or timing."
     },
@@ -5603,7 +5621,7 @@
         "ice-scope-limits"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. 'A few years' is not defined."
     },
@@ -5621,7 +5639,7 @@
         "r27-phase1-foundations"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "Based on the speaker's own scans of freelance platforms; no numbers or method are shown. The 'few years' remark comes from video 8, near 'may not really be required'."
     },
@@ -5651,7 +5669,7 @@
         "r27-phase1-foundations"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "A straight-line extrapolation by one speaker. Benchmark scores are not job outcomes or adoption."
     },
@@ -5682,7 +5700,7 @@
         "r27-phase4-shift"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. No time frame is attached and no data shown."
     },
@@ -5698,7 +5716,7 @@
         "r27-phase4-shift"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "A forecast with no method; the speaker sells AI-automation training."
     },
@@ -5718,7 +5736,7 @@
         "s2-click-approve"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "The Census figure is quoted second-hand; the wake-up timing is a prediction from video 2, near 'first half of 2027'. US only."
     },
@@ -5749,7 +5767,7 @@
         "r27-phase2-judgment"
       ],
       "pages": [
-        21
+        22
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method."
     },
@@ -5764,7 +5782,7 @@
         "r27-phase3-market"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. Framed for consultants working with small businesses."
     },
@@ -5782,7 +5800,7 @@
         "r27-phase0-baseline"
       ],
       "pages": [
-        21
+        22
       ],
       "leavesOut": "One person's small private task set; the before/after is an anecdote, not a benchmark."
     },
@@ -5827,7 +5845,7 @@
         "r27-phase1-foundations"
       ],
       "pages": [
-        21
+        22
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method."
     },
@@ -5843,7 +5861,7 @@
         "r27-merge-gap"
       ],
       "pages": [
-        21
+        22
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. The page's topic 'Judgment and communication as the core skill' combines this with video 1."
     },
@@ -5859,7 +5877,7 @@
         "r27-phase2-judgment"
       ],
       "pages": [
-        24
+        25
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. Advice for software teams only."
     },
@@ -5874,7 +5892,7 @@
         "s1-opportunity-window"
       ],
       "pages": [
-        20
+        21
       ],
       "leavesOut": "One speaker's view in a talk or video, not a measured finding or a forecast with a stated method. No examples or durations given."
     },
@@ -5892,7 +5910,7 @@
         "r27-phase4-shift"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "The dates are inferred by the page author, not stated by any speaker; the dependencies between milestones are also the author's reading."
     },
@@ -5908,7 +5926,7 @@
         "r27-tlc-score"
       ],
       "pages": [
-        21
+        22
       ],
       "leavesOut": "Dates inferred. The survival-kit items are one speaker's preparedness advice, not a measured risk."
     },
@@ -5925,7 +5943,7 @@
         "r27-bench-saturation"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "Dates inferred; urgency rests on one speaker's benchmark extrapolation."
     },
@@ -5942,7 +5960,7 @@
         "r27-eval-ten-runs"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "Dates inferred; the dependency claim is the page author's reading of the rationales."
     },
@@ -5959,7 +5977,7 @@
         "r27-dont-automate-broken"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "Dates inferred; the window is one speaker's prediction. The employed-engineer milestone is marked as the page author's inference."
     },
@@ -5977,9 +5995,263 @@
         "r27-peak-then-decline"
       ],
       "pages": [
-        22
+        23
       ],
       "leavesOut": "Dates inferred; nothing in the sources reaches beyond 2027."
+    },
+    {
+      "id": "emp-survey-scope",
+      "wording": "The 2026 OECD AI Surveys of Employers and Workers combine over 8 000 employers' and over 22 000 workers' answers from 13 OECD countries, with similar data from Japan through JILPT. They capture each employer's and worker's reported AI use rather than occupation-level exposure measures.",
+      "source": "oecd-ai-surveys",
+      "place": "p. 2, “What's the issue?”",
+      "grade": "measured",
+      "related": [
+        "wo-exposure-not-adoption"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Belgium and Poland are in the worker survey only. Employers in Japan answered online and the others by telephone interview, and some Japanese questions used a two-year horizon."
+    },
+    {
+      "id": "emp-closed-employers",
+      "wording": "Employers that ceased operations cannot be surveyed, so the reported headcount changes cannot be compared directly with aggregate employment.",
+      "source": "oecd-ai-surveys",
+      "place": "p. 2, “How is AI impacting overall headcount?”",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Employers' and workers' own reports, averaged across the surveyed countries; employers that ceased operations could not be surveyed."
+    },
+    {
+      "id": "emp-reduced-headcount",
+      "wording": "11% of AI-adopting employers report a reduction in headcount over the past year; non-adopting employers report one about as often (12%).",
+      "value": 11,
+      "unit": "% of AI-adopting employers",
+      "source": "oecd-ai-surveys",
+      "place": "p. 2 and figure 1, p. 3",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Employers' and workers' own reports, averaged across the surveyed countries; employers that ceased operations could not be surveyed."
+    },
+    {
+      "id": "emp-ai-major-role",
+      "wording": "AI has not been a major driver of job loss: of the AI-adopting employers that reduced headcount, 9% say AI played a major role, 24% a minor role with mostly other factors and 64% no role, so just 1% of all AI-adopting employers say AI played a major role in headcount reductions.",
+      "value": 1,
+      "unit": "% of AI-adopting employers",
+      "source": "oecd-ai-surveys",
+      "place": "key messages, p. 1; p. 2",
+      "grade": "measured",
+      "related": [
+        "dp-vulnerability-def",
+        "dp-jobs-median"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "The role of AI is the employer's own judgement. The 1% is the source's rounding of 9% of 11%."
+    },
+    {
+      "id": "emp-increased-headcount",
+      "wording": "39% of AI-adopting employers report an increase in headcount over the past year: more than three times as many as report a decrease (11%).",
+      "value": 39,
+      "unit": "% of AI-adopting employers",
+      "source": "oecd-ai-surveys",
+      "place": "p. 2 and figure 1, p. 3",
+      "grade": "measured",
+      "related": [
+        "dp-no-job-creation"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Employers' and workers' own reports, averaged across the surveyed countries; employers that ceased operations could not be surveyed."
+    },
+    {
+      "id": "emp-increase-ai-role",
+      "wording": "7% of the AI-adopting employers that increased headcount say AI played a major role in the increase, roughly mirroring the reductions: other factors drive overall employment.",
+      "value": 7,
+      "unit": "% of AI-adopting employers that increased headcount",
+      "source": "oecd-ai-surveys",
+      "place": "p. 2",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Employers' and workers' own reports, averaged across the surveyed countries; employers that ceased operations could not be surveyed."
+    },
+    {
+      "id": "emp-larger-employers",
+      "wording": "Among employers that reduced headcount, those with 250 or more employees are more likely (19%) than those with 50 to 249 (13%) and three times as likely as those under 50 (6%) to say AI played a major role, with little difference in how often they reduce headcount at all.",
+      "value": 19,
+      "unit": "% of reducing employers with 250 or more employees",
+      "source": "oecd-ai-surveys",
+      "place": "p. 3",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Larger employers use AI earlier, more widely and in core activities; the brief reads the gap as a sign that displacement risk may grow as the technology matures, which the surveys do not measure."
+    },
+    {
+      "id": "emp-early-career",
+      "wording": "Where AI played a major or minor role in headcount reductions, 47% of employers say early-career employees were more affected than advanced-career employees, 9% say the opposite and 44% that both were affected equally.",
+      "value": 47,
+      "unit": "% of employers with AI-related headcount reductions",
+      "source": "oecd-ai-surveys",
+      "place": "figure 2 and p. 3",
+      "grade": "measured",
+      "related": [
+        "ice-entry-level-cited",
+        "emp-early-career-share"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Averages across the employer-survey countries except Japan, whose question was worded differently. The group is too small to split by country or industry."
+    },
+    {
+      "id": "emp-low-skilled",
+      "wording": "Where AI played a major or minor role in headcount reductions, 45% of employers say low-skilled employees were more affected than high-skilled employees, 18% say the opposite, 33% that both were affected equally and 4% do not know.",
+      "value": 45,
+      "unit": "% of employers with AI-related headcount reductions",
+      "source": "oecd-ai-surveys",
+      "place": "figure 2 and p. 4",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Averages across the employer-survey countries except Japan. Skill level is the employer's own judgement."
+    },
+    {
+      "id": "emp-early-career-share",
+      "wording": "Only 1.7% of AI-adopting employers report AI-related headcount reductions that affected early-career employees more than others.",
+      "value": 1.7,
+      "unit": "% of AI-adopting employers",
+      "source": "oecd-ai-surveys",
+      "place": "p. 4",
+      "grade": "measured",
+      "related": [
+        "emp-early-career"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Too few employers to analyse by country or industry."
+    },
+    {
+      "id": "emp-hiring-freeze",
+      "wording": "Employers carry out AI-related headcount reductions more often through hiring freezes (38%) than through redundancies (28%); 31% use both.",
+      "value": 38,
+      "unit": "% of employers with AI-related headcount reductions",
+      "source": "oecd-ai-surveys",
+      "place": "p. 3",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Shares of employers with AI-related reductions; a hiring freeze removes openings, not people in post."
+    },
+    {
+      "id": "emp-graduate-trend",
+      "wording": "Unemployment rates of young graduates in some OECD countries have been worsening relative to overall unemployment for at least a decade, well before ChatGPT's public launch in late 2022: AI may be reinforcing these trends even if it did not start them.",
+      "source": "oecd-ai-surveys",
+      "place": "p. 4, citing the 2026 OECD Employment Outlook",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Cited from the OECD Employment Outlook, not measured by the surveys; the brief names no countries."
+    },
+    {
+      "id": "emp-worry",
+      "wording": "16% of workers are extremely or very worried about losing their job as a result of AI in the next year, 39% are moderately or slightly worried and 43% are not worried at all.",
+      "value": 16,
+      "unit": "% of workers",
+      "source": "oecd-ai-surveys",
+      "place": "p. 5",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "The key messages give 40% for moderately or slightly worried, the text 39%. Workers in Japan were asked about the next two years."
+    },
+    {
+      "id": "emp-know-cuts",
+      "wording": "Just 8% of workers say they know of job losses in their organisation due to AI in the last year: worry runs ahead of the losses seen so far.",
+      "value": 8,
+      "unit": "% of workers",
+      "source": "oecd-ai-surveys",
+      "place": "p. 5",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "What workers know of, not a count of losses."
+    },
+    {
+      "id": "emp-worry-groups",
+      "wording": "25% of workers who have not completed secondary education are extremely or very worried, against 16% with secondary and 14% with tertiary education; workers aged 18 to 24 worry more than those aged 55 to 65.",
+      "value": 25,
+      "unit": "% of workers without secondary education",
+      "source": "oecd-ai-surveys",
+      "place": "p. 5 and figure 3",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Figure 3 prints no values; the shares are the text's."
+    },
+    {
+      "id": "emp-worry-shift",
+      "wording": "Worry about AI-related job loss is as high as in 2022, but it has moved: in 2022 AI users and university graduates were more worried, in 2026 non-users and workers with less education are.",
+      "source": "oecd-ai-surveys",
+      "place": "p. 6",
+      "grade": "measured",
+      "related": [
+        "wo-job-loss-worry"
+      ],
+      "pages": [
+        12
+      ],
+      "leavesOut": "The 2022 survey covered other countries, two sectors (manufacturing and finance) and a two-year horizon, so the comparison is cautious."
+    },
+    {
+      "id": "emp-expect",
+      "wording": "Over the next year, 19% of AI-adopting employers expect AI to increase their headcount, 9% expect it to reduce headcount and 71% expect no effect.",
+      "value": 9,
+      "unit": "% of AI-adopting employers expecting a decrease",
+      "source": "oecd-ai-surveys",
+      "place": "p. 6 and figure 4",
+      "grade": "measured",
+      "related": [],
+      "pages": [
+        12
+      ],
+      "leavesOut": "Expectations, not outcomes. Employers with over 250 employees expect a decrease more often (13%)."
+    },
+    {
+      "id": "emp-policy",
+      "wording": "The brief's priorities: monitor AI's labour-market impacts, build skills complementary to AI, give displaced workers timely support, and keep pathways for early-career workers to gain expertise, for example white-collar apprenticeships, mentoring and micro-credentials.",
+      "source": "oecd-ai-surveys",
+      "place": "p. 7, “What can policymakers do?”",
+      "grade": "measured",
+      "related": [],
+      "pages": [],
+      "leavesOut": "Recommendations, not findings; none is evaluated in the brief."
     }
   ],
   "figures": [
@@ -6370,7 +6642,7 @@
         "wo-heavy-loads"
       ],
       "pages": [
-        12
+        13
       ]
     },
     {
@@ -6389,7 +6661,7 @@
         "wo-repetitive-10min"
       ],
       "pages": [
-        12
+        13
       ]
     },
     {
@@ -6407,7 +6679,7 @@
         "wo-complex-tasks"
       ],
       "pages": [
-        12
+        13
       ]
     },
     {
@@ -6427,7 +6699,7 @@
         "wo-reading-news"
       ],
       "pages": [
-        12
+        13
       ]
     },
     {
@@ -6447,7 +6719,7 @@
         "wo-organise-own-time"
       ],
       "pages": [
-        13
+        14
       ]
     },
     {
@@ -6469,7 +6741,7 @@
         "wo-team-timetable"
       ],
       "pages": [
-        13
+        14
       ]
     },
     {
@@ -6490,7 +6762,7 @@
         "wo-work-in-teams"
       ],
       "pages": [
-        13
+        14
       ]
     },
     {
@@ -6520,7 +6792,7 @@
         "wo-no-change-time-shifts"
       ],
       "pages": [
-        13
+        14
       ]
     },
     {
@@ -6550,7 +6822,7 @@
         "bal-not-forecast"
       ],
       "pages": [
-        18
+        19
       ]
     },
     {
@@ -6568,7 +6840,65 @@
         "zone-recovery"
       ],
       "pages": [
-        19
+        20
+      ]
+    },
+    {
+      "id": "emp-fig-1",
+      "source": "oecd-ai-surveys",
+      "place": "figure 1, p. 3",
+      "shows": "Headcount change over the past year among AI-adopting employers, by country, with the average",
+      "values": "recoverable",
+      "treatment": "redraw",
+      "why": "the shares are printed in the bars",
+      "claims": [
+        "emp-reduced-headcount",
+        "emp-increased-headcount"
+      ],
+      "pages": []
+    },
+    {
+      "id": "emp-fig-2",
+      "source": "oecd-ai-surveys",
+      "place": "figure 2, p. 4",
+      "shows": "Who AI-related headcount reductions affected more: early-career against advanced-career, low-skilled against high-skilled",
+      "values": "recoverable",
+      "treatment": "redraw",
+      "why": "the shares are printed in the figure",
+      "claims": [
+        "emp-early-career",
+        "emp-low-skilled"
+      ],
+      "pages": [
+        12
+      ]
+    },
+    {
+      "id": "emp-fig-3",
+      "source": "oecd-ai-surveys",
+      "place": "figure 3, p. 5",
+      "shows": "Worry about AI-related job loss by age, education and gender",
+      "values": "not-recoverable",
+      "treatment": "crop",
+      "why": "the bars carry no printed values; the text gives some of them",
+      "claims": [
+        "emp-worry-groups"
+      ],
+      "pages": []
+    },
+    {
+      "id": "emp-fig-4",
+      "source": "oecd-ai-surveys",
+      "place": "figure 4, p. 6",
+      "shows": "Employers' expected effect of AI on headcount over the next year, by country, with the average",
+      "values": "recoverable",
+      "treatment": "redraw",
+      "why": "the shares are printed in the bars",
+      "claims": [
+        "emp-expect"
+      ],
+      "pages": [
+        12
       ]
     }
   ],
@@ -6662,7 +6992,7 @@
     {
       "id": "gap-junior-pipeline",
       "kind": "unanswered",
-      "question": "How will people enter a field if entry-level work shrinks first? No source offers a fix for the junior pipeline.",
+      "question": "How will people enter a field if entry-level work keeps shrinking? No source offers a fix for the junior pipeline.",
       "claims": [
         "r27-junior-collapse",
         "s2-entry-level",

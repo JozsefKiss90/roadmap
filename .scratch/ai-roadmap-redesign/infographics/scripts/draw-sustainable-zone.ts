@@ -1,7 +1,7 @@
 /**
- * Page 19, "The sustainable zone moves with the economy": the drawing of the sustainable zone fragment's idea,
+ * Page 20, "The sustainable zone moves with the economy": the drawing of the sustainable zone fragment's idea,
  * not its markup (spec.md, "The sustainable zone"). draw.ts wraps it in its standalone page and writes it to
- * ../diagrams/19-sustainable-zone-moves.html.
+ * ../diagrams/20-sustainable-zone-moves.html.
  *
  * Made with the diagram-design skill's line chart type (references/type-line.md), as a band with three
  * trajectories. The drawing is conceptual: it has no scale, no ticks and no values, and says so. Time runs to the
@@ -71,10 +71,10 @@ function crossing(a: (t: number) => number, b: (t: number) => number, t0: number
 }
 
 export function sustainableZone(ledger: Ledger): Drawing {
-  const slug = '19-sustainable-zone-moves';
-  // Every claim the drawing carries must be a ledger row that names page 19.
+  const slug = '20-sustainable-zone-moves';
+  // Every claim the drawing carries must be a ledger row that names page 20.
   const claims = ['zone-moves', 'zone-map', 'zone-timely', 'zone-delayed', 'zone-recovery', 'zone-no-scale', 'brief-zone-condition'];
-  for (const id of claims) if (!claimIn(ledger, id).pages.includes(19)) throw new Error(`The ledger row ${id} does not name page 19.`);
+  for (const id of claims) if (!claimIn(ledger, id).pages.includes(20)) throw new Error(`The ledger row ${id} does not name page 20.`);
 
   // Where the delayed response leaves the zone, and where recovery comes back into it.
   const breach = crossing(edge, delayed, 0, 1, true);

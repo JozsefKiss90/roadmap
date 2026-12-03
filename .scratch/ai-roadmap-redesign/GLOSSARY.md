@@ -85,6 +85,10 @@ _Avoid_: Tech belt, knowledge belt, Silicon belt
 The jobs through which people start in a field, measured in the sources by employment of workers aged 22 to 25 and by the share of postings open to beginners.
 _Avoid_: Junior jobs, starter jobs
 
+**Reported headcount change**:
+What employers say happened to their total headcount over a past year, and the role they say AI played in it, as the OECD AI surveys of employers and workers measure it. It is measured, not modelled, and is neither exposure nor vulnerability.
+_Avoid_: AI layoffs, jobs lost to AI
+
 ### Agents and markets
 
 **Agentic AI system**:

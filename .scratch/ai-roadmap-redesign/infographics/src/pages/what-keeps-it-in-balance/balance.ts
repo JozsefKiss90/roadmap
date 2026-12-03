@@ -1,7 +1,7 @@
 /**
- * Page 18, "What keeps AI disruption in balance": the balance drawing of the owner's image, as parts and
+ * Page 19, "What keeps AI disruption in balance": the balance drawing of the owner's image, as parts and
  * relations. This module is the one description both of the page's drawings read: the still
- * (scripts/drawings/18-what-keeps-it-in-balance.ts writes it to diagrams/) and the 3D scale (Scale3D.tsx).
+ * (scripts/drawings/19-what-keeps-it-in-balance.ts writes it to diagrams/) and the 3D scale (Scale3D.tsx).
  * Because both draw these parts with these words and these claim ids, the still and the moving version carry the
  * same claims (spec.md, "Motion and 3D").
  *
@@ -82,7 +82,7 @@ export const BUNDLE = {
   ways: [
     { icon: 'automation', text: 'automation' },
     { icon: 'augmentation', text: 'augmentation' },
-    { icon: 'redesign', text: 'workflow redesign', evidence: [14] },
+    { icon: 'redesign', text: 'workflow redesign', evidence: [15] },
   ],
 } as const;
 
@@ -101,7 +101,7 @@ export const RESIDUALS: Record<Pathway, { claim: string; name: string; sub: stri
     name: 'Thick human residual',
     sub: 'judgment · trust · accountability · physical work',
     // Judgment and physical work: the occupations page and the tasks page.
-    evidence: [10, 12],
+    evidence: [10, 13],
     pan: { name: ['Employment', 'anchors'], claim: 'bal-scale', note: { claim: 'bal-anchors-demand', text: 'Retention depends on demand', lines: ['retention depends', 'on demand'] } },
   },
 };
@@ -155,7 +155,7 @@ export const LOOPS: Loop[] = [
     name: ['Balancing', 'response'],
     exit: { claim: 'bal-sufficient', text: 'Sufficient absorption' },
     // Retraining is where the OECD study's education finding meets the drawing.
-    stations: [{ lines: ['Employment and', 'income gap'] }, { lines: ['Income support,', 'retraining and', 'accessible jobs'], evidence: [14] }, { lines: ['Re-employment and', 'restored spending'], entry: true }],
+    stations: [{ lines: ['Employment and', 'income gap'] }, { lines: ['Income support,', 'retraining and', 'accessible jobs'], evidence: [15] }, { lines: ['Re-employment and', 'restored spending'], entry: true }],
     closing: 'reduces the gap',
     centre: { x: 1528, y: 320 },
   },

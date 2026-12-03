@@ -1,5 +1,5 @@
 /**
- * Page 18's scene: the scale of the balance drawing in 3D, after the pattern in src/three/Drawing3D.tsx. Only
+ * Page 19's scene: the scale of the balance drawing in 3D, after the pattern in src/three/Drawing3D.tsx. Only
  * the scale is 3D; everything round it is the still's own <svg>, laid over the canvas with the scale's solids
  * hidden. The camera is set to the still's view (balance.ts, project), so at rest the 3D scale lands where the
  * still draws it.
