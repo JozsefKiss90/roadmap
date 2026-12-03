@@ -49,7 +49,7 @@ Jarvis takes ticket 09's region table as written:
 
 ### Left to later
 
-- The Jarvis half of the spec, which waited on this ticket.
+- The Jarvis half of the spec, which waited on this ticket. Written as [spec-jarvis.md](../spec-jarvis.md) on 2026-12-03. It corrects the map fragments above to the forms the map writes: `#cluster=<cluster>&select=tool:<id>` for a tool and `#select=<id>&lens=need&need=<id>` for a need.
 - The direction stage in the Agentic OS repo: the look, the kind colours and shapes, and the brain observatory's place at 1024 px.
 
 ## Comments

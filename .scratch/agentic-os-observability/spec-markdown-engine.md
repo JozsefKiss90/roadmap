@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Map: [Agentic OS observability increment](map.md)
 
-This is the Markdown Engine half of the first observability increment. Jarvis gets its own spec once [ticket 08](issues/08-jarvis-static-layout.md) is resolved. The decisions come from tickets [01](issues/01-markdown-html-round-trip.md), [04](issues/04-tool-status-ladder.md), [05](issues/05-vault-note-schema.md), [06](issues/06-operational-state-write-back.md), [09](issues/09-tool-discovery-and-the-ground-for-jarvis.md) and [10](issues/10-outside-search-for-the-five-gaps.md); where this spec and a ticket differ, the difference is listed under Further Notes.
+This is the Markdown Engine half of the first observability increment. Jarvis has its own spec, [spec-jarvis.md](spec-jarvis.md). The decisions come from tickets [01](issues/01-markdown-html-round-trip.md), [04](issues/04-tool-status-ladder.md), [05](issues/05-vault-note-schema.md), [06](issues/06-operational-state-write-back.md), [09](issues/09-tool-discovery-and-the-ground-for-jarvis.md) and [10](issues/10-outside-search-for-the-five-gaps.md); where this spec and a ticket differ, the difference is listed under Further Notes.
 
 ## Problem Statement
 
