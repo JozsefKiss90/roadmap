@@ -2,6 +2,8 @@
  * The network panel's HTML overlays, carried over from the Jarvis prototype's app.js in its current
  * look: the glyphs, the hover card, the controls, the two-column legend, the galaxy word, the hint,
  * the header counts and the SVG fallback. They return HTML strings; colours are CSS roles only.
+ * Ticket 15 restyled them to the HUD (meta.css): tier chips carry their Roman numeral, the galaxy word
+ * crossfades on a focus change and the hint fades after the first interaction (paintChrome).
  */
 import { CENTRE_RADIUS, RADII } from '../layout/index.ts';
 import type { Catalogued, DataState, MetaContext } from './context.ts';
@@ -99,7 +101,7 @@ export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolea
   const g = late ? ' g-late' : '';
   const li = ([name, text, assets]: readonly [string, string, string]) =>
     `<div class="li" data-asset="${assets}">${glyph(name, 13)}<span>${name === 'catalogued' ? `Catalogued, ${view.cat === 'hide' ? 'hidden' : 'faint'}` : text}</span></div>`;
-  return `<div class="g-ctl${g}">
+  return `<div class="g-ctl hud${g}">
       <span class="lbl" id="cat-lbl">Catalogued</span>
       <div class="seg" role="group" aria-labelledby="cat-lbl"><button type="button" aria-pressed="${view.cat === 'dim'}" data-set="cat=dim">Dim</button><button type="button" aria-pressed="${view.cat === 'hide'}" data-set="cat=hide">Hide</button></div>
       <div class="seg"><button type="button" aria-pressed="${view.legend === 'on'}" data-set="legend=${view.legend === 'on' ? 'off' : 'on'}" data-key="legend">Legend</button></div>
@@ -109,16 +111,68 @@ export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolea
       <div class="col"><span class="h">Kinds</span>${LEGEND.kinds.map(li).join('')}</div>
       <div class="col"><span class="h">Status</span>${LEGEND.status.map(li).join('')}</div>
     </div>
-    <div class="g-word${g}">${galaxyWord(ctx, m, view)}</div>
+    <div class="g-word${g}" data-key="${esc(view.focus)}">${galaxyWord(ctx, m, view)}</div>
     <div class="g-hint${g}">drag to turn · scroll to zoom<br>click to focus</div>`;
 }
 
 /** The region header's meta: the counts. */
 export const headerMeta = (ctx: MetaContext, m: Model) => `${m.all.implemented} implemented of ${fmt(ctx.data.tools.length)} tools`;
 
-/** A tier or notes label's HTML (app.js ensureGalaxy). */
+/** A tier's Roman numeral, as the sigil ring engraves it: T0 is N, T1 to T7 are I to VII. */
+export function tierNumeral(id: string): string {
+  const n = Number(id.replace(/^T/, ''));
+  if (!Number.isInteger(n) || n < 0) return '';
+  if (n === 0) return 'N';
+  const R: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = '', k = n;
+  for (const [v, r] of R) while (k >= v) { out += r; k -= v; }
+  return out;
+}
+
+/** A tier or notes label's HTML (app.js ensureGalaxy): the tier chip leads with its numeral. */
 export const wedgeLabel = (ctx: MetaContext, id: string) =>
-  id === 'notes' ? `notes <b>${ctx.notes.length}</b>` : `<b>${id}</b>${esc(short(ctx.data.tiers.find((t) => t.id === id)!.label, 24))}`;
+  id === 'notes' ? `notes <b>${ctx.notes.length}</b>`
+    : `<i class="num" aria-hidden="true">${tierNumeral(id)}</i><b>${id}</b><span class="nm">${esc(short(ctx.data.tiers.find((t) => t.id === id)!.label, 24))}</span>`;
+
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Writes the chrome (controls, legend, galaxy word, hint) into `el`, keeping what lives across renders:
+ *
+ *   - the hint (L8.7) fades for good after the first interaction with the panel: a press or a wheel on
+ *     the stage, or a key anywhere on the page;
+ *   - the galaxy word (L8.6) crossfades when the focus changes: the old word fades out over the new one.
+ *
+ * Under reduced motion both are instant: the hint is hidden at once and the word is swapped.
+ */
+export function paintChrome(el: HTMLElement, html: string): void {
+  const old = el.querySelector<HTMLElement>('.g-word:not(.leave)');
+  el.innerHTML = html;
+  if (!el.dataset.hintWatch) {
+    el.dataset.hintWatch = 'on';
+    const stage = el.parentElement ?? el;
+    const first = () => {
+      el.dataset.touched = 'true';
+      el.querySelector('.g-hint')?.classList.add('gone');
+      stage.removeEventListener('pointerdown', first, true);
+      stage.removeEventListener('wheel', first, true);
+      document.removeEventListener('keydown', first, true);
+    };
+    stage.addEventListener('pointerdown', first, true);
+    stage.addEventListener('wheel', first, { capture: true, passive: true });
+    document.addEventListener('keydown', first, true);
+  }
+  if (el.dataset.touched) el.querySelector('.g-hint')?.classList.add('gone');
+  const word = el.querySelector<HTMLElement>('.g-word');
+  if (old && word && old.dataset.key !== word.dataset.key && !reducedMotion()) {
+    old.classList.remove('g-late');
+    old.classList.add('leave');
+    old.setAttribute('aria-hidden', 'true');
+    el.appendChild(old);
+    old.addEventListener('animationend', () => old.remove(), { once: true });
+    word.classList.add('enter');
+  }
+}
 
 function arcPath(r0: number, r1: number, a0: number, a1: number) {
   const p = (r: number, a: number) => `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`, big = a1 - a0 > Math.PI ? 1 : 0;

@@ -87,7 +87,8 @@ try {
       return {
         plates: h.elements('L2.1').map((e) => e.id), cells: h.elements('L4.1').length, stars: h.elements('L5.1').length, needs: h.elements('L5.2').length,
         rings: h.heights('L3.1').vertices, halos: h.heights('L3.2').vertices, arcs: h.heights('L7.1').vertices, beams: h.heights('L7.2').vertices,
-        tierLabels: [...document.querySelectorAll('.g-label[data-focus]')].map((b) => b.textContent), notesLabel: document.querySelector('.g-label[data-wedge="notes"]')?.textContent,
+        // ticket 15: a tier label's text less its numeral chip
+        tierLabels: [...document.querySelectorAll('.g-label[data-focus]')].map((b) => [...b.childNodes].filter((n) => !n.classList?.contains('num')).map((n) => n.textContent).join('')), notesLabel: document.querySelector('.g-label[data-wedge="notes"]')?.textContent,
         header: document.querySelector('.rh h2')?.textContent, meta: document.querySelector('.rh .meta')?.textContent,
         controls: [...document.querySelectorAll('.g-ctl button')].map((b) => b.textContent.trim()),
         word: document.querySelector('.g-word .w')?.textContent, hint: document.querySelector('.g-hint')?.textContent,

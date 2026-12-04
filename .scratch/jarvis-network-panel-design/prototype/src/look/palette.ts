@@ -168,6 +168,19 @@ const dark = {
   metaFallbackLine: '#2B2746',
   metaFallbackTool: '#F4F1FF',
   metaFallbackNeed: '#6E8DFF',
+
+  // ── HUD (ticket 15): the DOM overlays over the scene, as neon-edged glass ──
+  // tier and notes chips, hover card, controls and legend: dark glass, violet edge, cyan neon when hot
+  hudGlass: '#0A0817',
+  hudEdge: '#8C78FF',
+  hudNeon: '#3CF4FF',
+  // the tier chip's Roman numeral, gold as the sigil ring's engraving
+  hudNumeral: '#E2BE6A',
+  // the notes wedge chip: papyrus-tinted
+  hudPapyrus: '#EADBB8',
+  hudPapyrusGlass: '#1C1610',
+  // the galaxy word's faint neon glow
+  hudGlow: '#8F6BFF',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -293,6 +306,15 @@ const light: Record<keyof typeof dark, string> = {
   metaFallbackLine: '#2B2746',
   metaFallbackTool: '#F4F1FF',
   metaFallbackNeed: '#6E8DFF',
+
+  // ── HUD (ticket 15) ──
+  hudGlass: '#0A0817',
+  hudEdge: '#7A62F5',
+  hudNeon: '#22E4F2',
+  hudNumeral: '#D8AE50',
+  hudPapyrus: '#EADBB8',
+  hudPapyrusGlass: '#1C1610',
+  hudGlow: '#6A4FF5',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -309,4 +331,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'Decision classes, reference only', names: ['classCommitted', 'classPlanned', 'classOptional', 'classGuarded'] },
   { title: 'Page and HUD', names: ['stage', 'uiPanel', 'uiLine', 'uiInk', 'uiMuted', 'uiAccent', 'uiApproved', 'uiReview', 'uiChanges', 'uiNotStarted'] },
   { title: 'Meta prototype: page, stand-ins and fallback', names: ['metaBg', 'metaPanel', 'metaSunk', 'metaLine', 'metaSoft', 'metaInk', 'metaMute', 'metaFaint', 'metaMark', 'metaMarkInk', 'metaHi', 'metaFlare', 'metaKTool', 'metaKNeed', 'metaKCluster', 'metaKTier', 'metaKNote', 'metaShadow', 'metaStandIn', 'metaStandInLit', 'metaStandInDim', 'metaStandInLine', 'metaStandInVoid', 'metaStandInTag', 'metaStandInLight', 'metaStandInGround', 'metaFallbackPlate', 'metaFallbackPlateAlt', 'metaFallbackLine', 'metaFallbackTool', 'metaFallbackNeed'] },
+  { title: 'HUD (ticket 15)', names: ['hudGlass', 'hudEdge', 'hudNeon', 'hudNumeral', 'hudPapyrus', 'hudPapyrusGlass', 'hudGlow'] },
 ];

@@ -193,6 +193,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   function setTierHover(id: string | null) {
     if (tierHover === id) return;
     tierHover = id;
+    labels.forEach((l) => l.el.classList.toggle('hot', l.id === id)); // ticket 15: the chip lifts with its tier
     invalidate();
   }
 
