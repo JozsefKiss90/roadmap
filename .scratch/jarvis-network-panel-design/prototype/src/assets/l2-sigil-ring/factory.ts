@@ -100,13 +100,14 @@ const glyphFragment = /* glsl */ `
   uniform vec3 uNeon;
   uniform float uNeonLevel;
   uniform float uReveal;
+  uniform float uBloomOnly;
   varying vec2 vUv;
   varying float vLit;
   varying float vKind;
   void main() {
     float ink = texture2D(uAtlas, vUv).a;
     if (ink * uReveal < 0.02) discard;
-    vec3 rest = mix(uIvory, uGold, vKind) * 0.95;
+    vec3 rest = mix(uIvory, uGold, vKind) * 0.95 * (1.0 - uBloomOnly); // the bloom source sees only the neon
     vec3 col = mix(rest, uNeon * uNeonLevel, vLit);
     gl_FragColor = vec4(col, ink * uReveal);
     #include <colorspace_fragment>
@@ -172,6 +173,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     uNeon: { value: new THREE.Color() },
     uNeonLevel: { value: look.emissive.neon },
     uReveal: { value: 1 },
+    uBloomOnly: { value: 0 },
   };
   const glyphMaterial = new THREE.ShaderMaterial({
     name: 'sigil-ring glyphs', uniforms: glyphUniforms, vertexShader: glyphVertex, fragmentShader: glyphFragment,
@@ -183,6 +185,9 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   glyphMesh.frustumCulled = false;
   glyphMesh.layers.set(look.layers.base);
   glyphMesh.layers.enable(look.layers.bloom);
+  // L9.1 (ticket 17): in the bloom source pass only an ignited glyph's neon is drawn, so the ivory and
+  // gold glyphs at rest (structure) never bloom
+  glyphMesh.userData.bloomSource = (on: boolean) => void (glyphUniforms.uBloomOnly.value = on ? 1 : 0);
   const m = new THREE.Matrix4();
   glyphs.forEach((g, k) => glyphMesh.setMatrixAt(k, m.makeRotationY(g.turn).setPosition(g.world[0], 0, g.world[2])));
   glyphMesh.instanceMatrix.needsUpdate = true;

@@ -1,6 +1,7 @@
 /**
  * The asset prototype page, the same for every asset: the asset's group as a <primitive> inside
- * R3F, drei's orbit controls, and a post-processing composer (bloom, high tier only). A HUD shows
+ * R3F, drei's orbit controls, and a post-processing composer (high tier only) with the selective
+ * bloom of L9.1: only what is on the look's bloom layer blooms, so faint lines stay crisp. A HUD shows
  * the asset's approval status and offers the camera presets, the state stepper and the theme,
  * reduced-motion and effects-tier switches. Every switch writes the URL fragment, and the fragment
  * drives the page, so any view can be linked and captured.
@@ -10,7 +11,7 @@
  */
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import { EffectComposer } from '@react-three/postprocessing';
 import type { EffectComposer as Composer } from 'postprocessing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WebGLRenderer } from 'three';
@@ -19,6 +20,7 @@ import { motionSignature } from '../contract.ts';
 import type { AssetHandle, AssetProps } from '../contract.ts';
 import { look } from '../look/index.ts';
 import type { AssetRecord } from '../registry.ts';
+import { LayerBloomEffect } from '../effects/l9-selective-bloom/effect.ts';
 import { readFragment, writeFragment } from './fragment.ts';
 import type { PageSettings } from './fragment.ts';
 import type { AssetPageHook, MemoryCounts } from './hook.ts';
@@ -189,6 +191,14 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
   );
 }
 
+/** L9.1's selective bloom: blooms the bloom layer only (LayerBloomEffect), as the meta prototype does. */
+function LayerBloom() {
+  const { scene, camera } = useThree();
+  const effect = useMemo(() => new LayerBloomEffect(scene, camera, look), [scene, camera]);
+  useEffect(() => () => effect.dispose(), [effect]);
+  return <primitive object={effect} dispose={null} />;
+}
+
 function Hud({ record, settings, go }: { record: AssetRecord; settings: PageSettings; go: (patch: Partial<PageSettings>) => void }) {
   const index = Math.max(0, record.states.findIndex((each) => each.name === settings.state));
   const preview = record.states[index]!;
@@ -274,7 +284,7 @@ export function AssetPage({ record }: { record: AssetRecord }) {
         <OrbitControls makeDefault enableDamping={!settings.reduced} enablePan={false} />
         {settings.tier === 'high' ? (
           <EffectComposer ref={composer}>
-            <Bloom luminanceThreshold={look.bloom.threshold} luminanceSmoothing={look.bloom.smoothing} intensity={look.bloom.intensity} mipmapBlur />
+            <LayerBloom />
           </EffectComposer>
         ) : null}
       </Canvas>

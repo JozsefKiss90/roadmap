@@ -1,0 +1,107 @@
+/**
+ * L9.1 selective-bloom: bloom on the look's bloom layer only (look.layers.bloom, layer 11).
+ *
+ * postprocessing's SelectiveBloomEffect masks the main image by depth, which drops every object that
+ * writes no depth: the additive sprites, halos and glows that most of the neon is made of. This
+ * effect renders the bloom source itself instead: the scene again, with the camera seeing only the
+ * bloom layer, into its own buffer (half size: the bloom blurs it anyway), over transparent black.
+ * Only that buffer feeds the luminance threshold and the blur, so an object that is not on the bloom
+ * layer can never bloom, whatever its brightness: structure and labels stay crisp. Objects on the
+ * bloom layer stay on their base layer too, so they are still drawn once, crisp, in the main image.
+ *
+ * An object on the bloom layer that blooms only in part (a glyph that blooms only once it ignites)
+ * sets `userData.bloomSource(on)`: it is called with true just before the source pass and with false
+ * just after, so the object can draw only its glowing part into the source.
+ *
+ * Used by the meta prototype's composer (src/meta/effects.ts) and the asset preview page
+ * (src/asset-pages/AssetPage.tsx). No React, no DOM.
+ */
+import { BloomEffect } from 'postprocessing';
+import * as THREE from 'three';
+import type { SharedLook } from '../../contract.ts';
+
+/** What the last bloom source pass drew: measured, for the test hooks. */
+export interface BloomSourceReport {
+  /** The camera's layer mask while the source was drawn: only the bloom layer's bit. */
+  mask: number;
+  /** Draw calls in the source pass. */
+  calls: number;
+  /** Source passes drawn so far. */
+  passes: number;
+}
+
+export class LayerBloomEffect extends BloomEffect {
+  readonly layer: number;
+  readonly source: THREE.WebGLRenderTarget;
+  readonly report: BloomSourceReport = { mask: 0, calls: 0, passes: 0 };
+  private readonly scene: THREE.Scene;
+  private readonly camera: THREE.Camera;
+  private readonly clear = new THREE.Color();
+  private readonly scale: number;
+
+  constructor(scene: THREE.Scene, camera: THREE.Camera, look: SharedLook, { scale = 0.5 }: { scale?: number } = {}) {
+    super({
+      luminanceThreshold: look.bloom.threshold,
+      luminanceSmoothing: look.bloom.smoothing,
+      intensity: look.bloom.intensity,
+      mipmapBlur: true,
+    });
+    this.name = 'LayerBloomEffect';
+    this.scene = scene;
+    this.camera = camera;
+    this.layer = look.layers.bloom;
+    this.scale = scale;
+    this.source = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, type: THREE.HalfFloatType });
+    this.source.texture.name = 'Bloom.Layer';
+  }
+
+  /** Every visible object the bloom source draws: on the bloom layer, it and its ancestors visible. */
+  members(): THREE.Object3D[] {
+    const found: THREE.Object3D[] = [];
+    const probe = new THREE.Layers();
+    probe.set(this.layer);
+    this.scene.traverseVisible((o) => { if ((o as THREE.Mesh).geometry && o.layers.test(probe)) found.push(o); });
+    return found;
+  }
+
+  override update(renderer: THREE.WebGLRenderer, inputBuffer: THREE.WebGLRenderTarget, deltaTime?: number): void {
+    const camera = this.camera, scene = this.scene;
+    const mask = camera.layers.mask, background = scene.background, autoClear = renderer.autoClear;
+    const alpha = renderer.getClearAlpha();
+    renderer.getClearColor(this.clear);
+    camera.layers.set(this.layer);
+    scene.background = null;
+    renderer.autoClear = false;
+    renderer.setRenderTarget(this.source);
+    renderer.setClearColor(0, 0);
+    renderer.clear(true, true, false);
+    const partial = this.members().map((o) => o.userData.bloomSource).filter((f): f is (on: boolean) => void => typeof f === 'function');
+    partial.forEach((f) => f(true));
+    renderer.render(scene, camera);
+    partial.forEach((f) => f(false));
+    this.report.mask = camera.layers.mask;
+    this.report.calls = renderer.info.render.calls;
+    this.report.passes += 1;
+    camera.layers.mask = mask;
+    scene.background = background;
+    renderer.setClearColor(this.clear, alpha);
+    renderer.autoClear = autoClear;
+    super.update(renderer, this.source, deltaTime);
+    void inputBuffer;
+  }
+
+  override setSize(width: number, height: number): void {
+    super.setSize(width, height);
+    this.source.setSize(Math.max(1, Math.round(width * this.scale)), Math.max(1, Math.round(height * this.scale)));
+  }
+
+  override initialize(renderer: THREE.WebGLRenderer, alpha: boolean, frameBufferType: number): void {
+    super.initialize(renderer, alpha, frameBufferType);
+    if (frameBufferType !== undefined) this.source.texture.type = frameBufferType as THREE.TextureDataType;
+  }
+
+  override dispose(): void {
+    this.source.dispose();
+    super.dispose();
+  }
+}

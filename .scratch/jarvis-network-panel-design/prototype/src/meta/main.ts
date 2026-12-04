@@ -46,6 +46,8 @@ function setS(patch: Partial<PanelView>) {
   if (S.legend === 'on') q.set('legend', 'on');
   if (S.theme !== 'dark') q.set('theme', S.theme);
   if (S.tags === 'off') q.set('tags', 'off');
+  const tier = new URLSearchParams(location.hash.slice(1)).get('tier'); // the effects tier (ticket 17) stays in the fragment
+  if (tier) q.set('tier', tier);
   history.replaceState(null, '', q.toString() ? '#' + q : location.pathname + location.search);
   render();
 }

@@ -21,10 +21,15 @@ function colour(theme: Theme, name: string): THREE.Color {
   return new THREE.Color(hex);
 }
 
-/** What each tier switches on. The low tier: no bloom, one star shell, no nebula, one fog card. */
+/**
+ * What each tier switches on. The low tier: no bloom, one star shell, no nebula, one fog card.
+ * frameMs (ticket 17): the frame-time budget at the Jarvis region size, the same on both tiers: the
+ * panel keeps 60 frames a second whichever tier the machine needs. fallbackMs:
+ * on the auto tier, frames slower than this (most of 180 in a row) drop the page to the low tier.
+ */
 const effects: Readonly<Record<EffectsTier, EffectsBudget>> = {
-  high: { bloom: true, starShells: 3, nebula: true, fogCards: 2, dustSprites: 4000, grade: true },
-  low: { bloom: false, starShells: 1, nebula: false, fogCards: 1, dustSprites: 1500, grade: false },
+  high: { bloom: true, starShells: 3, nebula: true, fogCards: 2, dustSprites: 4000, grade: true, frameMs: 16.7, fallbackMs: 50 },
+  low: { bloom: false, starShells: 1, nebula: false, fogCards: 1, dustSprites: 1500, grade: false, frameMs: 16.7, fallbackMs: 50 },
 };
 
 export const look: SharedLook = {
