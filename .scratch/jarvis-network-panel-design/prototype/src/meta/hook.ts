@@ -115,7 +115,7 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     },
 
     /** Every drawable object (mesh, points, line) of an asset, and whether it is drawn now (it and every ancestor visible). */
-    drawn(code: string) {
+    drawables(code: string) {
       const part = partOf(code);
       if (!part) return [];
       const out: { name: string; type: string; visible: boolean }[] = [];

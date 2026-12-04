@@ -84,14 +84,14 @@ try {
       await opened.context.close();
     }
   };
-  const shown = (page, code) => page.evaluate((c) => window.metaPanel.drawn(c).filter((d) => d.visible).length, code);
+  const shown = (page, code) => page.evaluate((c) => window.metaPanel.drawables(c).filter((d) => d.visible).length, code);
 
   console.log('Meta prototype, test build treating L0.2 to L0.4 as approved');
   let assets = [];
   let high = { shells: -1, veils: -1, streaks: -1 };
   const full = await visit(TEST_PAGE, '', 'no-preference', async (page) => {
     assets = await page.evaluate(() => window.metaPanel.assets());
-    high = { shells: await shown(page, 'L0.2'), veils: await shown(page, 'L0.3'), streaks: (await page.evaluate(() => window.metaPanel.drawn('L0.4'))).length };
+    high = { shells: await shown(page, 'L0.2'), veils: await shown(page, 'L0.3'), streaks: (await page.evaluate(() => window.metaPanel.drawables('L0.4'))).length };
   });
   for (const [i, code] of CODES.entries()) {
     const a = assets.find((each) => each.code === code);
