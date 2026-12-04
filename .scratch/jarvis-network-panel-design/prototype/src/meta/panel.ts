@@ -222,6 +222,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     }
     const state = metaState();
     for (const part of parts) part.handle.update(dt, state);
+    // an asset mid-transient (the L8.1 snap) asks for frames through its group's userData.busy()
+    if (parts.some((p) => (p.handle.group.userData.busy as (() => boolean) | undefined)?.())) busy = true;
     renderer.render(scene, camera);
     placeOverlay();
     if (busy || (animated && !state.reduced)) invalidate();
