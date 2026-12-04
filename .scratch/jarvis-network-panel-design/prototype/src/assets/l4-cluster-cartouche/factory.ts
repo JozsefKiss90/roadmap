@@ -1,21 +1,29 @@
 /**
- * L4.1 cluster-cartouche: one rounded-end cartouche tile per cluster at the rim, evenly spaced inside
- * its tier wedge (clusterCartouches), flat on y = 0, all clusters in ONE instanced draw call.
+ * L4.1 cluster-cartouche v2 (changed by the owner, 2026-12-04, ticket 19): one cut gem per cluster at
+ * the rim, evenly spaced inside its tier wedge (clusterCartouches), its culet on y = 0 at the
+ * cartouche's centre, all clusters in ONE instanced draw call. v1 drew a flat stone tile with a
+ * neon outline; the owner asked for "3D gems or crystals that are coloured and opaque".
  *
- * Each tile is dark stone with an inset bevel and a neon outline drawn in the fragment shader from the
- * capsule's signed distance. The outline is lit (orchid neon) exactly when the cluster holds an
- * implemented tool; otherwise it is a dull engraved line. Hover thickens and brightens it; focus
- * traces it round from the outer middle (a perimeter sweep over TRACE_S seconds, instant under
- * reduced motion); a focus elsewhere dims the tile. A faint glint slowly travels round lit outlines
- * (off under reduced motion and on the low tier, which also drops the inner hairline).
+ * Each gem (gem.ts) is an oval cut: table, crown, girdle and pavilion, 6·8 + 1 flat facets, scaled to
+ * its slot with the long axis along the arc. It is opaque (no transparency, writes depth) and lit in
+ * its own shader, in the craft of the obelisk's obsidian: each facet a flat mirror of a fixed key
+ * and fill light, hard specular glints, and a crisp line on every facet edge. A lit cluster (one
+ * implemented tool) is a saturated rose gem with an inner fire; an unlit one a duller garnet.
+ *
+ * States: hover brightens the gem and widens its edge lines; focus brightens it further and sweeps
+ * a band of light across it (over TRACE_S seconds, instant under reduced motion); a focus elsewhere
+ * dims it. A slow sparkle runs over a lit gem's facets (off under reduced motion and on the low tier,
+ * which also drops the fill light).
  *
  * Pick target: the InstancedMesh, `userData.ids[instanceId]` names the cluster; `userData.lit` lists
- * the clusters drawn lit. Colours come only from the shared look.
+ * the clusters drawn lit. Colours come only from the shared look. Not on the bloom layer.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
-import { S, type Cartouche } from '../../layout/index.ts';
+import type { Cartouche } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
+import { edgeGlsl } from '../l5-need-glyph/facets.ts';
+import { gemGeometry, gemScale } from './gem.ts';
 import { cartoucheFlags, cartoucheSubject } from './lit.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -27,159 +35,171 @@ export interface ClusterCartoucheProps extends AssetProps {
   clusterOf?: Readonly<Record<string, string>>;
 }
 
-/** Seconds the focus trace takes to run round the outline. */
+/** Seconds the focus sweep takes to cross the gem. */
 export const TRACE_S = 0.9;
-/** Seconds for the glint to travel once round a lit outline. */
+/** Seconds for the sparkle to run once over a lit gem's facets. */
 const GLINT_PERIOD_S = 9;
-/** How far each tile's outline sits inside its slot, in world units. */
-const INSET = 0.01;
+/** The key and fill lights the facets mirror (world directions, toward the light). */
+const KEY = new THREE.Vector3(-0.35, 0.85, 0.4).normalize();
+const FILL = new THREE.Vector3(0.45, 0.8, -0.4).normalize();
 
 const vertexShader = /* glsl */ `
-  attribute vec2 aSize;
+  attribute vec3 bary;
+  attribute float aPart;
+  attribute float aShade;
+  attribute vec3 aScale;
   attribute vec4 aFlags;
   attribute float aSeed;
-  varying vec2 vUv;
-  varying vec2 vSize;
+  varying vec3 vBary;
+  varying vec3 vNormal;
+  varying vec3 vWorld;
+  varying vec3 vLocal;
   varying vec4 vFlags;
   varying float vSeed;
+  varying float vPart;
+  varying float vShade;
   void main() {
-    vUv = uv;
-    vSize = aSize;
+    vBary = bary;
+    vShade = aShade;
     vFlags = aFlags;
     vSeed = aSeed;
+    vPart = aPart;
+    vLocal = position;
     vec4 local = vec4(position, 1.0);
+    vec3 n = normal;
     #ifdef USE_INSTANCING
       local = instanceMatrix * local;
+      // the instance is a turn times a scale: its normal matrix is the turn over the scale
+      n = mat3(instanceMatrix) * (normal / (aScale * aScale));
     #endif
-    gl_Position = projectionMatrix * viewMatrix * modelMatrix * local;
+    vec4 world = modelMatrix * local;
+    vWorld = world.xyz;
+    vNormal = normalize(mat3(modelMatrix) * n);
+    gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uStone;
-  uniform vec3 uOutline;
-  uniform vec3 uLit;
-  uniform float uNeon;
+  uniform vec3 uBody;
+  uniform vec3 uDeep;
+  uniform vec3 uGarnet;
+  uniform vec3 uGarnetDeep;
+  uniform vec3 uEdge;
+  uniform vec3 uGlintColour;
+  uniform vec3 uFire;
+  uniform vec3 uKey;
+  uniform vec3 uFill;
   uniform float uTrace;
   uniform float uTime;
   uniform float uGlint;
   uniform float uDetail;
-  uniform float uInset;
-  varying vec2 vUv;
-  varying vec2 vSize;
+  varying vec3 vBary;
+  varying vec3 vNormal;
+  varying vec3 vWorld;
+  varying vec3 vLocal;
   varying vec4 vFlags;
   varying float vSeed;
-
-  const float PI = 3.14159265;
-
-  // signed distance to a capsule (a box of half size h with fully rounded ends of radius r)
-  float capsule(vec2 p, vec2 h, float r) {
-    vec2 q = abs(p) - h + r;
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-  }
-
-  // where p sits round the capsule's outline, 0..1, from the middle of one long side
-  float perimeter(vec2 p, float L, float R) {
-    float P = 4.0 * L + 2.0 * PI * R;
-    float s;
-    if (p.x > L) s = L + R * (atan(p.y, p.x - L) + 0.5 * PI);
-    else if (p.x < -L) { float t = atan(p.y, p.x + L); t = t < 0.0 ? t + 2.0 * PI : t; s = 3.0 * L + PI * R + R * (t - 0.5 * PI); }
-    else if (p.y > 0.0) s = L + PI * R + (L - p.x);
-    else s = p.x >= 0.0 ? p.x : 3.0 * L + 2.0 * PI * R + (p.x + L);
-    return s / P;
-  }
+  varying float vPart;
+  varying float vShade;
+  ${edgeGlsl}
 
   void main() {
     float lit = vFlags.x, hover = vFlags.y, focus = vFlags.z, dim = vFlags.w;
-    vec2 p = (vUv - 0.5) * vSize;
-    vec2 h = max(vSize * 0.5 - uInset, vec2(0.002));
-    float R = min(h.x, h.y);
-    float d = capsule(p, h, R);
-    float aa = max(fwidth(d), 1e-5);
-    if (d > aa) discard;
+    vec3 N = normalize(vNormal);
+    vec3 V = normalize(cameraPosition - vWorld);
+    float h = vShade;
+    float facing = clamp(dot(N, V), 0.0, 1.0);
 
-    // stone: an inset bevel, lighter at the lip, darker in the well
-    vec3 stone = uStone * mix(1.35, 0.8, smoothstep(0.0, 0.05, -d));
+    vec3 body = mix(uGarnet, uBody, lit);
+    vec3 deep = mix(uGarnetDeep, uDeep, lit);
+    float diff = max(dot(N, uKey), 0.0);
+    vec3 R = reflect(-V, N);
+    // each facet a flat mirror: what it reflects (the bright sky above, the dark floor below), its
+    // own share of the key light and of the stone's inner light; darker toward the pavilion
+    float sky = smoothstep(-0.1, 0.8, R.y);
+    float level = mix(0.05, 1.0, h) * (0.5 + 0.5 * diff) + 0.15 * sky - 0.2 * step(2.5, vPart);
+    vec3 col = mix(deep * 0.35, body, clamp(level, 0.0, 1.0));
+    // the brightest facets throw back the stone's inner light (brilliance)
+    col = mix(col, mix(body, uGlintColour, 0.35), smoothstep(0.8, 0.95, h) * (0.35 + 0.4 * lit));
+    // a lit gem's inner fire, strongest at the facets turned away from the eye
+    col += lit * uFire * (0.04 + 0.22 * pow(1.0 - facing, 3.0)) * h;
 
-    // the outline
-    float lineW = mix(0.007, 0.011, max(hover, focus));
-    float ring = 1.0 - smoothstep(0.5 * lineW - aa, 0.5 * lineW + aa, abs(d + 0.5 * lineW));
-    float inner = uDetail * (1.0 - smoothstep(0.0012 - aa, 0.0012 + aa, abs(d + 0.026)));
-    vec3 line = lit > 0.5 ? uLit * uNeon : uOutline;
-    if (hover > 0.5) line = lit > 0.5 ? line * 1.4 : mix(uOutline, uLit, 0.45) * 1.6;
+    // hard specular glints from the key and, on the high tier, the fill
+    float spec = pow(max(dot(R, uKey), 0.0), 140.0) * 2.2;
+    spec += uDetail * pow(max(dot(R, uFill), 0.0), 70.0) * 0.9;
+    // the slow sparkle over a lit gem's facets
+    float spark = uGlint * lit * pow(abs(fract(h + vSeed - uTime) - 0.5) * 2.0, 60.0);
+    col += uGlintColour * (spec + spark * 1.2);
 
-    float s = perimeter(p, max(h.x - R, 0.0), R);
-    if (lit > 0.5 && uGlint > 0.0) {
-      float g = abs(fract(s - uTime + vSeed) - 0.5) * 2.0;
-      line *= 1.0 + 0.7 * uGlint * pow(g, 24.0);
+    // crisp facet edges, wider when hovered or focused
+    float e = edgeLine(vBary, mix(0.012, 0.03, max(hover, focus)));
+    vec3 edge = uEdge * mix(0.4, 0.9, lit) * (1.0 + 0.5 * hover + 0.6 * focus);
+    col = mix(col, edge, e * mix(0.55, 0.9, max(hover, focus)));
+
+    col *= 1.0 + 0.35 * hover + 0.3 * focus;
+    // focus: a band of light sweeps across the gem along its long axis, once
+    if (focus > 0.5 && uTrace < 1.0) {
+      float band = 1.0 - smoothstep(0.0, 0.14, abs(vLocal.x - (uTrace * 1.4 - 0.7)));
+      col += uGlintColour * band * 0.7;
     }
-    if (focus > 0.5 && s <= uTrace) line = uLit * uNeon * 1.5;
-
-    vec3 col = mix(stone, line, ring) + inner * line * 0.3;
-    col *= mix(1.0, 0.32, dim);
-    float alpha = 1.0 - smoothstep(-aa, aa, d);
-    if (alpha <= 0.0) discard;
+    col *= mix(1.0, 0.3, dim);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
 `;
 
-/** A unit quad in the x-z plane, exactly on y = 0, facing up; u runs along local x, v along local z. */
-function unitTile(): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-  g.setIndex([0, 3, 2, 0, 2, 1]);
-  return g;
-}
-
 export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (props, look) => {
   const tiles = props.cartouches;
   const n = Math.max(1, tiles.length);
-  const geometry = unitTile();
-  const size = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);
+  const geometry = gemGeometry();
+  const scale = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
   const flags = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
   const seed = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
   flags.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('aSize', size);
+  geometry.setAttribute('aScale', scale);
   geometry.setAttribute('aFlags', flags);
   geometry.setAttribute('aSeed', seed);
 
   const uniforms = {
-    uStone: { value: new THREE.Color() },
-    uOutline: { value: new THREE.Color() },
-    uLit: { value: new THREE.Color() },
-    uNeon: { value: look.emissive.neon },
+    uBody: { value: new THREE.Color() },
+    uDeep: { value: new THREE.Color() },
+    uGarnet: { value: new THREE.Color() },
+    uGarnetDeep: { value: new THREE.Color() },
+    uEdge: { value: new THREE.Color() },
+    uGlintColour: { value: new THREE.Color() },
+    uFire: { value: new THREE.Color() },
+    uKey: { value: KEY.clone() },
+    uFill: { value: FILL.clone() },
     uTrace: { value: 1 },
     uTime: { value: 0 },
     uGlint: { value: 1 },
     uDetail: { value: 1 },
-    uInset: { value: INSET },
   };
+  // opaque: the gem is coloured all through and hides what lies behind it
   const material = new THREE.ShaderMaterial({
-    name: 'cluster-cartouche',
+    name: 'cluster-gem',
     uniforms,
     vertexShader,
     fragmentShader,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
+    transparent: false,
+    depthWrite: true,
+    depthTest: true,
     toneMapped: false,
   });
   const mesh = new THREE.InstancedMesh(geometry, material, n);
   mesh.name = 'cluster-cartouches';
   mesh.count = tiles.length;
   mesh.frustumCulled = false;
+  mesh.layers.set(look.layers.base);
   mesh.userData.ids = tiles.map((t) => t.id);
   mesh.userData.lit = [] as string[];
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), sc = new THREE.Vector3();
   tiles.forEach((t, i) => {
-    const w = (t.a1 - t.a0) * t.r * S, d = (t.r1 - t.r0) * S;
-    m.compose(p.set(t.world[0], 0, t.world[2]), q.setFromAxisAngle(up, -t.a), sc.set(w, 1, d));
+    const [sx, sy, sz] = gemScale(t);
+    m.compose(p.set(t.world[0], 0, t.world[2]), q.setFromAxisAngle(up, -t.a), sc.set(sx, sy, sz));
     mesh.setMatrixAt(i, m);
-    size.setXY(i, w, d);
+    scale.setXYZ(i, sx, sy, sz);
     seed.setX(i, (i * 0.618034) % 1);
   });
   mesh.instanceMatrix.needsUpdate = true;
@@ -191,9 +211,13 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   group.add(mesh);
 
   const setTheme = (theme: Theme) => {
-    uniforms.uStone.value.copy(look.colour(theme, 'cartoucheStone'));
-    uniforms.uOutline.value.copy(look.colour(theme, 'cartoucheOutline'));
-    uniforms.uLit.value.copy(look.colour(theme, 'cartoucheLit'));
+    uniforms.uBody.value.copy(look.colour(theme, 'gemRose'));
+    uniforms.uDeep.value.copy(look.colour(theme, 'gemDeep'));
+    uniforms.uGarnet.value.copy(look.colour(theme, 'gemGarnet'));
+    uniforms.uGarnetDeep.value.copy(look.colour(theme, 'gemGarnetDeep'));
+    uniforms.uEdge.value.copy(look.colour(theme, 'gemEdge'));
+    uniforms.uGlintColour.value.copy(look.colour(theme, 'gemGlint'));
+    uniforms.uFire.value.copy(look.colour(theme, 'gemFire'));
   };
   setTheme(props.theme);
 
@@ -204,7 +228,12 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
 
   // the live legend (ticket 16): how each tile read when last painted
   const legend = legendRecorder();
-  group.userData.probe = () => ({ legend: legend.report() });
+  // v2 (ticket 19): `gem` says what the mark is: opaque, its facet count, its height above the plane
+  const box = geometry.boundingBox!;
+  group.userData.probe = () => ({
+    legend: legend.report(),
+    gem: { opaque: !material.transparent && material.depthWrite, facets: geometry.attributes.position!.count / 3, height: box.max.y, bloom: mesh.layers.isEnabled(look.layers.bloom) },
+  });
 
   const paint = (state: AssetState) => {
     const lit: string[] = [];

@@ -1,14 +1,17 @@
 /**
- * L2.1 tier-plate v2: the tier galaxies' ground. One thin bevelled annular sector per tier wedge,
+ * L2.1 tier-plate v3: the tier galaxies' ground. One thin bevelled annular sector per tier wedge,
  * and one for the notes wedge (9 meshes, 9 draw calls), the top face at y = 0 and the thickness below it.
  *
- * Look, v2 (ticket 19, the owner's call): the plate draws no surface at all, at rest, on hover or
- * focused. It is transparent, writes no depth, and its shader keeps only a crisp gold outline of the
- * wedge's top face (tierGoldEdge; papyrus-gold tierGoldNotes for the notes wedge), so the stars and
- * everything behind show through. The mesh stays whole, so it is still the tier's pick target.
+ * Look, v3 (changed by the owner, 2026-12-04, ticket 19: "fully transparent, only becoming coloured
+ * when active or selected"): at rest the plate draws nothing at all, no outline and no fill. It is
+ * transparent, writes no depth, and stays whole, so it is still the tier's pick target. Hovered or
+ * focused, it turns gold: a crisp gold outline of the wedge's top face (tierGoldEdge; papyrus-gold
+ * tierGoldNotes for the notes wedge) and a faint gold wash of at most WASH_MAX alpha (states.ts
+ * plateLook), so the stars and everything inside still show. v2 drew the outline at rest too.
  *
- * States, per wedge (states.ts): idle; hover (the outline brightens toward tierGoldHot and widens a
- * touch); focused (brighter still); dimmed (another tier is focused: the outline fades). The reveal
+ * States, per wedge (states.ts): idle (nothing drawn); hover (the outline toward tierGoldHot, a touch
+ * wider, and the wash); focused (brighter still); dimmed (another tier is focused: nothing drawn).
+ * `rest: 'active'` (the legend's tier icon, L5.4) draws the hover look at rest instead. The reveal
  * settles each plate up into place, staggered (MetaState.reveal, 0 to 1; absent means 1). Under
  * reduced motion state changes are instant. The hover sweep and sheen clocks still run (the test
  * hook reports them) but draw nothing.
@@ -19,12 +22,14 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, RADII, S, type Wedge } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
-import { approach, wedgeLook, wedgeSubject } from './states.ts';
+import { approach, plateLook, wedgeLook, wedgeSubject } from './states.ts';
 import { plateSettle, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 
 export interface TierPlateProps extends AssetProps {
   /** The tier wedges and the notes wedge, as galaxyLayout() gives them. */
   wedges: readonly Wedge[];
+  /** What a wedge at rest draws: nothing (the scene, the default) or the hover look (the legend icon). */
+  rest?: 'hidden' | 'active';
 }
 
 /** Plate thickness, and its bevel, in world units. */
@@ -64,12 +69,16 @@ const fragmentShader = /* glsl */ `
   uniform float uFocus;
   uniform float uDim;
   uniform float uGlowLevel;
+  uniform float uShow;
+  uniform float uWash;
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying vec3 vLocal;
 
   void main() {
-    // v2 (ticket 19, the owner's call): no surface at all, only a crisp gold outline of the top face
+    // v3 (the owner, ticket 19): nothing at rest; hovered or focused, a gold outline of the top face
+    // and a faint gold wash over it (uShow, uWash: states.ts plateLook)
+    if (uShow <= 0.0 && uWash <= 0.0) discard;
     vec3 n = normalize(vNormal);
     float r = length(vLocal.xz);
     float a = atan(vLocal.x, -vLocal.z);
@@ -79,12 +88,13 @@ const fragmentShader = /* glsl */ `
     // the wedge's edges on the top face, in world units; a touch wider when hovered or focused
     float dEdge = min(min((a - uA0) * r, (uA1 - a) * r), min(r - uR0, uR1 - r));
     float width = 0.022 + 0.008 * max(uHover, uFocus);
-    float edge = (1.0 - smoothstep(width * 0.6, width, dEdge)) * top;
-    if (edge <= 0.0) discard;
+    float edge = (1.0 - smoothstep(width * 0.6, width, dEdge)) * top * uShow;
+    float wash = top * uWash;
+    if (edge <= 0.0 && wash <= 0.0) discard;
 
     float lit = max(uHover * 0.6, uFocus);
     vec3 col = mix(uEdge, uHot, lit) * (1.0 + lit * uGlowLevel * 0.4);
-    float alpha = edge * (0.6 + 0.25 * uHover + 0.4 * uFocus) * (1.0 - 0.6 * uDim);
+    float alpha = max(edge * 0.95, wash);
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
     #include <colorspace_fragment>
   }
@@ -139,6 +149,8 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
       uSheen: { value: 0 },
       uDetail: { value: 1 },
       uGlowLevel: { value: look.emissive.glow },
+      uShow: { value: 0 },
+      uWash: { value: 0 },
     };
     // no surface: transparent, and no depth write, so whatever lies behind the wedge shows through it
     const material = new THREE.ShaderMaterial({ name: `tier-plate ${w.id}`, uniforms, vertexShader, fragmentShader, toneMapped: false, transparent: true, depthWrite: false });
@@ -170,10 +182,14 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
 
   // the live legend (ticket 16): how each wedge read in the last frame
   const legend = legendRecorder();
-  // v2 (ticket 19): `surface` says the plate draws no surface (transparent, no depth write)
+  // v2 (ticket 19): `surface` says the plate hides nothing behind it (transparent, no depth write);
+  // v3: `shown` gives each wedge's outline and wash now (0 and 0: nothing drawn), `rest` what rest draws
+  const rest = props.rest ?? 'hidden';
   group.userData.probe = () => ({
     legend: legend.report(),
     surface: { transparent: plates.every((p) => p.material.transparent), depthWrite: plates.some((p) => p.material.depthWrite) },
+    rest,
+    shown: Object.fromEntries(plates.map((p) => [p.w.id, { outline: p.uniforms.uShow.value, wash: p.uniforms.uWash.value }])),
   });
 
   let sheenClock = 0;
@@ -195,6 +211,9 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
         u.uHover.value = approach(u.uHover.value, mode === 'hover' ? 1 : 0, dt, SETTLE_S, reduced);
         u.uFocus.value = approach(u.uFocus.value, mode === 'focused' ? 1 : 0, dt, SETTLE_S, reduced);
         u.uDim.value = approach(u.uDim.value, mode === 'dimmed' ? 1 : 0, dt, SETTLE_S, reduced);
+        const shown = plateLook({ hover: u.uHover.value, focus: u.uFocus.value, dim: u.uDim.value }, rest);
+        u.uShow.value = shown.outline;
+        u.uWash.value = shown.wash;
         // the sweep: starts on hover, repeats while hovered, finishes its pass when the hover ends
         if (reduced) p.sweepClock = -1;
         else if (mode === 'hover' && p.sweepClock < 0) p.sweepClock = 0;

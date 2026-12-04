@@ -49,8 +49,8 @@ test('the void backdrop is built and approved by the owner at v1 (2026-12-04)', 
   assert.equal(typeof record.factory, 'function');
 });
 
-test('the owner sent the tool star (with the looks its shader draws) and the tier plate (with its icon) to v2, and approved v2 (2026-12-04)', () => {
-  for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4', 'L2.1', 'L5.4']) {
+test('the owner sent the tool star (with the looks its shader draws) to v2 and approved v2 (2026-12-04)', () => {
+  for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4']) {
     const record = resolveAsset(code);
     assert.equal(record.version, 'v2', code);
     assert.equal(record.status, 'approved', code);
@@ -58,8 +58,20 @@ test('the owner sent the tool star (with the looks its shader draws) and the tie
   }
 });
 
-test('every 3D asset and every effect is approved at its version: no stand-in is left', () => {
-  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) {
+/** The owner's three adjustments before ticket 19 closes (2026-12-04): new versions, in review, until the owner approves. */
+const ADJUSTED: Record<string, string> = { 'L4.1': 'v2', 'L5.3': 'v2', 'L2.1': 'v3', 'L5.4': 'v3', 'L1.4': 'v2' };
+
+test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidian arch) are new versions, in review until approved", () => {
+  for (const [code, version] of Object.entries(ADJUSTED)) {
+    const record = resolveAsset(code);
+    assert.equal(record.version, version, code);
+    assert.ok(record.status === 'in review' || (record.status === 'approved' && record.approvedVersion === version), `${code}: ${record.status}`);
+    if (record.status === 'in review') assert.equal(record.approvedVersion, null, code);
+  }
+});
+
+test('every other 3D asset and every effect is approved at its version: no stand-in is left but the adjusted ones', () => {
+  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom' && !(r.code in ADJUSTED))) {
     assert.equal(record.status, 'approved', record.id);
     assert.equal(record.approvedVersion, record.version, record.id);
   }

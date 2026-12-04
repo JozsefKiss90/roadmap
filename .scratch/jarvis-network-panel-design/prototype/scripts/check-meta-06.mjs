@@ -12,6 +12,8 @@
 import { execFileSync } from 'node:child_process';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { expectedMode, record } from './expected.mjs';
+import { ARCH_HEIGHT, RIM_BAND } from '../src/assets/l1-rim-glow/arc.ts';
+import { RADII } from '../src/layout/index.ts';
 
 const L1 = ['l1-galaxy-fog', 'l1-ambient-glow', 'l1-rim-glow'];
 const CODES = ['L1.2', 'L1.3', 'L1.4'];
@@ -88,9 +90,15 @@ try {
   verdict(amb.lights.hemisphere > 0 && amb.lights.key > 0 && amb.lights.rim > 0, `hemisphere, key and rim lights are lit (${JSON.stringify(amb.lights)})`);
   verdict(ambAsset.objects === 4, `the panel gets three lights and the floor, no preview specimen (${ambAsset.objects} objects)`);
 
-  // ---------- 5. rim glow: on the plane; hovering a tier tints its arc ----------
-  console.log('L1.4 rim-glow');
-  verdict(rimHeights && rimHeights.vertices > 0 && Math.abs(rimHeights.min) < 1e-6 && Math.abs(rimHeights.max) < 1e-6, `the band lies on y = 0 (${rimHeights?.min} to ${rimHeights?.max})`);
+  // ---------- 5. the rim: v2 (the owner, ticket 19) a carved obsidian arch standing on the plane; hovering a tier tints its arc ----------
+  console.log('L1.4 rim (v2: carved obsidian arch)');
+  verdict(rimHeights && rimHeights.vertices > 0 && Math.abs(rimHeights.min) < 1e-6 && rimHeights.max > 0.5 * ARCH_HEIGHT && rimHeights.max <= ARCH_HEIGHT + 0.002,
+    `the arch stands on y = 0 and rises to its crest, nothing below the plane (${rimHeights?.min} to ${rimHeights?.max?.toFixed(4)}, crest ${ARCH_HEIGHT})`);
+  const arch = probes['L1.4'].arch;
+  verdict(arch && arch.body.opaque && !arch.body.bloom && arch.line.bloom && arch.carved === 1 && arch.runs >= 10,
+    `its body is opaque obsidian off the bloom layer, only the edge line blooms, its profile carved (${JSON.stringify(arch)})`);
+  verdict(probes['L1.4'].band.inner > RADII.halos[0] && probes['L1.4'].band.outer < RADII.halos[1] && probes['L1.4'].band.inner > RADII.cellOuter && RIM_BAND.inner > RADII.sigilRing + 22,
+    `it rings the disc between the two orbits, clear of the cluster gems and the bezel (${probes['L1.4'].band.inner} to ${probes['L1.4'].band.outer})`);
   verdict(probes['L1.4'].tinted === null, 'with no hover, no arc is tinted');
   for (const mode of ['reduce', 'no-preference']) {
     const seen = [];
@@ -131,10 +139,10 @@ try {
       b = await sample(page);
     }, { reducedMotion: mode });
     if (mode === 'reduce') {
-      verdict(key(a) === key(b) && a[0].breath === 1 && a[1].breath === 1, `reduced motion: no breathing, no hue travel (${key(a)})`);
+      verdict(key(a) === key(b) && a[0].breath === 1 && a[1].breath === 1, `reduced motion: no breathing, the rim's carving light holds still (${key(a)})`);
     } else {
       const moved = [a[0].breath !== b[0].breath, a[1].breath !== b[1].breath, a[2].phase !== b[2].phase];
-      verdict(moved.every(Boolean), `full motion: the fog and the light breathe, the rim's hue travels (${moved.join(', ')})`);
+      verdict(moved.every(Boolean), `full motion: the fog and the light breathe, the rim's carving light travels (${moved.join(', ')})`);
     }
   }
 

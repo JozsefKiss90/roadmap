@@ -86,7 +86,7 @@ test('composed as the registry says, each 3D asset honours the contract: a label
   }
 });
 
-test('an asset in review is drawn for real under the test-only override; with every 3D asset approved, the override changes nothing', () => {
+test('an asset in review is drawn for real under the test-only override, and only it changes', () => {
   const inReview = { ...resolveAsset('L2.1'), status: 'in review' as const, approvedVersion: null };
   assert.equal(resolveMode(inReview), 'stand-in');
   assert.equal(resolveMode(inReview, ['l2-tier-plate']), 'real');
@@ -94,7 +94,11 @@ test('an asset in review is drawn for real under the test-only override; with ev
   assert.equal(resolveMode(inReview, ['l2-meander-border']), 'stand-in', 'only the named asset changes');
   const before = composeScene(ctx, look, { theme: 'dark' });
   const parts = composeScene(ctx, look, { theme: 'dark', approve: ['l2-tier-plate'] });
-  assert.deepEqual(parts.map((part) => part.mode), before.map((part) => part.mode));
+  // L2.1 v3 is in review (the owner's ticket 19 adjustment) until approved: only it turns real under the override
+  const changed = parts.filter((part, i) => part.mode !== before[i]!.mode).map((part) => part.record.code);
+  const wasReal = before.find((part) => part.record.code === 'L2.1')!.mode === 'real';
+  assert.deepEqual(changed, wasReal ? [] : ['L2.1']);
+  assert.equal(parts.find((part) => part.record.code === 'L2.1')!.mode, 'real');
   [...before, ...parts].forEach((part) => part.handle.dispose());
 });
 

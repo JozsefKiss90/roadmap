@@ -2,8 +2,10 @@
  * L5.4 tier-icon: a tier's wedge as a standalone icon, for the live legend's Tier entry. A small wedge
  * plate with its sigil. Pure three.js, no React, no DOM.
  *
- * - **The plate** is the L2.1 factory itself, given one wedge: its obsidian glass, its states (idle,
- *   hover with the light sweep, focused, dimmed) and its motion (the sheen) are L2.1's.
+ * - **The plate** is the L2.1 factory itself, given one wedge: its states (idle, hover, focused,
+ *   dimmed) and its gold outline and wash are L2.1's. v3 (the owner, 2026-12-04, ticket 19): L2.1
+ *   draws nothing at rest in the scene, so the icon builds it with `rest: 'active'` and shows the
+ *   plate's active look at rest; dimmed, it fades but stays.
  * - **The sigil** is the tier's Roman numeral (T0 is N) and zodiac sign in L2.3's glyph shader and
  *   atlas, laid on the plate's outer end (two instanced quads, one call), ivory and gold at rest and
  *   neon when the tier is hovered or focused, as on the ring.
@@ -48,7 +50,8 @@ export const createTierIcon: AssetFactory<TierIconProps> = (props, look) => {
   }
   const w = props.wedge, sigil = props.sigil;
   const mid = (w.a0 + w.a1) / 2;
-  const plate = createTierPlate({ theme: props.theme, wedges: [w] }, look);
+  // v3: the plate draws nothing at rest in the scene; the icon shows its active look, so it never vanishes
+  const plate = createTierPlate({ theme: props.theme, wedges: [w], rest: 'active' }, look);
 
   // ---- the sigil: numeral and sign side by side across the plate's outer end ----
   const spread = Math.min((GLYPH * 0.62) / (SIGIL_R * S), (w.a1 - w.a0) / 4);

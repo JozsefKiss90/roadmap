@@ -18,16 +18,16 @@ const at = cartouches.find((c) => c.id === SHOWN)!.world;
 
 export const meta = defineAsset<ClusterCartoucheProps>({
   id: 'l4-cluster-cartouche',
-  version: 'v1',
-  status: 'approved',
-  approvedVersion: 'v1',
+  version: 'v2',
+  status: 'in review',
+  approvedVersion: null,
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },
   states: [
     { name: 'lit', label: 'Lit: clusters with an implemented tool (mock data)' },
-    { name: 'unlit', label: 'Unlit: no tool implemented', props: { lit: [] } },
+    { name: 'unlit', label: 'Unlit: no tool implemented, a duller garnet', props: { lit: [] } },
     { name: 'hover', label: `Hover on ${SHOWN}`, state: { hover: SHOWN } },
-    { name: 'focused', label: `Focused on ${SHOWN}: the outline traces round`, state: { focus: SHOWN } },
+    { name: 'focused', label: `Focused on ${SHOWN}: a band of light sweeps across the gem`, state: { focus: SHOWN } },
     { name: 'dimmed', label: 'Dimmed: tier T3 focused, other tiers recede', state: { focus: 'T3' } },
   ],
   views: [
