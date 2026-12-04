@@ -65,6 +65,20 @@ import { meta as l9RevealSequence } from './effects/l9-reveal-sequence/meta.ts';
 import { meta as l9CameraFlight } from './effects/l9-camera-flight/meta.ts';
 import { meta as l9IdleDrift } from './effects/l9-idle-drift/meta.ts';
 
+// DOM overlays
+import type { OverlayMeta } from './overlays/define.ts';
+import { meta as l2TierLabel } from './overlays/l2-tier-label/meta.ts';
+import { meta as l2NotesWedgeLabel } from './overlays/l2-notes-wedge-label/meta.ts';
+import { meta as l8HoverCard } from './overlays/l8-hover-card/meta.ts';
+import { meta as l8Legend } from './overlays/l8-legend/meta.ts';
+import { meta as l8Controls } from './overlays/l8-controls/meta.ts';
+import { meta as l8GalaxyWord } from './overlays/l8-galaxy-word/meta.ts';
+import { meta as l8Hint } from './overlays/l8-hint/meta.ts';
+import { meta as l8PanelHeader } from './overlays/l8-panel-header/meta.ts';
+
+/** DOM overlays with a record (no factory: built by the meta prototype's page). */
+const OVERLAYS: readonly OverlayMeta[] = [l2TierLabel, l2NotesWedgeLabel, l8HoverCard, l8Legend, l8Controls, l8GalaxyWord, l8Hint, l8PanelHeader];
+
 /** Built L9 effects (no factory: drawn by the meta prototype's composer and loop). One name per effect. */
 const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade, l9RevealSequence, l9CameraFlight, l9IdleDrift];
 
@@ -164,13 +178,14 @@ export interface AssetRecord {
 }
 
 const built = new Map(BUILT.map((meta) => [meta.id, meta]));
-const effects = new Map(EFFECTS.map((meta) => [meta.id, meta]));
+// effects and DOM overlays: a record without a factory
+const factoryless = new Map<string, EffectMeta | OverlayMeta>([...EFFECTS, ...OVERLAYS].map((meta) => [meta.id, meta]));
 
 export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy]) => {
   const layer = Number(code[1]);
   const id = `l${layer}-${name}`;
   const meta = built.get(id);
-  const effect = effects.get(id);
+  const effect = factoryless.get(id);
   return {
     code,
     id,
@@ -190,7 +205,7 @@ export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy
 });
 
 {
-  const unknown = [...built.keys(), ...effects.keys()].filter((id) => !REGISTRY.some((record) => record.id === id));
+  const unknown = [...built.keys(), ...factoryless.keys()].filter((id) => !REGISTRY.some((record) => record.id === id));
   if (unknown.length > 0) throw new Error(`Built assets the spec does not list: ${unknown.join(', ')}`);
 }
 

@@ -65,6 +65,17 @@ test('every 3D asset and every effect is approved at its version: no stand-in is
   }
 });
 
+test('every DOM overlay has a record, approved by the owner at v1 (2026-12-04)', () => {
+  const overlays = REGISTRY.filter((r) => r.drawnBy === 'dom');
+  assert.deepEqual(overlays.map((r) => r.code), ['L2.4', 'L2.5', 'L8.3', 'L8.4', 'L8.5', 'L8.6', 'L8.7', 'L8.8']);
+  for (const record of overlays) {
+    assert.equal(record.version, 'v1', record.id);
+    assert.equal(record.status, 'approved', record.id);
+    assert.equal(record.approvedVersion, 'v1', record.id);
+    assert.equal(record.factory, null, record.id);
+  }
+});
+
 test('every record is consistent: a known status, a factory once built, an approved version only when approved', () => {
   for (const record of REGISTRY) {
     assert.ok(APPROVAL_STATUSES.includes(record.status), `${record.id}: ${record.status}`);

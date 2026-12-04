@@ -77,3 +77,9 @@ Tickets 05 to 18 are resolved. No asset or effect is `approved` yet, so this tic
   - `reveal` is cast onto `AssetState` rather than added to the contract;
   - `registry.ts` gained an `EFFECTS` list beyond "imports and BUILT names" (tickets 17 and 18);
   - `check-meta.mjs`'s reveal check was changed by the orchestrator for ticket 18's ready-after-rest rule.
+
+**2026-12-04, orchestrator, owner approvals.**
+
+- The owner approved v2 of the tool star with the looks its shader draws (L5.1, L6.1 to L6.4) and of the tier plate with its icon (L2.1, L5.4). Commit `9ff138a`.
+- **Item 8 above:** the owner ruled "all approved". Each DOM overlay (L2.4, L2.5, L8.3 to L8.8) now has its own record in `src/overlays/<id>/meta.ts`, through `defineOverlay`, the same way the effects have theirs. Each is at v1 and approved by the owner. `src/registry.test.ts` checks this.
+- **Still in progress:** three more owner adjustments, made before this ticket closes. The cluster cartouche (L4.1, L5.3) becomes coloured, opaque gems. The tier plate (L2.1, L5.4) becomes fully transparent until hovered or selected. The rim (L1.4) becomes a carved obsidian circular arch. These versions go back to "in review" until the owner approves them.
