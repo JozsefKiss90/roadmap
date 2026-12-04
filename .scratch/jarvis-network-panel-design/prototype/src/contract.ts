@@ -67,6 +67,36 @@ export interface SharedLook {
   defaults: Readonly<{ reduced: boolean; tier: EffectsTier; theme: Theme }>;
   /** Generated textures (meander strip, glyph atlas, star sprite), owned by the look, never disposed by an asset. */
   textures: Readonly<Record<string, THREE.Texture>>;
+  /** What each effects tier switches on (added by the direction pass, ticket 03). */
+  effects: Readonly<Record<EffectsTier, EffectsBudget>>;
+  /** Where a glyph (a zodiac sign by name, or a numeral N, I to VII) sits in `textures.glyphAtlas`. Throws on an unknown glyph. */
+  glyph(name: string): GlyphCell;
+}
+
+/** What one effects tier allows. */
+export interface EffectsBudget {
+  bloom: boolean;
+  /** Far-starfield point shells. */
+  starShells: number;
+  nebula: boolean;
+  /** Galaxy-fog cards. */
+  fogCards: number;
+  /** Disc-dust sprites. */
+  dustSprites: number;
+  /** The scanline grade (L9.2). */
+  grade: boolean;
+}
+
+/** A cell of the glyph atlas: its grid place and its UV rectangle (v up, as three.js samples it). */
+export interface GlyphCell {
+  name: string;
+  index: number;
+  col: number;
+  row: number;
+  u0: number;
+  v0: number;
+  u1: number;
+  v1: number;
 }
 
 export type AssetFactory<P extends AssetProps = AssetProps> = (props: P, look: SharedLook) => AssetHandle;

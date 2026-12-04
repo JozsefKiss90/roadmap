@@ -1,14 +1,18 @@
 /**
- * The shared look, a STUB: the palette for both themes, and placeholders for the emissive levels,
- * the bloom layer and settings, the reduced-motion and effects-tier defaults, and the generated
- * textures. Ticket 03 (direction pass) fills the real values. No React, no DOM.
+ * The shared look: the palette for both themes, the emissive levels, the bloom layer and
+ * settings, the reduced-motion and effects-tier defaults, what each effects tier switches on, and
+ * the generated textures (glyph atlas, meander strip, starfield sprite). Filled by the direction
+ * pass (ticket 03). No React, no DOM: the textures are rasterised in plain code (textures.ts).
  */
 import * as THREE from 'three';
-import type { SharedLook, Theme } from '../contract.ts';
+import type { EffectsBudget, EffectsTier, SharedLook, Theme } from '../contract.ts';
 import { PALETTE } from './palette.ts';
+import { glyphCell, sharedTextures } from './textures.ts';
 
-export { PALETTE } from './palette.ts';
+export { PALETTE, PALETTE_GROUPS } from './palette.ts';
 export type { PaletteName } from './palette.ts';
+export { GLYPH_NAMES, glyphCell, ATLAS, glyphAtlasRaster, madeTextures, meanderRaster, starSpriteRaster } from './textures.ts';
+export type { Raster } from './raster.ts';
 
 function colour(theme: Theme, name: string): THREE.Color {
   const hex = (PALETTE[theme] as Record<string, string | undefined>)[name];
@@ -16,12 +20,24 @@ function colour(theme: Theme, name: string): THREE.Color {
   return new THREE.Color(hex);
 }
 
+/** What each tier switches on. The low tier: no bloom, one star shell, no nebula, one fog card. */
+const effects: Readonly<Record<EffectsTier, EffectsBudget>> = {
+  high: { bloom: true, starShells: 3, nebula: true, fogCards: 2, dustSprites: 4000, grade: true },
+  low: { bloom: false, starShells: 1, nebula: false, fogCards: 1, dustSprites: 1500, grade: false },
+};
+
 export const look: SharedLook = {
   palette: PALETTE,
   colour,
-  emissive: { faint: 0.2, glow: 0.8, neon: 2.4 },
+  // A material's emissive intensity (toneMapped off): faint never blooms, glow blooms softly
+  // (the L1 glows, beams), neon blooms hard (the L5 and L6 icon edges and cores).
+  emissive: { faint: 0.35, glow: 1.25, neon: 3.0 },
+  // What blooms is on layer 11 as well as its base layer 0.
   layers: { base: 0, bloom: 11 },
-  bloom: { threshold: 0.9, smoothing: 0.025, intensity: 0.9 },
+  // Luminance above 1.0 blooms, so only emissive glow and neon do; text and structure stay crisp.
+  bloom: { threshold: 1.0, smoothing: 0.08, intensity: 1.1 },
   defaults: { reduced: false, tier: 'high', theme: 'dark' },
-  textures: {},
+  textures: sharedTextures,
+  effects,
+  glyph: glyphCell,
 };
