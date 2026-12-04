@@ -11,7 +11,7 @@ import {
 } from '../layout/index.ts';
 
 /** The name of the empty group at the Galaxy Centre: the mount point for the future centrepiece. */
-export const MOUNT_NAME = 'galaxy-centre-mount';
+export { MOUNT_NAME } from '../assets/l3-galaxy-centre/factory.ts';
 
 export interface MetaData extends MockData {
   generated: string;

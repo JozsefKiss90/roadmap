@@ -22,6 +22,7 @@ import type { AssetRecord } from '../registry.ts';
 import { readFragment, writeFragment } from './fragment.ts';
 import type { PageSettings } from './fragment.ts';
 import type { AssetPageHook, MemoryCounts } from './hook.ts';
+import { ReservedRadius } from './ReservedRadius.tsx';
 import './page.css';
 
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,7 +170,13 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
     window.assetPage = hook;
   }, [gl, scene, camera, record, composer]);
 
-  return handle ? <primitive object={handle.group} dispose={null} /> : null;
+  if (!handle) return null;
+  return (
+    <>
+      <primitive object={handle.group} dispose={null} />
+      {typeof handle.group.userData.reservedRadius === 'number' ? <ReservedRadius group={handle.group} /> : null}
+    </>
+  );
 }
 
 function Hud({ record, settings, go }: { record: AssetRecord; settings: PageSettings; go: (patch: Partial<PageSettings>) => void }) {

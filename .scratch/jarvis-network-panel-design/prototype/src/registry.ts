@@ -18,6 +18,10 @@ import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
 // L1
 // L2
 // L3
+import { meta as l3AuthorityRings } from './assets/l3-authority-rings/meta.ts';
+import { meta as l3OrbitHalos } from './assets/l3-orbit-halos/meta.ts';
+import { meta as l3CentreBoundary } from './assets/l3-centre-boundary/meta.ts';
+import { meta as l3GalaxyCentre } from './assets/l3-galaxy-centre/meta.ts';
 // L4
 // L5
 // L6
@@ -35,6 +39,10 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L1
   // L2
   // L3
+  l3AuthorityRings,
+  l3OrbitHalos,
+  l3CentreBoundary,
+  l3GalaxyCentre,
   // L4
   // L5
   // L6
