@@ -106,12 +106,21 @@ export interface ComposedPart {
   handle: AssetHandle;
 }
 
+/**
+ * How one composition entry is drawn: for real only when its own record and every record it carries
+ * resolve real (approved at their version, or named in the test-only override). `resolve` is the
+ * registry lookup, a parameter so a test can hand in records the registry does not hold.
+ */
+export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, approve: readonly string[] = [], resolve: (code: string) => AssetRecord = resolveAsset): 'real' | 'stand-in' {
+  const isReal = (r: AssetRecord) => resolveMode(r, approve) === 'real';
+  return isReal(resolve(entry.code)) && (entry.carries ?? []).every((code) => isReal(resolve(code))) ? 'real' : 'stand-in';
+}
+
 /** Builds every entry of the composition, each real or stand-in as the registry (and the override) says. */
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   return COMPOSITION.map((entry) => {
     const record = resolveAsset(entry.code);
-    const isReal = (r: AssetRecord) => resolveMode(r, options.approve) === 'real';
-    const mode = isReal(record) && (entry.carries ?? []).every((code) => isReal(resolveAsset(code))) ? 'real' : 'stand-in';
+    const mode = entryMode(entry, options.approve);
     const handle = mode === 'real'
       ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme: options.theme }, look)
       : entry.standIn(ctx, look, options.theme, record.code);

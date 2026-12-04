@@ -11,7 +11,7 @@ import { checkHandle } from '../contract.ts';
 import mock from '../data/mock.json' with { type: 'json' };
 import { CENTRE_RADIUS_WORLD } from '../layout/index.ts';
 import { look } from '../look/index.ts';
-import { COMPOSITION, composeScene, resolveMode } from './compose.ts';
+import { COMPOSITION, composeScene, entryMode, resolveMode } from './compose.ts';
 import { metaContext, MOUNT_NAME } from './context.ts';
 import type { MetaData } from './context.ts';
 
@@ -20,8 +20,8 @@ const approved = (record: AssetRecord): AssetRecord => ({ ...record, status: 'ap
 
 test('an asset that is not approved is drawn by a stand-in', () => {
   assert.equal(resolveMode({ ...voidBackdrop, status: 'in review', approvedVersion: null }), 'stand-in');
-  assert.equal(resolveAsset('L5.1').status, 'in review');
-  assert.equal(resolveMode(resolveAsset('L5.1')), 'stand-in');
+  assert.equal(resolveMode({ ...resolveAsset('L5.1'), status: 'in review', approvedVersion: null }), 'stand-in');
+  assert.equal(resolveMode({ ...resolveAsset('L5.1'), status: 'approved', approvedVersion: 'v1' }), 'stand-in', 'approved at an older version than the one built');
 });
 
 test('an approved asset with a factory, at its approved version, is drawn for real', () => {
@@ -86,16 +86,15 @@ test('composed as the registry says, each 3D asset honours the contract: a label
   }
 });
 
-test('an asset in review is drawn by its real factory under the test-only override, and only it changes', () => {
-  assert.equal(resolveAsset('L2.1').status, 'in review');
+test('an asset in review is drawn for real under the test-only override; with every 3D asset approved, the override changes nothing', () => {
+  const inReview = { ...resolveAsset('L2.1'), status: 'in review' as const, approvedVersion: null };
+  assert.equal(resolveMode(inReview), 'stand-in');
+  assert.equal(resolveMode(inReview, ['l2-tier-plate']), 'real');
+  assert.equal(resolveMode(inReview, ['L2.1']), 'real');
+  assert.equal(resolveMode(inReview, ['l2-meander-border']), 'stand-in', 'only the named asset changes');
   const before = composeScene(ctx, look, { theme: 'dark' });
   const parts = composeScene(ctx, look, { theme: 'dark', approve: ['l2-tier-plate'] });
-  const plate = parts.find((part) => part.record.code === 'L2.1')!;
-  assert.equal(before.find((part) => part.record.code === 'L2.1')!.mode, 'stand-in');
-  assert.equal(plate.mode, 'real');
-  assert.equal(plate.handle.group.name, 'l2-tier-plate');
-  assert.equal(plate.handle.group.userData.standIn, undefined);
-  assert.equal(parts.filter((part) => part.mode === 'real').length, before.filter((part) => part.mode === 'real').length + 1);
+  assert.deepEqual(parts.map((part) => part.mode), before.map((part) => part.mode));
   [...before, ...parts].forEach((part) => part.handle.dispose());
 });
 
@@ -150,11 +149,17 @@ test('plane-policy stand-ins (plates, borders, sigils, rings, cartouches) sit on
 
 test('an asset whose real factory also draws other assets\' looks waits for all of them to be approved', () => {
   // The tool star's shader draws the implemented, catalogued, faint and retired looks (L6.1, L6.3, L6.4, L6.5).
-  const modeOf = (approve: string[], code: string) =>
-    composeScene(ctx, look, { theme: 'dark', approve }).find((p) => p.record.code === code)!.mode;
-  // L6.5 retired is approved (owner, 2026-12-04); L6.1, L6.3 and L6.4 are in review at v2.
-  assert.equal(modeOf(['L5.1'], 'L5.1'), 'stand-in', 'approving the star alone must not ship three unapproved looks');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3'], 'L5.1'), 'stand-in', 'faint is still in review');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L5.1'), 'real');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L6.1'), 'real');
+  const star = COMPOSITION.find((entry) => entry.code === 'L5.1')!;
+  assert.deepEqual(star.carries, ['L6.1', 'L6.3', 'L6.4', 'L6.5']);
+  // made-up registry states: everything in review, then approved one by one
+  const recordsWith = (approvedCodes: string[]) => (code: string): AssetRecord => {
+    const record = resolveAsset(code);
+    return approvedCodes.includes(code) ? approved(record) : { ...record, status: 'in review', approvedVersion: null };
+  };
+  assert.equal(entryMode(star, [], recordsWith(['L5.1'])), 'stand-in', 'approving the star alone must not ship four unapproved looks');
+  assert.equal(entryMode(star, [], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4'])), 'stand-in', 'retired is still in review');
+  assert.equal(entryMode(star, ['L6.5'], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4'])), 'real', 'the override counts for a carried look too');
+  assert.equal(entryMode(star, [], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'])), 'real');
+  // and as the registry stands (owner, 2026-12-04): the star and every look it carries are approved
+  assert.equal(entryMode(star), 'real');
 });

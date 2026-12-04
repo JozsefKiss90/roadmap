@@ -49,12 +49,19 @@ test('the void backdrop is built and approved by the owner at v1 (2026-12-04)', 
   assert.equal(typeof record.factory, 'function');
 });
 
-test('the owner sent the tool star (with the looks its shader draws) and the tier plate (with its icon) to v2, in review', () => {
+test('the owner sent the tool star (with the looks its shader draws) and the tier plate (with its icon) to v2, and approved v2 (2026-12-04)', () => {
   for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4', 'L2.1', 'L5.4']) {
     const record = resolveAsset(code);
     assert.equal(record.version, 'v2', code);
-    assert.equal(record.status, 'in review', code);
-    assert.equal(record.approvedVersion, null, code);
+    assert.equal(record.status, 'approved', code);
+    assert.equal(record.approvedVersion, 'v2', code);
+  }
+});
+
+test('every 3D asset and every effect is approved at its version: no stand-in is left', () => {
+  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) {
+    assert.equal(record.status, 'approved', record.id);
+    assert.equal(record.approvedVersion, record.version, record.id);
   }
 });
 

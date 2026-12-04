@@ -13,8 +13,8 @@ export const ICON_TIER = { wedge: layout.wedges.find((w) => w.id === 'T3')!, sig
 export const meta = defineAsset<TierIconProps>({
   id: 'l5-tier-icon',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createTierIcon,
   props: { theme: 'dark', ...ICON_TIER },
   states: [
