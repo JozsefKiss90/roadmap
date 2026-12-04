@@ -36,7 +36,13 @@ import { meta as l3GalaxyCentre } from './assets/l3-galaxy-centre/meta.ts';
 import { meta as l4ClusterCartouche } from './assets/l4-cluster-cartouche/meta.ts';
 import { meta as l4ConstellationArc } from './assets/l4-constellation-arc/meta.ts';
 // L5
+import { meta as l5ToolStar } from './assets/l5-tool-star/meta.ts';
 // L6
+import { meta as l6Implemented } from './assets/l6-implemented/meta.ts';
+import { meta as l6Raised } from './assets/l6-raised/meta.ts';
+import { meta as l6Catalogued } from './assets/l6-catalogued/meta.ts';
+import { meta as l6Faint } from './assets/l6-faint/meta.ts';
+import { meta as l6Retired } from './assets/l6-retired/meta.ts';
 // L7
 // L8
 // L9
@@ -69,7 +75,13 @@ const BUILT: readonly AnyAssetMeta[] = [
   l4ClusterCartouche,
   l4ConstellationArc,
   // L5
+  l5ToolStar,
   // L6
+  l6Implemented,
+  l6Raised,
+  l6Catalogued,
+  l6Faint,
+  l6Retired,
   // L7
   // L8
   // L9
