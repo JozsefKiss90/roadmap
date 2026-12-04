@@ -77,3 +77,5 @@ On the asset preview page, the high tier blooms the whole scene. Under the light
 ### Waiting on the owner
 
 L5.1 and L6.1 to L6.5 are `in review` at v1. Captures are in `captures/l5-tool-star/`, `captures/l6-*/` and `captures/form-alone/`.
+
+**2026-12-04, orchestrator, after code review (`10f40b6`).** The L5.1 shader also draws the looks of L6.1, L6.3, L6.4 and L6.5. Its composition entry now `carries` those four codes. The real star is drawn only once L5.1 and all four of them are approved. Until then it stays a stand-in, so approving L5.1 alone ships no unapproved look.
