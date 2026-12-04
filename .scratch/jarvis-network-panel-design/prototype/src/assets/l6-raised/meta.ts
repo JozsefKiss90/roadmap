@@ -1,0 +1,23 @@
+/**
+ * L6.2 raised, as the registry and its asset prototype see it. The status is an instance state of the
+ * L5.1 tool star (src/assets/l5-tool-star/), so this page builds that factory on one demo
+ * constellation and steps through every standing status, this one first.
+ */
+import { defineAsset } from '../../asset-meta.ts';
+import { createToolStar } from '../l5-tool-star/factory.ts';
+import type { ToolStarProps } from '../l5-tool-star/factory.ts';
+import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
+
+export const meta = defineAsset<ToolStarProps>({
+  id: 'l6-raised',
+  version: 'v1',
+  status: 'in review',
+  approvedVersion: null,
+  factory: createToolStar,
+  props: { theme: 'dark', stars: DEMO_STARS },
+  states: statusStates('raised'),
+  views: DEMO_VIEWS,
+  // The page draws the star (1 instanced call), the pillars (1) and the strikes (1), as the status needs.
+  budget: { calls: 3 },
+  animated: true,
+});

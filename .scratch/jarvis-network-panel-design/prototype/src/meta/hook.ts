@@ -129,6 +129,12 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       return { spreadMax: SPREAD_MAX, elements: ctx.elements(nodes), constellations: constellations(ctx.data, ctx.layout) };
     },
 
+    /** What an asset reports drawing for one element (its group's `userData.formOf`, e.g. L5.1's star form), or null. */
+    formOf(code: string, id: string) {
+      const formOf = partOf(code)?.handle.group.userData.formOf as ((id: string) => unknown) | undefined;
+      return formOf ? formOf(id) : null;
+    },
+
     /** Every 3D asset's pick targets: object names and how many ids they answer for. */
     pickTargets() {
       return (inner?.parts ?? []).flatMap((p) => (p.handle.pick ?? []).map((o) => ({ code: p.record.code, name: o.name, ids: (o.userData.ids as string[] | undefined)?.length ?? (o.userData.id ? 1 : 0) })));
