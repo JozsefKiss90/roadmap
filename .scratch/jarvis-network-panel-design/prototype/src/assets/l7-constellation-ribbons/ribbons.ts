@@ -70,5 +70,5 @@ export function relatesTo(ribbon: Pick<Ribbon, 'related'>, focus: string | null 
 
 /** A ribbon's full width (world units) by its reference count: thin at one, widest at the most. */
 export function ribbonWidth(count: number, max: number): number {
-  return 0.01 + 0.05 * Math.sqrt(count / Math.max(max, 1));
+  return 0.02 + 0.08 * Math.sqrt(count / Math.max(max, 1));
 }

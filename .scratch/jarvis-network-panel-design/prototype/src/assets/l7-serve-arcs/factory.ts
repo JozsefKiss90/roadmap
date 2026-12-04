@@ -25,7 +25,7 @@ export interface ServeArcsProps extends AssetProps {
 }
 
 /** Full width of an arc, world units: a thin laser line. */
-export const SERVE_WIDTH = 0.006;
+export const SERVE_WIDTH = 0.014;
 /** Opacity at rest, and under focus: the original's ratio (0.13 to 0.05). */
 export const SERVE_ALPHA = { rest: 0.55, focus: 0.55 * (0.05 / 0.13) } as const;
 const DIM_RATE = 4; // per second

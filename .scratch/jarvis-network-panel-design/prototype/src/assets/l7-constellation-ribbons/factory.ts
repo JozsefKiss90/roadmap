@@ -17,7 +17,7 @@ export interface ConstellationRibbonsProps extends AssetProps {
 /** Ribbons rise lower than serve arcs: they lie over the disc, not over the stars. */
 export const RIBBON_RISE: Rise = { base: 0.06, gain: 0.12 };
 /** Opacity of a ribbon at rest and brightened; brightness likewise (times the look's emissive). */
-export const RIBBON_LOOK = { alpha: 0.14, litAlpha: 0.6, level: 1, litLevel: 1.8 } as const;
+export const RIBBON_LOOK = { alpha: 0.09, litAlpha: 0.6, level: 1, litLevel: 1.8 } as const;
 const LIGHT_RATE = 4; // per second
 
 export const createConstellationRibbons: AssetFactory<ConstellationRibbonsProps> = (props, look) => {

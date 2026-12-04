@@ -30,8 +30,8 @@ export interface FocusBeamsProps extends AssetProps {
 
 /** Each hop's beam: full width (world units), brightness and opacity. One-hop is the brighter. */
 export const BEAM = {
-  one: { width: 0.018, alpha: 0.95, soft: 1.1 },
-  near: { width: 0.009, alpha: 0.4, soft: 1.6 },
+  one: { width: 0.04, alpha: 0.95, soft: 1.1 },
+  near: { width: 0.022, alpha: 0.4, soft: 1.6 },
 } as const;
 const GROW_RATE = 2.2; // per second: a beam draws out in about half a second
 
