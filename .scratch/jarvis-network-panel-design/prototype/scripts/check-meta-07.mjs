@@ -151,6 +151,9 @@ try {
   const moving = await openAsset(browser, 'meta.approve-test', { width: W, height: H, reducedMotion: 'no-preference' });
   try {
     const { page } = moving;
+    // ticket 18: the ready signal now comes only after the reveal rests, so reload and read it mid-reveal
+    await page.reload();
+    await page.waitForFunction(() => window.metaPanel?.state().frames > 0 && window.metaPanel.state().revealing, null, { timeout: 15_000 });
     const early = await page.evaluate(() => ({ reveal: window.metaPanel.state().reveal, low: Math.min(...Object.values(window.metaPanel.assetState('L2.1')).map((p) => p.y)) }));
     await rest(page);
     await page.waitForTimeout(200);
