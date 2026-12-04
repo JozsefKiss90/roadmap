@@ -19,6 +19,10 @@ import { meta as l0FarStarfield } from './assets/l0-far-starfield/meta.ts';
 import { meta as l0NebulaVeils } from './assets/l0-nebula-veils/meta.ts';
 import { meta as l0ShootingStar } from './assets/l0-shooting-star/meta.ts';
 // L1
+import { meta as l1DiscDust } from './assets/l1-disc-dust/meta.ts';
+import { meta as l1GalaxyFog } from './assets/l1-galaxy-fog/meta.ts';
+import { meta as l1AmbientGlow } from './assets/l1-ambient-glow/meta.ts';
+import { meta as l1RimGlow } from './assets/l1-rim-glow/meta.ts';
 // L2
 import { meta as l2TierPlate } from './assets/l2-tier-plate/meta.ts';
 import { meta as l2MeanderBorder } from './assets/l2-meander-border/meta.ts';
@@ -48,6 +52,10 @@ const BUILT: readonly AnyAssetMeta[] = [
   l0NebulaVeils,
   l0ShootingStar,
   // L1
+  l1DiscDust,
+  l1GalaxyFog,
+  l1AmbientGlow,
+  l1RimGlow,
   // L2
   l2TierPlate,
   l2MeanderBorder,
