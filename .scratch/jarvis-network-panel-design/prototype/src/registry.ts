@@ -1,0 +1,128 @@
+/**
+ * The asset registry: every asset of the spec's full list, L0.1 to L9.5, with its id, layer,
+ * version, approval status, approved version and factory. The meta prototype and the asset pages
+ * resolve assets only through here.
+ *
+ * The list of assets (ASSETS) is fixed by the spec and never changes. What an asset says about
+ * itself lives in its own folder, `src/assets/<id>/meta.ts`. To register a built asset, add two lines,
+ * each under its layer's heading below: its meta import and its name in BUILT. Nothing else here
+ * changes, so asset tickets working in parallel do not collide.
+ */
+import { APPROVAL_STATUSES, DEFAULT_VIEWS } from './asset-meta.ts';
+import type { AssetMeta, ApprovalStatus, CameraView, PreviewState } from './asset-meta.ts';
+import type { AssetFactory, AssetProps } from './contract.ts';
+
+// ---- built assets: one import per asset, under its layer ----
+// L0
+import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
+// L1
+// L2
+// L3
+// L4
+// L5
+// L6
+// L7
+// L8
+// L9
+
+// Any asset's meta; each one is typed against its own props where it is defined (defineAsset).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyAssetMeta = AssetMeta<any>;
+
+const BUILT: readonly AnyAssetMeta[] = [
+  // L0
+  l0VoidBackdrop,
+  // L1
+  // L2
+  // L3
+  // L4
+  // L5
+  // L6
+  // L7
+  // L8
+  // L9
+];
+
+export { APPROVAL_STATUSES };
+export type { ApprovalStatus };
+
+/** How an asset is drawn: a three.js factory, a DOM overlay, or a pass or motion of the whole scene. */
+export type DrawnBy = 'three' | 'dom' | 'effect';
+
+/** The spec's full asset list, in its order: [code, name, drawn by]. */
+const ASSETS: readonly (readonly [string, string, DrawnBy])[] = [
+  ['L0.1', 'void-backdrop', 'three'], ['L0.2', 'far-starfield', 'three'], ['L0.3', 'nebula-veils', 'three'], ['L0.4', 'shooting-star', 'three'],
+  ['L1.1', 'disc-dust', 'three'], ['L1.2', 'galaxy-fog', 'three'], ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
+  ['L2.1', 'tier-plate', 'three'], ['L2.2', 'meander-border', 'three'], ['L2.3', 'sigil-ring', 'three'], ['L2.4', 'tier-label', 'dom'], ['L2.5', 'notes-wedge-label', 'dom'],
+  ['L3.1', 'authority-rings', 'three'], ['L3.2', 'orbit-halos', 'three'], ['L3.3', 'centre-boundary', 'three'], ['L3.4', 'galaxy-centre', 'three'],
+  ['L4.1', 'cluster-cartouche', 'three'], ['L4.2', 'constellation-arc', 'three'],
+  ['L5.1', 'tool-star', 'three'], ['L5.2', 'need-glyph', 'three'], ['L5.3', 'cluster-icon', 'three'], ['L5.4', 'tier-icon', 'three'], ['L5.5', 'free-note', 'three'],
+  ['L6.1', 'implemented', 'three'], ['L6.2', 'raised', 'three'], ['L6.3', 'catalogued', 'three'], ['L6.4', 'faint', 'three'],
+  ['L6.5', 'retired', 'three'], ['L6.6', 'in-attention', 'three'], ['L6.7', 'active', 'three'], ['L6.8', 'idle', 'three'],
+  ['L7.1', 'serve-arcs', 'three'], ['L7.2', 'focus-beams', 'three'], ['L7.3', 'constellation-ribbons', 'three'],
+  ['L8.1', 'hover-reticle', 'three'], ['L8.2', 'focus-halo', 'three'], ['L8.3', 'hover-card', 'dom'], ['L8.4', 'legend', 'dom'],
+  ['L8.5', 'controls', 'dom'], ['L8.6', 'galaxy-word', 'dom'], ['L8.7', 'hint', 'dom'], ['L8.8', 'panel-header', 'dom'],
+  ['L9.1', 'selective-bloom', 'effect'], ['L9.2', 'scanline-grade', 'effect'], ['L9.3', 'reveal-sequence', 'effect'], ['L9.4', 'camera-flight', 'effect'], ['L9.5', 'idle-drift', 'effect'],
+];
+
+export interface AssetRecord {
+  /** The spec's code, e.g. L0.1. */
+  code: string;
+  /** `l<layer>-<name>`, e.g. l0-void-backdrop: the asset's folder and its built page's name. */
+  id: string;
+  name: string;
+  layer: number;
+  drawnBy: DrawnBy;
+  /** Null until the asset is built. */
+  version: string | null;
+  status: ApprovalStatus;
+  approvedVersion: string | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  factory: AssetFactory<any> | null;
+  props: AssetProps | null;
+  states: readonly PreviewState[];
+  views: readonly CameraView[];
+  budget: { calls: number } | null;
+  animated: boolean;
+}
+
+const built = new Map(BUILT.map((meta) => [meta.id, meta]));
+
+export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy]) => {
+  const layer = Number(code[1]);
+  const id = `l${layer}-${name}`;
+  const meta = built.get(id);
+  return {
+    code,
+    id,
+    name,
+    layer,
+    drawnBy,
+    version: meta?.version ?? null,
+    status: meta?.status ?? 'not started',
+    approvedVersion: meta?.approvedVersion ?? null,
+    factory: meta?.factory ?? null,
+    props: meta?.props ?? null,
+    states: meta?.states ?? [],
+    views: meta?.views ?? DEFAULT_VIEWS,
+    budget: meta?.budget ?? null,
+    animated: meta?.animated ?? false,
+  };
+});
+
+{
+  const unknown = [...built.keys()].filter((id) => !REGISTRY.some((record) => record.id === id));
+  if (unknown.length > 0) throw new Error(`Built assets the spec does not list: ${unknown.join(', ')}`);
+}
+
+/** An asset by its id (l0-void-backdrop) or its code (L0.1). Throws if there is no such asset. */
+export function resolveAsset(idOrCode: string): AssetRecord {
+  const found = REGISTRY.find((record) => record.id === idOrCode || record.code === idOrCode);
+  if (!found) throw new Error(`There is no asset "${idOrCode}" in the registry.`);
+  return found;
+}
+
+/** The assets that have a factory: the ones an asset prototype page can be built for. */
+export function builtAssets(): AssetRecord[] {
+  return REGISTRY.filter((record) => record.factory !== null);
+}
