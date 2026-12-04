@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The direction pass for the Galaxy Centre and Network Panel: palette, emissive levels, bloom, glyph atlas and meander, in both themes." />
+    <title>Direction sheet: Galaxy Centre and Network Panel</title>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-title">
+        <h1>Direction sheet</h1>
+        <p class="bar-sub">Galaxy Centre and Network Panel, direction pass 1. Status: <span data-testid="status">in review</span></p>
+      </div>
+      <div class="segmented" role="group" aria-label="Theme">
+        <button type="button" data-theme-button="dark" aria-pressed="true">Dark</button>
+        <button type="button" data-theme-button="light" aria-pressed="false">Light</button>
+      </div>
+    </header>
+    <noscript><p class="noscript">The direction sheet draws its samples with scripting; turn it on to judge them.</p></noscript>
+    <main class="sheet">
+      <section class="panel panel-bloom" aria-labelledby="bloom-head">
+        <h2 id="bloom-head">Kinds under bloom</h2>
+        <p class="note">Five silhouettes with neon edges on the bloom layer. The ivory ring below them is structure on the base layer and stays crisp.</p>
+        <div class="stage" data-stage="kinds"><canvas aria-label="Tool, need, cluster, tier and free note forms with bloom"></canvas></div>
+        <ol class="stage-legend" data-legend="kinds"></ol>
+      </section>
+
+      <section class="panel panel-emissive" aria-labelledby="emissive-head">
+        <h2 id="emissive-head">Emissive levels</h2>
+        <p class="note">One crystal at each level, all on the bloom layer. Only levels above the threshold glow.</p>
+        <div class="stage stage-short" data-stage="emissive"><canvas aria-label="Three crystals at faint, glow and neon emissive"></canvas></div>
+        <table class="values" data-table="emissive">
+          <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">Use</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="panel panel-glyphs" aria-labelledby="glyph-head">
+        <h2 id="glyph-head">Glyph atlas</h2>
+        <p class="note">Drawn from vector paths, so no font can drop a sign or turn it into an emoji. Tier Tk takes numeral and sign k.</p>
+        <ol class="glyphs" data-glyphs></ol>
+      </section>
+
+      <section class="panel panel-meander" aria-labelledby="meander-head">
+        <h2 id="meander-head">Meander and starfield</h2>
+        <p class="note">The Greek key tiles along the wedge edges. The star sprite seeds every far star.</p>
+        <canvas class="meander" data-meander aria-label="The Greek-key meander strip, tiled"></canvas>
+        <div class="stars">
+          <canvas class="star" data-star aria-label="The starfield sprite"></canvas>
+          <canvas class="starfield" data-starfield aria-label="The star sprite scattered on the void"></canvas>
+        </div>
+      </section>
+
+      <section class="panel panel-palette" aria-labelledby="palette-head">
+        <h2 id="palette-head">Palette</h2>
+        <p class="note">Every colour the look names, for this theme. Kinds show their distance from the nearest decision-class colour (ADR 0005 asks for 20 or more).</p>
+        <div class="palette" data-palette></div>
+      </section>
+    </main>
+    <script type="module" src="/src/direction-sheet/main.ts"></script>
+  </body>
+</html>

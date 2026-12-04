@@ -16,6 +16,18 @@ Run from this folder, after `npm install`.
 - `npm run capture <asset-id>`: PNGs of every state × camera preset × size into `captures/<asset-id>/`.
 - `npm run check <asset-id>`: the contract checks against the built page, offline, in Playwright.
 - `npm run dev`: the dev server; open `/pages/asset.html#asset=<asset-id>`.
+- `npm run direction-sheet [build|check|capture]`: the direction sheet (ticket 03), `dist/direction-sheet.html`,
+  checked offline in both themes and captured into `captures/direction-sheet/`. Fragment `#theme=dark|light`;
+  ready signal `html[data-ready="true"]`; test hook `window.directionSheet`.
+
+## The shared look
+
+`look` from `src/look/index.ts`: `colour(theme, name)` for every palette name (grouped in `PALETTE_GROUPS`),
+`emissive {faint, glow, neon}`, `layers {base, bloom}`, `bloom {threshold, smoothing, intensity}`,
+`defaults`, `effects.high|low` (what each tier switches on), and `textures.glyphAtlas | meander | starSprite`
+(made lazily on first read, shared, never disposed by an asset). `look.glyph('Aries' | 'N' | 'VII' ...)` gives a
+glyph's atlas cell and UV rect (v up). The textures are rasterised from vector paths in plain code: no canvas,
+no font, no network.
 
 An asset page's fragment: `#state=<name>&view=<name>&theme=dark|light&reduced=0|1&tier=high|low`.
 Its ready signal is `html[data-ready="true"]`; its test hook is `window.assetPage` (`src/asset-pages/hook.ts`).
