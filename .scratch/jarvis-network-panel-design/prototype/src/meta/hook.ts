@@ -114,6 +114,20 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       return part ? placed(part.handle.group, rootOf(code)!) : [];
     },
 
+    /** Every drawable object (mesh, points, line) of an asset, and whether it is drawn now (it and every ancestor visible). */
+    drawn(code: string) {
+      const part = partOf(code);
+      if (!part) return [];
+      const out: { name: string; type: string; visible: boolean }[] = [];
+      part.handle.group.traverse((o) => {
+        if (!(o as THREE.Mesh).geometry) return;
+        let visible = true;
+        for (let a: THREE.Object3D | null = o; a; a = a.parent) visible &&= a.visible;
+        out.push({ name: o.name, type: o.type, visible });
+      });
+      return out;
+    },
+
     /** The lowest and highest visible vertex height of an asset (layout frame). */
     heights(code: string) {
       const part = partOf(code);

@@ -42,6 +42,8 @@ export interface AssetPageHook {
   drawCalls(): number;
   /** Whether the post-processing composer runs, and its effects (none on the low tier). */
   composer(): { enabled: boolean; effects: string[] };
+  /** Each named object under the asset's group and its world rotation as drawn last ([x, y, z, w]). */
+  worldRotations(): { name: string; quaternion: [number, number, number, number] }[];
   /** Removes the asset, calls its dispose(), draws two frames, and gives renderer.info.memory. */
   teardown(): Promise<MemoryCounts>;
 }

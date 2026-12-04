@@ -146,7 +146,9 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   const invalidate = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const worldOf = (id: string) => ctx.worldOf(id, nodes);
-  const metaState = (): MetaState => ({ reduced: reduced(), tier: 'high', hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+  // the effects tier, read once at load: high unless the fragment asks for tier=low (until L9 tiers own it)
+  const tier: 'high' | 'low' = new URLSearchParams(location.hash.slice(1)).get('tier') === 'low' ? 'low' : 'high';
+  const metaState = (): MetaState => ({ reduced: reduced(), tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;

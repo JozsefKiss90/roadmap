@@ -15,6 +15,9 @@ import type { AssetFactory, AssetProps } from './contract.ts';
 // ---- built assets: one import per asset, under its layer ----
 // L0
 import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
+import { meta as l0FarStarfield } from './assets/l0-far-starfield/meta.ts';
+import { meta as l0NebulaVeils } from './assets/l0-nebula-veils/meta.ts';
+import { meta as l0ShootingStar } from './assets/l0-shooting-star/meta.ts';
 // L1
 // L2
 // L3
@@ -38,6 +41,9 @@ type AnyAssetMeta = AssetMeta<any>;
 const BUILT: readonly AnyAssetMeta[] = [
   // L0
   l0VoidBackdrop,
+  l0FarStarfield,
+  l0NebulaVeils,
+  l0ShootingStar,
   // L1
   // L2
   // L3
