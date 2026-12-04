@@ -12,7 +12,7 @@
 import mock from '../data/mock.json';
 import { metaContext, type MetaData } from './context.ts';
 import { installHook } from './hook.ts';
-import { chrome, fallbackNetwork, headerMeta, hoverHtml, model, wedgeLabel, type PanelView } from './overlays.ts';
+import { chrome, fallbackNetwork, headerMeta, hoverHtml, model, paintChrome, wedgeLabel, type PanelView } from './overlays.ts';
 import { createPanel } from './panel.ts';
 import { paletteCss } from './theme.ts';
 import './meta.css';
@@ -95,7 +95,7 @@ function render() {
   const key = active && chromeEl.contains(active)
     ? active.dataset.key ? `[data-key="${active.dataset.key}"]` : active.dataset.set ? `[data-set="${active.dataset.set}"]` : active.hasAttribute('data-reset') ? '[data-reset]' : null
     : null;
-  chromeEl.innerHTML = chrome(ctx, M, S, !rendered);
+  paintChrome(chromeEl, chrome(ctx, M, S, !rendered));
   if (key) chromeEl.querySelector<HTMLElement>(key)?.focus();
   host.classList.toggle('no-tags', S.tags === 'off');
   if (panel) {
