@@ -161,7 +161,13 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
       },
       composer: () => {
         const running = composer.current;
-        return { enabled: Boolean(running), effects: running ? running.passes.flatMap((pass) => ((pass as { effects?: { name: string }[] }).effects ?? []).map((effect) => effect.name)) : [] };
+        const effects = running ? running.passes.flatMap((pass) => (pass as { effects?: { name: string }[] }).effects ?? []) : [];
+        const bloom = effects.find((effect): effect is LayerBloomEffect => effect instanceof LayerBloomEffect);
+        return {
+          enabled: Boolean(running),
+          effects: effects.map((effect) => effect.name),
+          ...(bloom ? { bloom: { layer: bloom.layer, ...bloom.report, members: bloom.members().map((o) => o.name || o.type) } } : {}),
+        };
       },
       worldRotations: () => {
         const found: ReturnType<AssetPageHook['worldRotations']> = [];

@@ -1,0 +1,223 @@
+/**
+ * Ticket 17's checks: L9.1 selective bloom, L9.2 scanline grade, the effects tiers and the frame-time
+ * budget. Offline, in Playwright, measured facts only (the test hooks window.metaPanel and
+ * window.assetPage, renderer and composer facts, measured frame times), never pixels:
+ *
+ *   1. the shipped dist/meta.html: L9.1 and L9.2 are in review, so no composer runs;
+ *   2. the test build (every built asset and L9.1, L9.2 treated as approved), high tier: the composer
+ *      runs bloom and the grade; the bloom source pass sees only the bloom layer (its camera layer
+ *      mask); every object on that layer belongs to L1's glows, L5, L6 or L7 (or the two assets that
+ *      put a glowing part there: L0.4's streak, L2.3's ignited glyphs); no plate, border, ring,
+ *      cartouche or label is on it;
+ *   3. the grade is barely perceptible (its settings) and static: under reduced motion nothing in
+ *      it changes and the panel draws no frame while at rest;
+ *   4. the low tier (#tier=low): no composer, no bloom, no grade, every composed asset was last given
+ *      tier "low", and the tier-dependent assets show their low variants; switching the fragment
+ *      between tiers switches live; the fragment keeps the tier when a control is pressed;
+ *   5. the asset preview page blooms the bloom layer only (l3-orbit-halos has nothing on it);
+ *   6. the frame-time budget at the Jarvis region size (808 × 640) on both tiers, measured on the
+ *      machine's GPU, with full motion so the panel draws every frame;
+ *   7. the automatic fallback: on a software renderer (SwiftShader), the auto tier drops to low.
+ *
+ * Usage, from the prototype folder: node scripts/check-meta-17.mjs [--no-build] [--no-fallback]
+ */
+import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { look } from '../src/look/index.ts';
+import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+
+const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const IDS = [...BUILT, 'l9-selective-bloom', 'l9-scanline-grade'];
+if (!process.argv.includes('--no-build')) {
+  execFileSync(process.execPath, ['scripts/build-meta.mjs'], { cwd: prototypeDir, stdio: 'inherit' });
+  execFileSync(process.execPath, ['scripts/build-meta.mjs', '--approve', IDS.join(',')], { cwd: prototypeDir, stdio: 'inherit' });
+  execFileSync(process.execPath, ['scripts/build.mjs', 'l3-orbit-halos'], { cwd: prototypeDir, stdio: 'inherit' });
+  execFileSync(process.execPath, ['scripts/build.mjs', 'l5-tool-star'], { cwd: prototypeDir, stdio: 'inherit' });
+}
+const W = 1440, H = 900;
+const BLOOM_CODES = /^(L0\.4|L1\.[14]|L2\.3|L5\.\d|L6\.\d|L7\.\d)$/;
+const STRUCTURE = /^(L2\.[12]|L3\.\d|L4\.\d)$/;
+let failed = 0;
+function verdict(ok, what) {
+  if (!ok) failed += 1;
+  console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${what}`);
+}
+const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
+const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
+const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+const ms = (v) => (v === null || v === undefined ? 'n/a' : `${v.toFixed(1)} ms`);
+
+const browser = await launchBrowser();
+async function visit(id, fragment, inspect, { reducedMotion = 'reduce', on = browser } = {}) {
+  const opened = await openAsset(on, id, { fragment, width: W, height: H, reducedMotion });
+  try {
+    await opened.page.waitForFunction(() => window.metaPanel?.ready && window.metaPanel.atRest(), null, { timeout: 30_000 });
+    await frame(opened.page);
+    await inspect(opened.page);
+    return opened;
+  } finally {
+    await opened.context.close();
+  }
+}
+
+/** The tier-dependent assets as drawn now: visible drawables, low-tier uniforms, the dust count. */
+const variants = () => {
+  const h = window.metaPanel;
+  const shown = (code) => h.drawables(code).filter((d) => d.visible).length;
+  const uniform = (code, name) => (h.drawn(code)?.objects ?? []).map((o) => o.uniforms[name]).filter((v) => typeof v === 'number');
+  return {
+    shells: shown('L0.2'), veils: shown('L0.3'), fogCards: shown('L1.2'), dust: h.probe('L1.1')?.sprites ?? null,
+    detail: ['L0.1', 'L2.1', 'L3.2', 'L4.1', 'L5.1'].flatMap((c) => uniform(c, 'uDetail')),
+  };
+};
+
+try {
+  // ---------- 1. the shipped page ----------
+  console.log('The shipped page: L9.1 and L9.2 are not approved');
+  let shipped = null;
+  const ship = await visit('meta', '', async (page) => {
+    shipped = await page.evaluate(() => ({ fx: window.metaPanel.effects(), assets: window.metaPanel.assets().filter((a) => a.code === 'L9.1' || a.code === 'L9.2') }));
+  });
+  verdict(clean(ship) && shipped.assets.every((a) => a.status === 'in review' && a.version === 'v1' && !a.present && a.effect.startsWith('off (not approved)')),
+    `L9.1 and L9.2 are "in review" at v1 and off: ${shipped.assets.map((a) => `${a.code} ${a.effect}`).join('; ')}`);
+  verdict(!shipped.fx.bloom.approved && !shipped.fx.grade.approved && shipped.fx.composer === null, 'no composer runs on the shipped page (the panel renders straight to the canvas)');
+
+  // ---------- 2. selective bloom, high tier ----------
+  console.log('L9.1 selective bloom (test build, high tier)');
+  let high = null;
+  const hi = await visit('meta.approve-test', '', async (page) => {
+    high = await page.evaluate(() => ({
+      fx: window.metaPanel.effects(),
+      three: window.metaPanel.assets().filter((a) => a.drawnBy === 'three').map((a) => a.code),
+      sigils: window.metaPanel.assetState('L2.3'),
+      labels: window.metaPanel.boxes().labels.length,
+      labelsInCanvas: [...document.querySelectorAll('.g-label')].filter((el) => el.closest('canvas')).length,
+    }));
+  });
+  const fx = high.fx;
+  verdict(clean(hi) && fx.tier === 'high' && fx.source === 'auto', `with no tier in the fragment the page starts on the high tier (source ${fx.source})${clean(hi) ? '' : `: ${dirt(hi)}`}`);
+  verdict(fx.composer?.passes.join() === 'RenderPass,EffectPass' && fx.composer.effects.includes('LayerBloomEffect') && fx.composer.effects.includes('ScanlineGradeEffect'),
+    `the composer runs: ${fx.composer?.passes.join(' → ')} (${fx.composer?.effects.join(', ')})`);
+  verdict(fx.bloom.on && fx.bloom.source.passes > 0 && fx.bloom.source.layerMaskOnly && fx.bloom.source.mask === 1 << look.layers.bloom,
+    `the bloom source pass draws with the camera seeing only layer ${look.layers.bloom} (mask ${fx.bloom.source.mask}, ${fx.bloom.source.calls} draw calls, ${fx.bloom.source.passes} passes)`);
+  const byCode = {};
+  for (const m of fx.bloom.members) (byCode[m.code ?? '?'] ??= []).push(m.name);
+  const codes = Object.keys(byCode).sort();
+  verdict(codes.length > 0 && codes.every((c) => BLOOM_CODES.test(c)),
+    `every object on the bloom layer is an L1 glow, L5, L6 or L7 (or L0.4's streak, L2.3's glyphs): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
+  const structure = high.three.filter((c) => STRUCTURE.test(c));
+  verdict(structure.every((c) => !byCode[c]), `no structure is on the bloom layer: ${structure.join(', ')} have no object there`);
+  verdict(high.labels > 0 && high.labelsInCanvas === 0, `labels are HTML over the canvas (${high.labels} tier labels), never drawn into the bloom source`);
+  verdict(high.sigils.glyphs.every((g) => g.lit === 0), 'the sigil glyphs at rest are unlit: their ivory and gold are kept out of the bloom source (only an ignited glyph blooms)');
+
+  // ---------- 3. the grade ----------
+  console.log('L9.2 scanline grade');
+  const g = fx.grade.settings;
+  verdict(fx.grade.on && g.uScan > 0 && g.uScan <= 0.06 && g.uVignette > 0 && g.uVignette <= 0.2 && g.uFringe > 0 && g.uFringe <= 0.002,
+    `barely perceptible: scanlines ${(g.uScan * 100).toFixed(1)} % every ${g.uPeriod} px, corner fringe ${g.uFringe} UV, vignette ${(g.uVignette * 100).toFixed(0)} %`);
+  let still = null;
+  const st = await visit('meta.approve-test', '', async (page) => {
+    const a = await page.evaluate(() => ({ grade: window.metaPanel.effects().grade.settings, frames: window.metaPanel.state().frames }));
+    await page.waitForTimeout(800);
+    const b = await page.evaluate(() => ({ grade: window.metaPanel.effects().grade.settings, frames: window.metaPanel.state().frames }));
+    still = { a, b };
+  });
+  verdict(clean(st) && JSON.stringify(still.a.grade) === JSON.stringify(still.b.grade) && still.a.frames === still.b.frames,
+    `reduced motion: the grade has no time term and the panel at rest draws no frame in 0.8 s (frames ${still.a.frames} → ${still.b.frames}): nothing flickers`);
+
+  // ---------- 4. the low tier ----------
+  console.log('The low tier');
+  let low = null, highV = null;
+  const lo = await visit('meta.approve-test', 'tier=low', async (page) => {
+    low = await page.evaluate(() => ({ fx: window.metaPanel.effects(), three: window.metaPanel.assets().filter((a) => a.drawnBy === 'three').map((a) => a.code) }));
+    low.v = await page.evaluate(variants);
+  });
+  await visit('meta.approve-test', 'tier=high', async (page) => { highV = await page.evaluate(variants); });
+  verdict(clean(lo) && low.fx.tier === 'low' && low.fx.source === 'fragment' && low.fx.composer === null && !low.fx.bloom.on && !low.fx.grade.on,
+    `#tier=low: tier ${low.fx.tier} from the ${low.fx.source}; no composer, bloom ${low.fx.bloom.on ? 'on' : 'off'}, grade ${low.fx.grade.on ? 'on' : 'off'}`);
+  const notLow = low.three.filter((c) => low.fx.received[c] !== 'low');
+  verdict(low.three.length > 0 && notLow.length === 0, `every composed 3D asset (${low.three.length}) was last given tier "low"${notLow.length ? `; not: ${notLow.join(', ')}` : ''}`);
+  const lv = low.v, hv = highV;
+  verdict(lv.shells === 1 && hv.shells === 3 && lv.veils === 0 && hv.veils > 0 && lv.fogCards === 1 && hv.fogCards === 2 && lv.dust === look.effects.low.dustSprites && hv.dust === look.effects.high.dustSprites
+    && lv.detail.length > 0 && lv.detail.every((d) => d === 0) && hv.detail.every((d) => d === 1),
+    `low variants: star shells ${hv.shells} → ${lv.shells}, nebula veils ${hv.veils} → ${lv.veils}, fog cards ${hv.fogCards} → ${lv.fogCards}, dust ${hv.dust} → ${lv.dust}, detail uniforms [${hv.detail}] → [${lv.detail}]`);
+
+  let live = null;
+  const sw = await visit('meta.approve-test', '', async (page) => {
+    const read = () => page.evaluate(() => { const e = window.metaPanel.effects(); return { tier: e.tier, source: e.source, composer: !!e.composer, received: [...new Set(Object.values(e.received))].join() }; });
+    const a = await read();
+    await page.evaluate(() => { location.hash = 'tier=low'; });
+    await page.waitForFunction(() => window.metaPanel.effects().tier === 'low');
+    await frame(page);
+    const b = await read();
+    await page.locator('[data-set="cat=hide"]').click();
+    await frame(page);
+    const kept = await page.evaluate(() => location.hash);
+    await page.evaluate(() => { location.hash = 'tier=high'; });
+    await page.waitForFunction(() => window.metaPanel.effects().tier === 'high');
+    await frame(page);
+    const c = await read();
+    live = { a, b, c, kept };
+  });
+  verdict(clean(sw) && live.a.composer && live.b.tier === 'low' && !live.b.composer && live.b.received === 'low' && live.c.tier === 'high' && live.c.composer && live.c.received === 'high',
+    `switching the fragment switches live: high (composer ${live.a.composer}) → low (composer ${live.b.composer}, assets given "${live.b.received}") → high (composer ${live.c.composer}, assets given "${live.c.received}")`);
+  verdict(/tier=low/.test(live.kept) && /cat=hide/.test(live.kept), `pressing a control keeps the tier in the fragment (${live.kept})`);
+
+  // ---------- 5. the asset preview page ----------
+  console.log('The asset preview page blooms the bloom layer only');
+  for (const id of ['l3-orbit-halos', 'l5-tool-star']) {
+    const opened = await openAsset(browser, id, { fragment: 'theme=light&tier=high', width: 1280, height: 800 });
+    try {
+      await frame(opened.page);
+      const c = await opened.page.evaluate(() => window.assetPage.composer());
+      const ok = c.enabled && c.effects.join() === 'LayerBloomEffect' && c.bloom?.mask === 1 << look.layers.bloom && (id === 'l3-orbit-halos' ? c.bloom.members.length === 0 : c.bloom.members.length > 0);
+      verdict(clean(opened) && ok, `${id} (light theme): ${c.effects.join(', ')}, source mask ${c.bloom?.mask}, on the bloom layer: ${c.bloom?.members.length ? c.bloom.members.join(', ') : 'nothing, so nothing blooms'}`);
+    } finally {
+      await opened.context.close();
+    }
+  }
+
+  // ---------- 6. the frame-time budget ----------
+  console.log(`Frame time at the Jarvis region size, both tiers (budget ${look.effects.high.frameMs} ms a frame: median within it, 95 % within two)`);
+  const gpu = await chromium.launch({ headless: true, args: ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--disable-gpu-process-crash-limit'] }).catch(() => null);
+  for (const tier of ['high', 'low']) {
+    let m = null;
+    const t = await visit('meta.approve-test', `tier=${tier}`, async (page) => {
+      await page.waitForTimeout(5000);
+      m = await page.evaluate(() => {
+        const gl = window.metaPanel && document.querySelector('.galaxy canvas').getContext('webgl2');
+        const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+        const r = document.querySelector('.region').getBoundingClientRect(), c = document.querySelector('.galaxy canvas');
+        return { fx: window.metaPanel.effects(), gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown', region: [r.width, r.height], canvas: [c.width, c.height] };
+      });
+    }, { reducedMotion: 'no-preference', on: gpu ?? browser });
+    const f = m.fx.frames, budget = m.fx.budgetMs;
+    const soft = /SwiftShader|llvmpipe|software/i.test(m.gpu);
+    const ok = clean(t) && !soft && m.fx.tier === tier && m.region[0] === 808 && m.region[1] === 640 && f.intervals >= 120 && f.intervalP50 <= budget * 1.05 && f.intervalP95 <= budget * 2;
+    verdict(ok, `${tier} tier, region ${m.region.join(' × ')} (canvas ${m.canvas.join(' × ')} px), ${m.gpu.replace(/\s+\(0x[0-9a-f]+\)/gi, '')}: ${f.intervals} frames, interval median ${ms(f.intervalP50)}, 95th ${ms(f.intervalP95)}; the frame's own work median ${ms(f.workP50)}, 95th ${ms(f.workP95)}${soft ? ' (a software renderer: no GPU to measure on)' : ''}`);
+  }
+  await gpu?.close();
+
+  // ---------- 7. the automatic fallback ----------
+  if (!process.argv.includes('--no-fallback')) {
+    console.log('The automatic fallback for a weaker machine (software renderer)');
+    let fb = null;
+    const auto = await openAsset(browser, 'meta.approve-test', { fragment: '', width: W, height: H, reducedMotion: 'no-preference' });
+    try {
+      const renderer = await auto.page.evaluate(() => { const gl = document.querySelector('.galaxy canvas').getContext('webgl2'); const ext = gl.getExtension('WEBGL_debug_renderer_info'); return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown'; });
+      const dropped = await auto.page.waitForFunction(() => window.metaPanel.effects().tier === 'low', null, { timeout: 120_000 }).then(() => true, () => false);
+      fb = { renderer, dropped, fx: await auto.page.evaluate(() => window.metaPanel.effects()) };
+    } finally {
+      await auto.context.close();
+    }
+    const d = fb.fx.fellBack;
+    verdict(clean(auto) && fb.dropped && fb.fx.source === 'fallback' && fb.fx.composer === null && d && d.slowFrames > d.window / 2,
+      `on ${fb.renderer.replace(/\s+\(0x[0-9a-f]+\)/gi, '')} the auto tier dropped to ${fb.fx.tier} (source ${fb.fx.source}): ${d?.slowFrames}/${d?.window} frames slower than ${d?.thresholdMs} ms, median interval ${ms(d?.intervalP50)}`);
+  }
+} finally {
+  await browser.close();
+}
+console.log(failed === 0 ? 'all checks pass' : `${failed} check(s) failed`);
+if (failed > 0) process.exitCode = 1;

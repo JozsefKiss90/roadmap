@@ -68,6 +68,8 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
   // ---------- frame time ----------
   const intervals: number[] = [], work: number[] = [];
   let last = -1, slow = 0, seen = 0;
+  /** What the automatic fallback measured when it dropped the tier, or null. */
+  let fellBack: { slowFrames: number; window: number; intervalP50: number | null; thresholdMs: number } | null = null;
   const push = (list: number[], v: number) => { list.push(v); if (list.length > SAMPLES) list.shift(); };
   const pct = (list: number[], p: number) => {
     if (!list.length) return null;
@@ -122,7 +124,10 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
             seen += 1;
             if (gap > look.effects.high.fallbackMs) slow += 1;
             if (seen >= FALLBACK_WINDOW) {
-              if (slow > FALLBACK_WINDOW / 2) setTier('low', 'fallback');
+              if (slow > FALLBACK_WINDOW / 2) {
+                fellBack = { slowFrames: slow, window: FALLBACK_WINDOW, intervalP50: pct(intervals, 50), thresholdMs: look.effects.high.fallbackMs };
+                setTier('low', 'fallback');
+              }
               seen = 0; slow = 0;
             }
           }
@@ -138,6 +143,7 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
       return {
         tier,
         source,
+        fellBack,
         budgetMs: look.effects[tier].frameMs,
         composer: composer && composing() ? { passes: composer.passes.map((p) => p.name), effects: composer.passes.flatMap((p) => ((p as { effects?: { name: string }[] }).effects ?? []).map((e) => e.name)) } : null,
         bloom: {
