@@ -29,6 +29,8 @@ export interface Panel {
   update(next: { nodes: Nodes; focus: string }): void;
   setTheme(theme: Theme): void;
   reset(): void;
+  /** Ticket 16: the live legend's hovered and isolated entries (legend-match.ts keys), passed to every asset as hover and isolate. */
+  setLegend(selection: { hover: string | null; isolate: string | null }): void;
   /** Internals the read-only test hook measures. */
   inner: PanelInner;
 }
@@ -148,7 +150,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   const worldOf = (id: string) => ctx.worldOf(id, nodes);
   // the effects tier, read once at load: high unless the fragment asks for tier=low (until L9 tiers own it)
   const tier: 'high' | 'low' = new URLSearchParams(location.hash.slice(1)).get('tier') === 'low' ? 'low' : 'high';
-  const metaState = (): MetaState => ({ reduced: reduced(), tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+  let legend: { hover: string | null; isolate: string | null } = { hover: null, isolate: null }; // ticket 16
+  const metaState = (): MetaState => ({ reduced: reduced(), tier, hover: legend.hover ?? hoverId ?? tierHover, focus: focusId || null, isolate: legend.isolate, nodes, reveal });
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;
@@ -348,6 +351,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       invalidate();
     },
     reset() { flyTo('', false); invalidate(); },
+    setLegend(selection) { legend = { ...selection }; invalidate(); },
     inner: {
       renderer, scene, camera, controls, world, parts, ctx, hoverCard,
       current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 >= 0, frames }),

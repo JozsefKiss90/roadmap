@@ -38,6 +38,8 @@ import { meta as l4ConstellationArc } from './assets/l4-constellation-arc/meta.t
 // L5
 import { meta as l5ToolStar } from './assets/l5-tool-star/meta.ts';
 import { meta as l5NeedGlyph } from './assets/l5-need-glyph/meta.ts';
+import { meta as l5ClusterIcon } from './assets/l5-cluster-icon/meta.ts';
+import { meta as l5TierIcon } from './assets/l5-tier-icon/meta.ts';
 import { meta as l5FreeNote } from './assets/l5-free-note/meta.ts';
 // L6
 import { meta as l6Implemented } from './assets/l6-implemented/meta.ts';
@@ -84,6 +86,8 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L5
   l5ToolStar,
   l5NeedGlyph,
+  l5ClusterIcon,
+  l5TierIcon,
   l5FreeNote,
   // L6
   l6Implemented,

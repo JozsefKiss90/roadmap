@@ -73,7 +73,7 @@ function placed(group: THREE.Object3D, root: THREE.Object3D): { id: string; at: 
   return out;
 }
 
-export function installHook(options: { ctx: MetaContext; panel: Panel | null; view: () => PanelView; approve: readonly string[] }) {
+export function installHook(options: { ctx: MetaContext; panel: Panel | null; view: () => PanelView; approve: readonly string[]; legend?: () => unknown }) {
   const { ctx, panel, view, approve } = options;
   const inner = panel?.inner;
   const partOf = (code: string) => inner?.parts.find((p) => p.record.code === code) ?? null;
@@ -290,6 +290,10 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       const c = inner.current();
       return !c.tweening && !c.revealing;
     },
+
+    // ticket 16
+    /** The live legend: its hovered and isolated entries, and its icons' one shared render (renderer count, icons, turn). */
+    legend: () => options.legend?.() ?? null,
   };
   (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;
   return hook;

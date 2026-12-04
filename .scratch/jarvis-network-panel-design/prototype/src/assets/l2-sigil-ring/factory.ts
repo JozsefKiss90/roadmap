@@ -78,7 +78,8 @@ const bezelFragment = /* glsl */ `
   }
 `;
 
-const glyphVertex = /* glsl */ `
+/** The glyph quads' shaders, shared with L5.4 tier-icon. */
+export const glyphVertex = /* glsl */ `
   attribute vec4 aRect;
   attribute float aLit;
   attribute float aKind;
@@ -93,7 +94,7 @@ const glyphVertex = /* glsl */ `
   }
 `;
 
-const glyphFragment = /* glsl */ `
+export const glyphFragment = /* glsl */ `
   uniform sampler2D uAtlas;
   uniform vec3 uIvory;
   uniform vec3 uGold;
