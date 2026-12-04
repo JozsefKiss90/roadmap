@@ -1,0 +1,135 @@
+/**
+ * The meta prototype's two decisions, in plain Node: which registry assets it draws for real and
+ * which by a grey stand-in, and that its composition list covers the spec's 3D assets exactly once.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { REGISTRY, resolveAsset } from '../registry.ts';
+import type { AssetRecord } from '../registry.ts';
+import * as THREE from 'three';
+import { checkHandle } from '../contract.ts';
+import mock from '../data/mock.json' with { type: 'json' };
+import { CENTRE_RADIUS_WORLD } from '../layout/index.ts';
+import { look } from '../look/index.ts';
+import { COMPOSITION, composeScene, resolveMode } from './compose.ts';
+import { metaContext, MOUNT_NAME } from './context.ts';
+import type { MetaData } from './context.ts';
+
+const voidBackdrop = resolveAsset('L0.1');
+const approved = (record: AssetRecord): AssetRecord => ({ ...record, status: 'approved', approvedVersion: record.version });
+
+test('an asset that is not approved is drawn by a stand-in', () => {
+  assert.equal(voidBackdrop.status, 'in review');
+  assert.equal(resolveMode(voidBackdrop), 'stand-in');
+  assert.equal(resolveMode(resolveAsset('L5.1')), 'stand-in');
+});
+
+test('an approved asset with a factory, at its approved version, is drawn for real', () => {
+  assert.equal(resolveMode(approved(voidBackdrop)), 'real');
+});
+
+test('an approval of an older version than the one built is not enough', () => {
+  assert.equal(resolveMode({ ...voidBackdrop, status: 'approved', approvedVersion: 'v0' }), 'stand-in');
+});
+
+test('an approved asset with no factory still gets a stand-in', () => {
+  assert.equal(resolveMode({ ...resolveAsset('L5.1'), status: 'approved', approvedVersion: null }), 'stand-in');
+});
+
+test('the test-only override treats the named ids as approved, and only those that have a factory', () => {
+  assert.equal(resolveMode(voidBackdrop, ['l0-void-backdrop']), 'real');
+  assert.equal(resolveMode(voidBackdrop, ['L0.1']), 'real');
+  assert.equal(resolveMode(resolveAsset('L5.1'), ['l5-tool-star']), 'stand-in');
+  assert.equal(resolveMode(voidBackdrop, ['l5-tool-star']), 'stand-in');
+});
+
+test('DOM overlays and effects are not drawn in the scene', () => {
+  assert.equal(resolveMode(resolveAsset('L8.3')), 'dom');
+  assert.equal(resolveMode(resolveAsset('L9.4')), 'effect');
+});
+
+test('nothing in the committed registry is drawn for real without the override', () => {
+  assert.deepEqual(REGISTRY.filter((record) => resolveMode(record) === 'real').map((record) => record.code), []);
+});
+
+test('the composition list names every 3D asset of the spec exactly once, and nothing else', () => {
+  const listed = COMPOSITION.map((entry) => entry.code);
+  assert.equal(new Set(listed).size, listed.length, 'no code twice');
+  assert.deepEqual([...listed].sort(), REGISTRY.filter((r) => r.drawnBy === 'three').map((r) => r.code).sort());
+  assert.equal(listed.length, 35);
+});
+
+const ctx = metaContext(mock as unknown as MetaData);
+
+test('composed with nothing approved, every 3D asset is a labelled grey stand-in honouring the contract', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark' });
+  assert.equal(parts.length, 35);
+  for (const part of parts) {
+    assert.deepEqual(checkHandle(part.handle), [], part.record.code);
+    assert.equal(part.mode, 'stand-in', part.record.code);
+    assert.equal(part.handle.group.userData.standIn, true, part.record.code);
+    assert.equal(part.handle.group.userData.tag?.text, `${part.record.code} stand-in`);
+    part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });
+    part.handle.setTheme?.('light');
+    part.handle.dispose();
+  }
+});
+
+test('the void backdrop is drawn by its real factory once approved (test-only override)', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark', approve: ['l0-void-backdrop'] });
+  const backdrop = parts.find((part) => part.record.code === 'L0.1')!;
+  assert.equal(backdrop.mode, 'real');
+  assert.equal(backdrop.handle.group.name, 'l0-void-backdrop');
+  assert.equal(backdrop.handle.group.userData.standIn, undefined);
+  assert.equal(parts.filter((part) => part.mode === 'real').length, 1);
+  parts.forEach((part) => part.handle.dispose());
+});
+
+/** Every drawn vertex of a group in world space, instances included; hidden objects draw nothing. */
+function vertices(group: THREE.Object3D): THREE.Vector3[] {
+  group.updateMatrixWorld(true);
+  const out: THREE.Vector3[] = [];
+  group.traverseVisible((object) => {
+    const drawn = object as THREE.Mesh;
+    const position = drawn.geometry?.attributes?.position;
+    if (!position) return;
+    const instanced = (object as THREE.InstancedMesh).isInstancedMesh ? (object as THREE.InstancedMesh) : null;
+    const count = instanced ? instanced.count : 1;
+    const m = new THREE.Matrix4();
+    for (let k = 0; k < count; k++) {
+      const world = object.matrixWorld.clone();
+      if (instanced) { instanced.getMatrixAt(k, m); if (m.elements[0] === 0 && m.elements[5] === 0) continue; world.multiply(m); }
+      for (let i = 0; i < position.count; i++) out.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(world));
+    }
+  });
+  return out;
+}
+
+test('nothing is drawn inside the reserved centre, and the Galaxy Centre is an empty, named mount point', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark' });
+  const nodes = ctx.sceneNodes('mock', 'dim', '');
+  for (const part of parts) {
+    part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes, focus: 'tool:autoresearch', hover: 'T3' });
+    if (part.background) continue;
+    const inside = vertices(part.handle.group).filter((v) => Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4);
+    assert.equal(inside.length, 0, `${part.record.code} draws ${inside.length} vertices inside the centre`);
+  }
+  const centre = parts.find((part) => part.record.code === 'L3.4')!;
+  const mount = centre.handle.group.getObjectByName(MOUNT_NAME)!;
+  assert.ok(mount, 'the mount point exists');
+  assert.equal(mount.children.length, 0);
+  assert.equal(mount.userData.reservedRadius, CENTRE_RADIUS_WORLD);
+  assert.equal(centre.handle.pick?.length ?? 0, 0, 'the centre has no pick target');
+  parts.forEach((part) => part.handle.dispose());
+});
+
+test('plane-policy stand-ins (plates, borders, sigils, rings, cartouches) sit on y = 0', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark' });
+  for (const code of ['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1']) {
+    const part = parts.find((p) => p.record.code === code)!;
+    part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });
+    const top = Math.max(...vertices(part.handle.group).map((v) => v.y));
+    assert.ok(Math.abs(top) <= 0.005, `${code} top at y = ${top}`);
+  }
+  parts.forEach((part) => part.handle.dispose());
+});

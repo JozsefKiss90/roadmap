@@ -1,0 +1,144 @@
+/**
+ * The network panel's HTML overlays, carried over from the Jarvis prototype's app.js in its current
+ * look: the glyphs, the hover card, the controls, the two-column legend, the galaxy word, the hint,
+ * the header counts and the SVG fallback. They return HTML strings; colours are CSS roles only.
+ */
+import { CENTRE_RADIUS, RADII } from '../layout/index.ts';
+import type { Catalogued, DataState, MetaContext } from './context.ts';
+
+export interface PanelView {
+  state: DataState;
+  cat: Catalogued;
+  focus: string;
+  legend: 'on' | 'off';
+  theme: 'light' | 'dark';
+  tags: 'on' | 'off';
+}
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const short = (s: string, n = 34) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const KIND_NAME: Record<string, string> = { tool: 'Tool', need: 'Need', cluster: 'Cluster', tier: 'Tier', note: 'Note' };
+const liveName = (lv: string) => (lv === 'attention' ? 'in attention' : lv);
+
+const KC = { tier: 'var(--k-tier)', cluster: 'var(--k-cluster)', need: 'var(--k-need)', tool: 'var(--k-tool)', note: 'var(--k-note)' };
+export function glyph(name: string, size = 12): string {
+  const v = (body: string) => `<svg class="glyph" width="${size}" height="${size}" viewBox="-7 -7 14 14" aria-hidden="true">${body}</svg>`;
+  const icon = (d: string) => `<svg class="glyph" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+  switch (name) {
+    case 'tier': return v(`<path d="M-5,4.5 L-2,-5.5 A6,6 0 0 1 2,-5.5 L5,4.5 Z" fill="${KC.tier}"/>`);
+    case 'cluster': return v(`<rect x="-3.6" y="-3.6" width="7.2" height="7.2" fill="${KC.cluster}"/>`);
+    case 'need': return v(`<path d="M0,-4.6L4.6,0L0,4.6L-4.6,0Z" fill="${KC.need}"/>`);
+    case 'need-open': return v(`<path d="M0,-4.2L4.2,0L0,4.2L-4.2,0Z" fill="none" stroke="${KC.need}" stroke-width="1.5"/>`);
+    case 'tool': return v(`<circle r="3.4" fill="${KC.tool}"/>`);
+    case 'note': return v(`<path d="M0,-4.4L4.4,3.4L-4.4,3.4Z" fill="${KC.note}"/>`);
+    case 'catalogued': return v(`<circle r="2" fill="${KC.tool}" opacity=".45"/>`);
+    case 'implemented': return v(`<circle r="2.8" fill="${KC.tool}"/><circle r="5.2" fill="none" stroke="var(--mark)" stroke-width="1.4"/>`);
+    case 'retired': return v(`<circle r="2.2" fill="${KC.tool}" opacity=".4"/><path d="M-3.4,-3.4L3.4,3.4M-3.4,3.4L3.4,-3.4" stroke="var(--mute)" stroke-width="1.4"/>`);
+    case 'attention': return v(`<path d="M0,-4.4L4.6,3.6L-4.6,3.6Z" fill="var(--flare)"/>`);
+    case 'active': return v(`<circle r="2.6" fill="var(--ink)"/>`);
+    case 'idle': return v(`<circle r="2.4" fill="none" stroke="var(--mute)" stroke-width="1.3"/>`);
+    case 'reset': return icon('M2.5 6a3.5 3.5 0 1 0 1-2.5M2.5 1.8v2h2');
+  }
+  return '';
+}
+
+/** Counts and lookups for one data state (app.js model()). */
+export function model(ctx: MetaContext, state: DataState) {
+  const d = ctx.data;
+  const servesByNeed: Record<string, string[]> = {};
+  d.edges.filter((e) => e.k === 'serves').forEach((e) => (servesByNeed[e.t] ||= []).push(e.s));
+  const status = (id: string) => ctx.status(id, state);
+  const live = (id: string) => ctx.live(id, state);
+  const implServing = (n: string) => (servesByNeed[n] || []).filter((t) => status(t) === 'implemented');
+  const counts = (pred: (t: MetaContext['data']['tools'][number]) => boolean) => {
+    const c = { catalogued: 0, implemented: 0, retired: 0, attention: 0, total: 0 };
+    d.tools.forEach((t) => { if (!pred(t)) return; c.total++; c[status(t.id)]++; if (live(t.id) === 'attention') c.attention++; });
+    return c;
+  };
+  const label = (id: string) =>
+    d.tools.find((t) => t.id === id)?.label ?? d.needs.find((n) => n.id === id)?.label ?? d.clusters.find((c) => c.id === id)?.label ?? d.tiers.find((t) => t.id === id)?.label ?? id;
+  return { status, live, implServing, counts, all: counts(() => true), label };
+}
+type Model = ReturnType<typeof model>;
+
+function kindGlyph(ctx: MetaContext, m: Model, id: string, size?: number): string {
+  const kind = ctx.kindOf(id);
+  if (kind === 'need') return glyph(m.implServing(id).length ? 'need' : 'need-open', size);
+  if (kind === 'tool') { const st = m.status(id); return glyph(st, size); }
+  return kind ? glyph(kind, size) : '';
+}
+
+export function hoverHtml(ctx: MetaContext, m: Model, id: string): string {
+  const kind = ctx.kindOf(id)!;
+  const lv = m.live(id);
+  const cluster = ctx.data.clusters.find((c) => c.id === id);
+  const st = kind === 'tool' ? `${m.status(id)}${lv ? ' · ' + liveName(lv) : ''}`
+    : kind === 'need' ? (m.implServing(id).length ? `served by ${m.implServing(id).length}` : 'uncovered')
+    : cluster ? `${m.counts((t) => t.cluster === id).implemented} implemented of ${m.counts((t) => t.cluster === id).total}` : '';
+  return `<div class="t">${esc(m.label(id))}</div><div class="s">${kindGlyph(ctx, m, id, 11)}<span>${KIND_NAME[kind]} · ${esc(id.replace(/^tool:/, ''))}</span></div><div class="s">${lv ? glyph(lv, 11) : ''}${st}</div>`;
+}
+
+/** The big word at the lower left (app.js galaxyWord). */
+export function galaxyWord(ctx: MetaContext, m: Model, view: PanelView): string {
+  const kind = ctx.kindOf(view.focus);
+  if (!kind) return `<div class="cap"><b>${m.all.implemented} / ${fmt(ctx.data.tools.length)}</b><span>implemented, nearer the centre is more authority</span></div><div class="w">Galaxy</div>`;
+  const tiers = [...ctx.data.tiers].sort((a, b) => a.id.localeCompare(b.id));
+  const code = kind === 'tier' ? `${view.focus} / ${tiers[tiers.length - 1]!.id}` : kind === 'tool' ? m.status(view.focus) : view.focus;
+  return `<div class="cap"><b>${esc(code)}</b><span>${esc(short(m.label(view.focus), 44))}</span></div><div class="w">${KIND_NAME[kind]}</div>`;
+}
+
+/** The legend's entries and the registry assets that draw each one in the scene. */
+export const LEGEND = {
+  kinds: [['tool', 'Tool, a star', 'L5.1'], ['need', 'Need, filled when served', 'L5.2'], ['cluster', 'Cluster, at the rim', 'L5.3 L4.1'], ['tier', 'Tier, its wedge', 'L5.4 L2.1'], ['note', 'Free note', 'L5.5']],
+  status: [['implemented', 'Implemented, raised', 'L6.1 L6.2'], ['catalogued', 'Catalogued, faint', 'L6.3 L6.4'], ['retired', 'Retired', 'L6.5'], ['attention', 'In attention', 'L6.6'], ['active', 'Active', 'L6.7'], ['idle', 'Idle', 'L6.8']],
+} as const;
+
+/** Controls, legend, galaxy word and hint (app.js galaxyChrome). */
+export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolean): string {
+  const g = late ? ' g-late' : '';
+  const li = ([name, text, assets]: readonly [string, string, string]) =>
+    `<div class="li" data-asset="${assets}">${glyph(name, 13)}<span>${name === 'catalogued' ? `Catalogued, ${view.cat === 'hide' ? 'hidden' : 'faint'}` : text}</span></div>`;
+  return `<div class="g-ctl${g}">
+      <span class="lbl" id="cat-lbl">Catalogued</span>
+      <div class="seg" role="group" aria-labelledby="cat-lbl"><button type="button" aria-pressed="${view.cat === 'dim'}" data-set="cat=dim">Dim</button><button type="button" aria-pressed="${view.cat === 'hide'}" data-set="cat=hide">Hide</button></div>
+      <div class="seg"><button type="button" aria-pressed="${view.legend === 'on'}" data-set="legend=${view.legend === 'on' ? 'off' : 'on'}" data-key="legend">Legend</button></div>
+      <button type="button" class="btn" data-reset>${glyph('reset')}Reset</button>
+    </div>
+    <div class="g-legend hud${g}" aria-label="Legend" ${view.legend === 'off' ? 'hidden' : ''}>
+      <div class="col"><span class="h">Kinds</span>${LEGEND.kinds.map(li).join('')}</div>
+      <div class="col"><span class="h">Status</span>${LEGEND.status.map(li).join('')}</div>
+    </div>
+    <div class="g-word${g}">${galaxyWord(ctx, m, view)}</div>
+    <div class="g-hint${g}">drag to turn · scroll to zoom<br>click to focus</div>`;
+}
+
+/** The region header's meta: the counts. */
+export const headerMeta = (ctx: MetaContext, m: Model) => `${m.all.implemented} implemented of ${fmt(ctx.data.tools.length)} tools`;
+
+/** A tier or notes label's HTML (app.js ensureGalaxy). */
+export const wedgeLabel = (ctx: MetaContext, id: string) =>
+  id === 'notes' ? `notes <b>${ctx.notes.length}</b>` : `<b>${id}</b>${esc(short(ctx.data.tiers.find((t) => t.id === id)!.label, 24))}`;
+
+function arcPath(r0: number, r1: number, a0: number, a1: number) {
+  const p = (r: number, a: number) => `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`, big = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(r1, a0)}A${r1},${r1} 0 ${big} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0},${r0} 0 ${big} 0 ${p(r0, a0)}Z`;
+}
+
+/** The flat radial shown when the browser has no WebGL, kept as it is (app.js fallbackNetwork). */
+export function fallbackNetwork(ctx: MetaContext, m: Model, view: PanelView): string {
+  const { pos, wedges } = ctx.layout;
+  let s = '';
+  const xy = ([a, r]: [number, number]) => [r * Math.sin(a), -r * Math.cos(a)];
+  wedges.forEach((w, i) => { s += `<path d="${arcPath(CENTRE_RADIUS, RADII.plateOuter, w.a0, w.a1)}" fill="var(--fb-${i % 2 ? 'plate-alt' : 'plate'})" stroke="var(--fb-line)" ${w.notes ? '' : `data-focus="${w.id}" style="cursor:pointer"`}/>`; });
+  ctx.data.tools.forEach((t) => {
+    const st = m.status(t.id), [x, y] = xy(pos[t.id]!);
+    if (st === 'catalogued' && view.cat === 'hide' && view.focus !== t.id) return;
+    s += `<circle cx="${x!.toFixed(1)}" cy="${y!.toFixed(1)}" r="${st === 'implemented' ? 4 : 2}" fill="var(--fb-tool)" opacity="${st === 'implemented' ? 1 : 0.45}" data-focus="${t.id}" style="cursor:pointer"><title>${esc(t.label)}</title></circle>`;
+  });
+  ctx.data.needs.forEach((n) => {
+    const [x, y] = xy(pos[n.id]!), cov = m.implServing(n.id).length;
+    s += `<path d="M${x},${y! - 6}L${x! + 6},${y}L${x},${y! + 6}L${x! - 6},${y}Z" fill="${cov ? 'var(--fb-need)' : 'none'}" stroke="var(--fb-need)" data-focus="${n.id}" style="cursor:pointer"><title>${esc(n.label)}</title></path>`;
+  });
+  return `<svg class="g-fallback" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The galaxy, drawn flat: this browser has no WebGL">${s}</svg>`;
+}

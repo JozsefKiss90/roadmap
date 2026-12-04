@@ -1,0 +1,217 @@
+/**
+ * The meta prototype's read-only test hook, `window.metaPanel`. Playwright reads measured facts
+ * through it (scene-graph queries, screen boxes), never pixels. Nothing here changes the page.
+ * The page's ready signal is `html[data-ready="true"]`.
+ */
+import * as THREE from 'three';
+import { CENTRE_RADIUS_WORLD, constellations, SPREAD_MAX, type Vec3 } from '../layout/index.ts';
+import { REGISTRY } from '../registry.ts';
+import { resolveMode } from './compose.ts';
+import { MOUNT_NAME, type MetaContext } from './context.ts';
+import type { Panel } from './panel.ts';
+import type { PanelView } from './overlays.ts';
+
+/** Where each DOM-drawn asset lives on the page. */
+const DOM_ASSETS: Record<string, string> = {
+  'L2.4': '.g-label[data-focus]', 'L2.5': '.g-label[data-wedge="notes"]', 'L8.3': '.g-hover', 'L8.4': '.g-legend',
+  'L8.5': '.g-ctl', 'L8.6': '.g-word', 'L8.7': '.g-hint', 'L8.8': '.region > .rh',
+};
+/** What the shell does for each effect while none is approved. */
+const EFFECTS: Record<string, string> = {
+  'L9.1': 'off (not approved)', 'L9.2': 'off (not approved); the page keeps its scan lines', 'L9.3': 'carried over (plates settle, stars sweep in)',
+  'L9.4': 'carried over (orbit tween flights)', 'L9.5': 'off (not approved)',
+};
+
+const box = (el: Element | null) => {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { x: r.x, y: r.y, w: r.width, h: r.height };
+};
+
+/** Each visible vertex of an object, in the frame of `root` (the layout frame for a part's group). */
+function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.Vector3) => void) {
+  root.updateMatrixWorld(true);
+  const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const m = new THREE.Matrix4(), v = new THREE.Vector3();
+  object.traverseVisible((o) => {
+    const position = (o as THREE.Mesh).geometry?.attributes?.position;
+    if (!position) return;
+    const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
+    const instanced = (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh) : null;
+    for (let k = 0; k < (instanced ? instanced.count : 1); k++) {
+      const frame = local.clone();
+      if (instanced) { instanced.getMatrixAt(k, m); if (m.elements[0] === 0 && m.elements[5] === 0 && m.elements[10] === 0) continue; frame.multiply(m); }
+      for (let i = 0; i < position.count; i++) each(v.fromBufferAttribute(position, i).applyMatrix4(frame));
+    }
+  });
+}
+
+/** Per-instance positions of every instanced pick mesh in a part (its ids), in the layout frame. */
+function placed(group: THREE.Object3D, root: THREE.Object3D): { id: string; at: Vec3; shown: boolean }[] {
+  const out: { id: string; at: Vec3; shown: boolean }[] = [];
+  root.updateMatrixWorld(true);
+  const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  group.traverse((o) => {
+    const ids = o.userData.ids as string[] | undefined;
+    const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
+    if ((o as THREE.InstancedMesh).isInstancedMesh && ids) {
+      const mesh = o as THREE.InstancedMesh;
+      for (let k = 0; k < mesh.count; k++) {
+        mesh.getMatrixAt(k, m);
+        new THREE.Matrix4().multiplyMatrices(local, m).decompose(p, q, s);
+        out.push({ id: ids[k]!, at: [p.x, p.y, p.z], shown: o.visible && s.x > 0 });
+      }
+    } else if (typeof o.userData.id === 'string') {
+      const anchor = o.userData.anchor as Vec3 | undefined;
+      p.set(...(anchor ?? [0, 0, 0])).applyMatrix4(anchor ? new THREE.Matrix4().multiplyMatrices(toRoot, o.parent!.matrixWorld) : local);
+      out.push({ id: o.userData.id, at: [p.x, p.y, p.z], shown: o.visible });
+    }
+  });
+  return out;
+}
+
+export function installHook(options: { ctx: MetaContext; panel: Panel | null; view: () => PanelView; approve: readonly string[] }) {
+  const { ctx, panel, view, approve } = options;
+  const inner = panel?.inner;
+  const partOf = (code: string) => inner?.parts.find((p) => p.record.code === code) ?? null;
+  const rootOf = (code: string) => {
+    const part = partOf(code);
+    return part ? (part.background ? inner!.scene : inner!.world) : null;
+  };
+
+  const hook = {
+    /** True once the page has drawn its first frame (or its fallback). */
+    ready: false,
+    webgl: !!panel,
+    approveOverride: [...approve],
+
+    /** Every registry asset, how the page draws it, and whether it is present. */
+    assets() {
+      return REGISTRY.map((record) => {
+        const part = partOf(record.code);
+        const mode = part ? part.mode : resolveMode(record, approve);
+        let present = false, objects = 0;
+        if (part) {
+          present = !!part.handle.group.parent && part.handle.group.parent !== null;
+          part.handle.group.traverse((o) => { if ((o as THREE.Mesh).geometry || (o as THREE.Light).isLight) objects += 1; });
+        } else if (record.drawnBy === 'dom') present = !!document.querySelector(DOM_ASSETS[record.code]!);
+        else if (record.drawnBy === 'effect') present = !EFFECTS[record.code]!.startsWith('off');
+        return {
+          code: record.code, id: record.id, drawnBy: record.drawnBy, status: record.status, version: record.version, mode, present, objects,
+          background: !!part?.background, group: part?.handle.group.name ?? null,
+          tag: part?.handle.group.userData.tag?.text ?? null, sharedWith: part?.handle.group.userData.sharedWith ?? null,
+          effect: EFFECTS[record.code] ?? null,
+        };
+      });
+    },
+
+    /** Measured positions (layout frame: before the pointer lean) of an asset's picked or instanced elements. */
+    elements(code: string) {
+      const part = partOf(code);
+      return part ? placed(part.handle.group, rootOf(code)!) : [];
+    },
+
+    /** The lowest and highest visible vertex height of an asset (layout frame). */
+    heights(code: string) {
+      const part = partOf(code);
+      if (!part) return null;
+      let min = Infinity, max = -Infinity, n = 0;
+      vertices(part.handle.group, rootOf(code)!, (v) => { min = Math.min(min, v.y); max = Math.max(max, v.y); n += 1; });
+      return { min, max, vertices: n };
+    },
+
+    /** Stars, needs and free notes as the layout maths places them, with their constellations' bounds. */
+    free() {
+      const nodes = inner ? inner.current().nodes : ctx.sceneNodes(view().state, view().cat, view().focus);
+      return { spreadMax: SPREAD_MAX, elements: ctx.elements(nodes), constellations: constellations(ctx.data, ctx.layout) };
+    },
+
+    /** Every 3D asset's pick targets: object names and how many ids they answer for. */
+    pickTargets() {
+      return (inner?.parts ?? []).flatMap((p) => (p.handle.pick ?? []).map((o) => ({ code: p.record.code, name: o.name, ids: (o.userData.ids as string[] | undefined)?.length ?? (o.userData.id ? 1 : 0) })));
+    },
+
+    /** What a click at canvas pixel (x, y) would focus. */
+    pickAt: (x: number, y: number) => inner?.pick(x, y) ?? null,
+
+    /** An element's or a world point's place on the page (client pixels), or null. */
+    screenOf(idOrWorld: string | Vec3) {
+      if (!inner) return null;
+      const at = typeof idOrWorld === 'string' ? ctx.worldOf(idOrWorld, inner.current().nodes) : idOrWorld;
+      if (!at) return null;
+      const [x, y] = inner.toScreen(at);
+      const r = inner.renderer.domElement.getBoundingClientRect();
+      return { x: r.left + x, y: r.top + y, canvasX: x, canvasY: y };
+    },
+
+    /** The Galaxy Centre's mount point. */
+    mount() {
+      const found = inner?.scene.getObjectByName(MOUNT_NAME);
+      if (!found) return { exists: false };
+      const p = new THREE.Vector3();
+      found.getWorldPosition(p);
+      let code: string | null = null;
+      for (let o: THREE.Object3D | null = found; o; o = o.parent) if (o.userData.code) { code = o.userData.code; break; }
+      return { exists: true, name: found.name, children: found.children.length, world: [p.x, p.y, p.z], reservedRadius: found.userData.reservedRadius, code, expectedRadius: CENTRE_RADIUS_WORLD };
+    },
+
+    /** Every 3D asset that draws a visible vertex inside the reserved centre (background excepted). */
+    centreViolations() {
+      return (inner?.parts ?? []).filter((p) => !p.background).flatMap((p) => {
+        let n = 0;
+        vertices(p.handle.group, inner!.world, (v) => { if (Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4) n += 1; });
+        return n ? [{ code: p.record.code, vertices: n }] : [];
+      });
+    },
+
+    /** Focus, hover, the controls' state and the camera. */
+    state() {
+      const v = view();
+      if (!inner) return { ...v, webgl: false };
+      const c = inner.current(), cam = inner.camera, target = inner.controls.target;
+      const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(target));
+      return {
+        ...v, webgl: true, focusId: c.focus, hover: c.hover, tierHover: c.tierHover, reveal: c.reveal, revealing: c.revealing, tweening: c.tweening, frames: c.frames,
+        camera: { distance: s.radius, polar: s.phi, azimuth: s.theta, target: [target.x, target.y, target.z], fov: cam.fov },
+        limits: { minDistance: inner.controls.minDistance, maxDistance: inner.controls.maxDistance, minPolar: inner.controls.minPolarAngle, maxPolar: inner.controls.maxPolarAngle },
+      };
+    },
+
+    /** Catalogued stars as the scene draws them: how many there are and how many show. */
+    catalogued() {
+      const v = view();
+      const ids = ctx.data.tools.filter((t) => ctx.status(t.id, v.state) === 'catalogued').map((t) => t.id);
+      const set = new Set(ids);
+      const star = partOf('L5.1');
+      const drawn = star ? placed(star.handle.group, inner!.world).filter((e) => set.has(e.id)) : [];
+      const shown = drawn.filter((e) => e.shown);
+      return { total: ids.length, drawn: drawn.length, shown: shown.length, focusShown: shown.some((e) => e.id === v.focus) };
+    },
+
+    /** Screen boxes of the panel and its overlays (client pixels). */
+    boxes() {
+      return {
+        panel: box(document.querySelector('.region')),
+        stage: box(document.querySelector('.stagebody')),
+        labels: (inner?.labels() ?? []).map((l) => ({ id: l.id, box: box(l.el) })),
+        tags: (inner?.tags() ?? []).map((t) => ({ code: t.code, box: box(t.el), shown: getComputedStyle(t.el).display !== 'none' && getComputedStyle(t.el.parentElement!).display !== 'none' })),
+        hover: { box: box(document.querySelector('.g-hover')), shown: !!document.querySelector('.g-hover.show') },
+        focusLabel: { box: box(document.querySelector('.g-focus')), shown: !!document.querySelector('.g-focus.show') },
+        legend: { box: box(document.querySelector('.g-legend')), shown: !document.querySelector('.g-legend')?.hasAttribute('hidden') },
+        centre: inner ? (() => { const r = inner.renderer.domElement.getBoundingClientRect(); const [x, y] = inner.toScreen([0, 0, 0]); return { x: r.left + x, y: r.top + y }; })() : null,
+      };
+    },
+
+    /** True when no flight, reveal or orbit damping is running. */
+    atRest() {
+      if (!inner) return true;
+      const c = inner.current();
+      return !c.tweening && !c.revealing;
+    },
+  };
+  (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;
+  return hook;
+}
+
+export type MetaPanelHook = ReturnType<typeof installHook>;

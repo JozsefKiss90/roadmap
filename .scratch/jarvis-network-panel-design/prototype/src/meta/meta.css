@@ -1,0 +1,105 @@
+/*
+  The meta prototype's page: the Jarvis prototype's network panel region (template.html) in its
+  current look. No colour is named here: every colour is a role set from the shared look (theme.ts).
+*/
+:root {
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --display: 'Unbounded', 'JetBrains Mono', sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --glow: color-mix(in srgb, var(--mark) var(--glow-k), transparent);
+  --scan: color-mix(in srgb, var(--ink) var(--scan-k), transparent);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--mono); font-variant-ligatures: none; }
+body { min-height: 100vh; transition: background-color 250ms var(--ease), color 250ms var(--ease); }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h2, p { margin: 0; }
+.glyph { flex: none; display: inline-block; vertical-align: -1px; }
+
+.meta-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 16px 64px; }
+.test-build { border: 1px dashed var(--flare); color: var(--flare); padding: 2px 8px; font-size: 11px; }
+
+/* ---------- the region: the centre column of the Jarvis layout at 1440 px ---------- */
+.region { position: relative; width: 808px; height: 640px; flex: none; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden;
+  transition: background-color 250ms var(--ease), border-color 250ms var(--ease); }
+.region::before { content: ""; position: absolute; left: -1px; top: -1px; width: 2px; height: 20px; background: var(--mark); z-index: 4; }
+.rh { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px 8px 14px; flex: none; min-width: 0; }
+.rh h2 { display: flex; align-items: center; gap: 8px; font: 600 11px/16px var(--mono); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+.rh h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mark); flex: none; }
+.rh .meta { margin-left: auto; color: var(--mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rb.stagebody { flex: 1; min-height: 0; padding: 0; overflow: hidden; position: relative;
+  background: radial-gradient(56% 50% at 50% 54%, var(--glow), transparent 72%), repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 4px); }
+
+/* ---------- small parts ---------- */
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 1px solid var(--line); background: transparent;
+  font: 500 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: var(--ink);
+  transition: border-color 160ms var(--ease), color 160ms var(--ease); }
+.btn:hover { border-color: var(--mark); color: var(--mark); }
+.seg { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
+.seg button { height: 26px; padding: 0 9px; border: 0; background: none; font: 500 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute);
+  transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { color: var(--ink); background: var(--sunk); }
+.seg button[aria-pressed=true] { background: var(--mark); color: var(--mark-ink); }
+
+/* ---------- the galaxy and its overlays ---------- */
+.galaxy { position: absolute; inset: 0; }
+.galaxy canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.galaxy canvas.dragging { cursor: grabbing; } .galaxy canvas.pointing { cursor: pointer; }
+.g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.g-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; gap: 6px; align-items: center; padding: 1px 6px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--mute); font: 500 10.5px/16px var(--mono); white-space: nowrap; will-change: transform;
+  transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.g-label b { color: var(--mark); font-weight: 700; }
+.g-label:hover { color: var(--ink); border-color: var(--mark); }
+.g-label.on { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); }
+.g-label.on b { color: var(--mark-ink); }
+.g-label:disabled { border-style: dashed; }
+.g-focus { position: absolute; left: 0; top: 0; pointer-events: none; padding: 2px 8px; background: var(--mark); color: var(--mark-ink); font: 600 11.5px/17px var(--mono);
+  white-space: nowrap; opacity: 0; transition: opacity 220ms var(--ease); }
+.g-focus.show { opacity: 1; }
+.g-hover { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 8px 11px 9px; max-width: 280px;
+  opacity: 0; transition: opacity 120ms var(--ease); z-index: 3; box-shadow: 0 10px 30px color-mix(in srgb, var(--shadow) 35%, transparent); }
+.g-hover::before { content: ""; position: absolute; left: -1px; top: -1px; width: 2px; height: 14px; background: var(--mark); }
+.g-hover.show { opacity: 1; }
+.g-hover .t { font-weight: 600; line-height: 18px; }
+.g-hover .s { color: var(--mute); font-size: 11px; line-height: 16px; display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+.g-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 22px; padding: 10px 14px 11px 13px; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  font-size: 11.5px; line-height: 16px; z-index: 2; }
+.g-legend::before { content: ""; position: absolute; left: -1px; top: -1px; width: 2px; height: 14px; background: var(--mark); }
+.g-legend[hidden] { display: none; }
+.g-legend .col { display: flex; flex-direction: column; gap: 5px; }
+.g-legend .h { color: var(--mute); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
+.g-legend .li { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; }
+.g-ctl .lbl { color: var(--mute); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-right: 2px; }
+.g-ctl .btn { height: 26px; background: var(--panel); }
+.g-word { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; max-width: calc(100% - 32px); }
+.g-word .cap { display: inline-flex; gap: 10px; align-items: baseline; font-size: 12px; margin-bottom: 6px; max-width: 100%; }
+.g-word .cap b { color: var(--mark); font-weight: 600; white-space: nowrap; }
+[data-theme=dark] .g-word .cap b { color: var(--hi); }
+.g-word .cap span { background: var(--panel); padding: 1px 7px; border: 1px solid var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-word .w { font: 800 clamp(28px, 3.4vw, 46px)/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--mark); }
+[data-theme=dark] .g-word .w { color: var(--hi); }
+.g-hint { position: absolute; right: 14px; bottom: 14px; z-index: 2; pointer-events: none; color: var(--mute); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; text-align: right; line-height: 16px; }
+.g-late { animation: rise 520ms var(--ease) 650ms both; }
+.g-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- stand-in tags: which asset each grey shape stands in for ---------- */
+.si-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.galaxy.no-tags .si-tags { display: none; }
+.si-tag { position: absolute; left: 0; top: 0; padding: 0 4px; border: 1px dashed var(--si-line); color: var(--si-tag); background: color-mix(in srgb, var(--panel) 70%, transparent);
+  font: 500 9px/13px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; will-change: transform; }
+
+/* ---------- prototype bar (not part of the design) ---------- */
+#proto { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 99; display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 14px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 22px; font-size: 11px; max-width: 96vw; }
+#proto .lbl { color: var(--mute); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+#proto .seg { border-radius: 14px; overflow: hidden; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .g-late { animation: none !important; }
+  body, .region { transition: none; }
+}
