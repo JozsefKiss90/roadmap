@@ -93,7 +93,7 @@ const panel = createPanel(host, ctx, {
 });
 if (!panel) host.innerHTML = fallbackNetwork(ctx, M, S);
 // ticket 16: the live legend, its icons from one shared offscreen render (never without WebGL)
-const legendIcons = createLegendIcons({ look, approve: APPROVE, reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches, tier: new URLSearchParams(location.hash.slice(1)).get('tier') === 'low' ? 'low' : 'high' });
+const legendIcons = createLegendIcons({ look, approve: APPROVE, reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches, tier: () => panel?.inner.effects.tier ?? 'high' }); // follows the scene's tier, live and after the auto fallback
 const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
 host.classList.toggle('no-tags', S.tags === 'off');
 

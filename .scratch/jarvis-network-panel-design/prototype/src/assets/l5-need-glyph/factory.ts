@@ -193,17 +193,17 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
       } else if (fill[i]! > want) fill[i] = Math.max(0, fill[i]! - (2 * dt) / FILL_S);
       flash[i] = reduced ? 0 : Math.max(0, flash[i]! - dt / FLASH_S);
       const revealK = ignition(state as RevealState, need.a, need.r); // the reveal (L9.3), as the tool star
-      const look = legendLook(state, { id: need.id, kind: 'need', code: 'L5.2' });
-      if (revealK > 0) legend.note(need.id, look);
-      const on = state.hover === need.id || state.focus === need.id || look.lit;
-      const dim = look.level > 0;
+      const legendView = legendLook(state, { id: need.id, kind: 'need', code: 'L5.2' });
+      if (revealK > 0) legend.note(need.id, legendView);
+      const on = state.hover === need.id || state.focus === need.id || legendView.lit;
+      const dim = legendView.level > 0;
       dimmed[i] = dim ? 1 : 0;
       const size = NEED_SIZE * (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK));
       const at = polar(need.a, need.r, NEED_Y + need.spread);
       if (revealK > 0) mesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
       else mesh.setMatrixAt(i, ZERO);
-      const edge = (look.level === 2 ? DIM.edge : look.level === 1 ? LEGEND_FADE[1] * 1.5 : 1) * (0.75 + 0.25 * fill[i]!);
-      aForm.setXYZW(i, fill[i]!, edge, look.level === 2 ? DIM.opacity : look.level === 1 ? 0.55 : 1, Math.sin((Math.PI / 2) * flash[i]!));
+      const edge = (legendView.level === 2 ? DIM.edge : legendView.level === 1 ? LEGEND_FADE[1] * 1.5 : 1) * (0.75 + 0.25 * fill[i]!);
+      aForm.setXYZW(i, fill[i]!, edge, legendView.level === 2 ? DIM.opacity : legendView.level === 1 ? 0.55 : 1, Math.sin((Math.PI / 2) * flash[i]!));
       aLife.setXY(i, seedOf(need.id), on ? 1 : 0);
     }
     legend.end();

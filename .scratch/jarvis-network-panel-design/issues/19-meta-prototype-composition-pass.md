@@ -55,3 +55,25 @@ Tickets 05 to 18 are resolved. No asset or effect is `approved` yet, so this tic
    - give DOM overlays records (as tickets 17 and 18 did for effects with `defineEffect`); or
    - rule that criterion 1 covers only 3D assets and effects.
 9. **No free notes in the mock data.** With "notes 0" in the mock data, L5.5 shows only with `#notes=demo` (ticket 12).
+
+**2026-12-04, orchestrator, after the code review of tickets 11 to 18 (fixed point `jarvis-panel-01-10`).**
+
+### Fixed
+
+- **Item 7b above:** the L6.6 to L6.8 marks now sink with an unrelated star under focus. They take the `related` prop and use the star's `UNRELATED.height` and `DIM_S`. There is a Node test in `src/assets/l6-liveness/factory.test.ts`.
+- **Legend icons and the tier:** the icons (L5.3, L5.4 and the others) now follow the scene's live tier, through `effects.tier`, including the auto fallback. Before, they read `#tier` once at load.
+- **Frame-time check:** `check-meta-17.mjs` also asserts that the frame's own work at the 95th percentile is within the 16.7 ms budget. The frame interval alone is capped by vsync. Measured: 1.9 ms on high and 1.6 ms on low.
+- **Shadowed parameter:** the legend's per-element local in the L5.1, L5.2, L5.5 and L6 factories was called `look`, shadowing the shared-look parameter. It is now `legendView`.
+
+### Still open, for the owner
+
+- **L5.3 hover thumbnail:** the spec's L5.3 row also names a "hover thumbnail", which no ticket asked for. The hover card has no thumbnail.
+- **Escape:** one press clears both the focus and a legend isolation.
+- **Legend hover and the reticle:** while a legend entry is hovered, its key replaces the pointer hover, so the L8.1 reticle hides.
+- **Judgement calls left as they are:**
+  - the `ctx.elements(...).filter(kind)` pattern is repeated on five `COMPOSITION` lines;
+  - the fragment is parsed in several places;
+  - `effectApproved` duplicates `drawModeOf`;
+  - `reveal` is cast onto `AssetState` rather than added to the contract;
+  - `registry.ts` gained an `EFFECTS` list beyond "imports and BUILT names" (tickets 17 and 18);
+  - `check-meta.mjs`'s reveal check was changed by the orchestrator for ticket 18's ready-after-rest rule.

@@ -154,3 +154,17 @@ test('the meta prototype draws each overlay from its own line, one kind each, no
   }
   parts.forEach((p) => p.handle.dispose());
 });
+
+test('under a focus, a mark on an unrelated star sinks with it (as L5.1), and returns when the focus clears', () => {
+  const h = createLiveness({ theme: 'dark', stars: MOCK_LIVE_STARS, kinds: KINDS, related: () => new Set<string>() }, look);
+  const nodes = Object.fromEntries(MOCK_LIVE_STARS.map((s) => [s.id, { status: s.status!, live: s.live! } as NodeState]));
+  const heights = () => new Map(probe(h.group).marks.map((m) => [m.id, (m as unknown as { at: number[] }).at[1]!]));
+  h.update(0, { reduced: true, tier: 'high', nodes });
+  const rest = heights();
+  assert.ok(rest.size > 0);
+  h.update(0, { reduced: true, tier: 'high', nodes, focus: 'tool:elsewhere' });
+  for (const [id, y] of heights()) assert.ok(Math.abs(y - rest.get(id)! * 0.65) < 1e-9, `${id} sinks to 65 % of its height`);
+  h.update(0, { reduced: true, tier: 'high', nodes, focus: null });
+  for (const [id, y] of heights()) assert.equal(y, rest.get(id));
+  h.dispose();
+});

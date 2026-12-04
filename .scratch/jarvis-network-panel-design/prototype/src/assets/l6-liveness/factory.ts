@@ -30,7 +30,7 @@ import type { AssetFactory, AssetHandle, AssetProps, AssetState, NodeState, Them
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { createToolStar } from '../l5-tool-star/factory.ts';
+import { createToolStar, DIM_S, ease, UNRELATED } from '../l5-tool-star/factory.ts';
 import { STAR_RADIUS, starHeight, type StarStatus } from '../l5-tool-star/form.ts';
 
 export type LiveKind = 'attention' | 'active' | 'idle';
@@ -66,6 +66,8 @@ export interface LivenessProps extends AssetProps {
   kinds: LiveKind[];
   /** Also draw the tool star (L5.1, stars only) under the overlays: an asset page's context. */
   withStars?: boolean;
+  /** The focus's neighbourhood (L7.2), so a mark sinks with its star when the star is unrelated to the focus. */
+  related?: (focus: string) => ReadonlySet<string> | null;
 }
 
 /** The one gate: the liveness drawn on a tool, or null. Only an implemented standing tool that is shown carries one. */
@@ -273,6 +275,8 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
   const marks: LiveMark[] = [];
   const legend = legendRecorder();
   let clock = 0;
+  const sinkOf = new Float32Array(n).fill(-1); // as the star's dimOf: 0 at rest, 1 sunk; -1 before the first frame
+  let focusSeen: string | null = null, related: ReadonlySet<string> | null = null;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
 
   function update(dt: number, state: AssetState) {
@@ -287,6 +291,8 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       o.ids.length = 0;
     });
     marks.length = 0;
+    const focus = state.focus ?? '';
+    if (focus !== focusSeen) { focusSeen = focus; related = focus && props.related ? props.related(focus) : null; }
     legend.begin();
     for (let i = 0; i < n; i++) {
       const star = stars[i]!;
@@ -296,10 +302,14 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       if (!overlay) continue;
       const revealK = ignition(state as RevealState, star.a, star.r); // the tool star's reveal (L9.3), so a mark lights with its star
       if (revealK <= 0) continue;
-      const look = legendLook(state, { id: star.id, kind: 'tool', code: LIVE_FORM[kind].code, node });
-      legend.note(star.id, look);
-      if (look.level === 2) continue;
-      const at = polar(star.a, star.r, starHeight(1, star.spread));
+      const legendView = legendLook(state, { id: star.id, kind: 'tool', code: LIVE_FORM[kind].code, node });
+      legend.note(star.id, legendView);
+      if (legendView.level === 2) continue;
+      // sink with the star when it is unrelated to the focus (the tool star's own rule and timing)
+      const sinkTarget = related && !related.has(star.id) ? 1 : 0;
+      if (sinkOf[i]! < 0 || reduced) sinkOf[i] = sinkTarget;
+      else sinkOf[i] = sinkTarget > sinkOf[i]! ? Math.min(sinkTarget, sinkOf[i]! + dt / DIM_S) : Math.max(sinkTarget, sinkOf[i]! - dt / DIM_S);
+      const at = polar(star.a, star.r, starHeight(1, star.spread) * (1 - (1 - UNRELATED.height) * ease(sinkOf[i]!)));
       const size = LIVE_FORM[kind].size * revealK;
       const k = overlay.ids.length;
       overlay.mesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));

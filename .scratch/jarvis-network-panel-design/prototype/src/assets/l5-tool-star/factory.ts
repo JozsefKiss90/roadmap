@@ -89,7 +89,8 @@ const STRETCH = 1.3; // the crystal's height over its width
 const PILLAR_WIDTH = 0.012;
 /** Under a focus, an unrelated star keeps this much of its opacity and edge, and of its height. */
 export const UNRELATED = { opacity: 0.3, edge: 0.4, height: 0.65 } as const;
-const DIM_S = 0.35;
+/** Seconds to dim and sink, or to return. */
+export const DIM_S = 0.35;
 
 /** A non-indexed octahedron with flat face normals and per-vertex barycentrics (for the edges). */
 export function crystalGeometry(): THREE.BufferGeometry {
@@ -224,7 +225,7 @@ const pillarFragment = /* glsl */ `
   }
 `;
 
-const ease = (k: number) => 1 - Math.pow(1 - k, 3);
+export const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const seedOf = (id: string) => {
   let h = 2166136261;
@@ -383,9 +384,9 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const revealK = ignition(state as RevealState, star.a, star.r);
       const igniteK = Math.min(revealK, clamp01(sinceImplemented[i]! / IGNITE_S));
       const form = starForm(status, { catalogued, raise });
-      const look = legendLook(state, { id: star.id, kind: 'tool', code: 'L5.1', node: { status, live: node?.live ?? 0 } });
-      const dim = LEGEND_FADE[look.level];
-      const on = state.hover === star.id || state.focus === star.id || look.lit;
+      const legendView = legendLook(state, { id: star.id, kind: 'tool', code: 'L5.1', node: { status, live: node?.live ?? 0 } });
+      const dim = LEGEND_FADE[legendView.level];
+      const on = state.hover === star.id || state.focus === star.id || legendView.lit;
       const authority = gain ? 1 + gain * ((star.authority ?? 0.5) - 0.5) : 1;
       const size = STAR_RADIUS * form.scale * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
       // under a focus, stars outside its neighbourhood dim and sink
@@ -397,8 +398,8 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const visible = size > 0 && revealK > 0;
       pillarOf[i] = visible && form.pillar ? 1 : 0;
       strikeOf[i] = visible && form.strike ? 1 : 0;
-      if (starMesh ? visible : pillarMesh ? pillarOf[i] : strikeOf[i]) legend.note(star.id, look);
-      if (look.level === 2) strikeOf[i] = 0; // isolated away: the strike goes, the faded star stays
+      if (starMesh ? visible : pillarMesh ? pillarOf[i] : strikeOf[i]) legend.note(star.id, legendView);
+      if (legendView.level === 2) strikeOf[i] = 0; // isolated away: the strike goes, the faded star stays
       if (starMesh) {
         if (visible) starMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
         else starMesh.setMatrixAt(i, ZERO);

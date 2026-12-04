@@ -155,7 +155,7 @@ export interface LegendIcons {
   dispose(): void;
 }
 
-export function createLegendIcons(options: { look: SharedLook; approve: readonly string[]; reduced: () => boolean; tier: 'high' | 'low' }): LegendIcons {
+export function createLegendIcons(options: { look: SharedLook; approve: readonly string[]; reduced: () => boolean; tier: () => 'high' | 'low' }): LegendIcons {
   const { look, approve } = options;
   let renderer: THREE.WebGLRenderer | null = null;
   let renderers = 0;
@@ -218,7 +218,7 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
     if (!reduced) angle = (angle + dt * TURN) % (Math.PI * 2);
     const H = renderer.domElement.height;
     for (const icon of icons) {
-      const state: AssetState & { reveal: number } = { reduced, tier: options.tier, hover: null, focus: null, ...icon.state, isolate: null, nodes: icon.node ? { [ID]: icon.node } : {}, reveal: 1 };
+      const state: AssetState & { reveal: number } = { reduced, tier: options.tier(), hover: null, focus: null, ...icon.state, isolate: null, nodes: icon.node ? { [ID]: icon.node } : {}, reveal: 1 };
       icon.handle.update(reduced ? 0 : dt, state);
       if (!icon.framed) frame(icon);
       icon.pivot.rotation.y = angle;

@@ -139,16 +139,16 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
       const note = notes[i]!;
       bob[i] = reduced ? 0 : bobHeight(note.spread, clock / BOB_PERIOD + seed[i]!);
       const revealK = ignition(state as RevealState, note.a, note.r); // the reveal (L9.3), as the tool star
-      const look = legendLook(state, { id: note.id, kind: 'note', code: 'L5.5' });
-      if (revealK > 0) legend.note(note.id, look);
-      const on = state.hover === note.id || state.focus === note.id || look.lit;
-      const dim = look.level > 0;
+      const legendView = legendLook(state, { id: note.id, kind: 'note', code: 'L5.5' });
+      if (revealK > 0) legend.note(note.id, legendView);
+      const on = state.hover === note.id || state.focus === note.id || legendView.lit;
+      const dim = legendView.level > 0;
       dimmed[i] = dim ? 1 : 0;
       const size = NOTE_SIZE * (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK));
       const at = polar(note.a, note.r, STAR_Y + note.spread + bob[i]!);
       if (revealK > 0) mesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
       else mesh.setMatrixAt(i, ZERO);
-      aForm.setXYZ(i, look.level === 2 ? DIM.edge : look.level === 1 ? 0.55 : 1, look.level === 2 ? DIM.opacity : look.level === 1 ? 0.55 : 1, on ? 1 : 0);
+      aForm.setXYZ(i, legendView.level === 2 ? DIM.edge : legendView.level === 1 ? 0.55 : 1, legendView.level === 2 ? DIM.opacity : legendView.level === 1 ? 0.55 : 1, on ? 1 : 0);
     }
     legend.end();
     mesh.instanceMatrix.needsUpdate = true;
