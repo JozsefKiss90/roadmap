@@ -15,6 +15,7 @@ import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
 import { look } from '../look/index.ts';
 import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
 import type { MetaContext, Nodes } from './context.ts';
+import { createEffects, type Effects } from './effects.ts';
 
 export interface PanelCallbacks {
   onFocus(id: string): void;
@@ -47,6 +48,8 @@ export interface PanelInner {
   labels(): { id: string; el: HTMLElement }[];
   hoverCard: HTMLElement;
   tags(): { code: string; el: HTMLElement }[];
+  /** The effect composer and the effects tier (ticket 17). */
+  effects: Effects;
 }
 
 const easeOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
@@ -146,9 +149,11 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   const invalidate = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const worldOf = (id: string) => ctx.worldOf(id, nodes);
-  // the effects tier, read once at load: high unless the fragment asks for tier=low (until L9 tiers own it)
-  const tier: 'high' | 'low' = new URLSearchParams(location.hash.slice(1)).get('tier') === 'low' ? 'low' : 'high';
-  const metaState = (): MetaState => ({ reduced: reduced(), tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+  // the effects tier and the composer (ticket 17: effects.ts)
+  const fx = createEffects({ renderer, scene, camera, look, approve: cb.approve });
+  fx.onChange(invalidate);
+  let asked = false; // the last frame asked for this one: the frame interval is measured only then
+  const metaState = (): MetaState => ({ reduced: reduced(), tier: fx.tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;
@@ -199,6 +204,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   // ---------- frame ----------
   function tick(now: number) {
+    const started = performance.now();
     frame = 0;
     frames += 1;
     const dt = Math.min(clock.getDelta(), 0.1);
@@ -222,12 +228,14 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       if (Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.0005) busy = true;
     }
     const state = metaState();
-    for (const part of parts) part.handle.update(dt, state);
+    for (const part of parts) { part.handle.update(dt, state); fx.received(part.record.code, state.tier); }
     // an asset mid-transient (the L8.1 snap) asks for frames through its group's userData.busy()
     if (parts.some((p) => (p.handle.group.userData.busy as (() => boolean) | undefined)?.())) busy = true;
-    renderer.render(scene, camera);
+    fx.render(dt);
     placeOverlay();
-    if (busy || (animated && !state.reduced)) invalidate();
+    fx.sample(started, performance.now(), asked);
+    asked = busy || (animated && !state.reduced);
+    if (asked) invalidate();
   }
 
   function toScreen(v: Vec3, background = false): [number, number, number] {
@@ -329,6 +337,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    fx.setSize(w, h);
     camera.aspect = w / h;
     // fit the disc: a narrow panel widens the field of view rather than cropping the rim
     camera.fov = w / h < 1.15 ? 30 * Math.pow(1.15 / (w / h), 0.75) : 30;
@@ -349,7 +358,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     },
     reset() { flyTo('', false); invalidate(); },
     inner: {
-      renderer, scene, camera, controls, world, parts, ctx, hoverCard,
+      renderer, scene, camera, controls, world, parts, ctx, hoverCard, effects: fx,
       current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 >= 0, frames }),
       pick,
       toScreen,

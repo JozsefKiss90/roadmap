@@ -102,6 +102,7 @@ export const createDiscDust: AssetFactory<DiscDustProps> = (props, look) => {
   mesh.name = 'disc-dust:sprites';
   mesh.frustumCulled = false;
   mesh.layers.set(look.layers.base);
+  mesh.layers.enable(look.layers.bloom); // an L1 glow: on the bloom layer too (L9.1, ticket 17)
   const m = mesh.instanceMatrix.array as Float32Array;
   field.forEach((s, i) => {
     m.fill(0, i * 16, i * 16 + 16);

@@ -56,6 +56,12 @@ import { meta as l7ConstellationRibbons } from './assets/l7-constellation-ribbon
 import { meta as l8HoverReticle } from './assets/l8-hover-reticle/meta.ts';
 import { meta as l8FocusHalo } from './assets/l8-focus-halo/meta.ts';
 // L9
+import type { EffectMeta } from './effects/define.ts';
+import { meta as l9SelectiveBloom } from './effects/l9-selective-bloom/meta.ts';
+import { meta as l9ScanlineGrade } from './effects/l9-scanline-grade/meta.ts';
+
+/** Built L9 effects (no factory: drawn by the meta prototype's composer and loop). One name per effect. */
+const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade];
 
 // Any asset's meta; each one is typed against its own props where it is defined (defineAsset).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -151,20 +157,22 @@ export interface AssetRecord {
 }
 
 const built = new Map(BUILT.map((meta) => [meta.id, meta]));
+const effects = new Map(EFFECTS.map((meta) => [meta.id, meta]));
 
 export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy]) => {
   const layer = Number(code[1]);
   const id = `l${layer}-${name}`;
   const meta = built.get(id);
+  const effect = effects.get(id);
   return {
     code,
     id,
     name,
     layer,
     drawnBy,
-    version: meta?.version ?? null,
-    status: meta?.status ?? 'not started',
-    approvedVersion: meta?.approvedVersion ?? null,
+    version: meta?.version ?? effect?.version ?? null,
+    status: meta?.status ?? effect?.status ?? 'not started',
+    approvedVersion: meta?.approvedVersion ?? effect?.approvedVersion ?? null,
     factory: meta?.factory ?? null,
     props: meta?.props ?? null,
     states: meta?.states ?? [],
@@ -175,7 +183,7 @@ export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy
 });
 
 {
-  const unknown = [...built.keys()].filter((id) => !REGISTRY.some((record) => record.id === id));
+  const unknown = [...built.keys(), ...effects.keys()].filter((id) => !REGISTRY.some((record) => record.id === id));
   if (unknown.length > 0) throw new Error(`Built assets the spec does not list: ${unknown.join(', ')}`);
 }
 

@@ -82,6 +82,15 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     return part ? (part.background ? inner!.scene : inner!.world) : null;
   };
 
+  // ticket 17: L9.1 and L9.2 say what the composer does with them now
+  const effectNote = (code: string) => {
+    const fx = inner?.effects.probe(inner.parts);
+    if (!fx || (code !== 'L9.1' && code !== 'L9.2')) return EFFECTS[code]!;
+    const e = code === 'L9.1' ? fx.bloom : fx.grade;
+    if (!e.approved) return EFFECTS[code]!;
+    return e.on ? `on (${fx.tier} tier)` : `off (${fx.tier} tier)`;
+  };
+
   const hook = {
     /** True once the page has drawn its first frame (or its fallback). */
     ready: false,
@@ -98,12 +107,12 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
           present = !!part.handle.group.parent && part.handle.group.parent !== null;
           part.handle.group.traverse((o) => { if ((o as THREE.Mesh).geometry || (o as THREE.Light).isLight) objects += 1; });
         } else if (record.drawnBy === 'dom') present = !!document.querySelector(DOM_ASSETS[record.code]!);
-        else if (record.drawnBy === 'effect') present = !EFFECTS[record.code]!.startsWith('off');
+        else if (record.drawnBy === 'effect') present = !effectNote(record.code).startsWith('off');
         return {
           code: record.code, id: record.id, drawnBy: record.drawnBy, status: record.status, version: record.version, mode, present, objects,
           background: !!part?.background, group: part?.handle.group.name ?? null,
           tag: part?.handle.group.userData.tag?.text ?? null, sharedWith: part?.handle.group.userData.sharedWith ?? null,
-          effect: EFFECTS[record.code] ?? null,
+          effect: record.drawnBy === 'effect' ? effectNote(record.code) : null,
         };
       });
     },
@@ -289,6 +298,17 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       if (!inner) return true;
       const c = inner.current();
       return !c.tweening && !c.revealing;
+    },
+
+    // ticket 17
+    /**
+     * The effects tier and the composer: the tier and where it came from (fragment, auto, fallback),
+     * the frame-time budget, whether bloom and the grade are approved and on, every object on the
+     * bloom layer (by asset code) and what the last bloom source pass drew (its camera layer mask),
+     * the tier each asset was last given, and the measured frame times (ms).
+     */
+    effects() {
+      return inner ? inner.effects.probe(inner.parts) : null;
     },
   };
   (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;

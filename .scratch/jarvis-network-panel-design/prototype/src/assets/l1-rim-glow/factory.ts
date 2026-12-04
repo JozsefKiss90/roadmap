@@ -88,6 +88,7 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
   mesh.name = 'rim-glow:band';
   mesh.renderOrder = 4;
   mesh.layers.set(look.layers.base);
+  mesh.layers.enable(look.layers.bloom); // an L1 glow: on the bloom layer too (L9.1, ticket 17)
   const group = new THREE.Group();
   group.name = 'l1-rim-glow';
   group.add(mesh);

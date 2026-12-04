@@ -85,6 +85,10 @@ export interface EffectsBudget {
   dustSprites: number;
   /** The scanline grade (L9.2). */
   grade: boolean;
+  /** The frame-time budget at the Jarvis region size (808 × 640), in ms per frame (ticket 17). */
+  frameMs: number;
+  /** Auto tier only: a frame slower than this, for most of 180 frames in a row, drops the page to the low tier (ticket 17). */
+  fallbackMs: number;
 }
 
 /** A cell of the glyph atlas: its grid place and its UV rectangle (v up, as three.js samples it). */
