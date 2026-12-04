@@ -1,0 +1,24 @@
+/**
+ * L6.8 idle, as the registry and its asset prototype see it. The factory is the liveness overlays'
+ * (src/assets/l6-liveness/): one InstancedMesh of soft halos. The page draws it on the tool star's
+ * demo constellation, with the star under it for context, then all three overlays.
+ */
+import { defineAsset } from '../../asset-meta.ts';
+import { createLiveness } from '../l6-liveness/factory.ts';
+import type { LivenessProps } from '../l6-liveness/factory.ts';
+import { DEMO_LIVE_STARS, LIVE_VIEWS, liveStates } from '../l6-liveness/demo.ts';
+
+export const meta = defineAsset<LivenessProps>({
+  id: 'l6-idle',
+  version: 'v1',
+  status: 'in review',
+  approvedVersion: null,
+  factory: createLiveness,
+  props: { theme: 'dark', stars: DEMO_LIVE_STARS, kinds: ['idle'], withStars: true },
+  states: liveStates('idle'),
+  views: LIVE_VIEWS,
+  // The overlay itself is 1 instanced call (all the meta prototype draws for it). The page adds the
+  // star under it (1) and, in the line-up, gate and mock states, the other two overlays (1 each).
+  budget: { calls: 4 },
+  animated: true,
+});

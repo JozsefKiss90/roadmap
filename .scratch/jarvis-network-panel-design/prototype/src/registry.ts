@@ -43,6 +43,9 @@ import { meta as l6Raised } from './assets/l6-raised/meta.ts';
 import { meta as l6Catalogued } from './assets/l6-catalogued/meta.ts';
 import { meta as l6Faint } from './assets/l6-faint/meta.ts';
 import { meta as l6Retired } from './assets/l6-retired/meta.ts';
+import { meta as l6InAttention } from './assets/l6-in-attention/meta.ts';
+import { meta as l6Active } from './assets/l6-active/meta.ts';
+import { meta as l6Idle } from './assets/l6-idle/meta.ts';
 // L7
 // L8
 // L9
@@ -82,6 +85,9 @@ const BUILT: readonly AnyAssetMeta[] = [
   l6Catalogued,
   l6Faint,
   l6Retired,
+  l6InAttention,
+  l6Active,
+  l6Idle,
   // L7
   // L8
   // L9

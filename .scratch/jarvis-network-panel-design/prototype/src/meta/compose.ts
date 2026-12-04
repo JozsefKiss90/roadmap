@@ -17,6 +17,7 @@ import type { MetaContext } from './context.ts';
 import { STAND_INS as I } from './standins.ts';
 import type { StandIn } from './standins.ts';
 import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose.ts';
+import { livenessProps } from '../assets/l6-liveness/compose.ts';
 
 export type { MetaState } from './standins.ts';
 export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
@@ -83,9 +84,9 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L6.3', standIn: I.catalogued, props: () => ({ sharedWith: 'L5.1' }) },
   { code: 'L6.4', standIn: I.faint, props: () => ({ sharedWith: 'L5.1' }) },
   { code: 'L6.5', standIn: I.retired, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['strikes'] }) },
-  { code: 'L6.6', standIn: I.inAttention },
-  { code: 'L6.7', standIn: I.active },
-  { code: 'L6.8', standIn: I.idle },
+  { code: 'L6.6', standIn: I.inAttention, props: livenessProps('attention') },
+  { code: 'L6.7', standIn: I.active, props: livenessProps('active') },
+  { code: 'L6.8', standIn: I.idle, props: livenessProps('idle') },
   // L7 cross-references
   { code: 'L7.1', standIn: I.serveArcs },
   { code: 'L7.2', standIn: I.focusBeams },
