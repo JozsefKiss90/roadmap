@@ -20,11 +20,14 @@ import { CENTRE_RADIUS_WORLD, hash, polar, RADII, S, type Vec3 } from '../layout
 import { createMountPoint } from '../assets/l3-galaxy-centre/factory.ts';
 import { legendLook, type LegendLook, type LegendReport } from '../legend-match.ts';
 import type { MetaContext, Nodes } from './context.ts';
+import { ignition, plateSettle } from '../effects/l9-reveal-sequence/timeline.ts';
 
 /** The per-frame state the meta prototype passes: the contract's, plus the reveal's progress. */
 export interface MetaState extends AssetState {
   /** The reveal (L9.3): 0 at load, 1 at rest. Absent means 1. */
   reveal?: number;
+  /** True while the extended L9.3 reveal drives `reveal` (void, plates, stars from the centre outward). */
+  revealSequence?: boolean;
 }
 
 export type StandIn = (ctx: MetaContext, look: SharedLook, theme: Theme, code: string) => AssetHandle;
@@ -161,11 +164,9 @@ function seeded(n: number, place: (u: number, v: number, w: number) => Vec3): nu
 
 // ---------- the reveal (L9.3, carried over from the Jarvis prototype) ----------
 
-const easeOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-/** How far a node has ignited at reveal progress t: the original's angular sweep. */
-function ignite(a: number, kind: 'tool' | 'need' | 'note', reveal: number): number {
-  const sweep = ((((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * 0.9 + (kind === 'tool' ? 0.1 : 0.16);
-  return THREE.MathUtils.clamp((reveal * 1.35 - sweep) / 0.18, 0, 1);
+/** How far a node has ignited: the original's angular sweep, or from the centre outward under the extended L9.3 reveal. */
+function ignite(e: { a: number; r: number }, kind: 'tool' | 'need' | 'note', state: MetaState): number {
+  return ignition({ reduced: false, reveal: revealOf(state), revealSequence: state.revealSequence }, e.a, e.r, kind === 'tool' ? 0.1 : 0.16);
 }
 
 // ---------- instanced markers at the data positions ----------
@@ -353,9 +354,7 @@ const tierPlate: StandIn = (ctx, look, theme, code) => {
       else if (hover) p.top.color.lerp(kit.colour('metaStandInLit'), 0.5);
       else if (legend.level) p.top.color.multiplyScalar(legend.level === 2 ? 0.3 : 0.6);
       p.edge.visible = on;
-      const t = revealOf(state);
-      const k = easeOut(Math.max(0, Math.min(1, (t * 1.5 - p.i * 0.06) / 0.7)));
-      p.group.position.y = t >= 1 ? 0 : -0.5 * (1 - k);
+      p.group.position.y = -0.5 * (1 - plateSettle({ reduced: false, reveal: revealOf(state), revealSequence: state.revealSequence }, p.i));
     });
   };
   let last: MetaState | null = null;
@@ -462,10 +461,10 @@ const toolStar: StandIn = (ctx, look, theme, code) => {
   const kit = new Kit(look, theme, code, ctx.worldOf(ctx.data.tools[40]!.id, ctx.sceneNodes('day1', 'dim', ''))!);
   const stars = markers(kit, new THREE.OctahedronGeometry(0.035), ctx.data.tools.length, 'tool stars');
   const apply = (state: MetaState) => {
-    const nodes = nodesOf(state), reveal = revealOf(state);
+    const nodes = nodesOf(state);
     stars.place(ctx.elements(nodes).filter((e) => e.kind === 'tool').map((e) => {
       const n = nodes[e.id], on = state.focus === e.id || state.hover === e.id;
-      const size = (n?.status === 1 ? 1 : 0.65) * (on ? 1.5 : 1) * ignite(e.a, 'tool', reveal);
+      const size = (n?.status === 1 ? 1 : 0.65) * (on ? 1.5 : 1) * ignite(e, 'tool', state);
       const legend = n?.hidden ? undefined : legendLook(state, subjectOf(ctx, nodes, e.id, code));
       return { id: e.id, at: e.world, scale: n?.hidden ? 0 : size, legend, colour: on || n?.status === 1 ? 'metaStandInLit' : n?.status === 2 ? 'metaStandIn' : 'metaStandInDim' };
     }));
@@ -480,10 +479,10 @@ const needGlyph: StandIn = (ctx, look, theme, code) => {
   geometry.scale(1, 0.4, 1);
   const needs = markers(kit, geometry, ctx.data.needs.length, 'need glyphs');
   const apply = (state: MetaState) => {
-    const nodes = nodesOf(state), reveal = revealOf(state);
+    const nodes = nodesOf(state);
     needs.place(ctx.elements(nodes).filter((e) => e.kind === 'need').map((e) => {
       const on = state.focus === e.id || state.hover === e.id;
-      return { id: e.id, at: e.world, scale: (on ? 1.4 : 1) * ignite(e.a, 'need', reveal), legend: legendLook(state, subjectOf(ctx, nodes, e.id, code)), colour: on || nodes[e.id]?.status === 1 ? 'metaStandInLit' : 'metaStandIn' };
+      return { id: e.id, at: e.world, scale: (on ? 1.4 : 1) * ignite(e, 'need', state), legend: legendLook(state, subjectOf(ctx, nodes, e.id, code)), colour: on || nodes[e.id]?.status === 1 ? 'metaStandInLit' : 'metaStandIn' };
     }));
   };
   kit.group.userData.probe = () => ({ legend: needs.legend() });
@@ -503,7 +502,7 @@ const freeNote: StandIn = (ctx, look, theme, code) => {
   const notes = markers(kit, new THREE.TetrahedronGeometry(0.045), ctx.notes.length, 'free notes');
   const apply = (state: MetaState) => {
     const nodes = nodesOf(state);
-    notes.place(ctx.elements(nodes).filter((e) => e.kind === 'note').map((e) => ({ id: e.id, at: e.world, scale: ignite(e.a, 'note', revealOf(state)), legend: legendLook(state, subjectOf(ctx, nodes, e.id, code)), colour: 'metaStandIn' })));
+    notes.place(ctx.elements(nodes).filter((e) => e.kind === 'note').map((e) => ({ id: e.id, at: e.world, scale: ignite(e, 'note', state), legend: legendLook(state, subjectOf(ctx, nodes, e.id, code)), colour: 'metaStandIn' })));
   };
   kit.group.userData.probe = () => ({ legend: notes.legend() });
   return kit.handle(onChange(apply, (s) => [s.nodes, s.hover, s.isolate, revealOf(s)]), [notes.mesh], notes.repaint);
@@ -520,13 +519,13 @@ const overlay = (geometry: () => THREE.BufferGeometry, pred: Pred, opts: { y?: (
   const kit = new Kit(look, theme, code, ctx.worldOf(sample.id, nodes0)!);
   const marks = markers(kit, geometry(), ctx.data.tools.length, `${code} markers`, opts.opacity ?? 1);
   const apply = (state: MetaState) => {
-    const nodes = nodesOf(state), reveal = revealOf(state);
+    const nodes = nodesOf(state);
     read = [];
     marks.place(ctx.elements(nodes).filter((e) => e.kind === 'tool' && standing(e.id) && nodes[e.id] && !nodes[e.id]!.hidden && pred(nodes[e.id]!)).flatMap((e) => {
       const legend = legendLook(state, subjectOf(ctx, nodes, e.id, code));
       read.push({ id: e.id, legend });
       if (legend.level === 2) return []; // isolated away: the mark goes with its faded star
-      return [{ id: e.id, at: [e.world[0], opts.y ? opts.y(e.world[1]) : e.world[1], e.world[2]] as Vec3, scale: ignite(e.a, 'tool', reveal), colour: opts.colour ?? 'metaStandIn', turn: opts.turn ?? 0 }];
+      return [{ id: e.id, at: [e.world[0], opts.y ? opts.y(e.world[1]) : e.world[1], e.world[2]] as Vec3, scale: ignite(e, 'tool', state), colour: opts.colour ?? 'metaStandIn', turn: opts.turn ?? 0 }];
     }));
   };
   let read: { id: string; legend: LegendLook }[] = [];

@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, STAR_Y, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
+import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 import { billboardGlsl, edgeGlsl, facetedGeometry } from '../l5-need-glyph/facets.ts';
 import { BOB, BOB_PERIOD, NOTE_SIZE, bobHeight, scrollFacets } from './form.ts';
 
@@ -79,7 +80,6 @@ const fragment = /* glsl */ `
 
 const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const sweepOf = (a: number) => ((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI)) * 0.9 + 0.1;
 const seedOf = (id: string) => {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -93,7 +93,6 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   const n = notes.length;
   const ids = notes.map((x) => x.id);
   const indexOf = new Map(ids.map((id, i) => [id, i]));
-  const sweep = notes.map((x) => sweepOf(x.a));
   const seed = notes.map((x) => seedOf(x.id));
 
   const geometry = facetedGeometry(scrollFacets());
@@ -132,7 +131,6 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
 
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
-    const reveal = (state as AssetState & { reveal?: number }).reveal;
     if (!reduced) clock += dt;
     uniforms.uTime.value = reduced ? 0 : clock;
     uniforms.uDetail.value = state.tier === 'low' || reduced ? 0 : 1;
@@ -140,7 +138,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
     for (let i = 0; i < n; i++) {
       const note = notes[i]!;
       bob[i] = reduced ? 0 : bobHeight(note.spread, clock / BOB_PERIOD + seed[i]!);
-      const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
+      const revealK = ignition(state as RevealState, note.a, note.r); // the reveal (L9.3), as the tool star
       const look = legendLook(state, { id: note.id, kind: 'note', code: 'L5.5' });
       if (revealK > 0) legend.note(note.id, look);
       const on = state.hover === note.id || state.focus === note.id || look.lit;

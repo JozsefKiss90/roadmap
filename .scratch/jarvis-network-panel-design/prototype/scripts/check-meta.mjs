@@ -160,10 +160,11 @@ try {
   verdict(Math.hypot(foc.target[0], foc.target[2]) > 0.3 && foc.distance <= 13.01, `the camera flies to the focus (target ${foc.target.map((v) => v.toFixed(2)).join(', ')}, distance ${foc.distance.toFixed(2)})`);
 
   // Flights and the reveal, with motion.
-  let flight = { tweened: false, revealStart: 1, revealEnd: 0 };
+  let flight = { tweened: false, played: null, revealEnd: 0 };
   const motion = await openAsset(browser, 'meta', { width: W, height: H, reducedMotion: 'no-preference' });
   try {
-    flight.revealStart = await motion.page.evaluate(() => window.metaPanel.state().reveal);
+    // the ready signal comes only after the reveal rests (ticket 18), so read when it started and came to rest
+    flight.played = await motion.page.evaluate(() => { const r = window.metaPanel.motion().reveal; return r.startedAt !== null && r.restAt !== null && r.restAt > r.startedAt ? r.restAt - r.startedAt : null; });
     await rest(motion.page);
     flight.revealEnd = await motion.page.evaluate(() => window.metaPanel.state().reveal);
     await motion.page.locator('.g-label[data-focus="T5"]').click();
@@ -175,7 +176,7 @@ try {
   } finally {
     await motion.context.close();
   }
-  verdict(clean(motion) && flight.revealStart < 1 && flight.revealEnd === 1, `the reveal plays once on load (reveal ${flight.revealStart.toFixed(2)} → ${flight.revealEnd})`);
+  verdict(clean(motion) && flight.played !== null && flight.revealEnd === 1, `the reveal plays once on load (played ${flight.played?.toFixed(0)} ms, then reveal ${flight.revealEnd})`);
   verdict(flight.tweened && Math.abs(flight.azimuth) > 0.1, `focusing a tier flies the camera round the dial (azimuth ${flight.azimuth?.toFixed(2)})`);
 
   // Orbit drag and zoom limits.

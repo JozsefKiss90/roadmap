@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { NEED_Y, polar, type Vec3 } from '../../layout/index.ts';
 import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
+import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 import { billboardGlsl, edgeGlsl, facetedGeometry } from './facets.ts';
 import { ankhFacets, CORE_CENTRE, FILL_S, NEED_SIZE } from './form.ts';
 
@@ -112,8 +113,6 @@ const fragment = /* glsl */ `
 
 const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-/** The original reveal's sweep round the disc from angle 0 (as the tool star). */
-const sweepOf = (a: number) => ((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI)) * 0.9 + 0.1;
 const seedOf = (id: string) => {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -127,7 +126,6 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   const n = needs.length;
   const ids = needs.map((x) => x.id);
   const indexOf = new Map(ids.map((id, i) => [id, i]));
-  const sweep = needs.map((x) => sweepOf(x.a));
 
   const geometry = facetedGeometry(ankhFacets());
   const aForm = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n, 1) * 4), 4);
@@ -173,7 +171,6 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
     const nodes = state.nodes ?? {};
-    const reveal = (state as AssetState & { reveal?: number }).reveal;
     if (!reduced) clock += dt;
     uniforms.uTime.value = reduced ? 0 : clock;
     uniforms.uDetail.value = state.tier === 'low' || reduced ? 0 : 1;
@@ -195,7 +192,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
         if (fill[i] === 1) flash[i] = 1; // completes: flash
       } else if (fill[i]! > want) fill[i] = Math.max(0, fill[i]! - (2 * dt) / FILL_S);
       flash[i] = reduced ? 0 : Math.max(0, flash[i]! - dt / FLASH_S);
-      const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
+      const revealK = ignition(state as RevealState, need.a, need.r); // the reveal (L9.3), as the tool star
       const look = legendLook(state, { id: need.id, kind: 'need', code: 'L5.2' });
       if (revealK > 0) legend.note(need.id, look);
       const on = state.hover === need.id || state.focus === need.id || look.lit;

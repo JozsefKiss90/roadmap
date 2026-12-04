@@ -29,6 +29,7 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetHandle, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
+import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 import { createToolStar } from '../l5-tool-star/factory.ts';
 import { STAR_RADIUS, starHeight, type StarStatus } from '../l5-tool-star/form.ts';
 
@@ -212,8 +213,6 @@ const seedOf = (id: string) => {
   return ((h >>> 0) % 10000) / 10000;
 };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-/** The tool star's reveal sweep (round the disc from angle 0), so a mark lights with its star. */
-const sweepOf = (a: number) => ((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI)) * 0.9 + 0.1;
 
 export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
   const group = new THREE.Group();
@@ -280,7 +279,6 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
     starHandle?.update(dt, state);
     const reduced = state.reduced;
     if (!reduced) clock += dt;
-    const reveal = (state as AssetState & { reveal?: number }).reveal;
     const nodes = state.nodes ?? {};
     overlays.forEach((o) => {
       o.uniforms.uTime!.value = reduced ? 0 : clock;
@@ -296,7 +294,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       const kind = liveKindOf(node, star.standing);
       const overlay = kind && overlays.find((o) => o.kind === kind);
       if (!overlay) continue;
-      const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweepOf(star.a)) / 0.18);
+      const revealK = ignition(state as RevealState, star.a, star.r); // the tool star's reveal (L9.3), so a mark lights with its star
       if (revealK <= 0) continue;
       const look = legendLook(state, { id: star.id, kind: 'tool', code: LIVE_FORM[kind].code, node });
       legend.note(star.id, look);

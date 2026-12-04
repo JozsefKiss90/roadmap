@@ -144,8 +144,10 @@ window.addEventListener('hashchange', () => { const next = readView(); if (JSON.
 
 render();
 const hook = installHook({ ctx, panel, view: () => S, approve: APPROVE, legend: () => ({ ...legend.state(), icons: legendIcons.info() }) });
-requestAnimationFrame(() => requestAnimationFrame(() => {
+// ready only once the load reveal has ended at rest (ticket 18), and two frames later
+const markReady = () => requestAnimationFrame(() => requestAnimationFrame(() => {
   hook.ready = true;
   document.documentElement.dataset.ready = 'true';
 }));
+if (panel) panel.whenAtRest(markReady); else markReady();
 

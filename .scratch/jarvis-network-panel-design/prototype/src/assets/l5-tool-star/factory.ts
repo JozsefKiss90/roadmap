@@ -27,6 +27,7 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
+import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 import { STAR_RADIUS, starForm, starHeight, type StarStatus } from './form.ts';
 
 export type StarPart = 'stars' | 'pillars' | 'strikes';
@@ -225,8 +226,6 @@ const pillarFragment = /* glsl */ `
 
 const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-/** The original reveal's sweep: stars light round the disc from angle 0 (galaxy.js aSweep). */
-const sweepOf = (a: number) => ((((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI)) * 0.9 + 0.1;
 const seedOf = (id: string) => {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -248,7 +247,6 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const n = stars.length;
   const ids = stars.map((s) => s.id);
   const indexOf = new Map(ids.map((id, i) => [id, i]));
-  const sweep = stars.map((s) => sweepOf(s.a));
   const catalogued = props.catalogued ?? 'dim';
   const raise = props.raise !== false;
   const gain = props.authorityGain ?? 0;
@@ -351,7 +349,6 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
     const nodes = state.nodes ?? {};
-    const reveal = (state as AssetState & { reveal?: number }).reveal;
     const step = reduced ? 0 : dt;
     if (!reduced) clock += dt;
     crystalUniforms.uTime.value = reduced ? 0 : clock;
@@ -382,7 +379,8 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const target = hidden ? 0 : 1;
       if (fade[i]! < 0 || reduced) fade[i] = target;
       else fade[i] = target > fade[i]! ? Math.min(target, fade[i]! + dt / FADE_S) : Math.max(target, fade[i]! - dt / FADE_S);
-      const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
+      // the reveal (L9.3): from the centre outward, or the carried-over sweep round the disc
+      const revealK = ignition(state as RevealState, star.a, star.r);
       const igniteK = Math.min(revealK, clamp01(sinceImplemented[i]! / IGNITE_S));
       const form = starForm(status, { catalogued, raise });
       const look = legendLook(state, { id: star.id, kind: 'tool', code: 'L5.1', node: { status, live: node?.live ?? 0 } });

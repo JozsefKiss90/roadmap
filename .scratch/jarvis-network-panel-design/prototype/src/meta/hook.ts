@@ -84,6 +84,11 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
 
   // ticket 17: L9.1 and L9.2 say what the composer does with them now
   const effectNote = (code: string) => {
+    // ticket 18: L9.3 to L9.5 once approved (or named by the override)
+    const motion = inner?.motion();
+    if (motion && code === 'L9.3' && motion.reveal.sequence) return 'on (void fades in, plates settle, stars ignite from the centre outward)';
+    if (motion && code === 'L9.4' && motion.flight.approved) return 'on (orbit tween flights, ease-out)';
+    if (motion && code === 'L9.5' && motion.drift.approved) return `on (after ${motion.drift.idleMs / 1000} s untouched)`;
     const fx = inner?.effects.probe(inner.parts);
     if (!fx || (code !== 'L9.1' && code !== 'L9.2')) return EFFECTS[code]!;
     const e = code === 'L9.1' ? fx.bloom : fx.grade;
@@ -313,6 +318,16 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     // ticket 16
     /** The live legend: its hovered and isolated entries, and its icons' one shared render (renderer count, icons, turn). */
     legend: () => options.legend?.() ?? null,
+
+    // ticket 18
+    /**
+     * The panel's motion: the reveal (extended or carried over, its length, when it started and came
+     * to rest), the flights (approved, length, running, how many flown) and the idle drift (approved,
+     * running, its delay and whether a test build shortened it, its rate, the disc's yaw now in radians).
+     */
+    motion() {
+      return inner ? inner.motion() : null;
+    },
   };
   (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;
   return hook;
