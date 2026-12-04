@@ -24,14 +24,32 @@ type AssetFactory = (props: AssetProps, look: SharedLook) => AssetHandle;
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The asset contract is written once and every asset factory is checked against it
-- [ ] The asset registry lists each asset's id, layer, version, approval status (not started, in review, changes requested, approved) and the approved version id
-- [ ] A stub shared look is the only place colours are named; the void backdrop reads its colours from it
-- [ ] The void backdrop factory has no React and no DOM imports
-- [ ] The void backdrop asset prototype has camera presets, a state stepper, a theme switch, a reduced-motion switch and a ready signal, and the URL fragment selects state and view
-- [ ] Playwright captures every state at fixed sizes and views, for human judging
-- [ ] Contract checks pass: the page reaches ready; every state renders with no console error and no network request; reduced motion leaves no running animation; the low tier renders; after dispose, geometry and texture counts are back to baseline
-- [ ] The prototype opens offline from its built file
-- [ ] The void backdrop is set to "in review" in the registry
+- [x] The asset contract is written once and every asset factory is checked against it
+- [x] The asset registry lists each asset's id, layer, version, approval status (not started, in review, changes requested, approved) and the approved version id
+- [x] A stub shared look is the only place colours are named; the void backdrop reads its colours from it
+- [x] The void backdrop factory has no React and no DOM imports
+- [x] The void backdrop asset prototype has camera presets, a state stepper, a theme switch, a reduced-motion switch and a ready signal, and the URL fragment selects state and view
+- [x] Playwright captures every state at fixed sizes and views, for human judging
+- [x] Contract checks pass: the page reaches ready; every state renders with no console error and no network request; reduced motion leaves no running animation; the low tier renders; after dispose, geometry and texture counts are back to baseline
+- [x] The prototype opens offline from its built file
+- [x] The void backdrop is set to "in review" in the registry
+
+## Comments
+
+**2026-12-04, orchestrator (merged into `jarvis-panel-01-10` at `2438fca`).** What was built, all in `.scratch/jarvis-network-panel-design/prototype/`:
+
+- **Asset contract** (`src/contract.ts`): the contract types, plus a runtime check for handle shape, motion signature and disposables.
+- **Asset helpers** (`src/asset-meta.ts`): `defineAsset`.
+- **Registry** (`src/registry.ts`): all 48 spec ids. Each asset keeps its own data in its own `meta.ts`.
+- **Shared look** (`src/look/`): a stub, and the only place colours are named. A test enforces that.
+- **Void backdrop factory** (`src/assets/l0-void-backdrop/`): no React, no DOM.
+- **Asset prototype page** (`pages/asset.html` and `src/asset-pages/`): one generic R3F page for every asset. It has camera presets, a state stepper and theme, reduced-motion and tier switches. The URL fragment `#state=&view=&theme=&reduced=&tier=` selects the state and view. The ready signal is `html[data-ready="true"]`, and the test hook is `window.assetPage`.
+- **Scripts:** build, capture and check, all run offline.
+
+To open it: `npm install && npm run build:asset l0-void-backdrop`, then open `dist/l0-void-backdrop.html`.
+
+To check it: `npm test`, `npm run typecheck`, `npm run check l0-void-backdrop` (14 contract checks), `npm run capture l0-void-backdrop`.
+
+**Waiting on the owner:** L0.1 void-backdrop, `in review` at v1. Its captures are in `captures/l0-void-backdrop/`.
