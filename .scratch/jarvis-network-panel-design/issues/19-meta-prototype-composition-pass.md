@@ -83,3 +83,14 @@ Tickets 05 to 18 are resolved. No asset or effect is `approved` yet, so this tic
 - The owner approved v2 of the tool star with the looks its shader draws (L5.1, L6.1 to L6.4) and of the tier plate with its icon (L2.1, L5.4). Commit `9ff138a`.
 - **Item 8 above:** the owner ruled "all approved". Each DOM overlay (L2.4, L2.5, L8.3 to L8.8) now has its own record in `src/overlays/<id>/meta.ts`, through `defineOverlay`, the same way the effects have theirs. Each is at v1 and approved by the owner. `src/registry.test.ts` checks this.
 - **Still in progress:** three more owner adjustments, made before this ticket closes. The cluster cartouche (L4.1, L5.3) becomes coloured, opaque gems. The tier plate (L2.1, L5.4) becomes fully transparent until hovered or selected. The rim (L1.4) becomes a carved obsidian circular arch. These versions go back to "in review" until the owner approves them.
+
+**2026-12-04, orchestrator, the three owner adjustments merged.**
+
+- **Merged:** the adjustments are merged from `jarvis-panel-19-owner-adjustments`. Commit `6e6d6c3` there is titled "WIP" because a hook blocked rewording it; the merge commit names what it holds.
+  - **L4.1 and L5.3, v2:** each cluster is an opaque cut gem with 49 facets, coloured rose-magenta when lit and garnet when unlit.
+  - **L2.1 and L5.4, v3:** the tier plate draws nothing at rest or when dimmed, and it stays pickable. When hovered or selected it shows a gold outline with a gold wash of at most 0.03 alpha. The owner can rule the wash out. The legend icon shows the active look.
+  - **L1.4, v2:** a carved obsidian arch between the two dotted orbits: stepped plinths, a cove, a half-round bead and a crest channel, in the Obelisk tokens. Only one thin steel edge line blooms. Hovering a tier fills that tier's stretch of the channel with gold.
+  - All five are "in review".
+- **check-meta-18:** "the reveal lasts 1.5 to 2.5 s" failed at 2.55 s, which is wall-clock time. The reveal's clock advances at most 100 ms per frame, by design, so under the headless software renderer (about 10 fps) it stretches rather than skipping steps. The check now subtracts the time frames spent over 100 ms. Measured: 2037 ms on the reveal's clock, 2555 ms wall.
+- **For the owner:** in the legend, the tier icon ("Tier, its wedge") reads faint at legend size (`captures/composition-preview/dark--high--focus-tier-legend.png`).
+- **Suite:** typecheck passes; 315 tests pass; build, all 531 asset checks, the direction sheet, `check-meta` and `check-meta-05` to `-18` all pass; the original's checksums are unchanged.

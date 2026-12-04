@@ -179,7 +179,12 @@ try {
     const t0 = r.motion.reveal.startedAt, rest = r.motion.reveal.restAt, dur = rest - t0;
     verdict(clean(o), `reaches ready offline with no console error or request${clean(o) ? '' : `: ${dirt(o)}`}`);
     verdict(r.motion.reveal.sequence && r.notes.every(([, e]) => e.startsWith('on')), `L9.3 to L9.5 are on (${r.notes.map((n) => n.join(': ')).join('; ')})`);
-    verdict(dur >= 1500 && dur <= 2500, `the reveal lasts 1.5 to 2.5 s (${dur.toFixed(0)} ms, ${r.samples.length} frames sampled)`);
+    // The reveal's clock advances at most 100 ms a frame (panel.ts), so a renderer slower than 10 fps
+    // stretches it on the wall clock rather than skipping steps; that stall is not part of its length.
+    const ts = r.samples.map((s) => s.t).filter((t) => t >= t0 && t <= rest);
+    const stall = [t0, ...ts, rest].reduce((sum, t, i, all) => (i === 0 ? 0 : sum + Math.max(0, t - all[i - 1] - 100)), 0);
+    const own = dur - stall;
+    verdict(own >= 1500 && own <= 2500, `the reveal lasts 1.5 to 2.5 s (${own.toFixed(0)} ms on its clock; ${dur.toFixed(0)} ms wall, of which ${stall.toFixed(0)} ms frames over 100 ms; ${r.samples.length} frames sampled)`);
     verdict(r.readyAt !== null && r.readyAt >= rest, `the ready signal comes after rest (rest at ${(rest - t0).toFixed(0)} ms, ready at ${(r.readyAt - t0).toFixed(0)} ms)`);
 
     const S = r.samples.filter((s) => s.t >= t0);
