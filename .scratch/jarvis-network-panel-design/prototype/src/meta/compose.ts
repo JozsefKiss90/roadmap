@@ -17,6 +17,7 @@ import type { MetaContext } from './context.ts';
 import { STAND_INS as I } from './standins.ts';
 import type { StandIn } from './standins.ts';
 import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose.ts';
+import { overlayProps } from '../assets/l8-hover-reticle/compose.ts';
 
 export type { MetaState } from './standins.ts';
 export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
@@ -91,8 +92,8 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L7.2', standIn: I.focusBeams },
   { code: 'L7.3', standIn: I.constellationRibbons },
   // L8 interaction overlays drawn in 3D
-  { code: 'L8.1', standIn: I.hoverReticle },
-  { code: 'L8.2', standIn: I.focusHalo },
+  { code: 'L8.1', standIn: I.hoverReticle, props: overlayProps },
+  { code: 'L8.2', standIn: I.focusHalo, props: overlayProps },
 ];
 
 export interface ComposedPart {

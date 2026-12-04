@@ -45,6 +45,8 @@ import { meta as l6Faint } from './assets/l6-faint/meta.ts';
 import { meta as l6Retired } from './assets/l6-retired/meta.ts';
 // L7
 // L8
+import { meta as l8HoverReticle } from './assets/l8-hover-reticle/meta.ts';
+import { meta as l8FocusHalo } from './assets/l8-focus-halo/meta.ts';
 // L9
 
 // Any asset's meta; each one is typed against its own props where it is defined (defineAsset).
@@ -84,6 +86,8 @@ const BUILT: readonly AnyAssetMeta[] = [
   l6Retired,
   // L7
   // L8
+  l8HoverReticle,
+  l8FocusHalo,
   // L9
 ];
 
