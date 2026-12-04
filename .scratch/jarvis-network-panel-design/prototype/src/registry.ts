@@ -49,6 +49,9 @@ import { meta as l6InAttention } from './assets/l6-in-attention/meta.ts';
 import { meta as l6Active } from './assets/l6-active/meta.ts';
 import { meta as l6Idle } from './assets/l6-idle/meta.ts';
 // L7
+import { meta as l7ServeArcs } from './assets/l7-serve-arcs/meta.ts';
+import { meta as l7FocusBeams } from './assets/l7-focus-beams/meta.ts';
+import { meta as l7ConstellationRibbons } from './assets/l7-constellation-ribbons/meta.ts';
 // L8
 import { meta as l8HoverReticle } from './assets/l8-hover-reticle/meta.ts';
 import { meta as l8FocusHalo } from './assets/l8-focus-halo/meta.ts';
@@ -95,6 +98,9 @@ const BUILT: readonly AnyAssetMeta[] = [
   l6Active,
   l6Idle,
   // L7
+  l7ServeArcs,
+  l7FocusBeams,
+  l7ConstellationRibbons,
   // L8
   l8HoverReticle,
   l8FocusHalo,

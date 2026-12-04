@@ -3,6 +3,8 @@ import { defineAsset } from '../../asset-meta.ts';
 import { createToolStar } from './factory.ts';
 import type { ToolStarProps } from './factory.ts';
 import { MOCK_STARS, SAMPLE, STAR_VIEWS, mockNodes } from './demo.ts';
+import { DEMO, SAMPLE_TOOL } from '../l7-serve-arcs/demo.ts';
+import { relatedOf } from '../l7-focus-beams/hood.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l5-tool-star',
@@ -15,6 +17,7 @@ export const meta = defineAsset<ToolStarProps>({
     { name: 'mock', label: 'Mock statuses, Catalogued Dim', state: { nodes: mockNodes('dim') } },
     { name: 'hide', label: 'Catalogued Hide: one focused catalogued star stays', state: { nodes: mockNodes('hide', SAMPLE.catalogued), focus: SAMPLE.catalogued } },
     { name: 'hover', label: 'Hover on an implemented star, focus on a retired one', state: { nodes: mockNodes('dim'), hover: SAMPLE.implemented, focus: SAMPLE.retired } },
+    { name: 'neighbourhood', label: `${SAMPLE_TOOL} focused: stars outside its neighbourhood dim and sink`, state: { nodes: mockNodes('dim'), focus: SAMPLE_TOOL }, props: { related: relatedOf(DEMO) } },
   ],
   views: STAR_VIEWS,
   // One instanced call for every star (edges in its shader), one for the pillars, one for the strikes.
