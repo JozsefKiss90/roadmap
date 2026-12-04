@@ -129,6 +129,11 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       return { spreadMax: SPREAD_MAX, elements: ctx.elements(nodes), constellations: constellations(ctx.data, ctx.layout) };
     },
 
+    /** The element ids an asset draws lit (its pick targets' `userData.lit`), e.g. the lit cluster cartouches. */
+    lit(code: string) {
+      return (partOf(code)?.handle.pick ?? []).flatMap((o) => (o.userData.lit as string[] | undefined) ?? []);
+    },
+
     /** Every 3D asset's pick targets: object names and how many ids they answer for. */
     pickTargets() {
       return (inner?.parts ?? []).flatMap((p) => (p.handle.pick ?? []).map((o) => ({ code: p.record.code, name: o.name, ids: (o.userData.ids as string[] | undefined)?.length ?? (o.userData.id ? 1 : 0) })));

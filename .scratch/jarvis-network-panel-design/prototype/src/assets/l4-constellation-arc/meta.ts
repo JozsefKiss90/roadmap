@@ -1,0 +1,33 @@
+/** L4.2 constellation-arc, as the registry and its asset prototype see it: every cluster of the mock data. */
+import { defineAsset } from '../../asset-meta.ts';
+import mock from '../../data/mock.json' with { type: 'json' };
+import { constellations, galaxyLayout, type MockData } from '../../layout/index.ts';
+import { bandSectors } from './bands.ts';
+import { createConstellationArc } from './factory.ts';
+import type { ConstellationArcProps } from './factory.ts';
+
+const data = mock as unknown as MockData;
+const layout = galaxyLayout(data);
+const bands = bandSectors(layout.arcs, constellations(data, layout));
+const clusterOf: Record<string, string> = {};
+for (const m of [...data.tools, ...data.needs]) clusterOf[m.id] = m.cluster;
+
+/** A cluster with many stars, so its band is easy to see brightened. */
+const SHOWN = '7C';
+const star = data.tools.find((t) => t.cluster === SHOWN)!.id;
+
+export const meta = defineAsset<ConstellationArcProps>({
+  id: 'l4-constellation-arc',
+  version: 'v1',
+  status: 'in review',
+  approvedVersion: null,
+  factory: createConstellationArc,
+  props: { theme: 'dark', bands, clusterOf },
+  states: [
+    { name: 'rest', label: 'At rest: every band faint' },
+    { name: 'focused', label: `Cluster ${SHOWN} focused: its band brightens`, state: { focus: SHOWN } },
+    { name: 'star-focused', label: `A star of ${SHOWN} focused: its constellation brightens`, state: { focus: star } },
+  ],
+  budget: { calls: 1 },
+  animated: false,
+});
