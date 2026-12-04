@@ -13,6 +13,7 @@ export { PALETTE, PALETTE_GROUPS } from './palette.ts';
 export type { PaletteName } from './palette.ts';
 export { GLYPH_NAMES, glyphCell, ATLAS, glyphAtlasRaster, madeTextures, meanderRaster, starSpriteRaster } from './textures.ts';
 export type { Raster } from './raster.ts';
+export { deltaE } from './lab.ts';
 
 function colour(theme: Theme, name: string): THREE.Color {
   const hex = (PALETTE[theme] as Record<string, string | undefined>)[name];
@@ -34,8 +35,10 @@ export const look: SharedLook = {
   emissive: { faint: 0.35, glow: 1.25, neon: 3.0 },
   // What blooms is on layer 11 as well as its base layer 0.
   layers: { base: 0, bloom: 11 },
-  // Luminance above 1.0 blooms, so only emissive glow and neon do; text and structure stay crisp.
-  bloom: { threshold: 1.0, smoothing: 0.08, intensity: 1.1 },
+  // Luminance above 0.5 blooms. Emissive scales a colour, and the threshold reads luminance, so a
+  // saturated violet or blue (luminance about 0.2) blooms only at neon, a warm or pale one at glow.
+  // Only objects on the bloom layer bloom at all, so text and structure stay crisp.
+  bloom: { threshold: 0.5, smoothing: 0.15, intensity: 1.6 },
   defaults: { reduced: false, tier: 'high', theme: 'dark' },
   textures: sharedTextures,
   effects,
