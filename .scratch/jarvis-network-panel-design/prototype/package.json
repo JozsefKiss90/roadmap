@@ -6,7 +6,12 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "dev": "vite",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "build:asset": "node scripts/build.mjs",
+    "capture": "node scripts/capture.mjs",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

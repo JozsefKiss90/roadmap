@@ -1,0 +1,111 @@
+/* The asset prototype's HUD. Colours come only from the shared look, as custom properties the page sets (--ui-ink, ...). */
+:root {
+  font-family: system-ui, sans-serif;
+  background: var(--stage);
+  color: var(--ui-ink);
+}
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.stage {
+  position: fixed !important;
+  inset: 0;
+}
+.hud {
+  position: fixed;
+  background: color-mix(in srgb, var(--ui-panel) 82%, transparent);
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.hud-title {
+  top: 16px;
+  left: 16px;
+  max-width: 340px;
+}
+.hud-title h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.hud-title p {
+  margin: 0;
+}
+.code {
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+}
+.version {
+  color: var(--ui-muted);
+  margin-top: 4px !important;
+}
+.status {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.status-approved {
+  color: var(--ui-approved);
+}
+.status-in-review {
+  color: var(--ui-review);
+}
+.status-changes-requested {
+  color: var(--ui-changes);
+}
+.status-not-started {
+  color: var(--ui-not-started);
+}
+.hud-controls {
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.label {
+  color: var(--ui-muted);
+  min-width: 44px;
+}
+.hud button {
+  font: inherit;
+  color: var(--ui-ink);
+  background: transparent;
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.hud button[aria-pressed='true'] {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+.hud button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+output {
+  min-width: 140px;
+  text-align: center;
+}
+output small {
+  color: var(--ui-muted);
+}
+.problem {
+  padding: 24px;
+}
