@@ -70,14 +70,14 @@ const survey = () => {
     controlsInside: inside(box(document.querySelector('.g-ctl'))),
     word: document.querySelector('.g-word .w')?.textContent, wordInside: inside(box(document.querySelector('.g-word'))),
     hint: document.querySelector('.g-hint')?.textContent, hintInside: inside(box(document.querySelector('.g-hint'))),
-    header: document.querySelector('.rh h2')?.textContent, meta: document.querySelector('.rh .meta')?.textContent,
+    header: document.querySelector('[data-region=centre] .rh h2')?.textContent, meta: document.querySelector('[data-region=centre] .rh .meta')?.textContent,
     neon: getComputedStyle(document.querySelector('.g-ctl')).getPropertyValue('--hud-neon').trim(),
-    headerInk: getComputedStyle(document.querySelector('.rh h2')).color,
+    headerInk: getComputedStyle(document.querySelector('[data-region=centre] .rh h2')).color,
   };
   // text sizes: every element that holds its own visible text, in the panel (stand-in tags are scaffolding, not the design)
   const small = [];
   let min = Infinity;
-  for (const el of document.querySelectorAll('.region *')) {
+  for (const el of document.querySelectorAll('[data-region=centre] *')) {
     if (el.closest('.si-tags, svg')) continue;
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!own) continue;

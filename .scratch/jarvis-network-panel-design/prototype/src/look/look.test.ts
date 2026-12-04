@@ -27,9 +27,10 @@ test('a colour the look does not name is refused', () => {
 test('colours are named only in src/look/', () => {
   const lookDir = path.join(prototypeDir, 'src', 'look');
   const colourLiteral = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?)\(|\b0x[0-9a-fA-F]{6}\b/;
-  const offenders = ['src', 'pages', 'scripts']
+  const versionsDir = path.join(prototypeDir, 'layout', 'versions'); // built Jarvis layout versions (ticket 20): the original's own CSS, inlined
+  const offenders = ['src', 'pages', 'scripts', 'layout']
     .flatMap((dir) => sources(path.join(prototypeDir, dir)))
-    .filter((file) => !file.startsWith(lookDir + path.sep))
+    .filter((file) => !file.startsWith(lookDir + path.sep) && !file.startsWith(versionsDir + path.sep))
     .flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')

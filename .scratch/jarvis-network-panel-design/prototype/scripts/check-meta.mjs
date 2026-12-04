@@ -12,7 +12,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { REGISTRY } from '../src/registry.ts';
-import { builtPathOf, launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { builtPathOf, launchBrowser, openAsset, prototypeDir, viewportOf } from './page.mjs';
 import { COMPOSITION } from '../src/meta/compose.ts';
 import { expectedMode } from './expected.mjs';
 import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/gem.ts';
@@ -108,7 +108,7 @@ try {
         rings: h.heights('L3.1').vertices, halos: h.heights('L3.2').vertices, arcs: h.heights('L7.1').vertices, beams: h.heights('L7.2').vertices,
         // ticket 15: a tier label's text less its numeral chip
         tierLabels: [...document.querySelectorAll('.g-label[data-focus]')].map((b) => [...b.childNodes].filter((n) => !n.classList?.contains('num')).map((n) => n.textContent).join('')), notesLabel: document.querySelector('.g-label[data-wedge="notes"]')?.textContent,
-        header: document.querySelector('.rh h2')?.textContent, meta: document.querySelector('.rh .meta')?.textContent,
+        header: document.querySelector('[data-region=centre] .rh h2')?.textContent, meta: document.querySelector('[data-region=centre] .rh .meta')?.textContent,
         controls: [...document.querySelectorAll('.g-ctl button')].map((b) => b.textContent.trim()),
         word: document.querySelector('.g-word .w')?.textContent, hint: document.querySelector('.g-hint')?.textContent,
       };
@@ -124,7 +124,7 @@ try {
   verdict(['Dim', 'Hide', 'Legend', 'Reset'].every((n) => el.controls.includes(n)), `controls: ${el.controls.join(', ')}`);
   verdict(el.word === 'Galaxy' && /drag to turn/.test(el.hint ?? ''), 'galaxy word and hint');
   let day1 = '';
-  await visit('state=day1', async (page) => { day1 = await page.locator('.rh .meta').textContent(); });
+  await visit('state=day1', async (page) => { day1 = await page.locator('[data-region=centre] .rh .meta').textContent(); });
   verdict(day1 === '0 implemented of 850 tools', `day one counts: "${day1}"`);
 
   // Legend: both columns, every entry, each mapped to a 3D asset present in the scene.
@@ -251,6 +251,8 @@ try {
   const kbd = await visit('', async (page) => {
     const wanted = await page.evaluate(() => [...document.querySelectorAll('.stagebody button:not([disabled])')].map((b) => b.textContent.trim()));
     const reached = new Set();
+    // start the walk at the panel's header (in the Jarvis layout, other regions' controls come first: ticket 20)
+    await page.evaluate(() => { const h = document.querySelector('[data-region=centre] .rh'); h.tabIndex = -1; h.focus(); });
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press('Tab');
       const t = await page.evaluate(() => document.activeElement?.closest('.stagebody') ? document.activeElement.textContent.trim() : null);
@@ -362,7 +364,7 @@ try {
   console.log('Without WebGL');
   const noGl = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-webgl2', '--disable-3d-apis', '--disable-gpu'] });
   try {
-    const context = await noGl.newContext({ viewport: { width: W, height: H }, offline: true });
+    const context = await noGl.newContext({ viewport: viewportOf('meta', W, H), offline: true });
     const page = await context.newPage();
     const errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

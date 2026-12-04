@@ -28,3 +28,5 @@ const out = path.join(dist, `${name}.html`);
 renameSync(path.join(staging, 'pages', 'meta.html'), out);
 rmSync(staging, { recursive: true, force: true });
 console.log(`built dist/${name}.html  ${(statSync(out).size / 1024 / 1024).toFixed(2)} MB${approve ? `  (test only: treats ${approve} as approved)` : ''}`);
+// ticket 20, layout mode (META_LAYOUT, scripts/page.mjs): the checks open the layout's test build as well
+if (process.env.META_LAYOUT && approve) execFileSync(process.execPath, ['layout/build.mjs', '--approve', approve], { cwd: prototypeDir, stdio: 'inherit' });
