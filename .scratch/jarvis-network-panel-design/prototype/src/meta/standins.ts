@@ -13,7 +13,8 @@
 import * as THREE from 'three';
 import type { AssetHandle, AssetState, SharedLook, Theme } from '../contract.ts';
 import { CENTRE_RADIUS_WORLD, hash, polar, RADII, S, type Vec3 } from '../layout/index.ts';
-import { MOUNT_NAME, type MetaContext, type Nodes } from './context.ts';
+import { createMountPoint } from '../assets/l3-galaxy-centre/factory.ts';
+import type { MetaContext, Nodes } from './context.ts';
 
 /** The per-frame state the meta prototype passes: the contract's, plus the reveal's progress. */
 export interface MetaState extends AssetState {
@@ -382,10 +383,8 @@ const centreBoundary: StandIn = (ctx, look, theme, code) => {
 /** L3.4: no geometry at all, only the empty, named mount point with its reserved radius. */
 const galaxyCentre: StandIn = (ctx, look, theme, code) => {
   const kit = new Kit(look, theme, code, polar(2.4, 110, 0));
-  const mount = new THREE.Group();
-  mount.name = MOUNT_NAME;
-  mount.userData = { reservedRadius: CENTRE_RADIUS_WORLD };
-  kit.group.add(mount);
+  kit.group.add(createMountPoint()); // the L3.4 asset's own mount point
+
   return kit.handle();
 };
 

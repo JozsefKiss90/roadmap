@@ -172,6 +172,48 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       });
     },
 
+    /**
+     * What an asset draws (ticket 08): per drawn object its name, type, opacity and numeric or colour
+     * uniforms (colours as hex), and how many visible vertices sit at each planar radius, in whole
+     * layout units.
+     */
+    drawn(code: string) {
+      const part = partOf(code);
+      if (!part) return null;
+      const objects: { name: string; type: string; visible: boolean; opacity: number | null; colour: string | null; uniforms: Record<string, number | string> }[] = [];
+      part.handle.group.traverse((o) => {
+        const m = (o as THREE.Mesh).material as (THREE.Material & { color?: THREE.Color; uniforms?: Record<string, { value: unknown }> }) | undefined;
+        if (!(o as THREE.Mesh).geometry || !m) return;
+        const uniforms: Record<string, number | string> = {};
+        for (const [k, u] of Object.entries(m.uniforms ?? {})) {
+          if (typeof u.value === 'number') uniforms[k] = u.value;
+          else if ((u.value as THREE.Color)?.isColor) uniforms[k] = (u.value as THREE.Color).getHexString();
+        }
+        objects.push({ name: o.name, type: o.type, visible: o.visible, opacity: m.opacity ?? null, colour: m.color?.getHexString() ?? null, uniforms });
+      });
+      const radii: Record<number, number> = {};
+      vertices(part.handle.group, rootOf(code)!, (v) => { const r = Math.round(Math.hypot(v.x, v.z) * 100); radii[r] = (radii[r] ?? 0) + 1; });
+      return { objects, radii };
+    },
+
+    /** Every visible vertex inside the reserved centre anywhere in the panel's world (not only the parts), by object name. */
+    centreScan() {
+      const found: Record<string, number> = {};
+      if (!inner) return found;
+      // vertices() walks a whole subtree, so each object is measured once, with its children hidden
+      const drawn: THREE.Object3D[] = [];
+      inner.world.traverseVisible((o) => { if ((o as THREE.Mesh).geometry) drawn.push(o); });
+      drawn.forEach((o) => {
+        const shown = o.children.map((c) => c.visible);
+        o.children.forEach((c) => (c.visible = false));
+        let n = 0;
+        vertices(o, inner.world, (v) => { if (Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4) n += 1; });
+        o.children.forEach((c, i) => (c.visible = shown[i]!));
+        if (n) found[o.name || o.type] = (found[o.name || o.type] ?? 0) + n;
+      });
+      return found;
+    },
+
     /** Focus, hover, the controls' state and the camera. */
     state() {
       const v = view();
