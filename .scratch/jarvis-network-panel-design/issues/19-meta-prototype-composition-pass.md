@@ -15,3 +15,43 @@
 - [ ] The hover card, labels and legend stay inside the panel bounds
 - [ ] Frame time stays within budget on the low and high tiers
 - [ ] Captures of the composed panel at fixed views are saved for the owner's sign-off
+
+## Comments
+
+**2026-12-04, orchestrator, at the owner gate (after tickets 11 to 18 merged into `jarvis-panel-11-20`).**
+
+### Status
+
+Tickets 05 to 18 are resolved. No asset or effect is `approved` yet, so this ticket waits on the owner. Its first criterion, "every registry entry is approved and drawn by its approved version", is the owner's to meet. Status is left as it is.
+
+### Composition preview
+
+- Every built asset and effect is treated as approved through the test-only override. Run from the prototype folder: `node scripts/capture-composition.mjs`. It builds `dist/meta.approve-test.html` and never `dist/meta.html`.
+- The shots are at the Jarvis region size (808 × 640), in both themes, both tiers and three views: rest, a tool focus, and a tier focus with the legend open.
+- They are in `captures/composition-preview/<theme>--<tier>--<view>.png`.
+
+### Composition problems seen in the preview
+
+1. **DOM overlays crowd the panel edges.**
+   - At rest, the hint ("drag to turn…") sits on the T3 label, and the galaxy word sits just above the T4 label.
+   - With a tool focus, the camera comes close. Then the galaxy word ("TOOL") covers the T4 label and the hint covers T3.
+   - Ticket 15 noted the hint overlap as inherited from the original.
+2. **The open legend covers the top-left tier labels.** In the tier-focus preview, the T6 and T7 chips, and the T7 label's text, show through or behind the legend's edge. The "notes 0" chip abuts the legend's right edge.
+3. **Bloom balance on the high tier.**
+   - The pink neon cartouche rings (L4.1) at the rim, and the pink disc-dust arms (L1.1), are the brightest things in the scene.
+   - The tool stars (L5.1), the subject of the panel, read small and faint against them.
+   - The cartouches are not on the bloom layer, so this is emissive weight, not bloom. Consider toning down L4.1's rest neon and the L1.1 dust, or raising the stars.
+4. **Little difference between tiers.** High and low look nearly the same at this size. Bloom is subtle once it is selective, so check whether it earns its cost.
+5. **Ribbons under a tier focus.** The brightened constellation ribbons (L7.3) draw long violet arcs across the disc, through the reserved-centre area's surroundings and over other wedges. That is busy against the lit wedge. Consider dimming related ribbons outside the focused wedge, or capping their brightness.
+6. **Light theme.**
+   - The scene and the HUD glass stay dark, while the page header and text are light. Ticket 15 kept this on purpose.
+   - The light-theme galaxy word and hint sit on the dark scene.
+   - The L8.1 reticle is hard to see on the asset page's light stage (ticket 14).
+   - Decide one rule for light-theme chrome over a dark scene.
+7. **Interaction between tickets, to verify with real assets:**
+   - The L7 edges do not follow the legend's isolate, because ticket 16 branched before ticket 13.
+   - Check whether the L6.6 to L6.8 marks follow a star when it sinks under focus (ticket 13).
+8. **Registry entries with no version.** The 8 DOM entries are still `not started` with no version: L2.4, L2.5 and L8.3 to L8.8. Ticket 15 restyled them but registered no version, so the owner cannot approve them, and criterion 1 cannot be met as written. Either:
+   - give DOM overlays records (as tickets 17 and 18 did for effects with `defineEffect`); or
+   - rule that criterion 1 covers only 3D assets and effects.
+9. **No free notes in the mock data.** With "notes 0" in the mock data, L5.5 shows only with `#notes=demo` (ticket 12).
