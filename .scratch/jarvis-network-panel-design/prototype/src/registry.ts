@@ -37,6 +37,8 @@ import { meta as l4ClusterCartouche } from './assets/l4-cluster-cartouche/meta.t
 import { meta as l4ConstellationArc } from './assets/l4-constellation-arc/meta.ts';
 // L5
 import { meta as l5ToolStar } from './assets/l5-tool-star/meta.ts';
+import { meta as l5NeedGlyph } from './assets/l5-need-glyph/meta.ts';
+import { meta as l5FreeNote } from './assets/l5-free-note/meta.ts';
 // L6
 import { meta as l6Implemented } from './assets/l6-implemented/meta.ts';
 import { meta as l6Raised } from './assets/l6-raised/meta.ts';
@@ -76,6 +78,8 @@ const BUILT: readonly AnyAssetMeta[] = [
   l4ConstellationArc,
   // L5
   l5ToolStar,
+  l5NeedGlyph,
+  l5FreeNote,
   // L6
   l6Implemented,
   l6Raised,
