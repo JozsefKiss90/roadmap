@@ -144,6 +144,8 @@ try {
     await page.mouse.up();
     await page.waitForFunction((id) => window.metaPanel.state().focus === id, star.id);
     await rest(page);
+    // Under reduced motion the panel is at rest at once; the focus reaches the assets on the next drawn frame.
+    await frame(page);
     foc = await page.evaluate(() => {
       const h = window.metaPanel, s = h.state();
       return { focus: s.focus, target: s.camera.target, distance: s.camera.distance, beams: h.heights('L7.2').vertices, halo: h.heights('L8.2').vertices, word: document.querySelector('.g-word .w').textContent, label: h.boxes().focusLabel, stage: h.boxes().stage, hash: location.hash };
@@ -153,7 +155,7 @@ try {
   verdict(inside(hov.b?.hover.box, hov.b?.stage), 'the hover card stays inside the panel');
   verdict(tierHover === 'T3', 'hovering a tier label hovers its tier');
   verdict(foc.focus && foc.beams > 0 && foc.halo > 0 && foc.word === 'Tool' && foc.label.shown && foc.hash.includes('focus='),
-    'clicking a star focuses it: beams, focus halo, focus label, galaxy word "Tool", focus in the fragment');
+    `clicking a star focuses it: beams, focus halo, focus label, galaxy word "Tool", focus in the fragment (focus ${foc.focus}, beams ${foc.beams}, halo ${foc.halo}, word "${foc.word}", label ${foc.label?.shown}, hash ${foc.hash})`);
   verdict(Math.hypot(foc.target[0], foc.target[2]) > 0.3 && foc.distance <= 13.01, `the camera flies to the focus (target ${foc.target.map((v) => v.toFixed(2)).join(', ')}, distance ${foc.distance.toFixed(2)})`);
 
   // Flights and the reveal, with motion.
