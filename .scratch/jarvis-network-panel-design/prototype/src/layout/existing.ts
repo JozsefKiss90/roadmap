@@ -39,8 +39,9 @@ export const STAR_Y = 0.012;
 /** World height of the old cluster point marks at the rim. */
 export const CLUSTER_Y = 0.01;
 
-/** Fixed radii of the existing drawing, in layout units. */
+/** Fixed radii of the drawing, in layout units: the existing ones, then the new sigil ring. */
 export const RADII = {
+  sigilRing: 462,                        // new: the bezel ring of numerals and zodiac signs
   plateInner: 70, plateOuter: 440,       // tier plates (annulus)
   cellInner: 400, cellOuter: 426,        // recessed cluster cells at the rim
   clusterMark: 432,                      // the old cluster point marks
