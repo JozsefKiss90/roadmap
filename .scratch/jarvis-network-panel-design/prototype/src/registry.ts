@@ -19,6 +19,8 @@ import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
 // L2
 // L3
 // L4
+import { meta as l4ClusterCartouche } from './assets/l4-cluster-cartouche/meta.ts';
+import { meta as l4ConstellationArc } from './assets/l4-constellation-arc/meta.ts';
 // L5
 // L6
 // L7
@@ -36,6 +38,8 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L2
   // L3
   // L4
+  l4ClusterCartouche,
+  l4ConstellationArc,
   // L5
   // L6
   // L7

@@ -16,6 +16,7 @@ import type { AssetRecord } from '../registry.ts';
 import type { MetaContext } from './context.ts';
 import { STAND_INS as I } from './standins.ts';
 import type { StandIn } from './standins.ts';
+import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose.ts';
 
 export type { MetaState } from './standins.ts';
 export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
@@ -62,8 +63,8 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L3.3', standIn: I.centreBoundary },
   { code: 'L3.4', standIn: I.galaxyCentre },
   // L4 constellations at the rim
-  { code: 'L4.1', standIn: I.clusterCartouche },
-  { code: 'L4.2', standIn: I.constellationArc },
+  { code: 'L4.1', standIn: I.clusterCartouche, props: cartoucheProps },
+  { code: 'L4.2', standIn: I.constellationArc, props: arcProps },
   // L5 kinds
   { code: 'L5.1', standIn: I.toolStar },
   { code: 'L5.2', standIn: I.needGlyph },
