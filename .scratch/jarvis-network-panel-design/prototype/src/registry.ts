@@ -44,6 +44,9 @@ import { meta as l6Catalogued } from './assets/l6-catalogued/meta.ts';
 import { meta as l6Faint } from './assets/l6-faint/meta.ts';
 import { meta as l6Retired } from './assets/l6-retired/meta.ts';
 // L7
+import { meta as l7ServeArcs } from './assets/l7-serve-arcs/meta.ts';
+import { meta as l7FocusBeams } from './assets/l7-focus-beams/meta.ts';
+import { meta as l7ConstellationRibbons } from './assets/l7-constellation-ribbons/meta.ts';
 // L8
 // L9
 
@@ -83,6 +86,9 @@ const BUILT: readonly AnyAssetMeta[] = [
   l6Faint,
   l6Retired,
   // L7
+  l7ServeArcs,
+  l7FocusBeams,
+  l7ConstellationRibbons,
   // L8
   // L9
 ];

@@ -17,6 +17,8 @@ import type { MetaContext } from './context.ts';
 import { STAND_INS as I } from './standins.ts';
 import type { StandIn } from './standins.ts';
 import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose.ts';
+import { constellationRibbons } from '../assets/l7-constellation-ribbons/ribbons.ts';
+import { relatedOf } from '../assets/l7-focus-beams/hood.ts';
 
 export type { MetaState } from './standins.ts';
 export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
@@ -72,24 +74,24 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L4.1', standIn: I.clusterCartouche, props: cartoucheProps },
   { code: 'L4.2', standIn: I.constellationArc, props: arcProps },
   // L5 kinds
-  { code: 'L5.1', standIn: I.toolStar, carries: ['L6.1', 'L6.3', 'L6.4', 'L6.5'], props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['stars'] }) },
+  { code: 'L5.1', standIn: I.toolStar, carries: ['L6.1', 'L6.3', 'L6.4', 'L6.5'], props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['stars'], related: relatedOf(ctx) }) },
   { code: 'L5.2', standIn: I.needGlyph },
   { code: 'L5.3', standIn: I.clusterIcon },
   { code: 'L5.4', standIn: I.tierIcon },
   { code: 'L5.5', standIn: I.freeNote },
   // L6 status overlays
   { code: 'L6.1', standIn: I.implemented, props: () => ({ sharedWith: 'L5.1' }) },
-  { code: 'L6.2', standIn: I.raised, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['pillars'] }) },
+  { code: 'L6.2', standIn: I.raised, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['pillars'], related: relatedOf(ctx) }) },
   { code: 'L6.3', standIn: I.catalogued, props: () => ({ sharedWith: 'L5.1' }) },
   { code: 'L6.4', standIn: I.faint, props: () => ({ sharedWith: 'L5.1' }) },
-  { code: 'L6.5', standIn: I.retired, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['strikes'] }) },
+  { code: 'L6.5', standIn: I.retired, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['strikes'], related: relatedOf(ctx) }) },
   { code: 'L6.6', standIn: I.inAttention },
   { code: 'L6.7', standIn: I.active },
   { code: 'L6.8', standIn: I.idle },
   // L7 cross-references
-  { code: 'L7.1', standIn: I.serveArcs },
-  { code: 'L7.2', standIn: I.focusBeams },
-  { code: 'L7.3', standIn: I.constellationRibbons },
+  { code: 'L7.1', standIn: I.serveArcs, props: (ctx) => ({ pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
+  { code: 'L7.2', standIn: I.focusBeams, props: (ctx) => ({ neighbourhood: ctx.neighbourhood, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
+  { code: 'L7.3', standIn: I.constellationRibbons, props: (ctx) => ({ ribbons: constellationRibbons(ctx.data, ctx.layout) }) },
   // L8 interaction overlays drawn in 3D
   { code: 'L8.1', standIn: I.hoverReticle },
   { code: 'L8.2', standIn: I.focusHalo },

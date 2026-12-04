@@ -52,6 +52,11 @@ export interface ToolStarProps extends AssetProps {
   replayIgnite?: number;
   /** Draws nothing: the status is drawn by the named asset's shader (the meta prototype's L6.1, L6.3, L6.4). */
   sharedWith?: string;
+  /**
+   * The ids a focus relates to (its one-hop and two-hop neighbourhood, L7.2), or null when nothing
+   * should dim. Under such a focus every other star dims and sinks a little (spec, story 31).
+   */
+  related?: (focus: string) => ReadonlySet<string> | null;
 }
 
 /** What is drawn for one star, read back from the buffers. */
@@ -66,6 +71,8 @@ export interface DrawnForm {
   split: number;
   pillar: boolean;
   strike: boolean;
+  /** 0 as drawn at rest, 1 fully dimmed and sunk (unrelated to the focus). */
+  dimmed: number;
 }
 
 const IGNITE_S = 0.7;
@@ -74,6 +81,9 @@ const SPIN = 0.35; // radians a second
 const HIGHLIGHT = 1.25;
 const STRETCH = 1.3; // the crystal's height over its width
 const PILLAR_WIDTH = 0.012;
+/** Under a focus, an unrelated star keeps this much of its opacity and edge, and of its height. */
+export const UNRELATED = { opacity: 0.3, edge: 0.4, height: 0.65 } as const;
+const DIM_S = 0.35;
 
 /** A non-indexed octahedron with flat face normals and per-vertex barycentrics (for the edges). */
 function crystalGeometry(): THREE.BufferGeometry {
@@ -326,6 +336,8 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const fade = new Float32Array(n).fill(-1); // 1 shown, 0 hidden; -1 before the first frame
   const pillarOf = new Uint8Array(n);
   const strikeOf = new Uint8Array(n);
+  const dimOf = new Float32Array(n).fill(-1); // 0 at rest, 1 dimmed and sunk; -1 before the first frame
+  let focusSeen: string | null = null, related: ReadonlySet<string> | null = null;
   let clock = 0, replayClock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -347,6 +359,8 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     }
     pillarIds.length = 0;
     strikeIds.length = 0;
+    const focus = state.focus ?? '';
+    if (focus !== focusSeen) { focusSeen = focus; related = focus && props.related ? props.related(focus) : null; }
     for (let i = 0; i < n; i++) {
       const star = stars[i]!;
       const node: NodeState | undefined = nodes[star.id];
@@ -367,20 +381,25 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const on = state.hover === star.id || state.focus === star.id;
       const authority = gain ? 1 + gain * ((star.authority ?? 0.5) - 0.5) : 1;
       const size = STAR_RADIUS * form.scale * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
-      const at = polar(star.a, star.r, starHeight(status, star.spread, { raise }));
+      // under a focus, stars outside its neighbourhood dim and sink
+      const dimTarget = related && !related.has(star.id) ? 1 : 0;
+      if (dimOf[i]! < 0 || reduced) dimOf[i] = dimTarget;
+      else dimOf[i] = dimTarget > dimOf[i]! ? Math.min(dimTarget, dimOf[i]! + dt / DIM_S) : Math.max(dimTarget, dimOf[i]! - dt / DIM_S);
+      const d = ease(dimOf[i]!);
+      const at = polar(star.a, star.r, starHeight(status, star.spread, { raise }) * (1 - (1 - UNRELATED.height) * d));
       const visible = size > 0 && revealK > 0;
       pillarOf[i] = visible && form.pillar ? 1 : 0;
       strikeOf[i] = visible && form.strike ? 1 : 0;
       if (starMesh) {
         if (visible) starMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
         else starMesh.setMatrixAt(i, ZERO);
-        aForm!.setXYZW(i, status, form.edge, form.opacity * fade[i]!, form.split);
+        aForm!.setXYZW(i, status, form.edge * (1 - (1 - UNRELATED.edge) * d), form.opacity * fade[i]! * (1 - (1 - UNRELATED.opacity) * d), form.split);
         aLife!.setXYZW(i, Math.sin(Math.PI * igniteK) * (igniteK < 1 ? 1 : 0), seedOf(star.id), on ? 1 : 0, catalogued === 'dim' && status === 0 ? 1 : 0);
       }
       if (pillarMesh && pillarOf[i]) {
         const k = pillarIds.length;
         pillarMesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.set(1, at[1], 1)));
-        aFade!.setX(k, fade[i]! * ease(igniteK));
+        aFade!.setX(k, fade[i]! * ease(igniteK) * (1 - (1 - UNRELATED.opacity) * d));
         pillarIds.push(star.id);
       }
       if (strikeMesh && strikeOf[i]) {
@@ -418,7 +437,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     return {
       id, status: aForm!.getX(i) as StarStatus, at: [p.x, p.y, p.z], scale,
       edge: aForm!.getY(i), opacity: aForm!.getZ(i), split: aForm!.getW(i),
-      pillar: pillarOf[i] === 1, strike: strikeOf[i] === 1,
+      pillar: pillarOf[i] === 1, strike: strikeOf[i] === 1, dimmed: Math.max(0, dimOf[i]!),
     };
   }
   group.userData.formOf = formOf;
