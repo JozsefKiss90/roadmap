@@ -20,8 +20,8 @@ export const ICON_VIEWS: readonly CameraView[] = [
 export const meta = defineAsset<ClusterIconProps>({
   id: 'l5-cluster-icon',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createClusterIcon,
   props: { theme: 'dark', cluster: ICON_CLUSTER, lit: true },
   states: [

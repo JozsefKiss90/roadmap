@@ -19,8 +19,8 @@ const at = cartouches.find((c) => c.id === SHOWN)!.world;
 export const meta = defineAsset<ClusterCartoucheProps>({
   id: 'l4-cluster-cartouche',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },
   states: [

@@ -58,20 +58,20 @@ test('the owner sent the tool star (with the looks its shader draws) to v2 and a
   }
 });
 
-/** The owner's three adjustments before ticket 19 closes (2026-12-04): new versions, in review, until the owner approves. */
+/** The owner's three adjustments before ticket 19 closed (2026-12-04): new versions, approved by the owner the same day. */
 const ADJUSTED: Record<string, string> = { 'L4.1': 'v2', 'L5.3': 'v2', 'L2.1': 'v3', 'L5.4': 'v3', 'L1.4': 'v2' };
 
-test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidian arch) are new versions, in review until approved", () => {
+test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidian arch) are new versions, approved (2026-12-04)", () => {
   for (const [code, version] of Object.entries(ADJUSTED)) {
     const record = resolveAsset(code);
     assert.equal(record.version, version, code);
-    assert.ok(record.status === 'in review' || (record.status === 'approved' && record.approvedVersion === version), `${code}: ${record.status}`);
-    if (record.status === 'in review') assert.equal(record.approvedVersion, null, code);
+    assert.equal(record.status, 'approved', code);
+    assert.equal(record.approvedVersion, version, code);
   }
 });
 
-test('every other 3D asset and every effect is approved at its version: no stand-in is left but the adjusted ones', () => {
-  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom' && !(r.code in ADJUSTED))) {
+test('every 3D asset and every effect is approved at its version: no stand-in is left', () => {
+  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) {
     assert.equal(record.status, 'approved', record.id);
     assert.equal(record.approvedVersion, record.version, record.id);
   }

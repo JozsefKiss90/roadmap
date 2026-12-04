@@ -10,8 +10,8 @@ const layout = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<TierPlateProps>({
   id: 'l2-tier-plate',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createTierPlate,
   props: { theme: 'dark', wedges: layout.wedges },
   states: [

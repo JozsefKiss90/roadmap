@@ -141,14 +141,15 @@ test('nothing is drawn inside the reserved centre, and the Galaxy Centre is an e
 });
 
 test('plane-policy stand-ins (plates, borders, sigils, rings, cartouches) sit on y = 0', () => {
-  const parts = composeScene(ctx, look, { theme: 'dark' });
+  // every asset is approved now, so the stand-ins are built directly from the composition list
   for (const code of ['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1']) {
-    const part = parts.find((p) => p.record.code === code)!;
-    part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });
-    const top = Math.max(...vertices(part.handle.group).map((v) => v.y));
+    const entry = COMPOSITION.find((e) => e.code === code)!;
+    const handle = entry.standIn(ctx, look, 'dark', code);
+    handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });
+    const top = Math.max(...vertices(handle.group).map((v) => v.y));
     assert.ok(Math.abs(top) <= 0.005, `${code} top at y = ${top}`);
+    handle.dispose();
   }
-  parts.forEach((part) => part.handle.dispose());
 });
 
 test('an asset whose real factory also draws other assets\' looks waits for all of them to be approved', () => {

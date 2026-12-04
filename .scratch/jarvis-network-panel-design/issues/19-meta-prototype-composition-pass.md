@@ -4,17 +4,17 @@
 
 **Blocked by:** 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] No stand-in is left: every registry entry is approved and drawn by its approved version
-- [ ] Every legend entry maps to a 3D asset present in the scene; every element in the preserve list is present
-- [ ] Every P-policy asset sits at y = 0; S-policy elements stay inside their spread bound, arc and band
-- [ ] Positions are the same across two loads
-- [ ] Nothing renders or picks inside the reserved centre radius; the mount point exists
-- [ ] Catalogued Hide hides catalogued stars except the focus; Escape and R behave as before
-- [ ] The hover card, labels and legend stay inside the panel bounds
-- [ ] Frame time stays within budget on the low and high tiers
-- [ ] Captures of the composed panel at fixed views are saved for the owner's sign-off
+- [x] No stand-in is left: every registry entry is approved and drawn by its approved version
+- [x] Every legend entry maps to a 3D asset present in the scene; every element in the preserve list is present
+- [x] Every P-policy asset sits at y = 0; S-policy elements stay inside their spread bound, arc and band
+- [x] Positions are the same across two loads
+- [x] Nothing renders or picks inside the reserved centre radius; the mount point exists
+- [x] Catalogued Hide hides catalogued stars except the focus; Escape and R behave as before
+- [x] The hover card, labels and legend stay inside the panel bounds
+- [x] Frame time stays within budget on the low and high tiers
+- [x] Captures of the composed panel at fixed views are saved for the owner's sign-off
 
 ## Comments
 
@@ -94,3 +94,27 @@ Tickets 05 to 18 are resolved. No asset or effect is `approved` yet, so this tic
 - **check-meta-18:** "the reveal lasts 1.5 to 2.5 s" failed at 2.55 s, which is wall-clock time. The reveal's clock advances at most 100 ms per frame, by design, so under the headless software renderer (about 10 fps) it stretches rather than skipping steps. The check now subtracts the time frames spent over 100 ms. Measured: 2037 ms on the reveal's clock, 2555 ms wall.
 - **For the owner:** in the legend, the tier icon ("Tier, its wedge") reads faint at legend size (`captures/composition-preview/dark--high--focus-tier-legend.png`).
 - **Suite:** typecheck passes; 315 tests pass; build, all 531 asset checks, the direction sheet, `check-meta` and `check-meta-05` to `-18` all pass; the original's checksums are unchanged.
+
+**2026-12-04, orchestrator, closed: the owner approved the three adjustments and closed the ticket.**
+
+- **Approved:** L4.1 and L5.3 at v2, L2.1 and L5.4 at v3, L1.4 at v2. Every registry entry is now approved at its version: the 34 3D assets, the 5 effects and the 8 DOM overlays. The shipped `dist/meta.html` draws no stand-in. `src/registry.test.ts` checks this, as does `check-meta.mjs` ("stand-ins: none").
+- **Criteria, and the checks that measure them:**
+  - Legend entries and the preserve list: `check-meta-16` and `check-meta`.
+  - Plane and spread policies: `check-meta` and `src/meta/compose.test.ts`.
+  - Same positions across two loads, and the reserved centre and mount point: `check-meta` and `compose.test.ts`.
+  - Catalogued Hide, Escape and R: `check-meta` and `check-meta-14`.
+  - Overlays inside the panel: `check-meta-15` and `check-meta-16`.
+  - Frame time on both tiers: `check-meta-17`.
+  - Captures for sign-off: `captures/meta/` (recaptured on the approved build) and `captures/composition-preview/`.
+- **Suite on the approved state:** typecheck passes; 315 tests pass; build, all 531 asset checks, the direction sheet, `check-meta` and `check-meta-05` to `-18` all pass; the original's checksums are unchanged.
+- **Test change:** with nothing left unapproved, the plane-policy stand-in test in `compose.test.ts` now builds the stand-ins directly from `COMPOSITION`.
+- **Composition notes still open.** The owner closed the ticket with these from the preview list above not acted on:
+  - item 1, overlays crowding the panel edges (the hint over the T3 label, the galaxy word near T4);
+  - item 2, the open legend covering the T6 and T7 labels;
+  - item 4, little visible difference between the tiers;
+  - item 5, busy ribbons under a tier focus;
+  - item 6, the rule for light-theme chrome over the dark scene;
+  - item 7a, the L7 edges not following the legend's isolate;
+  - item 9, no free notes in the mock data;
+  - the faint tier icon in the legend.
+  - Item 3, bloom balance, changed with the green stars, the gems and the removal of the disc dust.
