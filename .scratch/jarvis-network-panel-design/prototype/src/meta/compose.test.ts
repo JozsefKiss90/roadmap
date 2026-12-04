@@ -133,3 +133,13 @@ test('plane-policy stand-ins (plates, borders, sigils, rings, cartouches) sit on
   }
   parts.forEach((part) => part.handle.dispose());
 });
+
+test('an asset whose real factory also draws other assets\' looks waits for all of them to be approved', () => {
+  // The tool star's shader draws the implemented, catalogued, faint and retired looks (L6.1, L6.3, L6.4, L6.5).
+  const modeOf = (approve: string[], code: string) =>
+    composeScene(ctx, look, { theme: 'dark', approve }).find((p) => p.record.code === code)!.mode;
+  assert.equal(modeOf(['L5.1'], 'L5.1'), 'stand-in', 'approving the star alone must not ship four unapproved looks');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L5.1'), 'stand-in', 'retired is still in review');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'], 'L5.1'), 'real');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'], 'L6.1'), 'real');
+});

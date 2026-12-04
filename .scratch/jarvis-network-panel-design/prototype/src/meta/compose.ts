@@ -36,6 +36,12 @@ export interface CompositionEntry {
   background?: true;
   /** What is drawn while the asset is not approved. */
   standIn: StandIn;
+  /**
+   * Other assets whose look this entry's real factory also draws (the tool star's shader draws the
+   * implemented, catalogued, faint and retired looks). The entry is drawn for real only once it and
+   * every asset it carries are approved, so no unapproved look ships inside an approved one.
+   */
+  carries?: readonly string[];
   /** Extra props the real factory is built with, from the data and layout (positions, ids, edges). */
   props?: (ctx: MetaContext) => Record<string, unknown>;
 }
@@ -66,7 +72,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L4.1', standIn: I.clusterCartouche, props: cartoucheProps },
   { code: 'L4.2', standIn: I.constellationArc, props: arcProps },
   // L5 kinds
-  { code: 'L5.1', standIn: I.toolStar, props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['stars'] }) },
+  { code: 'L5.1', standIn: I.toolStar, carries: ['L6.1', 'L6.3', 'L6.4', 'L6.5'], props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['stars'] }) },
   { code: 'L5.2', standIn: I.needGlyph },
   { code: 'L5.3', standIn: I.clusterIcon },
   { code: 'L5.4', standIn: I.tierIcon },
@@ -101,7 +107,8 @@ export interface ComposedPart {
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   return COMPOSITION.map((entry) => {
     const record = resolveAsset(entry.code);
-    const mode = resolveMode(record, options.approve) === 'real' ? 'real' : 'stand-in';
+    const isReal = (r: AssetRecord) => resolveMode(r, options.approve) === 'real';
+    const mode = isReal(record) && (entry.carries ?? []).every((code) => isReal(resolveAsset(code))) ? 'real' : 'stand-in';
     const handle = mode === 'real'
       ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme: options.theme }, look)
       : entry.standIn(ctx, look, options.theme, record.code);
