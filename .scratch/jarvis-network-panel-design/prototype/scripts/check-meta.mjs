@@ -46,6 +46,8 @@ async function visit(fragment, inspect, { id = 'meta', reducedMotion = 'reduce' 
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
 const rest = (page) => page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 10_000 });
+/** Waits for two drawn frames, so the scene reflects the last change. */
+const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const canvasBox = async (page) => page.locator('.galaxy canvas').boundingBox();
 
 try {
@@ -250,16 +252,17 @@ try {
   let cat = {};
   const hide = await visit('', async (page) => {
     const dim = await page.evaluate(() => window.metaPanel.catalogued());
-    const id = await page.evaluate(() => window.metaPanel.free().elements.find((e) => e.kind === 'tool' && e.base < 0.1 && window.metaPanel.state && true).id);
-    const catalogued = await page.evaluate((x) => window.metaPanel.free().elements.filter((e) => e.kind === 'tool').map((e) => e.id).filter((t) => t === x), id);
-    await page.evaluate((x) => { location.hash = `focus=${encodeURIComponent(x)}`; }, catalogued[0]);
-    await page.waitForFunction((x) => window.metaPanel.state().focus === x, catalogued[0]);
+    const sample = dim.sample;
+    await page.evaluate((x) => { location.hash = `focus=${encodeURIComponent(x)}`; }, sample);
+    await page.waitForFunction((x) => window.metaPanel.state().focus === x, sample);
     await page.getByRole('button', { name: 'Hide' }).click();
+    await frame(page);
     const hidden = await page.evaluate(() => window.metaPanel.catalogued());
     const legendText = await page.evaluate(() => [...document.querySelectorAll('.g-legend .li')].map((x) => x.textContent).join('|'));
     await page.getByRole('button', { name: 'Dim' }).click();
+    await frame(page);
     const back = await page.evaluate(() => window.metaPanel.catalogued());
-    cat = { dim, hidden, back, legendText, focus: catalogued[0] };
+    cat = { dim, hidden, back, legendText, focus: sample };
   });
   verdict(clean(hide) && cat.dim.total > 0 && cat.dim.shown === cat.dim.total, `Dim: all ${cat.dim.total} catalogued stars drawn faint`);
   verdict(cat.hidden.shown === 1 && cat.hidden.focusShown, `Hide: only the focused catalogued star stays (${cat.hidden.shown} of ${cat.hidden.total} shown)`);

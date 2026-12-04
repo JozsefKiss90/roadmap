@@ -29,6 +29,12 @@ Run from this folder, after `npm install`.
 glyph's atlas cell and UV rect (v up). The textures are rasterised from vector paths in plain code: no canvas,
 no font, no network.
 
+- `npm run build:meta`: the meta prototype, one offline single-file page, `dist/meta.html`.
+- `npm run check:meta`: builds it (and the test-only `dist/meta.approve-test.html`), then checks ticket 04's
+  acceptance list in Playwright, offline: registry and stand-ins, every preserved element, keys, Hide, the
+  centre, placement, theme, the SVG fallback without WebGL, and the original prototype's checksums.
+- `npm run capture:meta`: PNGs of the meta prototype in both themes into `captures/meta/`.
+
 An asset page's fragment: `#state=<name>&view=<name>&theme=dark|light&reduced=0|1&tier=high|low`.
 Its ready signal is `html[data-ready="true"]`; its test hook is `window.assetPage` (`src/asset-pages/hook.ts`).
 
@@ -67,3 +73,19 @@ Only the owner sets `status: 'approved'` (with `approvedVersion` equal to `versi
 - Colours are named only in `src/look/`.
 - Tests check measured facts, never pixels.
 - Only the owner sets an asset to `approved`. Agents leave each asset at `in review`.
+
+## The meta prototype
+
+`pages/meta.html` and `src/meta/`: vanilla three.js, the network panel region alone at its Jarvis size (808 × 640).
+Fragment: `#state=mock|day1&cat=dim|hide&focus=<id>&legend=on&theme=light|dark&tags=off`. Ready signal
+`html[data-ready="true"]`; read-only test hook `window.metaPanel` (`src/meta/hook.ts`).
+
+Every 3D asset is one line of `COMPOSITION` in `src/meta/compose.ts`. Until its registry record is `approved` at
+its approved version, the page draws the line's grey stand-in (`src/meta/standins.ts`), tagged "<code> stand-in".
+Once approved, it builds the real factory with `{ ...meta.props, ...entry.props?.(ctx), theme }`. An asset that
+needs data adds `props: (ctx) => ({ ... })` to its own line; `ctx` (`src/meta/context.ts`) holds the layout, the
+cartouches, the sigils and `elements(nodes)` and `worldOf(id, nodes)` for the placed stars, needs and notes.
+Each frame, every asset's `update(dt, state)` gets reduced, tier, hover and focus (a node or tier id), isolate,
+nodes (as sceneState() encodes them) and `reveal` (0 to 1). An instanced pick target names its elements in
+`userData.ids[instanceId]`, any other in `userData.id`. `node scripts/build-meta.mjs --approve <ids>` builds a
+test-only page that treats those ids as approved; the shipped `dist/meta.html` never does.

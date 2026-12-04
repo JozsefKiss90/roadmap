@@ -96,7 +96,7 @@ export function metaContext(data: MetaData): MetaContext {
 
   return {
     data, layout, nodes, cartouches, sigils, notes, wedges,
-    kindOf: (id) => kinds.get(id) ?? (id === 'notes' ? null : null),
+    kindOf: (id) => kinds.get(id) ?? null,
     status, live,
     sceneNodes(state, cat, focus) {
       const out: Nodes = {};

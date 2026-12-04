@@ -10,7 +10,7 @@
  * html[data-ready="true"].
  */
 import mock from '../data/mock.json';
-import { metaContext, type Catalogued, type DataState, type MetaData } from './context.ts';
+import { metaContext, type MetaData } from './context.ts';
 import { installHook } from './hook.ts';
 import { chrome, fallbackNetwork, headerMeta, hoverHtml, model, wedgeLabel, type PanelView } from './overlays.ts';
 import { createPanel } from './panel.ts';
@@ -136,4 +136,3 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.dataset.ready = 'true';
 }));
 
-export type { Catalogued, DataState };

@@ -59,8 +59,10 @@ function placed(group: THREE.Object3D, root: THREE.Object3D): { id: string; at: 
       const mesh = o as THREE.InstancedMesh;
       for (let k = 0; k < mesh.count; k++) {
         mesh.getMatrixAt(k, m);
+        // a hidden instance is scaled to zero; decompose() would report scale 1 for it, so read the column
+        const scaled = Math.hypot(m.elements[0]!, m.elements[1]!, m.elements[2]!) > 0;
         new THREE.Matrix4().multiplyMatrices(local, m).decompose(p, q, s);
-        out.push({ id: ids[k]!, at: [p.x, p.y, p.z], shown: o.visible && s.x > 0 });
+        out.push({ id: ids[k]!, at: [p.x, p.y, p.z], shown: o.visible && scaled });
       }
     } else if (typeof o.userData.id === 'string') {
       const anchor = o.userData.anchor as Vec3 | undefined;
@@ -186,7 +188,7 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       const star = partOf('L5.1');
       const drawn = star ? placed(star.handle.group, inner!.world).filter((e) => set.has(e.id)) : [];
       const shown = drawn.filter((e) => e.shown);
-      return { total: ids.length, drawn: drawn.length, shown: shown.length, focusShown: shown.some((e) => e.id === v.focus) };
+      return { total: ids.length, drawn: drawn.length, shown: shown.length, focusShown: shown.some((e) => e.id === v.focus), sample: ids[0] ?? null };
     },
 
     /** Screen boxes of the panel and its overlays (client pixels). */

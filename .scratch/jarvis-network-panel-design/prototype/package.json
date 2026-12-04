@@ -12,6 +12,9 @@
     "build:asset": "node scripts/build.mjs",
     "capture": "node scripts/capture.mjs",
     "check": "node scripts/check.mjs",
+    "build:meta": "node scripts/build-meta.mjs",
+    "check:meta": "node scripts/check-meta.mjs",
+    "capture:meta": "node scripts/capture-meta.mjs",
     "direction-sheet": "node scripts/direction-sheet.mjs"
   },
   "dependencies": {
