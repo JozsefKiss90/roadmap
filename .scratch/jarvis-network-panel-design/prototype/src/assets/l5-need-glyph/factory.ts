@@ -10,7 +10,8 @@
  * States: hollow, filling, filled, hover, focused, dimmed. A need's status comes from the frame's
  * scene state (`nodes[id].status`, 1 when an implemented tool serves it); without one, from its
  * place's `served`. Dimmed: while `isolate` names something other than this need or the need kind
- * ('need' or 'L5.2').
+ * ('need' or 'L5.2'). The live legend (ticket 16, legend-match.ts): the Need entry hovered highlights
+ * every need; another entry hovered recedes them, and isolated dims them as before.
  *
  * Every need sits at its layout place at NEED_Y plus its y-spread, never more. `userData.ids` names
  * the instances for picking; `group.userData.probe()` reports what is drawn, read back from the
@@ -19,6 +20,7 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { NEED_Y, polar, type Vec3 } from '../../layout/index.ts';
+import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
 import { billboardGlsl, edgeGlsl, facetedGeometry } from './facets.ts';
 import { ankhFacets, CORE_CENTRE, FILL_S, NEED_SIZE } from './form.ts';
 
@@ -166,6 +168,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   let clock = 0, replayClock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  const legend = legendRecorder();
 
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
@@ -179,7 +182,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
       replayClock += dt;
       if (replayClock >= props.replayFill) { replayClock = 0; replay = true; }
     }
-    const isolate = state.isolate ?? null;
+    legend.begin();
     for (let i = 0; i < n; i++) {
       const need = needs[i]!;
       const node = nodes[need.id];
@@ -193,17 +196,20 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
       } else if (fill[i]! > want) fill[i] = Math.max(0, fill[i]! - (2 * dt) / FILL_S);
       flash[i] = reduced ? 0 : Math.max(0, flash[i]! - dt / FLASH_S);
       const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
-      const on = state.hover === need.id || state.focus === need.id;
-      const dim = isolate !== null && isolate !== need.id && isolate !== 'need' && isolate !== 'L5.2';
+      const look = legendLook(state, { id: need.id, kind: 'need', code: 'L5.2' });
+      if (revealK > 0) legend.note(need.id, look);
+      const on = state.hover === need.id || state.focus === need.id || look.lit;
+      const dim = look.level > 0;
       dimmed[i] = dim ? 1 : 0;
       const size = NEED_SIZE * (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK));
       const at = polar(need.a, need.r, NEED_Y + need.spread);
       if (revealK > 0) mesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
       else mesh.setMatrixAt(i, ZERO);
-      const edge = (dim ? DIM.edge : 1) * (0.75 + 0.25 * fill[i]!);
-      aForm.setXYZW(i, fill[i]!, edge, dim ? DIM.opacity : 1, Math.sin((Math.PI / 2) * flash[i]!));
+      const edge = (look.level === 2 ? DIM.edge : look.level === 1 ? LEGEND_FADE[1] * 1.5 : 1) * (0.75 + 0.25 * fill[i]!);
+      aForm.setXYZW(i, fill[i]!, edge, look.level === 2 ? DIM.opacity : look.level === 1 ? 0.55 : 1, Math.sin((Math.PI / 2) * flash[i]!));
       aLife.setXY(i, seedOf(need.id), on ? 1 : 0);
     }
+    legend.end();
     mesh.instanceMatrix.needsUpdate = true;
     aForm.needsUpdate = true;
     aLife.needsUpdate = true;
@@ -226,6 +232,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   group.userData.probe = () => ({
     kind: 'need', count: n, calls: 1, size: NEED_SIZE, base: NEED_Y,
     needs: ids.map((id) => needOf(id)!),
+    legend: legend.report(),
   });
 
   return {

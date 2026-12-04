@@ -18,10 +18,15 @@
  *
  * Each instanced mesh names its elements in `userData.ids`; `group.userData.formOf(id)` reports
  * what is drawn for a star, read back from the instance buffers, for tests.
+ *
+ * The live legend (ticket 16, legend-match.ts): a hovered entry that matches a star highlights it as a
+ * hover does; one that does not recedes it, and an isolated entry fades it further (opacity, edges,
+ * pillar) and drops its strike. `group.userData.probe()` reports the last frame's reading.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
+import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
 import { STAR_RADIUS, starForm, starHeight, type StarStatus } from './form.ts';
 
 export type StarPart = 'stars' | 'pillars' | 'strikes';
@@ -329,6 +334,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   let clock = 0, replayClock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  const legend = legendRecorder();
 
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
@@ -347,6 +353,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     }
     pillarIds.length = 0;
     strikeIds.length = 0;
+    legend.begin();
     for (let i = 0; i < n; i++) {
       const star = stars[i]!;
       const node: NodeState | undefined = nodes[star.id];
@@ -364,23 +371,27 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
       const igniteK = Math.min(revealK, clamp01(sinceImplemented[i]! / IGNITE_S));
       const form = starForm(status, { catalogued, raise });
-      const on = state.hover === star.id || state.focus === star.id;
+      const look = legendLook(state, { id: star.id, kind: 'tool', code: 'L5.1', node: { status, live: node?.live ?? 0 } });
+      const dim = LEGEND_FADE[look.level];
+      const on = state.hover === star.id || state.focus === star.id || look.lit;
       const authority = gain ? 1 + gain * ((star.authority ?? 0.5) - 0.5) : 1;
       const size = STAR_RADIUS * form.scale * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
       const at = polar(star.a, star.r, starHeight(status, star.spread, { raise }));
       const visible = size > 0 && revealK > 0;
       pillarOf[i] = visible && form.pillar ? 1 : 0;
       strikeOf[i] = visible && form.strike ? 1 : 0;
+      if (starMesh ? visible : pillarMesh ? pillarOf[i] : strikeOf[i]) legend.note(star.id, look);
+      if (look.level === 2) strikeOf[i] = 0; // isolated away: the strike goes, the faded star stays
       if (starMesh) {
         if (visible) starMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
         else starMesh.setMatrixAt(i, ZERO);
-        aForm!.setXYZW(i, status, form.edge, form.opacity * fade[i]!, form.split);
+        aForm!.setXYZW(i, status, form.edge * dim, form.opacity * fade[i]! * dim, form.split);
         aLife!.setXYZW(i, Math.sin(Math.PI * igniteK) * (igniteK < 1 ? 1 : 0), seedOf(star.id), on ? 1 : 0, catalogued === 'dim' && status === 0 ? 1 : 0);
       }
       if (pillarMesh && pillarOf[i]) {
         const k = pillarIds.length;
         pillarMesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.set(1, at[1], 1)));
-        aFade!.setX(k, fade[i]! * ease(igniteK));
+        aFade!.setX(k, fade[i]! * ease(igniteK) * dim);
         pillarIds.push(star.id);
       }
       if (strikeMesh && strikeOf[i]) {
@@ -389,6 +400,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
         strikeIds.push(star.id);
       }
     }
+    legend.end();
     if (starMesh) {
       starMesh.instanceMatrix.needsUpdate = true;
       aForm!.needsUpdate = true;
@@ -422,6 +434,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     };
   }
   group.userData.formOf = formOf;
+  group.userData.probe = () => ({ legend: legend.report() });
 
   return {
     group,

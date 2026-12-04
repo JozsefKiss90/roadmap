@@ -20,10 +20,15 @@
  * The meta prototype builds one kind per composition line (`kinds: ['attention']`); an asset page may
  * build all three, and the tool star under them (`withStars`) for context. Each overlay mesh names
  * its elements in `userData.ids`; `group.userData.probe()` reports what is drawn, for tests.
+ *
+ * The live legend (ticket 16, legend-match.ts): a mark follows its tool. While a legend entry that
+ * does not match the tool is isolated, the mark is left out (the star under it fades); a hovered
+ * entry draws every mark as it is. `probe().legend` reports the last frame's reading.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetHandle, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
+import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { createToolStar } from '../l5-tool-star/factory.ts';
 import { STAR_RADIUS, starHeight, type StarStatus } from '../l5-tool-star/form.ts';
 
@@ -267,6 +272,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
   setTheme(props.theme);
 
   const marks: LiveMark[] = [];
+  const legend = legendRecorder();
   let clock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
 
@@ -283,6 +289,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       o.ids.length = 0;
     });
     marks.length = 0;
+    legend.begin();
     for (let i = 0; i < n; i++) {
       const star = stars[i]!;
       const node = nodes[star.id] ?? { status: star.status ?? 0, live: star.live ?? 0 };
@@ -291,6 +298,9 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       if (!overlay) continue;
       const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweepOf(star.a)) / 0.18);
       if (revealK <= 0) continue;
+      const look = legendLook(state, { id: star.id, kind: 'tool', code: LIVE_FORM[kind].code, node });
+      legend.note(star.id, look);
+      if (look.level === 2) continue;
       const at = polar(star.a, star.r, starHeight(1, star.spread));
       const size = LIVE_FORM[kind].size * revealK;
       const k = overlay.ids.length;
@@ -299,6 +309,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       overlay.ids.push(star.id);
       marks.push({ id: star.id, kind, status: node.status, live: node.live, standing: star.standing, at, size });
     }
+    legend.end();
     overlays.forEach((o) => {
       o.mesh.count = o.ids.length;
       o.mesh.visible = o.ids.length > 0;
@@ -310,6 +321,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
   group.userData.probe = () => ({
     kinds: overlays.map((o) => ({ kind: o.kind, code: LIVE_FORM[o.kind].code, period: LIVE_FORM[o.kind].period, mesh: o.mesh.name, count: o.ids.length, motion: o.uniforms.uMotion!.value })),
     marks: marks.map((x) => ({ ...x, at: [...x.at] })),
+    legend: legend.report(),
   });
 
   return {

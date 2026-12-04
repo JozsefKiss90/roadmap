@@ -19,7 +19,8 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, RADII, S, type Wedge } from '../../layout/index.ts';
-import { approach, wedgeLook } from './states.ts';
+import { legendLook, legendRecorder } from '../../legend-match.ts';
+import { approach, wedgeLook, wedgeSubject } from './states.ts';
 
 export interface TierPlateProps extends AssetProps {
   /** The tier wedges and the notes wedge, as galaxyLayout() gives them. */
@@ -185,6 +186,10 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     hover: p.uniforms.uHover.value, focus: p.uniforms.uFocus.value, dim: p.uniforms.uDim.value, sweep: p.uniforms.uSweep.value, y: p.mesh.position.y,
   }]));
 
+  // the live legend (ticket 16): how each wedge read in the last frame
+  const legend = legendRecorder();
+  group.userData.probe = () => ({ legend: legend.report() });
+
   let sheenClock = 0;
   return {
     group,
@@ -195,9 +200,11 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
       const detail = state.tier === 'low' ? 0 : 1;
       if (!reduced) sheenClock = (sheenClock + dt) % SHEEN_PERIOD_S;
       const sheen = reduced || !detail ? 0 : (sheenClock / SHEEN_PERIOD_S) * Math.PI * 2;
+      legend.begin();
       for (const p of plates) {
         const u = p.uniforms;
         const mode = wedgeLook(p.w.id, state, ids);
+        legend.note(p.w.id, legendLook(state, wedgeSubject(p.w.id)));
         u.uDetail.value = detail;
         u.uSheen.value = sheen;
         u.uHover.value = approach(u.uHover.value, mode === 'hover' ? 1 : 0, dt, SETTLE_S, reduced);
@@ -216,6 +223,7 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
         const k = Math.max(0, Math.min(1, (reveal * 1.5 - p.i * 0.06) / 0.7));
         p.mesh.position.y = reveal >= 1 ? 0 : -REVEAL_DROP * (1 - (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)));
       }
+      legend.end();
     },
     setTheme,
     dispose() {
