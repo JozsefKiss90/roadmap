@@ -1,13 +1,24 @@
 /**
- * The palette: the only place in the prototype where a colour is named. STUB values, taken from the
- * Jarvis layout prototype's ultraviolet obsidian (src/galaxy.js, C and HALO); the direction pass
- * (ticket 03) replaces them. ADR 0005: node kinds never reuse the four decision-class colours.
+ * The palette: the only place in the prototype where a colour is named. The direction pass
+ * (ticket 03) set these values; the three registers of the spec's "Visual direction" each have
+ * their own block:
  *
- * Both themes name the same keys (a Node test holds them to it). To add a colour, add one line under
- * the asset's own heading in both themes.
+ *   - the galaxy atmosphere (L0, L1): deep indigo void, cool stars, magenta and teal haze, warm dust;
+ *   - the antique structure (L2 to L4): obsidian glass, ivory and gold engraving, dark stone;
+ *   - the synthwave-arcade network (L5 to L8): saturated neon, the brightest things in the panel.
+ *
+ * ADR 0005: node kinds (the `kind*` keys) never reuse the four decision-class colours (the
+ * `class*` keys, recorded here as reference only, from DESIGN.md). A Node test holds every kind
+ * colour at CIE76 ΔE 20 or more from each of them, and the five kind edges as far from each other.
+ *
+ * The light theme is the panel at dusk: the void lifts toward slate violet, engraving turns from
+ * ivory to bronze so it holds on the paler glass, and the neon deepens a step so it still reads
+ * as the brightest thing on a lighter page. Both themes name the same keys (a Node test holds them
+ * to it). To add a colour, add one line under the asset's own heading in both themes; add, never
+ * rename. Wave 3 asset tickets add their own headings at the end of each theme.
  */
 const dark = {
-  // the asset prototype page: its stage and its HUD
+  // ── The asset prototype page and the direction sheet: stage and HUD ──
   stage: '#07060F',
   uiPanel: '#12101F',
   uiLine: '#2E2858',
@@ -18,11 +29,109 @@ const dark = {
   uiReview: '#F2C46B',
   uiChanges: '#FF8A7A',
   uiNotStarted: '#6F6A8C',
+
+  // ── ADR 0005 decision classes: reference only, never for a node kind (DESIGN.md, Tertiary) ──
+  classCommitted: '#00EE1B',
+  classPlanned: '#33CAFF',
+  classOptional: '#A49BC4',
+  classGuarded: '#FF537C',
+
+  // ── Galaxy atmosphere ──
   // L0.1 void-backdrop: near-black indigo to violet, faint vignette
-  voidDeep: '#04030B',
-  voidHorizon: '#1C1440',
-  voidGlow: '#3A2580',
-  voidVignette: '#000000',
+  voidDeep: '#040309',
+  voidHorizon: '#170F38',
+  voidGlow: '#3B1F7A',
+  voidVignette: '#010103',
+  // L0.2 far-starfield: cool white, faint cyan and magenta tints
+  starWhite: '#EAF0FF',
+  starCyan: '#9FE8FF',
+  starMagenta: '#F3A6FF',
+  // L0.3 nebula-veils: magenta and teal haze
+  nebulaMagenta: '#B0228F',
+  nebulaTeal: '#127A86',
+  // L0.4 shooting-star: cyan and white
+  shootingStar: '#CFFBFF',
+  // L1.1 disc-dust: warm violet and orange glow
+  dustViolet: '#7B4BE0',
+  dustOrange: '#FF8A3D',
+  // L1.2 galaxy-fog: violet haze
+  fogViolet: '#4A2D9A',
+  // L1.3 ambient-glow: hemisphere sky and ground, soft violet key, cool rim
+  lightSky: '#B9B2E8',
+  lightGround: '#0A0814',
+  lightKey: '#C7B5FF',
+  lightRim: '#8FD8FF',
+  // L1.4 rim-glow: magenta to cyan band
+  rimGlowMagenta: '#E0359E',
+  rimGlowCyan: '#2FC8E0',
+
+  // ── Antique structure ──
+  // L2.1 tier-plate: obsidian glass, alternate wedges a shade apart; the notes wedge papyrus-tinted
+  plateGlass: '#110E1F',
+  plateGlassAlt: '#17132A',
+  plateEdge: '#4A4472',
+  plateGlow: '#2A1F5C',
+  notesPlate: '#1B1220',
+  // L2.2 meander-border: thin gold-ivory engraved line
+  meanderGold: '#C9A961',
+  // L2.3 sigil-ring: ivory and gold bezel; the glyph lights neon on hover or focus
+  bezelIvory: '#E8DFC8',
+  bezelGold: '#B8924A',
+  sigilNeon: '#FFC23D',
+  // L3.1 authority-rings, L3.2 orbit-halos, L3.3 centre-boundary
+  ringIvory: '#D8CFB8',
+  orbitHalo: '#9D8CFF',
+  centreBoundary: '#CFC6AE',
+  // L4.1 cluster-cartouche: dark stone, neon outline lit when any tool is implemented
+  cartoucheStone: '#151221',
+  cartoucheOutline: '#5C4F86',
+  cartoucheLit: '#F06BE8',
+  // L4.2 constellation-arc: very faint tint
+  constellationTint: '#3A2C6E',
+
+  // ── Network elements: kinds (L5). Never a decision-class colour (ADR 0005) ──
+  // L5.1 tool-star: ivory-white core, violet neon edges
+  kindToolCore: '#F6F2FF',
+  kindToolEdge: '#8F5BFF',
+  // L5.2 need-glyph: electric blue neon; the core fills when served
+  kindNeedCore: '#C9D6FF',
+  kindNeedEdge: '#1F8FFF',
+  // L5.3 cluster-icon: as the cartouche, stone body and orchid neon
+  kindClusterBody: '#1E1830',
+  kindClusterEdge: '#F06BE8',
+  // L5.4 tier-icon: obsidian wedge plate, amber-gold sigil neon
+  kindTierBody: '#17132A',
+  kindTierEdge: '#FFC23D',
+  // L5.5 free-note: warm rose (the existing note colour), papyrus core
+  kindNoteCore: '#F2E4CC',
+  kindNoteEdge: '#F2B3C6',
+
+  // ── Network elements: status overlays (L6) ──
+  statusImplemented: '#FFF4FF',
+  statusRaisedBeam: '#B9A4FF',
+  statusCatalogued: '#5E5878',
+  statusFaint: '#3E3A52',
+  statusRetired: '#7D838F',
+  statusRetiredStrike: '#B3303F',
+  statusAttention: '#FF2E7E',
+  statusActive: '#29F0FF',
+  statusIdle: '#3FB8A4',
+
+  // ── Cross-references (L7) ──
+  serveArc: '#8F6BFF',
+  beamOne: '#3CF4FF',
+  beamNear: '#FF4FD8',
+  ribbon: '#7A5CFF',
+
+  // ── Interaction overlays (L8) ──
+  reticle: '#E6FFFF',
+  focusHalo: '#F1E9D2',
+  focusHaloAccent: '#3CF4FF',
+
+  // ── Effects (L9.2 scanline-grade) ──
+  gradeVignette: '#020106',
+  gradeFringeWarm: '#FF3D7F',
+  gradeFringeCool: '#3DD6FF',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -36,11 +145,95 @@ const light: Record<keyof typeof dark, string> = {
   uiReview: '#9A6A00',
   uiChanges: '#B3362A',
   uiNotStarted: '#8A86A0',
-  voidDeep: '#120E2A',
-  voidHorizon: '#3B2F78',
-  voidGlow: '#6A55C8',
-  voidVignette: '#0A0818',
+
+  classCommitted: '#00EE1B',
+  classPlanned: '#33CAFF',
+  classOptional: '#A49BC4',
+  classGuarded: '#FF537C',
+
+  voidDeep: '#100C26',
+  voidHorizon: '#33276E',
+  voidGlow: '#6A4FC8',
+  voidVignette: '#07051A',
+  starWhite: '#F4F6FF',
+  starCyan: '#B6EEFF',
+  starMagenta: '#F7BDFF',
+  nebulaMagenta: '#C43C9F',
+  nebulaTeal: '#1E8E98',
+  shootingStar: '#E2FCFF',
+  dustViolet: '#8E63EA',
+  dustOrange: '#FF9A55',
+  fogViolet: '#6A50B8',
+  lightSky: '#D6D0F4',
+  lightGround: '#1A1530',
+  lightKey: '#D9CCFF',
+  lightRim: '#A6E0FF',
+  rimGlowMagenta: '#D2368F',
+  rimGlowCyan: '#25B4CC',
+
+  plateGlass: '#221C3C',
+  plateGlassAlt: '#2A2348',
+  plateEdge: '#6F67A0',
+  plateGlow: '#3E3080',
+  notesPlate: '#2E2132',
+  meanderGold: '#B08A3E',
+  bezelIvory: '#EADFC2',
+  bezelGold: '#A27A32',
+  sigilNeon: '#FFB21A',
+  ringIvory: '#CDBF9C',
+  orbitHalo: '#4A2CF0',
+  centreBoundary: '#C2B48E',
+  cartoucheStone: '#241D3A',
+  cartoucheOutline: '#7A6BAA',
+  cartoucheLit: '#E04FD8',
+  constellationTint: '#4C3C8C',
+
+  kindToolCore: '#FBF8FF',
+  kindToolEdge: '#7E44F5',
+  kindNeedCore: '#D3DDFF',
+  kindNeedEdge: '#1477F0',
+  kindClusterBody: '#2C2444',
+  kindClusterEdge: '#E04FD8',
+  kindTierBody: '#2A2348',
+  kindTierEdge: '#FFB21A',
+  kindNoteCore: '#F5E9D4',
+  kindNoteEdge: '#EE9FB7',
+
+  statusImplemented: '#FFF7FF',
+  statusRaisedBeam: '#A88FFF',
+  statusCatalogued: '#77708F',
+  statusFaint: '#555068',
+  statusRetired: '#8D929C',
+  statusRetiredStrike: '#A82838',
+  statusAttention: '#F5156C',
+  statusActive: '#14DDF0',
+  statusIdle: '#2FA592',
+
+  serveArc: '#7B55F5',
+  beamOne: '#22E4F2',
+  beamNear: '#F23BC8',
+  ribbon: '#6A4AF0',
+
+  reticle: '#F0FFFF',
+  focusHalo: '#F4EDD8',
+  focusHaloAccent: '#22E4F2',
+
+  gradeVignette: '#0A0818',
+  gradeFringeWarm: '#F5306F',
+  gradeFringeCool: '#30C6F0',
 };
 
 export type PaletteName = keyof typeof dark;
 export const PALETTE: Readonly<Record<'light' | 'dark', Readonly<Record<PaletteName, string>>>> = { dark, light };
+
+/** The palette's own grouping, for the direction sheet and anyone listing the look by register. */
+export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly PaletteName[] }> = [
+  { title: 'Network kinds', names: ['kindToolCore', 'kindToolEdge', 'kindNeedCore', 'kindNeedEdge', 'kindClusterBody', 'kindClusterEdge', 'kindTierBody', 'kindTierEdge', 'kindNoteCore', 'kindNoteEdge'] },
+  { title: 'Statuses', names: ['statusImplemented', 'statusRaisedBeam', 'statusCatalogued', 'statusFaint', 'statusRetired', 'statusRetiredStrike', 'statusAttention', 'statusActive', 'statusIdle'] },
+  { title: 'Cross-references and overlays', names: ['serveArc', 'beamOne', 'beamNear', 'ribbon', 'reticle', 'focusHalo', 'focusHaloAccent'] },
+  { title: 'Antique structure', names: ['plateGlass', 'plateGlassAlt', 'plateEdge', 'plateGlow', 'notesPlate', 'meanderGold', 'bezelIvory', 'bezelGold', 'sigilNeon', 'ringIvory', 'orbitHalo', 'centreBoundary', 'cartoucheStone', 'cartoucheOutline', 'cartoucheLit', 'constellationTint'] },
+  { title: 'Galaxy atmosphere', names: ['voidDeep', 'voidHorizon', 'voidGlow', 'voidVignette', 'starWhite', 'starCyan', 'starMagenta', 'nebulaMagenta', 'nebulaTeal', 'shootingStar', 'dustViolet', 'dustOrange', 'fogViolet', 'lightSky', 'lightGround', 'lightKey', 'lightRim', 'rimGlowMagenta', 'rimGlowCyan'] },
+  { title: 'Grade', names: ['gradeVignette', 'gradeFringeWarm', 'gradeFringeCool'] },
+  { title: 'Decision classes, reference only', names: ['classCommitted', 'classPlanned', 'classOptional', 'classGuarded'] },
+  { title: 'Page and HUD', names: ['stage', 'uiPanel', 'uiLine', 'uiInk', 'uiMuted', 'uiAccent', 'uiApproved', 'uiReview', 'uiChanges', 'uiNotStarted'] },
+];
