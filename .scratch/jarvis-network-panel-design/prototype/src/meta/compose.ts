@@ -78,8 +78,8 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   // L5 kinds
   { code: 'L5.1', standIn: I.toolStar, carries: ['L6.1', 'L6.3', 'L6.4', 'L6.5'], props: (ctx) => ({ stars: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'tool').map(({ id, a, r, spread }) => ({ id, a, r, spread })), parts: ['stars'], related: relatedOf(ctx) }) },
   { code: 'L5.2', standIn: I.needGlyph, props: (ctx) => ({ needs: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'need').map(({ id, a, r, spread }) => ({ id, a, r, spread })) }) },
-  { code: 'L5.3', standIn: I.clusterIcon },
-  { code: 'L5.4', standIn: I.tierIcon },
+  { code: 'L5.3', standIn: I.clusterIcon, props: () => ({ sharedWith: 'L4.1' }) },
+  { code: 'L5.4', standIn: I.tierIcon, props: () => ({ sharedWith: 'L2.1' }) },
   { code: 'L5.5', standIn: I.freeNote, props: (ctx) => ({ notes: ctx.elements(ctx.sceneNodes('mock', 'dim', '')).filter((e) => e.kind === 'note').map(({ id, a, r, spread }) => ({ id, a, r, spread })) }) },
   // L6 status overlays
   { code: 'L6.1', standIn: I.implemented, props: () => ({ sharedWith: 'L5.1' }) },

@@ -30,6 +30,8 @@ export interface Panel {
   update(next: { nodes: Nodes; focus: string }): void;
   setTheme(theme: Theme): void;
   reset(): void;
+  /** Ticket 16: the live legend's hovered and isolated entries (legend-match.ts keys), passed to every asset as hover and isolate. */
+  setLegend(selection: { hover: string | null; isolate: string | null }): void;
   /** Internals the read-only test hook measures. */
   inner: PanelInner;
 }
@@ -153,7 +155,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   const fx = createEffects({ renderer, scene, camera, look, approve: cb.approve });
   fx.onChange(invalidate);
   let asked = false; // the last frame asked for this one: the frame interval is measured only then
-  const metaState = (): MetaState => ({ reduced: reduced(), tier: fx.tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+  let legend: { hover: string | null; isolate: string | null } = { hover: null, isolate: null }; // ticket 16
+  const metaState = (): MetaState => ({ reduced: reduced(), tier: fx.tier, hover: legend.hover ?? hoverId ?? tierHover, focus: focusId || null, isolate: legend.isolate, nodes, reveal });
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;
@@ -357,6 +360,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       invalidate();
     },
     reset() { flyTo('', false); invalidate(); },
+    setLegend(selection) { legend = { ...selection }; invalidate(); },
     inner: {
       renderer, scene, camera, controls, world, parts, ctx, hoverCard, effects: fx,
       current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 >= 0, frames }),

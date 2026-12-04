@@ -7,6 +7,7 @@
  */
 import { CENTRE_RADIUS, RADII } from '../layout/index.ts';
 import type { Catalogued, DataState, MetaContext } from './context.ts';
+import { ICON_CELL, LEGEND_ICONS } from './legend-icons.ts';
 
 export interface PanelView {
   state: DataState;
@@ -99,8 +100,11 @@ export const LEGEND = {
 /** Controls, legend, galaxy word and hint (app.js galaxyChrome). */
 export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolean): string {
   const g = late ? ' g-late' : '';
+  // ticket 16: each entry is a button (hover highlights, click isolates: legend.ts) holding its live
+  // icon renders (legend-icons.ts); the 2D glyph stays for a page without WebGL
+  const icons = (name: string) => `<span class="icons">${(LEGEND_ICONS[name] ?? []).map((code) => `<canvas class="icon" data-icon="${code}" width="${ICON_CELL}" height="${ICON_CELL}" aria-hidden="true"></canvas>`).join('')}</span>`;
   const li = ([name, text, assets]: readonly [string, string, string]) =>
-    `<div class="li" data-asset="${assets}">${glyph(name, 13)}<span>${name === 'catalogued' ? `Catalogued, ${view.cat === 'hide' ? 'hidden' : 'faint'}` : text}</span></div>`;
+    `<div class="li" data-asset="${assets}" data-legend="${name}" role="button" tabindex="0" aria-pressed="false">${glyph(name, 13)}${icons(name)}<span>${name === 'catalogued' ? `Catalogued, ${view.cat === 'hide' ? 'hidden' : 'faint'}` : text}</span></div>`;
   return `<div class="g-ctl hud${g}">
       <span class="lbl" id="cat-lbl">Catalogued</span>
       <div class="seg" role="group" aria-labelledby="cat-lbl"><button type="button" aria-pressed="${view.cat === 'dim'}" data-set="cat=dim">Dim</button><button type="button" aria-pressed="${view.cat === 'hide'}" data-set="cat=hide">Hide</button></div>

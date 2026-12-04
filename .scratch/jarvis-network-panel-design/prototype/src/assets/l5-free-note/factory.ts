@@ -7,7 +7,8 @@
  * gently, within the room its y-spread leaves under the spread bound; under reduced motion it rests.
  *
  * States: idle, hover, focused, dimmed. Dimmed: while `isolate` names something other than this note
- * or the note kind ('note' or 'L5.5').
+ * or the note kind ('note' or 'L5.5'). The live legend (ticket 16, legend-match.ts): the Note entry
+ * hovered highlights every note; another entry hovered recedes them, and isolated dims them as before.
  *
  * Notes sit where the layout maths places them in the notes wedge (freeNotePositions), at STAR_Y plus
  * their y-spread plus the bob. `userData.ids` names the instances for picking; `group.userData.probe()`
@@ -16,6 +17,7 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, STAR_Y, type Vec3 } from '../../layout/index.ts';
+import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { billboardGlsl, edgeGlsl, facetedGeometry } from '../l5-need-glyph/facets.ts';
 import { BOB, BOB_PERIOD, NOTE_SIZE, bobHeight, scrollFacets } from './form.ts';
 
@@ -126,6 +128,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   let clock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+  const legend = legendRecorder();
 
   function update(dt: number, state: AssetState) {
     const reduced = state.reduced;
@@ -133,20 +136,23 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
     if (!reduced) clock += dt;
     uniforms.uTime.value = reduced ? 0 : clock;
     uniforms.uDetail.value = state.tier === 'low' || reduced ? 0 : 1;
-    const isolate = state.isolate ?? null;
+    legend.begin();
     for (let i = 0; i < n; i++) {
       const note = notes[i]!;
       bob[i] = reduced ? 0 : bobHeight(note.spread, clock / BOB_PERIOD + seed[i]!);
       const revealK = reveal === undefined || reduced ? 1 : clamp01((reveal * 1.35 - sweep[i]!) / 0.18);
-      const on = state.hover === note.id || state.focus === note.id;
-      const dim = isolate !== null && isolate !== note.id && isolate !== 'note' && isolate !== 'L5.5';
+      const look = legendLook(state, { id: note.id, kind: 'note', code: 'L5.5' });
+      if (revealK > 0) legend.note(note.id, look);
+      const on = state.hover === note.id || state.focus === note.id || look.lit;
+      const dim = look.level > 0;
       dimmed[i] = dim ? 1 : 0;
       const size = NOTE_SIZE * (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK));
       const at = polar(note.a, note.r, STAR_Y + note.spread + bob[i]!);
       if (revealK > 0) mesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
       else mesh.setMatrixAt(i, ZERO);
-      aForm.setXYZ(i, dim ? DIM.edge : 1, dim ? DIM.opacity : 1, on ? 1 : 0);
+      aForm.setXYZ(i, look.level === 2 ? DIM.edge : look.level === 1 ? 0.55 : 1, look.level === 2 ? DIM.opacity : look.level === 1 ? 0.55 : 1, on ? 1 : 0);
     }
+    legend.end();
     mesh.instanceMatrix.needsUpdate = true;
     aForm.needsUpdate = true;
     mesh.boundingSphere = null;
@@ -164,6 +170,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   group.userData.probe = () => ({
     kind: 'note', count: n, calls: 1, size: NOTE_SIZE, base: STAR_Y, bobMax: BOB,
     notes: ids.map((id) => noteOf(id)!),
+    legend: legend.report(),
   });
 
   return {

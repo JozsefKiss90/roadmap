@@ -103,6 +103,21 @@ h2, p { margin: 0; }
 .g-legend .col { display: flex; flex-direction: column; gap: 5px; }
 .g-legend .h { color: var(--hud-edge); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
 .g-legend .li { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+/* ticket 16: the live legend. Entries are buttons; the live icons replace the glyphs once drawn (.live) */
+.g-legend .li { cursor: pointer; margin: -2px -6px -2px -4px; padding: 1px 6px 1px 4px; border: 1px solid transparent;
+  transition: border-color var(--hud-t) var(--ease), background-color var(--hud-t) var(--ease), opacity var(--hud-t) var(--ease); }
+.g-legend .icons { display: none; gap: 1px; flex: none; }
+.g-legend.live .icons { display: inline-flex; }
+.g-legend.live .li > .glyph { display: none; }
+.g-legend.live { gap: 12px; padding-left: 9px; padding-right: 10px; }
+.g-legend.live .li { gap: 6px; }
+/* 18 px icons inside the 16 px rows, so the legend keeps its height and the tier labels under it stay clear */
+.g-legend .icon { width: 18px; height: 18px; display: block; margin: -1px 0; }
+.g-legend .icon[data-mode=stand-in] { outline: 1px dashed var(--si-line); outline-offset: -1px; }
+.g-legend .li.hot { border-color: var(--hud-rim-hot); background: color-mix(in srgb, var(--hud-neon) 8%, transparent); }
+.g-legend .li[aria-pressed=true] { background: color-mix(in srgb, var(--hud-neon) 18%, var(--hud-glass)); box-shadow: inset 0 -2px 0 var(--hud-neon); }
+.g-legend[data-isolate] .li[aria-pressed=false]:not(.hot) { opacity: .6; }
+.g-legend .li:focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 1px; }
 
 /* L8.5 controls: glass keys; pressed reads by fill and a neon underline */
 .g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; }
@@ -156,6 +171,6 @@ h2, p { margin: 0; }
 @keyframes word-out { to { opacity: 0; translate: 0 -6px; filter: blur(3px); } }
 @media (prefers-reduced-motion: reduce) {
   .g-late, .g-word.enter, .g-word.leave { animation: none !important; }
-  body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint { transition: none !important; }
+  body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint, .g-legend .li { transition: none !important; }
   .g-word.leave { display: none; }
 }

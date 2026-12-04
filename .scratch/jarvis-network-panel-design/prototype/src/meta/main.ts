@@ -15,6 +15,9 @@ import { DEMO_NOTE_IDS } from '../assets/l5-free-note/demo.ts';
 import { installHook } from './hook.ts';
 import { chrome, fallbackNetwork, headerMeta, hoverHtml, model, paintChrome, wedgeLabel, type PanelView } from './overlays.ts';
 import { createPanel } from './panel.ts';
+import { look } from '../look/index.ts';
+import { createLegendIcons } from './legend-icons.ts';
+import { installLegend } from './legend.ts';
 import { paletteCss } from './theme.ts';
 import './meta.css';
 
@@ -89,6 +92,9 @@ const panel = createPanel(host, ctx, {
   approve: APPROVE,
 });
 if (!panel) host.innerHTML = fallbackNetwork(ctx, M, S);
+// ticket 16: the live legend, its icons from one shared offscreen render (never without WebGL)
+const legendIcons = createLegendIcons({ look, approve: APPROVE, reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches, tier: new URLSearchParams(location.hash.slice(1)).get('tier') === 'low' ? 'low' : 'high' });
+const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
 host.classList.toggle('no-tags', S.tags === 'off');
 
 let rendered = false;
@@ -102,6 +108,7 @@ function render() {
     ? active.dataset.key ? `[data-key="${active.dataset.key}"]` : active.dataset.set ? `[data-set="${active.dataset.set}"]` : active.hasAttribute('data-reset') ? '[data-reset]' : null
     : null;
   paintChrome(chromeEl, chrome(ctx, M, S, !rendered));
+  legend.afterRender();
   if (key) chromeEl.querySelector<HTMLElement>(key)?.focus();
   host.classList.toggle('no-tags', S.tags === 'off');
   if (panel) {
@@ -136,7 +143,7 @@ document.addEventListener('keydown', (ev) => {
 window.addEventListener('hashchange', () => { const next = readView(); if (JSON.stringify(next) !== JSON.stringify(S)) { S = next; render(); } });
 
 render();
-const hook = installHook({ ctx, panel, view: () => S, approve: APPROVE });
+const hook = installHook({ ctx, panel, view: () => S, approve: APPROVE, legend: () => ({ ...legend.state(), icons: legendIcons.info() }) });
 requestAnimationFrame(() => requestAnimationFrame(() => {
   hook.ready = true;
   document.documentElement.dataset.ready = 'true';

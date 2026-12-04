@@ -15,7 +15,8 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { S, type Cartouche } from '../../layout/index.ts';
-import { cartoucheFlags } from './lit.ts';
+import { legendLook, legendRecorder } from '../../legend-match.ts';
+import { cartoucheFlags, cartoucheSubject } from './lit.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
   /** The tiles, from clusterCartouches(data, layout). */
@@ -201,15 +202,22 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   let clock = 0, traceStart = 0, focused: string | null = null;
   let prev: unknown[] | null = null;
 
+  // the live legend (ticket 16): how each tile read when last painted
+  const legend = legendRecorder();
+  group.userData.probe = () => ({ legend: legend.report() });
+
   const paint = (state: AssetState) => {
     const lit: string[] = [];
+    legend.begin();
     tiles.forEach((t, i) => {
       const f = cartoucheFlags(t, state, litDefault, clusterOf);
+      legend.note(t.id, legendLook(state, cartoucheSubject(t.id)));
       if (f.lit) lit.push(t.id);
       flags.setXYZW(i, +f.lit, +f.hover, +f.focus, +f.dim);
     });
     flags.needsUpdate = true;
     mesh.userData.lit = lit;
+    legend.end();
   };
 
   return {
