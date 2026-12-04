@@ -27,7 +27,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { look } from '../src/look/index.ts';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { launchBrowser, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
 
 const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -197,13 +197,13 @@ try {
       m = await page.evaluate(() => {
         const gl = window.metaPanel && document.querySelector('.galaxy canvas').getContext('webgl2');
         const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-        const r = document.querySelector('.region').getBoundingClientRect(), c = document.querySelector('.galaxy canvas');
+        const r = document.querySelector('[data-region=centre]').getBoundingClientRect(), c = document.querySelector('.galaxy canvas');
         return { fx: window.metaPanel.effects(), gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown', region: [r.width, r.height], canvas: [c.width, c.height] };
       });
     }, { reducedMotion: 'no-preference', on: gpu ?? browser });
     const f = m.fx.frames, budget = m.fx.budgetMs;
     const soft = /SwiftShader|llvmpipe|software/i.test(m.gpu);
-    const ok = clean(t) && !soft && m.fx.tier === tier && m.region[0] === 808 && m.region[1] === 640 && f.intervals >= 120 && f.intervalP50 <= budget * 1.05 && f.intervalP95 <= budget * 2 && f.workP95 <= budget; // the interval is vsync-capped, so the frame's own work must fit the budget too
+    const ok = clean(t) && !soft && m.fx.tier === tier && m.region[0] === REGION_SIZE[0] && m.region[1] === REGION_SIZE[1] && f.intervals >= 120 && f.intervalP50 <= budget * 1.05 && f.intervalP95 <= budget * 2 && f.workP95 <= budget; // the interval is vsync-capped, so the frame's own work must fit the budget too
     verdict(ok, `${tier} tier, region ${m.region.join(' × ')} (canvas ${m.canvas.join(' × ')} px), ${m.gpu.replace(/\s+\(0x[0-9a-f]+\)/gi, '')}: ${f.intervals} frames, interval median ${ms(f.intervalP50)}, 95th ${ms(f.intervalP95)}; the frame's own work median ${ms(f.workP50)}, 95th ${ms(f.workP95)} (95th within the budget)${soft ? ' (a software renderer: no GPU to measure on)' : ''}`);
   }
   await gpu?.close();

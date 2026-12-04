@@ -22,6 +22,9 @@ const EFFECTS: Record<string, string> = {
   'L9.4': 'carried over (orbit tween flights)', 'L9.5': 'off (not approved)',
 };
 
+/** The network panel's region: the page's only region on the meta prototype, the centre region in the Jarvis layout (ticket 20). */
+const region = (): ParentNode => document.querySelector('[data-region=centre]') ?? document;
+
 const box = (el: Element | null) => {
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -111,7 +114,7 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
         if (part) {
           present = !!part.handle.group.parent && part.handle.group.parent !== null;
           part.handle.group.traverse((o) => { if ((o as THREE.Mesh).geometry || (o as THREE.Light).isLight) objects += 1; });
-        } else if (record.drawnBy === 'dom') present = !!document.querySelector(DOM_ASSETS[record.code]!);
+        } else if (record.drawnBy === 'dom') present = !!region().querySelector(DOM_ASSETS[record.code]!);
         else if (record.drawnBy === 'effect') present = !effectNote(record.code).startsWith('off');
         return {
           code: record.code, id: record.id, drawnBy: record.drawnBy, status: record.status, version: record.version, mode, present, objects,
@@ -287,13 +290,13 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     /** Screen boxes of the panel and its overlays (client pixels). */
     boxes() {
       return {
-        panel: box(document.querySelector('.region')),
-        stage: box(document.querySelector('.stagebody')),
+        panel: box(document.querySelector('[data-region=centre]') ?? document.querySelector('.region')),
+        stage: box(region().querySelector('.stagebody')),
         labels: (inner?.labels() ?? []).map((l) => ({ id: l.id, box: box(l.el) })),
         tags: (inner?.tags() ?? []).map((t) => ({ code: t.code, box: box(t.el), shown: getComputedStyle(t.el).display !== 'none' && getComputedStyle(t.el.parentElement!).display !== 'none' })),
-        hover: { box: box(document.querySelector('.g-hover')), shown: !!document.querySelector('.g-hover.show') },
-        focusLabel: { box: box(document.querySelector('.g-focus')), shown: !!document.querySelector('.g-focus.show') },
-        legend: { box: box(document.querySelector('.g-legend')), shown: !document.querySelector('.g-legend')?.hasAttribute('hidden') },
+        hover: { box: box(region().querySelector('.g-hover')), shown: !!region().querySelector('.g-hover.show') },
+        focusLabel: { box: box(region().querySelector('.g-focus')), shown: !!region().querySelector('.g-focus.show') },
+        legend: { box: box(region().querySelector('.g-legend')), shown: !region().querySelector('.g-legend')?.hasAttribute('hidden') },
         centre: inner ? (() => { const r = inner.renderer.domElement.getBoundingClientRect(); const [x, y] = inner.toScreen([0, 0, 0]); return { x: r.left + x, y: r.top + y }; })() : null,
       };
     },

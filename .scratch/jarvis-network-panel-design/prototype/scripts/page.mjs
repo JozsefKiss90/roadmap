@@ -3,13 +3,41 @@
  * from file://, in a state, with WebGL in headless Chromium, and waiting for its ready signal.
  * Modelled on framework-map/prototypes/obelisk-r3f/scripts/page.mjs.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 export const prototypeDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const builtPathOf = (/** @type {string} */ id) => path.join(prototypeDir, 'dist', `${id}.html`);
+
+/**
+ * Layout mode (ticket 20). With META_LAYOUT=<viewport width>, e.g. 1440 or 1024, the meta checks run against
+ * the Jarvis layout version rather than the meta prototype's own page: 'meta' is the newest released
+ * layout/versions/jarvis-layout.v<N>.html (or the file META_LAYOUT_FILE names) and 'meta.approve-test' is
+ * dist/layout.approve-test.html (scripts/build-meta.mjs builds it too in this mode). Both open at that
+ * viewport width and at least 900 px tall, so the whole centre region is on screen. The panel is the
+ * page's centre region, PANEL, in both modes.
+ */
+export const LAYOUT_WIDTH = Number(process.env.META_LAYOUT) || 0;
+/** The network panel's region on either page. */
+export const PANEL = '[data-region=centre]';
+/** The panel region's size: the meta page's, or the original layout's centre region at the layout width (template.html's grid). */
+export const REGION_SIZE = !LAYOUT_WIDTH || LAYOUT_WIDTH >= 1280 ? [808, 640] : [730, 668];
+const isMetaPage = (/** @type {string} */ id) => id === 'meta' || id === 'meta.approve-test';
+function layoutVersion() {
+  if (process.env.META_LAYOUT_FILE) return path.resolve(process.env.META_LAYOUT_FILE);
+  const dir = path.join(prototypeDir, 'layout', 'versions');
+  const newest = (existsSync(dir) ? readdirSync(dir) : []).map((n) => /^jarvis-layout\.v(\d+)\.html$/.exec(n)).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+  if (!newest) throw new Error('META_LAYOUT is set but layout/versions/ has no jarvis-layout.v<N>.html; run node layout/build.mjs --release');
+  return path.join(dir, newest[0]);
+}
+export const builtPathOf = (/** @type {string} */ id) =>
+  LAYOUT_WIDTH && id === 'meta' ? layoutVersion()
+    : LAYOUT_WIDTH && id === 'meta.approve-test' ? path.join(prototypeDir, 'dist', 'layout.approve-test.html')
+      : path.join(prototypeDir, 'dist', `${id}.html`);
+/** The viewport a page opens at: as asked, or in layout mode the layout width for the meta pages. */
+export const viewportOf = (/** @type {string} */ id, /** @type {number} */ width, /** @type {number} */ height) =>
+  LAYOUT_WIDTH && isMetaPage(id) ? { width: LAYOUT_WIDTH, height: Math.max(height, 900) } : { width, height };
 
 /**
  * The installed Chrome or Edge, or Playwright's Chromium, headless, with WebGL allowed again after a
@@ -44,7 +72,7 @@ export async function openAsset(browser, id, { fragment = '', width = 1280, heig
   /** @type {string[]} */
   const requests = [];
   for (let attempt = 1; ; attempt += 1) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion, offline: true });
+    const context = await browser.newContext({ viewport: viewportOf(id, width, height), deviceScaleFactor: scale, reducedMotion, offline: true });
     const page = await context.newPage();
     errors.length = 0;
     requests.length = 0;

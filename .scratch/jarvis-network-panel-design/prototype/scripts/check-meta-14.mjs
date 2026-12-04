@@ -64,6 +64,8 @@ async function pointAt(page, kind) {
       const s = h.screenOf(at ?? id);
       if (!s || s.canvasX < 20 || s.canvasY < 20 || s.canvasX > 788 || s.canvasY > 620) return null;
       const got = h.pickAt(s.canvasX, s.canvasY);
+      // the point must reach the canvas, not a tier chip over it (in the Jarvis layout's fonts the chips are wider: ticket 20)
+      if (document.elementFromPoint(s.x, s.y)?.tagName !== 'CANVAS') return null;
       return got && (id === null || got === id) ? { id: got, x: s.x, y: s.y } : null;
     };
     if (kind === 'tier') {
