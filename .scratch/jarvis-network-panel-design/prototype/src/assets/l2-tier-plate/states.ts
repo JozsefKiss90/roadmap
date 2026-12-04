@@ -31,3 +31,24 @@ export function approach(from: number, to: number, dt: number, seconds: number, 
   const next = from + (to - from) * (1 - Math.exp(-dt / (seconds / 4)));
   return Math.abs(next - to) < 1e-4 ? to : next;
 }
+
+/** v3 (changed by the owner, 2026-12-04, ticket 19): the most a hovered or focused wedge's gold wash covers. */
+export const WASH_MAX = 0.03;
+
+/**
+ * How visible a tier plate's gold is, v3: `outline` 0..1 scales the gold outline of the top face,
+ * `wash` is the faint gold wash's alpha over it. A wedge at rest, or dimmed, draws nothing
+ * (outline 0, wash 0), though it stays a pick target. Hover and focus colour it: the outline, and a
+ * wash of at most WASH_MAX, so the stars inside always show. `rest: 'active'` (the legend's tier
+ * icon, L5.4) draws the hover look at rest, so the icon never vanishes; dimmed, it fades but stays.
+ */
+export function plateLook(levels: { hover: number; focus: number; dim: number }, rest: 'hidden' | 'active' = 'hidden'): { outline: number; wash: number } {
+  const lit = Math.max(levels.hover * 0.6, levels.focus);
+  let outline = Math.max(levels.hover * 0.85, levels.focus);
+  let washLevel = lit;
+  if (rest === 'active') {
+    outline = Math.max(outline, 0.85 * (1 - 0.6 * levels.dim));
+    washLevel = Math.max(washLevel, 0.6 * (1 - levels.dim));
+  }
+  return { outline, wash: WASH_MAX * washLevel };
+}

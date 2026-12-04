@@ -15,6 +15,7 @@ import { REGISTRY } from '../src/registry.ts';
 import { builtPathOf, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { COMPOSITION } from '../src/meta/compose.ts';
 import { expectedMode } from './expected.mjs';
+import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/gem.ts';
 
 // The approval subject: the first 3D asset still drawn by a stand-in on the shipped page (no carries),
 // which the test build treats as approved. Was L0.1 until the owner approved it (2026-12-04).
@@ -318,6 +319,7 @@ try {
   const measure = () => window.metaPanel && (() => {
     const h = window.metaPanel;
     const plane = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1'].map((c) => [c, h.heights(c).max]));
+    const gemFloor = h.heights('L4.1').min;
     const tiles = [...h.elements('L4.1'), ...h.elements('L2.3')].map((e) => e.at[1]);
     const f = h.free();
     const bad = f.elements.filter((e) => {
@@ -329,13 +331,16 @@ try {
     const off = f.elements.filter((e) => e.kind === 'tool').filter((e) => { const d = drawn.get(e.id); return !d || Math.hypot(d[0] - e.world[0], d[1] - e.world[1], d[2] - e.world[2]) > 1e-4; }).length;
     const b = h.boxes();
     const out = [...b.labels.map((l) => [l.id, l.box]), ...b.tags.map((t) => [t.code, t.box])].filter(([, box]) => !(box.x >= b.stage.x - 0.5 && box.y >= b.stage.y - 0.5 && box.x + box.w <= b.stage.x + b.stage.w + 0.5 && box.y + box.h <= b.stage.y + b.stage.h + 0.5)).map(([id]) => id);
-    return { plane, tiles, bad, off, stars: JSON.stringify(h.elements('L5.1')), out };
+    return { plane, gemFloor, tiles, bad, off, stars: JSON.stringify(h.elements('L5.1')), out };
   })();
   let m1 = {}, m2 = {};
   const p1 = await visit('', async (page) => { m1 = await page.evaluate(measure); });
   const p2 = await visit('', async (page) => { m2 = await page.evaluate(measure); });
-  verdict(clean(p1) && Object.values(m1.plane).every((y) => Math.abs(y) <= 0.005) && m1.tiles.every((y) => Math.abs(y) < 1e-9),
-    `plane-policy assets sit at y = 0 (${Object.entries(m1.plane).map(([c, y]) => `${c} ${y.toFixed(4)}`).join(', ')})`);
+  // L4.1 v2 (the owner, ticket 19): the real cluster gems stand on y = 0 and rise to their tables (GEM_TOP)
+  const gemReal = expectedMode('L4.1') === 'real';
+  const onPlane = (c, y) => (c === 'L4.1' && gemReal ? Math.abs(m1.gemFloor) <= 1e-6 && y <= GEM_TOP + 1e-4 : Math.abs(y) <= 0.005);
+  verdict(clean(p1) && Object.entries(m1.plane).every(([c, y]) => onPlane(c, y)) && m1.tiles.every((y) => Math.abs(y) < 1e-9),
+    `plane-policy assets sit at y = 0 (${Object.entries(m1.plane).map(([c, y]) => `${c} ${y.toFixed(4)}`).join(', ')}${gemReal ? `; the L4.1 gems stand on it, up to ${GEM_TOP.toFixed(3)}` : ''})`);
   verdict(m1.bad.length === 0, `stars, needs and notes keep their spread bound, arc and band${m1.bad.length ? `: ${m1.bad.slice(0, 5).join(', ')}` : ''}`);
   verdict(m1.off === 0, `the star (L5.1 ${expectedMode('L5.1')}) draws each star where the layout maths places it`);
   verdict(clean(p2) && m1.stars === m2.stars, 'the y-spread is deterministic: two loads place every star identically');

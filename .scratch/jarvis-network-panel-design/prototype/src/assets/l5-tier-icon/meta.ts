@@ -12,13 +12,13 @@ export const ICON_TIER = { wedge: layout.wedges.find((w) => w.id === 'T3')!, sig
 
 export const meta = defineAsset<TierIconProps>({
   id: 'l5-tier-icon',
-  version: 'v2',
-  status: 'approved',
-  approvedVersion: 'v2',
+  version: 'v3',
+  status: 'in review',
+  approvedVersion: null,
   factory: createTierIcon,
   props: { theme: 'dark', ...ICON_TIER },
   states: [
-    { name: 'idle', label: 'Idle' },
+    { name: 'idle', label: 'Idle: the plate shows its active gold look, so the icon never vanishes' },
     { name: 'hover', label: 'Hover: light sweeps, the sigil ignites', state: { hover: ICON_TIER.wedge.id } },
     { name: 'focused', label: 'Focused: the edges glow, the sigil lit', state: { focus: ICON_TIER.wedge.id } },
     { name: 'dimmed', label: 'Dimmed: another legend entry isolated', state: { isolate: 'tool' } },

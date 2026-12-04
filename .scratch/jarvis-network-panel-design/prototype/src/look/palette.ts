@@ -196,6 +196,29 @@ const dark = {
   tierGoldEdge: '#FFC94A',
   tierGoldHot: '#FFE08A',
   tierGoldNotes: '#F2DDA0',
+
+  // ── Owner adjustments (ticket 19) ──
+  // L4.1 cluster-cartouche v2 (and L5.3 cluster-icon): an opaque cut gem, rose to magenta, apart from
+  // the lime-green stars and the gold tiers. Body and deep facet for a lit cluster (one implemented
+  // tool), a duller garnet for an unlit one, the facet edge line, the hard specular glint and the
+  // inner fire a lit gem gives off.
+  gemRose: '#E62AA0',
+  gemDeep: '#5A0640',
+  gemGarnet: '#8A2468',
+  gemGarnetDeep: '#2E0A22',
+  gemEdge: '#FF9CD9',
+  gemGlint: '#FFF3F8',
+  gemFire: '#FF4FB8',
+  // L1.4 rim v2: a carved obsidian arch, in the Obelisk tokens (DESIGN.md: stage, plate-top,
+  // plate-side, rim, rim-lit): near-black body, lit top and side faces, a bevel rim, a cool polished
+  // reflection, and one thin steel edge line that carries a tier hover's gold
+  archBody: '#0B0B0C',
+  archTop: '#1A1B20',
+  archSide: '#101116',
+  archRim: '#414550',
+  archRimLit: '#777E8B',
+  archSheen: '#C9D2E3',
+  archEdgeLine: '#8E9BB5',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -341,6 +364,22 @@ const light: Record<keyof typeof dark, string> = {
   tierGoldEdge: '#F0B533',
   tierGoldHot: '#FFD56B',
   tierGoldNotes: '#E6CC86',
+
+  // ── Owner adjustments (ticket 19) ──
+  gemRose: '#D61F94',
+  gemDeep: '#50053A',
+  gemGarnet: '#832062',
+  gemGarnetDeep: '#2A0920',
+  gemEdge: '#FF8CD0',
+  gemGlint: '#FFF0F6',
+  gemFire: '#F545AE',
+  archBody: '#0D0D0F',
+  archTop: '#1D1E24',
+  archSide: '#121319',
+  archRim: '#484C58',
+  archRimLit: '#848B98',
+  archSheen: '#D3DBEA',
+  archEdgeLine: '#9AA6BF',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -359,4 +398,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'Meta prototype: page, stand-ins and fallback', names: ['metaBg', 'metaPanel', 'metaSunk', 'metaLine', 'metaSoft', 'metaInk', 'metaMute', 'metaFaint', 'metaMark', 'metaMarkInk', 'metaHi', 'metaFlare', 'metaKTool', 'metaKNeed', 'metaKCluster', 'metaKTier', 'metaKNote', 'metaShadow', 'metaStandIn', 'metaStandInLit', 'metaStandInDim', 'metaStandInLine', 'metaStandInVoid', 'metaStandInTag', 'metaStandInLight', 'metaStandInGround', 'metaFallbackPlate', 'metaFallbackPlateAlt', 'metaFallbackLine', 'metaFallbackTool', 'metaFallbackNeed'] },
   { title: 'HUD (ticket 15)', names: ['hudGlass', 'hudEdge', 'hudNeon', 'hudNumeral', 'hudPapyrus', 'hudPapyrusGlass', 'hudGlow'] },
   { title: 'Composition pass (ticket 19)', names: ['toolGreenCore', 'toolGreenHot', 'toolGreenEdge', 'toolGreenCatalogued', 'toolGreenFaint', 'toolGreenBeam', 'tierGoldEdge', 'tierGoldHot', 'tierGoldNotes'] },
+  { title: 'Owner adjustments (ticket 19)', names: ['gemRose', 'gemDeep', 'gemGarnet', 'gemGarnetDeep', 'gemEdge', 'gemGlint', 'gemFire', 'archBody', 'archTop', 'archSide', 'archRim', 'archRimLit', 'archSheen', 'archEdgeLine'] },
 ];

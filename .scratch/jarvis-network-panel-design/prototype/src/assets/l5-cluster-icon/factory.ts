@@ -1,11 +1,12 @@
 /**
- * L5.3 cluster-icon: a cluster's cartouche tile (L4.1) as a standalone icon, for the live legend's
- * Cluster entry (and, later, a hover thumbnail). Pure three.js, no React, no DOM.
+ * L5.3 cluster-icon v2: a cluster's cut gem (L4.1 v2, changed by the owner, 2026-12-04, ticket 19)
+ * as a standalone icon, for the live legend's Cluster entry (and, later, a hover thumbnail). Pure
+ * three.js, no React, no DOM.
  *
  * It is the L4.1 factory itself, given one tile, so the look, the states (unlit, lit, hover, focused,
- * dimmed) and the motion (the focus trace, the glint round a lit outline) are L4.1's. The tile is
- * turned to face +z, centred on the origin and scaled so its long side is `size` world units, flat on
- * y = 0 (plane policy P). One draw call.
+ * dimmed) and the motion (the focus sweep, the sparkle over a lit gem) are L4.1's. The slot is
+ * turned to face +z, centred on the origin and scaled so its long side is `size` world units, the
+ * gem's culet on y = 0 and the gem rising above it. One draw call.
  *
  * In the meta prototype the scene's clusters are L4.1's: this asset's composition line builds with
  * `sharedWith: 'L4.1'` and draws nothing there.

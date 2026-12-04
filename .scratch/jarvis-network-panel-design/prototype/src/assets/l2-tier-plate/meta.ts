@@ -9,16 +9,16 @@ const layout = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<TierPlateProps>({
   id: 'l2-tier-plate',
-  version: 'v2',
-  status: 'approved',
-  approvedVersion: 'v2',
+  version: 'v3',
+  status: 'in review',
+  approvedVersion: null,
   factory: createTierPlate,
   props: { theme: 'dark', wedges: layout.wedges },
   states: [
-    { name: 'idle', label: 'Idle' },
-    { name: 'hover', label: 'Hover: T3 sweeps light', state: { hover: 'T3' } },
-    { name: 'focused', label: 'Focused: T3', state: { focus: 'T3' } },
-    { name: 'dimmed', label: 'Dimmed: T6 focused, the rest dimmed', state: { focus: 'T6' } },
+    { name: 'idle', label: 'Idle: nothing drawn, still a pick target' },
+    { name: 'hover', label: 'Hover: T3 turns gold, outline and a faint wash', state: { hover: 'T3' } },
+    { name: 'focused', label: 'Focused: T3, brighter gold', state: { focus: 'T3' } },
+    { name: 'dimmed', label: 'Dimmed: T6 focused, the rest stay invisible', state: { focus: 'T6' } },
   ],
   views: [
     { name: 'panel', position: [0, 10.32, 13.0], target: [0, 0, 0] },

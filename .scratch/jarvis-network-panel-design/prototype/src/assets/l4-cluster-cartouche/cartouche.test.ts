@@ -7,6 +7,9 @@ import { clusterCartouches, galaxyLayout, type MockData } from '../../layout/ind
 import { look } from '../../look/index.ts';
 import { cartoucheFlags, litClusters, mockStatusOf } from './lit.ts';
 import { createClusterCartouche } from './factory.ts';
+import { GEM, GEM_TOP, gemFacets, gemGeometry, gemScale } from './gem.ts';
+import { S } from '../../layout/index.ts';
+import { PALETTE } from '../../look/palette.ts';
 import { cartoucheProps } from './compose.ts';
 import { metaContext } from '../../meta/context.ts';
 
@@ -52,7 +55,7 @@ test('a tile reads hover, focus and dimming from the frame state', () => {
   assert.equal(cartoucheFlags(other, { nodes: { B: { status: 1, live: 0 } } }, lit, clusterOf).lit, true);
 });
 
-test('the factory draws one instanced tile per cluster on y = 0 at its cartouche, naming its cluster', () => {
+test('the factory draws one instanced gem per cluster, its culet on y = 0 at its cartouche, naming its cluster', () => {
   const layout = galaxyLayout(data);
   const cartouches = clusterCartouches(data, layout);
   const handle = createClusterCartouche({ theme: 'dark', cartouches }, look);
@@ -71,9 +74,66 @@ test('the factory draws one instanced tile per cluster on y = 0 at its cartouche
     assert.ok(Math.abs(p.x - c.world[0]) < 1e-6 && Math.abs(p.z - c.world[2]) < 1e-6, c.id); // instance matrices are float32
   });
   const box = new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position as THREE.BufferAttribute);
-  assert.equal(box.min.y, 0);
-  assert.equal(box.max.y, 0);
+  assert.equal(box.min.y, 0, 'the culet touches the plane');
+  assert.ok(Math.abs(box.max.y - GEM.height) < 1e-6, 'the table is the top');
   handle.dispose();
+});
+
+test('v2 (owner, ticket 19): the gem is opaque, faceted, off the bloom layer, and reports so', () => {
+  const cartouches = clusterCartouches(data, galaxyLayout(data));
+  const handle = createClusterCartouche({ theme: 'dark', cartouches }, look);
+  const mesh = handle.pick![0]! as THREE.InstancedMesh;
+  const material = mesh.material as THREE.ShaderMaterial;
+  assert.equal(material.transparent, false);
+  assert.equal(material.depthWrite, true);
+  assert.equal(material.blending, THREE.NormalBlending);
+  const facets = gemFacets();
+  assert.equal(facets.length, 6 * GEM.sides + 1);
+  assert.ok(facets.length >= 40, `${facets.length} facets`);
+  assert.equal(mesh.geometry.attributes.position!.count, facets.reduce((s, f) => s + 3 * (f.pts.length - 2), 0));
+  assert.ok(mesh.geometry.attributes.bary, 'facet edges come from barycentrics');
+  assert.equal(mesh.layers.isEnabled(look.layers.bloom), false);
+  const probe = (handle.group.userData.probe as () => { gem: { opaque: boolean; facets: number; bloom: boolean } })().gem;
+  assert.deepEqual([probe.opaque, probe.bloom], [true, false]);
+  assert.ok(probe.facets >= 40 * 1);
+  handle.dispose();
+});
+
+test('every facet faces out of the gem: the cut is closed and convex', () => {
+  const g = gemGeometry();
+  const pos = g.attributes.position!, nor = g.attributes.normal!;
+  const centre = new THREE.Vector3(0, 0.35, 0), a = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    a.fromBufferAttribute(pos as THREE.BufferAttribute, i).sub(centre);
+    n.fromBufferAttribute(nor as THREE.BufferAttribute, i);
+    assert.ok(a.dot(n) > 0, `vertex ${i}`);
+  }
+  g.dispose();
+});
+
+test('each gem fits inside its cartouche slot, its long axis along the arc, and stays low', () => {
+  for (const c of clusterCartouches(data, galaxyLayout(data))) {
+    const [sx, sy, sz] = gemScale(c);
+    const w = (c.a1 - c.a0) * c.r * S, d = (c.r1 - c.r0) * S;
+    assert.ok(sx <= w * 0.8 + 1e-9 && sz <= d * 0.8 + 1e-9, c.id);
+    assert.ok(sx >= sz, `${c.id}: the oval runs along the arc`);
+    assert.ok(sy * GEM.height <= GEM_TOP + 1e-12 && GEM_TOP <= 0.15, `${c.id}: ${(sy * GEM.height).toFixed(3)} tall`);
+  }
+});
+
+test('the gem colours are in both themes, and the lit rose stands apart from the green stars and the gold tiers', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    const p = PALETTE[theme];
+    for (const key of ['gemRose', 'gemDeep', 'gemGarnet', 'gemGarnetDeep', 'gemEdge', 'gemGlint', 'gemFire'] as const) assert.match(p[key], /^#[0-9A-F]{6}$/i, `${theme} ${key}`);
+    const hue = (hex: string) => { const hsl = { h: 0, s: 0, l: 0 }; new THREE.Color(hex).getHSL(hsl); return hsl; };
+    const rose = hue(p.gemRose);
+    assert.ok(rose.h > 0.88 || rose.h < 0.02, `${theme}: rose to magenta (h ${rose.h.toFixed(3)})`);
+    assert.ok(rose.s > 0.7, `${theme}: saturated (${rose.s.toFixed(2)})`);
+    for (const other of [p.toolGreenEdge, p.tierGoldEdge]) {
+      const d = Math.abs(rose.h - hue(other).h);
+      assert.ok(Math.min(d, 1 - d) > 0.15, `${theme}: ${p.gemRose} against ${other}`);
+    }
+  }
 });
 
 test('the factory reports which tiles are lit, from the props or the scene nodes', () => {
