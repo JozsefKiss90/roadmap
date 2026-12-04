@@ -54,9 +54,9 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L1.3', standIn: I.ambientGlow },
   { code: 'L1.4', standIn: I.rimGlow },
   // L2 ground
-  { code: 'L2.1', standIn: I.tierPlate },
-  { code: 'L2.2', standIn: I.meanderBorder },
-  { code: 'L2.3', standIn: I.sigilRing },
+  { code: 'L2.1', standIn: I.tierPlate, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
+  { code: 'L2.2', standIn: I.meanderBorder, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
+  { code: 'L2.3', standIn: I.sigilRing, props: (ctx) => ({ sigils: ctx.sigils, wedges: ctx.layout.wedges }) },
   // L3 reference rings and the Galaxy Centre
   { code: 'L3.1', standIn: I.authorityRings },
   { code: 'L3.2', standIn: I.orbitHalos },

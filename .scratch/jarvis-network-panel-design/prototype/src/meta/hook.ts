@@ -128,6 +128,12 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       return out;
     },
 
+    /** What an asset reports of its own state, if its group exposes `userData.state()` (read-only), else null. */
+    assetState(code: string): unknown {
+      const read = partOf(code)?.handle.group.userData.state as (() => unknown) | undefined;
+      return typeof read === 'function' ? read() : null;
+    },
+
     /** The lowest and highest visible vertex height of an asset (layout frame). */
     heights(code: string) {
       const part = partOf(code);

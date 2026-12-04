@@ -20,6 +20,9 @@ import { meta as l0NebulaVeils } from './assets/l0-nebula-veils/meta.ts';
 import { meta as l0ShootingStar } from './assets/l0-shooting-star/meta.ts';
 // L1
 // L2
+import { meta as l2TierPlate } from './assets/l2-tier-plate/meta.ts';
+import { meta as l2MeanderBorder } from './assets/l2-meander-border/meta.ts';
+import { meta as l2SigilRing } from './assets/l2-sigil-ring/meta.ts';
 // L3
 import { meta as l3AuthorityRings } from './assets/l3-authority-rings/meta.ts';
 import { meta as l3OrbitHalos } from './assets/l3-orbit-halos/meta.ts';
@@ -46,6 +49,9 @@ const BUILT: readonly AnyAssetMeta[] = [
   l0ShootingStar,
   // L1
   // L2
+  l2TierPlate,
+  l2MeanderBorder,
+  l2SigilRing,
   // L3
   l3AuthorityRings,
   l3OrbitHalos,
