@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import type { AssetHandle, AssetState, NodeState, SharedLook, Theme } from '../contract.ts';
 import { resolveAsset } from '../registry.ts';
+import { ICON_TIER } from '../assets/l5-tier-icon/meta.ts';
 import { resolveMode } from './compose.ts';
 
 /** Which icons each legend entry shows: raised and faint share their status's line, so two renders there. */
@@ -43,6 +44,8 @@ interface Recipe {
   draws: readonly string[];
   props?: Record<string, unknown>;
   node?: NodeState;
+  /** The frame state the icon is drawn in, besides reduced and tier (the dark tier wedge reads focused, its edges and sigil lit). */
+  state?: Pick<AssetState, 'hover' | 'focus'>;
   /** The camera's height angle above the plane, radians. */
   elev: number;
 }
@@ -54,7 +57,7 @@ const RECIPES: Readonly<Record<string, Recipe>> = {
   'L5.1': { factory: 'L5.1', draws: ['L5.1', 'L6.1'], props: star(1), node: { status: 1, live: 0 }, elev: 0.3 },
   'L5.2': { factory: 'L5.2', draws: ['L5.2'], props: { needs: [{ id: ID, a: 0, r: 0, spread: 0, served: true }] }, node: { status: 1, live: 0 }, elev: 0.25 },
   'L5.3': { factory: 'L5.3', draws: ['L5.3'], props: { lit: true }, elev: 0.75 },
-  'L5.4': { factory: 'L5.4', draws: ['L5.4'], elev: 0.8 },
+  'L5.4': { factory: 'L5.4', draws: ['L5.4'], state: { focus: ICON_TIER.wedge.id }, elev: 0.8 },
   'L5.5': { factory: 'L5.5', draws: ['L5.5'], props: { notes: [{ id: ID, a: 0, r: 0, spread: 0 }] }, elev: 0.25 },
   'L6.1': { factory: 'L6.1', draws: ['L5.1', 'L6.1'], props: star(1), node: { status: 1, live: 0 }, elev: 0.3 },
   'L6.2': { factory: 'L6.2', draws: ['L5.1', 'L6.1', 'L6.2'], props: star(1, { parts: ['stars', 'pillars'], raise: true }), node: { status: 1, live: 0 }, elev: 0.3 },
@@ -124,6 +127,7 @@ interface Icon {
   camera: THREE.PerspectiveCamera;
   pivot: THREE.Group;
   node?: NodeState;
+  state?: Pick<AssetState, 'hover' | 'focus'>;
   cell: [number, number];
   calls: number;
   framed: boolean;
@@ -188,7 +192,7 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
       pivot.add(handle.group);
       scene.add(hemi, key, pivot);
       const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
-      icons.push({ code, mode: real ? 'real' : 'stand-in', handle, scene, camera, pivot, node: recipe.node, cell: [i % COLS, Math.floor(i / COLS)], calls: 0, framed: false, elev: recipe.elev });
+      icons.push({ code, mode: real ? 'real' : 'stand-in', handle, scene, camera, pivot, node: recipe.node, state: recipe.state, cell: [i % COLS, Math.floor(i / COLS)], calls: 0, framed: false, elev: recipe.elev });
     });
     return true;
   }
@@ -214,7 +218,7 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
     if (!reduced) angle = (angle + dt * TURN) % (Math.PI * 2);
     const H = renderer.domElement.height;
     for (const icon of icons) {
-      const state: AssetState & { reveal: number } = { reduced, tier: options.tier, hover: null, focus: null, isolate: null, nodes: icon.node ? { [ID]: icon.node } : {}, reveal: 1 };
+      const state: AssetState & { reveal: number } = { reduced, tier: options.tier, hover: null, focus: null, ...icon.state, isolate: null, nodes: icon.node ? { [ID]: icon.node } : {}, reveal: 1 };
       icon.handle.update(reduced ? 0 : dt, state);
       if (!icon.framed) frame(icon);
       icon.pivot.rotation.y = angle;
