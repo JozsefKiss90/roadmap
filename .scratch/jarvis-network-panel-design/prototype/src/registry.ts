@@ -59,9 +59,12 @@ import { meta as l8FocusHalo } from './assets/l8-focus-halo/meta.ts';
 import type { EffectMeta } from './effects/define.ts';
 import { meta as l9SelectiveBloom } from './effects/l9-selective-bloom/meta.ts';
 import { meta as l9ScanlineGrade } from './effects/l9-scanline-grade/meta.ts';
+import { meta as l9RevealSequence } from './effects/l9-reveal-sequence/meta.ts';
+import { meta as l9CameraFlight } from './effects/l9-camera-flight/meta.ts';
+import { meta as l9IdleDrift } from './effects/l9-idle-drift/meta.ts';
 
 /** Built L9 effects (no factory: drawn by the meta prototype's composer and loop). One name per effect. */
-const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade];
+const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade, l9RevealSequence, l9CameraFlight, l9IdleDrift];
 
 // Any asset's meta; each one is typed against its own props where it is defined (defineAsset).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

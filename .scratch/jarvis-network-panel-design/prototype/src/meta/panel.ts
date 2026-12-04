@@ -15,7 +15,9 @@ import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
 import { look } from '../look/index.ts';
 import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
 import type { MetaContext, Nodes } from './context.ts';
-import { createEffects, type Effects } from './effects.ts';
+import { createEffects, effectApproved, type Effects } from './effects.ts';
+import { REVEAL_MS } from '../effects/l9-reveal-sequence/timeline.ts';
+import { createDrift, DRIFT_DEG_PER_S, FLIGHT_MS, IDLE_MS, flightProgress, orbitAt, type Orbit } from './motion.ts';
 
 export interface PanelCallbacks {
   onFocus(id: string): void;
@@ -30,6 +32,8 @@ export interface Panel {
   update(next: { nodes: Nodes; focus: string }): void;
   setTheme(theme: Theme): void;
   reset(): void;
+  /** Calls `done` once the load reveal has ended at rest (at once if it already has, or under reduced motion). */
+  whenAtRest(done: () => void): void;
   /** Internals the read-only test hook measures. */
   inner: PanelInner;
 }
@@ -50,12 +54,19 @@ export interface PanelInner {
   tags(): { code: string; el: HTMLElement }[];
   /** The effect composer and the effects tier (ticket 17). */
   effects: Effects;
+  /** The reveal, flights and idle drift as they run (ticket 18). */
+  motion(): MotionReport;
 }
 
-const easeOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+/** What the panel's motion is doing (ticket 18): read-only, for the test hook. Times are performance.now() ms. */
+export interface MotionReport {
+  reveal: { sequence: boolean; ms: number; startedAt: number | null; restAt: number | null; revealing: boolean };
+  flight: { approved: boolean; ms: number; tweening: boolean; flights: number };
+  drift: { approved: boolean; on: boolean; idleMs: number; testDelay: boolean; degPerS: number; drifting: boolean; yaw: number; startsAt: number | null };
+}
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOME = { dist: 16.6, polar: 0.9 };
-const REVEAL_MS = 1500;
 
 /** Whether this browser can give a WebGL context at all; asked before three.js tries (and logs). */
 export function hasWebGL(): boolean {
@@ -141,8 +152,18 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   // ---------- state ----------
   let nodes: Nodes = {};
   let hoverId: string | null = null, tierHover: string | null = null, focusId = '';
-  let first = true, frame = 0, frames = 0, revealT0 = -1, reveal = 0;
+  let first = true, frame = 0, frames = 0, revealT0 = -1, revealMs = 0, reveal = 0;
   let tween: { t0: number; dur: number; apply: (k: number) => void } | null = null;
+  // ticket 18: L9.3 extends the reveal and L9.5 adds the idle drift once approved (or named by a test
+  // build's override); until then the carried-over reveal runs and the disc never drifts. L9.4's
+  // flights are the carried-over orbit tween either way.
+  const motionOn = { reveal: effectApproved('L9.3', cb.approve), flight: effectApproved('L9.4', cb.approve), drift: effectApproved('L9.5', cb.approve) };
+  // TEST ONLY: a test build (one with an approval override) takes `#idle-ms=<ms>` to shorten the drift's
+  // 20 s wait, so a check need not sit through it; the shipped page never reads it.
+  const testIdle = cb.approve.length ? Number(new URLSearchParams(location.hash.slice(1)).get('idle-ms')) : NaN;
+  const drift = createDrift(Number.isFinite(testIdle) && testIdle > 0 ? { idleMs: testIdle } : {});
+  let driftWake = 0, restAt: number | null = null, revealStart: number | null = null, flights = 0;
+  const atRest: (() => void)[] = [];
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const clock = new THREE.Clock();
   const proj = new THREE.Vector3();
@@ -153,7 +174,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   const fx = createEffects({ renderer, scene, camera, look, approve: cb.approve });
   fx.onChange(invalidate);
   let asked = false; // the last frame asked for this one: the frame interval is measured only then
-  const metaState = (): MetaState => ({ reduced: reduced(), tier: fx.tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+  const metaState = (): MetaState => ({ reduced: reduced(), tier: fx.tier, hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal, revealSequence: motionOn.reveal });
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;
@@ -169,31 +190,50 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   // Flights tween the camera's orbit (radius, polar, azimuth) about a moving target, so the camera
   // swings round the disc instead of cutting through it. A node is approached; a tier turns the dial
-  // until its wedge faces the camera. (galaxy.js flyTo, unchanged.)
+  // until its wedge faces the camera. (galaxy.js flyTo; ticket 18: the orbit maths in motion.ts, and
+  // aimed at where the idle drift has turned the disc.)
   function flyTo(id: string, instant: boolean) {
     const wedge = ctx.wedges.find((w) => w.id === id && !w.notes);
     const p = id && !wedge ? worldOf(id) : null;
+    const yaw = world.rotation.y;
     const off = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-    let target = new THREE.Vector3(), to = new THREE.Spherical(HOME.dist, HOME.polar, off.theta);
-    if (wedge) to.theta = Math.atan2(Math.sin(wedge.mid), -Math.cos(wedge.mid));
-    else if (p) { target = new THREE.Vector3(p[0] * 0.75, 0, p[2] * 0.75); to = new THREE.Spherical(Math.min(off.radius, 13), Math.min(off.phi, 0.95), off.theta); }
-    let dTheta = to.theta - off.theta;
-    dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+    const from: Orbit = { radius: off.radius, phi: off.phi, theta: off.theta };
+    let target = new THREE.Vector3(), to: Orbit = { radius: HOME.dist, phi: HOME.polar, theta: off.theta };
+    if (wedge) to.theta = Math.atan2(Math.sin(wedge.mid), -Math.cos(wedge.mid)) + yaw;
+    else if (p) { target = new THREE.Vector3(p[0] * 0.75, 0, p[2] * 0.75).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw); to = { radius: Math.min(off.radius, 13), phi: Math.min(off.phi, 0.95), theta: off.theta }; }
     const fromT = controls.target.clone();
+    const s = new THREE.Spherical();
     const apply = (k: number) => {
-      const s = new THREE.Spherical(off.radius + (to.radius - off.radius) * k, off.phi + (to.phi - off.phi) * k, off.theta + dTheta * k);
+      const o = orbitAt(from, to, k);
       controls.target.lerpVectors(fromT, target, k);
-      camera.position.setFromSpherical(s).add(controls.target);
+      camera.position.setFromSpherical(s.set(o.radius, o.phi, o.theta)).add(controls.target);
     };
     if (instant || reduced()) { tween = null; apply(1); controls.update(); return; }
-    tween = { t0: performance.now(), dur: 700, apply };
+    flights += 1;
+    drift.touch(performance.now()); // the disc holds still while the camera flies
+    tween = { t0: performance.now(), dur: FLIGHT_MS, apply };
   }
 
   function startReveal() {
-    if (reduced()) { reveal = 1; return; }
+    if (reduced()) { reveal = 1; rested(performance.now()); return; }
     reveal = 0;
-    revealT0 = performance.now();
+    revealT0 = -2; // armed: the clock starts once the first frame is drawn (its shaders compiled), so no part of it is lost
   }
+
+  /** The reveal has ended at rest: the ready signal may follow, and the drift's quiet time starts. */
+  function rested(now: number) {
+    restAt = now;
+    drift.touch(now);
+    atRest.splice(0).forEach((done) => done());
+  }
+
+  /** Any input: the drift stops where it is and waits its full delay again. */
+  function touched() {
+    drift.touch(performance.now());
+    if (driftWake) { clearTimeout(driftWake); driftWake = 0; }
+    invalidate();
+  }
+  const driftLive = () => motionOn.drift && !reduced() && restAt !== null;
 
   function setTierHover(id: string | null) {
     if (tierHover === id) return;
@@ -209,16 +249,28 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     frames += 1;
     const dt = Math.min(clock.getDelta(), 0.1);
     let busy = controls.update();
-    if (revealT0 >= 0) {
-      const t = (now - revealT0) / REVEAL_MS;
+    if (revealT0 === -2) busy = true;
+    else if (revealT0 >= 0) {
+      // the reveal's clock: wall time, but a long frame (a shader compiling) counts at most 100 ms, so no phase is skipped
+      const at = performance.now();
+      revealMs += Math.min(at - revealT0, 100);
+      revealT0 = at;
+      const t = revealMs / (motionOn.reveal ? REVEAL_MS.sequence : REVEAL_MS.carried);
       reveal = Math.min(1, Math.max(0, t));
-      if (t >= 1) { revealT0 = -1; reveal = 1; } else busy = true;
+      if (t >= 1) { revealT0 = -1; reveal = 1; rested(performance.now()); } else busy = true;
     }
     if (tween) {
-      const k = easeOut(Math.min(1, (now - tween.t0) / tween.dur));
+      const k = flightProgress(now - tween.t0, tween.dur);
       tween.apply(k);
-      if (k >= 1) tween = null;
+      if (k >= 1) { tween = null; drift.touch(performance.now()); } // a flight's end restarts the quiet time
       busy = true;
+    }
+    // L9.5: after the quiet time the disc turns slowly about its axis; until then, wake for it
+    if (driftLive() && !tween) {
+      const at = performance.now();
+      world.rotation.y = drift.yaw(at);
+      if (drift.drifting(at)) busy = true;
+      else if (!driftWake) driftWake = window.setTimeout(() => { driftWake = 0; invalidate(); }, Math.max(0, drift.startsAt() - at) + 5);
     }
     if (!reduced()) {
       lean.x += (lean.tx - lean.x) * 0.08;
@@ -232,6 +284,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     // an asset mid-transient (the L8.1 snap) asks for frames through its group's userData.busy()
     if (parts.some((p) => (p.handle.group.userData.busy as (() => boolean) | undefined)?.())) busy = true;
     fx.render(dt);
+    if (revealT0 === -2) { revealT0 = revealStart = performance.now(); revealMs = 0; }
     placeOverlay();
     fx.sample(started, performance.now(), asked);
     asked = busy || (animated && !state.reduced);
@@ -332,6 +385,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   el.addEventListener('pointerleave', () => { hideHover(); hoverId = null; setTierHover(null); lean.tx = 0; lean.ty = 0; invalidate(); });
   function hideHover() { hoverCard.classList.remove('show'); }
   controls.addEventListener('change', invalidate);
+  // ticket 18: pointer, wheel and key input anywhere on the page stops the idle drift
+  for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown'] as const) window.addEventListener(type, touched, { capture: true, passive: true });
 
   const ro = new ResizeObserver(() => {
     const w = host.clientWidth, h = host.clientHeight;
@@ -357,13 +412,25 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       invalidate();
     },
     reset() { flyTo('', false); invalidate(); },
+    whenAtRest(done: () => void) { if (restAt !== null) done(); else atRest.push(done); },
     inner: {
       renderer, scene, camera, controls, world, parts, ctx, hoverCard, effects: fx,
-      current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 >= 0, frames }),
+      current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 !== -1, frames }),
       pick,
       toScreen,
       labels: () => labels.map((l) => ({ id: l.id, el: l.el })),
       tags: () => tags.map((t) => ({ code: t.code, el: t.el })),
+      motion: () => {
+        const now = performance.now();
+        return {
+          reveal: { sequence: motionOn.reveal, ms: motionOn.reveal ? REVEAL_MS.sequence : REVEAL_MS.carried, startedAt: revealStart, restAt, revealing: revealT0 !== -1 },
+          flight: { approved: motionOn.flight, ms: FLIGHT_MS, tweening: !!tween, flights },
+          drift: {
+            approved: motionOn.drift, on: driftLive(), idleMs: drift.idleMs, testDelay: drift.idleMs !== IDLE_MS, degPerS: DRIFT_DEG_PER_S,
+            drifting: driftLive() && !tween && drift.drifting(now), yaw: world.rotation.y, startsAt: driftLive() ? drift.startsAt() : null,
+          },
+        };
+      },
     },
   };
 }

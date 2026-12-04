@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, RADII, S, type Wedge } from '../../layout/index.ts';
 import { approach, wedgeLook } from './states.ts';
+import { plateSettle, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 
 export interface TierPlateProps extends AssetProps {
   /** The tier wedges and the notes wedge, as galaxyLayout() gives them. */
@@ -191,7 +192,6 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     pick: plates.filter((p) => !p.w.notes).map((p) => p.mesh),
     update(dt: number, state: AssetState) {
       const reduced = state.reduced;
-      const reveal = (state as AssetState & { reveal?: number }).reveal ?? 1;
       const detail = state.tier === 'low' ? 0 : 1;
       if (!reduced) sheenClock = (sheenClock + dt) % SHEEN_PERIOD_S;
       const sheen = reduced || !detail ? 0 : (sheenClock / SHEEN_PERIOD_S) * Math.PI * 2;
@@ -213,8 +213,7 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
         }
         u.uSweep.value = p.sweepClock >= 0 && p.sweepClock < SWEEP_S ? -0.2 + 1.4 * (p.sweepClock / SWEEP_S) : -1;
         // the reveal settle: each plate rises into place in turn
-        const k = Math.max(0, Math.min(1, (reveal * 1.5 - p.i * 0.06) / 0.7));
-        p.mesh.position.y = reveal >= 1 ? 0 : -REVEAL_DROP * (1 - (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)));
+        p.mesh.position.y = -REVEAL_DROP * (1 - plateSettle(state as RevealState, p.i)); // L9.3's timeline
       }
     },
     setTheme,
