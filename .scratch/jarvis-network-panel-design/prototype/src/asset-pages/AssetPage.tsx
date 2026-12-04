@@ -160,6 +160,16 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
         const running = composer.current;
         return { enabled: Boolean(running), effects: running ? running.passes.flatMap((pass) => ((pass as { effects?: { name: string }[] }).effects ?? []).map((effect) => effect.name)) : [] };
       },
+      worldRotations: () => {
+        const found: ReturnType<AssetPageHook['worldRotations']> = [];
+        live.current?.handle.group.traverse((object) => {
+          if (!object.name) return;
+          const q = new THREE.Quaternion();
+          object.matrixWorld.decompose(new THREE.Vector3(), q, new THREE.Vector3());
+          found.push({ name: object.name, quaternion: [q.x, q.y, q.z, q.w] });
+        });
+        return found;
+      },
       teardown: async () => {
         if (live.current) retire(live.current.handle);
         await frames(2);
