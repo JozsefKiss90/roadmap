@@ -33,7 +33,7 @@ export function approach(from: number, to: number, dt: number, seconds: number, 
 }
 
 /** v3 (changed by the owner, 2026-12-04, ticket 19): the most a hovered or focused wedge's gold wash covers. */
-export const WASH_MAX = 0.06;
+export const WASH_MAX = 0.03;
 
 /**
  * How visible a tier plate's gold is, v3: `outline` 0..1 scales the gold outline of the top face,
