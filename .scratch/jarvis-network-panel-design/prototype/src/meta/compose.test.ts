@@ -39,7 +39,7 @@ test('an approved asset with no factory still gets a stand-in', () => {
 test('the test-only override treats the named ids as approved, and only those that have a factory', () => {
   assert.equal(resolveMode(voidBackdrop, ['l0-void-backdrop']), 'real');
   assert.equal(resolveMode(voidBackdrop, ['L0.1']), 'real');
-  assert.equal(resolveMode(resolveAsset('L6.6'), ['l6-in-attention']), 'stand-in'); // not built yet (a later ticket)
+  assert.equal(resolveMode({ ...resolveAsset('L6.6'), factory: null, version: null }, ['l6-in-attention']), 'stand-in'); // an asset not built yet
   assert.equal(resolveMode(voidBackdrop, ['l5-tool-star']), 'stand-in');
 });
 

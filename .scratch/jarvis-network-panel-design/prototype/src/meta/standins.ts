@@ -470,14 +470,17 @@ const freeNote: StandIn = (ctx, look, theme, code) => {
 
 // L6: status overlays, each its own instanced marker at the star it marks.
 type Pred = (n: { status: number; live: number; hidden?: boolean }) => boolean;
-const overlay = (geometry: () => THREE.BufferGeometry, pred: Pred, opts: { y?: (base: number) => number; colour?: string; turn?: number; opacity?: number } = {}): StandIn => (ctx, look, theme, code) => {
+const overlay = (geometry: () => THREE.BufferGeometry, pred: Pred, opts: { y?: (base: number) => number; colour?: string; turn?: number; opacity?: number; standing?: true } = {}): StandIn => (ctx, look, theme, code) => {
   const nodes0 = ctx.sceneNodes('mock', 'dim', '');
-  const sample = ctx.data.tools.find((t) => pred(nodes0[t.id]!)) ?? ctx.data.tools[0]!;
+  // ticket 11: a liveness (opts.standing) is drawn only on standing tools, never on a triggered one
+  const standingIds = new Set(ctx.data.tools.filter((t) => t.presence === 'standing').map((t) => t.id));
+  const standing = (id: string) => !opts.standing || standingIds.has(id);
+  const sample = ctx.data.tools.find((t) => standing(t.id) && pred(nodes0[t.id]!)) ?? ctx.data.tools[0]!;
   const kit = new Kit(look, theme, code, ctx.worldOf(sample.id, nodes0)!);
   const marks = markers(kit, geometry(), ctx.data.tools.length, `${code} markers`, opts.opacity ?? 1);
   const apply = (state: MetaState) => {
     const nodes = nodesOf(state), reveal = revealOf(state);
-    marks.place(ctx.elements(nodes).filter((e) => e.kind === 'tool' && nodes[e.id] && !nodes[e.id]!.hidden && pred(nodes[e.id]!)).map((e) => ({
+    marks.place(ctx.elements(nodes).filter((e) => e.kind === 'tool' && standing(e.id) && nodes[e.id] && !nodes[e.id]!.hidden && pred(nodes[e.id]!)).map((e) => ({
       id: e.id, at: [e.world[0], opts.y ? opts.y(e.world[1]) : e.world[1], e.world[2]] as Vec3, scale: ignite(e.a, 'tool', reveal), colour: opts.colour ?? 'metaStandIn', turn: opts.turn ?? 0,
     })));
   };
@@ -583,9 +586,9 @@ export const STAND_INS = {
   catalogued: overlay(() => flat(new THREE.PlaneGeometry(0.028, 0.028)), (n) => n.status === 0, { y: () => 0.003, colour: 'metaStandInDim' }),
   faint: overlay(() => flat(new THREE.RingGeometry(0.03, 0.036, 8)), (n) => n.status === 0, { y: () => 0.002, colour: 'metaStandInDim', opacity: 0.6 }),
   retired: overlay(() => crossGeometry(0.11), (n) => n.status === 2, { colour: 'metaStandInLine' }),
-  inAttention: overlay(() => flat(new THREE.RingGeometry(0.07, 0.085, 4, 1, Math.PI / 4)), (n) => n.status === 1 && n.live === 3, { colour: 'metaStandInLit' }),
-  active: overlay(() => new THREE.TorusGeometry(0.075, 0.006, 4, 24).rotateX(1.1), (n) => n.status === 1 && n.live === 1),
-  idle: overlay(() => flat(new THREE.RingGeometry(0.09, 0.1, 24)), (n) => n.status === 1 && n.live === 2, { opacity: 0.6 }),
+  inAttention: overlay(() => flat(new THREE.RingGeometry(0.07, 0.085, 4, 1, Math.PI / 4)), (n) => n.status === 1 && n.live === 3, { colour: 'metaStandInLit', standing: true }),
+  active: overlay(() => new THREE.TorusGeometry(0.075, 0.006, 4, 24).rotateX(1.1), (n) => n.status === 1 && n.live === 1, { standing: true }),
+  idle: overlay(() => flat(new THREE.RingGeometry(0.09, 0.1, 24)), (n) => n.status === 1 && n.live === 2, { opacity: 0.6, standing: true }),
   serveArcs, focusBeams, constellationRibbons,
   hoverReticle: pointer(() => flat(new THREE.RingGeometry(0.1, 0.118, 4, 1, Math.PI / 4)), 'hover', 'metaStandInLit', polar(-0.4, 470, 0.2)),
   focusHalo: pointer(() => flat(new THREE.RingGeometry(0.13, 0.15, 32)), 'focus', 'metaStandInLit', polar(-0.2, 520, 0.2)),
