@@ -132,6 +132,42 @@ const dark = {
   gradeVignette: '#020106',
   gradeFringeWarm: '#FF3D7F',
   gradeFringeCool: '#3DD6FF',
+
+  // ── meta prototype (ticket 04) ──
+  // meta prototype: the page around the panel, as the Jarvis prototype's night console (template.html)
+  metaBg: '#08070E',
+  metaPanel: '#0F0D1A',
+  metaSunk: '#16132A',
+  metaLine: '#2B2746',
+  metaSoft: '#1D1A33',
+  metaInk: '#ECE9F8',
+  metaMute: '#8F8AAD',
+  metaFaint: '#3B3659',
+  metaMark: '#9D8CFF',
+  metaMarkInk: '#0D0A1F',
+  metaHi: '#AB9EFF',
+  metaFlare: '#FF8A3D',
+  metaKTool: '#F4F1FF',
+  metaKNeed: '#6E8DFF',
+  metaKCluster: '#D78AF5',
+  metaKTier: '#9D8CFF',
+  metaKNote: '#F2B3C6',
+  metaShadow: '#080614',
+  // meta prototype: grey stand-ins for assets not yet approved, and their tags
+  metaStandIn: '#6E6E76',
+  metaStandInLit: '#B4B4BC',
+  metaStandInDim: '#46464D',
+  metaStandInLine: '#8C8C94',
+  metaStandInVoid: '#55555C',
+  metaStandInTag: '#9A9AA2',
+  metaStandInLight: '#FFFFFF',
+  metaStandInGround: '#202024',
+  // meta prototype: the SVG fallback radial, kept as is (the disc is dark in both themes)
+  metaFallbackPlate: '#1A1730',
+  metaFallbackPlateAlt: '#1E1A36',
+  metaFallbackLine: '#2B2746',
+  metaFallbackTool: '#F4F1FF',
+  metaFallbackNeed: '#6E8DFF',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -221,6 +257,42 @@ const light: Record<keyof typeof dark, string> = {
   gradeVignette: '#0A0818',
   gradeFringeWarm: '#F5306F',
   gradeFringeCool: '#30C6F0',
+
+  // ── meta prototype (ticket 04) ──
+  // meta prototype: the page, as the Jarvis prototype's lavender sheet
+  metaBg: '#ECEBF3',
+  metaPanel: '#F9F8FD',
+  metaSunk: '#F1EFF8',
+  metaLine: '#CFCADF',
+  metaSoft: '#E4E1EE',
+  metaInk: '#17142A',
+  metaMute: '#625E7A',
+  metaFaint: '#C9C4DB',
+  metaMark: '#4A2CF0',
+  metaMarkInk: '#FFFFFF',
+  metaHi: '#4A2CF0',
+  metaFlare: '#C94A06',
+  metaKTool: '#17142A',
+  metaKNeed: '#3B5BDB',
+  metaKCluster: '#9C44C9',
+  metaKTier: '#4A2CF0',
+  metaKNote: '#B84D72',
+  metaShadow: '#080614',
+  // meta prototype: grey stand-ins
+  metaStandIn: '#6E6E76',
+  metaStandInLit: '#3A3A42',
+  metaStandInDim: '#A6A6AE',
+  metaStandInLine: '#7A7A82',
+  metaStandInVoid: '#B0B0B8',
+  metaStandInTag: '#5E5E66',
+  metaStandInLight: '#FFFFFF',
+  metaStandInGround: '#606066',
+  // meta prototype: the SVG fallback radial, kept as is
+  metaFallbackPlate: '#1A1730',
+  metaFallbackPlateAlt: '#1E1A36',
+  metaFallbackLine: '#2B2746',
+  metaFallbackTool: '#F4F1FF',
+  metaFallbackNeed: '#6E8DFF',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -236,4 +308,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'Grade', names: ['gradeVignette', 'gradeFringeWarm', 'gradeFringeCool'] },
   { title: 'Decision classes, reference only', names: ['classCommitted', 'classPlanned', 'classOptional', 'classGuarded'] },
   { title: 'Page and HUD', names: ['stage', 'uiPanel', 'uiLine', 'uiInk', 'uiMuted', 'uiAccent', 'uiApproved', 'uiReview', 'uiChanges', 'uiNotStarted'] },
+  { title: 'Meta prototype: page, stand-ins and fallback', names: ['metaBg', 'metaPanel', 'metaSunk', 'metaLine', 'metaSoft', 'metaInk', 'metaMute', 'metaFaint', 'metaMark', 'metaMarkInk', 'metaHi', 'metaFlare', 'metaKTool', 'metaKNeed', 'metaKCluster', 'metaKTier', 'metaKNote', 'metaShadow', 'metaStandIn', 'metaStandInLit', 'metaStandInDim', 'metaStandInLine', 'metaStandInVoid', 'metaStandInTag', 'metaStandInLight', 'metaStandInGround', 'metaFallbackPlate', 'metaFallbackPlateAlt', 'metaFallbackLine', 'metaFallbackTool', 'metaFallbackNeed'] },
 ];

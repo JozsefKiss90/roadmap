@@ -1,0 +1,110 @@
+/**
+ * How the meta prototype draws each registry asset. Pure three.js, no DOM, so Node tests it.
+ *
+ * - `resolveMode` decides, per registry record: drawn for real (approved, at the approved version,
+ *   with a factory), by a grey stand-in (anything else in the 3D scene), or not in the scene at all
+ *   (DOM overlays and effects, which the shell carries over in the current look).
+ * - The test-only override (`approve`) treats the named ids or codes as approved. The page reads it
+ *   only from the build-time variable VITE_META_APPROVE, which the shipped build never sets.
+ * - `COMPOSITION` is the one list of what the scene draws: one entry per 3D asset of the spec, in
+ *   layer order. An asset ticket that needs data for its real factory adds `props` to its own entry
+ *   and nothing else; approval in its `meta.ts` is what swaps the stand-in for the real thing.
+ */
+import type { AssetHandle, SharedLook, Theme } from '../contract.ts';
+import { resolveAsset } from '../registry.ts';
+import type { AssetRecord } from '../registry.ts';
+import type { MetaContext } from './context.ts';
+import { STAND_INS as I } from './standins.ts';
+import type { StandIn } from './standins.ts';
+
+export type { MetaState } from './standins.ts';
+export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
+
+export function resolveMode(record: AssetRecord, approve: readonly string[] = []): DrawMode {
+  if (record.drawnBy === 'dom') return 'dom';
+  if (record.drawnBy === 'effect') return 'effect';
+  if (!record.factory || !record.version) return 'stand-in';
+  if (approve.includes(record.id) || approve.includes(record.code)) return 'real';
+  return record.status === 'approved' && record.approvedVersion === record.version ? 'real' : 'stand-in';
+}
+
+export interface CompositionEntry {
+  /** The spec's code; resolved through the registry. */
+  code: string;
+  /** Background (L0): added to the scene itself, so it does not lean with the disc, and exempt from the centre rule. */
+  background?: true;
+  /** What is drawn while the asset is not approved. */
+  standIn: StandIn;
+  /** Extra props the real factory is built with, from the data and layout (positions, ids, edges). */
+  props?: (ctx: MetaContext) => Record<string, unknown>;
+}
+
+// One line per 3D asset. To plug in an approved asset that needs data, add `props: (ctx) => ({ ... })`
+// to its own line; leave every other line alone.
+export const COMPOSITION: readonly CompositionEntry[] = [
+  // L0 void
+  { code: 'L0.1', background: true, standIn: I.voidBackdrop },
+  { code: 'L0.2', background: true, standIn: I.farStarfield },
+  { code: 'L0.3', background: true, standIn: I.nebulaVeils },
+  { code: 'L0.4', background: true, standIn: I.shootingStar },
+  // L1 galactic atmosphere
+  { code: 'L1.1', standIn: I.discDust },
+  { code: 'L1.2', standIn: I.galaxyFog },
+  { code: 'L1.3', standIn: I.ambientGlow },
+  { code: 'L1.4', standIn: I.rimGlow },
+  // L2 ground
+  { code: 'L2.1', standIn: I.tierPlate },
+  { code: 'L2.2', standIn: I.meanderBorder },
+  { code: 'L2.3', standIn: I.sigilRing },
+  // L3 reference rings and the Galaxy Centre
+  { code: 'L3.1', standIn: I.authorityRings },
+  { code: 'L3.2', standIn: I.orbitHalos },
+  { code: 'L3.3', standIn: I.centreBoundary },
+  { code: 'L3.4', standIn: I.galaxyCentre },
+  // L4 constellations at the rim
+  { code: 'L4.1', standIn: I.clusterCartouche },
+  { code: 'L4.2', standIn: I.constellationArc },
+  // L5 kinds
+  { code: 'L5.1', standIn: I.toolStar },
+  { code: 'L5.2', standIn: I.needGlyph },
+  { code: 'L5.3', standIn: I.clusterIcon },
+  { code: 'L5.4', standIn: I.tierIcon },
+  { code: 'L5.5', standIn: I.freeNote },
+  // L6 status overlays
+  { code: 'L6.1', standIn: I.implemented },
+  { code: 'L6.2', standIn: I.raised },
+  { code: 'L6.3', standIn: I.catalogued },
+  { code: 'L6.4', standIn: I.faint },
+  { code: 'L6.5', standIn: I.retired },
+  { code: 'L6.6', standIn: I.inAttention },
+  { code: 'L6.7', standIn: I.active },
+  { code: 'L6.8', standIn: I.idle },
+  // L7 cross-references
+  { code: 'L7.1', standIn: I.serveArcs },
+  { code: 'L7.2', standIn: I.focusBeams },
+  { code: 'L7.3', standIn: I.constellationRibbons },
+  // L8 interaction overlays drawn in 3D
+  { code: 'L8.1', standIn: I.hoverReticle },
+  { code: 'L8.2', standIn: I.focusHalo },
+];
+
+export interface ComposedPart {
+  entry: CompositionEntry;
+  record: AssetRecord;
+  mode: 'real' | 'stand-in';
+  background: boolean;
+  handle: AssetHandle;
+}
+
+/** Builds every entry of the composition, each real or stand-in as the registry (and the override) says. */
+export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
+  return COMPOSITION.map((entry) => {
+    const record = resolveAsset(entry.code);
+    const mode = resolveMode(record, options.approve) === 'real' ? 'real' : 'stand-in';
+    const handle = mode === 'real'
+      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme: options.theme }, look)
+      : entry.standIn(ctx, look, options.theme, record.code);
+    handle.group.userData.code = record.code;
+    return { entry, record, mode, background: !!entry.background, handle };
+  });
+}

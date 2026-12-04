@@ -1,0 +1,355 @@
+/**
+ * The meta prototype's scene: vanilla three.js, no React. It composes the registry (compose.ts) into
+ * the network panel and carries over the Jarvis prototype's galaxy behaviour (galaxy.js): orbit drag
+ * and zoom limits, screen-space picking, tier hover, focus and camera flights, the reveal, the pointer
+ * lean, the tier and notes labels clamped inside the panel, the focus label and the hover card.
+ *
+ * Every asset gets the same per-frame state (MetaState: the contract's AssetState plus `reveal`):
+ * reduced, tier, hover (a node or tier id), focus (a node or tier id), isolate and nodes, encoded as
+ * the existing galaxy module's sceneState().
+ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Theme } from '../contract.ts';
+import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
+import { look } from '../look/index.ts';
+import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
+import type { MetaContext, Nodes } from './context.ts';
+
+export interface PanelCallbacks {
+  onFocus(id: string): void;
+  labelOf(id: string): string;
+  hoverHtml(id: string): string;
+  labelHtml(id: string): string;
+  theme: Theme;
+  approve: readonly string[];
+}
+
+export interface Panel {
+  update(next: { nodes: Nodes; focus: string }): void;
+  setTheme(theme: Theme): void;
+  reset(): void;
+  /** Internals the read-only test hook measures. */
+  inner: PanelInner;
+}
+
+export interface PanelInner {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControls;
+  world: THREE.Group;
+  parts: ComposedPart[];
+  ctx: MetaContext;
+  current(): { focus: string; hover: string | null; tierHover: string | null; nodes: Nodes; reveal: number; tweening: boolean; revealing: boolean; frames: number };
+  pick(x: number, y: number): string | null;
+  toScreen(world: Vec3, background?: boolean): [number, number, number];
+  labels(): { id: string; el: HTMLElement }[];
+  hoverCard: HTMLElement;
+  tags(): { code: string; el: HTMLElement }[];
+}
+
+const easeOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOME = { dist: 16.6, polar: 0.9 };
+const REVEAL_MS = 1500;
+
+/** Whether this browser can give a WebGL context at all; asked before three.js tries (and logs). */
+export function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallbacks): Panel | null {
+  if (!hasWebGL()) return null;
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  } catch {
+    return null;
+  }
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.setClearColor(0, 0); // the page shows through: its glow and scan lines
+  renderer.toneMapping = THREE.NoToneMapping;
+  host.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  camera.position.setFromSphericalCoords(HOME.dist, HOME.polar, 0);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, rotateSpeed: 0.55, zoomSpeed: 0.7, enablePan: false,
+    minDistance: 6, maxDistance: 21, minPolarAngle: 0.18, maxPolarAngle: 1.2 });
+
+  const world = new THREE.Group();
+  world.name = 'world';
+  scene.add(world);
+
+  // ---------- the composition: every 3D asset, real or stand-in ----------
+  let theme = cb.theme;
+  const parts = composeScene(ctx, look, { theme, approve: cb.approve });
+  for (const part of parts) (part.background ? scene : world).add(part.handle.group);
+  const animated = parts.some((p) => p.mode === 'real' && p.record.animated);
+  const pickables = parts.flatMap((p) => p.handle.pick ?? []);
+
+  // ---------- HTML overlay: tier labels, focus label, hover card, stand-in tags ----------
+  const tagLayer = document.createElement('div');
+  tagLayer.className = 'si-tags';
+  tagLayer.setAttribute('aria-hidden', 'true');
+  host.appendChild(tagLayer);
+  const overlay = document.createElement('div');
+  overlay.className = 'g-labels';
+  host.appendChild(overlay);
+  const labels = ctx.wedges.map((w) => {
+    const b = document.createElement('button');
+    b.className = 'g-label g-late';
+    b.type = 'button';
+    b.innerHTML = cb.labelHtml(w.id);
+    b.dataset.wedge = w.id;
+    if (w.notes) { b.disabled = true; b.style.cursor = 'default'; } else b.dataset.focus = w.id;
+    b.addEventListener('pointerenter', () => setTierHover(w.notes ? null : w.id));
+    b.addEventListener('pointerleave', () => setTierHover(null));
+    b.addEventListener('focus', () => setTierHover(w.notes ? null : w.id));
+    b.addEventListener('blur', () => setTierHover(null));
+    overlay.appendChild(b);
+    return { id: w.id, el: b as HTMLElement, p: polar(w.mid, w.notes ? RADII.notesLabel : RADII.tierLabel, 0), w: 0 };
+  });
+  const focusLabel = document.createElement('div');
+  focusLabel.className = 'g-focus';
+  overlay.appendChild(focusLabel);
+  const tags = parts.filter((p) => p.handle.group.userData.standIn).map((p) => {
+    const el = document.createElement('span');
+    el.className = 'si-tag';
+    el.textContent = p.handle.group.userData.tag.text;
+    el.dataset.code = p.record.code;
+    tagLayer.appendChild(el);
+    return { code: p.record.code, el, anchor: p.handle.group.userData.tag.anchor as Vec3, background: p.background, w: 0 };
+  });
+  const hoverCard = document.createElement('div');
+  hoverCard.className = 'g-hover hud';
+  hoverCard.setAttribute('role', 'tooltip');
+  host.appendChild(hoverCard);
+
+  // ---------- state ----------
+  let nodes: Nodes = {};
+  let hoverId: string | null = null, tierHover: string | null = null, focusId = '';
+  let first = true, frame = 0, frames = 0, revealT0 = -1, reveal = 0;
+  let tween: { t0: number; dur: number; apply: (k: number) => void } | null = null;
+  const lean = { x: 0, y: 0, tx: 0, ty: 0 };
+  const clock = new THREE.Clock();
+  const proj = new THREE.Vector3();
+
+  const invalidate = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  const worldOf = (id: string) => ctx.worldOf(id, nodes);
+  const metaState = (): MetaState => ({ reduced: reduced(), tier: 'high', hover: hoverId ?? tierHover, focus: focusId || null, isolate: null, nodes, reveal });
+
+  function update(next: { nodes: Nodes; focus: string }) {
+    nodes = next.nodes;
+    labels.forEach((l) => l.el.classList.toggle('on', next.focus === l.id));
+    if (next.focus !== focusId || first) {
+      focusId = next.focus;
+      flyTo(focusId, first);
+    }
+    if (first) startReveal();
+    first = false;
+    invalidate();
+  }
+
+  // Flights tween the camera's orbit (radius, polar, azimuth) about a moving target, so the camera
+  // swings round the disc instead of cutting through it. A node is approached; a tier turns the dial
+  // until its wedge faces the camera. (galaxy.js flyTo, unchanged.)
+  function flyTo(id: string, instant: boolean) {
+    const wedge = ctx.wedges.find((w) => w.id === id && !w.notes);
+    const p = id && !wedge ? worldOf(id) : null;
+    const off = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    let target = new THREE.Vector3(), to = new THREE.Spherical(HOME.dist, HOME.polar, off.theta);
+    if (wedge) to.theta = Math.atan2(Math.sin(wedge.mid), -Math.cos(wedge.mid));
+    else if (p) { target = new THREE.Vector3(p[0] * 0.75, 0, p[2] * 0.75); to = new THREE.Spherical(Math.min(off.radius, 13), Math.min(off.phi, 0.95), off.theta); }
+    let dTheta = to.theta - off.theta;
+    dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+    const fromT = controls.target.clone();
+    const apply = (k: number) => {
+      const s = new THREE.Spherical(off.radius + (to.radius - off.radius) * k, off.phi + (to.phi - off.phi) * k, off.theta + dTheta * k);
+      controls.target.lerpVectors(fromT, target, k);
+      camera.position.setFromSpherical(s).add(controls.target);
+    };
+    if (instant || reduced()) { tween = null; apply(1); controls.update(); return; }
+    tween = { t0: performance.now(), dur: 700, apply };
+  }
+
+  function startReveal() {
+    if (reduced()) { reveal = 1; return; }
+    reveal = 0;
+    revealT0 = performance.now();
+  }
+
+  function setTierHover(id: string | null) {
+    if (tierHover === id) return;
+    tierHover = id;
+    invalidate();
+  }
+
+  // ---------- frame ----------
+  function tick(now: number) {
+    frame = 0;
+    frames += 1;
+    const dt = Math.min(clock.getDelta(), 0.1);
+    let busy = controls.update();
+    if (revealT0 >= 0) {
+      const t = (now - revealT0) / REVEAL_MS;
+      reveal = Math.min(1, Math.max(0, t));
+      if (t >= 1) { revealT0 = -1; reveal = 1; } else busy = true;
+    }
+    if (tween) {
+      const k = easeOut(Math.min(1, (now - tween.t0) / tween.dur));
+      tween.apply(k);
+      if (k >= 1) tween = null;
+      busy = true;
+    }
+    if (!reduced()) {
+      lean.x += (lean.tx - lean.x) * 0.08;
+      lean.y += (lean.ty - lean.y) * 0.08;
+      world.rotation.x = lean.y * 0.03;
+      world.rotation.z = -lean.x * 0.03;
+      if (Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.0005) busy = true;
+    }
+    const state = metaState();
+    for (const part of parts) part.handle.update(dt, state);
+    renderer.render(scene, camera);
+    placeOverlay();
+    if (busy || (animated && !state.reduced)) invalidate();
+  }
+
+  function toScreen(v: Vec3, background = false): [number, number, number] {
+    proj.set(...v);
+    if (!background) { world.updateMatrixWorld(); proj.applyMatrix4(world.matrixWorld); }
+    proj.project(camera);
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    return [((proj.x + 1) / 2) * w, ((1 - proj.y) / 2) * h, proj.z];
+  }
+
+  function placeOverlay() {
+    // tier labels and tags stay whole inside the panel: clamp each to the edges
+    const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+    labels.forEach((l) => {
+      const [x, y] = toScreen(l.p), half = (l.w ||= l.el.offsetWidth) / 2;
+      const cx = Math.max(half + 6, Math.min(W - half - 6, x));
+      const cy = Math.max(6, Math.min(H - 26, y - 10));
+      l.el.style.transform = `translate(${(cx - half).toFixed(1)}px, ${cy.toFixed(1)}px)`;
+    });
+    tags.forEach((t) => {
+      const [x, y] = toScreen(t.anchor, t.background), half = (t.w ||= t.el.offsetWidth) / 2;
+      const cx = Math.max(half + 4, Math.min(W - half - 4, x)), cy = Math.max(4, Math.min(H - 18, y - 7));
+      t.el.style.transform = `translate(${(cx - half).toFixed(1)}px, ${cy.toFixed(1)}px)`;
+    });
+    const fp = focusId && ctx.kindOf(focusId) && ctx.kindOf(focusId) !== 'tier' ? worldOf(focusId) : null;
+    if (fp) {
+      const [x, y] = toScreen(fp);
+      focusLabel.textContent = cb.labelOf(focusId);
+      const fw = focusLabel.offsetWidth;
+      const fx = Math.min(W - fw - 6, x + 18);
+      focusLabel.style.transform = `translate(${fx.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`;
+      focusLabel.classList.add('show');
+    } else focusLabel.classList.remove('show');
+  }
+
+  // ---------- picking: screen-space nearest node (as galaxy.js), then the assets' pick targets ----------
+  const ray = new THREE.Raycaster();
+  function pick(cx: number, cy: number): string | null {
+    let best: string | null = null, bd = 12 * 12;
+    const consider = (id: string, at: Vec3, faint: boolean) => {
+      if (insideCentre(at)) return;
+      const [x, y] = toScreen(at);
+      const dd = ((x - cx) ** 2 + (y - cy) ** 2) * (faint ? 1.8 : 1); // drawn marks win over faint stars
+      if (dd < bd) { bd = dd; best = id; }
+    };
+    for (const e of ctx.elements(nodes)) {
+      const n = nodes[e.id];
+      if (n?.hidden) continue;
+      consider(e.id, e.world, e.kind === 'tool' && (n?.status ?? 0) === 0);
+    }
+    for (const c of ctx.cartouches) consider(c.id, c.world, false);
+    if (best) return best;
+    const el = renderer.domElement;
+    ray.setFromCamera(new THREE.Vector2((cx / el.clientWidth) * 2 - 1, -((cy / el.clientHeight) * 2 - 1)), camera);
+    for (const hit of ray.intersectObjects(pickables, false)) {
+      if (insideCentre([hit.point.x, hit.point.y, hit.point.z])) continue;
+      const data = hit.object.userData as { id?: string; ids?: string[] };
+      const id = data.id ?? (hit.instanceId !== undefined ? data.ids?.[hit.instanceId] : undefined);
+      if (id && ctx.kindOf(id)) return id;
+    }
+    return null;
+  }
+
+  const el = renderer.domElement;
+  let down: { x: number; y: number } | null = null;
+  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; el.classList.add('dragging'); hideHover(); });
+  window.addEventListener('pointerup', (e) => {
+    el.classList.remove('dragging');
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4;
+    down = null;
+    if (moved || e.target !== el) return;
+    const r = el.getBoundingClientRect();
+    cb.onFocus(pick(e.clientX - r.left, e.clientY - r.top) || '');
+  });
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    lean.tx = (x / r.width) * 2 - 1;
+    lean.ty = (y / r.height) * 2 - 1;
+    invalidate();
+    if (down) return;
+    const id = pick(x, y), isPoint = !!id && ctx.kindOf(id) !== 'tier';
+    el.classList.toggle('pointing', !!id);
+    hoverId = isPoint ? id : null;
+    if (!isPoint) setTierHover(id); else setTierHover(null);
+    if (isPoint) {
+      hoverCard.innerHTML = cb.hoverHtml(id!);
+      const hw = hoverCard.offsetWidth, hh = hoverCard.offsetHeight;
+      const hx = x + 18 + hw > r.width ? x - 18 - hw : x + 18, hy = Math.max(8, Math.min(r.height - hh - 8, y - hh / 2));
+      hoverCard.style.transform = `translate(${Math.max(8, hx)}px, ${hy}px)`;
+      hoverCard.classList.add('show');
+    } else hideHover();
+  });
+  el.addEventListener('pointerleave', () => { hideHover(); hoverId = null; setTierHover(null); lean.tx = 0; lean.ty = 0; invalidate(); });
+  function hideHover() { hoverCard.classList.remove('show'); }
+  controls.addEventListener('change', invalidate);
+
+  const ro = new ResizeObserver(() => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // fit the disc: a narrow panel widens the field of view rather than cropping the rim
+    camera.fov = w / h < 1.15 ? 30 * Math.pow(1.15 / (w / h), 0.75) : 30;
+    labels.forEach((l) => (l.w = 0));
+    tags.forEach((t) => (t.w = 0));
+    camera.updateProjectionMatrix();
+    invalidate();
+  });
+  ro.observe(host);
+
+  return {
+    update,
+    setTheme(next: Theme) {
+      if (next === theme) return;
+      theme = next;
+      parts.forEach((p) => p.handle.setTheme?.(next));
+      invalidate();
+    },
+    reset() { flyTo('', false); invalidate(); },
+    inner: {
+      renderer, scene, camera, controls, world, parts, ctx, hoverCard,
+      current: () => ({ focus: focusId, hover: hoverId, tierHover, nodes, reveal, tweening: !!tween, revealing: revealT0 >= 0, frames }),
+      pick,
+      toScreen,
+      labels: () => labels.map((l) => ({ id: l.id, el: l.el })),
+      tags: () => tags.map((t) => ({ code: t.code, el: t.el })),
+    },
+  };
+}

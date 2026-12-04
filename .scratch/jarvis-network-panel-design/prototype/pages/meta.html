@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--
+  The meta prototype: the Galaxy Centre and Network Panel alone, at the size of the Jarvis layout's
+  network panel region. Vanilla three.js (src/meta/). Built offline to dist/meta.html by
+  scripts/build-meta.mjs. Fragment: #state=mock|day1&cat=dim|hide&focus=<id>&legend=on&theme=light|dark&tags=off
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network panel · meta prototype</title>
+</head>
+<body>
+<main class="meta-page">
+  <section class="region" data-region="centre" aria-label="Network">
+    <div class="rh"><h2>Network</h2><span class="meta"></span></div>
+    <div class="rb stagebody"></div>
+  </section>
+</main>
+<div id="proto" role="group" aria-label="Prototype controls"></div>
+<script type="module" src="../src/meta/main.ts"></script>
+</body>
+</html>
