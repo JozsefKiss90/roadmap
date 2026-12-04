@@ -167,6 +167,12 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       });
     },
 
+    /** What an asset reports about itself (its group's userData.probe()), or null if it reports nothing. */
+    probe(code: string) {
+      const probe = partOf(code)?.handle.group.userData.probe as (() => unknown) | undefined;
+      return typeof probe === 'function' ? probe() : null;
+    },
+
     /** Focus, hover, the controls' state and the camera. */
     state() {
       const v = view();

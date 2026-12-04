@@ -16,6 +16,10 @@ import type { AssetFactory, AssetProps } from './contract.ts';
 // L0
 import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
 // L1
+import { meta as l1DiscDust } from './assets/l1-disc-dust/meta.ts';
+import { meta as l1GalaxyFog } from './assets/l1-galaxy-fog/meta.ts';
+import { meta as l1AmbientGlow } from './assets/l1-ambient-glow/meta.ts';
+import { meta as l1RimGlow } from './assets/l1-rim-glow/meta.ts';
 // L2
 // L3
 // L4
@@ -33,6 +37,10 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L0
   l0VoidBackdrop,
   // L1
+  l1DiscDust,
+  l1GalaxyFog,
+  l1AmbientGlow,
+  l1RimGlow,
   // L2
   // L3
   // L4

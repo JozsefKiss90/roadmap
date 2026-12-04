@@ -48,10 +48,10 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L0.3', background: true, standIn: I.nebulaVeils },
   { code: 'L0.4', background: true, standIn: I.shootingStar },
   // L1 galactic atmosphere
-  { code: 'L1.1', standIn: I.discDust },
+  { code: 'L1.1', standIn: I.discDust, props: (ctx) => ({ wedges: ctx.wedges }) },
   { code: 'L1.2', standIn: I.galaxyFog },
-  { code: 'L1.3', standIn: I.ambientGlow },
-  { code: 'L1.4', standIn: I.rimGlow },
+  { code: 'L1.3', standIn: I.ambientGlow, props: () => ({ specimen: false }) },
+  { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges }) },
   // L2 ground
   { code: 'L2.1', standIn: I.tierPlate },
   { code: 'L2.2', standIn: I.meanderBorder },
