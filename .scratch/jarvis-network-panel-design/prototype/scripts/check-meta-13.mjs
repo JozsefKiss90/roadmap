@@ -4,7 +4,7 @@
  * the tool star as approved. Offline, in Playwright, measured facts only through `window.metaPanel`
  * (never pixels):
  *
- *   1. L7.1 to L7.3 draw for real, at "in review" v1, in 1, 2 and 1 drawn meshes;
+ *   1. L7.1 to L7.3 draw for real, at the registry's status and version, in 1, 2 and 1 drawn meshes;
  *   2. focusing a node draws exactly its one-hop and two-hop pairs, equal to the original
  *      prototype's `one` and `near` (app.js sceneState), for several focus targets; a tier draws none;
  *   3. one-hop beams are brighter and wider than two-hop beams;
@@ -19,6 +19,7 @@
 import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { record } from './expected.mjs';
 
 const IDS = ['l7-serve-arcs', 'l7-focus-beams', 'l7-constellation-ribbons', 'l5-tool-star', 'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired'];
 if (!process.argv.includes('--no-build')) {
@@ -97,7 +98,7 @@ try {
   const byCode = Object.fromEntries(m.assets.map((a) => [a.code, a]));
   verdict(clean(main) && L7.every((c) => byCode[c]?.mode === 'real' && byCode[c].present && byCode[c].tag === null),
     `L7.1, L7.2 and L7.3 draw their real factories${clean(main) ? '' : `: ${dirt(main)}`}`);
-  verdict(L7.every((c) => byCode[c].status === 'in review' && byCode[c].version === 'v1'), 'all three are "in review" at v1 in the registry');
+  verdict(L7.every((c) => byCode[c].status === record(c).status && byCode[c].version === record(c).version), `all three report the registry's status and version (${L7.map((c) => `${c} ${byCode[c].status} ${byCode[c].version}`).join(', ')})`);
   const most = Object.fromEntries(L7.map((c) => [c, Math.max(...Object.values(m.hoods).map((h) => h.drawn[c]))]));
   verdict(most['L7.1'] === 1 && most['L7.2'] === 2 && most['L7.3'] === 1, `drawn meshes at most 1, 2 and 1 (measured ${most['L7.1']}, ${most['L7.2']}, ${most['L7.3']}); renderer.info calls are checked on each asset page`);
 

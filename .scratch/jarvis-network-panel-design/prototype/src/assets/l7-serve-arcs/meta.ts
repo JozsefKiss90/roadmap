@@ -7,8 +7,8 @@ import type { ServeArcsProps } from './factory.ts';
 export const meta = defineAsset<ServeArcsProps>({
   id: 'l7-serve-arcs',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createServeArcs,
   props: { theme: 'dark', pairs: DEMO.serveEdges, worldOf: DEMO.worldOf, nodes: MOCK_NODES },
   states: [

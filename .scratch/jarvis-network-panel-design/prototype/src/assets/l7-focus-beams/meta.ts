@@ -7,8 +7,8 @@ import type { FocusBeamsProps } from './factory.ts';
 export const meta = defineAsset<FocusBeamsProps>({
   id: 'l7-focus-beams',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createFocusBeams,
   props: { theme: 'dark', neighbourhood: DEMO.neighbourhood, worldOf: DEMO.worldOf, nodes: MOCK_NODES },
   states: [

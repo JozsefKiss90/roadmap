@@ -10,8 +10,8 @@ const { wedges } = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<RimGlowProps>({
   id: 'l1-rim-glow',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createRimGlow,
   props: { theme: 'dark', wedges },
   states: [

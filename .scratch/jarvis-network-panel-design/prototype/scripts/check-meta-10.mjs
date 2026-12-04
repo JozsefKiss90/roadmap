@@ -17,6 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { LIFT } from '../src/layout/index.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { record } from './expected.mjs';
 
 const IDS = ['l5-tool-star', 'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired'];
 if (!process.argv.includes('--no-build')) {
@@ -81,11 +82,11 @@ try {
   const p1 = await visit('', async (page) => { m1 = await page.evaluate(measure, LIFT); });
   const p2 = await visit('', async (page) => { m2 = await page.evaluate(measure, LIFT); });
 
-  // 1. real, present, in review
+  // 1. real, present, at the registry's status and version
   const mine = ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4', 'L6.5'].map((c) => m1.assets[c]);
   verdict(clean(p1) && mine.every((a) => a && a.mode === 'real' && a.present && a.tag === null),
     `L5.1 and L6.1 to L6.5 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
-  verdict(mine.every((a) => a.status === 'in review' && a.version === 'v1'), 'all six are "in review" at v1 in the registry');
+  verdict(mine.every((a) => a.status === record(a.code).status && a.version === record(a.code).version), `all six report the registry's status and version (${mine.map((a) => `${a.code} ${a.status} ${a.version}`).join(', ')})`);
   verdict(['L6.1', 'L6.3', 'L6.4'].every((c) => m1.assets[c].sharedWith === 'L5.1' && m1.assets[c].objects === 0),
     'L6.1 implemented, L6.3 catalogued and L6.4 faint are instance states of the L5.1 star shader (no objects of their own)');
 

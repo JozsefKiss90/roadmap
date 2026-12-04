@@ -3,9 +3,11 @@
  * Playwright, measured facts only (the test hook window.metaPanel: scene-graph reads, the camera,
  * drawn frames; performance.now() timings), never pixels:
  *
- *   1. the shipped dist/meta.html: L9.3 to L9.5 are in review, so the carried-over reveal (1.5 s)
- *      plays, flights are the carried-over orbit tween and the disc never drifts; the ready signal
- *      still comes only after the reveal has come to rest;
+ *   1. the shipped dist/meta.html, each of L9.3 to L9.5 as the registry says: while L9.3 is not
+ *      approved the carried-over reveal (1.5 s) plays, once approved the extended reveal (1.5 to 2.5 s);
+ *      flights tween (carried over, or L9.4's ease-out once approved); the disc does not drift within
+ *      a few seconds (never while L9.5 is unapproved; after its 20 s delay once approved); the ready
+ *      signal still comes only after the reveal has come to rest;
  *   2. the test build (every built asset and L9.3 to L9.5 treated as approved), full motion: the
  *      reveal lasts 1.5 to 2.5 s; sampled every frame, the void (L0.1) fades in, then the plates
  *      (L2.1) settle, then the stars (L5.1) ignite, from the centre outward (ignition time against
@@ -29,6 +31,7 @@ import { mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser, builtPathOf, prototypeDir } from './page.mjs';
+import { isApproved, record } from './expected.mjs';
 
 const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const MOTION = ['l9-reveal-sequence', 'l9-camera-flight', 'l9-idle-drift'];
@@ -128,7 +131,7 @@ function flightOf(samples) {
 
 try {
   // ---------- 1. the shipped page ----------
-  console.log('The shipped page: L9.3 to L9.5 are in review');
+  console.log(`The shipped page: ${['L9.3', 'L9.4', 'L9.5'].map((c) => `${c} ${record(c).status}`).join(', ')}`);
   {
     const o = await open('meta');
     const r = await o.page.evaluate(() => {
@@ -141,11 +144,14 @@ try {
     const later = await o.page.evaluate(() => window.metaPanel.motion().drift);
     await o.context.close();
     verdict(clean(o), `reaches ready offline with no console error or request${clean(o) ? '' : `: ${dirt(o)}`}`);
-    verdict(r.notes.every(([, status]) => status === 'in review'), `L9.3, L9.4 and L9.5 are in review (${r.notes.map((n) => n.join(' ')).join('; ')})`);
+    verdict(r.notes.length === 3 && r.notes.every(([code, status, effect]) => status === record(code).status && effect.startsWith('on (') === isApproved(code)),
+      `L9.3, L9.4 and L9.5 report the registry's status, and are on exactly when approved (${r.notes.map((n) => n.join(' ')).join('; ')})`);
     const dur = r.motion.reveal.restAt - r.motion.reveal.startedAt;
-    verdict(!r.motion.reveal.sequence && Math.abs(dur - 1500) < 120, `the carried-over reveal plays (${dur.toFixed(0)} ms)`);
+    if (isApproved('L9.3')) verdict(r.motion.reveal.sequence && dur >= 1500 - 120 && dur <= 2500 + 120, `L9.3 is approved: the extended reveal plays (${dur.toFixed(0)} ms)`);
+    else verdict(!r.motion.reveal.sequence && Math.abs(dur - 1500) < 120, `the carried-over reveal plays (${dur.toFixed(0)} ms)`);
     verdict(r.readyAt !== null && r.readyAt >= r.motion.reveal.restAt && r.state.reveal === 1 && !r.state.revealing, `the ready signal comes after rest (rest ${r.motion.reveal.restAt.toFixed(0)} ms, ready ${r.readyAt?.toFixed(0)} ms)`);
-    verdict(tw && !r.motion.drift.on && later.yaw === 0, `flights tween as before (tweening ${tw}); no drift (on ${later.on}, yaw ${later.yaw})`);
+    verdict(tw && r.motion.flight.approved === isApproved('L9.4') && r.motion.drift.approved === isApproved('L9.5') && r.motion.drift.on === isApproved('L9.5') && !later.drifting && later.yaw === 0,
+      `flights tween (tweening ${tw}, L9.4 ${r.motion.flight.approved ? 'ease-out' : 'carried over'}); no drift within 2.6 s (L9.5 approved ${r.motion.drift.approved}, armed ${later.on} after ${later.idleMs / 1000} s, drifting ${later.drifting}, yaw ${later.yaw})`);
   }
 
   // ---------- 2. the extended reveal ----------

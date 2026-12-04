@@ -6,8 +6,8 @@ import { createAuthorityRings } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-authority-rings',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createAuthorityRings,
   props: { theme: 'dark' },
   // The spec's states: at rest, and faded under focus (a tier or a node).

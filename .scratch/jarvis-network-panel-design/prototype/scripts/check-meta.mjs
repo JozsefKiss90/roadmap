@@ -13,10 +13,17 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { REGISTRY } from '../src/registry.ts';
 import { builtPathOf, launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { COMPOSITION } from '../src/meta/compose.ts';
+import { expectedMode } from './expected.mjs';
+
+// The approval subject: the first 3D asset still drawn by a stand-in on the shipped page (no carries),
+// which the test build treats as approved. Was L0.1 until the owner approved it (2026-12-04).
+const SUBJECT = (COMPOSITION.find((e) => !e.carries && expectedMode(e.code) === 'stand-in') ?? COMPOSITION[0]).code;
+const SUBJECT_ID = REGISTRY.find((r) => r.code === SUBJECT).id;
 
 if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build-meta.mjs'], { cwd: prototypeDir, stdio: 'inherit' });
-  execFileSync(process.execPath, ['scripts/build-meta.mjs', '--approve', 'l0-void-backdrop'], { cwd: prototypeDir, stdio: 'inherit' });
+  execFileSync(process.execPath, ['scripts/build-meta.mjs', '--approve', SUBJECT_ID], { cwd: prototypeDir, stdio: 'inherit' });
 }
 
 let failed = 0;
@@ -53,30 +60,41 @@ const canvasBox = async (page) => page.locator('.galaxy canvas').boundingBox();
 try {
   // ---------- 1. ready, offline; the registry resolved; stand-ins labelled ----------
   console.log('Registry and stand-ins');
-  let assets = [], tagTexts = [];
+  let assets = [], tagTexts = [], shippedOverride = null, shippedNote = 0;
   const first = await visit('', async (page) => {
     assets = await page.evaluate(() => window.metaPanel.assets());
+    shippedOverride = await page.evaluate(() => window.metaPanel.approveOverride);
+    shippedNote = await page.locator('.test-build').count();
     tagTexts = await page.locator('.si-tag').allTextContents();
   });
   verdict(clean(first), `reaches ready offline with no console error and no request${clean(first) ? '' : `: ${dirt(first)}`}`);
   verdict(REGISTRY.every((r) => assets.some((a) => a.code === r.code && a.id === r.id)) && assets.length === REGISTRY.length, `every asset id of the spec (${REGISTRY.length}) resolves through the registry`);
   const three = assets.filter((a) => a.drawnBy === 'three');
-  verdict(three.length === THREE_CODES.length && three.every((a) => a.mode === 'stand-in' && a.present && a.tag === `${a.code} stand-in`),
-    `every 3D asset (${three.length}) is not approved and is drawn by a present, tagged stand-in`);
-  verdict(THREE_CODES.every((code) => tagTexts.includes(`${code} stand-in`)), 'each stand-in shows its tag on the page ("<code> stand-in")');
+  const recordOf = (code) => REGISTRY.find((r) => r.code === code);
+  const drawnRight = (a) => a.present && a.status === recordOf(a.code).status && a.version === recordOf(a.code).version && a.mode === expectedMode(a.code)
+    && (a.mode === 'stand-in' ? a.tag === `${a.code} stand-in` : a.tag === null && !String(a.group).startsWith('stand-in'));
+  const standIns = THREE_CODES.filter((code) => expectedMode(code) === 'stand-in');
+  verdict(three.length === THREE_CODES.length && three.every(drawnRight),
+    `every 3D asset (${three.length}) is present, a tagged stand-in until approved at its version and its real factory once approved (stand-ins: ${standIns.join(' ') || 'none'})${three.every(drawnRight) ? '' : `; wrong: ${three.filter((a) => !drawnRight(a)).map((a) => `${a.code} ${a.mode} ${a.status} ${a.version} ${a.tag}`).join(', ')}`}`);
+  verdict(standIns.every((code) => tagTexts.includes(`${code} stand-in`)) && tagTexts.every((t) => standIns.includes(t.replace(/ stand-in$/, ''))),
+    `each stand-in, and only a stand-in, shows its tag on the page ("<code> stand-in"): ${tagTexts.length} tags`);
   verdict(assets.filter((a) => a.drawnBy === 'dom').every((a) => a.present), 'every DOM overlay asset (L2.4, L2.5, L8.3 to L8.8) is on the page');
 
-  // ---------- 2. the void: stand-in now, real once approved (test-only build) ----------
-  console.log('The void backdrop, before and after approval');
-  const voidNow = assets.find((a) => a.code === 'L0.1');
-  verdict(voidNow.mode === 'stand-in' && voidNow.group === 'stand-in L0.1' && voidNow.status !== 'approved', `L0.1 is "${voidNow.status}": drawn by its stand-in`);
+  // ---------- 2. an unapproved asset: stand-in now, real once approved (test-only build) ----------
+  console.log(`${SUBJECT}, before and after approval`);
+  const subjectNow = assets.find((a) => a.code === SUBJECT);
+  const subjectExpected = expectedMode(SUBJECT);
+  verdict(subjectNow.mode === subjectExpected && (subjectExpected === 'real' || (subjectNow.group === `stand-in ${SUBJECT}` && subjectNow.status !== 'approved')),
+    `${SUBJECT} is "${subjectNow.status}" at ${subjectNow.version}: drawn by its ${subjectNow.mode === 'real' ? 'real factory' : 'stand-in'}`);
   let approved = [];
   const appr = await visit('', async (page) => { approved = await page.evaluate(() => window.metaPanel.assets()); }, { id: 'meta.approve-test' });
-  const voidReal = approved.find((a) => a.code === 'L0.1');
-  verdict(clean(appr) && voidReal.mode === 'real' && voidReal.present && voidReal.group === 'l0-void-backdrop' && voidReal.tag === null,
-    `with L0.1 treated as approved (test build), it draws its real factory, group "${voidReal.group}"${clean(appr) ? '' : `: ${dirt(appr)}`}`);
-  verdict(approved.filter((a) => a.drawnBy === 'three' && a.code !== 'L0.1').every((a) => a.mode === 'stand-in'), 'every other 3D asset stays a stand-in in the test build');
-  verdict(!readFileSync(builtPathOf('meta'), 'utf8').includes('Test build: treats l0'), 'the shipped dist/meta.html carries no approval override');
+  const subjectReal = approved.find((a) => a.code === SUBJECT);
+  verdict(clean(appr) && subjectReal.mode === 'real' && subjectReal.present && !String(subjectReal.group).startsWith('stand-in') && subjectReal.tag === null,
+    `with ${SUBJECT} treated as approved (test build), it draws its real factory, group "${subjectReal.group}"${clean(appr) ? '' : `: ${dirt(appr)}`}`);
+  const others = approved.filter((a) => a.drawnBy === 'three' && a.code !== SUBJECT);
+  verdict(others.every((a) => a.mode === expectedMode(a.code, [SUBJECT_ID])), `every other 3D asset is drawn as the registry says in the test build (${others.filter((a) => a.mode === 'stand-in').length} stand-ins)`);
+  verdict(Array.isArray(shippedOverride) && shippedOverride.length === 0 && shippedNote === 0 && !readFileSync(builtPathOf('meta'), 'utf8').includes(`Test build: treats ${SUBJECT_ID}`),
+    `the shipped dist/meta.html carries no approval override (override ${JSON.stringify(shippedOverride)}, test-build notes ${shippedNote})`);
 
   // ---------- 3. existing elements to preserve ----------
   console.log('Existing elements');
@@ -152,7 +170,7 @@ try {
       return { focus: s.focus, target: s.camera.target, distance: s.camera.distance, beams: h.heights('L7.2').vertices, halo: h.heights('L8.2').vertices, word: document.querySelector('.g-word .w').textContent, label: h.boxes().focusLabel, stage: h.boxes().stage, hash: location.hash };
     });
   }, { reducedMotion: 'reduce' });
-  verdict(clean(inter) && hov.state === hov.id && hov.text.length > 0 && hov.reticle > 0, `hovering a star shows the hover card and the reticle stand-in (${hov.id})`);
+  verdict(clean(inter) && hov.state === hov.id && hov.text.length > 0 && hov.reticle > 0, `hovering a star shows the hover card and the reticle (L8.1 ${expectedMode('L8.1')}, ${hov.id})`);
   verdict(inside(hov.b?.hover.box, hov.b?.stage), 'the hover card stays inside the panel');
   verdict(tierHover === 'T3', 'hovering a tier label hovers its tier');
   verdict(foc.focus && foc.beams > 0 && foc.halo > 0 && foc.word === 'Tool' && foc.label.shown && foc.hash.includes('focus='),
@@ -319,7 +337,7 @@ try {
   verdict(clean(p1) && Object.values(m1.plane).every((y) => Math.abs(y) <= 0.005) && m1.tiles.every((y) => Math.abs(y) < 1e-9),
     `plane-policy assets sit at y = 0 (${Object.entries(m1.plane).map(([c, y]) => `${c} ${y.toFixed(4)}`).join(', ')})`);
   verdict(m1.bad.length === 0, `stars, needs and notes keep their spread bound, arc and band${m1.bad.length ? `: ${m1.bad.slice(0, 5).join(', ')}` : ''}`);
-  verdict(m1.off === 0, 'the star stand-in draws each star where the layout maths places it');
+  verdict(m1.off === 0, `the star (L5.1 ${expectedMode('L5.1')}) draws each star where the layout maths places it`);
   verdict(clean(p2) && m1.stars === m2.stars, 'the y-spread is deterministic: two loads place every star identically');
   verdict(m1.out.length === 0, `tier labels and stand-in tags stay inside the panel${m1.out.length ? `: ${m1.out.join(', ')}` : ''}`);
 

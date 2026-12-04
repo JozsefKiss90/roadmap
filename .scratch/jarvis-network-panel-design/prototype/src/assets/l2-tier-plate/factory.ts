@@ -1,18 +1,17 @@
 /**
- * L2.1 tier-plate: the tier galaxies' ground. One thin bevelled annular sector of obsidian glass per
- * tier wedge, and one for the notes wedge (9 meshes, 9 draw calls), the top face at y = 0 and the
- * thickness below it.
+ * L2.1 tier-plate v2: the tier galaxies' ground. One thin bevelled annular sector per tier wedge,
+ * and one for the notes wedge (9 meshes, 9 draw calls), the top face at y = 0 and the thickness below it.
  *
- * Look (one self-lit shader, colours only from the shared look): dark glass with a slow specular
- * sheen and a faint inner glow; alternate wedges a shade apart (plateGlass, plateGlassAlt), the notes
- * wedge papyrus-tinted (notesPlate); a bevel that catches a violet edge light (plateEdge).
+ * Look, v2 (ticket 19, the owner's call): the plate draws no surface at all, at rest, on hover or
+ * focused. It is transparent, writes no depth, and its shader keeps only a crisp gold outline of the
+ * wedge's top face (tierGoldEdge; papyrus-gold tierGoldNotes for the notes wedge), so the stars and
+ * everything behind show through. The mesh stays whole, so it is still the tier's pick target.
  *
- * States, per wedge (states.ts): idle; hover (a band of light sweeps across the wedge, then repeats
- * while it is hovered, and the glass lifts); focused (the glass lifts further and its edges glow);
- * dimmed (another tier is focused). Motion: the idle sheen drifts slowly; the reveal settles each
- * plate up into place, staggered (MetaState.reveal, 0 to 1; absent means 1). Under reduced motion
- * nothing moves: no sheen drift, no sweep (the hover lift stays), and state changes are instant.
- * The low tier drops the sheen and the sweep's slant.
+ * States, per wedge (states.ts): idle; hover (the outline brightens toward tierGoldHot and widens a
+ * touch); focused (brighter still); dimmed (another tier is focused: the outline fades). The reveal
+ * settles each plate up into place, staggered (MetaState.reveal, 0 to 1; absent means 1). Under
+ * reduced motion state changes are instant. The hover sweep and sheen clocks still run (the test
+ * hook reports them) but draw nothing.
  *
  * Picking: each tier's mesh names its tier in `userData.id` (the notes wedge is not a pick target).
  */
@@ -55,9 +54,8 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uBase;
   uniform vec3 uEdge;
-  uniform vec3 uGlow;
+  uniform vec3 uHot;
   uniform float uA0;
   uniform float uA1;
   uniform float uR0;
@@ -65,49 +63,29 @@ const fragmentShader = /* glsl */ `
   uniform float uHover;
   uniform float uFocus;
   uniform float uDim;
-  uniform float uSweep;
-  uniform float uSheen;
-  uniform float uDetail;
   uniform float uGlowLevel;
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying vec3 vLocal;
 
   void main() {
+    // v2 (ticket 19, the owner's call): no surface at all, only a crisp gold outline of the top face
     vec3 n = normalize(vNormal);
-    vec3 v = normalize(cameraPosition - vWorld);
     float r = length(vLocal.xz);
     float a = atan(vLocal.x, -vLocal.z);
     if (a < 0.0) a += 6.28318530718;
-    float t = clamp((a - uA0) / (uA1 - uA0), 0.0, 1.0);
-    float u = clamp((r - uR0) / (uR1 - uR0), 0.0, 1.0);
     float top = smoothstep(0.85, 0.98, n.y);
 
-    // obsidian: dark body, a fresnel rim of edge light, a glint from a slowly turning key
-    float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-    vec3 key = normalize(vec3(sin(uSheen) * 0.8, 1.1, -0.6 + cos(uSheen) * 0.5));
-    float glint = pow(max(dot(reflect(-v, n), key), 0.0), 60.0) * uDetail;
-    vec3 col = uBase * (0.85 + 0.15 * u);
-    col += uGlow * (1.0 - smoothstep(0.0, 0.35, u)) * 0.35;            // faint inner glow
-    col += uEdge * fres * mix(0.9, 0.35, top);                          // bevel and rim catch the edge light
-    col += uEdge * glint * 0.5;
-
-    // the wedge's edges on the top face, in world units
+    // the wedge's edges on the top face, in world units; a touch wider when hovered or focused
     float dEdge = min(min((a - uA0) * r, (uA1 - a) * r), min(r - uR0, uR1 - r));
-    float edge = (1.0 - smoothstep(0.0, 0.05, dEdge)) * top;
+    float width = 0.022 + 0.008 * max(uHover, uFocus);
+    float edge = (1.0 - smoothstep(width * 0.6, width, dEdge)) * top;
+    if (edge <= 0.0) discard;
 
-    // hover: the glass lifts; a band of light sweeps across, slanted along the radius
-    col += uGlow * uHover * 0.3;
-    float band = t + (u - 0.5) * 0.18 * uDetail - uSweep;
-    float sweep = exp(-band * band / 0.006) * step(-0.5, uSweep) * top;
-    col += (uGlow * 1.6 + uEdge * 0.6) * sweep * uGlowLevel * 0.6;
-
-    // focus: the glass lifts further, the edges glow
-    col += uGlow * uFocus * 0.9;
-    col += uEdge * edge * (0.25 + uFocus * uGlowLevel * 0.9 + uHover * 0.3);
-
-    col *= 1.0 - 0.5 * uDim;
-    gl_FragColor = vec4(col, 1.0);
+    float lit = max(uHover * 0.6, uFocus);
+    vec3 col = mix(uEdge, uHot, lit) * (1.0 + lit * uGlowLevel * 0.4);
+    float alpha = edge * (0.6 + 0.25 * uHover + 0.4 * uFocus) * (1.0 - 0.6 * uDim);
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
     #include <colorspace_fragment>
   }
 `;
@@ -148,6 +126,7 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     const uniforms = {
       uBase: { value: new THREE.Color() },
       uEdge: { value: new THREE.Color() },
+      uHot: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
       uA0: { value: w.a0 },
       uA1: { value: w.a1 },
@@ -161,7 +140,8 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
       uDetail: { value: 1 },
       uGlowLevel: { value: look.emissive.glow },
     };
-    const material = new THREE.ShaderMaterial({ name: `tier-plate ${w.id}`, uniforms, vertexShader, fragmentShader, toneMapped: false });
+    // no surface: transparent, and no depth write, so whatever lies behind the wedge shows through it
+    const material = new THREE.ShaderMaterial({ name: `tier-plate ${w.id}`, uniforms, vertexShader, fragmentShader, toneMapped: false, transparent: true, depthWrite: false });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `tier-plate ${w.id}`;
     mesh.layers.set(look.layers.base);
@@ -176,7 +156,8 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     theme = next;
     for (const p of plates) {
       p.uniforms.uBase.value.copy(look.colour(theme, p.base));
-      p.uniforms.uEdge.value.copy(look.colour(theme, 'plateEdge'));
+      p.uniforms.uEdge.value.copy(look.colour(theme, p.w.notes ? 'tierGoldNotes' : 'tierGoldEdge'));
+      p.uniforms.uHot.value.copy(look.colour(theme, 'tierGoldHot'));
       p.uniforms.uGlow.value.copy(look.colour(theme, 'plateGlow'));
     }
   };
@@ -189,7 +170,11 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
 
   // the live legend (ticket 16): how each wedge read in the last frame
   const legend = legendRecorder();
-  group.userData.probe = () => ({ legend: legend.report() });
+  // v2 (ticket 19): `surface` says the plate draws no surface (transparent, no depth write)
+  group.userData.probe = () => ({
+    legend: legend.report(),
+    surface: { transparent: plates.every((p) => p.material.transparent), depthWrite: plates.some((p) => p.material.depthWrite) },
+  });
 
   let sheenClock = 0;
   return {

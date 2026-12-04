@@ -11,8 +11,8 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-retired',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createToolStar,
   props: { theme: 'dark', stars: DEMO_STARS },
   states: statusStates('retired'),

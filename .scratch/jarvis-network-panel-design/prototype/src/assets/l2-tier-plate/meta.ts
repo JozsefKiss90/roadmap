@@ -9,7 +9,7 @@ const layout = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<TierPlateProps>({
   id: 'l2-tier-plate',
-  version: 'v1',
+  version: 'v2',
   status: 'in review',
   approvedVersion: null,
   factory: createTierPlate,

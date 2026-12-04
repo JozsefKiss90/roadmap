@@ -190,7 +190,7 @@ Layers are listed from back to front. Each asset has an id, a role (F for functi
 
 | Id | Role | Represents | Form | Look | States | Motion | Interaction | Plane | Budget |
 |---|---|---|---|---|---|---|---|---|---|
-| L1.1 disc-dust | D | Dust lanes of the galaxy | Instanced soft sprites in log-spiral arms, one arm per tier wedge | Warm violet and orange glow, additive | focus dims it | Slow rotation of the dust field | none | V, thin slab about the plane | 1 call, about 4,000 sprites |
+| L1.1 disc-dust | D | **Removed by the owner, 2026-12-04** (ticket 19): no longer drawn or registered. Was: dust lanes of the galaxy | Instanced soft sprites in log-spiral arms, one arm per tier wedge | Warm violet and orange glow, additive | focus dims it | Slow rotation of the dust field | none | V, thin slab about the plane | 1 call, about 4,000 sprites |
 | L1.2 galaxy-fog | D | Volumetric haze | Layered fog cards or a raymarched slab | Violet haze, densest mid-disc, **zero in the centre radius** | theme | Breathing density, 12-second period | none | V | 1 to 2 calls (low tier: 1 card) |
 | L1.3 ambient-glow | D | The calm light of the panel | Hemisphere light, a low key light and an emissive bloom floor | Soft violet key, cool rim | theme | Breathing intensity | none | V | lights only |
 | L1.4 rim-glow | D | Edge of the galaxy | Glowing torus band beyond the cluster ring | Magenta to cyan gradient, low alpha | tier hover tints its arc | Slow hue travel | none | P | 1 call |

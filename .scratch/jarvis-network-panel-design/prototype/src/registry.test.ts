@@ -3,17 +3,28 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APPROVAL_STATUSES, REGISTRY, resolveAsset } from './registry.ts';
 
-/** The asset list as the spec writes it: every table row that starts "| L<layer>.<n> <name> |". */
-function specAssets(): { code: string; name: string }[] {
+/** Every asset table row of the spec ("| L<layer>.<n> <name> |"), and whether the owner removed it. */
+function specRows(): { code: string; name: string; removed: boolean }[] {
   const spec = readFileSync(new URL('../../spec.md', import.meta.url), 'utf8');
-  return [...spec.matchAll(/^\| (L\d\.\d) ([a-z-]+) \|/gm)].map((match) => ({ code: match[1]!, name: match[2]! }));
+  return [...spec.matchAll(/^\| (L\d\.\d) ([a-z-]+) \|.*$/gm)].map((match) => ({ code: match[1]!, name: match[2]!, removed: /Removed by the owner/.test(match[0]) }));
 }
 
-test('the spec lists 48 assets, L0.1 to L9.5', () => {
-  const assets = specAssets();
-  assert.equal(assets.length, 48);
-  assert.equal(assets[0]!.code, 'L0.1');
-  assert.equal(assets.at(-1)!.code, 'L9.5');
+/** The asset list as the spec writes it, less the rows the owner removed. */
+function specAssets(): { code: string; name: string }[] {
+  return specRows().filter((row) => !row.removed);
+}
+
+test('the spec lists 48 assets, L0.1 to L9.5; the owner removed one (L1.1), leaving 47', () => {
+  const rows = specRows();
+  assert.equal(rows.length, 48);
+  assert.equal(rows[0]!.code, 'L0.1');
+  assert.equal(rows.at(-1)!.code, 'L9.5');
+  assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L1.1']);
+  assert.equal(specAssets().length, 47);
+});
+
+test('a removed asset does not resolve', () => {
+  for (const row of specRows().filter((r) => r.removed)) assert.throws(() => resolveAsset(row.code), /no asset/i, row.code);
 });
 
 test('every asset in the spec resolves through the registry, by code and by id', () => {
@@ -29,13 +40,22 @@ test('an unknown asset id does not resolve', () => {
   assert.throws(() => resolveAsset('l0-no-such-asset'), /no asset/i);
 });
 
-test('the void backdrop is built and in review, and not yet approved', () => {
+test('the void backdrop is built and approved by the owner at v1 (2026-12-04)', () => {
   const record = resolveAsset('L0.1');
   assert.equal(record.id, 'l0-void-backdrop');
   assert.equal(record.layer, 0);
-  assert.equal(record.status, 'in review');
-  assert.equal(record.approvedVersion, null);
+  assert.equal(record.status, 'approved');
+  assert.equal(record.approvedVersion, 'v1');
   assert.equal(typeof record.factory, 'function');
+});
+
+test('the owner sent the tool star (with the looks its shader draws) and the tier plate (with its icon) to v2, in review', () => {
+  for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4', 'L2.1', 'L5.4']) {
+    const record = resolveAsset(code);
+    assert.equal(record.version, 'v2', code);
+    assert.equal(record.status, 'in review', code);
+    assert.equal(record.approvedVersion, null, code);
+  }
 });
 
 test('every record is consistent: a known status, a factory once built, an approved version only when approved', () => {

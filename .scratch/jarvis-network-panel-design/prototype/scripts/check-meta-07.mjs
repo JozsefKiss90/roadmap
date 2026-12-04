@@ -3,10 +3,12 @@
  * sigil ring) composed into the panel, against the test-only build that treats them as approved.
  * Measured facts only, through the page's test hook (window.metaPanel), never pixels:
  *
- *   - the three are drawn for real, still "in review" in the registry;
+ *   - the three are drawn for real, at the status and version the registry gives them;
+ *   - the tier plate (v2, ticket 19) draws no surface: transparent, no depth write, only its outline;
  *   - every plate, border and sigil sits at y = 0; nothing of theirs inside the reserved centre;
  *   - nine plates (the notes wedge too), sixteen sigils, each tier's numeral and sign, T0 reads N;
- *   - hovering a plate sweeps light across its wedge and ignites its sigils; clicking it focuses the
+ *   - hovering a plate brightens its outline and ignites its sigils (its sweep clock still runs, though
+ *     v2 draws no band); clicking it focuses the
  *     tier, which brightens its meander edges and dims the other wedges;
  *   - hovering a sigil lights its tier, and clicking it focuses the tier;
  *   - the reveal settles the plates up into y = 0.
@@ -15,6 +17,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { record } from './expected.mjs';
 
 const IDS = ['l2-tier-plate', 'l2-meander-border', 'l2-sigil-ring'];
 const CODES = ['L2.1', 'L2.2', 'L2.3'];
@@ -80,12 +83,15 @@ try {
         centre: h.centreViolations().filter((v) => codes.includes(v.code)),
         glyphs: h.assetState('L2.3')?.glyphs ?? [],
         plateState: h.assetState('L2.1'),
+        plateProbe: h.probe('L2.1'),
         tags: [...document.querySelectorAll('.si-tag')].map((t) => t.textContent).filter((t) => /^L2\.[123] /.test(t)),
       };
     }, CODES);
     verdict(clean(still), `the approve-test page is ready offline with no console error${clean(still) ? '' : `: ${dirt(still)}`}`);
-    verdict(m.assets.length === 3 && m.assets.every((a) => a.mode === 'real' && a.present && a.status === 'in review' && a.version === 'v1'),
-      `L2.1, L2.2 and L2.3 are drawn for real and are still "in review" at v1 (${m.assets.map((a) => `${a.code} ${a.mode} ${a.status}`).join(', ')})`);
+    verdict(m.assets.length === 3 && m.assets.every((a) => a.mode === 'real' && a.present && a.status === record(a.code).status && a.version === record(a.code).version),
+      `L2.1, L2.2 and L2.3 are drawn for real, at the registry's status and version (${m.assets.map((a) => `${a.code} ${a.mode} ${a.status} ${a.version}`).join(', ')})`);
+    verdict(m.plateProbe?.surface?.transparent === true && m.plateProbe.surface.depthWrite === false,
+      `the tier plates draw no surface: transparent, no depth write (${JSON.stringify(m.plateProbe?.surface)})`);
     verdict(m.tags.length === 0, 'no L2 stand-in tag is shown');
     verdict(CODES.every((c) => m.heights[c].vertices > 0 && Math.abs(m.heights[c].max) <= 0.005 && m.heights[c].min >= (c === 'L2.1' ? -0.2 : -0.005)),
       `plates, borders and sigils sit at y = 0 (${CODES.map((c) => `${c} ${m.heights[c].min.toFixed(4)}..${m.heights[c].max.toFixed(4)}`).join(', ')})`);
@@ -171,7 +177,7 @@ try {
       }
     }
     const moved = sweeps.filter((s) => s > -1);
-    verdict(!!at && moved.length >= 3 && moved.some((s, i) => i > 0 && s > moved[i - 1]), `hovering T2 sweeps a band of light across its wedge (${sweeps.map((s) => s.toFixed(2)).join(' ')})`);
+    verdict(!!at && moved.length >= 3 && moved.some((s, i) => i > 0 && s > moved[i - 1]), `hovering T2 runs its sweep clock across the wedge (v2 draws no band) (${sweeps.map((s) => s.toFixed(2)).join(' ')})`);
     verdict(clean(moving), `full motion runs with no console error${clean(moving) ? '' : `: ${dirt(moving)}`}`);
   } finally {
     await moving.context.close();

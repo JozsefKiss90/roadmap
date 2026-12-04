@@ -6,7 +6,8 @@
  *      the scene; "Implemented, raised" and "Catalogued, faint" stay one entry each with both renders;
  *   2. the icons come from one shared offscreen render: one WebGL context for the whole legend (counted
  *      on the page), one renderer in the hook, every icon drawn, every entry's canvas a 2D copy;
- *      unapproved icons are grey stand-ins (shipped build), approved ones the real assets (test build);
+ *      an icon is its asset's real render exactly when every asset whose look it shows is approved at
+ *      its version (shipped build) or named in the override (test build), and a grey stand-in otherwise;
  *   3. hovering an entry highlights exactly the matching elements: per asset, the lit elements are
  *      exactly those the entry names (from the mock data, worked out here) and the rest recede;
  *   4. clicking an entry isolates it; clicking it again, or Escape, clears it;
@@ -19,6 +20,9 @@ import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { DEMO_NOTE_IDS } from '../src/assets/l5-free-note/demo.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { iconDraws } from '../src/meta/legend-icons.ts';
+import { resolveMode } from '../src/meta/compose.ts';
+import { resolveAsset } from '../src/registry.ts';
 
 const IDS = ['l2-tier-plate', 'l2-meander-border', 'l2-sigil-ring', 'l4-cluster-cartouche', 'l5-tool-star', 'l5-need-glyph', 'l5-cluster-icon', 'l5-tier-icon', 'l5-free-note',
   'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired', 'l6-in-attention', 'l6-active', 'l6-idle'];
@@ -72,8 +76,10 @@ const readParts = (page) => page.evaluate((codes) => Object.fromEntries(codes.ma
 try {
   console.log('Ticket 16: the live legend, in the meta prototype');
 
-  for (const [id, mode] of [['meta', 'stand-in'], ['meta.approve-test', 'real']]) {
+  for (const [id, approve] of [['meta', []], ['meta.approve-test', IDS]]) {
     const label = id === 'meta' ? 'shipped build' : 'test build (network assets approved)';
+    /** The mode an icon must be drawn in: real only when every look it shows is approved (or overridden). */
+    const iconMode = (code) => iconDraws(code).every((c) => resolveMode(resolveAsset(c), approve) === 'real') ? 'real' : 'stand-in';
 
     // 1 and 2: entries, assets, the one shared render, and its modes
     let r = {};
@@ -130,8 +136,9 @@ try {
       `${label}: one WebGL context for all ${icons?.icons.length} icons (page canvases with WebGL: ${before.contexts} closed, ${open.contexts} open, ${again.contexts} reopened)`);
     verdict(icons?.icons.length === 13 && icons.icons.every((i) => i.calls > 0 && i.targets === 1) && entries.every((e) => e.icons.every((i) => !i.gl && i.w > 0)),
       `${label}: all 13 icons drawn by the shared render (draw calls each: ${icons?.icons.map((i) => i.calls).join(',')}), each copied into a 2D canvas`);
-    verdict(icons?.icons.every((i) => i.mode === mode) && entries.every((e) => e.icons.every((i) => i.mode === mode)),
-      `${label}: every icon is ${mode === 'real' ? "its asset's real render" : 'a grey stand-in, marked as one'}`);
+    const wrongIcons = (icons?.icons ?? []).filter((i) => i.mode !== iconMode(i.code)).map((i) => `${i.code} ${i.mode}`);
+    verdict(!!icons && wrongIcons.length === 0 && entries.every((e) => e.icons.every((i) => i.mode === iconMode(i.code))),
+      `${label}: each icon is its asset's real render once every look it shows is approved, else a grey stand-in marked as one (real: ${(icons?.icons ?? []).filter((i) => i.mode === 'real').map((i) => i.code).join(' ') || 'none'})${wrongIcons.length ? `; wrong: ${wrongIcons.join(', ')}` : ''}`);
     verdict(entries.every((e) => e.role === 'button' && e.tab === 0), `${label}: every entry is a keyboard-reachable button`);
 
     // 3 and 4: hover highlights exactly the matches; click isolates; again or Escape clears

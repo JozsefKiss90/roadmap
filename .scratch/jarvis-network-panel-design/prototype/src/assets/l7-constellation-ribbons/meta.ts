@@ -11,8 +11,8 @@ const tier = DEMO.data.clusters.find((c) => c.id === SAMPLE_CLUSTER)!.tier;
 export const meta = defineAsset<ConstellationRibbonsProps>({
   id: 'l7-constellation-ribbons',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createConstellationRibbons,
   props: { theme: 'dark', ribbons },
   states: [

@@ -6,8 +6,8 @@ import type { AmbientGlowProps } from './factory.ts';
 export const meta = defineAsset<AmbientGlowProps>({
   id: 'l1-ambient-glow',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createAmbientGlow,
   // The preview adds eight lit stones so the light has something to show; the panel builds it without.
   props: { theme: 'dark', specimen: true },

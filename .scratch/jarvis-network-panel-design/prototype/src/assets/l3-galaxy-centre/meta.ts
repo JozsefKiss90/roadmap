@@ -9,8 +9,8 @@ import { createGalaxyCentre } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-galaxy-centre',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createGalaxyCentre,
   props: { theme: 'dark' },
   states: [{ name: 'empty', label: 'Empty mount point' }],

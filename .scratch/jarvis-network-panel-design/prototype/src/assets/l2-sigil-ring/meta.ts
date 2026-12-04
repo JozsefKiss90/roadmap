@@ -10,8 +10,8 @@ const layout = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<SigilRingProps>({
   id: 'l2-sigil-ring',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createSigilRing,
   props: { theme: 'dark', sigils: sigilRing(layout), wedges: layout.wedges },
   states: [

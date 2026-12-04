@@ -7,8 +7,8 @@ import type { FocusHaloProps } from './factory.ts';
 export const meta = defineAsset<FocusHaloProps>({
   id: 'l8-focus-halo',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createFocusHalo,
   props: { theme: 'dark', locate: demoLocate },
   states: [

@@ -10,7 +10,8 @@
  *      - high tier: three star shells and the nebula veils drawn;
  *      - low tier (#tier=low): one star shell and no nebula;
  *      - reduced motion: no shooting star, over a watch of a second;
- *      - the shipped dist/meta.html still draws their stand-ins (they are in review).
+ *      - the shipped dist/meta.html draws each as the registry says: its stand-in until the owner
+ *        approves it at its version, its real factory once approved.
  *
  * Usage, from the prototype folder: node scripts/check-meta-05.mjs [--no-build]
  * It builds dist/l0-far-starfield.html, dist/meta.html and dist/meta.approve-05.html first, unless --no-build.
@@ -19,6 +20,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 import path from 'node:path';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { describe, expectedMode, record } from './expected.mjs';
 
 const IDS = ['l0-far-starfield', 'l0-nebula-veils', 'l0-shooting-star'];
 const CODES = ['L0.2', 'L0.3', 'L0.4'];
@@ -122,8 +124,8 @@ try {
   await visit('meta', '', 'reduce', async (page) => {
     shipped = await page.evaluate(() => window.metaPanel.assets());
   });
-  verdict(CODES.every((code) => { const a = shipped.find((each) => each.code === code); return a?.mode === 'stand-in' && a.status === 'in review'; }),
-    'the shipped dist/meta.html draws their stand-ins: L0.2 to L0.4 are in review, not approved');
+  verdict(CODES.every((code) => { const a = shipped.find((each) => each.code === code); return a?.mode === expectedMode(code) && a.status === record(code).status && a.version === record(code).version; }),
+    `the shipped dist/meta.html draws each as the registry says (${CODES.map((code) => `${describe(code)}: ${shipped.find((each) => each.code === code)?.mode}`).join(', ')})`);
 } finally {
   await browser.close();
 }

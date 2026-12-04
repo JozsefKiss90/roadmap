@@ -6,8 +6,8 @@ import type { NebulaVeilsProps } from './factory.ts';
 export const meta = defineAsset<NebulaVeilsProps>({
   id: 'l0-nebula-veils',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createNebulaVeils,
   props: { theme: 'dark', distance: 74 },
   // The spec's only state is the theme; the low tier (the page's switch) turns the veils off.

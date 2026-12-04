@@ -10,7 +10,7 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-implemented',
-  version: 'v1',
+  version: 'v2',
   status: 'in review',
   approvedVersion: null,
   factory: createToolStar,
