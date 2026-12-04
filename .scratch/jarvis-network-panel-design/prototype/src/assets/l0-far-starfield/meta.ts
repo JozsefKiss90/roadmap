@@ -6,8 +6,8 @@ import type { FarStarfieldProps } from './factory.ts';
 export const meta = defineAsset<FarStarfieldProps>({
   id: 'l0-far-starfield',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createFarStarfield,
   props: { theme: 'dark', seed: 20261204, radii: [84, 72, 60] },
   // The spec's states are theme and tier; the tier is the page's switch (low tier: one shell).

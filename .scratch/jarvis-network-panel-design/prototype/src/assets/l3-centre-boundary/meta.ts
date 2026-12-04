@@ -6,8 +6,8 @@ import { createCentreBoundary } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-centre-boundary',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createCentreBoundary,
   props: { theme: 'dark' },
   // The spec gives it no states; the theme is the only thing that changes it.

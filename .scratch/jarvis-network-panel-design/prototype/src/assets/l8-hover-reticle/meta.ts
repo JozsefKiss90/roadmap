@@ -7,8 +7,8 @@ import { DEMO, DEMO_VIEWS, demoLocate } from './demo.ts';
 export const meta = defineAsset<HoverReticleProps>({
   id: 'l8-hover-reticle',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createHoverReticle,
   props: { theme: 'dark', locate: demoLocate },
   states: [

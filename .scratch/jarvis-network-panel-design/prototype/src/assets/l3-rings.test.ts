@@ -75,22 +75,31 @@ test('L3.4 galaxy-centre: a named, empty mount point at the origin with the rese
 });
 
 test('the meta prototype mounts the L3.4 mount point, as a stand-in and once approved', async () => {
-  const { composeScene } = await import('../meta/compose.ts');
+  const { COMPOSITION, composeScene } = await import('../meta/compose.ts');
   const { metaContext, MOUNT_NAME } = await import('../meta/context.ts');
   const mock = (await import('../data/mock.json', { with: { type: 'json' } })).default;
   const ctx = metaContext(mock as never);
-  for (const approve of [[], ['l3-galaxy-centre']]) {
-    const parts = composeScene(ctx, look, { theme: 'dark', approve });
-    const centre = parts.find((part) => part.record.code === 'L3.4')!;
-    assert.equal(centre.mode, approve.length ? 'real' : 'stand-in');
-    const mount = centre.handle.group.getObjectByName(MOUNT_NAME)!;
-    const made = build('l3-galaxy-centre');
+  const made = build('l3-galaxy-centre');
+  const check = (group: THREE.Object3D) => {
+    const mount = group.getObjectByName(MOUNT_NAME)!;
     assert.equal(mount.name, made.group.name);
     assert.deepEqual(mount.userData.reservedRadius, made.group.userData.reservedRadius);
     assert.equal(mount.children.length, 0);
-    if (approve.length) assert.equal(centre.handle.group, mount, 'the real asset group is the mount point');
+    return mount;
+  };
+  // the stand-in, built directly (the committed registry has L3.4 approved, so composeScene draws it for real)
+  const standIn = COMPOSITION.find((entry) => entry.code === 'L3.4')!.standIn(ctx, look, 'dark', 'L3.4');
+  check(standIn.group);
+  standIn.dispose();
+  // approved: by the owner (2026-12-04), and the same under the test-only override
+  for (const approve of [[], ['l3-galaxy-centre']]) {
+    const parts = composeScene(ctx, look, { theme: 'dark', approve });
+    const centre = parts.find((part) => part.record.code === 'L3.4')!;
+    assert.equal(centre.mode, 'real');
+    assert.equal(centre.handle.group, check(centre.handle.group), 'the real asset group is the mount point');
     parts.forEach((part) => part.handle.dispose());
   }
+  made.dispose();
 });
 
 const uniformsOf = (group: THREE.Object3D) => ((drawn(group)[0] as THREE.Points).material as THREE.ShaderMaterial).uniforms;

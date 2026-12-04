@@ -4,7 +4,7 @@
  * with every status it carries) as approved. Offline, in Playwright, measured facts only through
  * `window.metaPanel` (never pixels):
  *
- *   1. the three draw for real, are "in review" at v1, and each is one instanced mesh (one draw call);
+ *   1. the three draw for real, at the registry's status and version, and each is one instanced mesh (one draw call);
  *   2. across the whole mock dataset, each overlay marks exactly the implemented standing tools with
  *      its liveness, and never a catalogued, retired or triggered tool (read through the hook and its
  *      probe, compared with the mock data read here in Node);
@@ -12,13 +12,15 @@
  *   4. the three differ by form: their own meshes and shapes (brackets, a tilted ring, a halo);
  *   5. reduced motion holds them still (no time, no motion), full motion moves them;
  *   6. the day-1 state, with nothing implemented, draws no overlay;
- *   7. the shipped page's grey stand-ins keep the same gate (no stand-in mark on a triggered tool).
+ *   7. the shipped page, drawing each overlay as the registry says (grey stand-in until approved, real
+ *      once approved), keeps the same gate (no mark on a triggered tool).
  *
  * Usage, from the prototype folder: node scripts/check-meta-11.mjs [--no-build]
  */
 import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { expectedMode, record } from './expected.mjs';
 
 const MINE = ['l6-in-attention', 'l6-active', 'l6-idle'];
 const STAR = ['l5-tool-star', 'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired'];
@@ -96,10 +98,10 @@ try {
     reduced.still = codes.every((c) => JSON.stringify(again[c].objects) === JSON.stringify(reduced[c].objects) && JSON.stringify(again[c].ids) === JSON.stringify(reduced[c].ids));
   });
 
-  // 1. real, in review, one instanced call each
+  // 1. real, at the registry's status and version, one instanced call each
   verdict(clean(p1) && codes.every((c) => reduced[c].asset.mode === 'real' && reduced[c].asset.present && reduced[c].asset.tag === null),
     `L6.6, L6.7 and L6.8 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
-  verdict(codes.every((c) => reduced[c].asset.status === 'in review' && reduced[c].asset.version === 'v1'), 'all three are "in review" at v1 in the registry');
+  verdict(codes.every((c) => reduced[c].asset.status === record(c).status && reduced[c].asset.version === record(c).version), `all three report the registry's status and version (${codes.map((c) => `${c} ${reduced[c].asset.status} ${reduced[c].asset.version}`).join(', ')})`);
   verdict(codes.every((c) => reduced[c].asset.objects === 1 && reduced[c].drawables.length === 1 && reduced[c].objects.length === 1),
     `each draws one instanced mesh, one draw call (${codes.map((c) => `${c} ${reduced[c].drawables.map((d) => d.name).join(',')}`).join('; ')})`);
 
@@ -144,10 +146,10 @@ try {
   const p3 = await visit('meta.approve-test', '#state=day1', 'reduce', async (page) => { day1 = await page.evaluate(measure, codes); });
   verdict(clean(p3) && codes.every((c) => day1[c].ids.length === 0), 'the day-1 state draws no liveness overlay');
 
-  // 7. the shipped page's stand-ins
+  // 7. the shipped page, each overlay drawn as the registry says
   const p4 = await visit('meta', '', 'reduce', async (page) => { standIns = await page.evaluate(measure, codes); });
-  verdict(clean(p4) && codes.every((c) => standIns[c].asset.mode === 'stand-in' && JSON.stringify(standIns[c].ids) === JSON.stringify(expected[c])),
-    `the shipped page's grey stand-ins keep the same gate (${codes.map((c) => `${c} ${standIns[c].ids.length}`).join(', ')})`);
+  verdict(clean(p4) && codes.every((c) => standIns[c].asset.mode === expectedMode(c) && JSON.stringify(standIns[c].ids) === JSON.stringify(expected[c])),
+    `the shipped page's overlays, drawn as the registry says, keep the same gate (${codes.map((c) => `${c} ${standIns[c].asset.mode} ${standIns[c].ids.length}`).join(', ')})`);
 } finally {
   await browser.close();
 }

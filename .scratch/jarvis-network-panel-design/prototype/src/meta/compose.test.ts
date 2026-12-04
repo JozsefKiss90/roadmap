@@ -19,8 +19,8 @@ const voidBackdrop = resolveAsset('L0.1');
 const approved = (record: AssetRecord): AssetRecord => ({ ...record, status: 'approved', approvedVersion: record.version });
 
 test('an asset that is not approved is drawn by a stand-in', () => {
-  assert.equal(voidBackdrop.status, 'in review');
-  assert.equal(resolveMode(voidBackdrop), 'stand-in');
+  assert.equal(resolveMode({ ...voidBackdrop, status: 'in review', approvedVersion: null }), 'stand-in');
+  assert.equal(resolveAsset('L5.1').status, 'in review');
   assert.equal(resolveMode(resolveAsset('L5.1')), 'stand-in');
 });
 
@@ -40,7 +40,7 @@ test('the test-only override treats the named ids as approved, and only those th
   assert.equal(resolveMode(voidBackdrop, ['l0-void-backdrop']), 'real');
   assert.equal(resolveMode(voidBackdrop, ['L0.1']), 'real');
   assert.equal(resolveMode({ ...resolveAsset('L6.6'), factory: null, version: null }, ['l6-in-attention']), 'stand-in'); // an asset not built yet
-  assert.equal(resolveMode(voidBackdrop, ['l5-tool-star']), 'stand-in');
+  assert.equal(resolveMode({ ...voidBackdrop, status: 'in review', approvedVersion: null }, ['l5-tool-star']), 'stand-in');
 });
 
 test('DOM overlays and effects are not drawn in the scene', () => {
@@ -48,41 +48,55 @@ test('DOM overlays and effects are not drawn in the scene', () => {
   assert.equal(resolveMode(resolveAsset('L9.4')), 'effect');
 });
 
-test('nothing in the committed registry is drawn for real without the override', () => {
-  assert.deepEqual(REGISTRY.filter((record) => resolveMode(record) === 'real').map((record) => record.code), []);
+test('without the override, the committed registry draws for real exactly the 3D assets the owner approved at their version', () => {
+  const ownerApproved = REGISTRY.filter((r) => r.drawnBy === 'three' && r.factory && r.status === 'approved' && r.approvedVersion === r.version);
+  assert.deepEqual(REGISTRY.filter((record) => resolveMode(record) === 'real').map((r) => r.code), ownerApproved.map((r) => r.code));
 });
 
 test('the composition list names every 3D asset of the spec exactly once, and nothing else', () => {
   const listed = COMPOSITION.map((entry) => entry.code);
   assert.equal(new Set(listed).size, listed.length, 'no code twice');
   assert.deepEqual([...listed].sort(), REGISTRY.filter((r) => r.drawnBy === 'three').map((r) => r.code).sort());
-  assert.equal(listed.length, 35);
+  assert.equal(listed.length, 34); // 35 less L1.1 disc-dust, removed by the owner (2026-12-04)
 });
 
 const ctx = metaContext(mock as unknown as MetaData);
 
-test('composed with nothing approved, every 3D asset is a labelled grey stand-in honouring the contract', () => {
+/** Real once it and every asset it carries are approved at their version; a stand-in otherwise. */
+const expectedMode = (entry: (typeof COMPOSITION)[number]) =>
+  [entry.code, ...(entry.carries ?? [])].every((code) => resolveMode(resolveAsset(code)) === 'real') ? 'real' : 'stand-in';
+
+test('composed as the registry says, each 3D asset honours the contract: a labelled grey stand-in until approved, its real factory once approved', () => {
   const parts = composeScene(ctx, look, { theme: 'dark' });
-  assert.equal(parts.length, 35);
+  assert.equal(parts.length, 34);
+  assert.ok(parts.some((p) => p.mode === 'stand-in') || parts.every((p) => p.mode === 'real'));
   for (const part of parts) {
     assert.deepEqual(checkHandle(part.handle), [], part.record.code);
-    assert.equal(part.mode, 'stand-in', part.record.code);
-    assert.equal(part.handle.group.userData.standIn, true, part.record.code);
-    assert.equal(part.handle.group.userData.tag?.text, `${part.record.code} stand-in`);
+    assert.equal(part.mode, expectedMode(part.entry), part.record.code);
+    if (part.mode === 'stand-in') {
+      assert.equal(part.handle.group.userData.standIn, true, part.record.code);
+      assert.equal(part.handle.group.userData.tag?.text, `${part.record.code} stand-in`);
+    } else {
+      assert.equal(part.handle.group.userData.standIn, undefined, part.record.code);
+      assert.equal(part.handle.group.userData.tag, undefined, part.record.code);
+    }
     part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });
     part.handle.setTheme?.('light');
     part.handle.dispose();
   }
 });
 
-test('the void backdrop is drawn by its real factory once approved (test-only override)', () => {
-  const parts = composeScene(ctx, look, { theme: 'dark', approve: ['l0-void-backdrop'] });
-  const backdrop = parts.find((part) => part.record.code === 'L0.1')!;
-  assert.equal(backdrop.mode, 'real');
-  assert.equal(backdrop.handle.group.name, 'l0-void-backdrop');
-  assert.equal(backdrop.handle.group.userData.standIn, undefined);
-  assert.equal(parts.filter((part) => part.mode === 'real').length, 1);
-  parts.forEach((part) => part.handle.dispose());
+test('an asset in review is drawn by its real factory under the test-only override, and only it changes', () => {
+  assert.equal(resolveAsset('L2.1').status, 'in review');
+  const before = composeScene(ctx, look, { theme: 'dark' });
+  const parts = composeScene(ctx, look, { theme: 'dark', approve: ['l2-tier-plate'] });
+  const plate = parts.find((part) => part.record.code === 'L2.1')!;
+  assert.equal(before.find((part) => part.record.code === 'L2.1')!.mode, 'stand-in');
+  assert.equal(plate.mode, 'real');
+  assert.equal(plate.handle.group.name, 'l2-tier-plate');
+  assert.equal(plate.handle.group.userData.standIn, undefined);
+  assert.equal(parts.filter((part) => part.mode === 'real').length, before.filter((part) => part.mode === 'real').length + 1);
+  [...before, ...parts].forEach((part) => part.handle.dispose());
 });
 
 /** Every drawn vertex of a group in world space, instances included; hidden objects draw nothing. */
@@ -138,8 +152,9 @@ test('an asset whose real factory also draws other assets\' looks waits for all 
   // The tool star's shader draws the implemented, catalogued, faint and retired looks (L6.1, L6.3, L6.4, L6.5).
   const modeOf = (approve: string[], code: string) =>
     composeScene(ctx, look, { theme: 'dark', approve }).find((p) => p.record.code === code)!.mode;
-  assert.equal(modeOf(['L5.1'], 'L5.1'), 'stand-in', 'approving the star alone must not ship four unapproved looks');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L5.1'), 'stand-in', 'retired is still in review');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'], 'L5.1'), 'real');
-  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'], 'L6.1'), 'real');
+  // L6.5 retired is approved (owner, 2026-12-04); L6.1, L6.3 and L6.4 are in review at v2.
+  assert.equal(modeOf(['L5.1'], 'L5.1'), 'stand-in', 'approving the star alone must not ship three unapproved looks');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3'], 'L5.1'), 'stand-in', 'faint is still in review');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L5.1'), 'real');
+  assert.equal(modeOf(['L5.1', 'L6.1', 'L6.3', 'L6.4'], 'L6.1'), 'real');
 });

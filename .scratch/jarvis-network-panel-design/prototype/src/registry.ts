@@ -3,7 +3,8 @@
  * version, approval status, approved version and factory. The meta prototype and the asset pages
  * resolve assets only through here.
  *
- * The list of assets (ASSETS) is fixed by the spec and never changes. What an asset says about
+ * The list of assets (ASSETS) is fixed by the spec and never changes, except where the owner removes
+ * an asset (L1.1 disc-dust, 2026-12-04: the spec keeps its row, marked removed). What an asset says about
  * itself lives in its own folder, `src/assets/<id>/meta.ts`. To register a built asset, add two lines,
  * each under its layer's heading below: its meta import and its name in BUILT. Nothing else here
  * changes, so asset tickets working in parallel do not collide.
@@ -19,7 +20,6 @@ import { meta as l0FarStarfield } from './assets/l0-far-starfield/meta.ts';
 import { meta as l0NebulaVeils } from './assets/l0-nebula-veils/meta.ts';
 import { meta as l0ShootingStar } from './assets/l0-shooting-star/meta.ts';
 // L1
-import { meta as l1DiscDust } from './assets/l1-disc-dust/meta.ts';
 import { meta as l1GalaxyFog } from './assets/l1-galaxy-fog/meta.ts';
 import { meta as l1AmbientGlow } from './assets/l1-ambient-glow/meta.ts';
 import { meta as l1RimGlow } from './assets/l1-rim-glow/meta.ts';
@@ -79,7 +79,6 @@ const BUILT: readonly AnyAssetMeta[] = [
   l0NebulaVeils,
   l0ShootingStar,
   // L1
-  l1DiscDust,
   l1GalaxyFog,
   l1AmbientGlow,
   l1RimGlow,
@@ -129,7 +128,8 @@ export type DrawnBy = 'three' | 'dom' | 'effect';
 /** The spec's full asset list, in its order: [code, name, drawn by]. */
 const ASSETS: readonly (readonly [string, string, DrawnBy])[] = [
   ['L0.1', 'void-backdrop', 'three'], ['L0.2', 'far-starfield', 'three'], ['L0.3', 'nebula-veils', 'three'], ['L0.4', 'shooting-star', 'three'],
-  ['L1.1', 'disc-dust', 'three'], ['L1.2', 'galaxy-fog', 'three'], ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
+  // L1.1 disc-dust: removed by the owner, 2026-12-04 (ticket 19)
+  ['L1.2', 'galaxy-fog', 'three'], ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
   ['L2.1', 'tier-plate', 'three'], ['L2.2', 'meander-border', 'three'], ['L2.3', 'sigil-ring', 'three'], ['L2.4', 'tier-label', 'dom'], ['L2.5', 'notes-wedge-label', 'dom'],
   ['L3.1', 'authority-rings', 'three'], ['L3.2', 'orbit-halos', 'three'], ['L3.3', 'centre-boundary', 'three'], ['L3.4', 'galaxy-centre', 'three'],
   ['L4.1', 'cluster-cartouche', 'three'], ['L4.2', 'constellation-arc', 'three'],

@@ -4,7 +4,7 @@
  * carries) as approved. Offline, in Playwright, measured facts only through `window.metaPanel`
  * (never pixels). The mock dataset has no free notes, so the note checks load `#notes=demo`.
  *
- *   1. both draw for real, each in one instanced mesh that is also its pick target; both "in review";
+ *   1. both draw for real, each in one instanced mesh that is also its pick target; both at the registry's status and version;
  *   2. a need is drawn filled exactly when an implemented tool serves it (worked out here from
  *      mock.json's serves edges), and on day one (nothing implemented) every need is hollow;
  *   3. every need and note sits where the layout maths places it, inside its spread bound, arc and
@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { NEED_Y, SPREAD_MAX, STAR_Y } from '../src/layout/index.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { record } from './expected.mjs';
 
 const IDS =['l5-need-glyph', 'l5-free-note', 'l5-tool-star', 'l6-implemented', 'l6-catalogued', 'l6-faint', 'l6-retired'];
 if (!process.argv.includes('--no-build')) {
@@ -89,10 +90,10 @@ try {
   const p2 = await visit('notes=demo', async (page) => { m2 = await page.evaluate(measure, args); });
   const p0 = await visit('', async (page) => { plain = await page.evaluate(measure, args); });
 
-  // 1. real, one instanced mesh each, in review
+  // 1. real, one instanced mesh each, at the registry's status and version
   const mine = ['L5.2', 'L5.5'].map((c) => m1.assets[c]);
   verdict(clean(p1) && mine.every((a) => a && a.mode === 'real' && a.present && a.tag === null), `L5.2 and L5.5 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
-  verdict(mine.every((a) => a.status === 'in review' && a.version === 'v1'), 'both are "in review" at v1 in the registry');
+  verdict(mine.every((a) => a.status === record(a.code).status && a.version === record(a.code).version), `both report the registry's status and version (${mine.map((a) => `${a.code} ${a.status} ${a.version}`).join(', ')})`);
   const pickOf = (code) => m1.pick.filter((t) => t.code === code);
   verdict(m1.assets['L5.2'].objects === 1 && pickOf('L5.2').length === 1 && pickOf('L5.2')[0].ids === mock.needs.length,
     `all ${mock.needs.length} needs in one instanced mesh (one draw call), which is also the pick target`);

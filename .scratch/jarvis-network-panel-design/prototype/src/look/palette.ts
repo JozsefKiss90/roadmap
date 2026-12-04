@@ -51,7 +51,7 @@ const dark = {
   nebulaTeal: '#127A86',
   // L0.4 shooting-star: cyan and white
   shootingStar: '#CFFBFF',
-  // L1.1 disc-dust: warm violet and orange glow
+  // L1.1 disc-dust: warm violet and orange glow (the asset was removed by the owner, 2026-12-04; keys kept)
   dustViolet: '#7B4BE0',
   dustOrange: '#FF8A3D',
   // L1.2 galaxy-fog: violet haze
@@ -181,6 +181,21 @@ const dark = {
   hudPapyrusGlass: '#1C1610',
   // the galaxy word's faint neon glow
   hudGlow: '#8F6BFF',
+
+  // ── Composition pass (ticket 19) ──
+  // L5.1 tool-star v2 (and the L6.1 to L6.4 looks its shader draws): lime-green neon, apart from the
+  // violet scene, the teal idle halo, the cyan active ring and the electric-blue needs
+  toolGreenCore: '#EAFFD9',
+  toolGreenHot: '#D8FFB8',
+  toolGreenEdge: '#A6FF4D',
+  toolGreenCatalogued: '#4F6B45',
+  toolGreenFaint: '#344530',
+  toolGreenBeam: '#9DFF6E',
+  // L2.1 tier-plate v2 (and L5.4 tier-icon): no surface, a gold outline; brighter gold on hover and
+  // focus; papyrus-gold for the notes wedge
+  tierGoldEdge: '#FFC94A',
+  tierGoldHot: '#FFE08A',
+  tierGoldNotes: '#F2DDA0',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -315,6 +330,17 @@ const light: Record<keyof typeof dark, string> = {
   hudPapyrus: '#EADBB8',
   hudPapyrusGlass: '#1C1610',
   hudGlow: '#6A4FF5',
+
+  // ── Composition pass (ticket 19) ──
+  toolGreenCore: '#F0FFE4',
+  toolGreenHot: '#E0FFC6',
+  toolGreenEdge: '#7EE83A',
+  toolGreenCatalogued: '#6B8462',
+  toolGreenFaint: '#55664F',
+  toolGreenBeam: '#8BEB5C',
+  tierGoldEdge: '#F0B533',
+  tierGoldHot: '#FFD56B',
+  tierGoldNotes: '#E6CC86',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -332,4 +358,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'Page and HUD', names: ['stage', 'uiPanel', 'uiLine', 'uiInk', 'uiMuted', 'uiAccent', 'uiApproved', 'uiReview', 'uiChanges', 'uiNotStarted'] },
   { title: 'Meta prototype: page, stand-ins and fallback', names: ['metaBg', 'metaPanel', 'metaSunk', 'metaLine', 'metaSoft', 'metaInk', 'metaMute', 'metaFaint', 'metaMark', 'metaMarkInk', 'metaHi', 'metaFlare', 'metaKTool', 'metaKNeed', 'metaKCluster', 'metaKTier', 'metaKNote', 'metaShadow', 'metaStandIn', 'metaStandInLit', 'metaStandInDim', 'metaStandInLine', 'metaStandInVoid', 'metaStandInTag', 'metaStandInLight', 'metaStandInGround', 'metaFallbackPlate', 'metaFallbackPlateAlt', 'metaFallbackLine', 'metaFallbackTool', 'metaFallbackNeed'] },
   { title: 'HUD (ticket 15)', names: ['hudGlass', 'hudEdge', 'hudNeon', 'hudNumeral', 'hudPapyrus', 'hudPapyrusGlass', 'hudGlow'] },
+  { title: 'Composition pass (ticket 19)', names: ['toolGreenCore', 'toolGreenHot', 'toolGreenEdge', 'toolGreenCatalogued', 'toolGreenFaint', 'toolGreenBeam', 'tierGoldEdge', 'tierGoldHot', 'tierGoldNotes'] },
 ];

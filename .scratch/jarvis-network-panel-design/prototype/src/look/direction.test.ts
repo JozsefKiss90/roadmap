@@ -59,7 +59,8 @@ test('no node-kind colour reuses a decision-class colour (ADR 0005), in either t
   const near: string[] = [];
   for (const theme of ['dark', 'light'] as const) {
     for (const [name, hex] of Object.entries(PALETTE[theme])) {
-      if (!name.startsWith('kind')) continue;
+      // the tool star and tier plate v2 colours (ticket 19) are node-kind colours too
+      if (!/^(kind|toolGreen|tierGold)/.test(name)) continue;
       for (const [cls, classHex] of Object.entries(DESIGN_MD_DECISION_CLASSES)) {
         const d = deltaE(hex, classHex);
         if (d < MIN_DELTA_E) near.push(`${theme} ${name} ${hex} is ΔE ${d.toFixed(1)} from ${cls} ${classHex}`);
@@ -74,6 +75,15 @@ test('the five kinds read apart from each other by their neon edge colour too', 
     const edges = ['kindToolEdge', 'kindNeedEdge', 'kindClusterEdge', 'kindTierEdge', 'kindNoteEdge'].map((n) => [n, (PALETTE[theme] as Record<string, string>)[n]!] as const);
     for (const [i, [a, ha]] of edges.entries()) {
       for (const [b, hb] of edges.slice(i + 1)) assert.ok(deltaE(ha, hb) >= MIN_DELTA_E, `${theme} ${a} and ${b}`);
+    }
+  }
+});
+
+test('the green tool star (ticket 19) reads apart from the violet scene, the liveness marks and the needs', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    const p = PALETTE[theme] as Record<string, string>;
+    for (const other of ['kindToolEdge', 'kindNeedEdge', 'statusIdle', 'statusActive', 'statusAttention', 'tierGoldEdge', 'dustViolet', 'fogViolet']) {
+      assert.ok(deltaE(p.toolGreenEdge!, p[other]!) >= MIN_DELTA_E, `${theme} toolGreenEdge and ${other}: ΔE ${deltaE(p.toolGreenEdge!, p[other]!).toFixed(1)}`);
     }
   }
 });

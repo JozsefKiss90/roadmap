@@ -3,7 +3,8 @@
  * drawn by their real factories in the test-only build that treats them as approved. Measured facts
  * only, through the page's test hook (window.metaPanel), never pixels:
  *
- *   - the four L3 assets are drawn for real, and the shipped page still draws stand-ins;
+ *   - the four L3 assets are drawn for real, and the shipped page draws each as the registry says
+ *     (its stand-in until the owner approves it at its version, its real factory once approved);
  *   - the rings are real and on the plane: the three guide rings at 160, 280 and 360, the two dotted
  *     orbits at 492 (360 dots) and 540 (150 dots), the hairline at exactly the reserved radius (70);
  *   - nothing renders, picks or labels inside the reserved centre, and the old recessed hub disc is gone;
@@ -16,6 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { look } from '../src/look/index.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { describe, expectedMode, record } from './expected.mjs';
 
 const IDS = ['l3-authority-rings', 'l3-orbit-halos', 'l3-centre-boundary', 'l3-galaxy-centre'];
 const CODES = ['L3.1', 'L3.2', 'L3.3', 'L3.4'];
@@ -70,8 +72,8 @@ try {
     }, CODES);
   });
   verdict(clean(first), `the test build reaches ready offline with no console error and no request${clean(first) ? '' : `: ${dirt(first)}`}`);
-  verdict(m.assets.length === 4 && m.assets.every((a) => a.mode === 'real' && a.present && a.tag === null && a.status === 'in review' && a.version === 'v1'),
-    `L3.1 to L3.4 are drawn by their real factories (still "in review" at v1): ${m.assets.map((a) => `${a.code} ${a.mode} "${a.group}"`).join(', ')}`);
+  verdict(m.assets.length === 4 && m.assets.every((a) => a.mode === 'real' && a.present && a.tag === null && a.status === record(a.code).status && a.version === record(a.code).version),
+    `L3.1 to L3.4 are drawn by their real factories (status and version as the registry has them): ${m.assets.map((a) => `${a.code} ${a.mode} "${a.group}" ${a.status} ${a.version}`).join(', ')}`);
   for (const code of ['L3.1', 'L3.2', 'L3.3']) {
     const h = m.heights[code];
     verdict(!!h && h.vertices > 0 && Math.abs(h.min) <= PLANE && Math.abs(h.max) <= PLANE, `${code} sits at y = 0: ${h?.vertices} vertices from y = ${h?.min} to ${h?.max}`);
@@ -153,7 +155,7 @@ try {
   verdict(moving.clean && moving.after > moving.before && rate < 0.05, `full motion: the orbit dots creep slowly (creep ${moving.before.toFixed(4)} → ${moving.after.toFixed(4)}, about ${rate.toFixed(4)} rad/s)`);
 
   // ---------- the shipped page ----------
-  console.log('The shipped page (nothing approved)');
+  console.log('The shipped page (as the registry says)');
   let shipped = null;
   const ship = await visit('meta', '', async (page) => {
     shipped = await page.evaluate((codes) => ({
@@ -162,9 +164,10 @@ try {
       violations: window.metaPanel.centreViolations(),
     }), CODES);
   });
-  verdict(clean(ship) && shipped.assets.every((a) => a.mode === 'stand-in'), 'the shipped page draws the L3 stand-ins, since none is approved');
+  verdict(clean(ship) && shipped.assets.length === 4 && shipped.assets.every((a) => a.mode === expectedMode(a.code)),
+    `the shipped page draws each L3 asset as the registry says (${CODES.map((c) => `${describe(c)}: ${shipped.assets.find((a) => a.code === c)?.mode}`).join(', ')})`);
   verdict(shipped.mount.exists && shipped.mount.code === 'L3.4' && shipped.mount.children === 0 && shipped.violations.length === 0,
-    'its stand-in mounts the L3.4 asset\'s own mount point, and nothing draws inside the centre');
+    `its L3.4 (${expectedMode('L3.4')}) mounts the L3.4 asset's own mount point, and nothing draws inside the centre`);
 } finally {
   await browser.close();
 }

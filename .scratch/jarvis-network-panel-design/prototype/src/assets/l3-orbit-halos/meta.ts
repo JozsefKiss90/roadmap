@@ -6,8 +6,8 @@ import { createOrbitHalos } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-orbit-halos',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createOrbitHalos,
   props: { theme: 'dark' },
   // The spec's only state is the theme; the dots follow it.

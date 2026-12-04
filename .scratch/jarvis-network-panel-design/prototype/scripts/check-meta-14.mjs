@@ -3,7 +3,7 @@
  * by their real factories in the test-only build that treats them as approved. Offline, in
  * Playwright, measured facts only, through `window.metaPanel` and each asset's `probe()` (never pixels):
  *
- *   1. both draw for real, one drawable each, "in review" at v1; nothing shows before any hover or focus;
+ *   1. both draw for real, one drawable each, at the registry's status and version; nothing shows before any hover or focus;
  *   2. the reticle follows the pointer over a star, a need, a cluster cartouche and a tier plate: it
  *      names what the hover names and sits on it on screen; it hides over empty space and off the panel
  *      (free notes: the mock data has none, so the Node test covers them);
@@ -21,6 +21,7 @@ import path from 'node:path';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { galaxyLayout, polar, RADII } from '../src/layout/index.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { record } from './expected.mjs';
 
 const IDS = ['l8-hover-reticle', 'l8-focus-halo'];
 if (!process.argv.includes('--no-build')) {
@@ -87,7 +88,7 @@ const read = (page, code) => page.evaluate((code) => {
 try {
   console.log('Ticket 14: hover reticle and focus halo in the meta prototype (test-only approval)');
 
-  // 1. real, present, in review, hidden at load
+  // 1. real, present, at the registry's status and version, hidden at load
   let first = {};
   const p1 = await visit('', async (page) => {
     first = await page.evaluate(() => {
@@ -98,7 +99,7 @@ try {
   });
   const mine = [first.a['L8.1'], first.a['L8.2']];
   verdict(clean(p1) && mine.every((x) => x && x.mode === 'real' && x.present && x.tag === null), `L8.1 and L8.2 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
-  verdict(mine.every((x) => x.status === 'in review' && x.version === 'v1'), 'both are "in review" at v1 in the registry');
+  verdict(mine.every((x) => x.status === record(x.code).status && x.version === record(x.code).version), `both report the registry's status and version (${mine.map((x) => `${x.code} ${x.status} ${x.version}`).join(', ')})`);
   verdict(first.drawables.r.length === 1 && first.drawables.h.length === 1, 'each is one mesh (one draw call)');
   verdict(first.r && first.h && !first.r.visible && !first.h.visible, 'with no hover and no focus, neither shows');
 

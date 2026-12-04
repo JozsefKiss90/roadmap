@@ -6,8 +6,8 @@ import type { ShootingStarProps } from './factory.ts';
 export const meta = defineAsset<ShootingStarProps>({
   id: 'l0-shooting-star',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createShootingStar,
   // As the meta prototype draws it: one streak every 20 to 40 s.
   props: { theme: 'dark', seed: 4048, distance: 64, forced: false },

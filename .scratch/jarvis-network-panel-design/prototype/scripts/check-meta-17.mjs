@@ -3,7 +3,8 @@
  * budget. Offline, in Playwright, measured facts only (the test hooks window.metaPanel and
  * window.assetPage, renderer and composer facts, measured frame times), never pixels:
  *
- *   1. the shipped dist/meta.html: L9.1 and L9.2 are in review, so no composer runs;
+ *   1. the shipped dist/meta.html: each of L9.1 and L9.2 is on exactly when the owner approved it at its
+ *      version (it then follows the tier); with neither approved, no composer runs;
  *   2. the test build (every built asset and L9.1, L9.2 treated as approved), high tier: the composer
  *      runs bloom and the grade; the bloom source pass sees only the bloom layer (its camera layer
  *      mask); every object on that layer belongs to L1's glows, L5, L6 or L7 (or the two assets that
@@ -27,6 +28,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { look } from '../src/look/index.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { isApproved, record } from './expected.mjs';
 
 const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const IDS = [...BUILT, 'l9-selective-bloom', 'l9-scanline-grade'];
@@ -62,27 +64,33 @@ async function visit(id, fragment, inspect, { reducedMotion = 'reduce', on = bro
   }
 }
 
-/** The tier-dependent assets as drawn now: visible drawables, low-tier uniforms, the dust count. */
+/** The tier-dependent assets as drawn now: visible drawables, low-tier uniforms. (L1.1's dust count went with L1.1, removed by the owner.) */
 const variants = () => {
   const h = window.metaPanel;
   const shown = (code) => h.drawables(code).filter((d) => d.visible).length;
   const uniform = (code, name) => (h.drawn(code)?.objects ?? []).map((o) => o.uniforms[name]).filter((v) => typeof v === 'number');
   return {
-    shells: shown('L0.2'), veils: shown('L0.3'), fogCards: shown('L1.2'), dust: h.probe('L1.1')?.sprites ?? null,
+    shells: shown('L0.2'), veils: shown('L0.3'), fogCards: shown('L1.2'),
     detail: ['L0.1', 'L2.1', 'L3.2', 'L4.1', 'L5.1'].flatMap((c) => uniform(c, 'uDetail')),
   };
 };
 
 try {
   // ---------- 1. the shipped page ----------
-  console.log('The shipped page: L9.1 and L9.2 are not approved');
+  console.log('The shipped page: L9.1 and L9.2 as the registry says');
   let shipped = null;
   const ship = await visit('meta', '', async (page) => {
     shipped = await page.evaluate(() => ({ fx: window.metaPanel.effects(), assets: window.metaPanel.assets().filter((a) => a.code === 'L9.1' || a.code === 'L9.2') }));
   });
-  verdict(clean(ship) && shipped.assets.every((a) => a.status === 'in review' && a.version === 'v1' && !a.present && a.effect.startsWith('off (not approved)')),
-    `L9.1 and L9.2 are "in review" at v1 and off: ${shipped.assets.map((a) => `${a.code} ${a.effect}`).join('; ')}`);
-  verdict(!shipped.fx.bloom.approved && !shipped.fx.grade.approved && shipped.fx.composer === null, 'no composer runs on the shipped page (the panel renders straight to the canvas)');
+  const want = { 'L9.1': isApproved('L9.1'), 'L9.2': isApproved('L9.2') };
+  const tierNote = new RegExp(`^(on|off) \\(${shipped.fx.tier} tier\\)$`);
+  const effectRight = (a) => a.status === record(a.code).status && a.version === record(a.code).version
+    && (want[a.code] ? tierNote.test(a.effect) && a.present === a.effect.startsWith('on') : !a.present && a.effect.startsWith('off (not approved)'));
+  verdict(clean(ship) && shipped.assets.length === 2 && shipped.assets.every(effectRight),
+    `L9.1 and L9.2 are on only once approved at their version, then by the tier: ${shipped.assets.map((a) => `${a.code} ${a.status} ${a.version}: ${a.effect}`).join('; ')}`);
+  const anyFx = want['L9.1'] || want['L9.2'];
+  verdict(shipped.fx.bloom.approved === want['L9.1'] && shipped.fx.grade.approved === want['L9.2'] && (anyFx ? (shipped.fx.composer !== null) === (shipped.fx.tier === 'high') : shipped.fx.composer === null),
+    `the shipped page runs a composer only for an approved effect on the high tier (bloom approved ${shipped.fx.bloom.approved}, grade approved ${shipped.fx.grade.approved}, tier ${shipped.fx.tier}, composer ${shipped.fx.composer === null ? 'none' : 'running'})`);
 
   // ---------- 2. selective bloom, high tier ----------
   console.log('L9.1 selective bloom (test build, high tier)');
@@ -140,9 +148,9 @@ try {
   const notLow = low.three.filter((c) => low.fx.received[c] !== 'low');
   verdict(low.three.length > 0 && notLow.length === 0, `every composed 3D asset (${low.three.length}) was last given tier "low"${notLow.length ? `; not: ${notLow.join(', ')}` : ''}`);
   const lv = low.v, hv = highV;
-  verdict(lv.shells === 1 && hv.shells === 3 && lv.veils === 0 && hv.veils > 0 && lv.fogCards === 1 && hv.fogCards === 2 && lv.dust === look.effects.low.dustSprites && hv.dust === look.effects.high.dustSprites
+  verdict(lv.shells === 1 && hv.shells === 3 && lv.veils === 0 && hv.veils > 0 && lv.fogCards === 1 && hv.fogCards === 2
     && lv.detail.length > 0 && lv.detail.every((d) => d === 0) && hv.detail.every((d) => d === 1),
-    `low variants: star shells ${hv.shells} → ${lv.shells}, nebula veils ${hv.veils} → ${lv.veils}, fog cards ${hv.fogCards} → ${lv.fogCards}, dust ${hv.dust} → ${lv.dust}, detail uniforms [${hv.detail}] → [${lv.detail}]`);
+    `low variants: star shells ${hv.shells} → ${lv.shells}, nebula veils ${hv.veils} → ${lv.veils}, fog cards ${hv.fogCards} → ${lv.fogCards}, detail uniforms [${hv.detail}] → [${lv.detail}]`);
 
   let live = null;
   const sw = await visit('meta.approve-test', '', async (page) => {

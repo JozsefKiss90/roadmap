@@ -280,14 +280,6 @@ const shootingStar: StandIn = (ctx, look, theme, code) => {
 };
 
 // L1: atmosphere.
-const discDust: StandIn = (ctx, look, theme, code) => {
-  const kit = new Kit(look, theme, code, polar(2.2, 300, 0.05));
-  const g = kit.geo(new THREE.BufferGeometry());
-  g.setAttribute('position', new THREE.Float32BufferAttribute(seeded(600, (u, v, w) => polar(u * Math.PI * 2, 90 + 350 * Math.sqrt(v), (w - 0.5) * 0.06)), 3));
-  kit.group.add(new THREE.Points(g, kit.mat(new THREE.PointsMaterial({ size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.35, depthWrite: false }), 'metaStandInLine')));
-  return kit.handle();
-};
-
 const galaxyFog: StandIn = (ctx, look, theme, code) => {
   const kit = new Kit(look, theme, code, polar(3.4, 380, 0.3));
   const material = kit.line('metaStandInLine', 0.22);
@@ -627,7 +619,7 @@ const pointer = (geometry: () => THREE.BufferGeometry, which: 'hover' | 'focus',
 
 export const STAND_INS = {
   voidBackdrop, farStarfield, nebulaVeils, shootingStar,
-  discDust, galaxyFog, ambientGlow, rimGlow,
+  galaxyFog, ambientGlow, rimGlow,
   tierPlate, meanderBorder, sigilRing: sigilRingStandIn,
   authorityRings, orbitHalos, centreBoundary, galaxyCentre,
   clusterCartouche, constellationArc,

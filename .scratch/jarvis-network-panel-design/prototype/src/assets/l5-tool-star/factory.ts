@@ -323,13 +323,14 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   } else strikeMaterial.dispose();
 
   const setTheme = (theme: Theme) => {
-    crystalUniforms.uCore.value.copy(look.colour(theme, 'kindToolCore'));
-    crystalUniforms.uHot.value.copy(look.colour(theme, 'statusImplemented'));
-    crystalUniforms.uEdge.value.copy(look.colour(theme, 'kindToolEdge'));
-    crystalUniforms.uCatalogued.value.copy(look.colour(theme, 'statusCatalogued'));
-    crystalUniforms.uFaint.value.copy(look.colour(theme, 'statusFaint'));
+    // v2 (ticket 19, the owner's call): green, so the tools stand out from the violet scene
+    crystalUniforms.uCore.value.copy(look.colour(theme, 'toolGreenCore'));
+    crystalUniforms.uHot.value.copy(look.colour(theme, 'toolGreenHot'));
+    crystalUniforms.uEdge.value.copy(look.colour(theme, 'toolGreenEdge'));
+    crystalUniforms.uCatalogued.value.copy(look.colour(theme, 'toolGreenCatalogued'));
+    crystalUniforms.uFaint.value.copy(look.colour(theme, 'toolGreenFaint'));
     crystalUniforms.uRetired.value.copy(look.colour(theme, 'statusRetired'));
-    pillarUniforms.uBeam.value.copy(look.colour(theme, 'statusRaisedBeam'));
+    pillarUniforms.uBeam.value.copy(look.colour(theme, 'toolGreenBeam'));
     strikeMaterial.color.copy(look.colour(theme, 'statusRetiredStrike'));
   };
   setTheme(props.theme);

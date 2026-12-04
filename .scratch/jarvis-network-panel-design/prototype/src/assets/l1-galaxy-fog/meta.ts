@@ -6,8 +6,8 @@ import type { GalaxyFogProps } from './factory.ts';
 export const meta = defineAsset<GalaxyFogProps>({
   id: 'l1-galaxy-fog',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createGalaxyFog,
   props: { theme: 'dark' },
   // The spec's only state for the fog is the theme; the low tier (one card) is the page's switch.

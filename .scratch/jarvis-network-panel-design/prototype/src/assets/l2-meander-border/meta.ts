@@ -10,8 +10,8 @@ const layout = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<MeanderBorderProps>({
   id: 'l2-meander-border',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createMeanderBorder,
   props: { theme: 'dark', wedges: layout.wedges },
   // The spec's state: focus brightens the focused wedge's edges (the others recede).

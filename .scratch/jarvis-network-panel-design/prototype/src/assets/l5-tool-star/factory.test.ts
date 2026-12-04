@@ -83,3 +83,24 @@ test('parts split the drawing across composition lines; sharedWith draws nothing
   assert.equal(shared.group.userData.sharedWith, 'L5.1');
   shared.dispose();
 });
+
+test('v2 (ticket 19): the star draws in the green tool colours, the pillars in the green beam; retired stays grey', () => {
+  const handle = createToolStar({ theme: 'dark', stars: STARS }, look);
+  const hex = (theme: 'dark' | 'light', name: string) => look.colour(theme, name).getHexString();
+  for (const theme of ['dark', 'light'] as const) {
+    handle.setTheme?.(theme);
+    const uniforms: Record<string, { value: unknown }>[] = [];
+    handle.group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined; if (m?.uniforms) uniforms.push(m.uniforms); });
+    const crystal = uniforms.find((u) => u.uEdge)!;
+    const pillar = uniforms.find((u) => u.uBeam)!;
+    const of = (u: Record<string, { value: unknown }>, k: string) => (u[k]!.value as THREE.Color).getHexString();
+    assert.equal(of(crystal, 'uCore'), hex(theme, 'toolGreenCore'));
+    assert.equal(of(crystal, 'uHot'), hex(theme, 'toolGreenHot'));
+    assert.equal(of(crystal, 'uEdge'), hex(theme, 'toolGreenEdge'));
+    assert.equal(of(crystal, 'uCatalogued'), hex(theme, 'toolGreenCatalogued'));
+    assert.equal(of(crystal, 'uFaint'), hex(theme, 'toolGreenFaint'));
+    assert.equal(of(crystal, 'uRetired'), hex(theme, 'statusRetired'));
+    assert.equal(of(pillar, 'uBeam'), hex(theme, 'toolGreenBeam'));
+  }
+  handle.dispose();
+});

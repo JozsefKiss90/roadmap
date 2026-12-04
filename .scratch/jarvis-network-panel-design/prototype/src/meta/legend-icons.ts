@@ -69,6 +69,9 @@ const RECIPES: Readonly<Record<string, Recipe>> = {
   'L6.8': { factory: 'L6.8', draws: ['L6.8', 'L5.1', 'L6.1'], props: live('idle', 2), node: { status: 1, live: 2 }, elev: 0.3 },
 };
 
+/** Every asset whose look a legend icon shows (ticket 19: the checks read it to expect each icon's mode). */
+export const iconDraws = (code: string): readonly string[] => RECIPES[code]!.draws;
+
 // ---------- grey stand-in forms, in the shapes the scene's stand-ins use ----------
 
 function standInIcon(code: string, look: SharedLook): AssetHandle {

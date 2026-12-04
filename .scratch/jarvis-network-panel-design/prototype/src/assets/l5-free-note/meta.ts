@@ -7,8 +7,8 @@ import { DEMO_NOTES, NOTE_VIEWS, SAMPLE } from './demo.ts';
 export const meta = defineAsset<FreeNoteProps>({
   id: 'l5-free-note',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createFreeNote,
   props: { theme: 'dark', notes: DEMO_NOTES },
   states: [

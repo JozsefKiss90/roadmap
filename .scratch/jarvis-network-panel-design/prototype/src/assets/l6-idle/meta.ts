@@ -11,8 +11,8 @@ import { DEMO_LIVE_STARS, LIVE_VIEWS, liveStates } from '../l6-liveness/demo.ts'
 export const meta = defineAsset<LivenessProps>({
   id: 'l6-idle',
   version: 'v1',
-  status: 'in review',
-  approvedVersion: null,
+  status: 'approved',
+  approvedVersion: 'v1',
   factory: createLiveness,
   props: { theme: 'dark', stars: DEMO_LIVE_STARS, kinds: ['idle'], withStars: true },
   states: liveStates('idle'),
