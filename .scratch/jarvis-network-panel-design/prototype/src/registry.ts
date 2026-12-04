@@ -17,6 +17,9 @@ import type { AssetFactory, AssetProps } from './contract.ts';
 import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
 // L1
 // L2
+import { meta as l2TierPlate } from './assets/l2-tier-plate/meta.ts';
+import { meta as l2MeanderBorder } from './assets/l2-meander-border/meta.ts';
+import { meta as l2SigilRing } from './assets/l2-sigil-ring/meta.ts';
 // L3
 // L4
 // L5
@@ -34,6 +37,9 @@ const BUILT: readonly AnyAssetMeta[] = [
   l0VoidBackdrop,
   // L1
   // L2
+  l2TierPlate,
+  l2MeanderBorder,
+  l2SigilRing,
   // L3
   // L4
   // L5
