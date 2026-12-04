@@ -6,7 +6,7 @@
  */
 import type { NodeState } from '../contract.ts';
 import {
-  clusterCartouches, freeElements, galaxyLayout, galaxyNodes, polar, RADII, sigilRing,
+  clusterCartouches, freeElements, freeNotePositions, galaxyLayout, galaxyNodes, polar, RADII, sigilRing,
   type Cartouche, type FreeElement, type GalaxyNode, type Layout, type MockData, type Planar, type Sigil, type Vec3,
 } from '../layout/index.ts';
 
@@ -38,7 +38,7 @@ export interface MetaContext {
   nodes: GalaxyNode[];
   cartouches: Cartouche[];
   sigils: Sigil[];
-  /** free notes in the notes wedge (the mock dataset has none) */
+  /** free notes in the notes wedge (the mock dataset has none; only demo notes when asked for) */
   notes: Planar[];
   /** tier and notes wedges with their label anchors */
   wedges: { id: string; a0: number; a1: number; mid: number; notes: boolean }[];
@@ -58,12 +58,13 @@ export interface MetaContext {
   worldOf(id: string, nodes: Nodes): Vec3 | null;
 }
 
-export function metaContext(data: MetaData): MetaContext {
+/** `notes`: free-note ids to place in the notes wedge (the mock dataset has none; `#notes=demo` asks for demo ones). */
+export function metaContext(data: MetaData, options: { notes?: readonly string[] } = {}): MetaContext {
   const layout = galaxyLayout(data);
   const nodes = galaxyNodes(data, layout);
   const cartouches = clusterCartouches(data, layout);
   const sigils = sigilRing(layout);
-  const notes: Planar[] = [];
+  const notes: Planar[] = freeNotePositions(options.notes ?? [], layout);
   const wedges = layout.wedges.map((w) => ({ id: w.id, a0: w.a0, a1: w.a1, mid: (w.a0 + w.a1) / 2, notes: !!w.notes }));
   const kinds = new Map<string, ElementKind>();
   data.tiers.forEach((t) => kinds.set(t.id, 'tier'));

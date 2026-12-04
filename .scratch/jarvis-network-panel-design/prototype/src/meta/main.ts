@@ -11,6 +11,7 @@
  */
 import mock from '../data/mock.json';
 import { metaContext, type MetaData } from './context.ts';
+import { DEMO_NOTE_IDS } from '../assets/l5-free-note/demo.ts';
 import { installHook } from './hook.ts';
 import { chrome, fallbackNetwork, headerMeta, hoverHtml, model, paintChrome, wedgeLabel, type PanelView } from './overlays.ts';
 import { createPanel } from './panel.ts';
@@ -21,7 +22,9 @@ import './meta.css';
 const APPROVE: string[] = String((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_META_APPROVE ?? '')
   .split(',').map((s) => s.trim()).filter(Boolean);
 
-const ctx = metaContext(mock as unknown as MetaData);
+// The mock dataset has no free notes; `#notes=demo` places demo ones in the notes wedge (ticket 12).
+const DEMO_NOTES = new URLSearchParams(location.hash.slice(1)).get('notes') === 'demo';
+const ctx = metaContext(mock as unknown as MetaData, { notes: DEMO_NOTES ? DEMO_NOTE_IDS : [] });
 
 // ---------- state, all in the fragment ----------
 function readView(): PanelView {
@@ -46,6 +49,7 @@ function setS(patch: Partial<PanelView>) {
   if (S.legend === 'on') q.set('legend', 'on');
   if (S.theme !== 'dark') q.set('theme', S.theme);
   if (S.tags === 'off') q.set('tags', 'off');
+  if (DEMO_NOTES) q.set('notes', 'demo');
   history.replaceState(null, '', q.toString() ? '#' + q : location.pathname + location.search);
   render();
 }

@@ -76,7 +76,7 @@ const STRETCH = 1.3; // the crystal's height over its width
 const PILLAR_WIDTH = 0.012;
 
 /** A non-indexed octahedron with flat face normals and per-vertex barycentrics (for the edges). */
-function crystalGeometry(): THREE.BufferGeometry {
+export function crystalGeometry(): THREE.BufferGeometry {
   const v = [[1, 0, 0], [-1, 0, 0], [0, STRETCH, 0], [0, -STRETCH, 0], [0, 0, 1], [0, 0, -1]];
   const faces = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [0, 4, 3], [4, 1, 3], [1, 5, 3], [5, 0, 3]];
   const position: number[] = [], normal: number[] = [], bary: number[] = [];
