@@ -5,8 +5,8 @@ import type { NebulaVeilsProps } from './factory.ts';
 
 export const meta = defineAsset<NebulaVeilsProps>({
   id: 'l0-nebula-veils',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createNebulaVeils,
   props: { theme: 'dark', distance: 74 },

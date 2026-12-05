@@ -2,9 +2,12 @@
  * L0.2 far-starfield: distant stars in three point shells at increasing radii, about 6,000 points
  * in three draw calls (one Points object per shell, every star of a shell drawn by that one call).
  *
- * - Look: the shared star sprite, cool white with faint cyan and magenta tints, size and brightness
- *   by magnitude. A third of the stars crowd a tilted band, a faint Milky Way across the void.
- * - Twinkle: each star's brightness breathes at its own rate and phase. Reduced motion: none.
+ * - Look (redesign spec D14 L0.2): sparse cool pinpoints. The shared star sprite, most stars cool
+ *   white and a few lavender, none magenta, every star dimmed by one gain; size and brightness by
+ *   magnitude. A third of the stars crowd a tilted band. Its numbers are in
+ *   src/look/assets/l0-far-starfield.ts.
+ * - Twinkle: each star's brightness breathes at its own rate and phase, at half of v1's amplitude.
+ *   Reduced motion: none.
  * - Parallax: as the camera turns, each shell follows the camera's rotation by its own factor (the
  *   farthest the most, the nearest not at all), so the shells slide against each other. It is set
  *   when the shell is drawn (onBeforeRender, which sees the camera), so the shell's world rotation
@@ -17,6 +20,9 @@
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
+import { attachLook, valueOf } from '../../look/index.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import own from '../../look/assets/l0-far-starfield.ts';
 
 export interface FarStarfieldProps extends AssetProps {
   /** Shell radii, far to near; they must sit inside the void backdrop (radius 90). */
@@ -34,19 +40,20 @@ interface ShellSpec {
 }
 
 /** Far to near. The low tier keeps the first. */
-const SHELLS: readonly ShellSpec[] = [
-  { name: 'far', count: 3000, follow: 0.4, size: 2.4, brightness: 0.95 },
-  { name: 'mid', count: 1900, follow: 0.2, size: 3.0, brightness: 1.1 },
-  { name: 'near', count: 1100, follow: 0, size: 3.8, brightness: 1.3 },
-];
+const P = own.params;
+const shell = (name: 'far' | 'mid' | 'near', follow: number): ShellSpec =>
+  ({ name, count: P.shellCount[name].value, follow, size: P.shellSizePx[name].value, brightness: P.shellBrightness[name].value });
+const SHELLS: readonly ShellSpec[] = [shell('far', 0.4), shell('mid', 0.2), shell('near', 0)];
 const DEFAULT_RADII = [84, 72, 60] as const;
 /** The share of stars that crowd the galactic band, and the band's tilt. */
 const BAND_SHARE = 0.35;
 const BAND_TILT = 0.42;
-/** Tint shares: most stars white, some cyan, a few magenta. */
-const TINTS = [0.72, 0.9] as const;
-/** The light theme dims the stars a little: the void there is lighter. */
-const THEME_GAIN: Record<Theme, number> = { dark: 1, light: 0.7 };
+/**
+ * Tint shares: each star draws one number, as it always has, and takes the tint above the first
+ * mark (and, were its share not zero, magenta above the second). Only the marks moved with the
+ * redesign, so the seeded stream that places the stars is the one it was.
+ */
+const TINTS = [1 - valueOf(P.tintShare) - valueOf(P.magentaShare), 1 - valueOf(P.magentaShare)] as const;
 
 /** A small seeded random source (mulberry32). */
 export function seeded(seed: number): () => number {
@@ -102,8 +109,7 @@ const vertexShader = /* glsl */ `
   uniform float uScale;
   uniform float uBrightness;
   uniform vec3 uWhite;
-  uniform vec3 uCyan;
-  uniform vec3 uMagenta;
+  uniform vec3 uTint;
   attribute float aMag;
   attribute float aTint;
   attribute float aPhase;
@@ -114,7 +120,7 @@ const vertexShader = /* glsl */ `
     float rate = 0.6 + aPhase * 1.9;
     float twinkle = 1.0 + uTwinkle * (0.35 + 0.3 * (1.0 - aMag)) * sin(uTime * rate + aPhase * 6.2831853);
     gl_PointSize = uSize * uScale * (0.55 + 2.2 * aMag);
-    vColour = aTint < 0.5 ? uWhite : (aTint < 1.5 ? uCyan : uMagenta);
+    vColour = aTint < 0.5 ? uWhite : uTint;
     vAlpha = clamp((0.38 + 0.62 * aMag) * twinkle * uBrightness, 0.0, 1.0);
   }
 `;
@@ -137,11 +143,11 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
   const sprite = look.textures.starSprite!.clone();
   sprite.name = 'far-starfield:sprite';
   sprite.needsUpdate = true;
-  const colours = { uWhite: { value: new THREE.Color() }, uCyan: { value: new THREE.Color() }, uMagenta: { value: new THREE.Color() } };
+  const colours = { uWhite: { value: new THREE.Color() }, uTint: { value: new THREE.Color() } };
   const time = { value: 0 };
-  const twinkle = { value: 1 };
+  const twinkle = { value: valueOf(P.twinkle) };
   const scale = { value: 1 };
-  const gain = { value: 1 };
+  const gain = P.gain.value * P.emission.value;
 
   const group = new THREE.Group();
   group.name = 'l0-far-starfield';
@@ -156,7 +162,7 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
         uTwinkle: twinkle,
         uScale: scale,
         uSize: { value: spec.size },
-        uBrightness: { value: spec.brightness },
+        uBrightness: { value: spec.brightness * gain },
       },
       vertexShader,
       fragmentShader,
@@ -184,17 +190,40 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
       points.updateMatrixWorld();
     };
     group.add(points);
-    return { points, geometry, material, spec };
+    const tints = Array.from(geometry.getAttribute('aTint').array as Float32Array);
+    return { points, geometry, material, spec, tinted: tints.filter((t) => t === 1).length, magenta: tints.filter((t) => t === 2).length };
   });
 
-  const setTheme = (theme: Theme) => {
-    colours.uWhite.value.copy(look.colour(theme, 'starWhite'));
-    colours.uCyan.value.copy(look.colour(theme, 'starCyan'));
-    colours.uMagenta.value.copy(look.colour(theme, 'starMagenta'));
-    gain.value = THEME_GAIN[theme];
-    for (const part of parts) part.material.uniforms.uBrightness!.value = part.spec.brightness * gain.value;
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    colours.uWhite.value.copy(look.colour(theme, own.colours.star));
+    colours.uTint.value.copy(look.colour(theme, own.colours.tint));
   };
   setTheme(props.theme);
+
+  // The brightest star a shown shell can hold: magnitude 1, whose alpha is the shell's brightness
+  // times the gain (the shader clamps it at 1), at the sprite's centre. At rest: the twinkle adds to it.
+  attachLook(group, (): LookAuthor => {
+    const shown = parts.filter((part) => part.points.visible);
+    const brightest = Math.max(0, ...shown.map((part) => part.spec.brightness)) * gain;
+    return {
+      family: 'M02',
+      theme,
+      colours: own.colours,
+      peak: { role: 'the brightest star of the shells shown', colour: own.colours.star, emission: P.emission.value, alpha: Math.min(1, brightest) },
+      facts: {
+        shells: shown.length,
+        points: shown.reduce((sum, part) => sum + part.spec.count, 0),
+        gain: P.gain.value,
+        tintShare: valueOf(P.tintShare),
+        magentaShare: valueOf(P.magentaShare),
+        tinted: parts.reduce((sum, part) => sum + part.tinted, 0),
+        magenta: parts.reduce((sum, part) => sum + part.magenta, 0),
+        twinkle: twinkle.value,
+      },
+    };
+  });
 
   return {
     group,
@@ -205,7 +234,7 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
         twinkle.value = 0;
         return;
       }
-      twinkle.value = 1;
+      twinkle.value = valueOf(P.twinkle);
       // wrapped well past every star's period, so the clock never grows large
       time.value = (time.value + dt) % 3600;
     },

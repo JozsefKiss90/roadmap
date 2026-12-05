@@ -1,44 +1,116 @@
 /**
- * L0.1 void-backdrop: deep space behind the disc. One inverted sphere with a gradient shader:
- * near-black indigo at the poles, violet toward the horizon, a faint glow toward the galaxy's far
- * side, and a vignette away from the view axis. Its hue drifts imperceptibly (a few degrees over
- * ninety seconds); under reduced motion it holds still. The low tier drops the glow term.
- * Under the extended reveal (L9.3) it fades in first. One draw call. Colours come only from the shared look.
+ * L0.1 void-backdrop: the cyberspace void behind the disc, and the background wireframe it carries
+ * (redesign spec D6 rows M01 and M02, D8). One inverted sphere, one draw call, one fragment shader:
+ *
+ * - The void (M01): near-black at the poles, a deep violet toward the horizon, a faint glow toward
+ *   the galaxy's far side (dropped on the low tier), and a vignette away from the view axis. Its hue
+ *   drifts imperceptibly (a few hundredths of a radian over ninety seconds).
+ * - The wireframe (M02): a few long curved lines, fixed in world space, computed per fragment from
+ *   the direction of the sphere point the fragment shows. Family A is a handful of latitude-like
+ *   arcs about a tilted pole, unevenly spaced by a seeded hash; family B a few meridian-like curves
+ *   converging on a point below and behind the disc. At most ten curves, written out one by one when
+ *   the shader is built: no loop, no texture, no second object. Each is a line of constant width in
+ *   CSS pixels (its distance measured in framebuffer pixels from the field's own gradient), drawn as
+ *   one union, so a crossing is never brighter than its lift toward the hot colour allows. The lines
+ *   fade toward the nadir, where the disc covers them, and at the zenith, and they fade in with the
+ *   void's own reveal. They turn a hair with the hue-drift clock and have no other motion.
+ *
+ * Under reduced motion the hue and the curves hold still. Under the extended reveal (L9.3) the void
+ * fades in first. Every number comes from src/look/assets/l0-void-backdrop.ts; colours come only
+ * from the shared look.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { voidFade, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
+import { attachLook, curveGlsl, emissionOf, hashOf, lineGlsl, valueOf } from '../../look/index.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import own from '../../look/assets/l0-void-backdrop.ts';
 
 export interface VoidBackdropProps extends AssetProps {
   /** The sphere's radius in world units; it must sit inside the camera's far plane. */
   radius?: number;
 }
 
-/** The drift: at most this many radians of hue, over one period. */
-const DRIFT_HUE = 0.05;
-const DRIFT_PERIOD_S = 90;
+const V = own.params.void;
+const W = own.params.wire;
+const rad = THREE.MathUtils.degToRad;
+/** A number as a GLSL float literal. */
+const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : value.toFixed(7));
+
+/** A unit direction from an azimuth (0 looks down -z, turning toward +x) and an elevation, in degrees: glsl.ts lookDirection. */
+const direction = (azimuth: number, elevation: number): THREE.Vector3 => {
+  const a = rad(azimuth), e = rad(elevation);
+  return new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a));
+};
+/** Family A's pole: the world up axis leaned by the tilt toward the pole's azimuth. */
+const POLE = direction(W.poleAzimuthDegrees.value, 90 - W.poleTiltDegrees.value);
+/** Family B's convergence point. */
+const POINT = direction(W.convergeAzimuthDegrees.value, W.convergeElevationDegrees.value);
+const vec3 = (v: THREE.Vector3): string => `vec3(${f(v.x)}, ${f(v.y)}, ${f(v.z)})`;
+
+/** One curve of the wireframe, as the shader evaluates it. */
+export type WireCurve = { family: 'arc'; offset: number } | { family: 'meridian'; angle: number; bend: number };
+
+/**
+ * The wireframe's curves (spec D8): family A's sine-latitudes about the tilted pole, one in each of
+ * `arcs` equal slices of the band at a seeded place inside it (so no two spacings agree), and family
+ * B's planes about the convergence point, spread the same way across the fan, each with its own bow.
+ * A pure function of the look file: the same seed gives the same curves.
+ */
+export function wireCurves(): WireCurve[] {
+  const seed = W.seed.value;
+  const arcs = Math.round(W.arcs.value), meridians = Math.round(W.meridians.value);
+  const curves: WireCurve[] = [];
+  for (let i = 0; i < arcs; i += 1) {
+    curves.push({ family: 'arc', offset: W.arcFrom.value + ((W.arcTo.value - W.arcFrom.value) * (i + hashOf(i, seed))) / arcs });
+  }
+  for (let j = 0; j < meridians; j += 1) {
+    const turn = W.fanFromDegrees.value + ((W.fanToDegrees.value - W.fanFromDegrees.value) * (j + hashOf(100 + j, seed))) / meridians;
+    curves.push({ family: 'meridian', angle: rad(turn), bend: W.bend.value * (2 * hashOf(200 + j, seed) - 1) });
+  }
+  if (curves.length > W.maxCurves.value) throw new Error(`The background wireframe has ${curves.length} curves; the spec allows ${W.maxCurves.value} (D8).`);
+  return curves;
+}
 
 const vertexShader = /* glsl */ `
-  varying vec3 vDir;
   varying vec3 vWorld;
   void main() {
-    vDir = normalize(position);
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWorld = world.xyz;
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
-const fragmentShader = /* glsl */ `
+/** The fragment shader, with the curves written out one after another. */
+function fragmentShader(curves: readonly WireCurve[]): string {
+  const each = curves.map((curve) => {
+    const px = curve.family === 'arc'
+      ? `lookArcPx(w, WIRE_POLE, ${f(curve.offset)})`
+      : `lookMeridianPx(w, WIRE_POINT, ${f(curve.angle)}, ${f(curve.bend)})`;
+    return `    px = ${px}; second = min(second, max(nearest, px)); nearest = min(nearest, px);`;
+  }).join('\n');
+  return /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uHorizon;
   uniform vec3 uGlow;
   uniform vec3 uVignette;
+  uniform vec3 uWire;
+  uniform vec3 uWireHot;
+  uniform vec3 uCentre;
+  uniform float uRadius;
+  uniform float uPixel;
+  uniform float uWireAlpha;
+  uniform float uHotShare;
+  uniform float uTurn;
   uniform float uHue;
   uniform float uDetail;
   uniform float uReveal;
-  varying vec3 vDir;
   varying vec3 vWorld;
+  ${lineGlsl}
+  ${curveGlsl}
+
+  const vec3 WIRE_POLE = ${vec3(POLE)};
+  const vec3 WIRE_POINT = ${vec3(POINT)};
 
   vec3 hueTurn(vec3 c, float a) {
     const vec3 k = vec3(0.57735);
@@ -47,28 +119,61 @@ const fragmentShader = /* glsl */ `
   }
 
   void main() {
-    vec3 dir = normalize(vDir);
-    vec3 col = mix(uDeep, uHorizon, exp(-abs(dir.y) * 3.2));
-    float glow = pow(max(dot(dir, normalize(vec3(0.35, 0.12, -1.0))), 0.0), 5.0);
-    col = mix(col, uGlow, glow * 0.4 * uDetail);
+    // The direction of the sphere point this fragment shows, from the ray itself: exact at every
+    // pixel, where the mesh's own interpolated position bends at each facet edge.
     vec3 view = normalize(vWorld - cameraPosition);
+    vec3 from = cameraPosition - uCentre;
+    float along = dot(from, view);
+    vec3 dir = normalize(from + (sqrt(max(along * along - dot(from, from) + uRadius * uRadius, 0.0)) - along) * view);
+
+    // M01: the void
+    vec3 col = mix(uDeep, uHorizon, exp(-abs(dir.y) * ${f(V.horizonFalloff.value)}));
+    float glow = pow(max(dot(dir, normalize(vec3(0.35, 0.12, -1.0))), 0.0), ${f(V.glowPower.value)});
+    col = mix(col, uGlow, glow * ${f(valueOf(V.glow))} * uDetail);
     vec3 forward = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
     float off = 1.0 - max(dot(view, forward), 0.0);
-    col = mix(col, uVignette, smoothstep(0.12, 0.55, off) * 0.6);
+    col = mix(col, uVignette, smoothstep(${f(V.vignetteFrom.value)}, ${f(V.vignetteTo.value)}, off) * ${f(V.vignetteShare.value)});
+
+    // M02: the wireframe. w is dir turned about the world up axis by the drift.
+    float ct = cos(uTurn), st = sin(uTurn);
+    vec3 w = vec3(ct * dir.x + st * dir.z, dir.y, ct * dir.z - st * dir.x);
+    float nearest = 1e6, second = 1e6, px;
+${each}
+    float line = lookLinePx(nearest, ${f(W.widthPx.value)} * uPixel, ${f(W.featherPx.value)} * uPixel);
+    float crossing = 1.0 - smoothstep(uPixel, ${f(W.crossingPx.value)} * uPixel, second);
+    float fade = smoothstep(${f(W.horizonFrom.value)}, ${f(W.horizonTo.value)}, dir.y)
+      * (1.0 - ${f(W.discFade.value)} * smoothstep(${f(W.discFrom.value)}, ${f(W.discTo.value)}, dot(view, normalize(-from))))
+      * (1.0 - smoothstep(${f(W.zenithFrom.value)}, ${f(W.zenithTo.value)}, dir.y));
+    col = mix(col, mix(uWire, uWireHot, crossing * uHotShare), line * fade * uWireAlpha * uReveal);
+
     gl_FragColor = vec4(max(hueTurn(col, uHue), 0.0), 1.0);
     #include <colorspace_fragment>
     // the reveal's fade-in (L9.3): premultiplied, so the page shows through the canvas until it is opaque
     gl_FragColor *= uReveal;
   }
 `;
+}
+
+/** The Rec. 709 relative luminance of a linear colour. */
+const luminance = (c: THREE.Color): number => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look) => {
-  const geometry = new THREE.SphereGeometry(props.radius ?? 90, 48, 24);
+  const radius = props.radius ?? 90;
+  const curves = wireCurves();
+  const geometry = new THREE.SphereGeometry(radius, 48, 24);
   const uniforms = {
     uDeep: { value: new THREE.Color() },
     uHorizon: { value: new THREE.Color() },
     uGlow: { value: new THREE.Color() },
     uVignette: { value: new THREE.Color() },
+    uWire: { value: new THREE.Color() },
+    uWireHot: { value: new THREE.Color() },
+    uCentre: { value: new THREE.Vector3() },
+    uRadius: { value: radius },
+    uPixel: { value: 1 },
+    uWireAlpha: { value: W.alpha.value },
+    uHotShare: { value: 0 },
+    uTurn: { value: 0 },
     uHue: { value: 0 },
     uDetail: { value: 1 },
     uReveal: { value: 1 },
@@ -77,7 +182,7 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
     name: 'void-backdrop',
     uniforms,
     vertexShader,
-    fragmentShader,
+    fragmentShader: fragmentShader(curves),
     side: THREE.BackSide,
     depthWrite: false,
     depthTest: false,
@@ -88,17 +193,65 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
   mesh.frustumCulled = false;
   mesh.renderOrder = -1000;
   mesh.layers.set(look.layers.base);
+  // Where the sphere stands, and how many framebuffer pixels a CSS pixel is, as this very draw has them.
+  const scale = new THREE.Vector3();
+  mesh.onBeforeRender = (renderer) => {
+    uniforms.uCentre.value.setFromMatrixPosition(mesh.matrixWorld);
+    uniforms.uRadius.value = radius * scale.setFromMatrixScale(mesh.matrixWorld).x;
+    uniforms.uPixel.value = renderer.getPixelRatio();
+  };
   const group = new THREE.Group();
   group.name = 'l0-void-backdrop';
   group.add(mesh);
 
-  const setTheme = (theme: Theme) => {
-    uniforms.uDeep.value.copy(look.colour(theme, 'voidDeep'));
-    uniforms.uHorizon.value.copy(look.colour(theme, 'voidHorizon'));
-    uniforms.uGlow.value.copy(look.colour(theme, 'voidGlow'));
-    uniforms.uVignette.value.copy(look.colour(theme, 'voidVignette'));
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    uniforms.uDeep.value.copy(look.colour(theme, own.colours.base));
+    uniforms.uHorizon.value.copy(look.colour(theme, own.colours.horizon));
+    uniforms.uGlow.value.copy(look.colour(theme, own.colours.glow)).multiplyScalar(emissionOf(V.glowEmission));
+    uniforms.uVignette.value.copy(look.colour(theme, own.colours.vignette));
+    const wire = look.colour(theme, own.colours.wire), hot = look.colour(theme, own.colours.wireHot);
+    const emission = emissionOf(W.emission);
+    // how far a crossing goes toward the hot colour: as far as keeps it within the lift, in linear luminance
+    const more = luminance(hot) / luminance(wire) - 1;
+    uniforms.uHotShare.value = more > 0 ? Math.min(1, (W.crossingLift.value - 1) / more) : 0;
+    uniforms.uWire.value.copy(wire).multiplyScalar(emission);
+    uniforms.uWireHot.value.copy(hot).multiplyScalar(emission);
   };
   setTheme(props.theme);
+
+  attachLook(group, (): LookAuthor => {
+    const emission = emissionOf(W.emission), alpha = W.alpha.value;
+    return {
+      family: 'M01',
+      alsoFamily: 'M02',
+      theme,
+      colours: own.colours,
+      // the brightest thing the void draws: a crossing, bounded by the hot colour whole at the line's alpha
+      peak: { role: 'wireframe crossing (upper bound: the hot colour whole)', colour: own.colours.wireHot, emission, alpha },
+      states: {
+        backgroundWireframe: { role: 'wireframe line', colour: own.colours.wire, emission, alpha },
+        wireframeCrossing: { role: 'wireframe crossing (upper bound: the hot colour whole)', colour: own.colours.wireHot, emission, alpha },
+        voidGlow: { role: 'far-side glow', colour: own.colours.glow, emission: emissionOf(V.glowEmission), alpha: valueOf(V.glow) * uniforms.uDetail.value },
+      },
+      facts: {
+        additionalDrawCalls: 0,
+        curves: curves.length,
+        arcs: curves.filter((curve) => curve.family === 'arc').length,
+        meridians: curves.filter((curve) => curve.family === 'meridian').length,
+        maxCurves: W.maxCurves.value,
+        wireAlpha: alpha,
+        wireEmission: emission,
+        crossingHotShare: uniforms.uHotShare.value,
+        crossingLift: W.crossingLift.value,
+        lineFeatherPx: W.featherPx.value,
+        turn: uniforms.uTurn.value,
+        reveal: uniforms.uReveal.value,
+      },
+      passes: { 'void-backdrop:sphere': { opacity: 1, lineWidthPx: W.widthPx.value } },
+    };
+  });
 
   let clock = 0;
   return {
@@ -108,10 +261,14 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
       uniforms.uReveal.value = voidFade(state as RevealState);
       if (state.reduced) {
         uniforms.uHue.value = 0;
+        uniforms.uTurn.value = 0;
         return;
       }
-      clock = (clock + dt) % DRIFT_PERIOD_S;
-      uniforms.uHue.value = DRIFT_HUE * Math.sin((clock / DRIFT_PERIOD_S) * Math.PI * 2);
+      clock = (clock + dt) % V.hueDriftPeriod.value;
+      const swing = Math.sin((clock / V.hueDriftPeriod.value) * Math.PI * 2);
+      uniforms.uHue.value = V.hueDrift.value * swing;
+      // the curves turn on the same clock, in step with the hue (D8)
+      uniforms.uTurn.value = W.drift.value * swing;
     },
     setTheme,
     dispose() {

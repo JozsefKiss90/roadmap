@@ -1,16 +1,19 @@
 /**
- * L0.3 nebula-veils: distant nebulae, three large billboards of magenta and teal haze at very low
- * alpha, one draw call each. Each is a domain-warped noise field under a ragged soft edge, set far
+ * L0.3 nebula-veils: distant depth veils, three large billboards of violet haze at a near-invisible
+ * alpha (redesign spec D14 L0.3: no magenta, no teal), one draw call each. Each is a domain-warped noise field under a ragged soft edge, set far
  * out on the sky below the horizon (where the panel's camera looks past the disc) and turned to face
  * the panel's centre, so from anywhere near it the veil is seen face on.
  *
  * - Motion: the noise drifts and curls slowly (a full change takes minutes). Reduced motion: still.
  * - Low tier: off (look.effects.low.nebula).
  *
- * Colours come only from the shared look (nebulaMagenta, nebulaTeal).
+ * Colours come only from the shared look, and its numbers from src/look/assets/l0-nebula-veils.ts.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
+import { attachLook, valueOf } from '../../look/index.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import own from '../../look/assets/l0-nebula-veils.ts';
 
 export interface NebulaVeilsProps extends AssetProps {
   /** How far out the veils hang; inside the void backdrop (radius 90). */
@@ -19,7 +22,8 @@ export interface NebulaVeilsProps extends AssetProps {
 
 interface VeilSpec {
   name: string;
-  colour: 'nebulaMagenta' | 'nebulaTeal';
+  /** A colour role of the look file. */
+  colour: keyof typeof own.colours;
   /** Azimuth from -z toward +x, and elevation, in degrees. */
   azimuth: number;
   elevation: number;
@@ -28,13 +32,18 @@ interface VeilSpec {
   seed: number;
 }
 
+// The names are v1's, kept because the object names identify the drawables to the checks and the
+// baseline; the colours they once named are gone (see `colour`).
 const VEILS: readonly VeilSpec[] = [
-  { name: 'magenta', colour: 'nebulaMagenta', azimuth: -28, elevation: -30, size: [78, 46], roll: 0.35, seed: 1.7 },
-  { name: 'teal', colour: 'nebulaTeal', azimuth: 34, elevation: -42, size: [70, 40], roll: -0.5, seed: 7.3 },
-  { name: 'magenta-far-side', colour: 'nebulaMagenta', azimuth: 165, elevation: -24, size: [60, 34], roll: 0.9, seed: 12.9 },
+  { name: 'magenta', colour: 'veil', azimuth: -28, elevation: -30, size: [78, 46], roll: 0.35, seed: 1.7 },
+  { name: 'teal', colour: 'deep', azimuth: 34, elevation: -42, size: [70, 40], roll: -0.5, seed: 7.3 },
+  { name: 'magenta-far-side', colour: 'veil', azimuth: 165, elevation: -24, size: [60, 34], roll: 0.9, seed: 12.9 },
 ];
-/** Peak alpha per theme: very low, so the veils tint the void and never compete with the disc. */
-const ALPHA: Record<Theme, number> = { dark: 0.12, light: 0.09 };
+const P = own.params;
+/** Peak alpha: near-invisible, so the veils give the void depth and never compete with the disc or the wireframe. */
+const ALPHA = valueOf(P.alpha);
+/** The colour's strength follows the noise between these two. */
+const STRENGTH = [P.strengthFloor.value, P.strengthFloor.value + P.strengthSwing.value] as const;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -50,6 +59,7 @@ const fragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uSeed;
   uniform float uAspect;
+  uniform vec2 uStrength;
   varying vec2 vUv;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -76,7 +86,7 @@ const fragmentShader = /* glsl */ `
     float body = smoothstep(0.95, 0.15, edge) * smoothstep(1.0, 0.7, max(abs(d.x), abs(d.y)));
     float a = body * smoothstep(0.3, 0.8, n) * uAlpha;
     if (a < 0.002) discard;
-    gl_FragColor = vec4(uColour * (0.8 + 0.6 * n), a);
+    gl_FragColor = vec4(uColour * mix(uStrength.x, uStrength.y, n), a);
     #include <colorspace_fragment>
   }
 `;
@@ -86,7 +96,8 @@ const toRad = THREE.MathUtils.degToRad;
 export const createNebulaVeils: AssetFactory<NebulaVeilsProps> = (props, look) => {
   const distance = props.distance ?? 74;
   const time = { value: 0 };
-  const alpha = { value: ALPHA[props.theme] };
+  const alpha = { value: ALPHA };
+  const strength = { value: new THREE.Vector2(STRENGTH[0], STRENGTH[1]) };
   const group = new THREE.Group();
   group.name = 'l0-nebula-veils';
   const parts = VEILS.map((spec, i) => {
@@ -99,6 +110,7 @@ export const createNebulaVeils: AssetFactory<NebulaVeilsProps> = (props, look) =
         uTime: time,
         uSeed: { value: spec.seed },
         uAspect: { value: spec.size[0] / spec.size[1] },
+        uStrength: strength,
       },
       vertexShader,
       fragmentShader,
@@ -121,11 +133,22 @@ export const createNebulaVeils: AssetFactory<NebulaVeilsProps> = (props, look) =
     return { mesh, geometry, material, spec };
   });
 
-  const setTheme = (theme: Theme) => {
-    for (const part of parts) part.material.uniforms.uColour!.value.copy(look.colour(theme, part.spec.colour));
-    alpha.value = ALPHA[theme];
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    for (const part of parts) part.material.uniforms.uColour!.value.copy(look.colour(theme, own.colours[part.spec.colour]));
   };
   setTheme(props.theme);
+
+  // The brightest a veil gets: its lighter colour at the top of the noise's strength, at the peak alpha.
+  attachLook(group, (): LookAuthor => ({
+    family: 'M01',
+    theme,
+    colours: own.colours,
+    peak: { role: 'veil peak (upper bound: full strength at the peak alpha)', colour: own.colours.veil, emission: STRENGTH[1], alpha: alpha.value },
+    facts: { veils: parts.length, shown: parts.filter((part) => part.mesh.visible).length, peakAlpha: alpha.value },
+    passes: Object.fromEntries(parts.map((part) => [part.mesh.name, { opacity: alpha.value }])),
+  }));
 
   return {
     group,

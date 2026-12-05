@@ -7,16 +7,19 @@ import { createNebulaVeils } from './factory.ts';
 
 const veils = (group: THREE.Object3D) => group.children.filter((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh[];
 
-test('two or three veils, in the magenta and teal of the look', () => {
+// The redesign (spec D14 L0.3) re-tints the veils: cyberWire and cyberVoidViolet, where v1 had
+// nebulaMagenta and nebulaTeal. The veil count is as it was.
+test('two or three veils, in the violets of the look: no magenta, no teal', () => {
   const handle = createNebulaVeils({ theme: 'dark' }, look);
   const drawn = veils(handle.group);
   assert.ok(drawn.length >= 2 && drawn.length <= 3, `${drawn.length} veils`);
   const colours = drawn.map((veil) => (veil.material as THREE.ShaderMaterial).uniforms.uColour!.value.getHexString());
-  assert.ok(colours.includes(look.colour('dark', 'nebulaMagenta').getHexString()));
-  assert.ok(colours.includes(look.colour('dark', 'nebulaTeal').getHexString()));
+  assert.ok(colours.includes(look.colour('dark', 'cyberWire').getHexString()));
+  assert.ok(colours.includes(look.colour('dark', 'cyberVoidViolet').getHexString()));
+  assert.ok(!colours.includes(look.colour('dark', 'nebulaMagenta').getHexString()) && !colours.includes(look.colour('dark', 'nebulaTeal').getHexString()));
   handle.setTheme!('light');
   const light = drawn.map((veil) => (veil.material as THREE.ShaderMaterial).uniforms.uColour!.value.getHexString());
-  assert.ok(light.includes(look.colour('light', 'nebulaTeal').getHexString()));
+  assert.ok(light.includes(look.colour('light', 'cyberVoidViolet').getHexString()));
   handle.dispose();
 });
 
