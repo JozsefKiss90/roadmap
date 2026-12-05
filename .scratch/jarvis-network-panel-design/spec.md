@@ -227,7 +227,7 @@ Every kind icon is a synthwave-arcade 3D form. Each is a faceted crystal or soli
 
 | Id | Role | Represents | Form | Look | States | Motion | Interaction | Plane | Budget |
 |---|---|---|---|---|---|---|---|---|---|
-| L5.1 tool-star | F | Tool, a star | Octahedral crystal star with laser-edge outline; size by authority, as now | Ivory-white core, violet neon edges | carries every status (L6) | Slow spin on its own axis; ignite on reveal | Hover reticle; click focus | **S** | 1 instanced call for about 850 |
+| L5.1 tool-star | F | Tool, a star | Octahedral crystal star with laser-edge outline; size by authority, as now | v2: pale green-white core, green neon edges (changed by the owner, 2026-12-04, ticket 19: tools in a contrasting green); was ivory-white core, violet neon edges | carries every status (L6) | Slow spin on its own axis; ignite on reveal | Hover reticle; click focus | **S** | 1 instanced call for about 850 |
 | L5.2 need-glyph | F | Need, filled when served | Hollow faceted ring (an ankh-loop silhouette) that fills with a light core when served | Electric blue neon; the core fills when status is 1 | hollow, filled, hover, focused, dimmed | Fill animation when it becomes served | Hover; click focus | **S** | 1 instanced call |
 | L5.3 cluster-icon | F | Cluster (legend icon and hover thumbnail) | v2: the cut gem, as L4.1 v2 (changed by the owner, 2026-12-04, ticket 19), as a standalone icon | as L4.1 | as L4.1 | as L4.1 | n/a | P (anchored) | shared with L4.1 |
 | L5.4 tier-icon | F | Tier, its wedge (legend icon) | A small wedge plate with its sigil | as L2.1 and L2.3; v3 (the owner, 2026-12-04, ticket 19): the plate shows L2.1's active gold look at rest, so the icon stays visible | as L2.1 | as L2.1 | n/a | P | shared with L2.1 |
@@ -239,7 +239,7 @@ Every kind icon is a synthwave-arcade 3D form. Each is a faceted crystal or soli
 |---|---|---|---|---|---|---|---|---|
 | L6.1 implemented | F | Implemented | Full-brightness crystal, neon edges at full emissive | Hot neon on the kind's colour | tool | Ignite on change | S | in L5.1 shader |
 | L6.2 raised | F | Raised (the lift of an implemented star) | Vertical laser light pillar from the plane to the lifted star, and the lift itself | Thin beam, gradient fade upward | tool (implemented) | Beam shimmer | S (the lift adds to the spread) | 1 instanced call |
-| L6.3 catalogued | F | Catalogued | Unlit crystal, no glow, edges at about 20% | Grey-violet glass | tool | none | S | in L5.1 shader |
+| L6.3 catalogued | F | Catalogued | Unlit crystal, no glow, edges at about 20% | v2: muted green glass (changed by the owner, 2026-12-04, ticket 19); was grey-violet glass | tool | none | S | in L5.1 shader |
 | L6.4 faint | F | Faint (how catalogued is drawn under Dim) and hidden (under Hide) | Opacity and scale ramp; under Hide the star is removed except the focused one | as L6.3 at reduced alpha | tool (catalogued) | Fade on toggle | S | in L5.1 shader |
 | L6.5 retired | F | Retired | Cracked crystal (split facets) with a struck diagonal laser line | Desaturated, cold grey with a dim red strike | tool | none | S | in L5.1 shader, plus 1 instanced strike |
 | L6.6 in-attention | F | In attention | Four laser-cut corner brackets round the star, as the obsidian asset's guarded cube | Magenta-red neon | tool (implemented, standing) | Bracket pulse, 1.2-second period (reduced: steady) | S | 1 instanced call |

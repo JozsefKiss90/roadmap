@@ -75,3 +75,23 @@
 - **Narrow layout glue.** From 1024 to 1279 px the panel is 730 px wide. The open legend overlapped the one-row controls by 59 px, and `check-meta-16` failed. The controls now wrap to two right-aligned rows there. This is one CSS rule with no colour. A first try moved the legend down instead, but that covered the T6 chip, so it was dropped. That try was never committed.
 - **URL.** v1 keeps its state in the fragment rather than the original's query string, as the meta prototype does. It still reads `?query`.
 - **Composition notes still open (ticket 19).** For example, the galaxy word's caption overlaps the T3 chip, and that holds in the layout too.
+
+**2026-12-05, orchestrator, after the merge and the code review (fixed point `jarvis-panel-01-10`, focused on commits after `1e3eb28`).**
+
+- **On the integration branch:**
+  - `node layout/check-layout.mjs --meta`: 48 PASS.
+  - The prototype suite passes: 315 tests, 531 asset checks, `check-meta` and `-05` to `-18`.
+  - The original's checksums are unchanged.
+- **check-meta-18:** both reveal-length checks are now measured on the reveal's own clock, from frame samples. Under the headless software renderer (about 10 fps) the wall-clock time ran past 2.5 s. `src/meta/panel.ts` is unchanged, so `build.mjs --verify v1` still passes.
+- **Review fixes:**
+  - check-meta-18 referred to an undefined `dur` when L9.3 is not approved;
+  - `layout/build.mjs` no longer falls back to a personal absolute path, and finds the original through git's common dir;
+  - the README folder map lists `src/effects/`, `src/overlays/` and `layout/`;
+  - the spec's L5.1 and L6.3 rows say green;
+  - `VERSIONS.md` lists the scripts ticket 20 changed.
+- **Left for the owner:**
+  - **The page's URL:** v1 keeps its state in the URL fragment, not the query string. The query string is still read.
+  - **check-meta.mjs:** ticket 20 edited it, which is off limits to subagents. The edits are selector scoping and the Tab walk start.
+  - **check-meta-14:** its hover target was moved because, in the layout's real font, the tier chips cover cartouche 0A. That is the crowding from ticket 19, item 1.
+  - **The legend and hover card:** their kind swatches still show tools white and tiers violet, not the green and gold of the scene.
+  - **Approved assets:** the L2.1 v3 factory still fills unused uniforms and runs the sweep and sheen clocks, and the L5.4 state label "light sweeps" is stale. These were left alone, since the assets are approved.

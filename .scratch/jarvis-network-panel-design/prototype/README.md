@@ -33,6 +33,7 @@ no font, no network.
 - `npm run check:meta`: builds it (and the test-only `dist/meta.approve-test.html`), then checks ticket 04's
   acceptance list in Playwright, offline: registry and stand-ins, every preserved element, keys, Hide, the
   centre, placement, theme, the SVG fallback without WebGL, and the original prototype's checksums.
+- Inside the Jarvis layout: `META_LAYOUT=1440 node scripts/check-meta-15.mjs` (or `1024`) runs a meta check inside the newest layout version; `node layout/check-layout.mjs --meta` runs them all at both widths. See `layout/VERSIONS.md`.
 - `npm run capture:meta`: PNGs of the meta prototype in both themes into `captures/meta/`.
 
 An asset page's fragment: `#state=<name>&view=<name>&theme=dark|light&reduced=0|1&tier=high|low`.
@@ -64,6 +65,9 @@ Only the owner sets `status: 'approved'` (with `approvedVersion` equal to `versi
 | `src/assets/<asset-id>/` | One folder per asset; its factory has no React and no DOM imports | one asset ticket each |
 | `pages/asset.html` and `src/asset-pages/` | The one asset prototype page (R3F), built once per asset | ticket 01 sets the pattern |
 | `pages/meta.html`, `src/meta/` | The meta prototype (vanilla three.js) | ticket 04 |
+| `src/effects/<effect-id>/` | One record per L9 effect (`defineEffect`): version and approval; drawn by the meta prototype | tickets 17, 18 |
+| `src/overlays/<overlay-id>/` | One record per DOM overlay (`defineOverlay`): version and approval; built by `src/meta/` | ticket 19 |
+| `layout/` | The Jarvis layout versions with the meta prototype in the centre region: build, checks, `VERSIONS.md` (how to make the next version), `versions/` (never overwritten). Not to be confused with `src/layout/`, the layout maths | ticket 20 |
 | `scripts/` | Build, capture and check scripts (Playwright) | ticket 01 sets the pattern |
 | `captures/` | Playwright captures, for human judging | every asset ticket |
 

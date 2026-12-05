@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 /**
  * Builds a numbered version of the Jarvis layout prototype with the meta prototype's network panel in
  * the centre region (ticket 20). The approach is the original build's
@@ -37,7 +38,10 @@ const dist = path.join(prototypeDir, 'dist');
 /** The original Jarvis layout prototype: frozen, read only. Untracked, so a worktree finds it in the main checkout. */
 export function originalDir() {
   const near = path.resolve(prototypeDir, '..', '..', 'agentic-os-observability', 'prototype');
-  return existsSync(path.join(near, 'build.mjs')) ? near : '/home/jozsef/Code/roadmap/.scratch/agentic-os-observability/prototype';
+  if (existsSync(path.join(near, 'build.mjs'))) return near;
+  // a git worktree: the untracked original is in the main checkout, beside the shared .git folder
+  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: prototypeDir, encoding: 'utf8' }).trim();
+  return path.join(path.dirname(common), path.relative(path.resolve(prototypeDir, '..', '..', '..'), near));
 }
 
 /** Released versions, oldest first: [{ n, file }]. */

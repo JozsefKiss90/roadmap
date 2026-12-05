@@ -160,7 +160,7 @@ try {
       `L9.3, L9.4 and L9.5 report the registry's status, and are on exactly when approved (${r.notes.map((n) => n.join(' ')).join('; ')})`);
     const { own, wall } = revealLength(r.motion.reveal, r.samples);
     if (isApproved('L9.3')) verdict(r.motion.reveal.sequence && own >= 1500 - 120 && own <= 2500 + 120 && wall >= own && r.samples.length > 0, `L9.3 is approved: the extended reveal plays (${own.toFixed(0)} ms on its clock, ${wall.toFixed(0)} ms wall)`);
-    else verdict(!r.motion.reveal.sequence && Math.abs(dur - 1500) < 120, `the carried-over reveal plays (${dur.toFixed(0)} ms)`);
+    else verdict(!r.motion.reveal.sequence && Math.abs(own - 1500) < 120, `the carried-over reveal plays (${own.toFixed(0)} ms on its clock, ${wall.toFixed(0)} ms wall)`);
     verdict(r.readyAt !== null && r.readyAt >= r.motion.reveal.restAt && r.state.reveal === 1 && !r.state.revealing, `the ready signal comes after rest (rest ${r.motion.reveal.restAt.toFixed(0)} ms, ready ${r.readyAt?.toFixed(0)} ms)`);
     verdict(tw && r.motion.flight.approved === isApproved('L9.4') && r.motion.drift.approved === isApproved('L9.5') && r.motion.drift.on === isApproved('L9.5') && !later.drifting && later.yaw === 0,
       `flights tween (tweening ${tw}, L9.4 ${r.motion.flight.approved ? 'ease-out' : 'carried over'}); no drift within 2.6 s (L9.5 approved ${r.motion.drift.approved}, armed ${later.on} after ${later.idleMs / 1000} s, drifting ${later.drifting}, yaw ${later.yaw})`);

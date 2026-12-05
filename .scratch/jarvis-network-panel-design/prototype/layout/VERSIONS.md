@@ -8,7 +8,7 @@ Every version is one offline HTML file in `versions/`. A version is never overwr
 
 | Version | File | What it holds |
 |---|---|---|
-| v1 | `versions/jarvis-layout.v1.html` | The original layout with the meta prototype in the centre region. The meta prototype is as ticket 19 closed it (commit `c795b26` on `jarvis-panel-11-20`): every registry entry is approved at its version, which is 34 3D assets, 5 effects and 8 DOM overlays, and nothing is drawn by a stand-in. The only source change since then is ticket 20's scoping of the test hook's DOM queries to the centre region (`src/meta/hook.ts`). At 1024 to 1279 px the panel's controls wrap to two rows. Every other region is the original's. |
+| v1 | `versions/jarvis-layout.v1.html` | The original layout with the meta prototype in the centre region. The meta prototype is as ticket 19 closed it (commit `c795b26` on `jarvis-panel-11-20`): every registry entry is approved at its version, which is 34 3D assets, 5 effects and 8 DOM overlays, and nothing is drawn by a stand-in. The only change to the built sources since then is ticket 20's scoping of the test hook's DOM queries to the centre region (`src/meta/hook.ts`); ticket 20 also changed check and build scripts (`scripts/page.mjs`, `build-meta.mjs`, `check-meta.mjs`, `-14`, `-15`, `-17`), `tsconfig.json` and `look.test.ts`, which are not in the file. At 1024 to 1279 px the panel's controls wrap to two rows. Every other region is the original's. |
 
 Open v1 by double-click. The state is in the fragment, for example `#theme=dark`, `#focus=T2`, `#state=day1&cat=hide`, `#legend=on` or `#tier=low`. The original's query string (`?focus=T2`) is read too.
 
