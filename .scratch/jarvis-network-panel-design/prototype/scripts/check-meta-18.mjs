@@ -33,6 +33,18 @@ import { pathToFileURL } from 'node:url';
 import { launchBrowser, builtPathOf, prototypeDir } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
 
+/**
+ * The reveal's length on its own clock. That clock advances at most 100 ms a frame (panel.ts), so a
+ * renderer slower than 10 fps stretches the reveal on the wall clock rather than skipping steps:
+ * the time frames spend over 100 ms (from the sampler's frames) is not part of its length.
+ */
+function revealLength(reveal, samples) {
+  const t0 = reveal.startedAt, rest = reveal.restAt, wall = rest - t0;
+  const ts = samples.map((s) => s.t).filter((t) => t > t0 && t < rest);
+  const stall = [t0, ...ts, rest].reduce((sum, t, i, all) => (i === 0 ? 0 : sum + Math.max(0, t - all[i - 1] - 100)), 0);
+  return { own: wall - stall, wall, stall };
+}
+
 const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const MOTION = ['l9-reveal-sequence', 'l9-camera-flight', 'l9-idle-drift'];
 if (!process.argv.includes('--no-build')) {
@@ -133,10 +145,10 @@ try {
   // ---------- 1. the shipped page ----------
   console.log(`The shipped page: ${['L9.3', 'L9.4', 'L9.5'].map((c) => `${c} ${record(c).status}`).join(', ')}`);
   {
-    const o = await open('meta');
+    const o = await open('meta', { reveal: true });
     const r = await o.page.evaluate(() => {
       const h = window.metaPanel;
-      return { motion: h.motion(), state: h.state(), notes: h.assets().filter((a) => /^L9\.[345]$/.test(a.code)).map((a) => [a.code, a.status, a.effect]), readyAt: window.__m18.readyAt };
+      return { motion: h.motion(), state: h.state(), notes: h.assets().filter((a) => /^L9\.[345]$/.test(a.code)).map((a) => [a.code, a.status, a.effect]), readyAt: window.__m18.readyAt, samples: window.__m18.samples };
     });
     await o.page.locator('.g-label[data-focus="T5"]').click();
     const tw = await o.page.evaluate(() => window.metaPanel.state().tweening);
@@ -146,8 +158,8 @@ try {
     verdict(clean(o), `reaches ready offline with no console error or request${clean(o) ? '' : `: ${dirt(o)}`}`);
     verdict(r.notes.length === 3 && r.notes.every(([code, status, effect]) => status === record(code).status && effect.startsWith('on (') === isApproved(code)),
       `L9.3, L9.4 and L9.5 report the registry's status, and are on exactly when approved (${r.notes.map((n) => n.join(' ')).join('; ')})`);
-    const dur = r.motion.reveal.restAt - r.motion.reveal.startedAt;
-    if (isApproved('L9.3')) verdict(r.motion.reveal.sequence && dur >= 1500 - 120 && dur <= 2500 + 120, `L9.3 is approved: the extended reveal plays (${dur.toFixed(0)} ms)`);
+    const { own, wall } = revealLength(r.motion.reveal, r.samples);
+    if (isApproved('L9.3')) verdict(r.motion.reveal.sequence && own >= 1500 - 120 && own <= 2500 + 120 && wall >= own && r.samples.length > 0, `L9.3 is approved: the extended reveal plays (${own.toFixed(0)} ms on its clock, ${wall.toFixed(0)} ms wall)`);
     else verdict(!r.motion.reveal.sequence && Math.abs(dur - 1500) < 120, `the carried-over reveal plays (${dur.toFixed(0)} ms)`);
     verdict(r.readyAt !== null && r.readyAt >= r.motion.reveal.restAt && r.state.reveal === 1 && !r.state.revealing, `the ready signal comes after rest (rest ${r.motion.reveal.restAt.toFixed(0)} ms, ready ${r.readyAt?.toFixed(0)} ms)`);
     verdict(tw && r.motion.flight.approved === isApproved('L9.4') && r.motion.drift.approved === isApproved('L9.5') && r.motion.drift.on === isApproved('L9.5') && !later.drifting && later.yaw === 0,
@@ -179,12 +191,8 @@ try {
     const t0 = r.motion.reveal.startedAt, rest = r.motion.reveal.restAt, dur = rest - t0;
     verdict(clean(o), `reaches ready offline with no console error or request${clean(o) ? '' : `: ${dirt(o)}`}`);
     verdict(r.motion.reveal.sequence && r.notes.every(([, e]) => e.startsWith('on')), `L9.3 to L9.5 are on (${r.notes.map((n) => n.join(': ')).join('; ')})`);
-    // The reveal's clock advances at most 100 ms a frame (panel.ts), so a renderer slower than 10 fps
-    // stretches it on the wall clock rather than skipping steps; that stall is not part of its length.
-    const ts = r.samples.map((s) => s.t).filter((t) => t >= t0 && t <= rest);
-    const stall = [t0, ...ts, rest].reduce((sum, t, i, all) => (i === 0 ? 0 : sum + Math.max(0, t - all[i - 1] - 100)), 0);
-    const own = dur - stall;
-    verdict(own >= 1500 && own <= 2500, `the reveal lasts 1.5 to 2.5 s (${own.toFixed(0)} ms on its clock; ${dur.toFixed(0)} ms wall, of which ${stall.toFixed(0)} ms frames over 100 ms; ${r.samples.length} frames sampled)`);
+    const { own, stall } = revealLength(r.motion.reveal, r.samples);
+    verdict(own >= 1500 && own <= 2500 && stall >= 0, `the reveal lasts 1.5 to 2.5 s (${own.toFixed(0)} ms on its clock; ${dur.toFixed(0)} ms wall, of which ${stall.toFixed(0)} ms frames over 100 ms; ${r.samples.length} frames sampled)`);
     verdict(r.readyAt !== null && r.readyAt >= rest, `the ready signal comes after rest (rest at ${(rest - t0).toFixed(0)} ms, ready at ${(r.readyAt - t0).toFixed(0)} ms)`);
 
     const S = r.samples.filter((s) => s.t >= t0);
