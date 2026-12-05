@@ -1,0 +1,24 @@
+/**
+ * L6.3 catalogued: the unlit crystal (spec D12 rank 5, D14 row L6.3). Its D12 index equals its edge
+ * strength, because its edge is the reference colour at the neon level times that strength.
+ */
+import { defineAssetLook } from '../materials.ts';
+import { g, tuned } from '../param.ts';
+
+export default defineAssetLook({
+  id: 'l6-catalogued',
+  code: 'L6.3',
+  family: 'M05',
+  colours: { face: 'toolGreenCatalogued', edge: 'toolGreenEdge' },
+  params: {
+    /**
+     * The edge strength over full neon. Today's 0.2 is inside D12's 0.18 to 0.32 and is kept: the
+     * forms test, the factory test and check-meta-10 hold a catalogued edge to at most 0.2.
+     */
+    edge: tuned(0.2, 0.2, 0.18, 0.32),
+    /** The face: opaque, unlit, as today. */
+    faceAlpha: g(1),
+    /** The forms table's opacity: kept. Its size (1.8 / 3.2 of an implemented star's) is geometry and stays in form.ts. */
+    opacity: g(1),
+  },
+});

@@ -10,11 +10,12 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-raised',
-  version: 'v2',
-  status: 'approved',
+  version: 'v3',
+  status: 'in review',
   approvedVersion: 'v2',
   factory: createToolStar,
-  props: { theme: 'dark', stars: DEMO_STARS },
+  // `entry` names this registry entry for the look report (its family, its D12 mark); it changes nothing drawn.
+  props: { theme: 'dark', stars: DEMO_STARS, entry: 'L6.2' },
   states: statusStates('raised'),
   views: DEMO_VIEWS,
   // The page draws the star (1 instanced call), the pillars (1) and the strikes (1), as the status needs.

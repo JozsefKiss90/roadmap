@@ -22,15 +22,33 @@
  * The live legend (ticket 16, legend-match.ts): a hovered entry that matches a star highlights it as a
  * hover does; one that does not recedes it, and an isolated entry fades it further (opacity, edges,
  * pillar) and drops its strike. `group.userData.probe()` reports the last frame's reading.
+ *
+ * Redesign (ticket 21, spec D12 and D14 rows L5.1, L6.1 to L6.5): the same forms, drawn as glass.
+ * An implemented star's face takes an alpha of its own, below its edge's; every edge is a line of
+ * constant width on screen (the shared facet-edge chunk); a facet seen edge-on is a little brighter
+ * (the shared Fresnel chunk); the pillar is fainter. Every number of the look comes from
+ * src/look/assets/l5-tool-star.ts and the five l6-<status>.ts files, and the probe carries the look
+ * report (`look`): `props.entry` names the registry entry a handle stands for.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
+import { attachLook, emissionOf, valueOf } from '../../look/index.ts';
+import type { LookAuthor, PaletteName, PassOverride, PeakSpec } from '../../look/index.ts';
+import starLook from '../../look/assets/l5-tool-star.ts';
+import implementedLook from '../../look/assets/l6-implemented.ts';
+import raisedLook from '../../look/assets/l6-raised.ts';
+import cataloguedLook from '../../look/assets/l6-catalogued.ts';
+import faintLook from '../../look/assets/l6-faint.ts';
+import retiredLook from '../../look/assets/l6-retired.ts';
 import { STAR_RADIUS, starForm, starHeight, type StarStatus } from './form.ts';
 
 export type StarPart = 'stars' | 'pillars' | 'strikes';
+
+/** The registry entries this one factory draws. */
+export type StarEntry = 'L5.1' | 'L6.1' | 'L6.2' | 'L6.3' | 'L6.4' | 'L6.5';
 
 /** One tool on the disc: its layout angle and radius, and its y-spread (status-independent). */
 export interface StarPlace {
@@ -63,6 +81,12 @@ export interface ToolStarProps extends AssetProps {
    * should dim. Under such a focus every other star dims and sinks a little (spec, story 31).
    */
   related?: (focus: string) => ReadonlySet<string> | null;
+  /**
+   * The registry entry this handle stands for: its look report (the probe's `look`) takes that
+   * entry's family and its D12 mark as the peak. Not given, it follows the parts: pillars alone are
+   * L6.2, strikes alone L6.5, anything else L5.1. Changes nothing that is drawn.
+   */
+  entry?: StarEntry;
 }
 
 /** What is drawn for one star, read back from the buffers. */
@@ -84,9 +108,12 @@ export interface DrawnForm {
 const IGNITE_S = 0.7;
 const FADE_S = 0.25;
 const SPIN = 0.35; // radians a second
-const HIGHLIGHT = 1.25;
+const P = starLook.params, IMPLEMENTED = implementedLook.params, RAISED = raisedLook.params, RETIRED = retiredLook.params;
+const HIGHLIGHT = valueOf(P.focusSize);
 const STRETCH = 1.3; // the crystal's height over its width
-const PILLAR_WIDTH = 0.012;
+const PILLAR_WIDTH = valueOf(RAISED.pillarWidth);
+/** A float as a GLSL literal. */
+const f = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 /** Under a focus, an unrelated star keeps this much of its opacity and edge, and of its height. */
 export const UNRELATED = { opacity: 0.3, edge: 0.4, height: 0.65 } as const;
 /** Seconds to dim and sink, or to return. */
@@ -142,6 +169,8 @@ const crystalVertex = /* glsl */ `
   varying vec3 vNormal;
   varying vec4 vForm;
   varying vec4 vLife;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
   void main() {
     float ang = uTime * ${SPIN.toFixed(3)} + aLife.y * 6.2831853;
     float c = cos(ang), s = sin(ang);
@@ -151,11 +180,15 @@ const crystalVertex = /* glsl */ `
     vBary = bary;
     vForm = aForm;
     vLife = aLife;
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+    // an instance is a translation and a uniform scale, so its matrix turns a normal as it is
+    vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+    vViewNormal = mat3(modelViewMatrix) * mat3(instanceMatrix) * vNormal;
+    vViewPosition = mv.xyz;
+    gl_Position = projectionMatrix * mv;
   }
 `;
 
-const crystalFragment = /* glsl */ `
+const crystalFragment = (glsl: { facetEdge: string; fresnel: string }) => /* glsl */ `
   uniform vec3 uCore;
   uniform vec3 uHot;
   uniform vec3 uEdge;
@@ -165,34 +198,48 @@ const crystalFragment = /* glsl */ `
   uniform float uNeon;
   uniform float uGlow;
   uniform float uDetail;
+  uniform float uEdgePx;      // the edge's core, in framebuffer pixels of the target being drawn
+  uniform float uFeatherPx;
+  uniform vec3 uFaceAlpha;    // the face's own alpha: catalogued, implemented, retired
+  uniform float uEdgeOn;
+  uniform float uFocusBoost;  // what a hover, a focus or a legend highlight adds to the edge
   varying vec3 vBary;
   varying vec3 vNormal;
   varying vec4 vForm;
   varying vec4 vLife;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
+  ${glsl.facetEdge}
+  ${glsl.fresnel}
   void main() {
     float e = min(min(vBary.x, vBary.y), vBary.z);
-    float w = fwidth(e);
-    float line = 1.0 - smoothstep(0.05, 0.05 + w * 1.5, e);
-    float halo = (1.0 - smoothstep(0.0, 0.3, e)) * uDetail;
-    float shade = 0.4 + 0.6 * max(dot(normalize(vNormal), normalize(vec3(0.4, 0.85, 0.35))), 0.0);
+    float line = lookFacetEdge(vBary, uEdgePx, uFeatherPx);
+    float halo = (1.0 - smoothstep(0.0, ${f(valueOf(P.innerGlowReach))}, e)) * uDetail;
+    float shade = ${f(valueOf(P.shadeFloor))} + ${f(1 - valueOf(P.shadeFloor))} * max(dot(normalize(vNormal), normalize(vec3(0.4, 0.85, 0.35))), 0.0);
+    float glance = 1.0 + uEdgeOn * lookFresnel(vViewNormal, -vViewPosition, ${f(valueOf(P.edgeOnPower))});
     float status = vForm.x;
-    float level = vForm.y * (1.0 + 0.5 * vLife.z);
+    float level = vForm.y * (1.0 + uFocusBoost * vLife.z);
     vec3 core;
     vec3 edge;
+    float faceAlpha;
     if (status > 1.5) {          // retired: cold grey glass, dull edges
-      core = uRetired * shade * 0.55;
-      edge = uRetired * 1.4;
-    } else if (status > 0.5) {   // implemented: hot core, full neon edges
-      core = mix(uCore, uHot, 0.5) * (0.55 + 0.45 * shade) * uGlow * (1.0 + 0.4 * vLife.z);
+      core = uRetired * shade * ${f(valueOf(RETIRED.face))};
+      edge = uRetired * ${f(valueOf(RETIRED.edgeGain))};
+      faceAlpha = uFaceAlpha.z;
+    } else if (status > 0.5) {   // implemented: the glow core behind a see-through face, full neon edges
+      core = mix(uCore, uHot, ${f(valueOf(IMPLEMENTED.coreHot))}) * (${f(valueOf(IMPLEMENTED.coreFloor))} + ${f(1 - valueOf(IMPLEMENTED.coreFloor))} * shade) * uGlow * (1.0 + ${f(valueOf(P.focusCore) - 1)} * vLife.z);
       edge = uEdge * uNeon;
+      faceAlpha = uFaceAlpha.y;
     } else {                     // catalogued (faint under Dim): unlit
       core = mix(uCatalogued, uFaint, vLife.w) * shade;
       edge = uEdge * uNeon;
+      faceAlpha = uFaceAlpha.x;
     }
     vec3 lit = edge * level;
-    vec3 col = mix(core, lit, line) + lit * halo * 0.12 * step(0.5, status) * step(status, 1.5);
+    vec3 col = mix(core * glance, lit, line) + lit * halo * ${f(valueOf(P.innerGlow))} * step(0.5, status) * step(status, 1.5);
     col += uHot * vLife.x * uNeon * 0.7;
-    gl_FragColor = vec4(col, vForm.z);
+    // the face's alpha is its own; the edge keeps the whole fragment's (the form's opacity)
+    gl_FragColor = vec4(col, vForm.z * mix(faceAlpha, 1.0, line));
     #include <colorspace_fragment>
   }
 `;
@@ -213,13 +260,14 @@ const pillarFragment = /* glsl */ `
   uniform float uGlow;
   uniform float uTime;
   uniform float uShimmer;
+  uniform float uAlpha;
   varying vec2 vUv;
   varying float vFade;
   void main() {
     float across = pow(max(1.0 - abs(vUv.x - 0.5) * 2.0, 0.0), 1.5); // max: a NaN would smear through the bloom
-    float up = mix(0.95, 0.2, vUv.y) + 0.6 * smoothstep(0.9, 1.0, vUv.y);
-    float shimmer = 1.0 + uShimmer * 0.18 * sin(vUv.y * 46.0 - uTime * 5.0);
-    float a = across * up * shimmer * vFade;
+    float up = mix(${f(valueOf(RAISED.foot))}, ${f(valueOf(RAISED.top))}, vUv.y) + ${f(valueOf(RAISED.cap))} * smoothstep(0.9, 1.0, vUv.y);
+    float shimmer = 1.0 + uShimmer * ${f(valueOf(RAISED.shimmer))} * sin(vUv.y * 46.0 - uTime * 5.0);
+    float a = across * up * shimmer * vFade * uAlpha;
     gl_FragColor = vec4(uBeam * uGlow * a, a);
     #include <colorspace_fragment>
   }
@@ -233,6 +281,68 @@ const seedOf = (id: string) => {
   return ((h >>> 0) % 10000) / 10000;
 };
 
+/** The star's edge in a status, as the shader draws it: the neon level times the form's edge strength, at the form's opacity. */
+const edgeOf = (status: StarStatus, catalogued: 'dim' | 'plain', boost = 1): PeakSpec => {
+  const form = starForm(status, { catalogued });
+  return status === 2
+    ? { role: 'edge', colour: retiredLook.colours.crystal, emission: valueOf(RETIRED.edgeGain) * form.edge * boost, alpha: form.opacity }
+    : { role: 'edge', colour: starLook.colours.edge, emission: emissionOf(IMPLEMENTED.edge) * form.edge * boost, alpha: form.opacity };
+};
+/** The pillar where it is brightest at rest (its foot, on its axis), and the strike. */
+const PILLAR_PEAK: PeakSpec = { role: 'pillar', colour: raisedLook.colours.pillar, emission: emissionOf(RAISED.pillar), alpha: valueOf(RAISED.foot) * valueOf(RAISED.pillarAlpha) };
+const STRIKE_PEAK: PeakSpec = { role: 'strike', colour: retiredLook.colours.strike, emission: valueOf(RETIRED.strikeEmission), alpha: valueOf(RETIRED.strikeAlpha) };
+const ENTRY_LOOK = { 'L5.1': starLook, 'L6.1': implementedLook, 'L6.2': raisedLook, 'L6.3': cataloguedLook, 'L6.4': faintLook, 'L6.5': retiredLook } as const;
+/** Each entry's D12 row (report.ts LUMINANCE_TABLE): its mark is the report's peak. L5.1 has no row of its own: its brightest mark is the implemented star. */
+const ENTRY_ROW: Readonly<Record<StarEntry, string>> = { 'L5.1': 'implementedStar', 'L6.1': 'implementedStar', 'L6.2': 'raisedStar', 'L6.3': 'cataloguedStar', 'L6.4': 'faintStar', 'L6.5': 'retiredStar' };
+
+/**
+ * What the factory states for its look report (spec "The one seam, extended"). The states are the
+ * D12 rows the star answers for, by row id, each computed from the forms table and the look files,
+ * so they are what the shader draws; `focusedMark` is a hovered, focused or legend-highlighted
+ * implemented star. The pillar and the strike are listed beside them.
+ */
+function lookAuthor(entry: StarEntry, theme: Theme, parts: ReadonlySet<StarPart>, instances: number, sharedWith?: string): LookAuthor {
+  const own = ENTRY_LOOK[entry];
+  const states: Record<string, PeakSpec> = {
+    implementedStar: edgeOf(1, 'dim'),
+    raisedStar: edgeOf(1, 'dim'),
+    cataloguedStar: edgeOf(0, 'plain'),
+    faintStar: edgeOf(0, 'dim'),
+    retiredStar: edgeOf(2, 'dim'),
+    focusedMark: edgeOf(1, 'dim', valueOf(P.focusBoost)),
+    pillar: PILLAR_PEAK,
+    strike: STRIKE_PEAK,
+  };
+  const passes: Record<string, PassOverride> = {};
+  // the edge is opaque (alpha 1 at rest); the face's own alpha is in the facts
+  if (parts.has('stars')) passes['tool-star:stars'] = { opacity: valueOf(IMPLEMENTED.edgeAlpha), lineWidthPx: valueOf(P.edgeWidthPx) };
+  if (parts.has('pillars')) passes['tool-star:pillars'] = { opacity: PILLAR_PEAK.alpha };
+  const colours: Record<string, PaletteName> = { ...starLook.colours, pillar: raisedLook.colours.pillar, strike: retiredLook.colours.strike };
+  return {
+    family: own.family,
+    ...('alsoFamily' in own ? { alsoFamily: own.alsoFamily } : {}),
+    theme,
+    colours,
+    peak: states[ENTRY_ROW[entry]]!,
+    states,
+    passes,
+    facts: {
+      entry,
+      row: ENTRY_ROW[entry],
+      ...(sharedWith === undefined ? {} : { sharedWith }),
+      instances,
+      faceAlpha: valueOf(IMPLEMENTED.faceAlpha),
+      faceAlphaCatalogued: valueOf(cataloguedLook.params.faceAlpha),
+      faceAlphaRetired: valueOf(RETIRED.faceAlpha),
+      edgeWidthPx: valueOf(P.edgeWidthPx),
+      edgeOn: valueOf(P.edgeOn),
+      focusBoost: valueOf(P.focusBoost),
+      pillarAlpha: valueOf(RAISED.pillarAlpha),
+      retiredEdgeEmission: valueOf(RETIRED.edgeGain) * valueOf(RETIRED.edge),
+    },
+  };
+}
+
 export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const group = new THREE.Group();
   group.name = 'l5-tool-star';
@@ -240,7 +350,9 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     // This status is an instance state of the star shader, drawn by the named asset.
     group.userData.sharedWith = props.sharedWith;
     group.userData.formOf = () => null;
-    return { group, update() {}, dispose() {} };
+    let shared: Theme = props.theme;
+    attachLook(group, () => lookAuthor(props.entry ?? 'L5.1', shared, new Set(), 0, props.sharedWith));
+    return { group, update() {}, setTheme(theme) { shared = theme; }, dispose() {} };
   }
 
   const parts = new Set<StarPart>(props.parts ?? ['stars', 'pillars', 'strikes']);
@@ -263,8 +375,12 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const crystalUniforms = {
     uCore: { value: new THREE.Color() }, uHot: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() },
     uCatalogued: { value: new THREE.Color() }, uFaint: { value: new THREE.Color() }, uRetired: { value: new THREE.Color() },
-    uNeon: { value: look.emissive.neon }, uGlow: { value: look.emissive.glow }, uDetail: { value: 1 }, uTime: { value: 0 },
+    uNeon: { value: emissionOf(IMPLEMENTED.edge) }, uGlow: { value: emissionOf(IMPLEMENTED.core) }, uDetail: { value: 1 }, uTime: { value: 0 },
+    uEdgePx: { value: valueOf(P.edgeWidthPx) }, uFeatherPx: { value: valueOf(P.edgeFeatherPx) },
+    uFaceAlpha: { value: new THREE.Vector3(valueOf(cataloguedLook.params.faceAlpha), valueOf(IMPLEMENTED.faceAlpha), valueOf(RETIRED.faceAlpha)) },
+    uEdgeOn: { value: valueOf(P.edgeOn) }, uFocusBoost: { value: valueOf(P.focusBoost) - 1 },
   };
+  const targetSize = new THREE.Vector2();
   if (parts.has('stars')) {
     const geometry = own(crystalGeometry());
     aForm = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
@@ -274,7 +390,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     geometry.setAttribute('aForm', aForm);
     geometry.setAttribute('aLife', aLife);
     const material = mat(new THREE.ShaderMaterial({
-      name: 'tool-star:crystal', uniforms: crystalUniforms, vertexShader: crystalVertex, fragmentShader: crystalFragment,
+      name: 'tool-star:crystal', uniforms: crystalUniforms, vertexShader: crystalVertex, fragmentShader: crystalFragment(look.glsl),
       transparent: true, depthWrite: true, toneMapped: false,
     }));
     starMesh = new THREE.InstancedMesh(geometry, material, n);
@@ -283,6 +399,13 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     starMesh.frustumCulled = false;
     starMesh.userData.ids = ids;
     starMesh.layers.enable(look.layers.bloom);
+    // The edge is `edgeWidthPx` CSS px wide on the display: in framebuffer pixels that is times the
+    // pixel ratio, and times the share of the frame a smaller target holds (the half-size bloom source).
+    starMesh.onBeforeRender = (renderer) => {
+      const target = renderer.getRenderTarget();
+      const share = target ? Math.min(1, target.height / Math.max(1, renderer.getDrawingBufferSize(targetSize).y)) : 1;
+      crystalUniforms.uEdgePx.value = valueOf(P.edgeWidthPx) * renderer.getPixelRatio() * share;
+    };
     group.add(starMesh);
   }
 
@@ -290,7 +413,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   let pillarMesh: THREE.InstancedMesh | null = null;
   let aFade: THREE.InstancedBufferAttribute | null = null;
   const pillarIds: string[] = [];
-  const pillarUniforms = { uBeam: { value: new THREE.Color() }, uGlow: { value: look.emissive.glow }, uTime: { value: 0 }, uShimmer: { value: 1 } };
+  const pillarUniforms = { uBeam: { value: new THREE.Color() }, uGlow: { value: emissionOf(RAISED.pillar) }, uTime: { value: 0 }, uShimmer: { value: 1 }, uAlpha: { value: valueOf(RAISED.pillarAlpha) } };
   if (parts.has('pillars')) {
     const geometry = own(pillarGeometry());
     aFade = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
@@ -322,18 +445,21 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     group.add(strikeMesh);
   } else strikeMaterial.dispose();
 
+  let painted: Theme = props.theme;
   const setTheme = (theme: Theme) => {
+    painted = theme;
     // v2 (ticket 19, the owner's call): green, so the tools stand out from the violet scene
-    crystalUniforms.uCore.value.copy(look.colour(theme, 'toolGreenCore'));
-    crystalUniforms.uHot.value.copy(look.colour(theme, 'toolGreenHot'));
-    crystalUniforms.uEdge.value.copy(look.colour(theme, 'toolGreenEdge'));
-    crystalUniforms.uCatalogued.value.copy(look.colour(theme, 'toolGreenCatalogued'));
-    crystalUniforms.uFaint.value.copy(look.colour(theme, 'toolGreenFaint'));
-    crystalUniforms.uRetired.value.copy(look.colour(theme, 'statusRetired'));
-    pillarUniforms.uBeam.value.copy(look.colour(theme, 'toolGreenBeam'));
-    strikeMaterial.color.copy(look.colour(theme, 'statusRetiredStrike'));
+    crystalUniforms.uCore.value.copy(look.colour(theme, starLook.colours.core));
+    crystalUniforms.uHot.value.copy(look.colour(theme, starLook.colours.hot));
+    crystalUniforms.uEdge.value.copy(look.colour(theme, starLook.colours.edge));
+    crystalUniforms.uCatalogued.value.copy(look.colour(theme, starLook.colours.catalogued));
+    crystalUniforms.uFaint.value.copy(look.colour(theme, starLook.colours.faint));
+    crystalUniforms.uRetired.value.copy(look.colour(theme, starLook.colours.retired));
+    pillarUniforms.uBeam.value.copy(look.colour(theme, raisedLook.colours.pillar));
+    strikeMaterial.color.copy(look.colour(theme, retiredLook.colours.strike));
   };
   setTheme(props.theme);
+  attachLook(group, () => lookAuthor(props.entry ?? (parts.size === 1 && parts.has('pillars') ? 'L6.2' : parts.size === 1 && parts.has('strikes') ? 'L6.5' : 'L5.1'), painted, parts, n));
 
   // ---- per-star state that outlives a frame ----
   const lastStatus = new Int8Array(n).fill(-1);
