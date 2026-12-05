@@ -32,14 +32,16 @@
  * the after side) when its setup or camera is not the before side's.
  *
  * Usage, from the prototype folder:
- *   node scripts/capture-redesign-21.mjs --side before|after [--only panel,rep,assets,form] [--no-build] [--force] [--gpu]
+ *   node scripts/capture-redesign-21.mjs --side before|after [--only panel,rep,assets,form] [--no-build] [--resume] [--force]
  *
  *   --only      the levels to take; the default is all four for before, and panel and rep for after.
  *               The manifest keeps the records of the levels a run leaves alone.
  *   --no-build  use the pages already in dist/ (the test-only meta build and the asset pages).
+ *   --resume    take only what is missing: a picture stays when it is on disk as its manifest record
+ *               describes it and that record is of this very shot (the same built page by checksum,
+ *               fragment, viewport, DPR and setup). For a run that was stopped part way.
  *   --force     before only: overwrite the before side although the built pages, or the committed
  *               captures, are no longer the ones it was taken from.
- *   --gpu       draw on the machine's GPU (check-meta-17's flags) and not with page.mjs's launchBrowser.
  *
  * It builds dist/meta.approve-test.html itself, so never run it beside a check-meta script.
  */
@@ -49,17 +51,23 @@ import path from 'node:path';
 import { builtAssets } from '../src/registry.ts';
 import { builtPathOf, launchBrowser, openAsset, prototypeDir, settle } from './page.mjs';
 import {
-  approveIds, buildTestMeta, git, GPU_ARGS, headCommit, launchOnGpu, option, OUT, pngSize, refuseLayoutMode, registryNow, rel, rendererOf, sha256, TEST_META, uncommittedSources,
+  approveIds, buildTestMeta, git, headCommit, option, OUT, pngSize, refuseLayoutMode, registryNow, rel, rendererOf, sha256, sourcesLastChangedAt, TEST_META, uncommittedSources,
 } from './redesign-21.mjs';
 
 refuseLayoutMode();
 
 // ---------- the command line ----------
+const USAGE = 'usage: node scripts/capture-redesign-21.mjs --side before|after [--only panel,rep,assets,form] [--no-build] [--resume] [--force]';
 const LEVELS = ['panel', 'rep', 'assets', 'form'];
 const COPIED = ['assets', 'form'];
 const argv = process.argv.slice(2);
+{
+  const known = ['--side', '--only', '--no-build', '--resume', '--force'];
+  const unknown = argv.filter((arg) => arg.startsWith('--') && !known.includes(arg));
+  if (unknown.length) throw new Error(`${USAGE}\nunknown option ${unknown.join(', ')}`);
+}
 const side = option('--side');
-if (side !== 'before' && side !== 'after') throw new Error('usage: node scripts/capture-redesign-21.mjs --side before|after [--only panel,rep,assets,form] [--no-build] [--force] [--gpu]');
+if (side !== 'before' && side !== 'after') throw new Error(USAGE);
 const only = option('--only');
 const levels = only === null ? (side === 'before' ? LEVELS : ['panel', 'rep']) : only.split(',').map((name) => name.trim()).filter(Boolean);
 {
@@ -68,12 +76,15 @@ const levels = only === null ? (side === 'before' ? LEVELS : ['panel', 'rep']) :
   const copied = levels.filter((name) => COPIED.includes(name));
   if (side === 'after' && copied.length) throw new Error(`${copied.join(' and ')} have no after folder here: the after side of those levels is captures/<asset-id>/ and captures/form-alone*/, recaptured in place.`);
 }
+const resume = argv.includes('--resume');
 const force = argv.includes('--force');
 if (force && side !== 'before') throw new Error('--force only applies to --side before');
 const sideDir = path.join(OUT, side);
 const manifestPath = path.join(sideDir, 'manifest.json');
 const readManifest = (/** @type {string} */ file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
 const existing = readManifest(manifestPath);
+/** This side's record of each file as the last run left it: what --resume keeps. @type {Map<string, any>} */
+const earlier = new Map((existing?.files ?? []).map((/** @type {any} */ record) => [record.file, record]));
 const before = side === 'after' ? readManifest(path.join(OUT, 'before', 'manifest.json')) : null;
 /** The before side's record of each file, for an after shot to be held to. @type {Map<string, any>} */
 const reference = new Map((before?.files ?? []).map((/** @type {any} */ record) => [record.file, record]));
@@ -166,7 +177,7 @@ async function survey(browser, targets) {
     const hoverStar = targets.hoverStar ?? seen.hoverStar;
     if (!hoverStar) throw new Error('no implemented star can be hovered: none is under the pointer on the canvas and picks as itself');
     if (!implemented.includes(hoverStar)) throw new Error(`the hover star ${hoverStar} is not an implemented tool in the mock dataset`);
-    if (targets.hoverStar && !seen.star?.reachable) throw new Error(`the before side's hover star ${targets.hoverStar} cannot be hovered here: it is covered, or a pick at its place answers with another element`);
+    if (targets.hoverStar && !seen.star?.reachable) throw new Error(`the hover star ${targets.hoverStar} (${targets.from}) cannot be hovered here: it is covered, or a pick at its place answers with another element`);
     if (!seen.lit.includes(targets.gem)) throw new Error(`cluster ${targets.gem} is not a lit gem here (lit: ${seen.lit.join(', ')})`);
     if (!seen.gem?.reachable) throw new Error(`the gem ${targets.gem} cannot be hovered: it is covered, or a pick at its place answers with another element`);
     if (seen.notPlaced.length) throw new Error(`the panel does not place ${seen.notPlaced.join(', ')}`);
@@ -231,11 +242,17 @@ async function hover(/** @type {import('playwright').Page} */ page, /** @type {s
 const records = [];
 /** @type {string[]} */
 const failed = [];
+/** Shots left untaken because the browser went away. @type {string[]} */
+const notTaken = [];
 /** @type {Record<string, { sha256: string }>} */
 const pages = {};
 const commit = headCommit();
 const renderers = new Set();
-let compared = 0;
+/** @type {import('playwright').Browser | null} */
+let browser = null;
+/** Why the run stopped taking shots, once the browser is gone. @type {string | null} */
+let halted = null;
+let compared = 0, taken = 0, kept = 0;
 
 const pageOf = (/** @type {string} */ id) => {
   const page = rel(builtPathOf(id));
@@ -256,16 +273,56 @@ function setupDiffers(/** @type {any} */ was, /** @type {any} */ now) {
 }
 
 /**
- * Takes one shot: `work` opens the page and returns the PNG and its record. The file is written only
- * if nothing failed; a failed shot's earlier file, if any, is removed.
- * @param {string} level @param {string} name @param {() => Promise<{ png: Buffer, record: any, pixels: [number, number] }>} work
+ * The earlier run's record of a shot, if its picture can stand for the shot planned now: the record is
+ * of the same built page (by checksum), fragment, viewport, DPR, clip, motion and setup, the picture
+ * is on disk with the size the record gives it, and (after side) it is still the before side's shot.
+ * @param {string} key @param {string} file @param {any} plan
  */
-async function take(level, name, work) {
+function keepable(key, file, plan) {
+  const was = earlier.get(key);
+  if (!was || !existsSync(file)) return null;
+  for (const name of ['page', 'pageSha256', 'fragment', 'viewport', 'dpr', 'clip', 'reducedMotion', 'pixels']) {
+    if (JSON.stringify(was[name] ?? null) !== JSON.stringify(plan[name] ?? null)) return null;
+  }
+  for (const [name, value] of Object.entries(plan.setup)) if (JSON.stringify(was.setup?.[name] ?? null) !== JSON.stringify(value)) return null;
+  if (statSync(file).size !== was.bytes || pngSize(file).join() !== plan.pixels.join()) return null;
+  if (reference.has(key) && setupDiffers(reference.get(key), was).length) return null;
+  return was;
+}
+
+/** The browser is gone (this script was told to stop: a SIGTERM or SIGHUP closes it; or it crashed). No more shots are taken. */
+function halt() {
+  halted ??= 'the browser was closed while the run was under way (the script was told to stop, or the browser crashed)';
+}
+
+/**
+ * Takes one shot. `plan` is what is known of it beforehand: its built page, fragment, viewport, DPR,
+ * clip, motion, the PNG's size, and the setup the page must report. `work` opens the page and returns
+ * the PNG and what was read from the page. The file is written only if nothing failed; a failed
+ * shot's earlier file, if any, is removed. With --resume, and for whatever is left once the browser
+ * is gone, an earlier picture that is this very shot stays (keepable).
+ * @param {string} level @param {string} name @param {any} plan @param {() => Promise<{ png: Buffer, seen: any }>} work
+ */
+async function take(level, name, plan, work) {
   const file = path.join(sideDir, level, name), key = `${level}/${name}`;
+  if (browser && !browser.isConnected()) halt();
+  const keep = () => {
+    const was = keepable(key, file, plan);
+    if (!was) return false;
+    records.push(was);
+    kept += 1;
+    return true;
+  };
+  if ((resume || halted) && keep()) return;
+  if (halted) { notTaken.push(key); return; }
   try {
-    const { png, record, pixels } = await work();
+    const { png, seen } = await work();
     const [w, h] = pngSize(png);
-    if (w !== pixels[0] || h !== pixels[1]) throw new Error(`the PNG is ${w} x ${h} px, not ${pixels[0]} x ${pixels[1]}`);
+    if (w !== plan.pixels[0] || h !== plan.pixels[1]) throw new Error(`the PNG is ${w} x ${h} px, not ${plan.pixels.join(' x ')}`);
+    const { pixels, setup: wanted, ...shot } = plan;
+    const missing = Object.entries(wanted).filter(([each, value]) => JSON.stringify(seen.setup?.[each] ?? null) !== JSON.stringify(value));
+    if (missing.length) throw new Error(`the page is not in this state: it reports ${JSON.stringify(seen.setup)}, not ${JSON.stringify(wanted)}`);
+    const record = { file: key, level, ...shot, ...seen, pixels, commit, bytes: png.length };
     const was = reference.get(key);
     if (was) {
       const differs = setupDiffers(was, record);
@@ -273,10 +330,17 @@ async function take(level, name, work) {
       compared += 1;
     }
     writeFileSync(file, png);
-    records.push({ file: key, level, ...record, pixels: [w, h], commit, bytes: png.length });
+    records.push(record);
     renderers.add(record.renderer);
+    taken += 1;
     console.log(`${rel(file)}  ${Math.round(png.length / 1024)} kB`);
   } catch (error) {
+    if (browser && !browser.isConnected()) {
+      // the browser went away under this shot, which says nothing of the shot itself
+      halt();
+      if (!keep()) notTaken.push(key);
+      return;
+    }
     rmSync(file, { force: true });
     const why = String(error instanceof Error ? error.message : error).split('\n')[0];
     failed.push(`${key}: ${why}`);
@@ -284,15 +348,17 @@ async function take(level, name, work) {
   }
 }
 
-async function capturePanel(/** @type {import('playwright').Browser} */ browser, /** @type {ReturnType<typeof dataTargets>} */ targets) {
+async function capturePanel(/** @type {import('playwright').Browser} */ on, /** @type {ReturnType<typeof dataTargets>} */ targets) {
   mkdirSync(path.join(sideDir, 'panel'), { recursive: true });
   const built = pageOf(TEST_META);
   for (const theme of THEMES) for (const tier of TIERS) for (const state of panelStates(targets)) {
     const scales = tier === 'high' && !state.oneScale && (theme === 'dark' || state.name === 'rest') ? [1, 2] : [1];
     for (const dpr of scales) {
       const fragment = ['state=mock', `theme=${theme}`, `tier=${tier}`, state.fragment].filter(Boolean).join('&');
-      await take('panel', `${theme}--${tier}--${state.name}${dpr === 2 ? '@2x' : ''}.png`, async () => {
-        const opened = await openAsset(browser, TEST_META, { fragment, ...PANEL_VIEWPORT, scale: dpr, reducedMotion: 'reduce' });
+      const want = { theme, tier, data: 'mock', cat: state.cat ?? 'dim', legend: state.legend ?? 'off', focus: state.focus ?? '', hover: state.hover ?? null };
+      const plan = { ...built, fragment, viewport: [PANEL_VIEWPORT.width, PANEL_VIEWPORT.height], dpr, clip: REGION, reducedMotion: 'reduce', setup: want, pixels: [REGION_SIZE[0] * dpr, REGION_SIZE[1] * dpr] };
+      await take('panel', `${theme}--${tier}--${state.name}${dpr === 2 ? '@2x' : ''}.png`, plan, async () => {
+        const opened = await openAsset(on, TEST_META, { fragment, ...PANEL_VIEWPORT, scale: dpr, reducedMotion: 'reduce' });
         try {
           const { page } = opened;
           await page.addStyleTag({ content: NO_BANNER });
@@ -300,7 +366,6 @@ async function capturePanel(/** @type {import('playwright').Browser} */ browser,
           const pointer = state.hover ? await hover(page, state.hover) : null;
           await drawn(page);
           const seen = await page.evaluate(readPanel);
-          const want = { theme, tier, data: 'mock', cat: state.cat ?? 'dim', legend: state.legend ?? 'off', focus: state.focus ?? '', hover: state.hover ?? null };
           if (JSON.stringify(seen.setup) !== JSON.stringify(want)) throw new Error(`the page is not in this state: it reports ${JSON.stringify(seen.setup)}, not ${JSON.stringify(want)}`);
           if (seen.standIns.length) throw new Error(`stand-ins are drawn for ${seen.standIns.join(', ')}: the test build does not treat them as approved`);
           if (!seen.atRest) throw new Error('the panel is not at rest');
@@ -309,6 +374,7 @@ async function capturePanel(/** @type {import('playwright').Browser} */ browser,
           if (!Number.isInteger(x) || !Number.isInteger(y)) throw new Error(`the region is not on whole pixels (it is at ${x}, ${y}): a picture cut to it would not be the region exactly`);
           if (state.hover && !seen.shows.hoverCard) throw new Error(`the hover did not take: ${state.hover} is hovered but the hover card is not shown`);
           if (state.hover && seen.shows.reticle !== undefined && seen.shows.reticle !== state.hover) throw new Error(`the hover did not take: the reticle is drawn round ${JSON.stringify(seen.shows.reticle)}, not ${state.hover}`);
+          if (state.focus && state.focus !== targets.focusTier && seen.shows.focusHalo !== undefined && seen.shows.focusHalo !== state.focus) throw new Error(`the focus halo is drawn round ${JSON.stringify(seen.shows.focusHalo)}, not ${state.focus}`);
           if (state.legend === 'on' && !seen.shows.legend) throw new Error('the legend is not shown');
           const renderer = await rendererOf(page, SCENE_CANVAS);
           const png = await page.locator(REGION).screenshot({ scale: 'device', timeout: 60_000 });
@@ -316,10 +382,7 @@ async function capturePanel(/** @type {import('playwright').Browser} */ browser,
           const still = await page.evaluate(() => window.metaPanel.state().hover ?? null);
           if (still !== want.hover) throw new Error(`the hover did not hold through the screenshot: state().hover is ${JSON.stringify(still)}`);
           if (opened.errors.length || opened.requests.length) throw new Error([...opened.errors, ...opened.requests].join(' | ').slice(0, 300));
-          return {
-            png, pixels: [REGION_SIZE[0] * dpr, REGION_SIZE[1] * dpr],
-            record: { ...built, fragment, viewport: [PANEL_VIEWPORT.width, PANEL_VIEWPORT.height], dpr, clip: REGION, reducedMotion: 'reduce', renderer, setup: seen.setup, camera: seen.camera, shows: seen.shows, canvas: seen.canvas, ...(pointer ? { pointer } : {}) },
-          };
+          return { png, seen: { renderer, setup: seen.setup, camera: seen.camera, shows: seen.shows, canvas: seen.canvas, ...(pointer ? { pointer } : {}) } };
         } finally {
           await opened.context.close();
         }
@@ -345,31 +408,26 @@ function repShots() {
   return [...shots.entries()];
 }
 
-async function captureRep(/** @type {import('playwright').Browser} */ browser) {
+async function captureRep(/** @type {import('playwright').Browser} */ on) {
   mkdirSync(path.join(sideDir, 'rep'), { recursive: true });
   for (const [key, { record, state, view }] of repShots()) {
     const fullMotion = FULL_MOTION.get(record.id);
     const reducedMotion = fullMotion ? 'no-preference' : 'reduce';
     const fragment = `state=${state}&view=${view.name}&reduced=${fullMotion ? 0 : 1}`;
     for (const { width, height, dpr } of REP_SIZES) {
-      await take('rep', `${key}--${width}x${height}${dpr === 2 ? '@2x' : ''}.png`, async () => {
-        const opened = await openAsset(browser, record.id, { fragment, width, height, scale: dpr, reducedMotion });
+      const plan = { ...pageOf(record.id), fragment, viewport: [width, height], dpr, clip: null, reducedMotion, setup: { state, view: view.name, reduced: !fullMotion }, pixels: [width * dpr, height * dpr] };
+      await take('rep', `${key}--${width}x${height}${dpr === 2 ? '@2x' : ''}.png`, plan, async () => {
+        const opened = await openAsset(on, record.id, { fragment, width, height, scale: dpr, reducedMotion });
         try {
           const { page } = opened;
           await page.waitForFunction(() => window.assetPage?.ready(), null, { timeout: 30_000 });
           await settle(page);
-          const setup = await page.evaluate(() => window.assetPage.current());
-          if (setup.state !== state || setup.view !== view.name || setup.reduced !== !fullMotion) throw new Error(`the page is not in this state: it reports ${JSON.stringify(setup)}`);
+          // the five settings by name, so a member a later page adds to current() does not unpair the two sides
+          const setup = await page.evaluate(() => { const { state, view, theme, reduced, tier } = window.assetPage.current(); return { state, view, theme, reduced, tier }; });
           const renderer = await rendererOf(page, 'canvas');
           const png = await page.screenshot({ scale: 'device', timeout: 60_000 });
           if (opened.errors.length || opened.requests.length) throw new Error([...opened.errors, ...opened.requests].join(' | ').slice(0, 300));
-          return {
-            png, pixels: [width * dpr, height * dpr],
-            record: {
-              ...pageOf(record.id), fragment, viewport: [width, height], dpr, clip: null, reducedMotion, renderer, setup,
-              camera: { position: view.position, target: view.target, fov: view.fov ?? 40 }, ...(fullMotion ? { note: fullMotion } : {}),
-            },
-          };
+          return { png, seen: { renderer, setup, camera: { position: view.position, target: view.target, fov: view.fov ?? 40 }, ...(fullMotion ? { note: fullMotion } : {}) } };
         } finally {
           await opened.context.close();
         }
@@ -405,7 +463,7 @@ function takenBy(/** @type {string} */ folder, /** @type {string} */ name) {
     const by = 'scripts/capture-form-12.mjs (canvas in greyscale)';
     const shot = /^(need|note)--(.+)--(close|level)\.png$/.exec(name);
     const served = mock.edges.find((/** @type {any} */ edge) => edge.k === 'serves' && mock.mock.status[edge.s] === 'implemented')?.t;
-    const fragments = /** @type {Record<string, string>} */ ({ 'meta--panel.png': 'notes=demo', 'meta--focus-need.png': `notes=demo&focus=${served}`, 'meta--focus-note.png': 'notes=demo&focus=note%3Aweekly-review' });
+    const fragments = /** @type {Record<string, string>} */ ({ 'meta--panel.png': 'notes=demo', 'meta--focus-need.png': `notes=demo&focus=${encodeURIComponent(served)}`, 'meta--focus-note.png': 'notes=demo&focus=note%3Aweekly-review' });
     if (fragments[name]) return metaShot(fragments[name], by);
     if (shot) return assetShot(shot[1] === 'need' ? 'l5-need-glyph' : 'l5-free-note', shot[2], shot[3], [1440, 900], by, 'reduce');
   } else {
@@ -422,7 +480,7 @@ function copyLevel(/** @type {string} */ level, /** @type {string[]} */ folders)
   // porcelain paths are from the repository root; the prototype folder's own path from there is the prefix
   const prefix = git('rev-parse', '--show-prefix');
   const dirty = new Set(git('status', '--porcelain', '--', 'captures').split('\n').filter(Boolean).map((line) => line.slice(3).replace(/^"|"$/g, '')).map((file) => (file.startsWith(prefix) ? file.slice(prefix.length) : file)));
-  let kept = false;
+  let left = false;
   for (const folder of folders) {
     const from = path.join(prototypeDir, 'captures', folder), to = path.join(sideDir, level, folder);
     if (!existsSync(from)) { failed.push(`${level}/${folder}: captures/${folder}/ is not there to copy`); console.log(`${level}/${folder}: FAILED  captures/${folder}/ is not there to copy`); continue; }
@@ -431,7 +489,7 @@ function copyLevel(/** @type {string} */ level, /** @type {string[]} */ folders)
       const held = readdirSync(to).filter((name) => name.endsWith('.png'));
       const changed = names.filter((name) => held.includes(name) && sha256(path.join(from, name)) !== sha256(path.join(to, name)));
       if (changed.length || held.some((name) => !names.includes(name))) {
-        kept = true;
+        left = true;
         failed.push(`${level}/${folder}: captures/${folder}/ no longer holds the pictures the before side copied (${changed.length} of ${names.length} differ): it was recaptured. The before copy is left as it is; --force overwrites it.`);
         console.log(`${level}/${folder}: FAILED  ${failed.at(-1)?.split(': ').slice(1).join(': ')}`);
         records.push(...(existing?.files ?? []).filter((/** @type {any} */ record) => record.file.startsWith(`${level}/${folder}/`)));
@@ -451,7 +509,7 @@ function copyLevel(/** @type {string} */ level, /** @type {string[]} */ folders)
     }
     console.log(`${rel(to)}/  ${names.length} files copied from captures/${folder}/`);
   }
-  return kept;
+  return left;
 }
 
 // ---------- build, guard, capture ----------
@@ -475,31 +533,32 @@ if (!argv.includes('--no-build')) {
 mkdirSync(sideDir, { recursive: true });
 let targets = existing?.targets ?? null;
 let browserName = existing?.lastRun?.browser ?? null;
-let keptCopies = false;
+let leftCopies = false;
 if (drawnLevels.length) {
-  const browser = argv.includes('--gpu') ? await launchOnGpu() : await launchBrowser();
-  browserName = `${browser.browserType().name()} ${browser.version()}, headless, ${argv.includes('--gpu') ? `on the GPU (${GPU_ARGS.join(' ')})` : "scripts/page.mjs launchBrowser()"}`;
+  browser = await launchBrowser();
+  browserName = `${browser.browserType().name()} ${browser.version()}, headless, scripts/page.mjs launchBrowser()`;
   try {
     if (levels.includes('panel')) {
-      const asked = dataTargets();
-      const given = before?.targets ? { ...asked, ...before.targets, from: 'before/manifest.json' } : asked;
+      // the same ids on both sides, and through a resumed run: the before side's, else (resuming) this side's own, else found now
+      const given = before?.targets ? { ...before.targets, from: 'before/manifest.json' } : resume && existing?.targets ? { ...existing.targets } : dataTargets();
       targets = await survey(browser, given);
       console.log(`panel targets (${targets.from}): focus ${targets.focusTool}, ${targets.focusToolLinked}, ${targets.focusNeed}, ${targets.gem}, ${targets.focusTier}; hover ${targets.gem}, ${targets.hoverStar}`);
       await capturePanel(browser, targets);
     }
     if (levels.includes('rep')) await captureRep(browser);
   } finally {
-    await browser.close();
+    await browser.close().catch(() => {});
   }
 }
-if (levels.includes('assets')) keptCopies = copyLevel('assets', builtAssets().map((record) => record.id)) || keptCopies;
-if (levels.includes('form')) keptCopies = copyLevel('form', ['form-alone', 'form-alone-12']) || keptCopies;
+if (levels.includes('assets')) leftCopies = copyLevel('assets', builtAssets().map((record) => record.id)) || leftCopies;
+if (levels.includes('form')) leftCopies = copyLevel('form', ['form-alone', 'form-alone-12']) || leftCopies;
+if (halted) failed.push(`${halted}: ${notTaken.length} shot(s) were not taken (${notTaken.slice(0, 4).join(', ')}${notTaken.length > 4 ? ', ...' : ''}). Run again with --resume to take them.`);
 
 // ---------- the manifest: this run's levels anew, the others as they were ----------
 for (const level of drawnLevels) {
-  // a picture this run did not take (an earlier run's, or a failed shot's) does not stay beside the ones it took
-  const taken = new Set(records.filter((record) => record.level === level).map((record) => path.basename(record.file)));
-  for (const name of readdirSync(path.join(sideDir, level))) if (name.endsWith('.png') && !taken.has(name)) rmSync(path.join(sideDir, level, name));
+  // a picture this run neither took nor kept (an earlier run's, or a failed shot's) does not stay beside the ones it did
+  const held = new Set(records.filter((record) => record.level === level).map((record) => path.basename(record.file)));
+  for (const name of readdirSync(path.join(sideDir, level))) if (name.endsWith('.png') && !held.has(name)) rmSync(path.join(sideDir, level, name));
 }
 const files = [...(existing?.files ?? []).filter((/** @type {any} */ record) => !levels.includes(record.level)), ...records].sort((a, b) => a.file.localeCompare(b.file));
 const counts = Object.fromEntries(LEVELS.map((level) => [level, files.filter((record) => record.level === level).length]));
@@ -508,7 +567,9 @@ const manifest = {
   about: 'The redesign-21 visual evaluation protocol (specs/retro-futuristic-cyberspace-redesign.md, "Visual evaluation protocol"). Captures for human judging only, never for assertions. Written by scripts/capture-redesign-21.mjs.',
   side,
   lastRun: {
-    written: new Date().toISOString(), commit, uncommittedSources: uncommittedSources(), levels, browser: browserName, renderers: [...renderers].filter(Boolean),
+    written: new Date().toISOString(), commit, sourcesLastChangedAt: sourcesLastChangedAt(), uncommittedSources: uncommittedSources(), levels,
+    resumed: resume, taken, kept, halted,
+    browser: browserName, renderers: [...renderers].filter(Boolean),
     build: 'the test-only build: every registry id with a version is treated as approved', approved: approveIds(), registry: registryNow(),
     ...(side === 'after' ? { heldToBefore: { compared, withoutBeforeRecord: records.filter((record) => !COPIED.includes(record.level) && !reference.has(record.file)).map((record) => record.file) } } : {}),
     failed,
@@ -522,13 +583,14 @@ const manifest = {
     fragment: 'the URL fragment the page was opened at',
     viewport: 'the browser viewport, CSS pixels', dpr: 'the device pixel ratio', clip: 'the element the picture is cut to, or null for the whole viewport', pixels: 'the PNG\'s own size',
     reducedMotion: 'the prefers-reduced-motion the page saw: reduce is the rest state both sides share',
-    commit: 'the commit the checkout was on when the shot was taken; for a copied capture, the commit that last wrote the file it was copied from',
+    commit: 'the commit the checkout was on when the shot was taken; for a copied capture, the commit that last wrote the file it was copied from. lastRun.sourcesLastChangedAt is the newest commit that changed what the pages are built from: runs that share it drew from the same sources',
     renderer: 'the unmasked WebGL renderer string of the page\'s own canvas; null for a copied capture, whose script did not record it',
     setup: 'what the test hook reported: for the panel its theme, tier, data state, catalogued mode, legend, focus and hover; for an asset page its state, view, theme, reduced motion and tier',
     camera: 'the panel\'s camera as the hook measured it; for an asset page the view preset the registry names',
     shows: 'panel only: whether the hover card and the legend show, the id the reticle (L8.1) and the focus halo (L8.2) are drawn round, and whether the composer ran',
     pointer: 'hover shots only: where the real pointer was moved to, client pixels',
     copiedFrom: 'copied levels only: the committed capture this is a copy of; capturedBy is the script that wrote it, and page, fragment, viewport, dpr and reducedMotion are as that script sets them',
+    'lastRun.taken, lastRun.kept': 'how many pictures the last run drew, and how many it kept from an earlier run because they were already this very shot (--resume, or a run the browser left)',
   },
   files: '@files@',
 };
@@ -536,13 +598,14 @@ writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2).replace('"@file
 
 const onDisk = files.reduce((sum, record) => sum + (record.bytes ?? 0), 0);
 console.log(`${rel(manifestPath)}: ${LEVELS.map((level) => `${level} ${counts[level]}`).join(', ')}; ${(onDisk / 1024 / 1024).toFixed(1)} MB of pictures on the ${side} side`);
+if (drawnLevels.length) console.log(`${taken} shot(s) taken, ${kept} kept as they were`);
 if (side === 'after') {
   const beforeRenderers = new Set((before?.files ?? []).map((/** @type {any} */ record) => record.renderer).filter(Boolean));
   const other = [...renderers].filter((renderer) => renderer && beforeRenderers.size && !beforeRenderers.has(renderer));
   if (!before) console.log('NOTE: there is no before/manifest.json, so no after shot was held to a before shot.');
   if (other.length) console.log(`WARNING: drawn by ${other.join('; ')}, but the before side by ${[...beforeRenderers].join('; ')}. The two sides are not drawn by the same renderer.`);
 }
-if (keptCopies) console.log('Some before copies were left as they were (see above).');
+if (leftCopies) console.log('Some before copies were left as they were (see above).');
 if (failed.length) {
   console.log(`${failed.length} failed:\n  ${failed.join('\n  ')}`);
   process.exitCode = 1;

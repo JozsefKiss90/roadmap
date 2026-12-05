@@ -53,7 +53,7 @@ export const GPU_ARGS = ['--enable-gpu', '--use-angle=vulkan', '--enable-feature
 export const launchOnGpu = () => chromium.launch({ headless: true, args: GPU_ARGS });
 
 /** A renderer string that names a software rasteriser: no GPU, so nothing a frame time could be measured on. */
-export const SOFTWARE = /SwiftShader|llvmpipe|software/i;
+export const SOFTWARE = /SwiftShader|llvmpipe|lavapipe|softpipe|software/i;
 
 /**
  * The unmasked WebGL renderer string of the page's own canvas: the context that drew the picture
@@ -91,9 +91,18 @@ export const git = (/** @type {string[]} */ ...args) => execFileSync('git', args
 /** The commit the checkout is on. */
 export const headCommit = () => git('rev-parse', 'HEAD');
 
+/** What the pages are built from, as paths from the prototype folder. */
+const SOURCES = ['src', 'pages', 'layout', 'vite.config.ts', 'package.json', 'package-lock.json'];
+
 /** What a build reads that is not committed: `git status --porcelain` lines for the sources, so a record can say when a picture was not drawn from its commit alone. */
-export const uncommittedSources = () => git('status', '--porcelain', '--', 'src', 'pages', 'layout', 'vite.config.ts', 'package.json', 'package-lock.json')
+export const uncommittedSources = () => git('status', '--porcelain', '--', ...SOURCES)
   .split('\n').map((line) => line.trim()).filter(Boolean);
+
+/**
+ * The newest commit that changed any of the sources. Two checkouts that answer the same (and have no
+ * uncommitted source) build the same pages, whatever commits of scripts and captures lie between them.
+ */
+export const sourcesLastChangedAt = () => git('log', '-1', '--format=%H', '--', ...SOURCES);
 
 /** The value after a command-line option, '' if it is last, null if the option is absent. */
 export function option(/** @type {string} */ name, argv = process.argv.slice(2)) {

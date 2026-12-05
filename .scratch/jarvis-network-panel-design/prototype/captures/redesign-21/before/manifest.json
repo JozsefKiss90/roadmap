@@ -2,15 +2,17 @@
   "about": "The redesign-21 visual evaluation protocol (specs/retro-futuristic-cyberspace-redesign.md, \"Visual evaluation protocol\"). Captures for human judging only, never for assertions. Written by scripts/capture-redesign-21.mjs.",
   "side": "before",
   "lastRun": {
-    "written": "2026-12-05T13:22:20.642Z",
-    "commit": "1f008393cd3d452f64b12c8a1997dc0de4fe71cf",
+    "written": "2026-12-05T13:45:34.939Z",
+    "commit": "f03e66beeb30376a198ac5530796504098ff4b8d",
+    "sourcesLastChangedAt": "06153b6a12acce6ea3806055c4635d42fdf1d368",
     "uncommittedSources": [],
     "levels": [
-      "panel",
-      "rep",
-      "assets",
-      "form"
+      "rep"
     ],
+    "resumed": true,
+    "taken": 14,
+    "kept": 86,
+    "halted": null,
     "browser": "chromium 159.0.8154.6, headless, scripts/page.mjs launchBrowser()",
     "renderers": [
       "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
@@ -349,22 +351,7 @@
         "approvedVersion": "v1"
       }
     },
-    "failed": [
-      "rep/l6-idle--idle--level--720x720@2x.png: browserContext.close: Target page, context or browser has been closed",
-      "rep/l6-idle--idle--level--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l6-idle--idle--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l6-idle--idle--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-serve-arcs--base--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-serve-arcs--base--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-focus-beams--tool--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-focus-beams--tool--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-constellation-ribbons--rest--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l7-constellation-ribbons--rest--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l8-hover-reticle--star--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l8-hover-reticle--star--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l8-focus-halo--star--panel--720x720@2x.png: browser.newContext: Target page, context or browser has been closed",
-      "rep/l8-focus-halo--star--panel--1440x900.png: browser.newContext: Target page, context or browser has been closed"
-    ]
+    "failed": []
   },
   "targets": {
     "focusTool": "tool:autoresearch",
@@ -465,11 +452,26 @@
     },
     "dist/l6-idle.html": {
       "sha256": "89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598"
+    },
+    "dist/l7-serve-arcs.html": {
+      "sha256": "5055293990c2cfdafc4f1452a7c247631d589edec2b2f7899f37691fcf9d8c46"
+    },
+    "dist/l7-focus-beams.html": {
+      "sha256": "08bea451477ee45391b6500d108173160c8540b1528fa2845d50f50e60d73695"
+    },
+    "dist/l7-constellation-ribbons.html": {
+      "sha256": "5af31e6e146558ba9918b468b5e8e75de8ba8a5fda4aaf06a1c29d6bca8dc578"
+    },
+    "dist/l8-hover-reticle.html": {
+      "sha256": "4f40093864dc21c36c930aca6f2d055ae58e1f47b020898c99a42c92a6c26d77"
+    },
+    "dist/l8-focus-halo.html": {
+      "sha256": "d151a2a80d536725bcf1bf04412e15838992f6bc1eb2d864d3e9d4b90187a0aa"
     }
   },
   "counts": {
     "panel": 45,
-    "rep": 86,
+    "rep": 100,
     "assets": 740,
     "form": 28
   },
@@ -482,13 +484,14 @@
     "clip": "the element the picture is cut to, or null for the whole viewport",
     "pixels": "the PNG's own size",
     "reducedMotion": "the prefers-reduced-motion the page saw: reduce is the rest state both sides share",
-    "commit": "the commit the checkout was on when the shot was taken; for a copied capture, the commit that last wrote the file it was copied from",
+    "commit": "the commit the checkout was on when the shot was taken; for a copied capture, the commit that last wrote the file it was copied from. lastRun.sourcesLastChangedAt is the newest commit that changed what the pages are built from: runs that share it drew from the same sources",
     "renderer": "the unmasked WebGL renderer string of the page's own canvas; null for a copied capture, whose script did not record it",
     "setup": "what the test hook reported: for the panel its theme, tier, data state, catalogued mode, legend, focus and hover; for an asset page its state, view, theme, reduced motion and tier",
     "camera": "the panel's camera as the hook measured it; for an asset page the view preset the registry names",
     "shows": "panel only: whether the hover card and the legend show, the id the reticle (L8.1) and the focus halo (L8.2) are drawn round, and whether the composer ran",
     "pointer": "hover shots only: where the real pointer was moved to, client pixels",
-    "copiedFrom": "copied levels only: the committed capture this is a copy of; capturedBy is the script that wrote it, and page, fragment, viewport, dpr and reducedMotion are as that script sets them"
+    "copiedFrom": "copied levels only: the committed capture this is a copy of; capturedBy is the script that wrote it, and page, fragment, viewport, dpr and reducedMotion are as that script sets them",
+    "lastRun.taken, lastRun.kept": "how many pictures the last run drew, and how many it kept from an earlier run because they were already this very shot (--resume, or a run the browser left)"
   },
   "files": [
     {"file":"assets/l0-far-starfield/dark--horizon--1440x900.png","level":"assets","copiedFrom":"captures/l0-far-starfield/dark--horizon--1440x900.png","page":"dist/l0-far-starfield.html","fragment":"state=dark&view=horizon","viewport":[1440,900],"dpr":1,"reducedMotion":"no-preference","capturedBy":"scripts/capture.mjs","clip":null,"pixels":[1440,900],"commit":"582b5acf98774e7a253580b4a04d6fc638a7d234","renderer":null,"bytes":44553},
@@ -1372,6 +1375,10 @@
     {"file":"rep/l6-faint--faint--level--720x720@2x.png","level":"rep","page":"dist/l6-faint.html","pageSha256":"e100abd973b0aa10031ac7e70d82143365787477686a094bda01a4c74a0c82c2","fragment":"state=faint&view=level&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"faint","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":74774},
     {"file":"rep/l6-idle--idle--close--1440x900.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=close&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":205476},
     {"file":"rep/l6-idle--idle--close--720x720@2x.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=close&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":341448},
+    {"file":"rep/l6-idle--idle--level--1440x900.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=level&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":206195},
+    {"file":"rep/l6-idle--idle--level--720x720@2x.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=level&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":363580},
+    {"file":"rep/l6-idle--idle--panel--1440x900.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":47471},
+    {"file":"rep/l6-idle--idle--panel--720x720@2x.png","level":"rep","page":"dist/l6-idle.html","pageSha256":"89aaf544bc71da1bf6e254e75f04e78c2be61d92b7c0a093ca6f327c89a33598","fragment":"state=idle&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"idle","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":99515},
     {"file":"rep/l6-implemented--implemented--close--1440x900.png","level":"rep","page":"dist/l6-implemented.html","pageSha256":"9587be9a76200345e45c1d7c660b9ffef800e2600aa333248f3018b5cb755bfa","fragment":"state=implemented&view=close&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"implemented","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":178030},
     {"file":"rep/l6-implemented--implemented--close--720x720@2x.png","level":"rep","page":"dist/l6-implemented.html","pageSha256":"9587be9a76200345e45c1d7c660b9ffef800e2600aa333248f3018b5cb755bfa","fragment":"state=implemented&view=close&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"implemented","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":286547},
     {"file":"rep/l6-implemented--implemented--level--1440x900.png","level":"rep","page":"dist/l6-implemented.html","pageSha256":"9587be9a76200345e45c1d7c660b9ffef800e2600aa333248f3018b5cb755bfa","fragment":"state=implemented&view=level&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"implemented","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":196546},
@@ -1389,6 +1396,16 @@
     {"file":"rep/l6-retired--retired--close--1440x900.png","level":"rep","page":"dist/l6-retired.html","pageSha256":"2d7780a13cd7615b1256a1dbf2f8eb317b013c763e5e0a16091087f309137679","fragment":"state=retired&view=close&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"retired","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":42527},
     {"file":"rep/l6-retired--retired--close--720x720@2x.png","level":"rep","page":"dist/l6-retired.html","pageSha256":"2d7780a13cd7615b1256a1dbf2f8eb317b013c763e5e0a16091087f309137679","fragment":"state=retired&view=close&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"retired","view":"close","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8532879202767721,1.4,-4.475544551837268],"target":[0.5505083356624336,0.08,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":82169},
     {"file":"rep/l6-retired--retired--level--1440x900.png","level":"rep","page":"dist/l6-retired.html","pageSha256":"2d7780a13cd7615b1256a1dbf2f8eb317b013c763e5e0a16091087f309137679","fragment":"state=retired&view=level&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"retired","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,900],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":44409},
-    {"file":"rep/l6-retired--retired--level--720x720@2x.png","level":"rep","page":"dist/l6-retired.html","pageSha256":"2d7780a13cd7615b1256a1dbf2f8eb317b013c763e5e0a16091087f309137679","fragment":"state=retired&view=level&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"retired","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":87280}
+    {"file":"rep/l6-retired--retired--level--720x720@2x.png","level":"rep","page":"dist/l6-retired.html","pageSha256":"2d7780a13cd7615b1256a1dbf2f8eb317b013c763e5e0a16091087f309137679","fragment":"state=retired&view=level&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"retired","view":"level","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0.8808133370598938,0.16,-4.619916956735245],"target":[0.5505083356624336,0.12,-2.8874480979595276],"fov":40},"pixels":[1440,1440],"commit":"1f008393cd3d452f64b12c8a1997dc0de4fe71cf","bytes":87280},
+    {"file":"rep/l7-constellation-ribbons--rest--panel--1440x900.png","level":"rep","page":"dist/l7-constellation-ribbons.html","pageSha256":"5af31e6e146558ba9918b468b5e8e75de8ba8a5fda4aaf06a1c29d6bca8dc578","fragment":"state=rest&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"rest","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":131221},
+    {"file":"rep/l7-constellation-ribbons--rest--panel--720x720@2x.png","level":"rep","page":"dist/l7-constellation-ribbons.html","pageSha256":"5af31e6e146558ba9918b468b5e8e75de8ba8a5fda4aaf06a1c29d6bca8dc578","fragment":"state=rest&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"rest","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":257731},
+    {"file":"rep/l7-focus-beams--tool--panel--1440x900.png","level":"rep","page":"dist/l7-focus-beams.html","pageSha256":"08bea451477ee45391b6500d108173160c8540b1528fa2845d50f50e60d73695","fragment":"state=tool&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"tool","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":45672},
+    {"file":"rep/l7-focus-beams--tool--panel--720x720@2x.png","level":"rep","page":"dist/l7-focus-beams.html","pageSha256":"08bea451477ee45391b6500d108173160c8540b1528fa2845d50f50e60d73695","fragment":"state=tool&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"tool","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":96454},
+    {"file":"rep/l7-serve-arcs--base--panel--1440x900.png","level":"rep","page":"dist/l7-serve-arcs.html","pageSha256":"5055293990c2cfdafc4f1452a7c247631d589edec2b2f7899f37691fcf9d8c46","fragment":"state=base&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"base","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":31424},
+    {"file":"rep/l7-serve-arcs--base--panel--720x720@2x.png","level":"rep","page":"dist/l7-serve-arcs.html","pageSha256":"5055293990c2cfdafc4f1452a7c247631d589edec2b2f7899f37691fcf9d8c46","fragment":"state=base&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"base","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":69659},
+    {"file":"rep/l8-focus-halo--star--panel--1440x900.png","level":"rep","page":"dist/l8-focus-halo.html","pageSha256":"d151a2a80d536725bcf1bf04412e15838992f6bc1eb2d864d3e9d4b90187a0aa","fragment":"state=star&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"star","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":23728},
+    {"file":"rep/l8-focus-halo--star--panel--720x720@2x.png","level":"rep","page":"dist/l8-focus-halo.html","pageSha256":"d151a2a80d536725bcf1bf04412e15838992f6bc1eb2d864d3e9d4b90187a0aa","fragment":"state=star&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"star","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":53736},
+    {"file":"rep/l8-hover-reticle--star--panel--1440x900.png","level":"rep","page":"dist/l8-hover-reticle.html","pageSha256":"4f40093864dc21c36c930aca6f2d055ae58e1f47b020898c99a42c92a6c26d77","fragment":"state=star&view=panel&reduced=1","viewport":[1440,900],"dpr":1,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"star","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,900],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":23698},
+    {"file":"rep/l8-hover-reticle--star--panel--720x720@2x.png","level":"rep","page":"dist/l8-hover-reticle.html","pageSha256":"4f40093864dc21c36c930aca6f2d055ae58e1f47b020898c99a42c92a6c26d77","fragment":"state=star&view=panel&reduced=1","viewport":[720,720],"dpr":2,"clip":null,"reducedMotion":"reduce","renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","setup":{"state":"star","view":"panel","theme":"dark","reduced":true,"tier":"high"},"camera":{"position":[0,10.32,13],"target":[0,0,0],"fov":40},"pixels":[1440,1440],"commit":"f03e66beeb30376a198ac5530796504098ff4b8d","bytes":53858}
   ]
 }
