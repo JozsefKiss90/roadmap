@@ -411,7 +411,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     setTheme(next: Theme) {
       if (next === theme) return;
       theme = next;
-      parts.forEach((p) => p.handle.setTheme?.(next));
+      // the page changed theme; the scene keeps the look's scene theme (spec D11, owner decision O5)
+      parts.forEach((p) => p.handle.setTheme?.(look.sceneTheme));
       invalidate();
     },
     reset() { flyTo('', false); invalidate(); },

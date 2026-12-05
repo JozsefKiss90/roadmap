@@ -66,12 +66,16 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
   const settingsNow = useRef(settings);
   settingsNow.current = settings;
 
+  // The asset and its stage take the look's scene theme, whatever theme the page is in (spec D11,
+  // owner decision O5); the HUD around the canvas still follows the page's theme switch.
+  const sceneTheme = look.sceneTheme;
+
   // Build the asset (first after two frames of the empty stage, for the memory baseline); a theme
   // change goes through setTheme when the asset has one, and rebuilds it when it has not.
   useEffect(() => {
     const was = live.current;
     if (was && was.props === props && was.handle.setTheme) {
-      was.handle.setTheme(settings.theme);
+      was.handle.setTheme(sceneTheme);
       return;
     }
     let cancelled = false;
@@ -80,14 +84,14 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
       if (cancelled) return;
       if (!baseline.current) baseline.current = memoryOf(gl);
       if (live.current) retire(live.current.handle);
-      const made = record.factory!({ ...props, theme: settings.theme }, look);
+      const made = record.factory!({ ...props, theme: sceneTheme }, look);
       live.current = { handle: made, props };
       setHandle(made);
     });
     return () => {
       cancelled = true;
     };
-  }, [gl, record, props, settings.theme]);
+  }, [gl, record, props, sceneTheme]);
   useEffect(() => () => void (live.current && retire(live.current.handle)), []);
 
   // Ready once the asset is in the scene and drawn twice.
@@ -100,7 +104,7 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
     };
   }, [handle]);
 
-  useEffect(() => void gl.setClearColor(look.colour(settings.theme, 'stage')), [gl, settings.theme]);
+  useEffect(() => void gl.setClearColor(look.colour(sceneTheme, 'stage')), [gl, sceneTheme]);
 
   // The camera preset.
   useEffect(() => {

@@ -1,0 +1,100 @@
+/**
+ * The per-asset look files (src/look/assets/<asset-id>.ts), in plain Node. The files are DISCOVERED
+ * by reading the directory, so a file an agent adds is held to the rules with no edit here: its
+ * name is its registry id, its family is the one the spec files it under, every colour it names is
+ * a palette key, and every number is a Param inside its range.
+ *
+ * Below that, the two files of the post-processing table (spec D13) are held to today's code.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BloomEffect } from 'postprocessing';
+import { familyOf, inRange, look, PALETTE, paramsOf, paramTreeProblems, todayOf, valueOf } from './index.ts';
+import type { AssetLook } from './index.ts';
+import { GRADE } from '../effects/l9-scanline-grade/effect.ts';
+import { REGISTRY } from '../registry.ts';
+import bloom from './assets/l9-selective-bloom.ts';
+import grade from './assets/l9-scanline-grade.ts';
+
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets');
+const files = readdirSync(dir).filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts')).sort();
+const found: Array<[file: string, own: AssetLook]> = await Promise.all(
+  files.map(async (file) => [file, ((await import(pathToFileURL(path.join(dir, file)).href)) as { default: AssetLook }).default] as [string, AssetLook]),
+);
+
+test('the folder holds one look file per asset that has one, and nothing else', () => {
+  assert.deepEqual(readdirSync(dir).filter((name) => !name.endsWith('.ts')), [], 'only .ts files');
+  assert.ok(files.includes('l9-selective-bloom.ts') && files.includes('l9-scanline-grade.ts'));
+});
+
+for (const [file, own] of found) {
+  test(`${file}: its name is its registry id, and its family is the one the spec files it under`, () => {
+    assert.ok(own && typeof own === 'object', 'the file default-exports its look (defineAssetLook)');
+    assert.equal(`${own.id}.ts`, file);
+    const record = REGISTRY.find((each) => each.id === own.id);
+    assert.ok(record, `the registry has no entry "${own.id}"`);
+    assert.equal(own.code, record.code);
+    const filed = familyOf(own.code);
+    assert.equal(own.family, filed.family);
+    assert.equal(own.alsoFamily, filed.also);
+    assert.ok(Object.isFrozen(own) && Object.isFrozen(own.params), 'frozen all the way down');
+  });
+
+  test(`${file}: every colour it names is a palette key, in both themes`, () => {
+    for (const [role, key] of Object.entries(own.colours)) {
+      for (const theme of ['dark', 'light'] as const) assert.ok(key in PALETTE[theme], `${role}: the palette holds no "${key}" (${theme})`);
+    }
+  });
+
+  test(`${file}: every number is a Param inside its range`, () => {
+    assert.deepEqual(paramTreeProblems(own.params), []);
+    for (const [at, param] of paramsOf(own.params)) assert.ok(param.value >= param.min && param.value <= param.max, `${at}: ${param.value} is outside ${param.min} to ${param.max}`);
+  });
+}
+
+test('the discovery fails a file that breaks a rule (the rules above are not vacuous)', () => {
+  const broken = { width: { value: 2, min: 0.5, max: 1.5, grounded: false }, count: 4 };
+  assert.deepEqual(paramTreeProblems(broken), ['width: value 2 is outside 0.5 to 1.5', 'count: a bare number (4); make it g(4) or p(4, min, max)']);
+  assert.equal('noSuchColour' in PALETTE.dark, false);
+  assert.throws(() => familyOf('L9.9'), /lists no entry/);
+});
+
+// ───────────────────────────── spec D13, the two examples ─────────────────────────────
+
+test('l9-selective-bloom: today\'s values are what the effect draws with, and the look still hands them out', () => {
+  const { params } = bloom;
+  assert.equal(todayOf(params.intensity), look.bloom.intensity);
+  assert.equal(todayOf(params.threshold), look.bloom.threshold);
+  assert.equal(todayOf(params.smoothing), look.bloom.smoothing);
+  // "default" in D13: what postprocessing's own bloom starts from, mipmap blur on
+  const defaults = new BloomEffect({ mipmapBlur: true }) as unknown as { mipmapBlurPass: { radius: number; levels: number } };
+  assert.equal(todayOf(params.blurRadius), defaults.mipmapBlurPass.radius);
+  assert.equal(params.blurLevels.value, defaults.mipmapBlurPass.levels);
+  assert.equal(todayOf(params.sourceScale), 0.5);
+  assert.equal(params.composerMsaa.value, 4);
+});
+
+test('l9-selective-bloom: the proposed values and ranges are D13\'s', () => {
+  const { params } = bloom;
+  const row = (each: (typeof params)['intensity']) => [each.today.value, each.proposed.value, each.proposed.min, each.proposed.max];
+  assert.deepEqual(row(params.intensity), [1.6, 0.9, 0.6, 1.2]);
+  assert.deepEqual(row(params.threshold), [0.5, 0.62, 0.5, 0.75]);
+  assert.deepEqual(row(params.smoothing), [0.15, 0.08, 0.05, 0.15]);
+  assert.deepEqual(row(params.sourceScale), [0.5, 0.5, 0.5, 1.0]);
+  assert.deepEqual(row(params.blurRadius).slice(1), [0.45, 0.3, 0.6]);
+  assert.deepEqual(bloom.fixed, { toneMapping: 'none', mipmapBlur: true });
+  for (const each of [params.intensity, params.threshold, params.smoothing, params.sourceScale, params.blurRadius]) assert.ok(inRange(each) && valueOf(each) === each.proposed.value);
+});
+
+test('l9-scanline-grade: today\'s values are the effect\'s GRADE, and the proposed ones are D13\'s', () => {
+  const { params } = grade;
+  assert.deepEqual({ scan: todayOf(params.scan), period: params.period.value, fringe: todayOf(params.fringe), vignette: todayOf(params.vignette) }, { ...GRADE });
+  assert.deepEqual([params.scan.proposed.value, params.scan.proposed.min, params.scan.proposed.max], [0.03, 0, 0.045]);
+  assert.deepEqual([params.fringe.proposed.value, params.fringe.proposed.min, params.fringe.proposed.max], [0.0004, 0, 0.0008]);
+  assert.deepEqual([params.vignette.proposed.value, params.vignette.proposed.min, params.vignette.proposed.max], [0.14, 0.1, 0.2]);
+  assert.equal(params.period.grounded, true, 'the period is fixed');
+  assert.deepEqual(grade.fixed, { static: true });
+});
