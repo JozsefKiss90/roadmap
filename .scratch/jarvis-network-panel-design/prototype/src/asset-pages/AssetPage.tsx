@@ -18,6 +18,7 @@ import type { WebGLRenderer } from 'three';
 import * as THREE from 'three';
 import { motionSignature } from '../contract.ts';
 import type { AssetHandle, AssetProps } from '../contract.ts';
+import { geometryFingerprint, materialFacts } from '../fingerprint.ts';
 import { look } from '../look/index.ts';
 import type { AssetRecord } from '../registry.ts';
 import { LayerBloomEffect } from '../effects/l9-selective-bloom/effect.ts';
@@ -184,6 +185,14 @@ function Stage({ record, settings, composer }: { record: AssetRecord; settings: 
         await frames(2);
         return memoryOf(gl);
       },
+      // ticket 21
+      probe: () => {
+        const probe = live.current?.handle.group.userData.probe as (() => unknown) | undefined;
+        return typeof probe === 'function' ? probe() : null;
+      },
+      look: () => (hook.probe() as { look?: unknown } | null)?.look ?? null,
+      fingerprint: () => (live.current ? geometryFingerprint(live.current.handle.group) : null),
+      materials: () => (live.current ? materialFacts(live.current.handle.group, look.layers.bloom) : null),
     };
     window.assetPage = hook;
   }, [gl, scene, camera, record, composer]);

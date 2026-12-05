@@ -1,0 +1,1372 @@
+{
+  "ticket": 21,
+  "what": "The baseline of the JARVIS network panel redesign (spec D17, step 1): the registry, the geometry fingerprints, the materials, the luminance and the render cost at the base commit. Written by scripts/baseline-21.mjs; read by scripts/check-meta-21.mjs.",
+  "meta": {
+    "baseCommit": "1f008393cd3d452f64b12c8a1997dc0de4fe71cf",
+    "changedSinceBase": [],
+    "date": "2026-12-05",
+    "conditions": "reduced motion, at rest, the mock data (state=mock)",
+    "node": "v22.23.5",
+    "three": "0.187.0",
+    "postprocessing": "6.39.6",
+    "playwright": "1.65.1",
+    "browser": "chromium 159.0.8154.6",
+    "webgl": {"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","vendor":"Google Inc. (Google)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},
+    "fingerprint": "sha256 / positions, index, draw range, instance matrices / 1e-5 / v1"
+  },
+  "registry": [
+    ["L0.1","l0-void-backdrop","void-backdrop",0,"three","v1","approved"],
+    ["L0.2","l0-far-starfield","far-starfield",0,"three","v1","approved"],
+    ["L0.3","l0-nebula-veils","nebula-veils",0,"three","v1","approved"],
+    ["L0.4","l0-shooting-star","shooting-star",0,"three","v1","approved"],
+    ["L1.2","l1-galaxy-fog","galaxy-fog",1,"three","v1","approved"],
+    ["L1.3","l1-ambient-glow","ambient-glow",1,"three","v1","approved"],
+    ["L1.4","l1-rim-glow","rim-glow",1,"three","v2","approved"],
+    ["L2.1","l2-tier-plate","tier-plate",2,"three","v3","approved"],
+    ["L2.2","l2-meander-border","meander-border",2,"three","v1","approved"],
+    ["L2.3","l2-sigil-ring","sigil-ring",2,"three","v1","approved"],
+    ["L2.4","l2-tier-label","tier-label",2,"dom","v1","approved"],
+    ["L2.5","l2-notes-wedge-label","notes-wedge-label",2,"dom","v1","approved"],
+    ["L3.1","l3-authority-rings","authority-rings",3,"three","v1","approved"],
+    ["L3.2","l3-orbit-halos","orbit-halos",3,"three","v1","approved"],
+    ["L3.3","l3-centre-boundary","centre-boundary",3,"three","v1","approved"],
+    ["L3.4","l3-galaxy-centre","galaxy-centre",3,"three","v1","approved"],
+    ["L4.1","l4-cluster-cartouche","cluster-cartouche",4,"three","v2","approved"],
+    ["L4.2","l4-constellation-arc","constellation-arc",4,"three","v1","approved"],
+    ["L5.1","l5-tool-star","tool-star",5,"three","v2","approved"],
+    ["L5.2","l5-need-glyph","need-glyph",5,"three","v1","approved"],
+    ["L5.3","l5-cluster-icon","cluster-icon",5,"three","v2","approved"],
+    ["L5.4","l5-tier-icon","tier-icon",5,"three","v3","approved"],
+    ["L5.5","l5-free-note","free-note",5,"three","v1","approved"],
+    ["L6.1","l6-implemented","implemented",6,"three","v2","approved"],
+    ["L6.2","l6-raised","raised",6,"three","v2","approved"],
+    ["L6.3","l6-catalogued","catalogued",6,"three","v2","approved"],
+    ["L6.4","l6-faint","faint",6,"three","v2","approved"],
+    ["L6.5","l6-retired","retired",6,"three","v1","approved"],
+    ["L6.6","l6-in-attention","in-attention",6,"three","v1","approved"],
+    ["L6.7","l6-active","active",6,"three","v1","approved"],
+    ["L6.8","l6-idle","idle",6,"three","v1","approved"],
+    ["L7.1","l7-serve-arcs","serve-arcs",7,"three","v1","approved"],
+    ["L7.2","l7-focus-beams","focus-beams",7,"three","v1","approved"],
+    ["L7.3","l7-constellation-ribbons","constellation-ribbons",7,"three","v1","approved"],
+    ["L8.1","l8-hover-reticle","hover-reticle",8,"three","v1","approved"],
+    ["L8.2","l8-focus-halo","focus-halo",8,"three","v1","approved"],
+    ["L8.3","l8-hover-card","hover-card",8,"dom","v1","approved"],
+    ["L8.4","l8-legend","legend",8,"dom","v1","approved"],
+    ["L8.5","l8-controls","controls",8,"dom","v1","approved"],
+    ["L8.6","l8-galaxy-word","galaxy-word",8,"dom","v1","approved"],
+    ["L8.7","l8-hint","hint",8,"dom","v1","approved"],
+    ["L8.8","l8-panel-header","panel-header",8,"dom","v1","approved"],
+    ["L9.1","l9-selective-bloom","selective-bloom",9,"effect","v1","approved"],
+    ["L9.2","l9-scanline-grade","scanline-grade",9,"effect","v1","approved"],
+    ["L9.3","l9-reveal-sequence","reveal-sequence",9,"effect","v1","approved"],
+    ["L9.4","l9-camera-flight","camera-flight",9,"effect","v1","approved"],
+    ["L9.5","l9-idle-drift","idle-drift",9,"effect","v1","approved"]
+  ],
+  "assetPages": {
+    "what": "Each three.js asset alone on its page, first state and first view. added: geometries and textures over the page's own (assetPage.memory() less baseline()). states: draw calls (assetPage.drawCalls()) and fingerprint of every declared state, each on a fresh page.",
+    "viewport": [720,720],
+    "assets": {
+      "L0.1": {
+        "id": "l0-void-backdrop",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "d2561548f7eefd8093deba5462b971bb7133ff2b6caf3d71327a385ac676d7da",
+          "placement": "73c68b143d3be2afd647f052a28a83a5e7b82169df014730b7e68cab7efc3bd7",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"void-backdrop:sphere","type":"Mesh","role":"host","hash":"39eecfee2b044da68288bedac176f569d0bfb7bae8186ff977187d113f2560e5","vertices":1225,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":1,"hash":"d2561548f7eefd8093deba5462b971bb7133ff2b6caf3d71327a385ac676d7da","placement":"73c68b143d3be2afd647f052a28a83a5e7b82169df014730b7e68cab7efc3bd7"},
+          "light": {"calls":1,"hash":"d2561548f7eefd8093deba5462b971bb7133ff2b6caf3d71327a385ac676d7da","placement":"73c68b143d3be2afd647f052a28a83a5e7b82169df014730b7e68cab7efc3bd7"}
+        }
+      },
+      "L0.2": {
+        "id": "l0-far-starfield",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "c55582f8a7878a560715ea79ded62904f3a1738bdc036cdcfe050449650fe9b4",
+          "placement": "5ea17983512a87de0154790f495ed3fd9df5a229d4a5026298d1602b66b9cfc6",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"far-starfield:shell-far","type":"Points","role":"host","hash":"178d2af679462d028faeb242fc1a3749d834d4305d051de55b95fbd83474d432","vertices":3000,"instances":0,"place":"a85d31974e7609bea62df1a73aa43575581cf275d002589c3c0dd6fc4b81eb06"},
+            {"name":"far-starfield:shell-mid","type":"Points","role":"host","hash":"5f83967af52e5013afdf2128dc7cf8be8217222ec969041d1a5549839569456a","vertices":1900,"instances":0,"place":"57bb53442dd9fa31a95de45538c006a99ddd2ec193a335d6aeeba4742a737c80"},
+            {"name":"far-starfield:shell-near","type":"Points","role":"host","hash":"187f4104cc82250df50ff70ede3d809bde3cd7eb22a7589704772fc6fdd6a4ef","vertices":1100,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":3,"textures":1},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":3,"hash":"c55582f8a7878a560715ea79ded62904f3a1738bdc036cdcfe050449650fe9b4","placement":"5ea17983512a87de0154790f495ed3fd9df5a229d4a5026298d1602b66b9cfc6"},
+          "light": {"calls":3,"hash":"c55582f8a7878a560715ea79ded62904f3a1738bdc036cdcfe050449650fe9b4","placement":"5ea17983512a87de0154790f495ed3fd9df5a229d4a5026298d1602b66b9cfc6"}
+        }
+      },
+      "L0.3": {
+        "id": "l0-nebula-veils",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "b9fc7229bde33b0d4f610b454519f668a7fe22a72a28121366e885fb6799b1ac",
+          "placement": "59d6e8fa5cf467464b189d153042e8c5258cd263fc8c30e522ce167f7180ff11",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"nebula-veils:magenta","type":"Mesh","role":"host","hash":"79f86fbf5c89b5c2a7c871669a4b36abb98465a5abaabe877345b1b4464610b5","vertices":4,"instances":0,"place":"c353ca5a015adda09ab79a4bcd51ac65cca128a2efade0a37de807dced9de0d7"},
+            {"name":"nebula-veils:teal","type":"Mesh","role":"host","hash":"3a87ad31351a239645c0768beeff7884258805d86375f7508798cb420e68fde6","vertices":4,"instances":0,"place":"6ad0267a11d9645514471248f89f88fc0deedcaf18fa873c718650c46e47685b"},
+            {"name":"nebula-veils:magenta-far-side","type":"Mesh","role":"host","hash":"cb56b0a5a53e7f591e6a93fdf54f9a29a7f5bac64f24a5c127df54c242f79dab","vertices":4,"instances":0,"place":"1b9bb79e1b327f429db7fc1bf7dd7cba463ebbda4fb298ca0fdc4b4b879e1b77"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":3,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":3,"hash":"b9fc7229bde33b0d4f610b454519f668a7fe22a72a28121366e885fb6799b1ac","placement":"59d6e8fa5cf467464b189d153042e8c5258cd263fc8c30e522ce167f7180ff11"},
+          "light": {"calls":3,"hash":"b9fc7229bde33b0d4f610b454519f668a7fe22a72a28121366e885fb6799b1ac","placement":"59d6e8fa5cf467464b189d153042e8c5258cd263fc8c30e522ce167f7180ff11"}
+        }
+      },
+      "L0.4": {
+        "id": "l0-shooting-star",
+        "page": {"state":"streak","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "9d0c6263c86851660c06ae5111fc4ab33895e0bded78f33454b29f19bf1b703a",
+          "placement": "c6d55580e0e658c75678e03f4c8aaa19a064d594c5f1161f8f2a6093a3475d67",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"shooting-star:streak","type":"Mesh","role":"host","hash":"f7e992c85d68b994797a6bc58d8278e48ca5ff8ff30172897f787e10da28a88c","vertices":4,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":0,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "streak": {"calls":0,"hash":"9d0c6263c86851660c06ae5111fc4ab33895e0bded78f33454b29f19bf1b703a","placement":"c6d55580e0e658c75678e03f4c8aaa19a064d594c5f1161f8f2a6093a3475d67"},
+          "streak-light": {"calls":0,"hash":"9d0c6263c86851660c06ae5111fc4ab33895e0bded78f33454b29f19bf1b703a","placement":"c6d55580e0e658c75678e03f4c8aaa19a064d594c5f1161f8f2a6093a3475d67"}
+        }
+      },
+      "L1.2": {
+        "id": "l1-galaxy-fog",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "3d9fd667c15c8e375c9a0c1e531d44e35ec746cbb2d20afb1b08d90bc13def10",
+          "placement": "b55574dc1aab1d9a38ef391b97bdd55d7c4c98a5c225b9a7cf4270566adbbb32",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"galaxy-fog:card-0","type":"Mesh","role":"host","hash":"bca875fb3323c388e2508d7a816f070bf9a0d1de6e58eaf4ecb81c47e828387a","vertices":2093,"instances":0,"place":"14605022f58ffd297a41bb736ab362f2cf5d69aeb4b2f5c0a0bd53f079ef390b"},
+            {"name":"galaxy-fog:card-1","type":"Mesh","role":"host","hash":"bca875fb3323c388e2508d7a816f070bf9a0d1de6e58eaf4ecb81c47e828387a","vertices":2093,"instances":0,"place":"ed163361864f3a6a771fa9e885ca3fe8a4e793933394ff6d109cdd613e7f46e5"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":2,"hash":"3d9fd667c15c8e375c9a0c1e531d44e35ec746cbb2d20afb1b08d90bc13def10","placement":"b55574dc1aab1d9a38ef391b97bdd55d7c4c98a5c225b9a7cf4270566adbbb32"},
+          "light": {"calls":2,"hash":"3d9fd667c15c8e375c9a0c1e531d44e35ec746cbb2d20afb1b08d90bc13def10","placement":"b55574dc1aab1d9a38ef391b97bdd55d7c4c98a5c225b9a7cf4270566adbbb32"}
+        }
+      },
+      "L1.3": {
+        "id": "l1-ambient-glow",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "578a044fba2a77c61edec2148d8a5a310074781534306b6eacdbdcef88aac744",
+          "placement": "083e322228d8e3c0402470dc4e9b85645d348a72e5d868f720267ae413ae9676",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"ambient-glow:floor","type":"Mesh","role":"host","hash":"6aff5f3cb598bfda285bb2863afbecceb239d62f76f583eddc202296e76b7843","vertices":258,"instances":0,"place":"5c2e1f22bf624521d3b677f309862d0b88bf84e71ad414f46911dae32e58fadf"},
+            {"name":"ambient-glow:specimen","type":"InstancedMesh","role":"host","hash":"82cca864b4af1812d776c2a426ab39260dd4f940bbf76667a280eed04265dbc1","vertices":60,"instances":8,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":2,"hash":"578a044fba2a77c61edec2148d8a5a310074781534306b6eacdbdcef88aac744","placement":"083e322228d8e3c0402470dc4e9b85645d348a72e5d868f720267ae413ae9676"},
+          "light": {"calls":2,"hash":"578a044fba2a77c61edec2148d8a5a310074781534306b6eacdbdcef88aac744","placement":"083e322228d8e3c0402470dc4e9b85645d348a72e5d868f720267ae413ae9676"}
+        }
+      },
+      "L1.4": {
+        "id": "l1-rim-glow",
+        "page": {"state":"rest","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8",
+          "placement": "9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"rim-arch:body","type":"Mesh","role":"host","hash":"efc7a67e0650bffe63d5bc6d09d8f184ad4a1265ac68312500406228f649df24","vertices":13364,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"rim-arch:edge-line","type":"Mesh","role":"host","hash":"deeff0f4f83d9066c2611fc23c7b9d5f7d50356b19e1780f74b46e42f802849b","vertices":514,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "rest": {"calls":2,"hash":"80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8","placement":"9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b"},
+          "hover-t3": {"calls":2,"hash":"80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8","placement":"9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b"},
+          "hover-t0": {"calls":2,"hash":"80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8","placement":"9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b"},
+          "light": {"calls":2,"hash":"80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8","placement":"9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b"}
+        }
+      },
+      "L2.1": {
+        "id": "l2-tier-plate",
+        "page": {"state":"idle","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf",
+          "placement": "5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tier-plate T0","type":"Mesh","role":"host","hash":"994826ba28b4da7004c8f6e15fa5c9551496d0c8ebf0b604ef115131efeeda31","vertices":2868,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T1","type":"Mesh","role":"host","hash":"a1b922514c25d7724e6f4e552240bd0e0d53a59fbf1105aec662e7550f4588c5","vertices":3300,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T2","type":"Mesh","role":"host","hash":"63b0ef093e84a5c80c6cccda482f794c876c9d645c75d7021200d4912fa8334f","vertices":2076,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T3","type":"Mesh","role":"host","hash":"5d964e6c4acf829575157cb2275dfca5f65abf149d5903c87eab1d0293d09fec","vertices":4668,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T4","type":"Mesh","role":"host","hash":"b8d907b92c22346bd29c4ba037e528d30eac10ae94c8093bfe5b10ae40c5b556","vertices":2580,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T5","type":"Mesh","role":"host","hash":"183fd78202153f4b1deb8a52227d95bb92a5cfd747c3573af79624d9f5ec2f74","vertices":2652,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T6","type":"Mesh","role":"host","hash":"b1c191612ad1741e14cc9029fe2d9bd5f374ce1bdcb1c0b5a4788c1b351e7d51","vertices":2868,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T7","type":"Mesh","role":"host","hash":"19c0d7153b757d175a5ace59050248b504de4fce4095778997740b747d31526d","vertices":1356,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate notes","type":"Mesh","role":"host","hash":"c597032d855f38e3941bb1f7affa9c654f017e49f050066682ea59fb3f7674a5","vertices":852,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":9,"textures":0},
+        "materials": 9,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":9,"hash":"3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf","placement":"5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad"},
+          "hover": {"calls":9,"hash":"3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf","placement":"5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad"},
+          "focused": {"calls":9,"hash":"3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf","placement":"5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad"},
+          "dimmed": {"calls":9,"hash":"3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf","placement":"5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad"}
+        }
+      },
+      "L2.2": {
+        "id": "l2-meander-border",
+        "page": {"state":"idle","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "ad3da8692cb6ce302a8aab96de910024ab9305ab1da7f934b2a2c1667113dfbb",
+          "placement": "f17325176b3317268393a9e96446ab5aa0b06b462b29eb17d577a30c22d09f2e",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"meander-border:strips","type":"Mesh","role":"host","hash":"ecb45e46f71d4b90ede478aa5a71c44cc811038ef522d06c51fc4109e8bc424e","vertices":72,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":1},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":1,"hash":"ad3da8692cb6ce302a8aab96de910024ab9305ab1da7f934b2a2c1667113dfbb","placement":"f17325176b3317268393a9e96446ab5aa0b06b462b29eb17d577a30c22d09f2e"},
+          "focused": {"calls":1,"hash":"ad3da8692cb6ce302a8aab96de910024ab9305ab1da7f934b2a2c1667113dfbb","placement":"f17325176b3317268393a9e96446ab5aa0b06b462b29eb17d577a30c22d09f2e"}
+        }
+      },
+      "L2.3": {
+        "id": "l2-sigil-ring",
+        "page": {"state":"idle","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "b1c32dd9fc3c5f9cc426f00eb0ec85cb9cb53df1bf773ae93db188b491d3599e",
+          "placement": "2be0f64f3ef9f6306433cc52e0f34876128502b20f48843aa1a6b26499cde366",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"sigil-ring:bezel","type":"Mesh","role":"host","hash":"8d2bc789950db0b449af710f1b5785ad2bffc2273a00cb1f14e38069ae0c600f","vertices":514,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"sigil-ring:glyphs","type":"InstancedMesh","role":"host","hash":"8b1e60cab84392c5cb98e9b28f3cc01b9f96e3b1552c64981bf57369725b8311","vertices":4,"instances":16,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":1},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":2,"hash":"b1c32dd9fc3c5f9cc426f00eb0ec85cb9cb53df1bf773ae93db188b491d3599e","placement":"2be0f64f3ef9f6306433cc52e0f34876128502b20f48843aa1a6b26499cde366"},
+          "hover": {"calls":2,"hash":"b1c32dd9fc3c5f9cc426f00eb0ec85cb9cb53df1bf773ae93db188b491d3599e","placement":"2be0f64f3ef9f6306433cc52e0f34876128502b20f48843aa1a6b26499cde366"},
+          "focused": {"calls":2,"hash":"b1c32dd9fc3c5f9cc426f00eb0ec85cb9cb53df1bf773ae93db188b491d3599e","placement":"2be0f64f3ef9f6306433cc52e0f34876128502b20f48843aa1a6b26499cde366"}
+        }
+      },
+      "L3.1": {
+        "id": "l3-authority-rings",
+        "page": {"state":"rest","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "60368f365d4db880c03b84181e4107f990774e012816be25f5c4f19b07539962",
+          "placement": "2f6e38e2e0a6a22d42b139fc3946d1909b7cde1f5f50015b32ae452078317f99",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"authority-rings:engraving","type":"LineSegments","role":"host","hash":"866892145c0eb204f10f32d8983888e766d2805161d5d630856e32ac4ccf734f","vertices":3576,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "rest": {"calls":1,"hash":"60368f365d4db880c03b84181e4107f990774e012816be25f5c4f19b07539962","placement":"2f6e38e2e0a6a22d42b139fc3946d1909b7cde1f5f50015b32ae452078317f99"},
+          "focus-tier": {"calls":1,"hash":"60368f365d4db880c03b84181e4107f990774e012816be25f5c4f19b07539962","placement":"2f6e38e2e0a6a22d42b139fc3946d1909b7cde1f5f50015b32ae452078317f99"},
+          "focus-node": {"calls":1,"hash":"60368f365d4db880c03b84181e4107f990774e012816be25f5c4f19b07539962","placement":"2f6e38e2e0a6a22d42b139fc3946d1909b7cde1f5f50015b32ae452078317f99"}
+        }
+      },
+      "L3.2": {
+        "id": "l3-orbit-halos",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "f57dc6e25efee5759a1e74f7f389c8459c7da55e81271cccaa16caf54b631987",
+          "placement": "d62c6ef83c1009a9296028c481bcd8e5e58f1c19f73c5187de25f3ee7fe219ed",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"orbit-halos:dots","type":"Points","role":"host","hash":"0b192bc93e1df39dbd618ac8379a34660e29a9ba2c6c1678a43ca385ff933062","vertices":510,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":1,"hash":"f57dc6e25efee5759a1e74f7f389c8459c7da55e81271cccaa16caf54b631987","placement":"d62c6ef83c1009a9296028c481bcd8e5e58f1c19f73c5187de25f3ee7fe219ed"},
+          "light": {"calls":1,"hash":"f57dc6e25efee5759a1e74f7f389c8459c7da55e81271cccaa16caf54b631987","placement":"d62c6ef83c1009a9296028c481bcd8e5e58f1c19f73c5187de25f3ee7fe219ed"}
+        }
+      },
+      "L3.3": {
+        "id": "l3-centre-boundary",
+        "page": {"state":"dark","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "fedf0b4de102d532f19e6a89d7b1d9ac660f03fcb99f38e502a331d861b6dc51",
+          "placement": "cc67caba5c6057edb61a6e457cc08ee43d3ea7fc9026c57c865e94a1ccc89891",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"centre-boundary:hairline","type":"LineLoop","role":"host","hash":"ebe1265dbe706df3dc09ef5556db0b2d407754dd2b8afa4d5e4ba87dfba293cf","vertices":512,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "dark": {"calls":1,"hash":"fedf0b4de102d532f19e6a89d7b1d9ac660f03fcb99f38e502a331d861b6dc51","placement":"cc67caba5c6057edb61a6e457cc08ee43d3ea7fc9026c57c865e94a1ccc89891"},
+          "light": {"calls":1,"hash":"fedf0b4de102d532f19e6a89d7b1d9ac660f03fcb99f38e502a331d861b6dc51","placement":"cc67caba5c6057edb61a6e457cc08ee43d3ea7fc9026c57c865e94a1ccc89891"}
+        }
+      },
+      "L3.4": {
+        "id": "l3-galaxy-centre",
+        "page": {"state":"empty","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "added": {"geometries":0,"textures":0},
+        "materials": 0,
+        "reportsLook": false,
+        "states": {"empty":{"calls":0,"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe"}}
+      },
+      "L4.1": {
+        "id": "l4-cluster-cartouche",
+        "page": {"state":"lit","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0",
+          "placement": "87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"cluster-cartouches","type":"InstancedMesh","role":"host","hash":"c81c5834da6e9b5b9b5a4b8128bac017d24ef904ce0001888c40369b8b9caa5c","vertices":186,"instances":57,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "lit": {"calls":1,"hash":"3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0","placement":"87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056"},
+          "unlit": {"calls":1,"hash":"3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0","placement":"87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056"},
+          "hover": {"calls":1,"hash":"3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0","placement":"87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056"},
+          "focused": {"calls":1,"hash":"3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0","placement":"87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056"},
+          "dimmed": {"calls":1,"hash":"3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0","placement":"87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056"}
+        }
+      },
+      "L4.2": {
+        "id": "l4-constellation-arc",
+        "page": {"state":"rest","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "f8bc7660a93e9218d707a3a6fd58b8da8d9d8496b93ac126bec77fefb8cc68f0",
+          "placement": "4997574a9deee910ec614505cf07e68dc6536e2c19e202701b3e77581077f562",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"constellation-arcs","type":"Mesh","role":"host","hash":"7d7fc87fb0de17ee68e17d611c72999e8044b9c6159e62d62c0cccc95e87f847","vertices":694,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "rest": {"calls":1,"hash":"f8bc7660a93e9218d707a3a6fd58b8da8d9d8496b93ac126bec77fefb8cc68f0","placement":"4997574a9deee910ec614505cf07e68dc6536e2c19e202701b3e77581077f562"},
+          "focused": {"calls":1,"hash":"f8bc7660a93e9218d707a3a6fd58b8da8d9d8496b93ac126bec77fefb8cc68f0","placement":"4997574a9deee910ec614505cf07e68dc6536e2c19e202701b3e77581077f562"},
+          "star-focused": {"calls":1,"hash":"f8bc7660a93e9218d707a3a6fd58b8da8d9d8496b93ac126bec77fefb8cc68f0","placement":"4997574a9deee910ec614505cf07e68dc6536e2c19e202701b3e77581077f562"}
+        }
+      },
+      "L5.1": {
+        "id": "l5-tool-star",
+        "page": {"state":"mock","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "d3e1959b22301e6d4560a57c1d4e554b1707d38430366b4fd674c8e557f3a5eb",
+          "placement": "b123cfff135e070d877ce4b8acb5b5ad6dcb8cc1f20371c444e637d0efa27b0a",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"efd492d6ac7f0777f9443f9e83f02da32e82be45fce8abcddaa8c5f6ea0b3062","vertices":24,"instances":850,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"07945b414318a07d2eace605a8a23dd528c3cd37fdee3402b8a043cc5a1a44a3","vertices":12,"instances":39,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"8ce96108284ccc0d98fbac16f885569989b0e6ce628a49587df61f7dd9804215","vertices":24,"instances":2,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":3,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "mock": {"calls":3,"hash":"d3e1959b22301e6d4560a57c1d4e554b1707d38430366b4fd674c8e557f3a5eb","placement":"b123cfff135e070d877ce4b8acb5b5ad6dcb8cc1f20371c444e637d0efa27b0a"},
+          "hide": {"calls":3,"hash":"f7dec4f743336abda4a19810a789957f30cdb933ecca7f8125d00abcf8d24842","placement":"66dbfefdc2dbf95d37d81416fc9d1f53ef6c3f2e423cc1119d04f37a6aeb8f1e"},
+          "hover": {"calls":3,"hash":"fa431b41a232f5c070526bf20284a64a58ef732338b3e0a013f77d0273a03059","placement":"d66c6bfcad27ee4e5e269329af473eac0715e2b2206971c9c95cb597fdbcf475"},
+          "neighbourhood": {"calls":3,"hash":"679f52510bd650af1380fed1266215c7757796b5eb5f7b7d021ffb8eba937716","placement":"f13d771407ed9309f7cb569c33de694b8e369e840952bba24018b6dba2c05ccf"}
+        }
+      },
+      "L5.2": {
+        "id": "l5-need-glyph",
+        "page": {"state":"served","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa",
+          "placement": "e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"need-glyph:needs","type":"InstancedMesh","role":"host","hash":"7c740792d536078a3775f282d18b789a91c02f06de3f3c7b98185741daf6893d","vertices":408,"instances":33,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "served": {"calls":1,"hash":"5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa","placement":"e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e"},
+          "hollow": {"calls":1,"hash":"5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa","placement":"e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e"},
+          "filling": {"calls":1,"hash":"5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa","placement":"e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e"},
+          "filled": {"calls":1,"hash":"5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa","placement":"e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e"},
+          "hover": {"calls":1,"hash":"d106d0e21fca4bca74f60a794374769e5c072b03cf084c342d2e0c257ebd0bf3","placement":"d9c73fa4b541845dacf9a705d5ee2d91bcc822a6094916be64b37676eca647d3"},
+          "dimmed": {"calls":1,"hash":"5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa","placement":"e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e"}
+        }
+      },
+      "L5.3": {
+        "id": "l5-cluster-icon",
+        "page": {"state":"lit","view":"icon","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938",
+          "placement": "25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"cluster-cartouches","type":"InstancedMesh","role":"host","hash":"4230b9bcc5a0300c66d9e71211ee905259ca8a170ee677ef27b45ef85be6757f","vertices":186,"instances":1,"place":"33c1399f0db307cdbb9b30c1612329f9c2078282395c502c9bb74a05ef1d2eea"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "lit": {"calls":1,"hash":"e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938","placement":"25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393"},
+          "unlit": {"calls":1,"hash":"e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938","placement":"25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393"},
+          "hover": {"calls":1,"hash":"e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938","placement":"25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393"},
+          "focused": {"calls":1,"hash":"e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938","placement":"25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393"},
+          "dimmed": {"calls":1,"hash":"e8c3a86ebadb67c17b0b60b3ebccfb245bf9aef030ad486ce2909a29615b6938","placement":"25fde5a0e8488777cdc114225638a3f3d266999927ff89afbd5732ca2337f393"}
+        }
+      },
+      "L5.4": {
+        "id": "l5-tier-icon",
+        "page": {"state":"idle","view":"icon","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "a30b7ba06ac26bdcb132bc4cd5780c5958171e09a73ddc833de474112f2f6171",
+          "placement": "c7af9ef8a9966d495b26b13bf98f22d0e13884b3ceb13b7b67c7b46ffb3ceb27",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tier-plate T3","type":"Mesh","role":"host","hash":"5d964e6c4acf829575157cb2275dfca5f65abf149d5903c87eab1d0293d09fec","vertices":4668,"instances":0,"place":"a5dd178d856d1dee136db5f791873a70b3348f7e5f6004a4cbfc6a4c38f89cfa"},
+            {"name":"tier-icon:sigil","type":"InstancedMesh","role":"host","hash":"0002f3bd29d04dc8ddf8832efa6d8037563b0cc9e7e8306e68f9090d8a438966","vertices":4,"instances":2,"place":"a5dd178d856d1dee136db5f791873a70b3348f7e5f6004a4cbfc6a4c38f89cfa"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":1},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":2,"hash":"a30b7ba06ac26bdcb132bc4cd5780c5958171e09a73ddc833de474112f2f6171","placement":"c7af9ef8a9966d495b26b13bf98f22d0e13884b3ceb13b7b67c7b46ffb3ceb27"},
+          "hover": {"calls":2,"hash":"a30b7ba06ac26bdcb132bc4cd5780c5958171e09a73ddc833de474112f2f6171","placement":"c7af9ef8a9966d495b26b13bf98f22d0e13884b3ceb13b7b67c7b46ffb3ceb27"},
+          "focused": {"calls":2,"hash":"a30b7ba06ac26bdcb132bc4cd5780c5958171e09a73ddc833de474112f2f6171","placement":"c7af9ef8a9966d495b26b13bf98f22d0e13884b3ceb13b7b67c7b46ffb3ceb27"},
+          "dimmed": {"calls":2,"hash":"a30b7ba06ac26bdcb132bc4cd5780c5958171e09a73ddc833de474112f2f6171","placement":"c7af9ef8a9966d495b26b13bf98f22d0e13884b3ceb13b7b67c7b46ffb3ceb27"}
+        }
+      },
+      "L5.5": {
+        "id": "l5-free-note",
+        "page": {"state":"idle","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "5d5338da6a53495841907f97b35fc612bb9614731abadb25951d1ab27c3a1853",
+          "placement": "b4ba54118912c636ec4076dbbe4569eab6ab5cb783c702cb112c25e08560b1cd",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"free-note:notes","type":"InstancedMesh","role":"host","hash":"1f24c40e93d8b69afc8b7d4fc04af90af659ae07413bedf4f2dda6ddd7e2a429","vertices":192,"instances":7,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":1,"hash":"5d5338da6a53495841907f97b35fc612bb9614731abadb25951d1ab27c3a1853","placement":"b4ba54118912c636ec4076dbbe4569eab6ab5cb783c702cb112c25e08560b1cd"},
+          "hover": {"calls":1,"hash":"458d132e15aaee3a1b6ad14f863fe4497c7cebb39072cd048e12b69df85d1008","placement":"41a595e43c341c66fbccac7a21ed936a6df44d07096ee8896b9f16bff3c265c7"},
+          "focused": {"calls":1,"hash":"0bd4c02a55ff1bc8b0a23237d2c3d671ef9567944685610ea4a036551378a2e4","placement":"5a550e1a486aef823669baf44c058b9cc2519db268692683ec5855e7e601a7bc"},
+          "dimmed": {"calls":1,"hash":"5d5338da6a53495841907f97b35fc612bb9614731abadb25951d1ab27c3a1853","placement":"b4ba54118912c636ec4076dbbe4569eab6ab5cb783c702cb112c25e08560b1cd"}
+        }
+      },
+      "L6.1": {
+        "id": "l6-implemented",
+        "page": {"state":"implemented","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49",
+          "placement": "f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"2e6c48aeee84f1597035f713cd434562be9e7abe6295c59976bc753f332f38a1","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"0c19bdca7afb8afe357db5a864346aa349512fc5f23cb4d33223c5409f643795","vertices":12,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"36a56cb9ab5257abca26292fc5b2b21067a2521701b7987d7d1883ecea2fa792","vertices":24,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "implemented": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "ignite": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "raised": {"calls":2,"hash":"b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298","placement":"0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26"},
+          "catalogued": {"calls":1,"hash":"774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50","placement":"d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7"},
+          "faint": {"calls":1,"hash":"3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410","placement":"c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341"},
+          "hidden": {"calls":1,"hash":"e092c9d651fe971c1582ff16472cb97a5389b0c1269471f4be22c5def0695576","placement":"b4fab513764ba36de910dd91a7867acbf0b518550ec25b896dea0905040b5e46"},
+          "retired": {"calls":2,"hash":"def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d","placement":"6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9"},
+          "line-up": {"calls":3,"hash":"869f54a703f71532305b6ea48e594b862fd6fe68de695e1adb952051cd5fc6a9","placement":"10e5f34880b2dfa056737caabc1937eb8fafd2e188816f5593141d4c7d15a121"}
+        }
+      },
+      "L6.2": {
+        "id": "l6-raised",
+        "page": {"state":"raised","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298",
+          "placement": "0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"a1ccc2b6d8cb9ae4abc5f37c3123457d683c5eabfed5acb44e4f35f31c3df128","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"3a91da0347398728f24eedec21e9208c0c28013952275ea1cf77d6a79551e6f7","vertices":12,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"36a56cb9ab5257abca26292fc5b2b21067a2521701b7987d7d1883ecea2fa792","vertices":24,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "raised": {"calls":2,"hash":"b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298","placement":"0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26"},
+          "implemented": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "ignite": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "catalogued": {"calls":1,"hash":"774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50","placement":"d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7"},
+          "faint": {"calls":1,"hash":"3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410","placement":"c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341"},
+          "hidden": {"calls":1,"hash":"e092c9d651fe971c1582ff16472cb97a5389b0c1269471f4be22c5def0695576","placement":"b4fab513764ba36de910dd91a7867acbf0b518550ec25b896dea0905040b5e46"},
+          "retired": {"calls":2,"hash":"def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d","placement":"6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9"},
+          "line-up": {"calls":3,"hash":"869f54a703f71532305b6ea48e594b862fd6fe68de695e1adb952051cd5fc6a9","placement":"10e5f34880b2dfa056737caabc1937eb8fafd2e188816f5593141d4c7d15a121"}
+        }
+      },
+      "L6.3": {
+        "id": "l6-catalogued",
+        "page": {"state":"catalogued","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50",
+          "placement": "d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"f56fa7e934bd1d3575877ed2f91e6343776c13ce25d2ca2b19da78fef74bc7f5","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"0c19bdca7afb8afe357db5a864346aa349512fc5f23cb4d33223c5409f643795","vertices":12,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"36a56cb9ab5257abca26292fc5b2b21067a2521701b7987d7d1883ecea2fa792","vertices":24,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "catalogued": {"calls":1,"hash":"774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50","placement":"d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7"},
+          "implemented": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "ignite": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "raised": {"calls":2,"hash":"b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298","placement":"0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26"},
+          "faint": {"calls":1,"hash":"3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410","placement":"c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341"},
+          "hidden": {"calls":1,"hash":"e092c9d651fe971c1582ff16472cb97a5389b0c1269471f4be22c5def0695576","placement":"b4fab513764ba36de910dd91a7867acbf0b518550ec25b896dea0905040b5e46"},
+          "retired": {"calls":2,"hash":"def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d","placement":"6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9"},
+          "line-up": {"calls":3,"hash":"869f54a703f71532305b6ea48e594b862fd6fe68de695e1adb952051cd5fc6a9","placement":"10e5f34880b2dfa056737caabc1937eb8fafd2e188816f5593141d4c7d15a121"}
+        }
+      },
+      "L6.4": {
+        "id": "l6-faint",
+        "page": {"state":"faint","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410",
+          "placement": "c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"f9aaa5970b0ed05cb9432778a5ffd499bb5bf55bc942c7469ce24116c0c20e95","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"0c19bdca7afb8afe357db5a864346aa349512fc5f23cb4d33223c5409f643795","vertices":12,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"36a56cb9ab5257abca26292fc5b2b21067a2521701b7987d7d1883ecea2fa792","vertices":24,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "faint": {"calls":1,"hash":"3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410","placement":"c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341"},
+          "hidden": {"calls":1,"hash":"e092c9d651fe971c1582ff16472cb97a5389b0c1269471f4be22c5def0695576","placement":"b4fab513764ba36de910dd91a7867acbf0b518550ec25b896dea0905040b5e46"},
+          "implemented": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "ignite": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "raised": {"calls":2,"hash":"b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298","placement":"0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26"},
+          "catalogued": {"calls":1,"hash":"774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50","placement":"d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7"},
+          "retired": {"calls":2,"hash":"def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d","placement":"6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9"},
+          "line-up": {"calls":3,"hash":"869f54a703f71532305b6ea48e594b862fd6fe68de695e1adb952051cd5fc6a9","placement":"10e5f34880b2dfa056737caabc1937eb8fafd2e188816f5593141d4c7d15a121"}
+        }
+      },
+      "L6.5": {
+        "id": "l6-retired",
+        "page": {"state":"retired","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d",
+          "placement": "6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"9f20ac945fccae0f4131a68e7d1195ce4d9044dfb06f48c3826fb57422e9f206","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"0c19bdca7afb8afe357db5a864346aa349512fc5f23cb4d33223c5409f643795","vertices":12,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"15e7e5d63c1c6d90872a85903f5020237873be59f29db5992a3b328e38291922","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 3,
+        "reportsLook": false,
+        "states": {
+          "retired": {"calls":2,"hash":"def669303cf401dc26f1cd356a22540f441fd0f5d296ca510043e9cd0f9ae15d","placement":"6db12064118c561a19da9b84fde69b72bbc72e8ef9a09f7868cbb644c1c5bda9"},
+          "implemented": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "ignite": {"calls":1,"hash":"826e49eb44594f52a8b7e2173019757975848a4286ac5010aa7e0a3153322d49","placement":"f68e64c8946b471d0b7e662f71838934bc20e22da77fdccc2c6758d143345d5d"},
+          "raised": {"calls":2,"hash":"b2bba6019b778ae58d98dcc857fe5f262551f4ff6b57f7c502cda54d2b1a0298","placement":"0967156bbc53fd02c4579286f9ecdddd7f5a8b0d6b53eddf55351cca10d72e26"},
+          "catalogued": {"calls":1,"hash":"774672c29fe438044eb3f3998f2e9a5c85fe233430ca7df1bb20f3a22e6e0d50","placement":"d5a04ae915931c2d6020245a085b76683addc47382406e61b290ae195a89cdf7"},
+          "faint": {"calls":1,"hash":"3e6f11c501acbffde4ef4881636573a84518be4bf64b4cb670551f2c35bc7410","placement":"c93557b68d5352c50e2a31ee51e46710504f7a09a2c0084e5bb696bc5bdf4341"},
+          "hidden": {"calls":1,"hash":"e092c9d651fe971c1582ff16472cb97a5389b0c1269471f4be22c5def0695576","placement":"b4fab513764ba36de910dd91a7867acbf0b518550ec25b896dea0905040b5e46"},
+          "line-up": {"calls":3,"hash":"869f54a703f71532305b6ea48e594b862fd6fe68de695e1adb952051cd5fc6a9","placement":"10e5f34880b2dfa056737caabc1937eb8fafd2e188816f5593141d4c7d15a121"}
+        }
+      },
+      "L6.6": {
+        "id": "l6-in-attention",
+        "page": {"state":"attention","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "744a12c827b9fc62a6106872b10bd7eeca458e76305ebb7266df45fb77c8ad7a",
+          "placement": "a75bfb7cc15d700c03bfa1baa264b2d71a071793eb4de7bcfade7a75db848c20",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"a1ccc2b6d8cb9ae4abc5f37c3123457d683c5eabfed5acb44e4f35f31c3df128","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"liveness:attention","type":"InstancedMesh","role":"host","hash":"ea63107f30dc5a127feaa9a77e09e076791bf5191a45836684e7a40cae419279","vertices":48,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "attention": {"calls":2,"hash":"744a12c827b9fc62a6106872b10bd7eeca458e76305ebb7266df45fb77c8ad7a","placement":"a75bfb7cc15d700c03bfa1baa264b2d71a071793eb4de7bcfade7a75db848c20"},
+          "line-up": {"calls":4,"hash":"3c673fc3bf234489d958b281aa567ebeaaa661ba8b30021acdd865ad9d6f6e6c","placement":"389397156b13787f3ebbf98bfd09cb628ea698aeb28030566b7e0bbb4d3c17fa"},
+          "gate": {"calls":4,"hash":"0e143e88d4eb086abe848817ab9cc00bd11b5c57318f9b157188a9213b7f7c3c","placement":"267a34585403d90f150748700bf16d7a4088b1202bab2a0f3f9784e810f2734b"},
+          "mock": {"calls":4,"hash":"d899894cbdd9da02ae3dbb913239b935137355ca2234a0b2981d52ff567b8765","placement":"0a8940759659515befa5f9349eaf64e4626c46d779d070eac33eb06af04cf8df"}
+        }
+      },
+      "L6.7": {
+        "id": "l6-active",
+        "page": {"state":"active","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "080b60d7015fd379cca9c06500282be492945ba2dccdcc3b28941f1a09c3ece0",
+          "placement": "915ba1ae8b5f9f57b11d0afd1168722a9035e9324d749dfbec1befe2e269c0eb",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"a1ccc2b6d8cb9ae4abc5f37c3123457d683c5eabfed5acb44e4f35f31c3df128","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"liveness:active","type":"InstancedMesh","role":"host","hash":"84e072e37d347996d3fb600e1859ecb2697e55451e098edd1c5b65a866393936","vertices":511,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "active": {"calls":2,"hash":"080b60d7015fd379cca9c06500282be492945ba2dccdcc3b28941f1a09c3ece0","placement":"915ba1ae8b5f9f57b11d0afd1168722a9035e9324d749dfbec1befe2e269c0eb"},
+          "line-up": {"calls":4,"hash":"3c673fc3bf234489d958b281aa567ebeaaa661ba8b30021acdd865ad9d6f6e6c","placement":"389397156b13787f3ebbf98bfd09cb628ea698aeb28030566b7e0bbb4d3c17fa"},
+          "gate": {"calls":4,"hash":"0e143e88d4eb086abe848817ab9cc00bd11b5c57318f9b157188a9213b7f7c3c","placement":"267a34585403d90f150748700bf16d7a4088b1202bab2a0f3f9784e810f2734b"},
+          "mock": {"calls":4,"hash":"d899894cbdd9da02ae3dbb913239b935137355ca2234a0b2981d52ff567b8765","placement":"0a8940759659515befa5f9349eaf64e4626c46d779d070eac33eb06af04cf8df"}
+        }
+      },
+      "L6.8": {
+        "id": "l6-idle",
+        "page": {"state":"idle","view":"close","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "2469287d96c519e7557b03fdd1d980fa757bc72c01fc1c350df2c49f34e10687",
+          "placement": "dfd72f0095df877d653c8666b96711fd444dcfec08bc0face5a47ba28a96a857",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"a1ccc2b6d8cb9ae4abc5f37c3123457d683c5eabfed5acb44e4f35f31c3df128","vertices":24,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"liveness:idle","type":"InstancedMesh","role":"host","hash":"c813dff0bee72c1361ddeb711f1757c1d793f9dfc1d94a6b393fe038be2cd4b0","vertices":4,"instances":10,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "idle": {"calls":2,"hash":"2469287d96c519e7557b03fdd1d980fa757bc72c01fc1c350df2c49f34e10687","placement":"dfd72f0095df877d653c8666b96711fd444dcfec08bc0face5a47ba28a96a857"},
+          "line-up": {"calls":4,"hash":"3c673fc3bf234489d958b281aa567ebeaaa661ba8b30021acdd865ad9d6f6e6c","placement":"389397156b13787f3ebbf98bfd09cb628ea698aeb28030566b7e0bbb4d3c17fa"},
+          "gate": {"calls":4,"hash":"0e143e88d4eb086abe848817ab9cc00bd11b5c57318f9b157188a9213b7f7c3c","placement":"267a34585403d90f150748700bf16d7a4088b1202bab2a0f3f9784e810f2734b"},
+          "mock": {"calls":4,"hash":"d899894cbdd9da02ae3dbb913239b935137355ca2234a0b2981d52ff567b8765","placement":"0a8940759659515befa5f9349eaf64e4626c46d779d070eac33eb06af04cf8df"}
+        }
+      },
+      "L7.1": {
+        "id": "l7-serve-arcs",
+        "page": {"state":"base","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "e41d4691859e605087149a2bbcabf9992becee9d1a4f777c20bcf24b34a4c5a4",
+          "placement": "cc0f5779b51f037627276f8d2b54f897670d4a15d42a181c5a9997811e4d03ab",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"serve-arcs","type":"Mesh","role":"host","hash":"5afb8e718618804a27cac9b9305d33a088cd2a996fe1c8dc6eedc4d15944b31d","vertices":720,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "base": {"calls":1,"hash":"e41d4691859e605087149a2bbcabf9992becee9d1a4f777c20bcf24b34a4c5a4","placement":"cc0f5779b51f037627276f8d2b54f897670d4a15d42a181c5a9997811e4d03ab"},
+          "focused": {"calls":1,"hash":"e41d4691859e605087149a2bbcabf9992becee9d1a4f777c20bcf24b34a4c5a4","placement":"cc0f5779b51f037627276f8d2b54f897670d4a15d42a181c5a9997811e4d03ab"}
+        }
+      },
+      "L7.2": {
+        "id": "l7-focus-beams",
+        "page": {"state":"tool","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "c2916ac18e48ef704d36725de23d94e346dc7c30f26cd1e9519516fdc37088d5",
+          "placement": "e9b80d44e1d84c72a7e9ea53ab673d18fcc0664641ffaf4afa79c1214a3fc2f6",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"two-hop beams","type":"Mesh","role":"host","hash":"dfa149db63de320d3d37e6c6fca9bf0d43a95c403bb9cfae5ef502e9c4285357","vertices":1500,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"one-hop beams","type":"Mesh","role":"host","hash":"d1eedf317e135061701dd816af3e966bd92133b8bc02bf994316d75bbf4d9686","vertices":210,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "added": {"geometries":2,"textures":0},
+        "materials": 2,
+        "reportsLook": false,
+        "states": {
+          "tool": {"calls":2,"hash":"c2916ac18e48ef704d36725de23d94e346dc7c30f26cd1e9519516fdc37088d5","placement":"e9b80d44e1d84c72a7e9ea53ab673d18fcc0664641ffaf4afa79c1214a3fc2f6"},
+          "need": {"calls":2,"hash":"2d21ad3fc98de238430f56b1856316aea206b11a3bbdccc42ed851f7630b083e","placement":"aca10c97162cc2db0267060762acf2613441098e87123c05394ed7d12601622e"},
+          "cluster": {"calls":2,"hash":"b3c0be226550b162d6868c6d8aeb4f509213a079a03d0d618a0c7bd9a311909e","placement":"ace2de8d6ae4c425a760714cd7d9a7ac1978d99fbcdfc70b2ca5b4cf46c2fc9f"}
+        }
+      },
+      "L7.3": {
+        "id": "l7-constellation-ribbons",
+        "page": {"state":"rest","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f",
+          "placement": "48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"constellation-ribbons","type":"Mesh","role":"host","hash":"f70baad3815579e966f20d589da895b9f5add726ef31c95863300628977f633a","vertices":4400,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "rest": {"calls":1,"hash":"f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f","placement":"48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe"},
+          "cluster": {"calls":1,"hash":"f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f","placement":"48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe"},
+          "tool": {"calls":1,"hash":"f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f","placement":"48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe"},
+          "tier": {"calls":1,"hash":"f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f","placement":"48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe"}
+        }
+      },
+      "L8.1": {
+        "id": "l8-hover-reticle",
+        "page": {"state":"star","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93",
+          "placement": "595205a477b6bba771b993d17b9330a4eee55018b99b3b988ea5f0e685bb2fa9",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"hover-reticle:brackets","type":"Mesh","role":"host","hash":"67a3333992268a0087239f66ec9b7e44d2ad8334acc8f2412dc55c215315eed1","vertices":32,"instances":0,"place":"89e48031f7b43a080689656584cda0ee714a990aa2a6fa354fb36cba65ff4430"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "star": {"calls":1,"hash":"479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93","placement":"595205a477b6bba771b993d17b9330a4eee55018b99b3b988ea5f0e685bb2fa9"},
+          "need": {"calls":1,"hash":"479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93","placement":"b6536736d6a7a6323c03997677e82e3f55b876b803a6ef456c1be76459127713"},
+          "cartouche": {"calls":1,"hash":"479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93","placement":"f6a0776a4da8a73821e593c9217b6180c2bd929f34d0c4af43121339f3f17beb"},
+          "plate": {"calls":1,"hash":"479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93","placement":"32a94c9d11ab759d032181a4b6c43befe1011142f5df7ff96f5545265a908d9f"},
+          "light": {"calls":1,"hash":"479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93","placement":"595205a477b6bba771b993d17b9330a4eee55018b99b3b988ea5f0e685bb2fa9"}
+        }
+      },
+      "L8.2": {
+        "id": "l8-focus-halo",
+        "page": {"state":"star","view":"panel","theme":"dark","tier":"high"},
+        "fingerprint": {
+          "hash": "ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678",
+          "placement": "5bdb3bd37aa18dd2d7148302dfb8667434eb6dfe30fcbd9e56282c50638f80e1",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"focus-halo:ring","type":"Mesh","role":"host","hash":"b6d10ebd1baf50bc7eafaa65683bef07117b0d83ea9f952e16ed3a7d282cf618","vertices":448,"instances":0,"place":"485d2df10f2cd065354ca7f0f5a1f20bf979e179f1577d3b4f702ecbb129b335"}],
+          "secondPasses": []
+        },
+        "added": {"geometries":1,"textures":0},
+        "materials": 1,
+        "reportsLook": false,
+        "states": {
+          "star": {"calls":1,"hash":"ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678","placement":"5bdb3bd37aa18dd2d7148302dfb8667434eb6dfe30fcbd9e56282c50638f80e1"},
+          "need": {"calls":1,"hash":"ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678","placement":"46e174ed489c0da0076e630e9ebcb4f342b3d01873bb83223039f1076d63d82b"},
+          "cartouche": {"calls":1,"hash":"ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678","placement":"0d3c70427360bbdeaf8700ee122351726d2d024995a1a8c5b91d1bcdfec5ba3d"},
+          "light": {"calls":1,"hash":"ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678","placement":"5bdb3bd37aa18dd2d7148302dfb8667434eb6dfe30fcbd9e56282c50638f80e1"}
+        }
+      }
+    }
+  },
+  "metaPage": {
+    "what": "The test-only build that draws every asset for real, whatever its approval (node scripts/build-meta.mjs --approve <every id with a version>). measure: linear relative luminance as displayed, over black, of the asset drawn alone, before bloom and the grade (metaPanel.measure).",
+    "viewport": [1440,900],
+    "region": [808,640],
+    "canvas": [806,604],
+    "fragment": "state=mock&theme=dark&tier=high",
+    "conditions": {"state":"mock","theme":"dark","tier":"high","tierFrom":"fragment","dpr":1,"reducedMotion":true},
+    "camera": {"distance":16.600000000000005,"polar":0.9000000000000002,"azimuth":0,"target":[0,0,0],"fov":30},
+    "assets": {
+      "L0.1": {
+        "fingerprint": {
+          "hash": "d2561548f7eefd8093deba5462b971bb7133ff2b6caf3d71327a385ac676d7da",
+          "placement": "73c68b143d3be2afd647f052a28a83a5e7b82169df014730b7e68cab7efc3bd7",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"void-backdrop:sphere","type":"Mesh","role":"host","hash":"39eecfee2b044da68288bedac176f569d0bfb7bae8186ff977187d113f2560e5","vertices":1225,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"void-backdrop:sphere","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"back","blending":"normal","transparent":false,"opacity":1,"depthTest":false,"depthWrite":false,"renderOrder":-1000,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"void-backdrop:sphere","uniforms":{"uDeep":"040309","uHorizon":"170f38","uGlow":"3b1f7a","uVignette":"010103","uHue":0,"uDetail":1,"uReveal":1}}],
+        "measure": {"max":0.01064,"p99":0.010229,"mean":0.006138,"coverage":0.439438,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L0.2": {
+        "fingerprint": {
+          "hash": "c55582f8a7878a560715ea79ded62904f3a1738bdc036cdcfe050449650fe9b4",
+          "placement": "f8f5de544c650ec619297a3dbe95d673d6f571115a3ed9821dd6b28b7b89f784",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"far-starfield:shell-far","type":"Points","role":"host","hash":"178d2af679462d028faeb242fc1a3749d834d4305d051de55b95fbd83474d432","vertices":3000,"instances":0,"place":"72bd302e94d66e02bdcde74a2baf8b347f89b20b526d2978002cf0de17672d44"},
+            {"name":"far-starfield:shell-mid","type":"Points","role":"host","hash":"5f83967af52e5013afdf2128dc7cf8be8217222ec969041d1a5549839569456a","vertices":1900,"instances":0,"place":"7365093f14516f316636900b1c0f34308ccd57ea2f732c0ea2042dc87ffdcbb1"},
+            {"name":"far-starfield:shell-near","type":"Points","role":"host","hash":"187f4104cc82250df50ff70ede3d809bde3cd7eb22a7589704772fc6fdd6a4ef","vertices":1100,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"far-starfield:shell-far","type":"Points","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-900,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"far-starfield:shell-mid","type":"Points","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-899,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"far-starfield:shell-near","type":"Points","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-898,"onBloomLayer":false,"hasBloomSource":false}
+        ],
+        "uniforms": [
+          {"name":"far-starfield:shell-far","uniforms":{"uWhite":"eaf0ff","uCyan":"9fe8ff","uMagenta":"f3a6ff","uTime":0,"uTwinkle":0,"uScale":1,"uSize":2.4,"uBrightness":0.95}},
+          {"name":"far-starfield:shell-mid","uniforms":{"uWhite":"eaf0ff","uCyan":"9fe8ff","uMagenta":"f3a6ff","uTime":0,"uTwinkle":0,"uScale":1,"uSize":3,"uBrightness":1.1}},
+          {"name":"far-starfield:shell-near","uniforms":{"uWhite":"eaf0ff","uCyan":"9fe8ff","uMagenta":"f3a6ff","uTime":0,"uTwinkle":0,"uScale":1,"uSize":3.8,"uBrightness":1.3}}
+        ],
+        "measure": {"max":0.300178,"p99":0.200051,"mean":0.027004,"coverage":0.002214,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L0.3": {
+        "fingerprint": {
+          "hash": "b9fc7229bde33b0d4f610b454519f668a7fe22a72a28121366e885fb6799b1ac",
+          "placement": "59d6e8fa5cf467464b189d153042e8c5258cd263fc8c30e522ce167f7180ff11",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"nebula-veils:magenta","type":"Mesh","role":"host","hash":"79f86fbf5c89b5c2a7c871669a4b36abb98465a5abaabe877345b1b4464610b5","vertices":4,"instances":0,"place":"c353ca5a015adda09ab79a4bcd51ac65cca128a2efade0a37de807dced9de0d7"},
+            {"name":"nebula-veils:teal","type":"Mesh","role":"host","hash":"3a87ad31351a239645c0768beeff7884258805d86375f7508798cb420e68fde6","vertices":4,"instances":0,"place":"6ad0267a11d9645514471248f89f88fc0deedcaf18fa873c718650c46e47685b"},
+            {"name":"nebula-veils:magenta-far-side","type":"Mesh","role":"host","hash":"cb56b0a5a53e7f591e6a93fdf54f9a29a7f5bac64f24a5c127df54c242f79dab","vertices":4,"instances":0,"place":"1b9bb79e1b327f429db7fc1bf7dd7cba463ebbda4fb298ca0fdc4b4b879e1b77"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"nebula-veils:magenta","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-950,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"nebula-veils:teal","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-949,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"nebula-veils:magenta-far-side","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-948,"onBloomLayer":false,"hasBloomSource":false}
+        ],
+        "uniforms": [
+          {"name":"nebula-veils:magenta","uniforms":{"uColour":"b0228f","uAlpha":0.12,"uTime":0,"uSeed":1.7,"uAspect":1.6956521739130435}},
+          {"name":"nebula-veils:teal","uniforms":{"uColour":"127a86","uAlpha":0.12,"uTime":0,"uSeed":7.3,"uAspect":1.75}},
+          {"name":"nebula-veils:magenta-far-side","uniforms":{"uColour":"b0228f","uAlpha":0.12,"uTime":0,"uSeed":12.9,"uAspect":1.7647058823529411}}
+        ],
+        "measure": {"max":0.013357,"p99":0.011975,"mean":0.005579,"coverage":0.088944,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L0.4": {
+        "fingerprint": {
+          "hash": "9d0c6263c86851660c06ae5111fc4ab33895e0bded78f33454b29f19bf1b703a",
+          "placement": "c6d55580e0e658c75678e03f4c8aaa19a064d594c5f1161f8f2a6093a3475d67",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"shooting-star:streak","type":"Mesh","role":"host","hash":"f7e992c85d68b994797a6bc58d8278e48ca5ff8ff30172897f787e10da28a88c","vertices":4,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"shooting-star:streak","type":"Mesh","material":"ShaderMaterial","role":"host","visible":false,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-890,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"shooting-star:streak","uniforms":{"uWidth":0.0022,"uTrail":"cffbff","uHot":"eaf0ff","uFade":0,"uGlow":1.25}}],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L1.2": {
+        "fingerprint": {
+          "hash": "3d9fd667c15c8e375c9a0c1e531d44e35ec746cbb2d20afb1b08d90bc13def10",
+          "placement": "b55574dc1aab1d9a38ef391b97bdd55d7c4c98a5c225b9a7cf4270566adbbb32",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"galaxy-fog:card-0","type":"Mesh","role":"host","hash":"bca875fb3323c388e2508d7a816f070bf9a0d1de6e58eaf4ecb81c47e828387a","vertices":2093,"instances":0,"place":"14605022f58ffd297a41bb736ab362f2cf5d69aeb4b2f5c0a0bd53f079ef390b"},
+            {"name":"galaxy-fog:card-1","type":"Mesh","role":"host","hash":"bca875fb3323c388e2508d7a816f070bf9a0d1de6e58eaf4ecb81c47e828387a","vertices":2093,"instances":0,"place":"ed163361864f3a6a771fa9e885ca3fe8a4e793933394ff6d109cdd613e7f46e5"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"galaxy-fog:card-0","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":5,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"galaxy-fog:card-1","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":5,"onBloomLayer":false,"hasBloomSource":false}
+        ],
+        "uniforms": [{"name":"galaxy-fog:card-0","uniforms":{"uColour":"4a2d9a","uOpacity":0.3,"uBreath":1,"uDrift":0,"uSeed":3.7,"uS":0.01}},{"name":"galaxy-fog:card-1","uniforms":{"uColour":"4a2d9a","uOpacity":0.3,"uBreath":1,"uDrift":0,"uSeed":7.4,"uS":0.01}}],
+        "measure": {"max":0.02545,"p99":0.024117,"mean":0.016488,"coverage":0.352594,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L1.3": {
+        "fingerprint": {
+          "hash": "74cf1cd1bcb4b00e395c803c24faec542095569a89032b4a39f07a4e203890f9",
+          "placement": "a25a93396f4c73041a98311c7f758bc4e808553a0fb0e792e93418df52f9a4f4",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"ambient-glow:floor","type":"Mesh","role":"host","hash":"6aff5f3cb598bfda285bb2863afbecceb239d62f76f583eddc202296e76b7843","vertices":258,"instances":0,"place":"5c2e1f22bf624521d3b677f309862d0b88bf84e71ad414f46911dae32e58fadf"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"ambient-glow:floor","type":"Mesh","material":"MeshLambertMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":false,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"ambient-glow:floor","uniforms":{}}],
+        "measure": {"max":0.019092,"p99":0.019092,"mean":0.019037,"coverage":0.515385,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L1.4": {
+        "fingerprint": {
+          "hash": "80dd7403417bcc8c6dd7c3f1f68f0481b737e580b8f951bdcc2564220bd5a0a8",
+          "placement": "9b11be08586ff0a10994c8c7292008976c00617b7f4ba96ff74193cf331a885b",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"rim-arch:body","type":"Mesh","role":"host","hash":"efc7a67e0650bffe63d5bc6d09d8f184ad4a1265ac68312500406228f649df24","vertices":13364,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"rim-arch:edge-line","type":"Mesh","role":"host","hash":"deeff0f4f83d9066c2611fc23c7b9d5f7d50356b19e1780f74b46e42f802849b","vertices":514,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"rim-arch:body","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":false,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"rim-arch:edge-line","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":4,"onBloomLayer":true,"hasBloomSource":false}
+        ],
+        "uniforms": [{"name":"rim-arch:body","uniforms":{"uTint":"ffc94a","uHover":0,"uBody":"0b0b0c","uTop":"1a1b20","uSide":"101116","uRim":"414550","uRimLit":"777e8b","uSheen":"c9d2e3","uDetail":1}},{"name":"rim-arch:edge-line","uniforms":{"uTint":"ffc94a","uHover":0,"uLine":"8e9bb5","uPhase":0,"uLevel":0.45}}],
+        "measure": {"max":0.900172,"p99":0.260847,"mean":0.046675,"coverage":0.086327,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L2.1": {
+        "fingerprint": {
+          "hash": "3d46b771260786e40ba44fb36079da1d8f1827611c08500d2b5ef2ae6cc666cf",
+          "placement": "5f9273fadbfbac2a592e41a3839611d3443e730d4dad70a244e8b62d7592aaad",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"tier-plate T0","type":"Mesh","role":"host","hash":"994826ba28b4da7004c8f6e15fa5c9551496d0c8ebf0b604ef115131efeeda31","vertices":2868,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T1","type":"Mesh","role":"host","hash":"a1b922514c25d7724e6f4e552240bd0e0d53a59fbf1105aec662e7550f4588c5","vertices":3300,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T2","type":"Mesh","role":"host","hash":"63b0ef093e84a5c80c6cccda482f794c876c9d645c75d7021200d4912fa8334f","vertices":2076,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T3","type":"Mesh","role":"host","hash":"5d964e6c4acf829575157cb2275dfca5f65abf149d5903c87eab1d0293d09fec","vertices":4668,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T4","type":"Mesh","role":"host","hash":"b8d907b92c22346bd29c4ba037e528d30eac10ae94c8093bfe5b10ae40c5b556","vertices":2580,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T5","type":"Mesh","role":"host","hash":"183fd78202153f4b1deb8a52227d95bb92a5cfd747c3573af79624d9f5ec2f74","vertices":2652,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T6","type":"Mesh","role":"host","hash":"b1c191612ad1741e14cc9029fe2d9bd5f374ce1bdcb1c0b5a4788c1b351e7d51","vertices":2868,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate T7","type":"Mesh","role":"host","hash":"19c0d7153b757d175a5ace59050248b504de4fce4095778997740b747d31526d","vertices":1356,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"tier-plate notes","type":"Mesh","role":"host","hash":"c597032d855f38e3941bb1f7affa9c654f017e49f050066682ea59fb3f7674a5","vertices":852,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"tier-plate T0","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T1","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T2","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T3","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T4","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T5","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T6","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate T7","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"tier-plate notes","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false}
+        ],
+        "uniforms": [
+          {"name":"tier-plate T0","uniforms":{"uBase":"110e1f","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":0,"uA1":0.7625474582495854,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T1","uniforms":{"uBase":"17132a","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":0.7745474582495854,"uA1":1.6565986226427625,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T2","uniforms":{"uBase":"110e1f","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":1.6685986226427625,"uA1":2.2205919319726863,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T3","uniforms":{"uBase":"17132a","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":2.2325919319726863,"uA1":3.495916825490656,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T4","uniforms":{"uBase":"110e1f","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":3.507916825490656,"uA1":4.196485798984685,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T5","uniforms":{"uBase":"17132a","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":4.208485798984684,"uA1":4.91981738317273,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T6","uniforms":{"uBase":"110e1f","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":4.93181738317273,"uA1":5.705746146769323,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate T7","uniforms":{"uBase":"17132a","uEdge":"ffc94a","uHot":"ffe08a","uGlow":"2a1f5c","uA0":5.717746146769323,"uA1":6.059185307179585,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}},
+          {"name":"tier-plate notes","uniforms":{"uBase":"1b1220","uEdge":"f2dda0","uHot":"ffe08a","uGlow":"2a1f5c","uA0":6.071185307179585,"uA1":6.271185307179585,"uR0":0.7000000000000001,"uR1":4.4,"uHover":0,"uFocus":0,"uDim":0,"uSweep":-1,"uSheen":0,"uDetail":1,"uGlowLevel":1.25,"uShow":0,"uWash":0}}
+        ],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L2.2": {
+        "fingerprint": {
+          "hash": "ad3da8692cb6ce302a8aab96de910024ab9305ab1da7f934b2a2c1667113dfbb",
+          "placement": "f17325176b3317268393a9e96446ab5aa0b06b462b29eb17d577a30c22d09f2e",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"meander-border:strips","type":"Mesh","role":"host","hash":"ecb45e46f71d4b90ede478aa5a71c44cc811038ef522d06c51fc4109e8bc424e","vertices":72,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"meander-border:strips","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":2,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"meander-border:strips","uniforms":{"uGold":"c9a961","uGlowLevel":1.25,"uReveal":1}}],
+        "measure": {"max":0.117641,"p99":0.076043,"mean":0.032486,"coverage":0.040824,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L2.3": {
+        "fingerprint": {
+          "hash": "b1c32dd9fc3c5f9cc426f00eb0ec85cb9cb53df1bf773ae93db188b491d3599e",
+          "placement": "2be0f64f3ef9f6306433cc52e0f34876128502b20f48843aa1a6b26499cde366",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"sigil-ring:bezel","type":"Mesh","role":"host","hash":"8d2bc789950db0b449af710f1b5785ad2bffc2273a00cb1f14e38069ae0c600f","vertices":514,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"sigil-ring:glyphs","type":"InstancedMesh","role":"host","hash":"8b1e60cab84392c5cb98e9b28f3cc01b9f96e3b1552c64981bf57369725b8311","vertices":4,"instances":16,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"sigil-ring:bezel","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":2,"onBloomLayer":false,"hasBloomSource":false},
+          {"name":"sigil-ring:glyphs","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":3,"onBloomLayer":true,"hasBloomSource":false}
+        ],
+        "uniforms": [{"name":"sigil-ring:bezel","uniforms":{"uIvory":"e8dfc8","uGold":"b8924a","uNeon":"ffc23d","uR0":4.44,"uR1":4.84,"uReveal":1}},{"name":"sigil-ring:glyphs","uniforms":{"uIvory":"e8dfc8","uGold":"b8924a","uNeon":"ffc23d","uNeonLevel":3,"uReveal":1,"uBloomOnly":0}}],
+        "measure": {"max":0.836935,"p99":0.490024,"mean":0.080972,"coverage":0.029501,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L3.1": {
+        "fingerprint": {
+          "hash": "60368f365d4db880c03b84181e4107f990774e012816be25f5c4f19b07539962",
+          "placement": "2f6e38e2e0a6a22d42b139fc3946d1909b7cde1f5f50015b32ae452078317f99",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"authority-rings:engraving","type":"LineSegments","role":"host","hash":"866892145c0eb204f10f32d8983888e766d2805161d5d630856e32ac4ccf734f","vertices":3576,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"authority-rings:engraving","type":"LineSegments","material":"LineBasicMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":0.5,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false,"linewidth":1}],
+        "uniforms": [{"name":"authority-rings:engraving","uniforms":{}}],
+        "measure": {"max":0.348264,"p99":0.314468,"mean":0.114173,"coverage":0.02063,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L3.2": {
+        "fingerprint": {
+          "hash": "f57dc6e25efee5759a1e74f7f389c8459c7da55e81271cccaa16caf54b631987",
+          "placement": "d62c6ef83c1009a9296028c481bcd8e5e58f1c19f73c5187de25f3ee7fe219ed",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"orbit-halos:dots","type":"Points","role":"host","hash":"0b192bc93e1df39dbd618ac8379a34660e29a9ba2c6c1678a43ca385ff933062","vertices":510,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"orbit-halos:dots","type":"Points","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"orbit-halos:dots","uniforms":{"uColor":"9d8cff","uOpacity":0.6,"uCreep":0,"uOuterShare":-0.6,"uTwinkle":0,"uDetail":1,"uSize":2,"uPixelRatio":1}}],
+        "measure": {"max":0.716414,"p99":0.683515,"mean":0.134128,"coverage":0.00296,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L3.3": {
+        "fingerprint": {
+          "hash": "fedf0b4de102d532f19e6a89d7b1d9ac660f03fcb99f38e502a331d861b6dc51",
+          "placement": "cc67caba5c6057edb61a6e457cc08ee43d3ea7fc9026c57c865e94a1ccc89891",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"centre-boundary:hairline","type":"LineLoop","role":"host","hash":"ebe1265dbe706df3dc09ef5556db0b2d407754dd2b8afa4d5e4ba87dfba293cf","vertices":512,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"centre-boundary:hairline","type":"LineLoop","material":"LineBasicMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":0.42,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false,"linewidth":1}],
+        "uniforms": [{"name":"centre-boundary:hairline","uniforms":{}}],
+        "measure": {"max":0.272162,"p99":0.2391,"mean":0.142927,"coverage":0.000846,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L3.4": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L4.1": {
+        "fingerprint": {
+          "hash": "3f769ce37f8120a2a1014749ab2fa9b822d379af9c731ef6b137befed9be3ba0",
+          "placement": "87ec097e76318955253a9474eea18b63adeeda4acb8dccd154b55ae5a7816056",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"cluster-cartouches","type":"InstancedMesh","role":"host","hash":"c81c5834da6e9b5b9b5a4b8128bac017d24ef904ce0001888c40369b8b9caa5c","vertices":186,"instances":57,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"cluster-cartouches","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":false,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"cluster-cartouches","uniforms":{"uBody":"e62aa0","uDeep":"5a0640","uGarnet":"8a2468","uGarnetDeep":"2e0a22","uEdge":"ff9cd9","uGlintColour":"fff3f8","uFire":"ff4fb8","uTrace":1,"uTime":0,"uGlint":0,"uDetail":1}}],
+        "measure": {"max":1,"p99":0.450136,"mean":0.162661,"coverage":0.020839,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L4.2": {
+        "fingerprint": {
+          "hash": "f8bc7660a93e9218d707a3a6fd58b8da8d9d8496b93ac126bec77fefb8cc68f0",
+          "placement": "4997574a9deee910ec614505cf07e68dc6536e2c19e202701b3e77581077f562",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"constellation-arcs","type":"Mesh","role":"host","hash":"7d7fc87fb0de17ee68e17d611c72999e8044b9c6159e62d62c0cccc95e87f847","vertices":694,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"constellation-arcs","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-10,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"constellation-arcs","uniforms":{"uTint":"3a2c6e","uFocus":-1,"uAlpha":0.11,"uFocusAlpha":0.6}}],
+        "measure": {"max":0.004183,"p99":0.004183,"mean":0.004169,"coverage":0.062216,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L5.1": {
+        "fingerprint": {
+          "hash": "311e0c04c53373241cb85d6bd61facc976418a3e09750bff3a3d3aafc1d91c69",
+          "placement": "a0453b4516a7dca042328e669d8d0ba090fe88759dd90ca21a1b44d222f49da5",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"tool-star:stars","type":"InstancedMesh","role":"host","hash":"efd492d6ac7f0777f9443f9e83f02da32e82be45fce8abcddaa8c5f6ea0b3062","vertices":24,"instances":850,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"tool-star:stars","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"tool-star:stars","uniforms":{"uCore":"eaffd9","uHot":"d8ffb8","uEdge":"a6ff4d","uCatalogued":"4f6b45","uFaint":"344530","uRetired":"7d838f","uNeon":3,"uGlow":1.25,"uDetail":1,"uTime":0}}],
+        "measure": {"max":0.974971,"p99":0.959543,"mean":0.241625,"coverage":0.014457,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L5.2": {
+        "fingerprint": {
+          "hash": "5565baeef18013bf9cf14e356ca2d1e09b19c5ad2fbb7413acbdac79a56bbcaa",
+          "placement": "e21c6b9415033a21a7a00450daf39af80032c5b83936da2cbd63745cf6403f0e",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"need-glyph:needs","type":"InstancedMesh","role":"host","hash":"7c740792d536078a3775f282d18b789a91c02f06de3f3c7b98185741daf6893d","vertices":408,"instances":33,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"need-glyph:needs","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"need-glyph:needs","uniforms":{"uBody":"053361","uEdge":"1f8fff","uCore":"c9d6ff","uNeon":3,"uGlow":1.25,"uTime":0,"uDetail":0}}],
+        "measure": {"max":0.996226,"p99":0.992492,"mean":0.364904,"coverage":0.001364,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L5.3": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L5.4": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L5.5": {
+        "fingerprint": {
+          "hash": "a0fc78e44fc24612aa3edc939720d02ba083d75ab64317287b25a543fbfd6f70",
+          "placement": "9f6aa8f51e736d01582253a82eea100b8bcfc25dfa66facfd1814c158e0f0de1",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"free-note:notes","type":"InstancedMesh","role":"host","hash":"b3a404070286dce6504b9fadb167d57e68062a3e0c814cb830bde0895f66a084","vertices":192,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"free-note:notes","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"free-note:notes","uniforms":{"uPapyrus":"f2e4cc","uEdge":"f2b3c6","uNeon":3,"uGlow":1.25,"uTime":0,"uDetail":0}}],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.1": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.2": {
+        "fingerprint": {
+          "hash": "49270f8f96b16ce4c568c4e43fade78d088e2e31368c36a131130463f7eb0730",
+          "placement": "8cfcc8ccee44bf4894c7c1c41c794e2f3f070f4ece181b96926e52c069fe5c53",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"tool-star:pillars","type":"InstancedMesh","role":"host","hash":"07945b414318a07d2eace605a8a23dd528c3cd37fdee3402b8a043cc5a1a44a3","vertices":12,"instances":39,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"tool-star:pillars","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"tool-star:pillars","uniforms":{"uBeam":"9dff6e","uGlow":1.25,"uTime":0,"uShimmer":0}}],
+        "measure": {"max":0.799149,"p99":0.631572,"mean":0.113902,"coverage":0.000787,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.3": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.4": {
+        "fingerprint": {"hash":"01234566814cd2a2b3cd7c19c907964b4a4f018a19ec224788d9edb74d7376df","placement":"f4cb5ac23cf65274299eb7f23eaef93fb825a44678a6b0adaab77001936199fe","frame":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880","parts":[],"secondPasses":[]},
+        "materials": [],
+        "uniforms": [],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.5": {
+        "fingerprint": {
+          "hash": "ceebf4bdb61d72ea4311758b146b7502bd6fb40ea0a6b32f9149cdecc74e6641",
+          "placement": "8c1e267d199d6683fdfc63d2fe078c69a6f65875c19200161c3ee603f8bc8506",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"tool-star:strikes","type":"InstancedMesh","role":"host","hash":"8ce96108284ccc0d98fbac16f885569989b0e6ce628a49587df61f7dd9804215","vertices":24,"instances":2,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"tool-star:strikes","type":"InstancedMesh","material":"MeshBasicMaterial","role":"host","visible":true,"side":"front","blending":"normal","transparent":false,"opacity":1,"depthTest":true,"depthWrite":true,"renderOrder":0,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"tool-star:strikes","uniforms":{}}],
+        "measure": {"max":0.060402,"p99":0.060402,"mean":0.036118,"coverage":0.00001,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.6": {
+        "fingerprint": {
+          "hash": "c1b0c7e44a1dc484c16aa47fbeee5b0fc0ddba7a4f2f9f4e930c78290fdaa844",
+          "placement": "5a1b11bf403165289df065d7f807ab4b1f6be1c5cabcb1e4076dbe3791d1c5c9",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"liveness:attention","type":"InstancedMesh","role":"host","hash":"3cb4041f3711ffa7a3ed3b42b721cc5e7eff4b9c292064437060015616e6437c","vertices":48,"instances":1,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"liveness:attention","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":1,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"liveness:attention","uniforms":{"uColour":"ff2e7e","uNeon":3,"uGlow":1.25,"uTime":0,"uMotion":0,"uPeriod":1.2,"uDetail":1}}],
+        "measure": {"max":0.316499,"p99":0.316499,"mean":0.251883,"coverage":0.000074,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.7": {
+        "fingerprint": {
+          "hash": "81912f8cf88eb58c9de51521ef34641d5617b6a93311afa603ba2b126a7c5153",
+          "placement": "d908170e1a2de6cdcb155bd2fcdbaa88452bc52ebae4fa43346fbb26537cdc8f",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"liveness:active","type":"InstancedMesh","role":"host","hash":"271f887e549b3b1e4a264d47811cff9c2d1464b2e46f82014e68f55b2cc12d2f","vertices":511,"instances":5,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"liveness:active","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":1,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"liveness:active","uniforms":{"uColour":"29f0ff","uNeon":3,"uGlow":1.25,"uTime":0,"uMotion":0,"uPeriod":2,"uDetail":1}}],
+        "measure": {"max":0.797968,"p99":0.797968,"mean":0.669753,"coverage":0.000466,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L6.8": {
+        "fingerprint": {
+          "hash": "8a622a6613f7eaffa6ac7039964cfefaa1d69e214df0258bd1a324c370a0c764",
+          "placement": "d35e78f233efa0a1615064f0e2f6f2f1db09800ec2f2bf452a3e05456bbf9469",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"liveness:idle","type":"InstancedMesh","role":"host","hash":"c853dfd8f4dcd216807dee193a887b0f6a90b1ef333b82cea0c57ee8fc2b4161","vertices":4,"instances":1,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"liveness:idle","type":"InstancedMesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-1,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"liveness:idle","uniforms":{"uColour":"3fb8a4","uNeon":3,"uGlow":1.25,"uTime":0,"uMotion":0,"uPeriod":6,"uDetail":1}}],
+        "measure": {"max":0.245326,"p99":0.224642,"mean":0.066532,"coverage":0.000571,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L7.1": {
+        "fingerprint": {
+          "hash": "e41d4691859e605087149a2bbcabf9992becee9d1a4f777c20bcf24b34a4c5a4",
+          "placement": "cc0f5779b51f037627276f8d2b54f897670d4a15d42a181c5a9997811e4d03ab",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"serve-arcs","type":"Mesh","role":"host","hash":"5afb8e718618804a27cac9b9305d33a088cd2a996fe1c8dc6eedc4d15944b31d","vertices":720,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"serve-arcs","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":0,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"serve-arcs","uniforms":{"uColour":"8f6bff","uLevel":1.25,"uLitLevel":1.25,"uAlpha":0.55,"uLitAlpha":0.55,"uSoft":1.2,"uTime":0,"uPulse":0,"uFlow":0,"uGrow":1}}],
+        "measure": {"max":0.27345,"p99":0.208691,"mean":0.058652,"coverage":0.001177,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L7.2": {
+        "fingerprint": {
+          "hash": "5b79e60d5ece46750fd004cad60a758a71154937357aab595ed90d7d2bea8386",
+          "placement": "fda3c339f9112c3032662efe5042bc19506121f542561099105b4401d6e1a70b",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [
+            {"name":"two-hop beams","type":"Mesh","role":"host","hash":"37608d73f5cb5d823859a4741400b9920f764d660efc26fe722dcd411054beba","vertices":0,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"},
+            {"name":"one-hop beams","type":"Mesh","role":"host","hash":"37608d73f5cb5d823859a4741400b9920f764d660efc26fe722dcd411054beba","vertices":0,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}
+          ],
+          "secondPasses": []
+        },
+        "materials": [
+          {"name":"two-hop beams","type":"Mesh","material":"ShaderMaterial","role":"host","visible":false,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":1,"onBloomLayer":true,"hasBloomSource":false},
+          {"name":"one-hop beams","type":"Mesh","material":"ShaderMaterial","role":"host","visible":false,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":2,"onBloomLayer":true,"hasBloomSource":false}
+        ],
+        "uniforms": [
+          {"name":"two-hop beams","uniforms":{"uColour":"ff4fd8","uLevel":1.25,"uLitLevel":1.25,"uAlpha":0.4,"uLitAlpha":0.4,"uSoft":1.6,"uTime":0,"uPulse":0,"uFlow":0,"uGrow":1}},
+          {"name":"one-hop beams","uniforms":{"uColour":"3cf4ff","uLevel":3,"uLitLevel":3,"uAlpha":0.95,"uLitAlpha":0.95,"uSoft":1.1,"uTime":0,"uPulse":0,"uFlow":0,"uGrow":1}}
+        ],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L7.3": {
+        "fingerprint": {
+          "hash": "f0947f5c05e36bbd4588f1501339b226ecd9e1c22dd2d35596b0aa461cd48f8f",
+          "placement": "48c70d87b444499e89e49c94832b3c7d7c5db1e60456861da7ad9bb3bb19abbe",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"constellation-ribbons","type":"Mesh","role":"host","hash":"f70baad3815579e966f20d589da895b9f5add726ef31c95863300628977f633a","vertices":4400,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"constellation-ribbons","type":"Mesh","material":"ShaderMaterial","role":"host","visible":true,"side":"double","blending":"additive","transparent":true,"opacity":1,"depthTest":true,"depthWrite":false,"renderOrder":-1,"onBloomLayer":true,"hasBloomSource":false}],
+        "uniforms": [{"name":"constellation-ribbons","uniforms":{"uColour":"7a5cff","uLevel":1.25,"uLitLevel":2.25,"uAlpha":0.09,"uLitAlpha":0.6,"uSoft":2.2,"uTime":0,"uPulse":0,"uFlow":0,"uGrow":1}}],
+        "measure": {"max":0.088637,"p99":0.041404,"mean":0.013753,"coverage":0.044636,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L8.1": {
+        "fingerprint": {
+          "hash": "479ecf8a7d69961bd56603ab6ee49b3a8e0cfa148b4f22167ae55893e578ea93",
+          "placement": "fa8beaaae7d292049329326efdad99ca6cf151174cd57d9910e25bf70e40ffb5",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"hover-reticle:brackets","type":"Mesh","role":"host","hash":"67a3333992268a0087239f66ec9b7e44d2ad8334acc8f2412dc55c215315eed1","vertices":32,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"hover-reticle:brackets","type":"Mesh","material":"ShaderMaterial","role":"host","visible":false,"side":"double","blending":"normal","transparent":true,"opacity":1,"depthTest":false,"depthWrite":false,"renderOrder":20,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"hover-reticle:brackets","uniforms":{"uColour":"e6ffff","uOpacity":0,"uHalf":12,"uScale":1,"uThick":1.6}}],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      },
+      "L8.2": {
+        "fingerprint": {
+          "hash": "ad7a418650b313fc8b7172b2e2084b6061a0629d378e7353b6141c0587f5b678",
+          "placement": "b71a1b5ea1ee3f3a9e3156d3572ce460c513a05833392dd097f0f081f5cf80b3",
+          "frame": "9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880",
+          "parts": [{"name":"focus-halo:ring","type":"Mesh","role":"host","hash":"b6d10ebd1baf50bc7eafaa65683bef07117b0d83ea9f952e16ed3a7d282cf618","vertices":448,"instances":0,"place":"9d2cd0785dc4a132802eb8ee8b81cb5ede39ffd19c552c8219d84936cb3e6880"}],
+          "secondPasses": []
+        },
+        "materials": [{"name":"focus-halo:ring","type":"Mesh","material":"MeshBasicMaterial","role":"host","visible":false,"side":"double","blending":"normal","transparent":true,"opacity":0.92,"depthTest":false,"depthWrite":false,"renderOrder":19,"onBloomLayer":false,"hasBloomSource":false}],
+        "uniforms": [{"name":"focus-halo:ring","uniforms":{}}],
+        "measure": {"max":0,"p99":0,"mean":0,"coverage":0,"width":806,"height":604,"path":"composer"},
+        "look": null
+      }
+    },
+    "totals": {
+      "what": "metaPanel.totals(): one plain render of the scene at rest, without the composer's own passes",
+      "high": {"calls":38,"triangles":63766,"lines":2044,"points":6510,"geometries":39,"textures":21,"programs":29},
+      "low": {"calls":32,"triangles":59920,"lines":2044,"points":3510,"geometries":33,"textures":3,"programs":24}
+    },
+    "luminance": {"what":"metaPanel.measure() of the whole scene, before bloom and the grade","high":{"max":1,"p99":0.260847,"mean":0.034927,"coverage":0.909581,"width":806,"height":604,"path":"composer"},"low":{"max":1,"p99":0.298115,"mean":0.037924,"coverage":0.571699,"width":806,"height":604,"path":"canvas"}},
+    "bloomLayer": {
+      "layer": 11,
+      "objects": {
+        "L0.4": ["shooting-star:streak"],
+        "L1.4": ["rim-arch:edge-line"],
+        "L2.3": ["sigil-ring:glyphs"],
+        "L5.1": ["tool-star:stars"],
+        "L5.2": ["need-glyph:needs"],
+        "L5.5": ["free-note:notes"],
+        "L6.2": ["tool-star:pillars"],
+        "L6.6": ["liveness:attention"],
+        "L6.7": ["liveness:active"],
+        "L6.8": ["liveness:idle"],
+        "L7.1": ["serve-arcs"],
+        "L7.2": ["one-hop beams","two-hop beams"],
+        "L7.3": ["constellation-ribbons"]
+      },
+      "drawnAtRest": {"L1.4":["rim-arch:edge-line"],"L2.3":["sigil-ring:glyphs"],"L5.1":["tool-star:stars"],"L5.2":["need-glyph:needs"],"L5.5":["free-note:notes"],"L6.2":["tool-star:pillars"],"L6.6":["liveness:attention"],"L6.7":["liveness:active"],"L6.8":["liveness:idle"],"L7.1":["serve-arcs"],"L7.3":["constellation-ribbons"]}
+    },
+    "effects": {
+      "high": {
+        "tier": "high",
+        "source": "fragment",
+        "fellBack": null,
+        "budgetMs": 16.7,
+        "composer": {"passes":["RenderPass","EffectPass"],"effects":["ScanlineGradeEffect","LayerBloomEffect"]},
+        "bloom": {"approved":true,"on":true,"layer":11,"source":{"mask":2048,"calls":10,"passes":2,"layerMaskOnly":true}},
+        "grade": {"approved":true,"on":true,"settings":{"uScan":0.045,"uPeriod":3,"uFringe":0.0016,"uVignette":0.16}}
+      },
+      "low": {"tier":"low","source":"fragment","fellBack":null,"budgetMs":16.7,"composer":null,"bloom":{"approved":true,"on":false,"layer":11,"members":0,"source":null},"grade":{"approved":true,"on":false,"settings":null}},
+      "look": {
+        "bloom": {"threshold":0.5,"smoothing":0.15,"intensity":1.6},
+        "effects": {"high":{"bloom":true,"starShells":3,"nebula":true,"fogCards":2,"dustSprites":4000,"grade":true,"frameMs":16.7,"fallbackMs":50},"low":{"bloom":false,"starShells":1,"nebula":false,"fogCards":1,"dustSprites":1500,"grade":false,"frameMs":16.7,"fallbackMs":50}}
+      }
+    }
+  },
+  "stability": {
+    "what": "The fingerprint of every three.js asset on the meta page, read again and compared with #state=mock&theme=dark&tier=high at device pixel ratio 1.",
+    "load": {"what":"a second fresh page load","fragment":"state=mock&theme=dark&tier=high","dpr":1,"hash":"identical","placement":"identical","frame":"identical"},
+    "dpr": {"what":"device pixel ratio 2","fragment":"state=mock&theme=dark&tier=high","dpr":2,"hash":"identical","placement":"identical","frame":"identical"},
+    "tier": {"what":"the low tier","fragment":"state=mock&theme=dark&tier=low","dpr":1,"hash":"identical","placement":"differs: L0.2","frame":"identical"},
+    "theme": {"what":"the light theme","fragment":"state=mock&theme=light&tier=high","dpr":1,"hash":"identical","placement":"identical","frame":"identical"},
+    "assetPages": "identical: the first state of every asset, opened on two fresh pages, gave the same hash, placement and draw calls"
+  },
+  "varies": [
+    {
+      "code": "L0.2",
+      "id": "l0-far-starfield",
+      "field": "placement",
+      "across": ["tier"],
+      "reason": "A star shell is turned when it is drawn (onBeforeRender): it follows the camera's rotation by its own share (far 0.4, mid 0.2, near 0), which is the parallax. A shell that is not drawn keeps the rotation it was built with, the identity. The low tier draws the far shell only (look.effects.low.starShells = 1), so there the mid shell has not turned; the near shell follows by 0 and sits at the identity drawn or not. For the same reason the placement follows the camera: every reading here is at the camera's rest position.",
+      "measured": {"tier":{"partsWithAnotherPlace":["far-starfield:shell-mid"],"partsNotDrawn":["far-starfield:shell-mid","far-starfield:shell-near"],"placeOfPartsNotDrawn":"the identity"}}
+    }
+  ],
+  "probes": {
+    "readOnly": "On each of the five readings of the meta page, state(), motion(), effects() with its frame-time samples, assets() and, for every three.js asset, drawables(), drawn(), fingerprint() and materials() were the same before totals(), measure() and look() of every asset, after them, and two frames later.",
+    "totalsRepeatable": "On each of the five readings, totals() gave the same answer before and after the measures."
+  }
+}

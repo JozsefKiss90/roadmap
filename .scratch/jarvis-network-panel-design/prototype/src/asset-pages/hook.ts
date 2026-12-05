@@ -3,6 +3,7 @@
  * Read-only, but for `teardown`, which removes and disposes the asset once, for the dispose check.
  */
 import type { ApprovalStatus } from '../asset-meta.ts';
+import type { GeometryFingerprint, MaterialFacts } from '../fingerprint.ts';
 import type { PageSettings } from './fragment.ts';
 
 export interface MemoryCounts {
@@ -51,6 +52,16 @@ export interface AssetPageHook {
   worldRotations(): { name: string; quaternion: [number, number, number, number] }[];
   /** Removes the asset, calls its dispose(), draws two frames, and gives renderer.info.memory. */
   teardown(): Promise<MemoryCounts>;
+
+  // ticket 21: the measurement seam of the redesign, the same four as window.metaPanel gives per code
+  /** What the asset reports about itself (its group's userData.probe()), or null if it reports nothing. */
+  probe(): unknown;
+  /** The look report the asset gives of itself (the `look` field of its probe()), or null if it gives none. */
+  look(): unknown;
+  /** The geometry fingerprint of the asset's group (src/fingerprint.ts), or null while no asset is mounted. */
+  fingerprint(): GeometryFingerprint | null;
+  /** Every drawable's material and layer settings, read from the three.js objects (src/fingerprint.ts), or null while no asset is mounted. */
+  materials(): MaterialFacts[] | null;
 }
 
 declare global {
