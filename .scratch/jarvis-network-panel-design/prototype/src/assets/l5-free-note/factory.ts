@@ -13,13 +13,20 @@
  * Notes sit where the layout maths places them in the notes wedge (freeNotePositions), at STAR_Y plus
  * their y-spread plus the bob. `userData.ids` names the instances for picking; `group.userData.probe()`
  * reports what is drawn, read back from the instance buffers.
+ *
+ * The cyberspace redesign (v2, spec D12 and D14, family M05): facet edges of a fixed width on screen
+ * (the look's lookFacetEdge chunk) at the note's D12 index, and a quieter sheen. Every number of the
+ * look is in src/look/assets/l5-free-note.ts; the scroll and its bob are as they were.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, STAR_Y, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { billboardGlsl, edgeGlsl, facetedGeometry } from '../l5-need-glyph/facets.ts';
+import { emissionOf, facetEdgeGlsl } from '../../look/index.ts';
+import type { LookAuthor, PeakSpec } from '../../look/index.ts';
+import own from '../../look/assets/l5-free-note.ts';
+import { billboardGlsl, facetedGeometry } from '../l5-need-glyph/facets.ts';
 import { BOB, BOB_PERIOD, NOTE_SIZE, bobHeight, scrollFacets } from './form.ts';
 
 /** One free note: its place in the notes wedge and its y-spread. */
@@ -32,6 +39,7 @@ export interface FreeNoteProps extends AssetProps {
 /** What is drawn for one note, read back from the buffers. */
 export interface DrawnNote { id: string; at: Vec3; bob: number; scale: number; edge: number; opacity: number; dimmed: boolean }
 
+const L = own.params;
 const HIGHLIGHT = 1.35;
 const DIM = { opacity: 0.28, edge: 0.35 } as const;
 
@@ -56,23 +64,27 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   uniform vec3 uPapyrus;
   uniform vec3 uEdge;
-  uniform float uNeon;
-  uniform float uGlow;
+  uniform float uEdgeEmit;   // the edge's emission
+  uniform float uHighlight;  // the edge's lift when hovered, focused or legend-lit
+  uniform float uSheen;      // the sheen's amplitude
+  uniform vec3 uSheet;       // the papyrus: base, shaded share, lift when highlighted
+  uniform float uRoller;
+  uniform vec2 uEdgePx;      // the facet edge: core width and feather, in framebuffer pixels
   uniform float uTime;
   uniform float uDetail;
   varying vec3 vBary;
   varying vec3 vNormal;
   varying float vPart;
   varying vec3 vForm;
-  ${edgeGlsl}
+  ${facetEdgeGlsl}
   void main() {
     float shade = 0.4 + 0.6 * max(dot(normalize(vNormal), normalize(vec3(0.3, 0.8, 0.5))), 0.0);
-    float level = vForm.x * (1.0 + 0.5 * vForm.z);
+    float level = vForm.x * (1.0 + uHighlight * vForm.z);
     // a slow sheen along the edges, as if the papyrus caught the light as it bobs
-    float sheen = 1.0 + 0.12 * sin(uTime * 1.3 + vBary.x * 3.0) * uDetail;
-    vec3 body = vPart > 0.5 ? uEdge * 0.3 * shade : uPapyrus * (0.3 + 0.4 * shade) * (1.0 + 0.3 * vForm.z);
+    float sheen = 1.0 + uSheen * sin(uTime * 1.3 + vBary.x * 3.0) * uDetail;
+    vec3 body = vPart > 0.5 ? uEdge * uRoller * shade : uPapyrus * (uSheet.x + uSheet.y * shade) * (1.0 + uSheet.z * vForm.z);
     level *= sheen;
-    vec3 col = mix(body, uEdge * uNeon * level, edgeLine(vBary, 0.05));
+    vec3 col = mix(body, uEdge * uEdgeEmit * level, lookFacetEdge(vBary, uEdgePx.x, uEdgePx.y));
     gl_FragColor = vec4(col, vForm.y);
     #include <colorspace_fragment>
   }
@@ -101,7 +113,10 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   geometry.setAttribute('aForm', aForm);
   const uniforms = {
     uPapyrus: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() },
-    uNeon: { value: look.emissive.neon }, uGlow: { value: look.emissive.glow }, uTime: { value: 0 }, uDetail: { value: 1 },
+    uEdgeEmit: { value: emissionOf(L.edge) }, uHighlight: { value: L.highlight.value }, uSheen: { value: L.sheen.value * L.sheenScale.value },
+    uSheet: { value: new THREE.Vector3(L.sheetBase.value, L.sheetShade.value, L.sheetHighlight.value) }, uRoller: { value: L.roller.value },
+    uEdgePx: { value: new THREE.Vector2(L.edgeWidthPx.value, L.edgeFeatherPx.value) },
+    uTime: { value: 0 }, uDetail: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     name: 'free-note:scroll', uniforms, vertexShader: vertex, fragmentShader: fragment,
@@ -114,11 +129,17 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   mesh.frustumCulled = false;
   mesh.userData.ids = ids;
   mesh.layers.enable(look.layers.bloom);
+  // the edge keeps its width in CSS pixels: the shader measures in framebuffer pixels
+  mesh.onBeforeRender = (renderer) => {
+    uniforms.uEdgePx.value.set(L.edgeWidthPx.value, L.edgeFeatherPx.value).multiplyScalar(renderer.getPixelRatio());
+  };
   group.add(mesh);
 
+  let painted: Theme = props.theme;
   const setTheme = (theme: Theme) => {
-    uniforms.uPapyrus.value.copy(look.colour(theme, 'kindNoteCore'));
-    uniforms.uEdge.value.copy(look.colour(theme, 'kindNoteEdge'));
+    painted = theme;
+    uniforms.uPapyrus.value.copy(look.colour(theme, own.colours.sheet));
+    uniforms.uEdge.value.copy(look.colour(theme, own.colours.edge));
   };
   setTheme(props.theme);
 
@@ -170,6 +191,24 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
     notes: ids.map((id) => noteOf(id)!),
     legend: legend.report(),
   });
+
+  // The look report (spec D12): the facet edge is the scroll's brightest mark.
+  const edgePeak = (lift = 0): PeakSpec => ({ role: 'edge', colour: own.colours.edge, emission: emissionOf(L.edge) * (1 + lift), alpha: 1 });
+  look.report.attach(group, (): LookAuthor => ({
+    family: 'M05',
+    theme: painted,
+    colours: own.colours,
+    peak: edgePeak(),
+    states: { note: edgePeak() },
+    facts: {
+      edgeWidthPx: L.edgeWidthPx.value,
+      sheen: L.sheen.value * L.sheenScale.value,
+      highlighted: look.index(edgePeak(L.highlight.value)),
+      // the sheet at its brightest (lit face-on), as a share of the reference
+      sheet: look.index({ colour: own.colours.sheet, emission: L.sheetBase.value + L.sheetShade.value, alpha: 1 }),
+    },
+    passes: { 'free-note:notes': { lineWidthPx: L.edgeWidthPx.value } },
+  }));
 
   return {
     group,
