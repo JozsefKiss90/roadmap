@@ -1,12 +1,13 @@
 /**
- * L5.3 cluster-icon v2: a cluster's cut gem (L4.1 v2, changed by the owner, 2026-12-04, ticket 19)
- * as a standalone icon, for the live legend's Cluster entry (and, later, a hover thumbnail). Pure
- * three.js, no React, no DOM.
+ * L5.3 cluster-icon v3: a cluster's cut gem (L4.1 v3, the holographic obsidian of the cyberspace
+ * redesign, spec D7) as a standalone icon, for the live legend's Cluster entry (and, later, a hover
+ * thumbnail). Pure three.js, no React, no DOM.
  *
- * It is the L4.1 factory itself, given one tile, so the look, the states (unlit, lit, hover, focused,
- * dimmed) and the motion (the focus sweep, the sparkle over a lit gem) are L4.1's. The slot is
- * turned to face +z, centred on the origin and scaled so its long side is `size` world units, the
- * gem's culet on y = 0 and the gem rising above it. One draw call.
+ * It is the L4.1 factory itself, given one tile, so the look (both passes: the far facets seen
+ * through the stone, then the near ones), the states (unlit, lit, hover, focused, dimmed) and the
+ * motion (the focus sweep, the sparkle over a lit gem) are L4.1's. The slot is turned to face +z,
+ * centred on the origin and scaled so its long side is `size` world units, the gem's culet on y = 0
+ * and the gem rising above it. Two draw calls: the gem's back pass and its front pass.
  *
  * In the meta prototype the scene's clusters are L4.1's: this asset's composition line builds with
  * `sharedWith: 'L4.1'` and draws nothing there.
@@ -23,6 +24,12 @@ export interface ClusterIconProps extends AssetProps {
   lit?: boolean;
   /** The tile's long side, in world units (1 if not given). */
   size?: number;
+  /**
+   * Framebuffer pixels per CSS pixel where the renderer's own pixel ratio does not say it: the
+   * legend draws the icon into a cell larger than it shows it. The gem's edge lines keep their
+   * width in CSS pixels by it. Not given: the renderer's pixel ratio.
+   */
+  pixelScale?: number;
   /** Draws nothing: the clusters are drawn by the named asset (the meta prototype's L4.1). */
   sharedWith?: string;
 }
@@ -35,7 +42,7 @@ export const createClusterIcon: AssetFactory<ClusterIconProps> = (props, look) =
     return { group, update() {}, dispose() {} };
   }
   const c = props.cluster;
-  const tile = createClusterCartouche({ theme: props.theme, cartouches: [c], lit: props.lit === false ? [] : [c.id] }, look);
+  const tile = createClusterCartouche({ theme: props.theme, cartouches: [c], lit: props.lit === false ? [] : [c.id], pixelScale: props.pixelScale }, look);
   // turn the tile's centre direction onto +z, then bring its centre to the origin and scale it
   const turn = new THREE.Group();
   turn.name = 'cluster-icon:turn';

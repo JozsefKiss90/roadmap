@@ -18,8 +18,8 @@ const at = cartouches.find((c) => c.id === SHOWN)!.world;
 
 export const meta = defineAsset<ClusterCartoucheProps>({
   id: 'l4-cluster-cartouche',
-  version: 'v2',
-  status: 'approved',
+  version: 'v3',
+  status: 'in review',
   approvedVersion: 'v2',
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },
@@ -35,6 +35,6 @@ export const meta = defineAsset<ClusterCartoucheProps>({
     { name: 'rim', position: [at[0] * 1.45, 1.6, at[2] * 1.45], target: [at[0], 0, at[2]], fov: 40 },
     { name: 'top', position: [0, 16.6, 0.01], target: [0, 0, 0] },
   ],
-  budget: { calls: 1 },
+  budget: { calls: 2 },
   animated: true,
 });

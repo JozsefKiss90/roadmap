@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import type { AssetHandle, AssetState, NodeState, SharedLook, Theme } from '../contract.ts';
 import { resolveAsset } from '../registry.ts';
 import { ICON_TIER } from '../assets/l5-tier-icon/meta.ts';
+import clusterIconLook from '../look/assets/l5-cluster-icon.ts';
 import { resolveMode } from './compose.ts';
 
 /** Which icons each legend entry shows: raised and faint share their status's line, so two renders there. */
@@ -53,10 +54,17 @@ interface Recipe {
 const star = (status: 0 | 1 | 2, extra: Record<string, unknown> = {}) => ({ stars: [{ id: ID, a: 0, r: 0, spread: 0, status }], parts: ['stars'], raise: false, ...extra });
 const live = (kind: 'attention' | 'active' | 'idle', code: 1 | 2 | 3) => ({ stars: [{ id: ID, a: 0, r: 0, spread: 0, standing: true, status: 1, live: code }], kinds: [kind], withStars: true });
 
+/**
+ * The two-pass gem (L5.3, spec D7) draws its facet edges at a width in CSS pixels. This renderer's
+ * pixel ratio is 1 and the legend shows each cell smaller than it is drawn, so the gem is told the
+ * cell's real ratio: device pixels drawn per CSS pixel shown.
+ */
+const GEM_PIXEL_SCALE = clusterIconLook.params.legendCellPx.value / clusterIconLook.params.legendShownPx.value;
+
 const RECIPES: Readonly<Record<string, Recipe>> = {
   'L5.1': { factory: 'L5.1', draws: ['L5.1', 'L6.1'], props: star(1), node: { status: 1, live: 0 }, elev: 0.3 },
   'L5.2': { factory: 'L5.2', draws: ['L5.2'], props: { needs: [{ id: ID, a: 0, r: 0, spread: 0, served: true }] }, node: { status: 1, live: 0 }, elev: 0.25 },
-  'L5.3': { factory: 'L5.3', draws: ['L5.3'], props: { lit: true }, elev: 0.75 },
+  'L5.3': { factory: 'L5.3', draws: ['L5.3'], props: { lit: true, pixelScale: GEM_PIXEL_SCALE }, elev: 0.75 },
   'L5.4': { factory: 'L5.4', draws: ['L5.4'], state: { focus: ICON_TIER.wedge.id }, elev: 0.8 },
   'L5.5': { factory: 'L5.5', draws: ['L5.5'], props: { notes: [{ id: ID, a: 0, r: 0, spread: 0 }] }, elev: 0.25 },
   'L6.1': { factory: 'L6.1', draws: ['L5.1', 'L6.1'], props: star(1), node: { status: 1, live: 0 }, elev: 0.3 },
