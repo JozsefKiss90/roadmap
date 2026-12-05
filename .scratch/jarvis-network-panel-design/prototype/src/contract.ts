@@ -10,7 +10,9 @@
 import type * as THREE from 'three';
 import type { GLSL } from './look/glsl.ts';
 import type { MATERIALS, MATERIAL_RULES } from './look/materials.ts';
-import type { attachLook, lookPeak, lookReport, LuminanceMark, LuminanceRow, LUMINANCE_REF, measurePasses } from './look/report.ts';
+import type {
+  attachLook, lookPeak, lookReport, luminanceLimits, LuminanceMark, LuminanceRow, luminanceRow, LUMINANCE_REF, measurePasses, withinLuminance,
+} from './look/report.ts';
 
 export type Theme = 'light' | 'dark';
 export type EffectsTier = 'high' | 'low';
@@ -90,12 +92,17 @@ export interface SharedLook {
    * over the same for the implemented star's edge, which is 1.00. Read in the scene theme unless said.
    */
   index(mark: LuminanceMark, theme?: Theme): number;
-  /** The mark the index is measured against, and the D12 table as data. */
-  luminance: Readonly<{ ref: typeof LUMINANCE_REF; table: readonly LuminanceRow[] }>;
+  /**
+   * The mark the index is measured against, and the D12 table as data: `row` a row by its id,
+   * `limits` its target and range as plain indices, `within` whether an index sits inside its range.
+   */
+  luminance: Readonly<{
+    ref: typeof LUMINANCE_REF; table: readonly LuminanceRow[]; row: typeof luminanceRow; limits: typeof luminanceLimits; within: typeof withinLuminance;
+  }>;
   /**
    * The look report (src/look/report.ts): `attach` gives an asset's `userData.probe()` its `look`
-   * field; `build` makes a report now; `passes` measures the passes from the real three.js objects;
-   * `peak` resolves a stated peak's hex and index.
+   * field, computed on each call; `build` makes a report now; `passes` measures the passes from the
+   * real three.js objects; `peak` resolves a stated peak's hex and index.
    */
   report: Readonly<{ attach: typeof attachLook; build: typeof lookReport; passes: typeof measurePasses; peak: typeof lookPeak }>;
   /** Shared GLSL chunks (src/look/glsl.ts): the pixel-width line, Fresnel, the facet edge, the wireframe curves, the seeded hash. */

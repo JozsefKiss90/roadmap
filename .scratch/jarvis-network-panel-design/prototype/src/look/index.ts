@@ -14,7 +14,7 @@ import { GLSL } from './glsl.ts';
 import { BLOOM, EMISSIVE, LAYERS, SCENE_THEME } from './levels.ts';
 import { MATERIAL_RULES, MATERIALS } from './materials.ts';
 import { PALETTE } from './palette.ts';
-import { attachLook, lookPeak, lookReport, LUMINANCE_REF, LUMINANCE_TABLE, luminanceIndex, measurePasses } from './report.ts';
+import { attachLook, lookPeak, lookReport, LUMINANCE_REF, LUMINANCE_TABLE, luminanceIndex, luminanceLimits, luminanceRow, measurePasses, withinLuminance } from './report.ts';
 import { glyphCell, sharedTextures } from './textures.ts';
 
 export { CYBER_NAMES, PALETTE, PALETTE_GROUPS } from './palette.ts';
@@ -27,10 +27,10 @@ export { BLOOM, EMISSIVE, LAYERS, SCENE_THEME } from './levels.ts';
 export type { EmissiveLevel } from './levels.ts';
 export { cieLightness, hexToLinear, hexToSrgb, hueDistance, inGamut, lighterAtHue, luminance, oklab, oklabLightness, oklch, oklchToHex } from './oklab.ts';
 export type { Lighter, Oklch } from './oklab.ts';
-export { clampTo, emissionOf, emit, g, inRange, isParam, p, paramProblems, paramsOf, tuned, valueOf } from './param.ts';
+export { clampTo, emissionOf, emit, frozen, g, inRange, isParam, isTuned, p, paramProblems, paramsOf, paramTreeProblems, todayOf, tuned, valueOf } from './param.ts';
 export type { Emission, Param, Tuned } from './param.ts';
 export { ASSET_FAMILIES, defineAssetLook, familyOf, MATERIAL_RULES, MATERIALS } from './materials.ts';
-export type { AssetFamily, AssetLook, DepthRule, MaterialFamily } from './materials.ts';
+export type { AssetFamily, AssetLook, BlendRule, DepthRule, MaterialFamily } from './materials.ts';
 export {
   attachLook, FAMILY_IDS, linePathOf, lookPeak, lookReport, LUMINANCE_REF, LUMINANCE_TABLE, luminanceIndex, luminanceLimits, luminanceRow, luminanceRowsFor,
   measurePasses, withinLuminance,
@@ -72,7 +72,7 @@ export const look: SharedLook = {
   materials: MATERIALS,
   materialRules: MATERIAL_RULES,
   index: luminanceIndex,
-  luminance: { ref: LUMINANCE_REF, table: LUMINANCE_TABLE },
+  luminance: { ref: LUMINANCE_REF, table: LUMINANCE_TABLE, row: luminanceRow, limits: luminanceLimits, within: withinLuminance },
   report: { attach: attachLook, build: lookReport, passes: measurePasses, peak: lookPeak },
   glsl: GLSL,
 };

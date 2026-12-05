@@ -36,6 +36,7 @@ export interface LookPass {
   side: 'front' | 'back' | 'double';
   blending: 'normal' | 'additive';
   transparent: boolean;
+  /** The material's opacity, or the effective alpha its author states for a shader that sets its own. */
   opacity: number;
   depthTest: boolean;
   depthWrite: boolean;
@@ -52,6 +53,7 @@ export interface LookPeak {
   role: string;
   /** A palette key. */
   colour: string;
+  /** That key's hex in the theme the asset is painted in. */
   hex: string;
   /** The emissive intensity it is drawn at (a level of the look times the asset's scale). */
   emission: number;
@@ -64,9 +66,13 @@ export interface LookReport {
   family: FamilyId;
   alsoFamily?: FamilyId;
   passes: LookPass[];
-  /** Colour roles, each as a palette key. */
+  /**
+   * The asset's colour roles (face, edge, interior...), each resolved to its hex in the theme the
+   * asset is painted in. The D11 check compares these between the page's two themes.
+   */
   colours: Record<string, string>;
   peak: LookPeak;
+  /** The peak's D12 index: at rest, when the asset reports its resting peak. */
   peakIndex: number;
   states?: Record<string, LookPeak>;
   /** Which line path is active (spec D9): three's fat lines, or 1 px basic lines with the weight in alpha. */
@@ -76,9 +82,11 @@ export interface LookReport {
 
 // ───────────────────────────── the D12 luminance index ─────────────────────────────
 
+const THEMES: readonly Theme[] = ['dark', 'light'];
+
 /** A palette colour's hex in a theme. Throws on a name the palette does not hold. */
 function hexOf(colour: string, theme: Theme): string {
-  const hex = (PALETTE[theme] as Record<string, string | undefined>)[colour];
+  const hex = (PALETTE[theme] as Record<string, string | undefined> | undefined)?.[colour];
   if (hex === undefined) throw new Error(`The shared look names no colour "${colour}" for the ${theme} theme.`);
   return hex;
 }
@@ -108,12 +116,15 @@ export const LUMINANCE_REF = Object.freeze({
  *
  *   index = (emission × alpha × L(colour)) / (REF.emission × REF.alpha × L(REF.colour))
  *
- * L is the OKLab lightness of the palette colour, not its linear luminance Y. This is the lead's
- * decision for the redesign: linear luminance under-weights saturated red, magenta and blue marks
- * by three to four times against how bright they read at equal emission (statusAttention has Y
- * 0.25 against the star edge's 0.80, a ratio of 0.31; its OKLab lightness is 0.66 against 0.91, a
- * ratio of 0.72), which puts most D12 ranges out of reach, while OKLab lightness keeps every rank
- * reachable. The mark and the reference are read in the same theme: the scene theme unless said.
+ * L is the OKLab lightness of the palette colour, not its linear luminance Y, where D12 writes
+ * "colour luminance". This is the lead's decision for the redesign: linear luminance under-weights
+ * saturated red, magenta, blue and violet marks. Measured on the dark palette at equal emission
+ * and alpha, Y puts them at 0.24 to 0.36 of the star's edge (ribbon 0.24, statusAttention 0.31,
+ * kindNeedEdge 0.34, gemEdgeTrue 0.36): three to four times below the reference. OKLab lightness,
+ * which is built to follow perceived lightness, puts the same four at 0.66 to 0.76.
+ *
+ * The mark and the reference are read in the same theme: the scene theme unless said. The index is
+ * linear in emission and in alpha: to reach a target, scale either by target / index.
  *
  * This is the only place the index is computed: every check and every asset reads it from here.
  */
@@ -158,7 +169,11 @@ const row = (
  * The D12 table (spec "State luminance hierarchy"), one row per mark and asset: a D12 line that
  * names two assets is two rows with the same numbers. Every index target is proposed [P]; where
  * D12 gives a ceiling and no range, the range runs from 0 to the ceiling. The implemented star is
- * the reference: its range is its target, 1.00.
+ * the reference, and D12 gives it and the raised star no range: theirs is the target, 1.00.
+ *
+ * Encoded as the spec writes it, which is not free of conflict: the rank 5 row "Unserved need,
+ * note" has a target (0.45) above both rank 4 targets (0.40 and 0.35), so the targets alone do not
+ * follow the rank order the spec asserts (report.test.ts pins exactly which pairs).
  */
 export const LUMINANCE_TABLE: readonly LuminanceRow[] = Object.freeze([
   row('focusHalo', 1, 'Focused object: the focus halo', 'L8.2', 'atLeast', 1.15, 1.1, 1.4, 'none', { bloomNote: 'halo no' }),
@@ -168,9 +183,12 @@ export const LUMINANCE_TABLE: readonly LuminanceRow[] = Object.freeze([
   row('implementedStar', 2, 'Implemented star', 'L6.1', 'reference', 1, 1, 1, 'all'),
   row('raisedStar', 2, 'Raised star', 'L6.2', 'reference', 1, 1, 1, 'all'),
   row('litGemEdge', 3, 'Lit gem edge', 'L4.1', 'at', 0.7, 0.55, 0.85, 'partial', { bloomNote: 'edges' }),
+  // D12: "yes, ignited only [G]", which a pass reports as 'partial'. Measured on this code before the
+  // redesign, neither glyph mesh reports it: the L2.3 mesh is on the bloom layer without its
+  // userData.bloomSource hook (its factory replaces userData after setting the hook), and the L5.4
+  // mesh has no hook, so measurePasses says 'all' for both until their assets are taken up.
   row('tierGlyphIgnited', 3, 'Tier glyph, ignited (the sigil ring)', 'L2.3', 'at', 0.75, 0.6, 0.9, 'partial', { bloomNote: 'yes, ignited only', bloomGrounded: true }),
-  // the tier icon always shows its glyph ignited, so its glyph mesh is on the bloom layer whole
-  row('tierIconIgnited', 3, 'Tier glyph, ignited (the tier icon)', 'L5.4', 'at', 0.75, 0.6, 0.9, 'all', { bloomNote: 'yes, ignited only', bloomGrounded: true }),
+  row('tierIconIgnited', 3, 'Tier glyph, ignited (the tier icon)', 'L5.4', 'at', 0.75, 0.6, 0.9, 'partial', { bloomNote: 'yes, ignited only', bloomGrounded: true }),
   row('servedNeed', 3, 'Served need', 'L5.2', 'at', 0.8, 0.65, 0.95, 'all'),
   row('authorityRing160', 4, 'Authority ring r 160', 'L3.1', 'at', 0.4, 0.3, 0.5, 'none'),
   row('rimArchContour', 4, 'Rim arch contour', 'L1.4', 'at', 0.35, 0.25, 0.45, 'all', { bloomNote: 'line only', bloomGrounded: true }),
@@ -208,10 +226,13 @@ export function luminanceLimits(id: string, measured: Readonly<Record<string, nu
   return { target: each.target * scale, min: each.min * scale, max: each.max * scale };
 }
 
-/** Whether an index sits inside a D12 row's range (see luminanceLimits for `measured`). */
+/** Rounding room at a range's ends: an index computed to sit on a bound is inside it. */
+const INDEX_SLACK = 1e-9;
+
+/** Whether an index sits inside a D12 row's range, its ends included (see luminanceLimits for `measured`). */
 export function withinLuminance(id: string, index: number, measured: Readonly<Record<string, number>> = {}): boolean {
   const { min, max } = luminanceLimits(id, measured);
-  return index >= min && index <= max;
+  return index >= min - INDEX_SLACK && index <= max + INDEX_SLACK;
 }
 
 // ───────────────────────────── measuring the passes ─────────────────────────────
@@ -248,12 +269,13 @@ function drawables(root: Object3D): Array<[name: string, object: Object3D, mater
  * The passes of an asset, read from its real three.js objects: every drawable under `root`, drawn
  * or hidden, in traversal order. Read from the object: its name, userData.pass (the role),
  * renderOrder, bloom-layer membership and userData.bloomSource ('partial'). Read from its material:
- * side, blending, transparent, opacity, depthTest, depthWrite, and a fat line's linewidth.
+ * side, blending, transparent, opacity, depthTest, depthWrite, and a fat line's linewidth (a
+ * LineMaterial's, in CSS pixels unless it is set to world units).
  *
- * `overrides`, by pass name, state what cannot be read. A name that matches no pass throws, so an
- * override can never go stale. An object with several materials gives one pass per material, named
- * `name#0`, `name#1`. renderOrder is the object's own: an ancestor Group's order, which three.js
- * sorts by first, is not folded in.
+ * `overrides`, by pass name, state what cannot be read; they apply to every pass of that name. A
+ * name that matches no pass throws, so an override can never go stale. An object with several
+ * materials gives one pass per material, named `name#0`, `name#1`. renderOrder is the object's own:
+ * an ancestor Group's order, which three.js sorts by first, is not folded in.
  */
 export function measurePasses(root: Object3D, overrides: Readonly<Record<string, PassOverride>> = {}): LookPass[] {
   const used = new Set<string>();
@@ -308,8 +330,14 @@ export interface PeakSpec {
   alpha: number;
 }
 
-/** A stated peak, with its hex and its D12 index resolved in a theme (the scene theme unless said). */
+/**
+ * A stated peak, with its hex and its D12 index resolved in a theme (the scene theme unless said).
+ * Throws on an emission that is not a number of 0 or more, and on an alpha outside 0 to 1: a peak
+ * computed from a missing value must not reach a report as NaN.
+ */
 export function lookPeak(spec: PeakSpec, theme: Theme = SCENE_THEME): LookPeak {
+  if (!Number.isFinite(spec.emission) || spec.emission < 0) throw new Error(`The peak "${spec.role}" states an emission of ${spec.emission}; it is a number of 0 or more.`);
+  if (!Number.isFinite(spec.alpha) || spec.alpha < 0 || spec.alpha > 1) throw new Error(`The peak "${spec.role}" states an alpha of ${spec.alpha}; it lies in 0 to 1.`);
   return { role: spec.role, colour: spec.colour, hex: hexOf(spec.colour, theme), emission: spec.emission, alpha: spec.alpha, index: luminanceIndex(spec, theme) };
 }
 
@@ -318,9 +346,16 @@ export interface LookAuthor {
   family: FamilyId;
   /** A second family, where the spec files the asset under two (D14: the sigil ring's bezel and glyphs). */
   alsoFamily?: FamilyId;
+  /**
+   * The theme the asset is painted in now: the factory's own (`props.theme`, then whatever its
+   * setTheme was last given), never a constant. The report resolves every colour in it, which is
+   * what lets the D11 check see a scene that was handed the page's theme. An asset with a setTheme
+   * passes attachLook a function, so the report follows it.
+   */
+  theme: Theme;
   /** The asset's colour roles, each a palette key. */
   colours: Readonly<Record<string, PaletteName>>;
-  /** The brightest mark the asset draws. */
+  /** The brightest mark the asset draws: at rest, unless the function form of the author follows its state. */
   peak: PeakSpec;
   /** The peak in each state the asset can show; a D12 row's id is the natural name (LUMINANCE_TABLE). */
   states?: Readonly<Record<string, PeakSpec>>;
@@ -329,30 +364,31 @@ export interface LookAuthor {
   facts?: Readonly<Record<string, number | string | boolean>>;
   /** By pass name: what the object cannot say of itself (see measurePasses). */
   passes?: Readonly<Record<string, PassOverride>>;
-  /** The theme the asset is painted in: the scene theme unless said. */
-  theme?: Theme;
 }
 
-/** Throws on a family the look does not have, or a colour the palette does not hold. */
+/** Throws on a theme or a family the look does not have, or a colour the palette does not hold. */
 function checkAuthor(author: LookAuthor): void {
-  const theme = author.theme ?? SCENE_THEME;
+  if (!THEMES.includes(author.theme)) throw new Error(`The look report's author states the theme ${JSON.stringify(author.theme)}; it is the theme the asset is painted in, 'dark' or 'light'.`);
   for (const family of [author.family, author.alsoFamily]) {
     if (family !== undefined && !FAMILY_IDS.includes(family)) throw new Error(`The look has no material family "${family}".`);
   }
-  for (const key of [...Object.values(author.colours), author.peak.colour, ...Object.values(author.states ?? {}).map((state) => state.colour)]) hexOf(key, theme);
+  for (const key of [...Object.values(author.colours), author.peak.colour, ...Object.values(author.states ?? {}).map((state) => state.colour)]) hexOf(key, author.theme);
 }
 
-/** An asset's look report, now: its passes measured from `root`, the rest as its author states it. */
+/**
+ * An asset's look report, now: its passes measured from `root`, the rest as its author states it,
+ * with every colour resolved to its hex in the author's theme.
+ */
 export function lookReport(root: Object3D, author: LookAuthor): LookReport {
   checkAuthor(author);
-  const theme = author.theme ?? SCENE_THEME;
+  const { theme } = author;
   const peak = lookPeak(author.peak, theme);
   const linePath = author.linePath ?? linePathOf(root);
   return {
     family: author.family,
     ...(author.alsoFamily === undefined ? {} : { alsoFamily: author.alsoFamily }),
     passes: measurePasses(root, author.passes),
-    colours: { ...author.colours },
+    colours: Object.fromEntries(Object.entries(author.colours).map(([role, key]) => [role, hexOf(key, theme)])),
     peak,
     peakIndex: peak.index,
     ...(author.states === undefined ? {} : { states: Object.fromEntries(Object.entries(author.states).map(([state, spec]) => [state, lookPeak(spec, theme)])) }),
@@ -361,42 +397,75 @@ export function lookReport(root: Object3D, author: LookAuthor): LookReport {
   };
 }
 
-const attached = new WeakMap<Object3D, { author: LookAuthor | (() => LookAuthor); inner: unknown }>();
+type AuthorOrFunction = LookAuthor | (() => LookAuthor);
+interface Attached {
+  author: AuthorOrFunction;
+  /** Every probe the factory assigned to `userData.probe`, oldest first; the first is the one found on attaching (often none). */
+  probes: unknown[];
+  /** How many calls of the wrapped probe are running, one inside another. */
+  depth: number;
+  getter: () => unknown;
+}
+
+const attached = new WeakMap<Object3D, Attached>();
 
 /**
  * Gives an asset its look report: `group.userData.probe()` keeps returning whatever it returns
  * today, with a `look` field beside it, computed on each call (so it follows a state change, a
  * theme change, a bloom toggle).
  *
- * `author` is the stated half of the report, or a function returning it for an asset whose peak
- * moves with its state. Call it anywhere in the factory: a probe the factory assigns later is still
- * kept, because `userData.probe` becomes an accessor that wraps whatever is assigned to it.
- * Attaching again to the same group replaces the author.
+ * `author` is the stated half of the report, or a function returning it: the form for an asset
+ * with a setTheme, or one whose peak moves with its state. Call attachLook anywhere in the factory.
+ * `userData.probe` becomes an accessor that wraps whatever is assigned to it, so a probe the
+ * factory assigns afterwards is kept too; and a later probe that wraps the one before it
+ * (`const before = g.userData.probe; g.userData.probe = () => ({ ...before(), more })`) gets that
+ * earlier probe's own result from `before()`, not itself again. Attaching again to the same group
+ * replaces the author. A probe that returns something other than an object has it kept as `value`.
  */
-export function attachLook(group: Object3D, author: LookAuthor | (() => LookAuthor)): void {
+export function attachLook(group: Object3D, author: AuthorOrFunction): void {
   if (typeof author !== 'function') checkAuthor(author);
   const before = attached.get(group);
   if (before) {
     before.author = author;
+    // the factory swapped the whole userData object since: wrap the probe it holds now
+    if (Object.getOwnPropertyDescriptor(group.userData, 'probe')?.get !== before.getter) {
+      before.probes.push(group.userData.probe);
+      install(group, before);
+    }
     return;
   }
-  const slot = { author, inner: group.userData.probe as unknown };
-  attached.set(group, slot);
-  const probe = () => {
-    const own = typeof slot.inner === 'function' ? (slot.inner as () => unknown)() : undefined;
-    return {
-      ...(typeof own === 'object' && own !== null ? own : own === undefined ? {} : { value: own }),
-      look: lookReport(group, typeof slot.author === 'function' ? slot.author() : slot.author),
-      // ── FINGERPRINT: for the lead ────────────────────────────────────────────────────────────
-      // The geometry fingerprint joins the probe here, once the hooks agent's helper is merged in:
-      //   fingerprint: fingerprintOf(group),
-      // ─────────────────────────────────────────────────────────────────────────────────────────
-    };
+  const slot: Attached = { author, probes: [group.userData.probe], depth: 0, getter: () => undefined };
+  const probe = (): unknown => {
+    // The probe this call stands for: the newest one assigned or, when that one is calling the
+    // probe it replaced, the one before it, and so on down.
+    const inner = slot.probes[slot.probes.length - 1 - slot.depth];
+    slot.depth += 1;
+    try {
+      const own = typeof inner === 'function' ? (inner as () => unknown)() : undefined;
+      if (slot.depth > 1) return own;
+      const kept = typeof own === 'object' && own !== null && !Array.isArray(own) ? own : own === undefined ? {} : { value: own };
+      return {
+        ...kept,
+        look: lookReport(group, typeof slot.author === 'function' ? slot.author() : slot.author),
+        // ── FINGERPRINT: for the lead ────────────────────────────────────────────────────────────
+        // The geometry fingerprint joins the probe here, once the hooks agent's helper is merged in:
+        //   fingerprint: fingerprintOf(group),
+        // ─────────────────────────────────────────────────────────────────────────────────────────
+      };
+    } finally {
+      slot.depth -= 1;
+    }
   };
+  slot.getter = () => probe;
+  attached.set(group, slot);
+  install(group, slot);
+}
+
+function install(group: Object3D, slot: Attached): void {
   Object.defineProperty(group.userData, 'probe', {
     configurable: true,
     enumerable: true,
-    get: () => probe,
-    set: (next: unknown) => void (slot.inner = next),
+    get: slot.getter,
+    set: (next: unknown) => void slot.probes.push(next),
   });
 }

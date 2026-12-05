@@ -11,7 +11,7 @@
  * Plain data: no three.js, no React, no DOM. Nothing draws with these until an asset adopts them.
  */
 import { EMISSIVE, LAYERS } from './levels.ts';
-import { emit, g, p, tuned } from './param.ts';
+import { emit, frozen, g, p, tuned } from './param.ts';
 import type { Emission, Param, Tuned } from './param.ts';
 import type { PaletteName } from './palette.ts';
 import type { FamilyId } from './report.ts';
@@ -21,6 +21,16 @@ export interface DepthRule {
   test: boolean;
   write: boolean;
   /** True where D6 tags the pair [G]. */
+  grounded: boolean;
+}
+
+/** How a family's passes blend (D6 "Blend"). */
+export interface BlendRule {
+  /** 'css' for the DOM family; 'asToday' keeps each asset's own. */
+  mode: 'normal' | 'additive' | 'css' | 'asToday';
+  /** True where the family draws premultiplied colour with normal blending. */
+  premultiplied?: boolean;
+  /** True where D6 tags the blend [G]. */
   grounded: boolean;
 }
 
@@ -39,10 +49,8 @@ export interface MaterialFamily {
   emission: Readonly<Record<string, Emission | 'none'>>;
   /** D6 "Fresnel". */
   fresnel: Readonly<Record<string, Param>>;
-  /** D6 "Blend". 'css' for the DOM family; 'asToday' keeps each asset's own. */
-  blending: 'normal' | 'additive' | 'css' | 'asToday';
-  /** True where the family draws premultiplied colour with normal blending. */
-  premultiplied?: boolean;
+  /** D6 "Blend". */
+  blending: Readonly<BlendRule>;
   /** D6 "depthTest / depthWrite", by pass. 'asToday' keeps each asset's own; 'none' for the DOM family. */
   depth: Readonly<Record<string, DepthRule>> | 'asToday' | 'none';
   /** D6 "Render order": the rule in words, and the numbers where the family fixes them. */
@@ -55,6 +63,8 @@ export interface MaterialFamily {
   bloom: Readonly<{ members: 'none' | 'all' | 'edges' | 'contour' | 'asToday'; rule: string; grounded: boolean }>;
   /** The family's other numbers (D6 "Notes", and the section D6 points to), each with its range. */
   params: Readonly<Record<string, Param | Tuned>>;
+  /** Colours the family is measured against and does not draw with, each a palette key (D8's luminance cap). */
+  references?: Readonly<Record<string, PaletteName>>;
   /** Limits the family must hold that are not tuned (D7's edge rule). */
   rules?: Readonly<Record<string, number>>;
   notes: readonly string[];
@@ -64,26 +74,27 @@ export interface MaterialFamily {
  * The rules common to every family (spec D6, the list above its table), as data.
  * Each is grounded in today's code except the last, which the redesign adds.
  */
-export const MATERIAL_RULES = Object.freeze({
+export const MATERIAL_RULES = frozen({
   /** `toneMapped: false` on every material: colour grading is done by the palette. */
-  toneMapped: Object.freeze({ value: false, grounded: true }),
+  toneMapped: { value: false, grounded: true },
   /** The renderer's tone mapping: three.js NoToneMapping. */
-  toneMapping: Object.freeze({ value: 'NoToneMapping', grounded: true }),
+  toneMapping: { value: 'NoToneMapping', grounded: true },
   /**
    * What blooms is decided by membership of the bloom layer; an object on it that blooms only in
    * part sets `userData.bloomSource(on)`. No pass masks by depth.
    */
-  bloom: Object.freeze({ layer: LAYERS.bloom, partial: 'userData.bloomSource(on)', depthMask: false, grounded: true }),
+  bloom: { layer: LAYERS.bloom, partial: 'userData.bloomSource(on)', depthMask: false, grounded: true },
   /** Emission uses the look's three levels; a family names a level and may scale it within its range. */
-  emission: Object.freeze({ levels: EMISSIVE, grounded: true }),
+  emission: { levels: { ...EMISSIVE }, grounded: true },
   /**
    * No family uses MeshPhysicalMaterial transmission: it needs a transmission render target and an
    * extra scene pass, and it fights the half-size bloom source. Volume is faked in the shader (D7).
    */
-  transmission: Object.freeze({ allowed: false, grounded: false }),
-});
+  transmission: { allowed: false, grounded: false },
+} as const);
 
-const family = <const T extends MaterialFamily>(each: T): T => Object.freeze(each);
+/** Types a family against MaterialFamily, keeps each key's own type, and freezes it all the way down. */
+const family = <const T extends MaterialFamily>(each: T): T => frozen(each);
 
 /** M01 Void: the L0.1 backdrop sphere. */
 const M01 = family({
@@ -95,7 +106,7 @@ const M01 = family({
   alpha: { face: g(1) },
   emission: { face: 'none' },
   fresnel: {},
-  blending: 'normal',
+  blending: { mode: 'normal', grounded: false },
   depth: { host: { test: false, write: false, grounded: true } },
   renderOrder: { rule: 'Behind everything.', values: { host: -1000 }, grounded: true },
   bloom: { members: 'none', rule: 'Never on the bloom layer.', grounded: true },
@@ -125,7 +136,7 @@ const M02 = family({
   alpha: { line: p(0.18, 0.08, 0.28) },
   emission: { line: emit('faint', p(1)) },
   fresnel: {},
-  blending: 'normal',
+  blending: { mode: 'normal', grounded: false },
   depth: { host: { test: false, write: false, grounded: false } },
   renderOrder: { rule: 'As the host asset: the curves are mixed into the void, with no draw of their own.', grounded: false },
   bloom: { members: 'none', rule: 'Never.', grounded: false },
@@ -158,13 +169,18 @@ const M02 = family({
     zenithTo: p(1.0),
     /** D8 motion: the curves turn with the void's hue-drift clock by at most this many radians. */
     drift: p(0.02),
-    /** D8 luminance cap: a wireframe pixel is at most this share of a faint star (LUMINANCE_TABLE backgroundWireframe). */
+    /**
+     * D8 luminance cap: a wireframe pixel is at most this share of a faint catalogued star, which D8
+     * names as toolGreenFaint (references.cap) at alpha 0.4 (LUMINANCE_TABLE backgroundWireframe).
+     */
     luminanceCap: p(0.4, 0.25, 0.5),
+    capAlpha: g(0.4),
   },
+  references: { cap: 'toolGreenFaint' },
   notes: [
     'Normal blending, mixed into the void.',
     'No family is periodic across the whole sphere, so no checkerboard or tunnel can form (D8).',
-    'D14 files L0.3 nebula-veils under M01 and L0.2 far-starfield as "M02-adjacent" (ASSET_FAMILIES).',
+    'D6 lists L0.3 nebula-veils here for its re-tint; D14 files it under M01 alone, and L0.2 far-starfield as "M02-adjacent" (ASSET_FAMILIES).',
   ],
 });
 
@@ -185,7 +201,7 @@ const M03 = family({
     /** The rim term, on the L1.4 body only. */
     rim: p(0.25, 0, 0.4),
   },
-  blending: 'normal',
+  blending: { mode: 'normal', grounded: false },
   depth: { host: { test: true, write: false, grounded: true } },
   renderOrder: { rule: 'As today.', grounded: true },
   bloom: { members: 'contour', rule: 'The contour only, where noted: today the L1.4 edge line.', grounded: false },
@@ -219,8 +235,7 @@ const M04 = family({
     edgeUnlit: emit('glow', p(0.35)),
   },
   fresnel: { strength: p(0.6, 0.3, 0.9), power: p(2.5, 1.5, 4) },
-  blending: 'normal',
-  premultiplied: true,
+  blending: { mode: 'normal', premultiplied: true, grounded: false },
   depth: { back: { test: true, write: false, grounded: false }, front: { test: true, write: true, grounded: false } },
   renderOrder: { rule: 'back = base; front = base + 1, where base is the gem\'s own order.', values: { back: 0, front: 1 }, grounded: false },
   bloom: { members: 'edges', rule: 'Edges only, through userData.bloomSource(on): in the bloom source the faces output zero. Faces are never on the bloom layer; an unlit gem does not bloom.', grounded: false },
@@ -248,6 +263,11 @@ const M04 = family({
     minChroma: 0.04,
     /** D7.5: a lit gem's edge luminance over an unlit one's, at least. */
     litToUnlitEdge: 2.5,
+    /** D7.3: specular is capped so that no channel exceeds this before emission. */
+    specularCap: 1,
+    /** D7.7: the camera's polar angle range, in radians, over which no two gems may overlap on screen. */
+    polarFrom: 0.18,
+    polarTo: 1.2,
   },
   notes: [
     'Interior glints keep the colour gemFire, never white; specular is capped so no channel exceeds 1.0 before emission (D7.3).',
@@ -274,7 +294,7 @@ const M05 = family({
   alpha: {},
   emission: {},
   fresnel: { edgeOn: p(0.3, 0, 0.5) },
-  blending: 'asToday',
+  blending: { mode: 'asToday', grounded: true },
   depth: 'asToday',
   renderOrder: { rule: 'As today.', grounded: true },
   bloom: { members: 'asToday', rule: 'As today.', grounded: true },
@@ -296,7 +316,7 @@ const M06 = family({
   alpha: {},
   emission: {},
   fresnel: {},
-  blending: 'additive',
+  blending: { mode: 'additive', grounded: true },
   depth: { host: { test: true, write: false, grounded: true } },
   renderOrder: { rule: 'As today.', grounded: true },
   bloom: { members: 'all', rule: 'On the bloom layer, as today.', grounded: true },
@@ -319,7 +339,7 @@ const M07 = family({
   alpha: { glass: p(0.86, 0.78, 0.92), rim: p(0.5) },
   emission: {},
   fresnel: {},
-  blending: 'css',
+  blending: { mode: 'css', grounded: false },
   depth: 'none',
   renderOrder: { rule: 'None: DOM.', grounded: false },
   bloom: { members: 'none', rule: 'Never: DOM.', grounded: false },
@@ -328,11 +348,24 @@ const M07 = family({
     textMuteLightness: p(58.7, 50.7, 66.7),
     /** D11: a clipped corner of at most this many px, on chips and controls only. */
     cornerClipPx: p(6, 0, 8),
+    /** D11 frames: the rim's width in px (its alpha is alpha.rim), and the corner brackets' (today's, on the card and the legend). */
+    rimPx: p(1),
+    bracketPx: g(2),
+    /** D11: the backdrop blur in px, kept on the card only. */
+    blurPx: g(6),
+    /** D11 hover states: the hot rim's alpha (hudNeon), the timing in ms, and the chip's lift in px: all kept. */
+    hotRim: g(0.85),
+    hoverMs: g(180),
+    chipLiftPx: g(3),
+    /** D11: the text floor in px, kept. */
+    textFloorPx: g(11),
+    /** D14 (L8.6): the galaxy word's text-shadow glow over today's. */
+    wordGlow: p(0.6),
   },
   notes: [
     'cyberGlass replaces the hudGlass role.',
     'D6 lists L8.3 to L8.8; D14 keeps L8.8 panel-header unchanged, with no family: it follows the page theme.',
-    'See D11 for the frames, the typography and the angled treatment.',
+    'See D11 for the frames, the typography and the angled treatment: no border radius, and no perspective transform on anything that bears text.',
   ],
 });
 
@@ -346,7 +379,7 @@ const M08 = family({
   alpha: { edge: g(0.95) },
   emission: {},
   fresnel: {},
-  blending: 'normal',
+  blending: { mode: 'normal', grounded: false },
   depth: { host: { test: false, write: false, grounded: true } },
   renderOrder: { rule: 'Over the scene: the reticle over the halo.', values: { reticle: 20, halo: 19 }, grounded: true },
   bloom: { members: 'none', rule: 'Never on the bloom layer.', grounded: true },
@@ -356,7 +389,7 @@ const M08 = family({
   },
   notes: [
     'The L8.2 ring moves from ivory focusHalo to cyberText; its cyan key ticks stay (D5).',
-    'Edge alpha 0.95 is the reticle\'s today; the focus halo draws at 0.92 today.',
+    'Edge alpha 0.95 is the reticle\'s today in the dark theme; the focus halo draws at 0.92 there. Both draw at 1 in the light theme, which the scene no longer uses (D11).',
   ],
 });
 
@@ -378,7 +411,7 @@ const under = (family: FamilyId | null, also?: FamilyId, note?: string): AssetFa
 export const ASSET_FAMILIES: Readonly<Record<string, AssetFamily>> = Object.freeze({
   'L0.1': under('M01', 'M02', 'M01 + M02'),
   'L0.2': under('M02', undefined, 'M02-adjacent'),
-  'L0.3': under('M01', 'M02', 'D14: M01; D6 lists it under M02 (re-tint)'),
+  'L0.3': under('M01', undefined, 'D6 also lists it under M02, for its re-tint toward cyberWire'),
   'L0.4': under('M06'),
   'L1.2': under('M01'),
   'L1.3': under('M03'),
@@ -433,13 +466,20 @@ export function familyOf(code: string): AssetFamily {
 }
 
 /**
- * One asset's own parameters: `src/look/assets/<asset-id>.ts` default-exports one of these. `id`
- * is the file's name and the asset's registry id; `params` holds its numbers from the spec (D9,
- * D12, D13, D14), each a Param with its range. A Node test discovers every file in that folder
- * and holds each to its ranges and to the palette.
+ * One asset's own parameters, apart from its family's: `src/look/assets/<asset-id>.ts`
+ * default-exports one of these, one file per registry entry, so two agents restyling two assets
+ * never edit the same file. `id` is the file's name and the entry's registry id; `params` holds its
+ * numbers from the spec (D9, D12, D13, D14), each a Param with its range. The asset's factory (or
+ * its effect, or its overlay's builder) imports its own file and reads its numbers from it:
+ *
+ *   import own from '../../look/assets/l3-authority-rings.ts';
+ *   const width = valueOf(own.params.ring160.widthPx);
+ *
+ * A Node test (src/look/assets.test.ts) discovers every file in that folder by reading the
+ * directory, and holds each to the registry, to ASSET_FAMILIES, to the palette and to its ranges.
  */
 export interface AssetLook {
-  /** The asset's registry id: the file's own name. */
+  /** The entry's registry id: the file's own name. */
   id: string;
   /** Its registry code. */
   code: string;
@@ -448,10 +488,15 @@ export interface AssetLook {
   alsoFamily?: FamilyId;
   /** Its colour roles, each a palette key. */
   colours: Readonly<Record<string, PaletteName>>;
-  /** Its numbers: Params, Tuned pairs and Emissions, nested as the asset likes. */
+  /**
+   * Its numbers, nested as the asset likes: Params (g, p), Tuned pairs (tuned: today's value and the
+   * proposed one) and Emissions (emit). No bare number: the test fails on one, because no range holds it.
+   */
   params: Readonly<Record<string, unknown>>;
+  /** What is settled and is not a tunable number: a fixed setting D13 names in words. */
+  fixed?: Readonly<Record<string, string | boolean>>;
   notes?: readonly string[];
 }
 
-/** Types an asset's parameter set, keeping each key's own type for the factory that reads it. */
-export const defineAssetLook = <const T extends AssetLook>(each: T): T => Object.freeze(each);
+/** Types an asset's parameter set, keeps each key's own type for the factory that reads it, and freezes it all the way down. */
+export const defineAssetLook = <const T extends AssetLook>(each: T): T => frozen(each);
