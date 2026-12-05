@@ -12,8 +12,9 @@
  *      under reduced motion it does not turn, under full motion it does;
  *   5. the halo stays on the focus, frame by frame, while the camera flies to it.
  *
- * It also saves two screenshots of the composed panel for human judging (captures/l8-*\/meta-*.png).
- * Usage, from the prototype folder: node scripts/check-meta-14.mjs [--no-build]
+ * With --shots it also saves screenshots of the composed panel for human judging (captures/l8-*\/meta-*.png);
+ * without it the check writes nothing into captures/, so a run leaves the working tree clean.
+ * Usage, from the prototype folder: node scripts/check-meta-14.mjs [--no-build] [--shots]
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -225,7 +226,7 @@ try {
   verdict(angles.length > 2 && angles.at(-1) !== angles[0], `full motion: the halo turns (${angles[0]?.toFixed(3)} → ${angles.at(-1)?.toFixed(3)} rad)`);
 
   // screenshots for human judging: a focused star with its halo, the pointer on another star
-  for (const theme of ['dark', 'light']) {
+  for (const theme of process.argv.includes('--shots') ? ['dark', 'light'] : []) {
     await visit(`focus=${encodeURIComponent(tool)}&theme=${theme}&tags=off`, async (page) => {
       const at = await pointAt(page, 'need');
       await page.mouse.move(at.x, at.y);
@@ -237,7 +238,7 @@ try {
       }
     });
   }
-  console.log('  note  screenshots: captures/l8-hover-reticle/meta-*.png, captures/l8-focus-halo/meta-*.png');
+  if (process.argv.includes('--shots')) console.log('  note  screenshots: captures/l8-hover-reticle/meta-*.png, captures/l8-focus-halo/meta-*.png');
 } finally {
   await browser.close();
 }

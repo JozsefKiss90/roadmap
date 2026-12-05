@@ -44,17 +44,14 @@ test('the void backdrop is built and approved by the owner at v1 (2026-12-04)', 
   const record = resolveAsset('L0.1');
   assert.equal(record.id, 'l0-void-backdrop');
   assert.equal(record.layer, 0);
-  assert.equal(record.status, 'approved');
-  assert.equal(record.approvedVersion, 'v1');
+  assert.equal(record.approvedVersion, 'v1'); // the owner's approval; the redesign may put a later version in review (approvedOrRestyled, below)
   assert.equal(typeof record.factory, 'function');
 });
 
 test('the owner sent the tool star (with the looks its shader draws) to v2 and approved v2 (2026-12-04)', () => {
   for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4']) {
     const record = resolveAsset(code);
-    assert.equal(record.version, 'v2', code);
-    assert.equal(record.status, 'approved', code);
-    assert.equal(record.approvedVersion, 'v2', code);
+    assert.equal(record.approvedVersion, 'v2', code); // the approval stays at v2 while a later version is in review (ticket 21)
   }
 });
 
@@ -64,9 +61,7 @@ const ADJUSTED: Record<string, string> = { 'L4.1': 'v2', 'L5.3': 'v2', 'L2.1': '
 test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidian arch) are new versions, approved (2026-12-04)", () => {
   for (const [code, version] of Object.entries(ADJUSTED)) {
     const record = resolveAsset(code);
-    assert.equal(record.version, version, code);
-    assert.equal(record.status, 'approved', code);
-    assert.equal(record.approvedVersion, version, code);
+    assert.equal(record.approvedVersion, version, code); // the approval stays there while a later version is in review (ticket 21)
   }
 });
 

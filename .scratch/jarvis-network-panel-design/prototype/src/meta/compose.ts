@@ -60,7 +60,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L0.4', background: true, standIn: I.shootingStar },
   // L1 galactic atmosphere
   { code: 'L1.2', standIn: I.galaxyFog },
-  { code: 'L1.3', standIn: I.ambientGlow, props: () => ({ specimen: false }) },
+  { code: 'L1.3', standIn: I.ambientGlow, props: (ctx) => ({ specimen: false, wedges: ctx.layout.wedges }) }, // the wedges: for the redesign's floor contours (spec D10)
   { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges }) },
   // L2 ground
   { code: 'L2.1', standIn: I.tierPlate, props: (ctx) => ({ wedges: ctx.layout.wedges }) },

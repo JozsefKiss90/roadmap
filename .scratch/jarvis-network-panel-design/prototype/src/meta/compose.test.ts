@@ -165,6 +165,8 @@ test('an asset whose real factory also draws other assets\' looks waits for all 
   assert.equal(entryMode(star, [], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4'])), 'stand-in', 'retired is still in review');
   assert.equal(entryMode(star, ['L6.5'], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4'])), 'real', 'the override counts for a carried look too');
   assert.equal(entryMode(star, [], recordsWith(['L5.1', 'L6.1', 'L6.3', 'L6.4', 'L6.5'])), 'real');
-  // and as the registry stands (owner, 2026-12-04): the star and every look it carries are approved
-  assert.equal(entryMode(star), 'real');
+  // and as the registry stands: real exactly when the star and every look it carries are approved at their versions
+  // (the owner approved them all on 2026-12-04; the redesign, ticket 21, may put later versions in review)
+  const approvedNow = [star.code, ...star.carries!].every((code) => { const r = resolveAsset(code); return r.status === 'approved' && r.approvedVersion === r.version; });
+  assert.equal(entryMode(star), approvedNow ? 'real' : 'stand-in');
 });
