@@ -188,7 +188,7 @@ test("the hash does not change when a 'back' pass sharing the geometry is added;
   assert.equal(after.placement, before.placement);
   const gems = after.parts.find((part) => part.name === 'gems')!;
   assert.deepEqual(after.secondPasses, [{ name: 'gems:back', role: 'back', hash: gems.hash, matchesHost: true, inPlace: true }]);
-  assert.deepEqual(after.parts.at(-1), { name: 'gems:back', type: 'InstancedMesh', role: 'back', hash: gems.hash, vertices: 4, instances: 3 });
+  assert.deepEqual(after.parts.at(-1), { name: 'gems:back', type: 'InstancedMesh', role: 'back', hash: gems.hash, vertices: 4, instances: 3, place: gems.place });
 });
 
 test('a second pass that is not its host says so: other geometry, other instances, or another place', () => {
@@ -312,6 +312,26 @@ test('placement changes when a mesh is moved, and the hash does not', () => {
   }
 });
 
+test('each part names its place, and a place belongs to the geometry it places: two parts that swap places are caught', () => {
+  const before = geometryFingerprint(asset().root);
+  const place = (print: ReturnType<typeof geometryFingerprint>, name: string) => print.parts.find((part) => part.name === name)!.place;
+  assert.match(place(before, 'plate'), /^[0-9a-f]{64}$/);
+  assert.equal(place(before, 'gems'), place(before, 'cloud'), 'two parts at the identity share a place');
+  assert.notEqual(place(before, 'plate'), place(before, 'gems'));
+  const moved = asset();
+  moved.gems.position.z = 0.25;
+  const after = geometryFingerprint(moved.root);
+  assert.deepEqual(['plate', 'gems', 'cloud', 'ring'].filter((name) => place(after, name) !== place(before, name)), ['gems'], 'the part that moved is the one whose place changed');
+  // the plate and the gems change places: the same two matrices, the same two geometries, each now with the other
+  const swapped = asset();
+  swapped.plate.position.set(0, 0, 0);
+  swapped.gems.position.set(0, 0.5, 0);
+  const print = geometryFingerprint(swapped.root);
+  assert.equal(print.hash, before.hash);
+  assert.deepEqual([place(print, 'plate'), place(print, 'gems')], [place(before, 'gems'), place(before, 'plate')]);
+  assert.notEqual(print.placement, before.placement);
+});
+
 test('placement is read relative to root: a group between moves it, root and what holds root do not', () => {
   const before = geometryFingerprint(asset().root);
   const nested = asset();
@@ -364,13 +384,14 @@ test('materialFacts reads side, blending, depth, order, layers and line width fr
   fat.name = 'fat';
   a.root.add(back, fat);
   const facts = Object.fromEntries(materialFacts(a.root, 11).map((each) => [each.name, each]));
-  assert.deepEqual(facts.plate, { name: 'plate', type: 'Mesh', role: 'host', visible: true, side: 'double', blending: 'additive', transparent: true, opacity: 1, depthTest: false, depthWrite: false, renderOrder: 3, onBloomLayer: true, hasBloomSource: true });
-  assert.deepEqual(facts.gems, { name: 'gems', type: 'InstancedMesh', role: 'host', visible: true, side: 'front', blending: 'normal', transparent: false, opacity: 0.5, depthTest: true, depthWrite: true, renderOrder: 0, onBloomLayer: false, hasBloomSource: false });
+  assert.deepEqual(facts.plate, { name: 'plate', type: 'Mesh', material: 'ShaderMaterial', role: 'host', visible: true, side: 'double', blending: 'additive', transparent: true, opacity: 1, depthTest: false, depthWrite: false, renderOrder: 3, onBloomLayer: true, hasBloomSource: true });
+  assert.deepEqual(facts.gems, { name: 'gems', type: 'InstancedMesh', material: 'MeshBasicMaterial', role: 'host', visible: true, side: 'front', blending: 'normal', transparent: false, opacity: 0.5, depthTest: true, depthWrite: true, renderOrder: 0, onBloomLayer: false, hasBloomSource: false });
   assert.equal(facts.cloud!.visible, false);
   assert.deepEqual([facts['gems:back']!.role, facts['gems:back']!.side], ['back', 'back']);
   assert.equal(facts.ring!.linewidth, 1);
   assert.equal(facts.fat!.linewidth, 2);
   assert.equal(facts.fat!.type, 'Line2');
+  assert.deepEqual([facts.ring!.material, facts.fat!.material], ['LineBasicMaterial', 'LineMaterial']);
   assert.equal('linewidth' in facts.plate!, false, 'a mesh has no line width');
 });
 
@@ -427,6 +448,24 @@ test('displayLuminance is display-referred: clamped to the canvas range, stored 
   assert.ok(Math.abs(of([0.5, 0.5, 0.5, 1]) - 0.5) < 0.004);
   // alpha is not read: over black, the premultiplied colour is the colour seen
   assert.equal(of([0.5, 0.5, 0.5, 0.25]), of([0.5, 0.5, 0.5, 1]));
+});
+
+test('displayLuminance reads bytes as the canvas holds them: already sRGB-encoded, so only decoded', () => {
+  const of = (pixel: number[]) => displayLuminance(Uint8Array.from(pixel), 1, 1).max;
+  assert.equal(of([255, 255, 255, 255]), 1);
+  assert.equal(of([0, 0, 0, 0]), 0);
+  assert.equal(of([188, 188, 188, 255]), srgbDecode(188 / 255));
+  assert.ok(Math.abs(of([255, 0, 0, 255]) - 0.2126) < 1e-12);
+  // the same grey reaches the display either way: mid grey in linear light is the byte 188
+  assert.equal(of([188, 188, 188, 255]), displayLuminance(frameOf([[0.5, 0.5, 0.5, 1]]), 1, 1).max);
+  // a translucent mark is where the two ways part: linear light blends to 0.5 x 0.4 of white, while the
+  // canvas scales the encoded byte, 188 x 0.4 = 75, which the display shows as 0.07 of white
+  const linear = displayLuminance(frameOf([[0.5 * 0.4, 0.5 * 0.4, 0.5 * 0.4, 0.4]]), 1, 1).max;
+  const encoded = of([75, 75, 75, 102]);
+  assert.ok(Math.abs(linear - 0.2) < 0.004, `linear ${linear}`);
+  assert.ok(Math.abs(encoded - 0.0704) < 0.001, `encoded ${encoded}`);
+  const stats = displayLuminance(Uint8Array.from([255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 2, 2);
+  assert.deepEqual(stats, { max: 1, p99: 1, mean: 1, coverage: 0.25, width: 2, height: 2 });
 });
 
 test('displayLuminance: coverage counts the pixels above 1/255, and p99 is not set by one stray pixel', () => {

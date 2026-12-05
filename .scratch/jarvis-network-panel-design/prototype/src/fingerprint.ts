@@ -34,19 +34,22 @@
  *     the draw range.
  *  5. `hash` is the SHA-256 of the host part hashes, sorted, so the order of the scene graph does not
  *     matter. Splitting one object in two, or merging two, does change it.
- *  6. `placement` is a second, separate hash: each host's matrix relative to root (the local matrices
- *     from root's child down to the object, multiplied; for root itself, the identity), quantised,
- *     hashed, and those hashes sorted and hashed. Root's own matrix and everything above it never
- *     enter, so a lean or a drift of what holds the asset cannot change it. A mesh that moves while
- *     its buffers stay untouched changes `placement` and not `hash`, which is how an object that
- *     legitimately follows the camera is told apart.
+ *  6. `placement` is a second, separate hash. A host's place is the hash of its matrix relative to
+ *     root (the local matrices from root's child down to the object, multiplied; for root itself,
+ *     the identity), quantised. Each host's place is hashed together with that host's own part hash,
+ *     so a place belongs to the geometry it places and two parts that swap places are caught; those
+ *     pairs are sorted and hashed. Root's own matrix and everything above it never enter, so a lean
+ *     or a drift of what holds the asset cannot change it. A mesh that moves while its buffers stay
+ *     untouched changes `placement` and not `hash`, which is how an object that legitimately follows
+ *     the camera is told apart.
  *  7. `secondPasses`: each second pass with its own canonical hash. `matchesHost` says a host under
  *     the same root has that hash (instance matrices included).
  *
- * Two fields go beyond the contract of ticket 21, and a reader may ignore them: `frame`, the hash of
- * root's own local matrix (where the whole asset sits in what holds it, which `placement` leaves
- * out by rule 6), and `inPlace` on a second pass (a host with the pass's hash also has the pass's
- * matrix relative to root, so the pass redraws the host where the host is).
+ * Three fields go beyond the contract of ticket 21, and a reader may ignore them: `frame`, the hash
+ * of root's own local matrix (where the whole asset sits in what holds it, which `placement` leaves
+ * out by rule 6); `place` on a part (its place by rule 6, so a check can name the part that moved);
+ * and `inPlace` on a second pass (a host with the pass's hash also has the pass's matrix relative
+ * to root, so the pass redraws the host where the host is).
  *
  * To read each matrix as the renderer draws it, the function calls updateMatrix() on the objects it
  * walks that update their own matrix, as the renderer does every frame; it changes nothing else.
@@ -73,6 +76,8 @@ export interface FingerprintPart {
   vertices: number;
   /** An InstancedMesh's count; 0 for anything else. */
   instances: number;
+  /** Beyond the contract: the hash of this drawable's matrix relative to root (rule 6). */
+  place: string;
 }
 
 export interface SecondPass {
@@ -88,7 +93,7 @@ export interface SecondPass {
 export interface GeometryFingerprint {
   /** The host drawables' geometry (rules 3 to 5). */
   hash: string;
-  /** The host drawables' matrices relative to root (rule 6). */
+  /** Where the host drawables sit relative to root: each one's matrix with the geometry it places (rule 6). */
   placement: string;
   /** Beyond the contract: root's own local matrix. */
   frame: string;
@@ -200,7 +205,7 @@ type Drawable = THREE.Object3D & { geometry: THREE.BufferGeometry; material?: TH
 type Flags = { isMesh?: boolean; isInstancedMesh?: boolean; isPoints?: boolean; isSprite?: boolean; isLine?: boolean; isLineLoop?: boolean; isLineSegments?: boolean };
 
 /** The first word of each canonical form: what is drawn. */
-const KIND = { mesh: 1, points: 2, segments: 3, sprite: 4, matrix: 8, geometry: 16, placement: 17 } as const;
+const KIND = { mesh: 1, points: 2, segments: 3, sprite: 4, matrix: 8, placed: 9, geometry: 16, placement: 17 } as const;
 
 function drawableOf(object: THREE.Object3D): Drawable | null {
   const o = object as Partial<Drawable> & Flags;
@@ -296,6 +301,14 @@ function placeOf(object: THREE.Object3D, root: THREE.Object3D): string {
   return matrixHash(matrix);
 }
 
+/** A part's geometry at its place: the two hashes as one (rule 6). */
+function placedHash(hash: string, place: string): string {
+  const stream = wordStream();
+  stream.int(KIND.placed);
+  for (const hex of [hash, place]) for (let i = 0; i < hex.length; i += 8) stream.int(parseInt(hex.slice(i, i + 8), 16));
+  return stream.hash();
+}
+
 /** The geometry fingerprint of everything under root: see the rules at the top of this file. */
 export function geometryFingerprint(root: THREE.Object3D): GeometryFingerprint {
   const parts: FingerprintPart[] = [];
@@ -306,7 +319,7 @@ export function geometryFingerprint(root: THREE.Object3D): GeometryFingerprint {
     if (!drawable) return;
     const { hash, vertices, instances } = canonical(drawable);
     const role = passRole(object), place = placeOf(object, root);
-    parts.push({ name: object.name, type: kindOf(object), role, hash, vertices, instances });
+    parts.push({ name: object.name, type: kindOf(object), role, hash, vertices, instances, place });
     if (role === 'host') hosts.push({ hash, place });
     else passes.push({ name: object.name, role, hash, place });
   });
@@ -314,7 +327,7 @@ export function geometryFingerprint(root: THREE.Object3D): GeometryFingerprint {
   const hostPlaces = new Set(hosts.map((host) => `${host.hash}@${host.place}`));
   return {
     hash: combine(KIND.geometry, hosts.map((host) => host.hash)),
-    placement: combine(KIND.placement, hosts.map((host) => host.place)),
+    placement: combine(KIND.placement, hosts.map((host) => placedHash(host.hash, host.place))),
     frame: matrixHash(localMatrix(root)),
     parts,
     secondPasses: passes.map(({ name, role, hash, place }) => ({ name, role, hash, matchesHost: hostHashes.has(hash), inPlace: hostPlaces.has(`${hash}@${place}`) })),
@@ -325,8 +338,12 @@ export function geometryFingerprint(root: THREE.Object3D): GeometryFingerprint {
 
 /** One drawable's material and layer settings, read from the real three.js objects (one entry per material of a multi-material object). */
 export interface MaterialFacts {
+  /** The object's name. */
   name: string;
+  /** The object's kind, as a fingerprint part names it (kindOf). */
   type: string;
+  /** Beyond the contract: the material's three.js type (ShaderMaterial, LineBasicMaterial, LineMaterial ...). */
+  material: string;
   role: PassRole;
   /** Drawn now: the object and every ancestor visible, and the material visible. */
   visible: boolean;
@@ -367,6 +384,7 @@ export function materialFacts(root: THREE.Object3D, bloomLayer: number): Materia
       out.push({
         name: object.name,
         type: kindOf(object),
+        material: material.type,
         role: passRole(object),
         visible: shown && material.visible,
         side: SIDE[material.side] ?? 'front',
@@ -429,15 +447,23 @@ function bytesShown(): Uint8Array {
 /**
  * The luminance of one offscreen render as the display shows it, composited over black.
  *
- * `pixels` is what the meta prototype's composer holds before its effects: RGBA half floats in the
- * linear working space (linear sRGB primaries), colour premultiplied by alpha, as blending leaves
- * it in a buffer cleared to transparent black. Over black, the colour seen is that RGB itself, so
- * alpha is not read. How the sRGB encoding is handled, per channel:
+ * `pixels` is RGBA, four values a pixel, drawn into a buffer cleared to transparent black. Blending
+ * leaves the colour in such a buffer multiplied by its alpha, and over black the colour seen is that
+ * RGB itself, so alpha is never read. The panel reaches the display in one of two ways, and the type
+ * of `pixels` says which one the render followed. How the sRGB encoding is handled, per channel:
  *
- *   1. the linear value is clamped to 0 to 1, as the canvas clamps it;
- *   2. it is encoded with the sRGB curve three.js's output shader applies, and rounded to the 8-bit
- *      value the canvas stores: this is the display-referred value, the one a screenshot would hold;
- *   3. that byte is decoded with the display's sRGB curve back to linear light.
+ *   Uint16Array, half floats in linear light: what the effect composer holds before its effects (the
+ *   high tier). The scene is drawn, and blended, in the linear working space (linear sRGB primaries),
+ *   and the composer's last pass encodes it for the canvas. So
+ *     1. the linear value is clamped to 0 to 1, as the canvas clamps it;
+ *     2. it is encoded with the sRGB curve three.js's output shader applies, and rounded to the 8-bit
+ *        value the canvas stores: this is the display-referred value, the one a screenshot would hold;
+ *     3. that byte is decoded with the display's sRGB curve back to linear light.
+ *
+ *   Uint8Array, bytes already sRGB-encoded: what the canvas holds when the scene is drawn straight
+ *   to it (the low tier, or no approved effect). There each material's shader encodes its own output
+ *   and the canvas blends the encoded values, so the bytes are the display-referred values as they
+ *   stand, and only step 3 applies.
  *
  * A pixel's luminance is then 0.2126 R + 0.7152 G + 0.0722 B (Rec. 709) over those linear values:
  * relative luminance, 0 for black to 1 for the display's white. So every number is the luminance of
@@ -446,13 +472,14 @@ function bytesShown(): Uint8Array {
  * max is over all pixels; p99 and mean are over the lit pixels (luminance above 1/255), so a small
  * mark is not averaged with the empty frame round it; coverage is the lit share of all pixels.
  */
-export function displayLuminance(pixels: Uint16Array, width: number, height: number): LuminanceStats {
-  const toByte = bytesShown();
+export function displayLuminance(pixels: Uint16Array | Uint8Array, width: number, height: number): LuminanceStats {
+  const toByte = pixels instanceof Uint16Array ? bytesShown() : null;
+  const light = (value: number) => lightOfByte[toByte ? toByte[value]! : value]!;
   const count = width * height;
   const lit = new Float64Array(count);
   let max = 0, sum = 0, n = 0;
   for (let i = 0, at = 0; i < count; i++, at += 4) {
-    const y = REC709[0] * lightOfByte[toByte[pixels[at]!]!]! + REC709[1] * lightOfByte[toByte[pixels[at + 1]!]!]! + REC709[2] * lightOfByte[toByte[pixels[at + 2]!]!]!;
+    const y = REC709[0] * light(pixels[at]!) + REC709[1] * light(pixels[at + 1]!) + REC709[2] * light(pixels[at + 2]!);
     if (y > max) max = y;
     if (y > LIT_ABOVE) {
       lit[n++] = y;

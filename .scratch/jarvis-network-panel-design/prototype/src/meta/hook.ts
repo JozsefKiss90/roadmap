@@ -4,11 +4,13 @@
  * The page's ready signal is `html[data-ready="true"]`.
  */
 import * as THREE from 'three';
+import { displayLuminance, geometryFingerprint, materialFacts } from '../fingerprint.ts';
 import { CENTRE_RADIUS_WORLD, constellations, SPREAD_MAX, type Vec3 } from '../layout/index.ts';
+import { look } from '../look/index.ts';
 import { REGISTRY } from '../registry.ts';
 import { resolveMode } from './compose.ts';
 import { MOUNT_NAME, type MetaContext } from './context.ts';
-import type { Panel } from './panel.ts';
+import type { Panel, PanelInner } from './panel.ts';
 import type { PanelView } from './overlays.ts';
 
 /** Where each DOM-drawn asset lives on the page. */
@@ -74,6 +76,106 @@ function placed(group: THREE.Object3D, root: THREE.Object3D): { id: string; at: 
     }
   });
   return out;
+}
+
+// ---------- ticket 21: the measurement seam of the redesign (spec D17, step 1) ----------
+
+/** How the page's own frame reaches the display: through the effect composer, or straight to the canvas. */
+type DisplayPath = 'composer' | 'canvas';
+
+interface PlainRender {
+  target: THREE.WebGLRenderTarget;
+  path: DisplayPath;
+  /** The target's size: the canvas's, in device pixels. */
+  width: number;
+  height: number;
+  /** renderer.info.render after the one render. */
+  calls: number;
+  triangles: number;
+  lines: number;
+  points: number;
+}
+
+/**
+ * Draws the scene once, plainly (no composer, so no bloom and no grade), into an offscreen target of
+ * the canvas's own size in device pixels, hands the target to `read`, and frees it. With `only`,
+ * every drawable outside that object is left out of the render; lights stay, so what is drawn is lit
+ * as it is on the page.
+ *
+ * The target follows the way the page's own frame reaches the display now, so the render uses the
+ * very shader programs that frame uses, and compiles none:
+ *   - 'composer' (the high tier with an approved effect): half floats in linear light with four
+ *     samples, as the composer's own input buffer. The scene is drawn and blended in linear light;
+ *   - 'canvas' (the low tier, or no approved effect): 8 bits with the canvas's own sample count,
+ *     written sRGB-encoded by each material's shader and blended as encoded values. A render target
+ *     is made to behave as the canvas does by `isXRRenderTarget`, which is how three.js 0.187 picks
+ *     the output encoding of the default framebuffer for a target, and by a plain RGBA8 store, so
+ *     WebGL converts nothing on the way in or out.
+ *
+ * Nothing of the page is left changed: the visible canvas is never drawn to, the panel's own frame
+ * is not run (so no frame-time sample is taken and no asset is updated), and the render target, the
+ * clear colour and alpha, autoClear, the info counters and every layer mask touched are put
+ * back. It throws if the render compiled a shader program or uploaded a geometry: it then did not
+ * draw what the page draws (a state changed and no frame has been drawn since, or three.js changed).
+ */
+function plainRender<T>(inner: PanelInner, only: THREE.Object3D | null, read: (drawn: PlainRender) => T): T {
+  const { renderer, scene, camera } = inner;
+  const info = renderer.info;
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const path: DisplayPath = inner.effects.probe(inner.parts).composer ? 'composer' : 'canvas';
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, path === 'composer'
+    ? { type: THREE.HalfFloatType, samples: 4, depthBuffer: true }
+    : { type: THREE.UnsignedByteType, samples: renderer.capabilities.samples, depthBuffer: true });
+  if (path === 'canvas') {
+    (target as { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+    target.texture.colorSpace = renderer.outputColorSpace;
+    target.texture.internalFormat = 'RGBA8';
+  }
+  // a drawable outside `only` leaves every layer for the one render: its own mask, so nothing under it
+  // goes with it, and no visibility flag, which the assets keep themselves, is touched
+  const masked: { object: THREE.Object3D; mask: number }[] = [];
+  if (only) {
+    const kept = new Set<THREE.Object3D>();
+    only.traverse((o) => { kept.add(o); });
+    scene.traverse((o) => {
+      if (kept.has(o) || !(o as THREE.Mesh).geometry) return;
+      masked.push({ object: o, mask: o.layers.mask });
+      o.layers.mask = 0;
+    });
+  }
+  const was = {
+    target: renderer.getRenderTarget(), face: renderer.getActiveCubeFace(), level: renderer.getActiveMipmapLevel(),
+    autoClear: renderer.autoClear, clearColour: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
+    autoReset: info.autoReset, calls: info.render.calls, triangles: info.render.triangles, lines: info.render.lines, points: info.render.points,
+    programs: info.programs?.length ?? 0, geometries: info.memory.geometries,
+  };
+  let grew = { programs: 0, geometries: 0 };
+  let result: T;
+  try {
+    info.autoReset = false;
+    info.reset();
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0, 0); // transparent black: what is drawn over it is the colour over black
+    renderer.autoClear = false;
+    renderer.clear(true, true, true);
+    renderer.render(scene, camera);
+    grew = { programs: (info.programs?.length ?? 0) - was.programs, geometries: info.memory.geometries - was.geometries };
+    const { calls, triangles, lines, points } = info.render;
+    result = read({ target, path, width: size.x, height: size.y, calls, triangles, lines, points });
+  } finally {
+    renderer.setRenderTarget(was.target, was.face, was.level);
+    renderer.setClearColor(was.clearColour, was.clearAlpha);
+    renderer.autoClear = was.autoClear;
+    info.autoReset = was.autoReset;
+    // the counters of the page's own last frame; info.render.frame is left to count on, as three.js keys its per-frame updates on it
+    Object.assign(info.render, { calls: was.calls, triangles: was.triangles, lines: was.lines, points: was.points });
+    for (const { object, mask } of masked) object.layers.mask = mask;
+    target.dispose();
+  }
+  if (grew.programs || grew.geometries) {
+    throw new Error(`metaPanel: the plain render compiled ${grew.programs} shader program(s) and uploaded ${grew.geometries} geometry(ies), so it did not draw what the page draws; read it after a drawn frame`);
+  }
+  return result;
 }
 
 export function installHook(options: { ctx: MetaContext; panel: Panel | null; view: () => PanelView; approve: readonly string[]; legend?: () => unknown }) {
@@ -330,6 +432,69 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
      */
     motion() {
       return inner ? inner.motion() : null;
+    },
+
+    // ticket 21
+    /**
+     * The geometry fingerprint of an asset's group (src/fingerprint.ts: vertex positions, index, draw
+     * range and instance matrices of its host drawables, their placement, its parts and any second
+     * pass), or null when the asset is not composed (a DOM overlay, an effect, an unknown code).
+     */
+    fingerprint(code: string) {
+      const part = partOf(code);
+      return part ? geometryFingerprint(part.handle.group) : null;
+    },
+
+    /** The look report an asset gives of itself (the `look` field of its probe()), or null while it gives none. */
+    look(code: string): unknown {
+      return (hook.probe(code) as { look?: unknown } | null)?.look ?? null;
+    },
+
+    /**
+     * Every drawable of an asset with its material and layer settings as three.js holds them now
+     * (src/fingerprint.ts materialFacts): name, type, material, role, visible, side, blending,
+     * transparent, opacity, depthTest, depthWrite, renderOrder, onBloomLayer, hasBloomSource and, for a
+     * line, linewidth. Measured and generic: it asks nothing of the asset. Null when not composed.
+     */
+    materials(code: string) {
+      const part = partOf(code);
+      return part ? materialFacts(part.handle.group, look.layers.bloom) : null;
+    },
+
+    /**
+     * What one plain render of the scene costs now (see plainRender: offscreen, at the canvas's size,
+     * nothing of the page changed): its draw calls, triangles, lines and points, and the renderer's
+     * geometries, textures and shader programs as they stand without that render's own target. Read
+     * it at rest; null without WebGL.
+     */
+    totals() {
+      if (!inner) return null;
+      const info = inner.renderer.info;
+      const held = { geometries: info.memory.geometries, textures: info.memory.textures, programs: info.programs?.length ?? 0 };
+      return plainRender(inner, null, ({ calls, triangles, lines, points }) => ({ calls, triangles, lines, points, ...held }));
+    },
+
+    /**
+     * The on-screen luminance of one asset drawn alone: one plain render with only that asset's
+     * drawables shown (see plainRender), read back and measured by src/fingerprint.ts
+     * displayLuminance, which says how the sRGB encoding is handled. Every luminance is the linear
+     * relative luminance (Rec. 709) of the colour as the display shows it, over black, before bloom
+     * and the grade: `max` over all pixels, `p99` and `mean` over the lit ones, `coverage` the share
+     * of pixels above 1/255, `width` and `height` the canvas in device pixels, and `path` the way the
+     * page's frame reaches the display now, which the render followed ('composer': blended in linear
+     * light; 'canvas': blended as sRGB-encoded values, which shows a translucent mark darker). Null
+     * when the asset is not composed. With no code, the whole scene is measured the same way.
+     */
+    measure(code?: string) {
+      const part = code === undefined ? null : partOf(code);
+      if (!inner || (code !== undefined && !part)) return null;
+      return plainRender(inner, part ? part.handle.group : null, ({ target, path, width, height }) => {
+        const pixels = path === 'composer' ? new Uint16Array(width * height * 4) : new Uint8Array(width * height * 4);
+        inner.renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+        const failed = inner.renderer.getContext().getError();
+        if (failed) throw new Error(`metaPanel.measure: the readback failed (WebGL error ${failed})`);
+        return { ...displayLuminance(pixels, width, height), path };
+      });
     },
   };
   (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;
