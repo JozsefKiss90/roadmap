@@ -1,0 +1,420 @@
+{
+  "instrument": "scripts/perf-21.mjs: spec D18, modelled on check-meta-17 section 6. The frame numbers are the page's own, read through window.metaPanel.effects().frames.",
+  "label": "baseline-provisional",
+  "note": "measured under concurrent load: other agents were working on this machine at the same time, so this baseline is provisional and the lead repeats it on a quiet machine; host.loadAverageAtStart and loadAverageAtEnd say how busy it was",
+  "valid": true,
+  "reason": null,
+  "measured": "2026-12-05T13:50:11.413Z",
+  "commit": "73e9d865085697ec8289d07a10ba96249b64ef86",
+  "sourcesLastChangedAt": "06153b6a12acce6ea3806055c4635d42fdf1d368",
+  "uncommittedSources": [],
+  "page": "dist/meta.approve-test.html",
+  "pageSha256": "59034ffeb8180644683cdbc3fddb339954a5f374a73694e47801e8bdb4a12365",
+  "build": "the test-only build: every registry id with a version is treated as approved (47 ids)",
+  "approveOverride": [
+    "l0-void-backdrop",
+    "l0-far-starfield",
+    "l0-nebula-veils",
+    "l0-shooting-star",
+    "l1-galaxy-fog",
+    "l1-ambient-glow",
+    "l1-rim-glow",
+    "l2-tier-plate",
+    "l2-meander-border",
+    "l2-sigil-ring",
+    "l2-tier-label",
+    "l2-notes-wedge-label",
+    "l3-authority-rings",
+    "l3-orbit-halos",
+    "l3-centre-boundary",
+    "l3-galaxy-centre",
+    "l4-cluster-cartouche",
+    "l4-constellation-arc",
+    "l5-tool-star",
+    "l5-need-glyph",
+    "l5-cluster-icon",
+    "l5-tier-icon",
+    "l5-free-note",
+    "l6-implemented",
+    "l6-raised",
+    "l6-catalogued",
+    "l6-faint",
+    "l6-retired",
+    "l6-in-attention",
+    "l6-active",
+    "l6-idle",
+    "l7-serve-arcs",
+    "l7-focus-beams",
+    "l7-constellation-ribbons",
+    "l8-hover-reticle",
+    "l8-focus-halo",
+    "l8-hover-card",
+    "l8-legend",
+    "l8-controls",
+    "l8-galaxy-word",
+    "l8-hint",
+    "l8-panel-header",
+    "l9-selective-bloom",
+    "l9-scanline-grade",
+    "l9-reveal-sequence",
+    "l9-camera-flight",
+    "l9-idle-drift"
+  ],
+  "gpu": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon Graphics (RADV GFX1201) (0x00007551)), radv)",
+  "launch": {
+    "browser": "chromium 159.0.8154.6",
+    "headless": true,
+    "args": [
+      "--enable-gpu",
+      "--use-angle=vulkan",
+      "--enable-features=Vulkan",
+      "--ignore-gpu-blocklist",
+      "--disable-gpu-process-crash-limit"
+    ]
+  },
+  "host": {
+    "platform": "linux 7.0.0-44-generic",
+    "cpus": 32,
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "memoryGb": 123,
+    "loadAverageAtStart": [
+      1.3,
+      1.04,
+      0.98
+    ],
+    "loadAverageAtEnd": [
+      0.86,
+      0.95,
+      0.96
+    ]
+  },
+  "secondsWaitedAtRest": 6,
+  "budget": {
+    "frameMs": 16.7,
+    "intervalP50Max": 17.535,
+    "intervalP95Max": 33.4,
+    "workP95Max": 16.7,
+    "minIntervals": 120,
+    "from": "look.effects.high.frameMs, held as spec D18 and check-meta-17 section 6 hold it (each run carries the budget its own page reports); D18 also holds a later p95 to this baseline's plus 10 %, which only a second record can show"
+  },
+  "fields": {
+    "frames": "effects().frames: the page's last 240 frame intervals (ms between drawn frames) and each frame's own work (ms), as counts, medians (P50) and 95th percentiles (P95)",
+    "withinBudget": "the numbers beside the run's budgetMs (median within 1.05 of it, 95th within two, the frame's own work 95th within one), for the reader; null where a number is missing. Not part of valid",
+    "valid": "whether the run is a measurement on a GPU at the 808 x 640 region; reasons says why not",
+    "windowIsAllAfterRest": "true when the page drew more frames during the wait than its window holds, so no sampled frame is from the load reveal",
+    "canvas": "the scene canvas's size in device pixels",
+    "renderer": "the unmasked WebGL renderer string of the scene's canvas",
+    "drawCalls": "read from totals() where the hook has it (drawCallsFrom names the member); null otherwise (totalsNote says which)",
+    "rest": "totals() at reduced-motion rest, device pixel ratio 1, per tier: D18 counts the composed panel's draw calls at rest",
+    "approveOverride": "window.metaPanel.approveOverride: the ids the measured page treats as approved whatever the registry says (empty on a shipped page)",
+    "host": "loadAverageAtStart and loadAverageAtEnd are the machine's 1, 5 and 15 minute load averages: how busy it was with other work"
+  },
+  "runs": [
+    {
+      "tier": "high",
+      "dpr": 1,
+      "fragment": "state=mock&theme=dark&tier=high",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reducedMotion": "no-preference",
+      "measured": true,
+      "valid": true,
+      "reasons": [],
+      "renderer": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon Graphics (RADV GFX1201) (0x00007551)), radv)",
+      "region": [
+        808,
+        640
+      ],
+      "canvas": [
+        806,
+        604
+      ],
+      "devicePixelRatio": 1,
+      "waitedMs": 6006,
+      "framesDrawnWhileWaiting": 360,
+      "windowIsAllAfterRest": true,
+      "frames": {
+        "intervals": 240,
+        "intervalP50": 16.699999999254942,
+        "intervalP95": 16.800000000745058,
+        "work": 240,
+        "workP50": 1,
+        "workP95": 1.5
+      },
+      "budgetMs": 16.7,
+      "budgetFrom": "effects().budgetMs",
+      "withinBudget": {
+        "intervalP50": true,
+        "intervalP95": true,
+        "workP95": true
+      },
+      "effects": {
+        "tier": "high",
+        "source": "fragment",
+        "fellBack": null,
+        "budgetMs": 16.7,
+        "composer": {
+          "passes": [
+            "RenderPass",
+            "EffectPass"
+          ],
+          "effects": [
+            "ScanlineGradeEffect",
+            "LayerBloomEffect"
+          ]
+        },
+        "bloom": {
+          "approved": true,
+          "on": true,
+          "members": 11,
+          "source": {
+            "mask": 2048,
+            "calls": 10,
+            "passes": 501,
+            "layerMaskOnly": true
+          }
+        },
+        "grade": {
+          "approved": true,
+          "on": true
+        }
+      },
+      "state": {
+        "data": "mock",
+        "theme": "dark",
+        "cat": "dim",
+        "focus": "",
+        "framesDrawn": 501,
+        "atRest": true
+      },
+      "totals": null,
+      "drawCalls": null,
+      "drawCallsFrom": null
+    },
+    {
+      "tier": "high",
+      "dpr": 2,
+      "fragment": "state=mock&theme=dark&tier=high",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reducedMotion": "no-preference",
+      "measured": true,
+      "valid": true,
+      "reasons": [],
+      "renderer": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon Graphics (RADV GFX1201) (0x00007551)), radv)",
+      "region": [
+        808,
+        640
+      ],
+      "canvas": [
+        1612,
+        1208
+      ],
+      "devicePixelRatio": 2,
+      "waitedMs": 6008,
+      "framesDrawnWhileWaiting": 360,
+      "windowIsAllAfterRest": true,
+      "frames": {
+        "intervals": 240,
+        "intervalP50": 16.699999999254942,
+        "intervalP95": 17.09999999962747,
+        "work": 240,
+        "workP50": 1,
+        "workP95": 1.599999999627471
+      },
+      "budgetMs": 16.7,
+      "budgetFrom": "effects().budgetMs",
+      "withinBudget": {
+        "intervalP50": true,
+        "intervalP95": true,
+        "workP95": true
+      },
+      "effects": {
+        "tier": "high",
+        "source": "fragment",
+        "fellBack": null,
+        "budgetMs": 16.7,
+        "composer": {
+          "passes": [
+            "RenderPass",
+            "EffectPass"
+          ],
+          "effects": [
+            "ScanlineGradeEffect",
+            "LayerBloomEffect"
+          ]
+        },
+        "bloom": {
+          "approved": true,
+          "on": true,
+          "members": 11,
+          "source": {
+            "mask": 2048,
+            "calls": 10,
+            "passes": 500,
+            "layerMaskOnly": true
+          }
+        },
+        "grade": {
+          "approved": true,
+          "on": true
+        }
+      },
+      "state": {
+        "data": "mock",
+        "theme": "dark",
+        "cat": "dim",
+        "focus": "",
+        "framesDrawn": 500,
+        "atRest": true
+      },
+      "totals": null,
+      "drawCalls": null,
+      "drawCallsFrom": null
+    },
+    {
+      "tier": "low",
+      "dpr": 1,
+      "fragment": "state=mock&theme=dark&tier=low",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reducedMotion": "no-preference",
+      "measured": true,
+      "valid": true,
+      "reasons": [],
+      "renderer": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon Graphics (RADV GFX1201) (0x00007551)), radv)",
+      "region": [
+        808,
+        640
+      ],
+      "canvas": [
+        806,
+        604
+      ],
+      "devicePixelRatio": 1,
+      "waitedMs": 6006,
+      "framesDrawnWhileWaiting": 360,
+      "windowIsAllAfterRest": true,
+      "frames": {
+        "intervals": 240,
+        "intervalP50": 16.699999999254942,
+        "intervalP95": 16.800000000745058,
+        "work": 240,
+        "workP50": 0.900000000372529,
+        "workP95": 1.400000000372529
+      },
+      "budgetMs": 16.7,
+      "budgetFrom": "effects().budgetMs",
+      "withinBudget": {
+        "intervalP50": true,
+        "intervalP95": true,
+        "workP95": true
+      },
+      "effects": {
+        "tier": "low",
+        "source": "fragment",
+        "fellBack": null,
+        "budgetMs": 16.7,
+        "composer": null,
+        "bloom": {
+          "approved": true,
+          "on": false,
+          "members": 0,
+          "source": null
+        },
+        "grade": {
+          "approved": true,
+          "on": false
+        }
+      },
+      "state": {
+        "data": "mock",
+        "theme": "dark",
+        "cat": "dim",
+        "focus": "",
+        "framesDrawn": 501,
+        "atRest": true
+      },
+      "totals": null,
+      "drawCalls": null,
+      "drawCallsFrom": null
+    },
+    {
+      "tier": "low",
+      "dpr": 2,
+      "fragment": "state=mock&theme=dark&tier=low",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reducedMotion": "no-preference",
+      "measured": true,
+      "valid": true,
+      "reasons": [],
+      "renderer": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon Graphics (RADV GFX1201) (0x00007551)), radv)",
+      "region": [
+        808,
+        640
+      ],
+      "canvas": [
+        1612,
+        1208
+      ],
+      "devicePixelRatio": 2,
+      "waitedMs": 6005,
+      "framesDrawnWhileWaiting": 361,
+      "windowIsAllAfterRest": true,
+      "frames": {
+        "intervals": 240,
+        "intervalP50": 16.699999999254942,
+        "intervalP95": 16.90000000037253,
+        "work": 240,
+        "workP50": 0.900000000372529,
+        "workP95": 1.400000000372529
+      },
+      "budgetMs": 16.7,
+      "budgetFrom": "effects().budgetMs",
+      "withinBudget": {
+        "intervalP50": true,
+        "intervalP95": true,
+        "workP95": true
+      },
+      "effects": {
+        "tier": "low",
+        "source": "fragment",
+        "fellBack": null,
+        "budgetMs": 16.7,
+        "composer": null,
+        "bloom": {
+          "approved": true,
+          "on": false,
+          "members": 0,
+          "source": null
+        },
+        "grade": {
+          "approved": true,
+          "on": false
+        }
+      },
+      "state": {
+        "data": "mock",
+        "theme": "dark",
+        "cat": "dim",
+        "focus": "",
+        "framesDrawn": 501,
+        "atRest": true
+      },
+      "totals": null,
+      "drawCalls": null,
+      "drawCallsFrom": null
+    }
+  ],
+  "rest": null,
+  "totalsNote": "window.metaPanel.totals is not in this build: no draw calls were read"
+}

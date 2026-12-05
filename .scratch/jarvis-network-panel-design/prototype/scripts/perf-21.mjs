@@ -32,9 +32,10 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { look } from '../src/look/index.ts';
 import { prototypeDir } from './page.mjs';
 import {
-  approveIds, buildTestMeta, GPU_ARGS, headCommit, launchOnGpu, option, OUT, refuseLayoutMode, rel, sha256, SOFTWARE, TEST_META, uncommittedSources,
+  approveIds, buildTestMeta, GPU_ARGS, headCommit, launchOnGpu, option, OUT, refuseLayoutMode, rel, sha256, SOFTWARE, sourcesLastChangedAt, TEST_META, uncommittedSources,
 } from './redesign-21.mjs';
 
 refuseLayoutMode();
@@ -42,6 +43,11 @@ refuseLayoutMode();
 // ---------- the command line ----------
 const USAGE = 'usage: node scripts/perf-21.mjs --label <name> [--file <a built meta or layout html>] [--seconds 6] [--note <text>] [--no-build]';
 const argv = process.argv.slice(2);
+{
+  const takesValue = ['--label', '--file', '--seconds', '--note'], known = [...takesValue, '--no-build'];
+  const unknown = argv.filter((arg, at) => arg.startsWith('--') && !known.includes(arg) && !takesValue.includes(argv[at - 1]));
+  if (unknown.length) throw new Error(`${USAGE}\nunknown option ${unknown.join(', ')}`);
+}
 const label = option('--label');
 if (!label || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(label)) throw new Error(`${USAGE}\n--label is the record's name: letters, digits, dot, underscore and hyphen.`);
 const seconds = option('--seconds') === null ? 6 : Number(option('--seconds'));
@@ -58,10 +64,11 @@ const VIEWPORT = { width: 1440, height: 900 };
 const REGION = '[data-region=centre]';
 const REGION_SIZE = [808, 640];
 const SCENE_CANVAS = '.galaxy canvas';
-const TIERS = ['high', 'low'];
+const TIERS = /** @type {const} */ (['high', 'low']);
 const SCALES = [1, 2];
-/** D18 and check-meta-17 section 6: the frame budget, the median within 1.05 of it, the 95th percentile within two, each frame's own work within one. */
-const FRAME_MS = 16.7;
+/** The data state and the theme, named so that a Jarvis layout page (light unless told) is measured as the meta page is. */
+const SETUP = 'state=mock&theme=dark';
+/** check-meta-17 section 6 asks for at least this many sampled intervals. */
 const MIN_INTERVALS = 120;
 const sleep = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const firstLine = (/** @type {unknown} */ error) => String(error instanceof Error ? error.message : error).split('\n')[0];
@@ -108,11 +115,12 @@ async function open(browser, { fragment, dpr, reducedMotion }) {
 /** What the page reports of itself. Runs in the page; `selectors` are the scene's canvas and the region. */
 const read = async (/** @type {{ canvas: string, region: string }} */ selectors) => {
   const h = window.metaPanel;
+  // the frames first: nothing read after them (totals() may draw a frame of its own) is in the numbers
+  const fx = h.effects(), s = h.state();
   const canvas = /** @type {HTMLCanvasElement | null} */ (document.querySelector(selectors.canvas));
   const gl = canvas?.getContext('webgl2');
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
   const box = document.querySelector(selectors.region)?.getBoundingClientRect();
-  const fx = h.effects(), s = h.state();
   /** @type {{ there: boolean, value: unknown, error: string | null }} */
   const totals = { there: typeof h.totals === 'function', value: null, error: null };
   if (totals.there) {
@@ -125,7 +133,7 @@ const read = async (/** @type {{ canvas: string, region: string }} */ selectors)
       bloom: fx.bloom ? { approved: fx.bloom.approved, on: fx.bloom.on, members: fx.bloom.members?.length ?? null, source: fx.bloom.source } : null,
       grade: fx.grade ? { approved: fx.grade.approved, on: fx.grade.on } : null,
     } : null,
-    state: { data: s.state, theme: s.theme, cat: s.cat, focus: s.focusId ?? null, framesDrawn: s.frames, atRest: h.atRest() },
+    state: { data: s.state, theme: s.theme, cat: s.cat, focus: s.focusId ?? null, framesDrawn: s.frames ?? null, atRest: h.atRest() },
     standIns: h.assets().filter((/** @type {any} */ a) => a.drawnBy === 'three' && a.mode !== 'real').map((/** @type {any} */ a) => a.code),
     approveOverride: h.approveOverride ?? null,
     renderer: gl ? String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : null,
@@ -136,11 +144,18 @@ const read = async (/** @type {{ canvas: string, region: string }} */ selectors)
   };
 };
 
-/** The draw calls in a totals() answer, where it has a member this script knows by name; the whole answer is recorded beside it either way. */
+/**
+ * The draw calls in a totals() answer. Another ticket adds totals() and its shape is its own, so the
+ * number is looked for under the names such a member is likely to give it; the whole answer is
+ * recorded beside it either way, and drawCallsFrom says where the number was found.
+ */
 function drawCallsOf(/** @type {any} */ totals) {
+  if (typeof totals === 'number') return { drawCalls: totals, drawCallsFrom: 'totals()' };
   if (!totals || typeof totals !== 'object') return { drawCalls: null, drawCallsFrom: null };
-  for (const [from, value] of [['totals().calls', totals.calls], ['totals().drawCalls', totals.drawCalls], ['totals().render.calls', totals.render?.calls]]) {
-    if (typeof value === 'number') return { drawCalls: value, drawCallsFrom: from };
+  const holders = [['totals()', totals], ['totals().render', totals.render], ['totals().renderer', totals.renderer], ['totals().info', totals.info], ['totals().info.render', totals.info?.render], ['totals().panel', totals.panel]];
+  for (const [from, holder] of holders) {
+    if (!holder || typeof holder !== 'object') continue;
+    for (const name of ['drawCalls', 'calls', 'draws']) if (typeof holder[name] === 'number') return { drawCalls: holder[name], drawCallsFrom: `${from}.${name}` };
   }
   return { drawCalls: null, drawCallsFrom: null };
 }
@@ -150,10 +165,10 @@ const atRest = (/** @type {import('playwright').Page} */ page) => page.waitForFu
 
 /**
  * One run: a tier at a device pixel ratio, in full motion. Returns the record; never throws.
- * @param {import('playwright').Browser} browser @param {string} tier @param {number} dpr
+ * @param {import('playwright').Browser} browser @param {'high' | 'low'} tier @param {number} dpr
  */
 async function measure(browser, tier, dpr) {
-  const fragment = `state=mock&tier=${tier}`;
+  const fragment = `${SETUP}&tier=${tier}`;
   /** @type {Record<string, any>} */
   const run = { tier, dpr, fragment, viewport: [VIEWPORT.width, VIEWPORT.height], reducedMotion: 'no-preference' };
   const unmeasured = (/** @type {string} */ why) => ({ ...run, measured: false, valid: false, reasons: [why], frames: null, renderer: null, canvas: null, region: null, drawCalls: null });
@@ -167,16 +182,21 @@ async function measure(browser, tier, dpr) {
     const { page } = opened;
     if (!await hasHook(page)) return unmeasured('the page has no window.metaPanel hook to read');
     if (!await atRest(page)) return unmeasured('the panel did not come to rest within 30 s');
-    const started = Date.now(), drawnBefore = await page.evaluate(() => window.metaPanel.state().frames);
+    const started = Date.now(), drawnBefore = await page.evaluate(() => window.metaPanel.state().frames ?? null);
     await page.waitForTimeout(seconds * 1000);
     const seen = await page.evaluate(read, { canvas: SCENE_CANVAS, region: REGION });
     const waitedMs = Date.now() - started;
-    const f = seen.frames, budgetMs = typeof seen.effects?.budgetMs === 'number' ? seen.effects.budgetMs : null;
+    const f = seen.frames;
+    // the budget the page holds this tier to; the look's own where the page does not say
+    const fromPage = typeof seen.effects?.budgetMs === 'number';
+    const budgetMs = fromPage ? seen.effects.budgetMs : look.effects[tier].frameMs;
+    const drawnWhileWaiting = typeof seen.state.framesDrawn === 'number' && typeof drawnBefore === 'number' ? seen.state.framesDrawn - drawnBefore : null;
     const reasons = [];
     if (!seen.renderer) reasons.push('the canvas has no WebGL 2 context to name a renderer');
     else if (SOFTWARE.test(seen.renderer)) reasons.push(`a software renderer (${seen.renderer}): no GPU to measure on`);
     if (seen.region?.[0] !== REGION_SIZE[0] || seen.region?.[1] !== REGION_SIZE[1]) reasons.push(`the region is ${seen.region ? seen.region.join(' x ') : 'not on the page'}, not ${REGION_SIZE.join(' x ')}`);
     if (seen.effects?.tier !== tier) reasons.push(`the page ran the ${seen.effects?.tier} tier, not ${tier}${seen.effects?.fellBack ? ' (it fell back)' : ''}`);
+    if (seen.state.theme !== 'dark' || seen.state.data !== 'mock') reasons.push(`the page is in the ${seen.state.theme} theme and the ${seen.state.data} data state, not dark and mock`);
     if (!f) reasons.push('effects() reports no frames');
     else if (f.intervals < MIN_INTERVALS) reasons.push(`only ${f.intervals} frame intervals were sampled; at least ${MIN_INTERVALS} are needed`);
     if (seen.standIns.length) reasons.push(`stand-ins are drawn for ${seen.standIns.join(', ')}: not every asset is the real one`);
@@ -185,17 +205,20 @@ async function measure(browser, tier, dpr) {
     return {
       ...run, measured: true, valid: reasons.length === 0, reasons,
       renderer: seen.renderer, region: seen.region, canvas: seen.canvas, devicePixelRatio: seen.devicePixelRatio,
-      waitedMs, framesDrawnWhileWaiting: seen.state.framesDrawn - drawnBefore,
+      waitedMs, framesDrawnWhileWaiting: drawnWhileWaiting,
+      // every sampled frame was drawn after the panel came to rest when more frames were drawn while waiting than the window holds
+      windowIsAllAfterRest: f && drawnWhileWaiting !== null ? drawnWhileWaiting > Math.max(f.intervals, f.work) : null,
       frames: f,
-      withinBudget: { intervalP50: within(f?.intervalP50, FRAME_MS * 1.05), intervalP95: within(f?.intervalP95, FRAME_MS * 2), workP95: within(f?.workP95, FRAME_MS) },
-      effects: seen.effects, budgetMsOfThePage: budgetMs, state: seen.state, approveOverride: seen.approveOverride,
+      budgetMs, budgetFrom: fromPage ? 'effects().budgetMs' : 'look.effects[tier].frameMs',
+      withinBudget: { intervalP50: within(f?.intervalP50, budgetMs * 1.05), intervalP95: within(f?.intervalP95, budgetMs * 2), workP95: within(f?.workP95, budgetMs) },
+      effects: seen.effects, state: seen.state, approveOverride: seen.approveOverride ?? null,
       totals: seen.totals.there ? seen.totals.value : null, ...(seen.totals.error ? { totalsError: seen.totals.error } : {}), ...drawCallsOf(seen.totals.value),
       hasTotals: seen.totals.there,
     };
   } catch (error) {
     return unmeasured(firstLine(error));
   } finally {
-    await opened.context.close();
+    await opened.context.close().catch(() => {});
   }
 }
 
@@ -205,7 +228,7 @@ async function measure(browser, tier, dpr) {
  * @param {import('playwright').Browser} browser @param {string} tier
  */
 async function restTotals(browser, tier) {
-  const fragment = `state=mock&tier=${tier}`;
+  const fragment = `${SETUP}&tier=${tier}`;
   const run = { tier, dpr: 1, fragment, viewport: [VIEWPORT.width, VIEWPORT.height], reducedMotion: 'reduce' };
   let opened;
   try {
@@ -218,7 +241,7 @@ async function restTotals(browser, tier) {
   } catch (error) {
     return { ...run, measured: false, reason: firstLine(error), totals: null, drawCalls: null };
   } finally {
-    await opened?.context.close();
+    await opened?.context.close().catch(() => {});
   }
 }
 
@@ -248,14 +271,17 @@ if (browser) {
       for (const each of rest) console.log(`${each.tier} tier at reduced-motion rest: ${each.drawCalls ?? 'no'} draw calls${each.measured ? '' : `  NOT MEASURED: ${each.reason}`}`);
     }
   } finally {
-    await browser.close();
+    await browser.close().catch(() => {});
   }
 }
 
 const gpus = [...new Set(runs.map((run) => run.renderer).filter(Boolean))];
 const reasons = launchError ? [`Chromium did not start on the GPU: ${launchError}`] : [...new Set(runs.flatMap((run) => run.reasons.map((/** @type {string} */ why) => (runs.every((each) => each.reasons.includes(why)) ? why : `${run.tier} tier, DPR ${run.dpr}: ${why}`))))];
 const hasTotals = runs.some((run) => run.hasTotals);
-for (const run of runs) delete run.hasTotals;
+// what the page itself treats as approved (the test build's override): the same page in every run, so said once
+const approveOverride = runs.find((run) => run.measured)?.approveOverride ?? null;
+for (const run of runs) { delete run.hasTotals; delete run.approveOverride; }
+const frameMs = look.effects.high.frameMs;
 const record = {
   instrument: 'scripts/perf-21.mjs: spec D18, modelled on check-meta-17 section 6. The frame numbers are the page\'s own, read through window.metaPanel.effects().frames.',
   label,
@@ -264,32 +290,37 @@ const record = {
   reason: reasons.length ? reasons.join(' | ') : null,
   measured: new Date().toISOString(),
   commit: headCommit(),
+  sourcesLastChangedAt: sourcesLastChangedAt(),
   uncommittedSources: uncommittedSources(),
   page: insidePrototype ? rel(file) : path.basename(file),
   ...(insidePrototype ? {} : { pageIsOutsideThePrototype: true }),
   pageSha256: sha256(file),
   build: given ? 'the file given with --file, as it is' : `the test-only build: every registry id with a version is treated as approved (${approveIds().length} ids)`,
+  approveOverride,
   gpu: gpus.length ? gpus.join(' | ') : null,
   launch: { browser: browserName, headless: true, args: GPU_ARGS },
   host: { platform: `${os.platform()} ${os.release()}`, cpus: os.cpus().length, cpu: os.cpus()[0]?.model ?? null, memoryGb: Math.round(os.totalmem() / 2 ** 30), loadAverageAtStart: loadAtStart, loadAverageAtEnd: os.loadavg() },
   secondsWaitedAtRest: seconds,
   budget: {
-    frameMs: FRAME_MS, intervalP50Max: FRAME_MS * 1.05, intervalP95Max: FRAME_MS * 2, workP95Max: FRAME_MS, minIntervals: MIN_INTERVALS,
-    from: 'spec D18 and check-meta-17 section 6; D18 also holds a later p95 to this baseline\'s plus 10 %, which only a second record can show',
+    frameMs, intervalP50Max: frameMs * 1.05, intervalP95Max: frameMs * 2, workP95Max: frameMs, minIntervals: MIN_INTERVALS,
+    from: 'look.effects.high.frameMs, held as spec D18 and check-meta-17 section 6 hold it (each run carries the budget its own page reports); D18 also holds a later p95 to this baseline\'s plus 10 %, which only a second record can show',
   },
   fields: {
     frames: 'effects().frames: the page\'s last 240 frame intervals (ms between drawn frames) and each frame\'s own work (ms), as counts, medians (P50) and 95th percentiles (P95)',
-    withinBudget: 'the numbers beside the budget above, for the reader; null where a number is missing. Not part of valid',
+    withinBudget: 'the numbers beside the run\'s budgetMs (median within 1.05 of it, 95th within two, the frame\'s own work 95th within one), for the reader; null where a number is missing. Not part of valid',
     valid: 'whether the run is a measurement on a GPU at the 808 x 640 region; reasons says why not',
+    windowIsAllAfterRest: 'true when the page drew more frames during the wait than its window holds, so no sampled frame is from the load reveal',
     canvas: 'the scene canvas\'s size in device pixels', renderer: 'the unmasked WebGL renderer string of the scene\'s canvas',
-    drawCalls: 'read from totals() where the hook has it; null otherwise (totalsNote says which)',
+    drawCalls: 'read from totals() where the hook has it (drawCallsFrom names the member); null otherwise (totalsNote says which)',
     rest: 'totals() at reduced-motion rest, device pixel ratio 1, per tier: D18 counts the composed panel\'s draw calls at rest',
+    approveOverride: 'window.metaPanel.approveOverride: the ids the measured page treats as approved whatever the registry says (empty on a shipped page)',
+    host: 'loadAverageAtStart and loadAverageAtEnd are the machine\'s 1, 5 and 15 minute load averages: how busy it was with other work',
   },
   runs,
   rest,
   totalsNote: !runs.some((run) => run.measured) ? 'no run was measured, so the hook was not read'
     : !hasTotals ? 'window.metaPanel.totals is not in this build: no draw calls were read'
-      : runs.some((run) => run.measured && run.drawCalls === null) ? 'totals() is there but has no calls, drawCalls or render.calls number: its whole answer is under totals, and drawCalls is null'
+      : runs.some((run) => run.measured && run.drawCalls === null) ? 'totals() is there but no number named drawCalls, calls or draws was found in it: its whole answer is under totals, and drawCalls is null'
         : 'read from window.metaPanel.totals()',
 };
 
