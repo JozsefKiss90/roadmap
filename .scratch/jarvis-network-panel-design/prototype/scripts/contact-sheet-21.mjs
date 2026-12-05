@@ -139,17 +139,36 @@ const sections = GROUPS.map((group) => {
 });
 
 // ---------- the head of the page: what each side is, and the frame-time records ----------
+const short = (/** @type {unknown} */ commit) => String(commit ?? 'unknown').slice(0, 12);
+/** The pictures the capture script drew itself (a copied capture's record carries no renderer). */
+const drawnBy = (/** @type {any} */ manifest) => (manifest?.files ?? []).filter((/** @type {any} */ record) => record.renderer);
+const renderersOf = (/** @type {any} */ manifest) => [...new Set(drawnBy(manifest).map((/** @type {any} */ record) => record.renderer))];
+
 function sideLine(/** @type {'before' | 'after'} */ side) {
   const manifest = manifests[side];
   if (!manifest) return `<li><b>${side}</b>: not captured yet (no ${side}/manifest.json)</li>`;
   const run = manifest.lastRun ?? {};
   const counts = Object.entries(manifest.counts ?? {}).filter(([, count]) => count).map(([level, count]) => `${level} ${count}`).join(', ');
-  const renderers = [...new Set((manifest.files ?? []).map((/** @type {any} */ record) => record.renderer).filter(Boolean))];
-  return `<li><b>${side}</b>: ${esc(counts || 'no files')}; last run at commit <code>${esc(String(run.commit ?? 'unknown').slice(0, 12))}</code>, ${esc(run.written ?? '')}`
-    + `${run.uncommittedSources?.length ? `, with ${run.uncommittedSources.length} uncommitted source file(s)` : ''}`
-    + `${renderers.length ? `; drawn by ${esc(renderers.join(' and '))}` : ''}`
-    + `${run.failed?.length ? `; <b>${run.failed.length} shot(s) failed</b> in that run` : ''}`
+  /** @type {Map<string, number>} */
+  const commits = new Map();
+  for (const record of drawnBy(manifest)) commits.set(record.commit, (commits.get(record.commit) ?? 0) + 1);
+  const drawnAt = [...commits].sort((a, b) => b[1] - a[1]).map(([commit, count]) => `<code>${esc(short(commit))}</code>${commits.size > 1 ? ` (${count})` : ''}`).join(', ');
+  const renderers = renderersOf(manifest);
+  return `<li><b>${side}</b>: ${esc(counts || 'no files')}`
+    + `${drawnAt ? `; panel and rep drawn at commit ${drawnAt}` : ''}`
+    + `${run.sourcesLastChangedAt ? `, sources last changed at <code>${esc(short(run.sourcesLastChangedAt))}</code>` : ''}`
+    + `${run.uncommittedSources?.length ? `, with ${run.uncommittedSources.length} uncommitted source file(s) in the last run` : ''}`
+    + `${renderers.length ? `; by ${esc(renderers.join(' and '))}` : ''}`
+    + `; last run ${esc(run.written ?? 'at an unknown time')}`
+    + `${run.failed?.length ? `, in which <b>${run.failed.length} shot(s) failed</b>` : ''}`
     + ` (<a href="${side}/manifest.json">manifest</a>)</li>`;
+}
+
+/** A line for the head of the page when the two sides were not drawn by the same renderer: the pictures then differ by more than the sources. */
+function rendererLine() {
+  const before = renderersOf(manifests.before), after = renderersOf(manifests.after);
+  if (!before.length || !after.length || (before.length === 1 && after.length === 1 && before[0] === after[0])) return '';
+  return `<p><b>The two sides were not drawn by the same renderer</b>: before by ${esc(before.join(' and '))}; after by ${esc(after.join(' and '))}.</p>`;
 }
 
 const ms = (/** @type {unknown} */ value) => (typeof value === 'number' ? value.toFixed(1) : 'n/a');
@@ -240,6 +259,7 @@ const html = `<!doctype html>
 ${sideLine('before')}
 ${sideLine('after')}
 </ul>
+${rendererLine()}
 <p class="dim">Both sides are drawn by the same script (scripts/capture-redesign-21.mjs) from the test-only build that treats every registry entry with a version as approved: the same cameras, viewports, data state, and reduced-motion rest. A picture opens at full size in a new tab.</p>
 ${sections.map((section) => section.html).join('\n')}
 <section id="g-perf"><h2>Frame time <small>${perf.length ? `${perf.length} record(s), scripts/perf-21.mjs` : 'not measured yet'}</small></h2>

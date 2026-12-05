@@ -122,9 +122,10 @@ const read = async (/** @type {{ canvas: string, region: string }} */ selectors)
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
   const box = document.querySelector(selectors.region)?.getBoundingClientRect();
   /** @type {{ there: boolean, value: unknown, error: string | null }} */
-  const totals = { there: typeof h.totals === 'function', value: null, error: null };
+  const totals = { there: typeof h.totals === 'function' || (!!h.totals && typeof h.totals === 'object'), value: null, error: null };
   if (totals.there) {
-    try { totals.value = JSON.parse(JSON.stringify(await h.totals())); } catch (error) { totals.error = String(error); }
+    // a member to call, as the hook's others are; a plain record is read as it is
+    try { totals.value = JSON.parse(JSON.stringify(typeof h.totals === 'function' ? await h.totals() : h.totals)); } catch (error) { totals.error = String(error); }
   }
   return {
     frames: fx?.frames ?? null,
@@ -320,8 +321,9 @@ const record = {
   rest,
   totalsNote: !runs.some((run) => run.measured) ? 'no run was measured, so the hook was not read'
     : !hasTotals ? 'window.metaPanel.totals is not in this build: no draw calls were read'
-      : runs.some((run) => run.measured && run.drawCalls === null) ? 'totals() is there but no number named drawCalls, calls or draws was found in it: its whole answer is under totals, and drawCalls is null'
-        : 'read from window.metaPanel.totals()',
+      : runs.some((run) => run.totalsError) ? 'totals() is there but failed when it was read: the runs\' totalsError says how, and drawCalls is null there'
+        : runs.some((run) => run.measured && run.drawCalls === null) ? 'totals() is there but no number named drawCalls, calls or draws was found in it: its whole answer is under totals, and drawCalls is null'
+          : 'read from window.metaPanel.totals()',
 };
 
 mkdirSync(OUT, { recursive: true });
