@@ -24,6 +24,11 @@ import { execFileSync } from 'node:child_process';
  *   node layout/build.mjs --verify v1          rebuild and compare with layout/versions/jarvis-layout.v1.html
  *   node layout/build.mjs --approve <id,...>   TEST ONLY: dist/layout.approve-test.html, which treats the
  *                                              named assets as approved (never a released version)
+ *   node layout/build.mjs --candidate          REVIEW ONLY: layout/candidates/jarvis-layout.v<N>-candidate.html, N one
+ *                                              past the newest version: what v<N> would be if the owner approved every
+ *                                              entry at its current version. Entries still in review are drawn through
+ *                                              the same approval override as --approve. It is not a version: it is
+ *                                              rebuilt and overwritten freely, and --release never reads it.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,6 +38,8 @@ import { build } from 'rolldown';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const prototypeDir = path.resolve(here, '..');
 const versionsDir = path.join(here, 'versions');
+/** Review candidates (ticket 21): never a version, see --candidate. */
+export const candidatesDir = path.join(here, 'candidates');
 const dist = path.join(prototypeDir, 'dist');
 
 /** The original Jarvis layout prototype: frozen, read only. Untracked, so a worktree finds it in the main checkout. */
@@ -216,6 +223,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const same = out === readFileSync(v.file, 'utf8');
     console.log(same ? `layout/versions/jarvis-layout.${verify}.html is what the sources build now` : `layout/versions/jarvis-layout.${verify}.html differs from what the sources build now`);
     if (!same) process.exitCode = 1;
+  } else if (process.argv.includes('--candidate')) {
+    const n = (versions().at(-1)?.n ?? 0) + 1;
+    const { REGISTRY } = await import('../src/registry.ts');
+    const versioned = REGISTRY.filter((r) => r.version);
+    const pending = versioned.filter((r) => !(r.status === 'approved' && r.approvedVersion === r.version));
+    const out = await buildLayout({
+      approve: versioned.map((r) => r.id),
+      version: `v${n} review candidate (not released, not approved: ${pending.length} of ${versioned.length} entries are not approved at their version and are drawn through the test-only approval override)`,
+    });
+    mkdirSync(candidatesDir, { recursive: true });
+    const file = path.join(candidatesDir, `jarvis-layout.v${n}-candidate.html`);
+    writeFileSync(file, out);
+    console.log(`built layout/candidates/jarvis-layout.v${n}-candidate.html  ${kb(out)}  (review only: ${pending.length} entries not approved at their version: ${pending.map((r) => r.code).join(', ') || 'none'})`);
   } else if (process.argv.includes('--release')) {
     const n = (versions().at(-1)?.n ?? 0) + 1;
     const file = path.join(versionsDir, `jarvis-layout.v${n}.html`);
