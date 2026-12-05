@@ -16,6 +16,10 @@
  * as the brightest thing on a lighter page. Both themes name the same keys (a Node test holds them
  * to it). To add a colour, add one line under the asset's own heading in both themes; add, never
  * rename. Wave 3 asset tickets add their own headings at the end of each theme.
+ *
+ * The cyberspace redesign (spec D4) adds the last heading: the `cyber*` keys and the two true gem
+ * edges. They hold the same value in both themes, because the 3D scene renders its dark values
+ * whatever the page theme is (spec D11, levels.ts SCENE_THEME).
  */
 const dark = {
   // ── The asset prototype page and the direction sheet: stage and HUD ──
@@ -219,6 +223,32 @@ const dark = {
   archRimLit: '#777E8B',
   archSheen: '#C9D2E3',
   archEdgeLine: '#8E9BB5',
+
+  // ── Retro-futuristic cyberspace redesign (spec D4) ──
+  // The same value in both themes: the 3D scene renders its dark values whatever the page theme is
+  // (D11, look.sceneTheme). Violet and lavender only: cyan, the attention magenta and the idle teal
+  // stay reserved for their statuses (D3), and a Node test holds the distance.
+  // M01 void: absolute void, and its deep violet toward the horizon
+  cyberVoid: '#030307',
+  cyberVoidViolet: '#0B0618',
+  // M03 dark structural surface
+  cyberSurface: '#141024',
+  // M02 background wireframe, and the lift where two curves cross (at most 1.5 times cyberWire in
+  // OKLab lightness, the lightness of the D12 luminance index)
+  cyberWire: '#514080',
+  cyberWireHot: '#7A63C2',
+  // M03 and M06 electric violet contour; M03 structure core line (rings, bezel ticks)
+  cyberViolet: '#905CFF',
+  cyberLavender: '#C2A8FF',
+  // M07 instrumentation: primary and secondary technical text, and the HUD glass
+  cyberText: '#DCD7F4',
+  cyberTextMute: '#8F88B3',
+  cyberGlass: '#07050F',
+  // M04 gem edges (D7): the gem's own hue, lighter, never white. Derived by oklab.ts lighterAtHue:
+  // the OKLCH hue and chroma of gemRose, as light as sRGB holds at that chroma (CIE L* +7.96; the
+  // +18 the spec names lies outside the gamut), and of gemGarnet at CIE L* +14.
+  gemEdgeTrue: '#FF47B6',
+  gemEdgeTrueUnlit: '#B24A8C',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -380,10 +410,30 @@ const light: Record<keyof typeof dark, string> = {
   archRimLit: '#848B98',
   archSheen: '#D3DBEA',
   archEdgeLine: '#9AA6BF',
+
+  // ── Retro-futuristic cyberspace redesign (spec D4): the dark theme's values, unchanged (D11) ──
+  cyberVoid: '#030307',
+  cyberVoidViolet: '#0B0618',
+  cyberSurface: '#141024',
+  cyberWire: '#514080',
+  cyberWireHot: '#7A63C2',
+  cyberViolet: '#905CFF',
+  cyberLavender: '#C2A8FF',
+  cyberText: '#DCD7F4',
+  cyberTextMute: '#8F88B3',
+  cyberGlass: '#07050F',
+  gemEdgeTrue: '#FF47B6',
+  gemEdgeTrueUnlit: '#B24A8C',
 };
 
 export type PaletteName = keyof typeof dark;
 export const PALETTE: Readonly<Record<'light' | 'dark', Readonly<Record<PaletteName, string>>>> = { dark, light };
+
+/**
+ * The cyberspace redesign's keys (spec D4), in the spec's order: the one palette group whose values
+ * are the same in both themes.
+ */
+export const CYBER_NAMES = ['cyberVoid', 'cyberVoidViolet', 'cyberSurface', 'cyberWire', 'cyberWireHot', 'cyberViolet', 'cyberLavender', 'cyberText', 'cyberTextMute', 'cyberGlass', 'gemEdgeTrue', 'gemEdgeTrueUnlit'] as const satisfies readonly PaletteName[];
 
 /** The palette's own grouping, for the direction sheet and anyone listing the look by register. */
 export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly PaletteName[] }> = [
@@ -399,4 +449,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'HUD (ticket 15)', names: ['hudGlass', 'hudEdge', 'hudNeon', 'hudNumeral', 'hudPapyrus', 'hudPapyrusGlass', 'hudGlow'] },
   { title: 'Composition pass (ticket 19)', names: ['toolGreenCore', 'toolGreenHot', 'toolGreenEdge', 'toolGreenCatalogued', 'toolGreenFaint', 'toolGreenBeam', 'tierGoldEdge', 'tierGoldHot', 'tierGoldNotes'] },
   { title: 'Owner adjustments (ticket 19)', names: ['gemRose', 'gemDeep', 'gemGarnet', 'gemGarnetDeep', 'gemEdge', 'gemGlint', 'gemFire', 'archBody', 'archTop', 'archSide', 'archRim', 'archRimLit', 'archSheen', 'archEdgeLine'] },
+  { title: 'Cyberspace redesign (spec D4)', names: CYBER_NAMES },
 ];

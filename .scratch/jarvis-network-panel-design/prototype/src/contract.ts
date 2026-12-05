@@ -8,6 +8,9 @@
  * `motionSignature` (what update() changed) and `disposables` (what dispose() must free).
  */
 import type * as THREE from 'three';
+import type { GLSL } from './look/glsl.ts';
+import type { MATERIALS, MATERIAL_RULES } from './look/materials.ts';
+import type { attachLook, lookPeak, lookReport, LuminanceMark, LuminanceRow, LUMINANCE_REF, measurePasses } from './look/report.ts';
 
 export type Theme = 'light' | 'dark';
 export type EffectsTier = 'high' | 'low';
@@ -71,6 +74,32 @@ export interface SharedLook {
   effects: Readonly<Record<EffectsTier, EffectsBudget>>;
   /** Where a glyph (a zodiac sign by name, or a numeral N, I to VII) sits in `textures.glyphAtlas`. Throws on an unknown glyph. */
   glyph(name: string): GlyphCell;
+
+  // ── The cyberspace redesign (spec D6, D11, D12): added, nothing above changed ──
+  /**
+   * The theme the 3D scene is built and painted in, whatever theme the page is in (spec D11; owner
+   * decision O5, provisional). The page chrome around the scene still follows the page theme.
+   */
+  sceneTheme: Theme;
+  /** The material families M01 to M08 (spec D6): named parameter sets a factory reads its numbers from. */
+  materials: typeof MATERIALS;
+  /** The rules common to every material family (spec D6). */
+  materialRules: typeof MATERIAL_RULES;
+  /**
+   * The D12 luminance index of a mark: emission × alpha × the OKLab lightness of its palette colour,
+   * over the same for the implemented star's edge, which is 1.00. Read in the scene theme unless said.
+   */
+  index(mark: LuminanceMark, theme?: Theme): number;
+  /** The mark the index is measured against, and the D12 table as data. */
+  luminance: Readonly<{ ref: typeof LUMINANCE_REF; table: readonly LuminanceRow[] }>;
+  /**
+   * The look report (src/look/report.ts): `attach` gives an asset's `userData.probe()` its `look`
+   * field; `build` makes a report now; `passes` measures the passes from the real three.js objects;
+   * `peak` resolves a stated peak's hex and index.
+   */
+  report: Readonly<{ attach: typeof attachLook; build: typeof lookReport; passes: typeof measurePasses; peak: typeof lookPeak }>;
+  /** Shared GLSL chunks (src/look/glsl.ts): the pixel-width line, Fresnel, the facet edge, the wireframe curves, the seeded hash. */
+  glsl: typeof GLSL;
 }
 
 /** What one effects tier allows. */
