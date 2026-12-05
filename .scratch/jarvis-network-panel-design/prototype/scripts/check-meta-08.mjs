@@ -131,8 +131,8 @@ try {
   for (const theme of ['dark', 'light']) {
     let colour = '';
     await visit(TEST, `theme=${theme}`, async (page) => { colour = await page.evaluate(() => window.metaPanel.drawn('L3.2').objects[0].uniforms.uColor); });
-    const expected = look.colour(theme, 'orbitHalo').getHexString();
-    verdict(colour === expected, `the orbits follow the ${theme} theme: ${colour} (orbitHalo ${expected})`);
+    const expected = look.colour(look.sceneTheme, 'orbitHalo').getHexString();
+    verdict(colour === expected, `the orbits keep the scene theme (${look.sceneTheme}; spec D11, O5) in the ${theme} page theme: ${colour} (orbitHalo ${expected})`);
   }
 
   // ---------- the dots creep, and stand still under reduced motion ----------

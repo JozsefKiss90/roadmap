@@ -5,7 +5,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { look, PALETTE, PALETTE_GROUPS } from './index.ts';
+import { CYBER_NAMES, look, PALETTE, PALETTE_GROUPS } from './index.ts';
+import { cieLightness, hueDistance, inGamut, lighterAtHue, luminance, oklabLightness, oklch } from './oklab.ts';
 
 const DESIGN_MD_DECISION_CLASSES = {
   classCommitted: '#00EE1B',
@@ -135,4 +136,138 @@ test('the effects tiers:the low tier drops bloom and keeps fewer layers', () => 
   assert.ok(look.effects.low.starShells < look.effects.high.starShells);
   assert.equal(look.effects.low.nebula, false);
   assert.deepEqual(look.defaults, { reduced: false, tier: 'high', theme: 'dark' });
+});
+
+// ───────────────────────────── the cyberspace redesign (spec D3, D4, D7, D11) ─────────────────────────────
+
+/** The D4 table: key and value, in the spec's order. The two gem edges are derived (see below). */
+const D4_VALUES = {
+  cyberVoid: '#030307',
+  cyberVoidViolet: '#0B0618',
+  cyberSurface: '#141024',
+  cyberWire: '#514080',
+  cyberWireHot: '#7A63C2',
+  cyberViolet: '#905CFF',
+  cyberLavender: '#C2A8FF',
+  cyberText: '#DCD7F4',
+  cyberTextMute: '#8F88B3',
+  cyberGlass: '#07050F',
+} as const;
+const GEM_EDGES = [
+  // [the edge, the face tint it belongs to, the CIE L* rise D4 names for it]
+  ['gemEdgeTrue', 'gemRose', 18],
+  ['gemEdgeTrueUnlit', 'gemGarnet', 14],
+] as const;
+/** The keys the environment and the structure draw with (D3): never near a status colour. */
+const ENVIRONMENT_KEYS = ['cyberVoid', 'cyberVoidViolet', 'cyberSurface', 'cyberWire', 'cyberWireHot', 'cyberViolet', 'cyberLavender'] as const;
+
+test('the cyber group is the palette\'s last heading in both themes, with the D4 keys in the spec\'s order', () => {
+  const names = [...Object.keys(D4_VALUES), 'gemEdgeTrue', 'gemEdgeTrueUnlit'];
+  assert.deepEqual([...CYBER_NAMES], names);
+  for (const theme of ['dark', 'light'] as const) assert.deepEqual(Object.keys(PALETTE[theme]).slice(-names.length), names, theme);
+  const group = PALETTE_GROUPS[PALETTE_GROUPS.length - 1]!;
+  assert.deepEqual([...group.names], names);
+  assert.match(group.title, /Cyberspace redesign/);
+  assert.equal(PALETTE_GROUPS.filter((each) => each.names.some((name) => name.startsWith('cyber'))).length, 1, 'one group holds them all');
+});
+
+test('every cyber key holds the same value in both themes (D11), and the D4 values are the spec\'s', () => {
+  for (const name of CYBER_NAMES) assert.equal(PALETTE.light[name], PALETTE.dark[name], name);
+  for (const [name, hex] of Object.entries(D4_VALUES)) assert.equal(PALETTE.dark[name as keyof typeof D4_VALUES], hex, name);
+});
+
+test('the redesign renamed and reordered no existing key, and the colours the spec keeps (D3) hold their values', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    const before = Object.keys(PALETTE[theme]).slice(0, -CYBER_NAMES.length);
+    assert.deepEqual([before[0], before[before.length - 1]], ['stage', 'archEdgeLine'], theme);
+    assert.ok(!before.some((name) => name.startsWith('cyber') || name.startsWith('gemEdgeTrue')), theme);
+  }
+  const kept = {
+    toolGreenCore: '#EAFFD9', toolGreenEdge: '#A6FF4D', toolGreenCatalogued: '#4F6B45', toolGreenFaint: '#344530', toolGreenBeam: '#9DFF6E',
+    tierGoldEdge: '#FFC94A', tierGoldHot: '#FFE08A', sigilNeon: '#FFC23D', hudNumeral: '#E2BE6A',
+    gemRose: '#E62AA0', gemGarnet: '#8A2468', gemFire: '#FF4FB8', gemEdge: '#FF9CD9',
+    kindNeedEdge: '#1F8FFF', kindNeedCore: '#C9D6FF', kindNoteEdge: '#F2B3C6', kindNoteCore: '#F2E4CC',
+    statusAttention: '#FF2E7E', statusActive: '#29F0FF', statusIdle: '#3FB8A4', statusRetired: '#7D838F', statusRetiredStrike: '#B3303F',
+    serveArc: '#8F6BFF', beamOne: '#3CF4FF', beamNear: '#FF4FD8', ribbon: '#7A5CFF', reticle: '#E6FFFF', focusHaloAccent: '#3CF4FF',
+  } as const;
+  for (const [name, hex] of Object.entries(kept)) assert.equal(PALETTE.dark[name as keyof typeof kept], hex, name);
+});
+
+test('the gem edge rule (D7), in OKLCH: the edge within 6 degrees of its face tint\'s hue, at least 0.8 of its chroma, never white, in gamut', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    for (const [edgeName, faceName] of GEM_EDGES) {
+      // the edges are the same in both themes; each is held to the DARK face tint, the one the scene draws (D11)
+      const edge = oklch(PALETTE[theme][edgeName]), face = oklch(PALETTE.dark[faceName]);
+      const hue = hueDistance(edge.h, face.h);
+      assert.ok(hue <= 6, `${theme} ${edgeName}: hue ${edge.h.toFixed(2)} is ${hue.toFixed(2)} degrees from ${faceName} ${face.h.toFixed(2)}`);
+      assert.ok(edge.C >= 0.8 * face.C, `${theme} ${edgeName}: chroma ${edge.C.toFixed(4)} is under 0.8 of ${faceName}'s ${face.C.toFixed(4)}`);
+      assert.ok(edge.C >= 0.04, `${theme} ${edgeName}: chroma ${edge.C.toFixed(4)} reads as white`);
+      assert.ok(inGamut(edge, 0.5 / 255), `${theme} ${edgeName} is outside sRGB`);
+    }
+  }
+});
+
+test('each gem edge is its face tint\'s own colour, lighter: derived by the look\'s rule, at the same or a higher chroma (D4)', () => {
+  for (const [edgeName, faceName, lift] of GEM_EDGES) {
+    const derived = lighterAtHue(PALETTE.dark[faceName], lift);
+    assert.equal(PALETTE.dark[edgeName], derived.hex, `${edgeName} is lighterAtHue(${faceName}, ${lift})`);
+    const edge = oklch(PALETTE.dark[edgeName]), face = oklch(PALETTE.dark[faceName]);
+    assert.ok(cieLightness(PALETTE.dark[edgeName]) > cieLightness(PALETTE.dark[faceName]) + 7, `${edgeName} is lighter than ${faceName}`);
+    assert.ok(edge.C >= face.C, `${edgeName}: chroma ${edge.C.toFixed(4)} against ${faceName}'s ${face.C.toFixed(4)}`);
+  }
+  // The unlit edge reaches the whole CIE L* +14. The lit edge cannot reach +18: sRGB holds no
+  // colour at gemRose's hue and chroma that light, so it stops at the gamut's edge, about +8.
+  assert.equal(lighterAtHue(PALETTE.dark.gemGarnet, 14).clamped, false);
+  const lit = lighterAtHue(PALETTE.dark.gemRose, 18);
+  assert.equal(lit.clamped, true);
+  assert.ok(lit.lift > 7.5 && lit.lift < 8.5, `the lit edge rises by CIE L* ${lit.lift.toFixed(2)}`);
+});
+
+test('no gem colour role is white: every colour the obsidian gem draws with has a chroma of 0.04 or more (D7)', () => {
+  for (const [role, key] of Object.entries(look.materials.M04.colours)) {
+    const { C } = oklch(PALETTE.dark[key]);
+    assert.ok(C >= look.materials.M04.rules.minChroma, `${role} ${key}: chroma ${C.toFixed(4)}`);
+  }
+});
+
+test('the two gem edges keep ΔE 20 from the four decision classes (ADR 0005)', () => {
+  for (const [edgeName] of GEM_EDGES) {
+    for (const [cls, classHex] of Object.entries(DESIGN_MD_DECISION_CLASSES)) {
+      const d = deltaE(PALETTE.dark[edgeName], classHex);
+      assert.ok(d >= MIN_DELTA_E, `${edgeName} is ΔE ${d.toFixed(1)} from ${cls}`);
+    }
+  }
+});
+
+test('no environment or structure key is near a reserved status colour: ΔE 20 from active and attention, ΔE 15 from idle (D3)', () => {
+  const near: string[] = [];
+  // the cyber keys are the same in both themes; the status colours are not, so both are held
+  for (const theme of ['dark', 'light'] as const) {
+    for (const name of ENVIRONMENT_KEYS) {
+      for (const [status, least] of [['statusActive', 20], ['statusAttention', 20], ['statusIdle', 15]] as const) {
+        const d = deltaE(PALETTE.dark[name], PALETTE[theme][status]);
+        if (d < least) near.push(`${name} is ΔE ${d.toFixed(1)} from the ${theme} ${status} (at least ${least})`);
+      }
+    }
+  }
+  assert.deepEqual(near, []);
+});
+
+test('cyberWireHot is at most 1.5 times cyberWire in OKLab lightness, and lighter than it', () => {
+  // Which lightness: OKLab L, the lightness of the D12 luminance index (report.ts), so that the
+  // crossing lift D8 allows ("toward cyberWireHot at most 1.5×") is 1.5 at most on the very scale
+  // the wireframe's cap is checked on. D4 writes "luminance": in linear luminance Y the pair is
+  // 2.43 apart and in CIE L* 1.52, both over 1.5 (the failure message prints all three).
+  const hot = PALETTE.dark.cyberWireHot, wire = PALETTE.dark.cyberWire;
+  const ratio = oklabLightness(hot) / oklabLightness(wire);
+  const others = `linear luminance ${(luminance(hot) / luminance(wire)).toFixed(3)}, CIE L* ${(cieLightness(hot) / cieLightness(wire)).toFixed(3)}`;
+  assert.ok(ratio > 1 && ratio <= 1.5, `OKLab lightness ratio ${ratio.toFixed(3)} (${others})`);
+  assert.equal(look.materials.M02.params.crossingLift.value, 1.5);
+  // and the lift, as the index sees it at equal emission and alpha, is the same ratio
+  const index = (colour: string) => look.index({ colour, emission: look.emissive.faint, alpha: 0.18 });
+  assert.ok(Math.abs(index('cyberWireHot') / index('cyberWire') - ratio) < 1e-12);
+});
+
+test('the scene theme is dark (D11, owner decision O5)', () => {
+  assert.equal(look.sceneTheme, 'dark');
 });

@@ -1,5 +1,5 @@
-/** CIE76 colour distance between two sRGB hex colours (D65), for showing the ADR 0005 margin. */
-function lab(hex: string): [number, number, number] {
+/** sRGB hex to CIE L*a*b* (D65), and the CIE76 colour distance between two sRGB hex colours, for showing the ADR 0005 margin. */
+export function lab(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.slice(1), 16);
   const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255;

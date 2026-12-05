@@ -116,14 +116,20 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
   return isReal(resolve(entry.code)) && (entry.carries ?? []).every((code) => isReal(resolve(code))) ? 'real' : 'stand-in';
 }
 
-/** Builds every entry of the composition, each real or stand-in as the registry (and the override) says. */
+/**
+ * Builds every entry of the composition, each real or stand-in as the registry (and the override) says.
+ * `options.theme` is the page's theme. The scene is not built in it: every factory and stand-in is
+ * handed the look's scene theme, so the 3D scene is the same in both page themes (spec D11, owner
+ * decision O5).
+ */
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
+  const theme: Theme = look.sceneTheme;
   return COMPOSITION.map((entry) => {
     const record = resolveAsset(entry.code);
     const mode = entryMode(entry, options.approve);
     const handle = mode === 'real'
-      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme: options.theme }, look)
-      : entry.standIn(ctx, look, options.theme, record.code);
+      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
+      : entry.standIn(ctx, look, theme, record.code);
     handle.group.userData.code = record.code;
     return { entry, record, mode, background: !!entry.background, handle };
   });
