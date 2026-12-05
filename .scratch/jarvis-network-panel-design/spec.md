@@ -2,6 +2,7 @@
 
 Status: ready-for-agent
 Parent effort: [Agentic OS observability increment](../agentic-os-observability/map.md), [Jarvis spec](../agentic-os-observability/spec-jarvis.md)
+Follow-on spec: [Retro-futuristic cyberspace redesign](specs/retro-futuristic-cyberspace-redesign.md) restyles every asset below without adding any.
 Source prototype: `jarvis-layout.prototype.html` in the observability effort's prototype folder. It is a frozen wireframe and is never edited.
 
 This is a separate design workflow for one region of the Jarvis layout prototype: the network panel, the centre region that draws the Knowledge Visualizer, and the empty slot at its centre. It produces a set of 3D assets, one prototype for each, a meta prototype that composes them all, and then a new version of the Jarvis layout prototype with the meta prototype folded in.

@@ -23,6 +23,7 @@ A spec for the first observability increment of the Agentic OS: the Markdown Eng
   - Everything must run on Linux (workstation migration expected early December 2026).
 - **Added while grilling the Knowledge Visualizer data model** (2026-11-25): nothing in the design may depend on a person typing markdown. Partners act through commands, agents and Jarvis.
 - **Added while grilling tool discovery** (2026-12-01): Jarvis is built from the G kit alone and wears the Obelisk tokens of this repo's `DESIGN.md` (ADR 0005). Its centre is the SVG radial, with no three.js in this increment.
+- **Split off** (2026-12-04): the Galaxy Centre and Network Panel redesign of the Jarvis layout prototype runs as its own design workflow, in [jarvis-network-panel-design](../jarvis-network-panel-design/spec.md). It stays in prototypes. Carrying it into Jarvis needs an ADR that supersedes ADR 0005's "no three.js" consequence.
 
 ## Decisions so far
 
