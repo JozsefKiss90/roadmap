@@ -150,7 +150,9 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
           approved: approved.bloom,
           on: !!bloom && composing() && look.effects[tier].bloom,
           layer: look.layers.bloom,
-          members: members.map((o) => ({ name: o.name, type: o.type, code: codeOf(o) })),
+          /** `partial`: the object draws only its glowing part into the source (userData.bloomSource). */
+          members: members.map((o) => ({ name: o.name, type: o.type, code: codeOf(o), partial: typeof o.userData.bloomSource === 'function', pass: (o.userData.pass as string | undefined) ?? null })),
+          settings: bloom?.settings() ?? null,
           source: bloom ? { ...bloom.report, layerMaskOnly: bloom.report.mask === 1 << look.layers.bloom } : null,
         },
         grade: { approved: approved.grade, on: !!grade && composing() && look.effects[tier].grade, settings: grade?.settings() ?? null },

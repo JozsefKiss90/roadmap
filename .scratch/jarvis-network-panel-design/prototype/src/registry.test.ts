@@ -70,19 +70,31 @@ test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidi
   }
 });
 
-test('every 3D asset and every effect is approved at its version: no stand-in is left', () => {
-  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) {
-    assert.equal(record.status, 'approved', record.id);
-    assert.equal(record.approvedVersion, record.version, record.id);
-  }
+/** v1 → 1. */
+const versionNumber = (version: string | null | undefined) => Number(/^v(\d+)$/.exec(version ?? '')?.[1] ?? Number.NaN);
+
+/**
+ * The owner approved every entry (ticket 19). The redesign (ticket 21) restyles entries as a later
+ * version, in review: the owner's approval stays where it was, at the earlier version, until the owner
+ * approves the new one. Nothing else is allowed: no entry without an approval, none approved at a
+ * version it is not at.
+ */
+function approvedOrRestyled(record: (typeof REGISTRY)[number]) {
+  assert.ok(record.status === 'approved' || record.status === 'in review', `${record.id}: ${record.status}`);
+  assert.ok(versionNumber(record.approvedVersion) >= 1, `${record.id} has no approved version`);
+  if (record.status === 'approved') assert.equal(record.approvedVersion, record.version, record.id);
+  else assert.ok(versionNumber(record.version) > versionNumber(record.approvedVersion), `${record.id} is in review at ${record.version}, which is not later than the approved ${record.approvedVersion}`);
+}
+
+test('every 3D asset and every effect is approved at its version, or in review at a later one than the owner approved', () => {
+  for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) approvedOrRestyled(record);
 });
 
-test('every DOM overlay has a record, approved by the owner at v1 (2026-12-04)', () => {
+test('every DOM overlay has a record, approved by the owner at v1 (2026-12-04), and is at v1 or in review at a later version', () => {
   const overlays = REGISTRY.filter((r) => r.drawnBy === 'dom');
   assert.deepEqual(overlays.map((r) => r.code), ['L2.4', 'L2.5', 'L8.3', 'L8.4', 'L8.5', 'L8.6', 'L8.7', 'L8.8']);
   for (const record of overlays) {
-    assert.equal(record.version, 'v1', record.id);
-    assert.equal(record.status, 'approved', record.id);
+    approvedOrRestyled(record);
     assert.equal(record.approvedVersion, 'v1', record.id);
     assert.equal(record.factory, null, record.id);
   }

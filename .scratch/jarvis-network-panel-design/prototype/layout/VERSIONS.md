@@ -34,7 +34,7 @@ It reads the original's `src/template.html`, `src/app.js`, `src/mock.json` and `
 Run these from the prototype folder (`..`), after `npm install`.
 
 - `node layout/build.mjs` builds `dist/jarvis-layout.next.html`, which is what the next version would be.
-- `node layout/build.mjs --verify v1` checks that the sources still build `versions/jarvis-layout.v1.html` byte for byte.
+- `node layout/build.mjs --verify v1` checks that the sources still build `versions/jarvis-layout.v1.html` byte for byte. Once the sources have moved on, it rebuilds v1 from the commit that released it, in a temporary git worktree, and compares with that.
 - `node layout/check-layout.mjs --meta` runs the version's checks. Measured facts only:
   - the version opens clean at 1440 and 1024 px, light and dark;
   - every other region and the prototype bar match the original's boxes, text and markup at both widths and in six states;
@@ -52,4 +52,4 @@ Run these from the prototype folder (`..`), after `npm install`.
 4. Run `node layout/check-layout.mjs --meta`, which checks the newest version, and `node layout/capture-layout.mjs`.
 5. Add a v2 row to the table above, saying what changed since v1. Commit the version, its captures and this note together.
 
-Once the sources move on, `--verify v1` reports a difference. That is expected: v1 stays as it was built, and `check-layout.mjs --version v1 --no-verify` still checks it.
+Once the sources move on, `--verify v1` rebuilds v1 from its release commit instead of from the sources: v1 stays as it was built and stays reproducible.

@@ -316,7 +316,8 @@ export function measurePasses(root: Object3D, overrides: Readonly<Record<string,
  */
 export function linePathOf(root: Object3D): 'fat' | 'basic' | undefined {
   const all = drawables(root);
-  if (all.some(([, , material]) => (material as LineLike).isLineMaterial === true)) return 'fat';
+  // a LineMaterial, or a material of the asset's own that does the same screen-space expansion and says so
+  if (all.some(([, , material]) => (material as LineLike).isLineMaterial === true || (material as Material).userData?.linePath === 'fat')) return 'fat';
   return all.some(([, object]) => (object as { isLine?: boolean }).isLine === true) ? 'basic' : undefined;
 }
 
@@ -447,10 +448,8 @@ export function attachLook(group: Object3D, author: AuthorOrFunction): void {
       return {
         ...kept,
         look: lookReport(group, typeof slot.author === 'function' ? slot.author() : slot.author),
-        // ── FINGERPRINT: for the lead ────────────────────────────────────────────────────────────
-        // The geometry fingerprint joins the probe here, once the hooks agent's helper is merged in:
-        //   fingerprint: fingerprintOf(group),
-        // ─────────────────────────────────────────────────────────────────────────────────────────
+        // The geometry fingerprint is not part of the probe: the hooks give it on its own
+        // (window.metaPanel.fingerprint(code), window.assetPage.fingerprint()), so a probe stays cheap.
       };
     } finally {
       slot.depth -= 1;

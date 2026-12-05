@@ -39,9 +39,16 @@ function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const m = new THREE.Matrix4(), v = new THREE.Vector3();
   object.traverseVisible((o) => {
-    const position = (o as THREE.Mesh).geometry?.attributes?.position;
-    if (!position) return;
+    const attributes = (o as THREE.Mesh).geometry?.attributes;
+    if (!attributes?.position) return;
     const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
+    // A fat line (LineSegmentsGeometry): `position` is the quad template; the line's own points are the
+    // instanced segment ends, as in src/fingerprint.ts.
+    if (attributes.instanceStart && attributes.instanceEnd) {
+      for (const end of [attributes.instanceStart, attributes.instanceEnd]) for (let i = 0; i < end.count; i++) each(v.fromBufferAttribute(end as THREE.BufferAttribute, i).applyMatrix4(local));
+      return;
+    }
+    const position = attributes.position;
     const instanced = (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh) : null;
     for (let k = 0; k < (instanced ? instanced.count : 1); k++) {
       const frame = local.clone();

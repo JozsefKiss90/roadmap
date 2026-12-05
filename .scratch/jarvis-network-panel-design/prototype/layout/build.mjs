@@ -21,7 +21,10 @@ import { execFileSync } from 'node:child_process';
  *   node layout/build.mjs                      dist/jarvis-layout.next.html: what the next version would be
  *   node layout/build.mjs --release            the same, saved as layout/versions/jarvis-layout.v<N>.html with
  *                                              N one past the newest version there; never overwrites one
- *   node layout/build.mjs --verify v1          rebuild and compare with layout/versions/jarvis-layout.v1.html
+ *   node layout/build.mjs --verify v1          rebuild and compare with layout/versions/jarvis-layout.v1.html. Once
+ *                                              the sources have moved on, the version is rebuilt from the commit
+ *                                              that released it (in a temporary git worktree, removed afterwards)
+ *                                              and compared with that: a released version stays reproducible.
  *   node layout/build.mjs --approve <id,...>   TEST ONLY: dist/layout.approve-test.html, which treats the
  *                                              named assets as approved (never a released version)
  *   node layout/build.mjs --candidate          REVIEW ONLY: layout/candidates/jarvis-layout.v<N>-candidate.html, N one
@@ -30,7 +33,8 @@ import { execFileSync } from 'node:child_process';
  *                                              the same approval override as --approve. It is not a version: it is
  *                                              rebuilt and overwritten freely, and --release never reads it.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'rolldown';
@@ -204,6 +208,34 @@ export async function buildLayout({ approve = [], version = 'next' } = {}) {
     .replace('/*__APP__*/', () => app);
 }
 
+/**
+ * Rebuilds a released version from the commit that added its file and compares: { same, commit, why }.
+ * The build runs in a temporary detached worktree of that commit with this checkout's node_modules; the
+ * version file here must be byte for byte the one that commit holds.
+ */
+function verifyAtRelease(file) {
+  const git = (args, cwd = prototypeDir) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const root = git(['rev-parse', '--show-toplevel']);
+  const rel = path.relative(root, file);
+  const commit = git(['log', '--diff-filter=A', '--format=%H', '-1', '--', file]);
+  if (!commit) return { same: false, commit: '', why: 'no commit added the file, so there is no release commit to rebuild from' };
+  if (git(['hash-object', file]) !== git(['rev-parse', `${commit}:${rel}`])) return { same: false, commit, why: `the file is not the one commit ${commit.slice(0, 7)} released` };
+  const tree = mkdtempSync(path.join(os.tmpdir(), 'jarvis-layout-verify-'));
+  try {
+    git(['worktree', 'add', '--detach', tree, commit]);
+    const proto = path.join(tree, path.relative(root, prototypeDir));
+    symlinkSync(path.join(prototypeDir, 'node_modules'), path.join(proto, 'node_modules'));
+    try {
+      execFileSync(process.execPath, ['layout/build.mjs', '--verify', path.basename(file).match(/\.(v\d+)\.html$/)[1]], { cwd: proto, stdio: 'pipe' });
+      return { same: true, commit };
+    } catch (error) {
+      return { same: false, commit, why: `its release commit ${commit.slice(0, 7)} does not build it either: ${String(error.stdout || error.message).trim().split('\n').at(-1)}` };
+    }
+  } finally {
+    try { git(['worktree', 'remove', '--force', tree]); } catch { /* left in the temp folder; git worktree prune clears the record */ }
+  }
+}
+
 // ---------- the command line ----------
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (name) => { const at = process.argv.indexOf(name); return at >= 0 ? (process.argv[at + 1] ?? '') : null; };
@@ -220,9 +252,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const v = versions().find((x) => `v${x.n}` === verify);
     if (!v) throw new Error(`no layout/versions/jarvis-layout.${verify}.html`);
     const out = await buildLayout({ version: verify });
-    const same = out === readFileSync(v.file, 'utf8');
-    console.log(same ? `layout/versions/jarvis-layout.${verify}.html is what the sources build now` : `layout/versions/jarvis-layout.${verify}.html differs from what the sources build now`);
-    if (!same) process.exitCode = 1;
+    if (out === readFileSync(v.file, 'utf8')) {
+      console.log(`layout/versions/jarvis-layout.${verify}.html is what the sources build now`);
+    } else {
+      const at = verifyAtRelease(v.file);
+      console.log(at.same
+        ? `layout/versions/jarvis-layout.${verify}.html is what its release commit ${at.commit.slice(0, 7)} builds (the sources have moved on since)`
+        : `layout/versions/jarvis-layout.${verify}.html differs from what the sources build now, and ${at.why}`);
+      if (!at.same) process.exitCode = 1;
+    }
   } else if (process.argv.includes('--candidate')) {
     const n = (versions().at(-1)?.n ?? 0) + 1;
     const { REGISTRY } = await import('../src/registry.ts');

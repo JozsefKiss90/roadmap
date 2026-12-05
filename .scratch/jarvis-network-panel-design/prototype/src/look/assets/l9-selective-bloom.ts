@@ -3,10 +3,10 @@
  * Each is what the effect draws with today, beside the value the spec proposes and the range it
  * may be tuned in.
  *
- * Nothing reads these yet. The effect (src/effects/l9-selective-bloom/effect.ts) still draws with
- * today's values, through look.bloom, until the redesign's post step (D17, step 10) tunes it once
- * the bloom's members are final. src/look/assets.test.ts holds every `today` here to what the effect
- * is set to.
+ * The effect (src/effects/l9-selective-bloom/effect.ts, v2, in review) draws with the proposed values,
+ * so the restyled assets are judged under the redesign's post chain; the post step (D17, step 10) tunes
+ * them in their ranges once the bloom's members are final. `today` is v1's value, which look.bloom
+ * still holds (src/look/assets.test.ts).
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, tuned } from '../param.ts';

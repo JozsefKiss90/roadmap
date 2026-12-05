@@ -17,6 +17,8 @@
  * (src/asset-pages/AssetPage.tsx). No React, no DOM.
  */
 import { BloomEffect } from 'postprocessing';
+import bloomLook from '../../look/assets/l9-selective-bloom.ts';
+import { valueOf } from '../../look/param.ts';
 import * as THREE from 'three';
 import type { SharedLook } from '../../contract.ts';
 
@@ -39,12 +41,15 @@ export class LayerBloomEffect extends BloomEffect {
   private readonly clear = new THREE.Color();
   private readonly scale: number;
 
-  constructor(scene: THREE.Scene, camera: THREE.Camera, look: SharedLook, { scale = 0.5 }: { scale?: number } = {}) {
+  /** The bloom's numbers are the redesign's (spec D13), from src/look/assets/l9-selective-bloom.ts. look.bloom keeps v1's. */
+  constructor(scene: THREE.Scene, camera: THREE.Camera, look: SharedLook, { scale = valueOf(bloomLook.params.sourceScale) }: { scale?: number } = {}) {
     super({
-      luminanceThreshold: look.bloom.threshold,
-      luminanceSmoothing: look.bloom.smoothing,
-      intensity: look.bloom.intensity,
+      luminanceThreshold: valueOf(bloomLook.params.threshold),
+      luminanceSmoothing: valueOf(bloomLook.params.smoothing),
+      intensity: valueOf(bloomLook.params.intensity),
       mipmapBlur: true,
+      radius: valueOf(bloomLook.params.blurRadius),
+      levels: bloomLook.params.blurLevels.value,
     });
     this.name = 'LayerBloomEffect';
     this.scene = scene;
@@ -53,6 +58,12 @@ export class LayerBloomEffect extends BloomEffect {
     this.scale = scale;
     this.source = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, type: THREE.HalfFloatType });
     this.source.texture.name = 'Bloom.Layer';
+  }
+
+  /** The bloom's settings as drawn now (numbers only), for the test hook. */
+  settings(): Record<string, number> {
+    const blur = (this as unknown as { mipmapBlurPass: { radius: number; levels: number } }).mipmapBlurPass;
+    return { intensity: this.intensity, threshold: this.luminanceMaterial.threshold, smoothing: this.luminanceMaterial.smoothing, blurRadius: blur.radius, blurLevels: blur.levels, sourceScale: this.scale };
   }
 
   /** Every visible object the bloom source draws: on the bloom layer, it and its ancestors visible. */

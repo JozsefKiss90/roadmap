@@ -28,9 +28,10 @@ test('colours are named only in src/look/', () => {
   const lookDir = path.join(prototypeDir, 'src', 'look');
   const colourLiteral = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?)\(|\b0x[0-9a-fA-F]{6}\b/;
   const versionsDir = path.join(prototypeDir, 'layout', 'versions'); // built Jarvis layout versions (ticket 20): the original's own CSS, inlined
+  const candidatesDir = path.join(prototypeDir, 'layout', 'candidates'); // built review candidates (ticket 21): the same
   const offenders = ['src', 'pages', 'scripts', 'layout']
     .flatMap((dir) => sources(path.join(prototypeDir, dir)))
-    .filter((file) => !file.startsWith(lookDir + path.sep) && !file.startsWith(versionsDir + path.sep))
+    .filter((file) => !file.startsWith(lookDir + path.sep) && !file.startsWith(versionsDir + path.sep) && !file.startsWith(candidatesDir + path.sep))
     .flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')

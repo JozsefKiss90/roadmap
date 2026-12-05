@@ -64,7 +64,7 @@ test('the discovery fails a file that breaks a rule (the rules above are not vac
 
 // ───────────────────────────── spec D13, the two examples ─────────────────────────────
 
-test('l9-selective-bloom: today\'s values are what the effect draws with, and the look still hands them out', () => {
+test('l9-selective-bloom: today\'s values are v1\'s, which the look still hands out', () => {
   const { params } = bloom;
   assert.equal(todayOf(params.intensity), look.bloom.intensity);
   assert.equal(todayOf(params.threshold), look.bloom.threshold);
@@ -89,9 +89,10 @@ test('l9-selective-bloom: the proposed values and ranges are D13\'s', () => {
   for (const each of [params.intensity, params.threshold, params.smoothing, params.sourceScale, params.blurRadius]) assert.ok(inRange(each) && valueOf(each) === each.proposed.value);
 });
 
-test('l9-scanline-grade: today\'s values are the effect\'s GRADE, and the proposed ones are D13\'s', () => {
+test('l9-scanline-grade: the effect\'s GRADE is the proposed values, today\'s are v1\'s, and the ranges are D13\'s', () => {
   const { params } = grade;
-  assert.deepEqual({ scan: todayOf(params.scan), period: params.period.value, fringe: todayOf(params.fringe), vignette: todayOf(params.vignette) }, { ...GRADE });
+  assert.deepEqual({ scan: valueOf(params.scan), period: params.period.value, fringe: valueOf(params.fringe), vignette: valueOf(params.vignette) }, { ...GRADE });
+  assert.deepEqual([todayOf(params.scan), todayOf(params.fringe), todayOf(params.vignette)], [0.045, 0.0016, 0.16]);
   assert.deepEqual([params.scan.proposed.value, params.scan.proposed.min, params.scan.proposed.max], [0.03, 0, 0.045]);
   assert.deepEqual([params.fringe.proposed.value, params.fringe.proposed.min, params.fringe.proposed.max], [0.0004, 0, 0.0008]);
   assert.deepEqual([params.vignette.proposed.value, params.vignette.proposed.min, params.vignette.proposed.max], [0.14, 0.1, 0.2]);

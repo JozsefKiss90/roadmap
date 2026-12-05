@@ -122,7 +122,7 @@ if (!process.argv.includes('--no-verify')) {
   console.log('Reproducible');
   let same = true;
   try { execFileSync(process.execPath, ['layout/build.mjs', '--verify', name], { cwd: prototypeDir, stdio: 'pipe' }); } catch { same = false; }
-  verdict(same, `jarvis-layout.${name}.html is what layout/build.mjs builds from the sources now`);
+  verdict(same, `jarvis-layout.${name}.html is what layout/build.mjs builds, from the sources now or from its release commit`);
 }
 
 // ---------- 5. the meta checks inside the layout ----------

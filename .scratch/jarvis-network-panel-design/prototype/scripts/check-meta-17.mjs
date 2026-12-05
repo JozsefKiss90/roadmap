@@ -27,6 +27,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { look } from '../src/look/index.ts';
+import bloomLook from '../src/look/assets/l9-selective-bloom.ts';
 import { launchBrowser, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
 
@@ -39,8 +40,13 @@ if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build.mjs', 'l5-tool-star'], { cwd: prototypeDir, stdio: 'inherit' });
 }
 const W = 1440, H = 900;
-const BLOOM_CODES = /^(L0\.4|L1\.[14]|L2\.3|L5\.\d|L6\.\d|L7\.\d)$/;
-const STRUCTURE = /^(L2\.[12]|L3\.\d|L4\.\d)$/;
+const BLOOM_CODES = /^(L0\.4|L1\.[14]|L2\.3|L4\.1|L5\.\d|L6\.\d|L7\.\d)$/;
+// Redesign (spec D13, "Emissive isolation"): the gem (L4.1) may join the bloom layer, with its edges alone
+// (a partial member, never its back pass). These never bloom: the rest of the structure, the environment
+// but L0.4's streak, the fog and the floor, the targeting marks.
+const STRUCTURE = /^(L2\.[12]|L3\.\d|L4\.2)$/;
+const NEVER = /^(L0\.[123]|L1\.[23]|L2\.[12]|L3\.\d|L4\.2|L8\.\d)$/;
+const PARTIAL_ONLY = ['L4.1'];
 let failed = 0;
 function verdict(ok, what) {
   if (!ok) failed += 1;
@@ -117,6 +123,15 @@ try {
     `every object on the bloom layer is an L1 glow, L5, L6 or L7 (or L0.4's streak, L2.3's glyphs): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
   const structure = high.three.filter((c) => STRUCTURE.test(c));
   verdict(structure.every((c) => !byCode[c]), `no structure is on the bloom layer: ${structure.join(', ')} have no object there`);
+  const never = high.three.filter((c) => NEVER.test(c));
+  verdict(never.length > 0 && never.every((c) => !byCode[c]), `the never-bloom list holds (spec D13): ${never.join(', ')} have no object on the bloom layer`);
+  const gem = fx.bloom.members.filter((m) => PARTIAL_ONLY.includes(m.code));
+  verdict(gem.every((m) => m.partial && m.pass !== 'back'),
+    `${PARTIAL_ONLY.join(', ')} is on the bloom layer only as a partial member, never with its back pass: ${gem.length ? gem.map((m) => `${m.name || m.type} partial ${m.partial}, pass ${m.pass ?? 'host'}`).join('; ') : 'no object there (v2, before the gem edges join)'}`);
+  const set = fx.bloom.settings, d13 = bloomLook.params;
+  const inside = (pair, v) => v >= pair.proposed.min && v <= pair.proposed.max;
+  verdict(!!set && inside(d13.intensity, set.intensity) && inside(d13.threshold, set.threshold) && inside(d13.smoothing, set.smoothing) && inside(d13.blurRadius, set.blurRadius) && inside(d13.sourceScale, set.sourceScale) && set.blurLevels === d13.blurLevels.value,
+    `the bloom draws inside spec D13's ranges: ${set ? `intensity ${set.intensity}, threshold ${set.threshold}, smoothing ${set.smoothing}, blur radius ${set.blurRadius} over ${set.blurLevels} levels, source at ${set.sourceScale} of the frame` : 'no settings'}`);
   verdict(high.labels > 0 && high.labelsInCanvas === 0, `labels are HTML over the canvas (${high.labels} tier labels), never drawn into the bloom source`);
   verdict(high.sigils.glyphs.every((g) => g.lit === 0), 'the sigil glyphs at rest are unlit: their ivory and gold are kept out of the bloom source (only an ignited glyph blooms)');
 

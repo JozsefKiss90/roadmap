@@ -13,17 +13,19 @@
  */
 import { BlendFunction, Effect, EffectAttribute } from 'postprocessing';
 import * as THREE from 'three';
+import gradeLook from '../../look/assets/l9-scanline-grade.ts';
+import { valueOf } from '../../look/param.ts';
 
-/** How strong the grade is. "Barely perceptible": a few per cent at most. */
+/** How strong the grade is. "Barely perceptible": a few per cent at most. The numbers are the redesign's (spec D13), from src/look/assets/l9-scanline-grade.ts. */
 export const GRADE = {
   /** Scanline darkening at the middle of a line (0 to 1). */
-  scan: 0.045,
+  scan: valueOf(gradeLook.params.scan),
   /** Device pixels from one scanline to the next. */
-  period: 3,
+  period: gradeLook.params.period.value,
   /** The fringe's channel offset at the corners, in UV units. */
-  fringe: 0.0016,
+  fringe: valueOf(gradeLook.params.fringe),
   /** How much the corners darken (0 to 1). */
-  vignette: 0.16,
+  vignette: valueOf(gradeLook.params.vignette),
 } as const;
 
 const fragment = /* glsl */ `

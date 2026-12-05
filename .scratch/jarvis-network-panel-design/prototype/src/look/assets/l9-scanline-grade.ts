@@ -3,8 +3,8 @@
  * Each is what the effect draws with today, beside the value the spec proposes and the range it
  * may be tuned in. The keys are GRADE's own (src/effects/l9-scanline-grade/effect.ts).
  *
- * Nothing reads these yet: the effect still draws with GRADE until the redesign's post step (D17,
- * step 10). src/look/assets.test.ts holds every `today` here to what the effect is set to.
+ * The effect (v2, in review) draws with the proposed values: its GRADE reads them from here. `today`
+ * is v1's value. The redesign's post step (D17, step 10) tunes them in their ranges.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, tuned } from '../param.ts';
