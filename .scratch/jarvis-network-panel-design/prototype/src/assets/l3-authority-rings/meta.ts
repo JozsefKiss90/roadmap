@@ -5,8 +5,8 @@ import { createAuthorityRings } from './factory.ts';
 
 export const meta = defineAsset<AssetProps>({
   id: 'l3-authority-rings',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createAuthorityRings,
   props: { theme: 'dark' },
@@ -21,6 +21,7 @@ export const meta = defineAsset<AssetProps>({
     { name: 'top', position: [0, 16.6, 0.01], target: [0, 0, 0] },
     { name: 'scale', position: [1.2, 1.3, 4.6], target: [0.6, 0, 2.6] },
   ],
-  budget: { calls: 1 },
+  // two draws of one geometry: the line's cores and their halo (redesign spec D9, D18)
+  budget: { calls: 2 },
   animated: false,
 });

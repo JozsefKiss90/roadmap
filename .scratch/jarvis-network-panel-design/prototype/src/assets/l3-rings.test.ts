@@ -24,9 +24,14 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   group.updateMatrixWorld(true);
   const out: THREE.Vector3[] = [];
   group.traverseVisible((object) => {
-    const position = (object as THREE.Mesh).geometry?.attributes?.position;
-    if (!position) return;
-    for (let i = 0; i < position.count; i++) out.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(object.matrixWorld));
+    const attributes = (object as THREE.Mesh).geometry?.attributes;
+    if (!attributes?.position) return;
+    // A fat line (redesign spec D9): `position` is the quad every segment is an instance of; the
+    // line's own points are the instanced segment ends.
+    const ends = attributes.instanceStart && attributes.instanceEnd ? [attributes.instanceStart, attributes.instanceEnd] : [attributes.position];
+    for (const end of ends) {
+      for (let i = 0; i < end.count; i++) out.push(new THREE.Vector3().fromBufferAttribute(end as THREE.BufferAttribute, i).applyMatrix4(object.matrixWorld));
+    }
   });
   return out;
 }
@@ -51,7 +56,10 @@ const opacityOf = (group: THREE.Object3D) => {
 
 test('L3.3 centre-boundary: one hairline ring at exactly the reserved radius, on the plane, nothing inside', () => {
   const handle = build('l3-centre-boundary');
-  assert.equal(drawn(handle.group).length, 1, 'one drawn object');
+  // redesign spec D9, D1(2): the line and its halo, the second draw of the line's own geometry
+  assert.equal(drawn(handle.group).length, 2, 'the line and its halo');
+  assert.equal((drawn(handle.group)[1] as THREE.Mesh).geometry, (drawn(handle.group)[0] as THREE.Mesh).geometry, 'the halo draws the line\'s own geometry');
+  assert.equal(drawn(handle.group)[1]!.userData.pass, 'halo');
   const vs = vertices(handle.group);
   assert.ok(vs.length >= 128);
   for (const v of vs) {
@@ -131,7 +139,10 @@ test('L3.2 orbit-halos: the dots creep slowly along their orbits, and stand stil
 
 test('L3.1 authority-rings: the three guide rings at 160, 280 and 360, with astrolabe ticks, in one object on the plane', () => {
   const handle = build('l3-authority-rings');
-  assert.equal(drawn(handle.group).length, 1);
+  // redesign spec D9, D1(2): the lines and their halo, the second draw of the lines' own geometry
+  assert.equal(drawn(handle.group).length, 2);
+  assert.equal((drawn(handle.group)[1] as THREE.Mesh).geometry, (drawn(handle.group)[0] as THREE.Mesh).geometry, 'the halo draws the lines\' own geometry');
+  assert.equal(drawn(handle.group)[1]!.userData.pass, 'halo');
   const at = radii(handle.group);
   for (const r of [160, 280, 360]) assert.ok((at.get(r) ?? 0) >= 256, `ring at ${r}: ${at.get(r) ?? 0} vertices`);
   const ticks = [...at.entries()].filter(([r]) => ![160, 280, 360].includes(r)).reduce((n, [, c]) => n + c, 0);
@@ -140,8 +151,9 @@ test('L3.1 authority-rings: the three guide rings at 160, 280 and 360, with astr
     assert.ok(Math.abs(v.y) <= 0.005, `y = ${v.y}`);
     assert.ok(Math.hypot(v.x, v.z) > 0.7, 'outside the reserved centre');
   }
-  const colour = ((drawn(handle.group)[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.getHexString();
-  assert.equal(colour, look.colour('dark', 'ringIvory').getHexString());
+  // redesign spec D5 (owner decision O2): ringIvory goes to cyberLavender
+  const colour = (uniformsOf(handle.group).uColor!.value as THREE.Color).getHexString();
+  assert.equal(colour, look.colour('dark', 'cyberLavender').getHexString());
   handle.dispose();
 });
 
@@ -160,8 +172,9 @@ test('L3.1 authority-rings: focus fades them, at once under reduced motion, and 
 test('L3.2 orbit-halos: the dots follow the theme', () => {
   const handle = build('l3-orbit-halos', 'dark');
   const colour = () => (uniformsOf(handle.group).uColor!.value as THREE.Color).getHexString();
-  assert.equal(colour(), look.colour('dark', 'orbitHalo').getHexString());
+  // redesign spec D14: orbitHalo goes to cyberLavender
+  assert.equal(colour(), look.colour('dark', 'cyberLavender').getHexString());
   handle.setTheme!('light');
-  assert.equal(colour(), look.colour('light', 'orbitHalo').getHexString());
+  assert.equal(colour(), look.colour('light', 'cyberLavender').getHexString());
   handle.dispose();
 });
