@@ -9,8 +9,6 @@ import { metaContext, type MetaData } from '../../meta/context.ts';
 import { createToolStar } from '../l5-tool-star/factory.ts';
 import { MOCK_STARS, mockNodes } from '../l5-tool-star/demo.ts';
 import { createServeArcs, SERVE_ALPHA } from '../l7-serve-arcs/factory.ts';
-import { createConstellationRibbons } from '../l7-constellation-ribbons/factory.ts';
-import { constellationRibbons, relatesTo, ribbonWidth, type RibbonData } from '../l7-constellation-ribbons/ribbons.ts';
 import { createFocusBeams } from './factory.ts';
 import { relatedTo } from './hood.ts';
 
@@ -116,29 +114,7 @@ test('serve arcs: one mesh, an arc per serve edge of an implemented tool, dimmed
   h.dispose();
 });
 
-test('constellation ribbons: counts as the original matrix counts, width by count, the focus\'s ribbons brightened', () => {
-  const ribbons = constellationRibbons(data as unknown as RibbonData, ctx.layout);
-  // app.js matrix(): an edge with one end in each of two different clusters counts for that pair
-  const clusterOf = (id: string) => data.tools.find((t) => t.id === id)?.cluster ?? data.needs.find((n) => n.id === id)?.cluster ?? (data.clusters.some((c) => c.id === id) ? id : null);
-  const expected = new Map<string, number>();
-  data.edges.forEach((e) => { const a = clusterOf(e.s), b = clusterOf(e.t); if (a && b && a !== b) { const k = [a, b].sort().join('|'); expected.set(k, (expected.get(k) ?? 0) + 1); } });
-  assert.deepEqual(new Map(ribbons.map((r) => [`${r.a}|${r.b}`, r.count])), expected);
-  for (let i = 1; i < ribbons.length; i++) assert.ok(ribbonWidth(ribbons[i]!.count, ribbons[0]!.count) <= ribbonWidth(ribbons[i - 1]!.count, ribbons[0]!.count));
-  assert.ok(relatesTo(ribbons.find((r) => r.a === '2E' || r.b === '2E')!, '2E'));
-  assert.ok(!relatesTo(ribbons[0]!, ''));
-
-  const h = createConstellationRibbons({ theme: 'dark', ribbons }, look);
-  assert.equal(meshes(h.group).length, 1);
-  assert.ok(outsideCentre(meshes(h.group)[0]!));
-  h.update(0, { reduced: true, tier: 'high', focus: '2E' });
-  const p = h.group.userData.probe() as { ribbons: { a: string; b: string; lit: boolean }[]; level: { rest: number; lit: number }; flow: number };
-  assert.deepEqual(p.ribbons.filter((r) => r.lit).map((r) => `${r.a}|${r.b}`), ribbons.filter((r) => r.a === '2E' || r.b === '2E').map((r) => `${r.a}|${r.b}`));
-  assert.ok(p.level.lit > p.level.rest);
-  assert.equal(p.flow, 0);
-  h.update(0, { reduced: true, tier: 'high', focus: null });
-  assert.ok((h.group.userData.probe() as typeof p).ribbons.every((r) => !r.lit));
-  h.dispose();
-});
+// The constellation ribbons' test (L7.3) was retired with the asset: removed in spec revision 3 (D2, R5; ticket 32).
 
 test('the tool star: under a focus, stars outside its neighbourhood dim and sink; clearing the focus restores them', () => {
   const h = createToolStar({ theme: 'dark', stars: MOCK_STARS, related: (f) => relatedTo(ctx, f) }, look);

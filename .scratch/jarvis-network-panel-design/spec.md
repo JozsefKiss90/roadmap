@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Parent effort: [Agentic OS observability increment](../agentic-os-observability/map.md), [Jarvis spec](../agentic-os-observability/spec-jarvis.md)
-Follow-on spec: [Retro-futuristic cyberspace redesign](specs/retro-futuristic-cyberspace-redesign.md) restyles every asset below without adding any.
+Follow-on spec: [Retro-futuristic vector cyberspace redesign](specs/retro-futuristic-cyberspace-redesign.md) (revision 3, with the S0 direction frame as its design authority) redraws every asset below in a new visual language on the same map, and removes L0.2, L0.3, L1.2 and L7.3.
 Source prototype: `jarvis-layout.prototype.html` in the observability effort's prototype folder. It is a frozen wireframe and is never edited.
 
 This is a separate design workflow for one region of the Jarvis layout prototype: the network panel, the centre region that draws the Knowledge Visualizer, and the empty slot at its centre. It produces a set of 3D assets, one prototype for each, a meta prototype that composes them all, and then a new version of the Jarvis layout prototype with the meta prototype folded in.
@@ -183,8 +183,8 @@ Layers are listed from back to front. Each asset has an id, a role (F for functi
 | Id | Role | Represents | Form | Look | States | Motion | Interaction | Plane | Budget |
 |---|---|---|---|---|---|---|---|---|---|
 | L0.1 void-backdrop | D | Deep space | Inverted sphere with a gradient shader | Near-black indigo to violet, faint vignette | theme | Imperceptible hue drift | none | V | 1 call |
-| L0.2 far-starfield | D | Distant stars | Three instanced point shells at increasing radii | Cool white, faint cyan and magenta tints, size by magnitude | theme, tier | Twinkle; per-shell parallax as the camera turns | none | V | 3 calls, about 6,000 points (low tier: 1 shell) |
-| L0.3 nebula-veils | D | Distant nebulae | Two or three large billboards with noise shaders | Magenta and teal haze, very low alpha | theme | Slow drift | none | V | Up to 3 calls (low tier: off) |
+| L0.2 far-starfield | D | **Removed by the owner, 2026-12-06** (spec revision 3, D2; ticket 32): no longer drawn or registered. Was: distant stars | Three instanced point shells at increasing radii | Cool white, faint cyan and magenta tints, size by magnitude | theme, tier | Twinkle; per-shell parallax as the camera turns | none | V | 3 calls, about 6,000 points (low tier: 1 shell) |
+| L0.3 nebula-veils | D | **Removed by the owner, 2026-12-06** (spec revision 3, D2; ticket 32): no longer drawn or registered. Was: distant nebulae | Two or three large billboards with noise shaders | Magenta and teal haze, very low alpha | theme | Slow drift | none | V | Up to 3 calls (low tier: off) |
 | L0.4 shooting-star | D | Ambient event | Thin laser streak | Cyan and white, additive | none | One every 20 to 40 seconds, random | none | V | 1 call (reduced: off) |
 
 **L1. Galactic atmosphere**
@@ -192,7 +192,7 @@ Layers are listed from back to front. Each asset has an id, a role (F for functi
 | Id | Role | Represents | Form | Look | States | Motion | Interaction | Plane | Budget |
 |---|---|---|---|---|---|---|---|---|---|
 | L1.1 disc-dust | D | **Removed by the owner, 2026-12-04** (ticket 19): no longer drawn or registered. Was: dust lanes of the galaxy | Instanced soft sprites in log-spiral arms, one arm per tier wedge | Warm violet and orange glow, additive | focus dims it | Slow rotation of the dust field | none | V, thin slab about the plane | 1 call, about 4,000 sprites |
-| L1.2 galaxy-fog | D | Volumetric haze | Layered fog cards or a raymarched slab | Violet haze, densest mid-disc, **zero in the centre radius** | theme | Breathing density, 12-second period | none | V | 1 to 2 calls (low tier: 1 card) |
+| L1.2 galaxy-fog | D | **Removed by the owner, 2026-12-06** (spec revision 3, D2; ticket 32): no longer drawn or registered. Was: volumetric haze | Layered fog cards or a raymarched slab | Violet haze, densest mid-disc, **zero in the centre radius** | theme | Breathing density, 12-second period | none | V | 1 to 2 calls (low tier: 1 card) |
 | L1.3 ambient-glow | D | The calm light of the panel | Hemisphere light, a low key light and an emissive bloom floor | Soft violet key, cool rim | theme | Breathing intensity | none | V | lights only |
 | L1.4 rim-glow | D | Edge of the galaxy | v2: a carved obsidian circular arch, a full ring between the two dotted orbits (clear of the sigil bezel and the cluster gems), standing on y = 0; its cross-section is a carved moulding: stepped plinths, ledges, a cove, a half-round bead with a channel cut along its crest. Changed by the owner, 2026-12-04 (ticket 19); v1 was a glowing magenta-to-cyan torus band | Opaque obsidian glass in the Obelisk tokens (DESIGN.md): near-black body, lit top and side faces, glossy studio streak and hard specular, cool Fresnel rim, crisp carved edges; one thin steel edge line on the inner ledge, the only part on the bloom layer | tier hover tints its arc: gold fills that arc of the crest channel and of the edge line | A faint glint travels slowly round the edge line (carving light); no glow, no hue travel | none | P (stands on y = 0, rises to a 0.11 crest) | 2 calls |
 
@@ -253,7 +253,7 @@ Every kind icon is a synthwave-arcade 3D form. Each is a faceted crystal or soli
 |---|---|---|---|---|---|---|---|---|---|
 | L7.1 serve-arcs | F | **Existing** serve edges (implemented tool to need) | Arcs rising over the disc, as now | Thin violet laser line | base, dimmed under focus | Faint flow shimmer | none | V | 1 call |
 | L7.2 focus-beams | F | **Existing** one-hop and two-hop neighbourhood (`one` and `near`) | Bright laser beams; one-hop brighter than two-hop | Cyan and magenta neon | shown on focus | Light pulses travel along the beams | none | V | 2 calls |
-| L7.3 constellation-ribbons | F | Cross-reference ribbons between constellations | Soft wide arcs between cluster arcs, width by count | Low-alpha violet glow | base, focus brightens the related ones | Slow flow | none | V | 1 call |
+| L7.3 constellation-ribbons | F | **Removed by the owner, 2026-12-06** (spec revision 3, D2; ticket 32): no longer drawn or registered. Was: cross-reference ribbons between constellations | Soft wide arcs between cluster arcs, width by count | Low-alpha violet glow | base, focus brightens the related ones | Slow flow | none | V | 1 call |
 
 **L8. Interaction overlays**
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] Two passes of the same instanced geometry: a back pass (back faces, no depth write, never on the bloom layer, not a pick target) and a front pass; the look report and the measured materials agree
 - [ ] Bloom takes edges only: the front pass is a partial bloom member, and faces and unlit gems output nothing in the bloom source

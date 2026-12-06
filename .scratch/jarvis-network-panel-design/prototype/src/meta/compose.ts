@@ -19,7 +19,6 @@ import type { StandIn } from './standins.ts';
 import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose.ts';
 import { livenessProps } from '../assets/l6-liveness/compose.ts';
 import { overlayProps } from '../assets/l8-hover-reticle/compose.ts';
-import { constellationRibbons } from '../assets/l7-constellation-ribbons/ribbons.ts';
 import { relatedOf } from '../assets/l7-focus-beams/hood.ts';
 
 export type { MetaState } from './standins.ts';
@@ -55,11 +54,10 @@ export interface CompositionEntry {
 export const COMPOSITION: readonly CompositionEntry[] = [
   // L0 void
   { code: 'L0.1', background: true, standIn: I.voidBackdrop },
-  { code: 'L0.2', background: true, standIn: I.farStarfield },
-  { code: 'L0.3', background: true, standIn: I.nebulaVeils },
+  // L0.2 far-starfield and L0.3 nebula-veils: removed (spec revision 3, D2; ticket 32)
   { code: 'L0.4', background: true, standIn: I.shootingStar },
   // L1 galactic atmosphere
-  { code: 'L1.2', standIn: I.galaxyFog },
+  // L1.2 galaxy-fog: removed (spec revision 3, D2; ticket 32)
   { code: 'L1.3', standIn: I.ambientGlow, props: (ctx) => ({ specimen: false, wedges: ctx.layout.wedges }) }, // the wedges: for the redesign's floor contours (spec D10)
   { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges }) },
   // L2 ground
@@ -92,7 +90,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   // L7 cross-references
   { code: 'L7.1', standIn: I.serveArcs, props: (ctx) => ({ pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
   { code: 'L7.2', standIn: I.focusBeams, props: (ctx) => ({ neighbourhood: ctx.neighbourhood, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
-  { code: 'L7.3', standIn: I.constellationRibbons, props: (ctx) => ({ ribbons: constellationRibbons(ctx.data, ctx.layout) }) },
+  // L7.3 constellation-ribbons: removed (spec revision 3, D2 and R5; ticket 32)
   // L8 interaction overlays drawn in 3D
   { code: 'L8.1', standIn: I.hoverReticle, props: overlayProps },
   { code: 'L8.2', standIn: I.focusHalo, props: overlayProps },
@@ -122,15 +120,36 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
  * handed the look's scene theme, so the 3D scene is the same in both page themes (spec D11, owner
  * decision O5).
  */
-export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
+/**
+ * THROWAWAY, test-only (spec revision 2, stage S0): a direction replaces some entries' drawings on the
+ * same map, drops removed ones (null), and patches a real factory's look after it is built (re-applied
+ * after every setTheme). Only the fragment `#direction=s0` sets it; without it nothing changes.
+ */
+export interface Direction {
+  drawings: Readonly<Record<string, ((ctx: MetaContext, look: SharedLook) => AssetHandle) | null>>;
+  patch?: Readonly<Record<string, (group: AssetHandle['group']) => void>>;
+}
+
+export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[]; direction?: Direction }): ComposedPart[] {
   const theme: Theme = look.sceneTheme;
-  return COMPOSITION.map((entry) => {
+  const direction = options.direction;
+  return COMPOSITION.flatMap((entry) => {
     const record = resolveAsset(entry.code);
-    const mode = entryMode(entry, options.approve);
-    const handle = mode === 'real'
-      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
-      : entry.standIn(ctx, look, theme, record.code);
+    const drawing = direction && entry.code in direction.drawings ? direction.drawings[entry.code] : undefined;
+    if (drawing === null) return [];
+    const mode = drawing ? 'real' : entryMode(entry, options.approve);
+    const handle = drawing
+      ? drawing(ctx, look)
+      : mode === 'real'
+        ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
+        : entry.standIn(ctx, look, theme, record.code);
+    const patch = direction?.patch?.[entry.code];
+    if (patch) {
+      patch(handle.group);
+      const setTheme = handle.setTheme?.bind(handle);
+      handle.setTheme = (next) => { setTheme?.(next); patch(handle.group); };
+    }
     handle.group.userData.code = record.code;
-    return { entry, record, mode, background: !!entry.background, handle };
+    return [{ entry, record, mode, background: !!entry.background, handle }];
   });
 }

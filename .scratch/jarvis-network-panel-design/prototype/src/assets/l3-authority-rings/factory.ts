@@ -10,7 +10,7 @@
  * Focus fades the rings: with a focus they ease down to a fraction of their rest alpha, and back
  * when it clears; under reduced motion the change is instant. No other motion.
  *
- * Two draw calls of one geometry (vector-line.ts): the cores of every line, and the halo of the
+ * Two draw calls of one geometry (look.lines, src/look/lines.ts): the cores of every line, and the halo of the
  * three ring lines. Each segment's width and alpha is its own, from src/look/assets/l3-authority-rings.ts;
  * the segments themselves are the ones v1 drew, in the same order.
  */
@@ -20,8 +20,7 @@ import { polar, RADII } from '../../layout/index.ts';
 import own from '../../look/assets/l3-authority-rings.ts';
 import { emissionOf, luminanceIndex } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
-import { createVectorLine } from './vector-line.ts';
-import type { SegmentStyle } from './vector-line.ts';
+import type { SegmentStyle } from '../../look/index.ts';
 
 /** How far above y = 0 the lines are drawn, so they do not fight the plates' top face for depth. */
 export const RING_LIFT = 0.002;
@@ -92,7 +91,7 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
       segment(a, r - GROOVE.inset, a, r - GROOVE.inset - length, tick, `ticks${radius}`);
     }
   });
-  const line = createVectorLine({
+  const line = look.lines.create({
     name: 'authority-rings',
     coreName: 'engraving',
     haloName: 'halo',

@@ -199,9 +199,7 @@ export const LUMINANCE_TABLE: readonly LuminanceRow[] = Object.freeze([
   row('retiredStar', 5, 'Retired star', 'L6.5', 'at', 0.22, 0.15, 0.3, 'all', { bloomNote: 'crystal yes, strike no', bloomGrounded: true }),
   row('faintStar', 5, 'Faint star', 'L6.4', 'at', 0.12, 0.08, 0.16, 'all', { bloomGrounded: true }),
   row('backgroundWireframe', 6, 'Background wireframe', 'L0.1', 'atMost', 0.4, 0, 0.4, 'none', { relativeTo: 'faintStar' }),
-  row('fog', 7, 'Fog', 'L1.2', 'atMost', 0.04, 0, 0.04, 'none'),
-  row('nebula', 7, 'Nebula', 'L0.3', 'atMost', 0.04, 0, 0.04, 'none'),
-  row('starfield', 7, 'Starfield', 'L0.2', 'atMost', 0.04, 0, 0.04, 'none'),
+  // rank 7's fog (L1.2), nebula (L0.3) and starfield (L0.2) rows went with their assets (spec revision 3, D2; ticket 32)
   row('voidGlow', 7, 'Void glow', 'L0.1', 'atMost', 0.04, 0, 0.04, 'none'),
 ]);
 

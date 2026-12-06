@@ -2,6 +2,13 @@
  * The meta prototype's read-only test hook, `window.metaPanel`. Playwright reads measured facts
  * through it (scene-graph queries, screen boxes), never pixels. Nothing here changes the page.
  * The page's ready signal is `html[data-ready="true"]`.
+ *
+ * Spec revision 3 (ticket 32) adds three seams (Testing, "Seams added in S1"):
+ *   - `anchors()`: every map position the panel draws from (src/meta/anchors.ts: radii, heights,
+ *     wedge angles, star, need and note positions, gem slots, dial places, bands, label anchors),
+ *     plus every pick target's ids and the camera. AC-1 compares it with captures/redesign-21/anchors.json.
+ *   - `luminance(code)`: p99 and mean linear luminance of one asset rendered alone at the rest camera.
+ *   - `features(code)`: the thinnest on-screen line and the smallest voxel edge, in device px, at the rest camera (AC-7).
  */
 import * as THREE from 'three';
 import { displayLuminance, geometryFingerprint, materialFacts } from '../fingerprint.ts';
@@ -10,7 +17,8 @@ import { look } from '../look/index.ts';
 import { REGISTRY } from '../registry.ts';
 import { resolveMode } from './compose.ts';
 import { MOUNT_NAME, type MetaContext } from './context.ts';
-import type { Panel, PanelInner } from './panel.ts';
+import { HOME, type Panel, type PanelInner } from './panel.ts';
+import { mapAnchors } from './anchors.ts';
 import type { PanelView } from './overlays.ts';
 
 /** Where each DOM-drawn asset lives on the page. */
@@ -125,8 +133,8 @@ interface PlainRender {
  * back. It throws if the render compiled a shader program or uploaded a geometry: it then did not
  * draw what the page draws (a state changed and no frame has been drawn since, or three.js changed).
  */
-function plainRender<T>(inner: PanelInner, only: THREE.Object3D | null, read: (drawn: PlainRender) => T): T {
-  const { renderer, scene, camera } = inner;
+function plainRender<T>(inner: PanelInner, only: THREE.Object3D | null, read: (drawn: PlainRender) => T, camera: THREE.Camera = inner.camera): T {
+  const { renderer, scene } = inner;
   const info = renderer.info;
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const path: DisplayPath = inner.effects.probe(inner.parts).composer ? 'composer' : 'canvas';
@@ -183,6 +191,30 @@ function plainRender<T>(inner: PanelInner, only: THREE.Object3D | null, read: (d
     throw new Error(`metaPanel: the plain render compiled ${grew.programs} shader program(s) and uploaded ${grew.geometries} geometry(ies), so it did not draw what the page draws; read it after a drawn frame`);
   }
   return result;
+}
+
+/**
+ * The rest camera (spec D1: HOME, FOV 30, about the disc centre), as a copy of the page's camera:
+ * the measures that say "at the rest camera" draw through it, whatever orbit the page is in now. The
+ * page's own camera is not touched.
+ */
+function restCamera(inner: PanelInner): THREE.PerspectiveCamera {
+  const camera = inner.camera.clone();
+  camera.position.setFromSphericalCoords(HOME.dist, HOME.polar, 0);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  return camera;
+}
+
+/** Reads a plain render back and measures it (src/fingerprint.ts displayLuminance). */
+function readLuminance(inner: PanelInner, { target, path, width, height }: PlainRender) {
+  const pixels = path === 'composer' ? new Uint16Array(width * height * 4) : new Uint8Array(width * height * 4);
+  inner.renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+  const failed = inner.renderer.getContext().getError();
+  if (failed) throw new Error(`metaPanel: the readback failed (WebGL error ${failed})`);
+  return { ...displayLuminance(pixels, width, height), path };
 }
 
 export function installHook(options: { ctx: MetaContext; panel: Panel | null; view: () => PanelView; approve: readonly string[]; legend?: () => unknown }) {
@@ -495,13 +527,104 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     measure(code?: string) {
       const part = code === undefined ? null : partOf(code);
       if (!inner || (code !== undefined && !part)) return null;
-      return plainRender(inner, part ? part.handle.group : null, ({ target, path, width, height }) => {
-        const pixels = path === 'composer' ? new Uint16Array(width * height * 4) : new Uint8Array(width * height * 4);
-        inner.renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
-        const failed = inner.renderer.getContext().getError();
-        if (failed) throw new Error(`metaPanel.measure: the readback failed (WebGL error ${failed})`);
-        return { ...displayLuminance(pixels, width, height), path };
+      return plainRender(inner, part ? part.handle.group : null, (drawn) => readLuminance(inner, drawn));
+    },
+
+    // ticket 32 (spec revision 3, Testing: the seams added in S1)
+    /**
+     * Every map position the panel draws from (AC-1): src/meta/anchors.ts mapAnchors for the page's
+     * data state at rest (radii and heights, wedge angles, star, need and note positions and
+     * y-spreads, gem slots, dial places, bands, label anchors and tier anchors), with every pick
+     * target's object name and the ids it answers for (by asset code), and the camera's rest
+     * position, FOV and orbit limits. Plain numbers rounded to 1e-6, so it compares as JSON with the
+     * baseline (captures/redesign-21/anchors.json).
+     */
+    anchors() {
+      const v = view();
+      const picks = (inner?.parts ?? []).flatMap((p) => (p.handle.pick ?? []).map((o) => ({
+        code: p.record.code, name: o.name,
+        ids: [...((o.userData.ids as string[] | undefined) ?? (typeof o.userData.id === 'string' ? [o.userData.id as string] : []))],
+      }))).sort((a, b) => (a.code + a.name < b.code + b.name ? -1 : a.code + a.name > b.code + b.name ? 1 : 0));
+      const camera = inner
+        ? { home: { ...HOME }, fov: inner.camera.fov, limits: { minDistance: inner.controls.minDistance, maxDistance: inner.controls.maxDistance, minPolar: inner.controls.minPolarAngle, maxPolar: inner.controls.maxPolarAngle } }
+        : null;
+      return { ...mapAnchors(ctx, v.state, v.cat), picks, camera };
+    },
+
+    /**
+     * The rendered luminance of one asset drawn alone at the rest camera (AC-8): one plain render (see
+     * plainRender: offscreen, nothing of the page changed) through a copy of the camera at HOME,
+     * measured as `measure` measures. `p99` and `mean` are the linear relative luminance (Rec. 709) of
+     * the lit pixels as the display shows them, over black, before bloom and the grade; `max` and
+     * `coverage` as in `measure`; `path` the way the page's frame reaches the display now. Null when
+     * the asset is not composed or there is no WebGL.
+     */
+    luminance(code: string) {
+      const part = partOf(code);
+      if (!inner || !part) return null;
+      const measured = plainRender(inner, part.handle.group, (drawn) => readLuminance(inner, drawn), restCamera(inner));
+      return { code, p99: measured.p99, mean: measured.mean, max: measured.max, coverage: measured.coverage, path: measured.path, camera: 'rest' as const };
+    },
+
+    /**
+     * The feature size of one asset at the rest camera (AC-7), in device px, measured from its
+     * drawables (no render):
+     *   - lines: a vector line's segments (look.lines) are drawn at max(width × DPR, its floor), so
+     *     `lineMinPx` is the thinnest core drawn and `lineMinAskedPx` the thinnest asked for; a
+     *     LineMaterial line is its linewidth × DPR; a GL line (THREE.Line) is 1;
+     *   - voxels: every instance of an instanced box (the kit's voxels, or any BoxGeometry instance),
+     *     projected at its depth: `voxelMinPx` the smallest horizontal edge on screen, `voxelMinHeightPx`
+     *     the smallest height (a flat tile's).
+     * Each is null when the asset draws none of that kind. Null when not composed or without WebGL.
+     */
+    features(code: string) {
+      const part = partOf(code);
+      if (!inner || !part) return null;
+      const camera = restCamera(inner);
+      const dpr = inner.renderer.getPixelRatio();
+      const size = inner.renderer.getDrawingBufferSize(new THREE.Vector2());
+      const focal = size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+      let lineMin = Infinity, lineAsked = Infinity, lines = 0, voxelMin = Infinity, voxelHeight = Infinity, voxels = 0;
+      const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+      part.handle.group.updateMatrixWorld(true);
+      part.handle.group.traverseVisible((o) => {
+        const geometry = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (!geometry) return;
+        const material = (o as THREE.Mesh).material as THREE.Material & { uniforms?: Record<string, { value: unknown }>; isLineMaterial?: boolean; linewidth?: number; worldUnits?: boolean };
+        const style = geometry.getAttribute('instanceStyle') as THREE.BufferAttribute | undefined;
+        if (style && o.userData.pass !== 'halo') {
+          const floor = Number(material.uniforms?.uFloor?.value ?? 0);
+          for (let i = 0; i < style.count; i++) {
+            if (style.getY(i) <= 0 || style.getX(i) <= 0) continue;
+            const asked = style.getX(i) * dpr;
+            lineAsked = Math.min(lineAsked, asked);
+            lineMin = Math.min(lineMin, Math.max(asked, floor));
+            lines += 1;
+          }
+        } else if (material?.isLineMaterial && !material.worldUnits) {
+          const w = (material.linewidth ?? 1) * dpr;
+          lineAsked = Math.min(lineAsked, w); lineMin = Math.min(lineMin, w); lines += 1;
+        } else if ((o as THREE.Line).isLine) {
+          lineAsked = Math.min(lineAsked, 1); lineMin = Math.min(lineMin, 1); lines += 1;
+        }
+        const mesh = o as THREE.InstancedMesh;
+        if (mesh.isInstancedMesh && (o.userData.kit === 'voxel' || geometry.type === 'BoxGeometry')) {
+          const dims = (geometry as THREE.BoxGeometry).parameters ?? { width: 1, height: 1, depth: 1 };
+          for (let k = 0; k < mesh.count; k++) {
+            mesh.getMatrixAt(k, m);
+            new THREE.Matrix4().multiplyMatrices(o.matrixWorld, m).decompose(p, q, s);
+            if (s.x === 0 || s.y === 0 || s.z === 0) continue;
+            const depth = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+            if (depth <= 0) continue;
+            const px = focal / depth;
+            voxelMin = Math.min(voxelMin, Math.min(Math.abs(s.x) * dims.width, Math.abs(s.z) * dims.depth) * px);
+            voxelHeight = Math.min(voxelHeight, Math.abs(s.y) * dims.height * px);
+            voxels += 1;
+          }
+        }
       });
+      const fin = (x: number) => (Number.isFinite(x) ? x : null);
+      return { code, dpr, lineMinPx: fin(lineMin), lineMinAskedPx: fin(lineAsked), lines, voxelMinPx: fin(voxelMin), voxelMinHeightPx: fin(voxelHeight), voxels, camera: 'rest' as const };
     },
   };
   (window as unknown as { metaPanel: typeof hook }).metaPanel = hook;

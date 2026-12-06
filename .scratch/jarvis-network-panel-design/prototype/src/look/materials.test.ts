@@ -232,9 +232,9 @@ test('no family but the semantic ones draws with a status colour: cyan, the atte
 
 // ───────────────────────────── which family each entry is filed under ─────────────────────────────
 
-test('ASSET_FAMILIES lists the registry\'s 47 entries exactly, and every code a family names is one of them', () => {
+test('ASSET_FAMILIES lists the registry\'s 43 entries exactly, and every code a family names is one of them', () => {
   const codes = REGISTRY.map((record) => record.code);
-  assert.equal(codes.length, 47);
+  assert.equal(codes.length, 43); // 47 less L0.2, L0.3, L1.2 and L7.3 (spec revision 3, D2)
   assert.deepEqual(Object.keys(ASSET_FAMILIES).sort(), [...codes].sort());
   for (const family of families) for (const code of family.assets) assert.ok(codes.includes(code), `${family.id} names ${code}`);
   for (const [code, { family, also }] of Object.entries(ASSET_FAMILIES)) {
@@ -244,6 +244,7 @@ test('ASSET_FAMILIES lists the registry\'s 47 entries exactly, and every code a 
   assert.equal(familyOf('L4.1').family, 'M04');
   assert.equal(familyOf('L3.4').family, null);
   assert.throws(() => familyOf('L1.1'), /lists no entry "L1.1"/, 'disc-dust stays removed');
+  for (const code of ['L0.2', 'L0.3', 'L1.2', 'L7.3']) assert.throws(() => familyOf(code), /lists no entry/, `${code} removed (spec revision 3, D2)`);
   // the DOM overlays are instruments, the effects have no family, and nothing else is DOM
   for (const record of REGISTRY) {
     const { family } = familyOf(record.code);

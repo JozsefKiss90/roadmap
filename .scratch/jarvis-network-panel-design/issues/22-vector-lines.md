@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] L3.1 draws in exactly two calls (core and halo) and L3.3 in two; each halo is a second draw of the host's own geometry, marked as a halo pass, and never on the bloom layer
 - [ ] Per-segment core widths and alphas are the D9 table's; the three ring core widths decrease outward and are in the look report with the line path

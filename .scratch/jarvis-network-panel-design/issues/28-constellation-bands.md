@@ -4,7 +4,7 @@
 
 **Blocked by:** 22, 23
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] The outline comes from the band's existing geometry in its shader: no new object, geometry or texture, one draw call as before, nothing on the bloom layer
 - [ ] Fill alpha at rest is at most 0.05; rest and focused values are inside the D14 ranges

@@ -20,6 +20,19 @@ import { createLegendIcons } from './legend-icons.ts';
 import { installLegend } from './legend.ts';
 import { paletteCss } from './theme.ts';
 import './meta.css';
+import { DIRECTION_S0 } from '../direction-s0/drawings.ts';
+import { S0_HUD_CSS } from '../look/direction-s0.ts';
+
+/** THROWAWAY, test-only (spec revision 2, S0): `#direction=s0` draws the direction frame on the same map. */
+const DIRECTION = new URLSearchParams(location.hash.slice(1)).get('direction') === 's0';
+if (DIRECTION) {
+  const style = document.createElement('style');
+  style.textContent = S0_HUD_CSS;
+  document.head.appendChild(style);
+  document.documentElement.classList.add('direction-s0');
+}
+/** S0: the tier chip leads with the dial's digit, not a Roman numeral. */
+const s0Label = (id: string) => id === 'notes' ? wedgeLabel(ctx, id) : wedgeLabel(ctx, id).replace(/<i class="num"[^>]*>[^<]*<\/i><b>[^<]*<\/b>/, `<i class="num" aria-hidden="true">${id.replace(/^T/, '')}</i>`);
 
 /** Test-only: ids or codes treated as approved. Only a test build sets it (scripts/build-meta.mjs --approve). */
 const APPROVE: string[] = String((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_META_APPROVE ?? '')
@@ -87,9 +100,10 @@ const panel = createPanel(host, ctx, {
   onFocus: (id) => setS({ focus: id === S.focus ? '' : id }),
   labelOf: (id) => { const l = M.label(id); return l.length > 40 ? l.slice(0, 39) + '…' : l; },
   hoverHtml: (id) => hoverHtml(ctx, M, id),
-  labelHtml: (id) => wedgeLabel(ctx, id),
+  labelHtml: (id) => (DIRECTION ? s0Label(id) : wedgeLabel(ctx, id)),
   theme: S.theme,
   approve: APPROVE,
+  direction: DIRECTION ? { drawings: DIRECTION_S0 } : undefined,
 });
 if (!panel) host.innerHTML = fallbackNetwork(ctx, M, S);
 // ticket 16: the live legend, its icons from one shared offscreen render (never without WebGL)

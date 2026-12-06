@@ -4,7 +4,7 @@
 
 **Blocked by:** 30
 
-**Status:** ready-for-human
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] The review candidate is built with the candidate mode of the layout build and is marked as not released and not approved; the release mode is never run
 - [ ] Before and after captures exist for every restyled asset and for the panel at rest and in its focus, hover and legend states, in both page themes and on both tiers

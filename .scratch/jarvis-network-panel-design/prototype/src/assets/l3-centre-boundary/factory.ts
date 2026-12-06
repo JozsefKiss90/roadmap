@@ -5,7 +5,7 @@
  * and alpha, so the centre is marked and is not a focal point. No motion, no states.
  *
  * Two draw calls of one geometry: the line and its halo, by the authority rings' line material
- * (../l3-authority-rings/vector-line.ts). The segments are the closed loop v1 drew, in its order.
+ * (look.lines, src/look/lines.ts). The segments are the closed loop v1 drew, in its order.
  * Its numbers are in src/look/assets/l3-centre-boundary.ts; colours come only from the shared look.
  */
 import * as THREE from 'three';
@@ -14,8 +14,7 @@ import { CENTRE_RADIUS, polar } from '../../layout/index.ts';
 import own from '../../look/assets/l3-centre-boundary.ts';
 import { emissionOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
-import { createVectorLine } from '../l3-authority-rings/vector-line.ts';
-import type { SegmentStyle } from '../l3-authority-rings/vector-line.ts';
+import type { SegmentStyle } from '../../look/index.ts';
 
 /** How far above y = 0 the line is drawn, so it does not fight the plates' top face for depth. */
 export const RING_LIFT = 0.002;
@@ -28,7 +27,7 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
   // the closed loop as segments: each point to the next, and the last back to the first
   const positions = points.flatMap((point, i) => [...point, ...points[(i + 1) % SEGMENTS]!]);
   const style: SegmentStyle = { widthPx: params.widthPx.value, alpha: params.alpha.value, haloAlpha: params.haloAlpha.value, capped: false };
-  const line = createVectorLine({
+  const line = look.lines.create({
     name: 'centre-boundary',
     coreName: 'hairline',
     haloName: 'halo',

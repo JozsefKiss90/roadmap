@@ -16,7 +16,9 @@
  * The reading is the one the baseline recorded: reduced motion, at rest, #state=mock, dark theme,
  * high tier.
  */
-export const title = 'AC-G2 geometry: every fingerprint equals the baseline';
+import { REMOVED } from '../../src/registry.ts';
+
+export const title = 'AC-G2 geometry: every fingerprint equals the baseline (less the assets spec revision 3 removed)';
 
 /** The second passes spec D1 allows, by asset code: the role, and how many at most. */
 const ALLOWED = { 'L4.1': { role: 'back', most: 1 }, 'L5.3': { role: 'back', most: 1 }, 'L3.1': { role: 'halo', most: Infinity }, 'L3.3': { role: 'halo', most: Infinity } };
@@ -25,7 +27,9 @@ const short = (/** @type {string} */ hash) => String(hash).slice(0, 10);
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, baseline: any }} context */
 export default async function geometry({ visit, verdict, baseline }) {
   const then = baseline.metaPage.assets;
-  const codes = Object.keys(then);
+  // the assets the owner removed since the baseline (spec revision 3, D2) are no longer composed
+  const gone = new Set(REMOVED.map((r) => r.code));
+  const codes = Object.keys(then).filter((code) => !gone.has(code));
   /** @type {{ modes: Record<string, string>, prints: Record<string, any> } | null} */
   let seen = null;
   const opened = await visit('meta.approve-test', baseline.metaPage.fragment, async (/** @type {import('playwright').Page} */ page) => {

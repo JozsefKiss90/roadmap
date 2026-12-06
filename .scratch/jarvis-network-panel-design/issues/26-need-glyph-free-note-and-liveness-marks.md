@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] Indices at rest are reported per state against D12: attention brackets and active ring 0.95 to 1.2, served need 0.65 to 0.95, unserved need and note 0.35 to 0.6, idle halo 0.22 to 0.4
 - [ ] Pulse 1.2 s, precession 2 s, breath 6 s and the note's bob are unchanged; nothing moves under reduced motion; the liveness gate and the served-need rule are unchanged

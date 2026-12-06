@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] The implemented star's edge peak is exactly the reference (index 1.00), read from the look report and the shader
 - [ ] The forms table keeps its order and every pairwise distinction; the faint opacity 0.4 and the catalogued and faint scales are unchanged

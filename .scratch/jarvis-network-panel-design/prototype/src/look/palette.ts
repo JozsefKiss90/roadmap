@@ -20,6 +20,10 @@
  * The cyberspace redesign (spec D4) adds the last heading: the `cyber*` keys and the two true gem
  * edges. They hold the same value in both themes, because the 3D scene renders its dark values
  * whatever the page theme is (spec D11, levels.ts SCENE_THEME).
+ *
+ * Spec revision 3 (ticket 32) adds the very last heading: the direction frame's roles (D6), again
+ * the same in both themes. DIRECTION_NAMES lists them and D6_ROLES maps the spec's dotted role
+ * names to these camelCase keys.
  */
 const dark = {
   // ── The asset prototype page and the direction sheet: stage and HUD ──
@@ -249,6 +253,53 @@ const dark = {
   // +18 the spec names lies outside the gamut), and of gemGarnet at CIE L* +14.
   gemEdgeTrue: '#FF47B6',
   gemEdgeTrueUnlit: '#B24A8C',
+
+  // ── Direction frame (spec revision 3, D6): the S0 frame's colours as roles ──
+  // The same value in both themes: the scene is identical in both page themes. The spec writes the
+  // roles dotted (space.void); the palette's keys are camelCase, so each role is its dotted name run
+  // together (space.void → spaceVoid), except the HUD roles, whose camelCase names the ticket 15 HUD
+  // keys already hold: hud.glass → hudIceGlass, hud.edge → hudIceEdge, hud.neon → hudIceNeon,
+  // hud.text → hudIceText, hud.mute → hudIceMute. tier.amber is tierGoldEdge, which already exists.
+  // D6_ROLES below maps every dotted role to its key. platform.face is drawn at alpha 0.74 and an
+  // unlit crystal.tint at 0.55: those are look numbers, not colours.
+  // L0.1: the void and the far ground grid
+  spaceVoid: '#030307',
+  spaceGridFar: '#1B2633',
+  spaceGridNear: '#2C3B4B',
+  // L1.3: the platform, and the faint structure (guide rings, the centre ring)
+  platformFace: '#06090D',
+  structureDim: '#55687A',
+  // L2.2 spokes and L4.2 brackets: flat tiles, and their hot step
+  tileBase: '#1A6F80',
+  tileHot: '#3FE0F0',
+  // L3.3: the pixel-stepped outline
+  pixelLine: '#2FB8D0',
+  // L3.1: the authority tile rows (middle row, edge rows)
+  authorityCore: '#6E52D8',
+  authorityEdge: '#3E2C8C',
+  // L4.1 and L3.4: the holographic obsidian crystal
+  crystalInterior: '#0E0820',
+  crystalTint: '#3B2380',
+  crystalEdge: '#C9B6FF',
+  crystalEdgeUnlit: '#5E4E98',
+  crystalNode: '#F0EAFF',
+  crystalSpeck: '#9A84FF',
+  // L3.2: the particle halo
+  orbitSpeck: '#D8CCFF',
+  // L5.1, L1.4, L2.3: voxels lit, their outline, catalogued
+  voxelLit: '#A4FF3E',
+  voxelEdge: '#7FF6FF',
+  voxelCatalogued: '#2C7F66',
+  // L2.3: the dial's unlit blocks
+  barOff: '#16323A',
+  // L5.2: the need wire
+  needWire: '#5FA8FF',
+  // L8.x: the HUD in the ice language
+  hudIceGlass: '#04070B',
+  hudIceEdge: '#A9BACB',
+  hudIceNeon: '#DCE6EF',
+  hudIceText: '#D6E0EA',
+  hudIceMute: '#8494A4',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -424,6 +475,35 @@ const light: Record<keyof typeof dark, string> = {
   cyberGlass: '#07050F',
   gemEdgeTrue: '#FF47B6',
   gemEdgeTrueUnlit: '#B24A8C',
+
+  // ── Direction frame (spec revision 3, D6): the dark theme's values, unchanged ──
+  spaceVoid: '#030307',
+  spaceGridFar: '#1B2633',
+  spaceGridNear: '#2C3B4B',
+  platformFace: '#06090D',
+  structureDim: '#55687A',
+  tileBase: '#1A6F80',
+  tileHot: '#3FE0F0',
+  pixelLine: '#2FB8D0',
+  authorityCore: '#6E52D8',
+  authorityEdge: '#3E2C8C',
+  crystalInterior: '#0E0820',
+  crystalTint: '#3B2380',
+  crystalEdge: '#C9B6FF',
+  crystalEdgeUnlit: '#5E4E98',
+  crystalNode: '#F0EAFF',
+  crystalSpeck: '#9A84FF',
+  orbitSpeck: '#D8CCFF',
+  voxelLit: '#A4FF3E',
+  voxelEdge: '#7FF6FF',
+  voxelCatalogued: '#2C7F66',
+  barOff: '#16323A',
+  needWire: '#5FA8FF',
+  hudIceGlass: '#04070B',
+  hudIceEdge: '#A9BACB',
+  hudIceNeon: '#DCE6EF',
+  hudIceText: '#D6E0EA',
+  hudIceMute: '#8494A4',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -434,6 +514,33 @@ export const PALETTE: Readonly<Record<'light' | 'dark', Readonly<Record<PaletteN
  * are the same in both themes.
  */
 export const CYBER_NAMES = ['cyberVoid', 'cyberVoidViolet', 'cyberSurface', 'cyberWire', 'cyberWireHot', 'cyberViolet', 'cyberLavender', 'cyberText', 'cyberTextMute', 'cyberGlass', 'gemEdgeTrue', 'gemEdgeTrueUnlit'] as const satisfies readonly PaletteName[];
+
+/**
+ * The direction frame's roles (spec revision 3, D6), in the spec's order: the one palette group added
+ * by S1 (ticket 32), the same in both themes. Factories read these and never the old registers'
+ * structure keys (meanderGold, bezelIvory, bezelGold, ringIvory, archEdgeLine, cyber*).
+ */
+export const DIRECTION_NAMES = [
+  'spaceVoid', 'spaceGridFar', 'spaceGridNear', 'platformFace', 'structureDim', 'tileBase', 'tileHot', 'pixelLine', 'authorityCore', 'authorityEdge',
+  'crystalInterior', 'crystalTint', 'crystalEdge', 'crystalEdgeUnlit', 'crystalNode', 'crystalSpeck', 'orbitSpeck', 'voxelLit', 'voxelEdge', 'voxelCatalogued',
+  'barOff', 'needWire', 'hudIceGlass', 'hudIceEdge', 'hudIceNeon', 'hudIceText', 'hudIceMute',
+] as const satisfies readonly PaletteName[];
+
+/** Every D6 role by its dotted name, and the palette key that holds it. */
+export const D6_ROLES: Readonly<Record<string, PaletteName>> = Object.freeze({
+  'space.void': 'spaceVoid', 'space.gridFar': 'spaceGridFar', 'space.gridNear': 'spaceGridNear',
+  'platform.face': 'platformFace', 'structure.dim': 'structureDim',
+  'tile.base': 'tileBase', 'tile.hot': 'tileHot', 'pixel.line': 'pixelLine',
+  'authority.core': 'authorityCore', 'authority.edge': 'authorityEdge',
+  'crystal.interior': 'crystalInterior', 'crystal.tint': 'crystalTint', 'crystal.edge': 'crystalEdge', 'crystal.edgeUnlit': 'crystalEdgeUnlit',
+  'crystal.node': 'crystalNode', 'crystal.speck': 'crystalSpeck', 'orbit.speck': 'orbitSpeck',
+  'voxel.lit': 'voxelLit', 'voxel.edge': 'voxelEdge', 'voxel.catalogued': 'voxelCatalogued', 'bar.off': 'barOff', 'need.wire': 'needWire',
+  'hud.glass': 'hudIceGlass', 'hud.edge': 'hudIceEdge', 'hud.neon': 'hudIceNeon', 'hud.text': 'hudIceText', 'hud.mute': 'hudIceMute',
+  'tier.amber': 'tierGoldEdge',
+});
+
+/** The structure keys of the old registers (D6): kept in the palette, read by no factory (check-21/00-coherence). */
+export const RETIRED_STRUCTURE_KEYS = ['meanderGold', 'bezelIvory', 'bezelGold', 'ringIvory', 'archEdgeLine', ...CYBER_NAMES.filter((name) => name.startsWith('cyber'))] as const;
 
 /** The palette's own grouping, for the direction sheet and anyone listing the look by register. */
 export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly PaletteName[] }> = [
@@ -450,4 +557,5 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'Composition pass (ticket 19)', names: ['toolGreenCore', 'toolGreenHot', 'toolGreenEdge', 'toolGreenCatalogued', 'toolGreenFaint', 'toolGreenBeam', 'tierGoldEdge', 'tierGoldHot', 'tierGoldNotes'] },
   { title: 'Owner adjustments (ticket 19)', names: ['gemRose', 'gemDeep', 'gemGarnet', 'gemGarnetDeep', 'gemEdge', 'gemGlint', 'gemFire', 'archBody', 'archTop', 'archSide', 'archRim', 'archRimLit', 'archSheen', 'archEdgeLine'] },
   { title: 'Cyberspace redesign (spec D4)', names: CYBER_NAMES },
+  { title: 'Direction frame (spec revision 3, D6)', names: DIRECTION_NAMES },
 ];

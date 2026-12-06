@@ -85,7 +85,7 @@ test('every D12 row names a registry entry (or the focused mark), and the asset 
     focusHalo: 'L8.2', focusedMark: '*', activeRing: 'L6.7', attentionBrackets: 'L6.6', implementedStar: 'L6.1', raisedStar: 'L6.2',
     litGemEdge: 'L4.1', tierGlyphIgnited: 'L2.3', tierIconIgnited: 'L5.4', servedNeed: 'L5.2', authorityRing160: 'L3.1', rimArchContour: 'L1.4',
     idleHalo: 'L6.8', unservedNeed: 'L5.2', note: 'L5.5', cataloguedStar: 'L6.3', retiredStar: 'L6.5', faintStar: 'L6.4',
-    backgroundWireframe: 'L0.1', fog: 'L1.2', nebula: 'L0.3', starfield: 'L0.2', voidGlow: 'L0.1',
+    backgroundWireframe: 'L0.1', voidGlow: 'L0.1', // rank 7's fog, nebula and starfield went with L1.2, L0.3 and L0.2 (spec revision 3, D2)
   });
   assert.deepEqual(luminanceRowsFor('L5.2').map((row) => row.id), ['servedNeed', 'unservedNeed']);
   assert.deepEqual(luminanceRowsFor('L9.9'), []);
@@ -100,7 +100,7 @@ test('the D12 numbers are the spec\'s: target, range and bloom of each row', () 
     authorityRing160: [0.4, 0.3, 0.5, 'none'], rimArchContour: [0.35, 0.25, 0.45, 'all'],
     idleHalo: [0.3, 0.22, 0.4, 'all'], unservedNeed: [0.45, 0.35, 0.6, 'all'], note: [0.45, 0.35, 0.6, 'all'],
     cataloguedStar: [0.25, 0.18, 0.32, 'all'], retiredStar: [0.22, 0.15, 0.3, 'all'], faintStar: [0.12, 0.08, 0.16, 'all'],
-    backgroundWireframe: [0.4, 0, 0.4, 'none'], fog: [0.04, 0, 0.04, 'none'], nebula: [0.04, 0, 0.04, 'none'], starfield: [0.04, 0, 0.04, 'none'], voidGlow: [0.04, 0, 0.04, 'none'],
+    backgroundWireframe: [0.4, 0, 0.4, 'none'], voidGlow: [0.04, 0, 0.04, 'none'],
   });
   // the rows D12 tags [G] for their bloom membership
   assert.deepEqual(LUMINANCE_TABLE.filter((row) => row.bloomGrounded).map((row) => row.id), ['tierGlyphIgnited', 'tierIconIgnited', 'rimArchContour', 'idleHalo', 'cataloguedStar', 'retiredStar', 'faintStar']);

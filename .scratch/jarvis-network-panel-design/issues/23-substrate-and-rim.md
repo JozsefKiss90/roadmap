@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] No colour surface: a tinted face or wash has alpha at most 0.06; no gold or ivory is left on the meander, the bezel's ticks and rims or the rim line
 - [ ] The floor's contours come only from the existing guide radii and wedge angles and read as a faint shadow of the rings; its 12 s breath is kept and still shows in full motion

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] No element, role, aria attribute, tab order, key handler or anchor changed; hover timing and the chip lift are unchanged; the ticket's section asserts the anchors, aria and tab order
 - [ ] In the layout build every HUD text computes to JetBrains Mono and the galaxy word to Unbounded, with no network request and no new font file; no text is below 11 px

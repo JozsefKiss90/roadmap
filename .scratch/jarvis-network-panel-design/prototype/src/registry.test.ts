@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APPROVAL_STATUSES, REGISTRY, resolveAsset } from './registry.ts';
+import { APPROVAL_STATUSES, REGISTRY, REMOVED, resolveAsset } from './registry.ts';
 
 /** Every asset table row of the spec ("| L<layer>.<n> <name> |"), and whether the owner removed it. */
 function specRows(): { code: string; name: string; removed: boolean }[] {
@@ -14,17 +14,20 @@ function specAssets(): { code: string; name: string }[] {
   return specRows().filter((row) => !row.removed);
 }
 
-test('the spec lists 48 assets, L0.1 to L9.5; the owner removed one (L1.1), leaving 47', () => {
+test('the spec lists 48 assets, L0.1 to L9.5; the owner removed five (L1.1; L0.2, L0.3, L1.2 and L7.3 in spec revision 3, D2), leaving 43', () => {
   const rows = specRows();
   assert.equal(rows.length, 48);
   assert.equal(rows[0]!.code, 'L0.1');
   assert.equal(rows.at(-1)!.code, 'L9.5');
-  assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L1.1']);
-  assert.equal(specAssets().length, 47);
+  assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L0.2', 'L0.3', 'L1.1', 'L1.2', 'L7.3']);
+  assert.equal(specAssets().length, 43);
+  assert.equal(REGISTRY.length, 43);
 });
 
-test('a removed asset does not resolve', () => {
+test('a removed asset does not resolve, and REMOVED lists exactly the rows the spec marks removed', () => {
   for (const row of specRows().filter((r) => r.removed)) assert.throws(() => resolveAsset(row.code), /no asset/i, row.code);
+  assert.deepEqual(REMOVED.map((r) => r.code), specRows().filter((r) => r.removed).map((r) => r.code));
+  for (const row of specRows().filter((r) => r.removed)) assert.equal(REMOVED.find((r) => r.code === row.code)!.id, `l${row.code[1]}-${row.name}`);
 });
 
 test('every asset in the spec resolves through the registry, by code and by id', () => {

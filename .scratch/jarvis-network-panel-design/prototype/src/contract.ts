@@ -9,6 +9,7 @@
  */
 import type * as THREE from 'three';
 import type { GLSL } from './look/glsl.ts';
+import type { LINES } from './look/lines.ts';
 import type { MATERIALS, MATERIAL_RULES } from './look/materials.ts';
 import type {
   attachLook, lookPeak, lookReport, luminanceLimits, LuminanceMark, LuminanceRow, luminanceRow, LUMINANCE_REF, measurePasses, withinLuminance,
@@ -107,6 +108,10 @@ export interface SharedLook {
   report: Readonly<{ attach: typeof attachLook; build: typeof lookReport; passes: typeof measurePasses; peak: typeof lookPeak }>;
   /** Shared GLSL chunks (src/look/glsl.ts): the pixel-width line, Fresnel, the facet edge, the wireframe curves, the seeded hash. */
   glsl: typeof GLSL;
+
+  // ── Spec revision 3 (ticket 32): added, nothing above changed ──
+  /** The fat-line renderer (src/look/lines.ts): `create` makes a weighted vector line; `floorPx` is the thinnest core drawn, device px. */
+  lines: typeof LINES;
 }
 
 /** What one effects tier allows. */

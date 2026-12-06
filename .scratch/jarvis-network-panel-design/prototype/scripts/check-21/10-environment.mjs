@@ -1,9 +1,11 @@
 /**
  * The environment of the redesign (spec D8, D13 "Transparency stacking", D14 "L0 Environment" and
  * its L1.2 row, D12 ranks 6 and 7, and the Environment assertion under "Redesign-specific
- * assertions"): L0.1 void-backdrop with the background wireframe, L0.2 far-starfield, L0.3
- * nebula-veils, L0.4 shooting-star and L1.2 galaxy-fog, in the test build that draws every asset for
- * real. Measured facts only, through window.metaPanel (look, materials, measure, fingerprint, drawn,
+ * assertions"): L0.1 void-backdrop with the background wireframe and L0.4 shooting-star, in the
+ * test build that draws every asset for real. L0.2 far-starfield, L0.3 nebula-veils and L1.2
+ * galaxy-fog were removed in spec revision 3 (D2, ticket 32); their checks went with them, and the
+ * coherence section (00-coherence) asserts that nothing draws a starfield, nebula or fog.
+ * Measured facts only, through window.metaPanel (look, materials, measure, fingerprint, drawn,
  * probe), never pixels of a screenshot.
  *
  * THE TWO CAPS ON THE WIREFRAME, and exactly what each compares:
@@ -38,27 +40,17 @@
  *             estimate of the lines' own light against the faint star's (the two maxima need not
  *             be the same pixel, so it is printed, not asserted).
  *
- * WHAT IS REPORTED AND NOT FAILED. D12 rank 7 asks the starfield for an index of 0.04 or less, and
- * D14 holds its brightness gain in 0.4 to 0.7, which puts its brightest star several times above
- * that. The lead's rule is to stay inside the parameter range and report the gap, so this section
- * asserts the gain's range and the bound that range allows, and prints the gap to D12 as a line that
- * starts "GAP". Everything else here fails the run when it does not hold.
+ * Everything here fails the run when it does not hold, except the D12 order of ranks 6 and 7, which
+ * is printed (ORDER) for the lead to balance.
  */
 import { deltaE, familyOf, inRange, luminance, luminanceLimits, MATERIALS, PALETTE, SCENE_THEME, valueOf } from '../../src/look/index.ts';
-import { FOG_PROFILE, fogDensity } from '../../src/assets/l1-galaxy-fog/density.ts';
-import { CENTRE_RADIUS } from '../../src/layout/index.ts';
 import voidLook from '../../src/look/assets/l0-void-backdrop.ts';
-import starLook from '../../src/look/assets/l0-far-starfield.ts';
-import nebulaLook from '../../src/look/assets/l0-nebula-veils.ts';
 import streakLook from '../../src/look/assets/l0-shooting-star.ts';
-import fogLook from '../../src/look/assets/l1-galaxy-fog.ts';
 
-export const title = 'Environment: the void and its wireframe, the starfield, the veils, the streak and the fog (D8, D12 ranks 6 and 7, D13, D14)';
+export const title = 'Environment: the void and its wireframe, and the streak (D8, D12 ranks 6 and 7, D13, D14; L0.2, L0.3, L1.2 removed in spec revision 3)';
 
-const CODES = ['L0.1', 'L0.2', 'L0.3', 'L0.4', 'L1.2'];
-const LOOKS = { 'L0.1': voidLook, 'L0.2': starLook, 'L0.3': nebulaLook, 'L0.4': streakLook, 'L1.2': fogLook };
-/** D12 rank 7, and D14's own ceiling for the nebula (the look's table has 0.04 for it; D14 L0.3 says 0.03). */
-const NEBULA_MAX = 0.03;
+const CODES = ['L0.1', 'L0.4'];
+const LOOKS = { 'L0.1': voidLook, 'L0.4': streakLook };
 /** D3: the environment keeps this far (CIE76) from the idle teal, and from the active and attention colours. */
 const RESERVED = ['statusIdle', 'statusActive', 'statusAttention'];
 const RESERVED_DE = 15;
@@ -163,7 +155,7 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     `read on the ${tier} tier at reduced-motion rest: each of ${CODES.join(', ')} gives a look report, its materials and its fingerprint${missing.length ? `; missing for ${missing.join(', ')}` : ''}${opened.clean ? '' : `: ${opened.dirt}`}`);
   if (missing.length) return;
 
-  // ---------- every one of the five: its family, its file's colours, off the bloom layer, away from the reserved colours ----------
+  // ---------- each of them: its family, its file's colours, off the bloom layer, away from the reserved colours ----------
   for (const code of CODES) {
     const { look, materials } = rest[code];
     const own = LOOKS[code];
@@ -246,39 +238,6 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     verdict(u.uHue === 0 && u.uTurn === 0 && after.uHue === 0 && after.uTurn === 0, `under reduced motion the hue and the curves hold still (uHue ${after.uHue}, uTurn ${after.uTurn}, read twice 700 ms apart)`);
   }
 
-  // ---------- L0.2: counts, no magenta, and the gap to D12 ----------
-  {
-    const { look, materials, print } = rest['L0.2'];
-    const P = starLook.params;
-    const counts = print.parts.map((/** @type {any} */ part) => part.vertices);
-    const wanted = [P.shellCount.far.value, P.shellCount.mid.value, P.shellCount.near.value];
-    verdict(JSON.stringify(counts) === JSON.stringify(wanted) && materials.filter((/** @type {any} */ m) => m.visible).length === 3 && look.facts.points === wanted.reduce((a, b) => a + b, 0),
-      `L0.2 draws its three shells with ${counts.join(' / ')} points, as v1 (D14)`);
-    const share = look.facts.tinted / look.facts.points;
-    verdict(look.facts.magenta === 0 && valueOf(P.magentaShare) === 0 && Math.abs(share - valueOf(P.tintShare)) < 0.02,
-      `no star is magenta, and ${look.facts.tinted} of ${look.facts.points} (${fixed(100 * share, 1)}%) take the lavender tint, the rest starWhite (D14: 15%)`);
-    const max = luminanceLimits('starfield').max;
-    const allowed = { low: look.peakIndex * (P.gain.min / P.gain.value), high: look.peakIndex * (P.gain.max / P.gain.value) };
-    verdict(inRange(P.gain) && look.facts.gain === P.gain.value && look.peak.alpha === Math.min(1, P.shellBrightness.near.value * P.gain.value) && look.facts.twinkle === 0,
-      `its brightness gain is ${P.gain.value}, inside D14's ${P.gain.min} to ${P.gain.max}; its brightest star is drawn at alpha ${fixed(look.peak.alpha, 3)}, index ${fixed(look.peakIndex)} (the range allows ${fixed(allowed.low)} to ${fixed(allowed.high)})`);
-    const crest = look.states.starfieldTwinklePeak;
-    verdict(look.states.starfield.index === look.peakIndex && crest.index >= look.peakIndex && crest.alpha === Math.min(1, look.peak.alpha * look.facts.twinkleCrest),
-      `it also reports its brightest star at the full-motion twinkle's crest: alpha ${fixed(crest.alpha, 3)} (x ${fixed(look.facts.twinkleCrest, 3)} of rest), index ${fixed(crest.index)}`);
-    console.log(crest.index <= max
-      ? `  PASS  D12 rank 7: the starfield's index ${fixed(crest.index)} at the twinkle's crest is at most ${max}`
-      : `  GAP   D12 rank 7 asks the starfield for an index of at most ${max}; its brightest star reaches ${fixed(crest.index)} at the full-motion twinkle's crest (${fixed(crest.index / max, 1)} times the ceiling; ${fixed(look.peakIndex)} at rest, ${fixed(look.peakIndex / max, 1)} times). Inside D14's gain range the least at rest is ${fixed(allowed.low)}; ${max} at the crest would need a gain of ${fixed(P.gain.value * (max / crest.index), 3)}. Reported, not failed: the parameter range wins (the lead's rule).`);
-  }
-
-  // ---------- L0.3: three veils where they were, and D14's ceiling ----------
-  {
-    const { look, materials } = rest['L0.3'];
-    const P = nebulaLook.params;
-    verdict(materials.length === P.veils.value && look.facts.shown === P.veils.value && materials.every((/** @type {any} */ m) => m.blending === 'additive' && !m.depthWrite),
-      `L0.3 draws its ${materials.length} veils on the high tier, additive, writing no depth (their positions are held by the geometry section)`);
-    verdict(inRange(P.alpha) && look.peak.alpha === valueOf(P.alpha) && look.peakIndex <= NEBULA_MAX,
-      `D14 L0.3: a veil's index is at most ${fixed(look.peakIndex)} (cyberWire at the top of its strength ${look.peak.emission}, peak alpha ${look.peak.alpha} in ${P.alpha.proposed.min} to ${P.alpha.proposed.max}), under ${NEBULA_MAX}`);
-  }
-
   // ---------- L0.4: nothing under reduced motion, timing as it was ----------
   {
     const { look, materials } = rest['L0.4'];
@@ -289,43 +248,17 @@ export default async function environment({ visit, verdict, frame, baseline }) {
       `its timing and half width are v1's (a flight of ${look.facts.flightS} s every ${look.facts.gapFromS} to ${look.facts.gapToS} s, half width ${look.facts.halfWidth}); its head is cyberLavender at emission ${fixed(look.peak.emission, 2)} (glow x ${P.emission.scale.value}, in ${P.emission.scale.min} to ${P.emission.scale.max})`);
   }
 
-  // ---------- L1.2: the profile, the centre, the index ----------
-  {
-    const { look, materials, probe } = rest['L1.2'];
-    const P = fogLook.params;
-    const profile = probe.shaderProfile;
-    const off = probe.samples.filter((/** @type {any} */ s) => Math.abs(s.density - fogDensity(s.r, 1)) > 1e-12);
-    const inside = probe.samples.filter((/** @type {any} */ s) => s.r < CENTRE_RADIUS);
-    verdict(JSON.stringify(profile) === JSON.stringify({ ...FOG_PROFILE }) && off.length === 0 && inside.length > 0 && inside.every((/** @type {any} */ s) => s.density === 0) && probe.innerRadius >= CENTRE_RADIUS - 1e-4 && probe.breath === 1,
-      `L1.2's density profile is v1's (${Object.values(profile).join(', ')}), zero at all ${inside.length} radii sampled inside the centre, no card vertex inside it, breath 1 at rest`);
-    const max = luminanceLimits('fog').max;
-    const one = look.states.fog, stacked = look.states.fogStacked;
-    verdict(materials.length === P.cardsHigh.value && look.facts.cards === P.cardsHigh.value && inRange(P.opacity) && look.facts.opacity === valueOf(P.opacity) && look.facts.liftShare === 0.3 && one.index <= max && stacked.index <= max,
-      `D12 rank 7: the fog's index is at most ${fixed(one.index)} for one card and ${fixed(stacked.index)} where its ${look.facts.cards} cards overlap (both bounds: cyberViolet whole, where the fog is ${look.facts.mixed}, ${look.facts.liftShare} of the way to it), under ${max}; uOpacity ${look.facts.opacity} in ${P.opacity.proposed.min} to ${P.opacity.proposed.max}`);
-    verdict(measured['L1.2'].max > 0 && measured['L1.2'].coverage > 0.05, `the fog still draws over the disc: drawn alone it lights ${fixed(100 * measured['L1.2'].coverage, 1)}% of the panel, its brightest pixel at luminance ${fixed(measured['L1.2'].max, 5)} (the depth cue is not lost)`);
-  }
-
   // ---------- D12: rank 6 above rank 7? reported, not failed (the lead balances the panel) ----------
   {
     const wire = rest['L0.1'].look.states;
     const six = { line: wire.backgroundWireframe.index, crossing: wire.wireframeCrossing.index };
     const seven = {
-      'fog, one card': rest['L1.2'].look.states.fog.index,
-      'fog, two cards': rest['L1.2'].look.states.fogStacked.index,
       'void glow': wire.voidGlow.index,
-      nebula: rest['L0.3'].look.peakIndex,
-      starfield: rest['L0.2'].look.peakIndex,
     };
     const above = Object.entries(seven).filter(([, index]) => index > six.line);
     console.log(above.length === 0
       ? `  PASS  D12 order: every rank 7 index is under the wireframe line's ${fixed(six.line)} (rank 6)`
-      : `  ORDER D12 asks rank 6 (the wireframe: a line ${fixed(six.line)}, a crossing at most ${fixed(six.crossing)}) to sit above rank 7, but ${above.map(([name, index]) => `${name} ${fixed(index)}`).join(', ')} ${above.length > 1 ? 'are' : 'is'} above the line. The fog's two figures are upper bounds (cyberViolet whole, where it draws a mix 0.3 of the way from cyberVoidViolet); the starfield's is its GAP above. Reported, not failed: every value is inside its own range, and the lead balances ranks 6 and 7 at integration.`);
-  }
-
-  // ---------- D13: the full-view transparent layers have not grown ----------
-  {
-    const veils = rest['L0.3'].materials.length, cards = rest['L1.2'].materials.length;
-    verdict(veils === 3 && cards === 2, `the full-view transparent layers are v1's: ${veils} veils and ${cards} fog cards on the high tier (D13)`);
+      : `  ORDER D12 asks rank 6 (the wireframe: a line ${fixed(six.line)}, a crossing at most ${fixed(six.crossing)}) to sit above rank 7, but ${above.map(([name, index]) => `${name} ${fixed(index)}`).join(', ')} ${above.length > 1 ? 'are' : 'is'} above the line. Reported, not failed: every value is inside its own range, and the lead balances ranks 6 and 7 at integration.`);
   }
 
   // ---------- D11: the light page paints the same environment ----------
@@ -333,10 +266,10 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     /** @type {any} */ let light = null;
     const page2 = await visit('meta.approve-test', fragment.replace('theme=dark', 'theme=light'), async (/** @type {import('playwright').Page} */ page) => { light = await read(page); });
     const differ = CODES.filter((code) => JSON.stringify(light?.[code]?.look?.colours) !== JSON.stringify(rest[code].look.colours) || light[code].look.peakIndex !== rest[code].look.peakIndex);
-    verdict(page2.clean && !!light && differ.length === 0, `on the light page each of the five reports the colours and the peak index it reports on the dark page (D11)${differ.length ? `; differ: ${differ.join(', ')}` : ''}${page2.clean ? '' : `: ${page2.dirt}`}`);
+    verdict(page2.clean && !!light && differ.length === 0, `on the light page each of them reports the colours and the peak index it reports on the dark page (D11)${differ.length ? `; differ: ${differ.join(', ')}` : ''}${page2.clean ? '' : `: ${page2.dirt}`}`);
   }
 
-  // ---------- the low tier: the wireframe unchanged, the glow off, one shell, no veils, one card ----------
+  // ---------- the low tier: the wireframe unchanged, the glow off ----------
   {
     /** @type {any} */ let low = null;
     /** @type {any} */ let lowTier = null;
@@ -348,8 +281,6 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     const a = rest['L0.1'].look, b = low['L0.1'].look;
     verdict(page3.clean && lowTier === 'low' && b.facts.curves === a.facts.curves && b.facts.wireAlpha === a.facts.wireAlpha && b.states.backgroundWireframe.index === a.states.backgroundWireframe.index && b.states.voidGlow.alpha === 0 && low['L0.1'].drawn.objects[0].uniforms.uDetail === 0,
       `low tier: the wireframe is unchanged (${b.facts.curves} curves, alpha ${b.facts.wireAlpha}, index ${fixed(b.states.backgroundWireframe.index)}), the void glow is off (D13)${page3.clean ? '' : `: ${page3.dirt}`}`);
-    const shown = (/** @type {string} */ code) => low[code].materials.filter((/** @type {any} */ m) => m.visible).length;
-    verdict(shown('L0.2') === 1 && shown('L0.3') === 0 && shown('L1.2') === fogLook.params.cardsLow.value, `low tier: ${shown('L0.2')} star shell, ${shown('L0.3')} veils, ${shown('L1.2')} fog card, as v1`);
   }
 
   // ---------- full motion: the curves turn only on the hue-drift clock, within D8's 0.02 rad ----------

@@ -168,3 +168,40 @@ export function hashU(x: number): number {
 export function hashOf(n: number, seed: number): number {
   return (hashU(((n >>> 0) ^ hashU(seed)) >>> 0) >>> 8) / 16777216;
 }
+
+// ── Spec revision 3 (ticket 32): the crystal of the kit (src/assets/kit/crystal.ts), from the S0 drawings ──
+
+/**
+ * lookCrystal: one fragment of the holographic obsidian crystal (D7). Flat facets from the screen
+ * derivatives of the view-space position, a Fresnel term, and each facet its own value as cut stone;
+ * `back` 1 for the back pass (darker, flatter), 0 for the front. Returns the colour and its alpha:
+ * `alpha` plus `fresnelAlpha` times the Fresnel term. Fragment shader only (derivatives).
+ *
+ *   vec4 lookCrystal(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back)
+ */
+export const crystalGlsl = guard('CRYSTAL', /* glsl */ `
+vec4 lookCrystal(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back) {
+  vec3 n = normalize(cross(dFdx(viewPos), dFdy(viewPos)));
+  vec3 v = normalize(-viewPos);
+  float fres = pow(1.0 - abs(dot(n, v)), 2.0);
+  float facet = 0.75 + 0.5 * abs(n.y) + 0.25 * n.x;
+  vec3 c = mix(interior, tint, mix(0.18, 0.9, fres)) * mix(facet, 0.7, back);
+  return vec4(c, alpha + fresnelAlpha * fres);
+}
+`);
+
+/** The crystal's two shaders, whole: the vertex shader hands the fragment its view-space position. */
+export const CRYSTAL_GLSL = Object.freeze({
+  vertex: /* glsl */ `
+  varying vec3 vView;
+  void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vView = p.xyz; gl_Position = projectionMatrix * p; }`,
+  fragment: /* glsl */ `
+  uniform vec3 uInterior, uTint;
+  uniform float uAlpha, uFresnelAlpha, uBack;
+  varying vec3 vView;
+  ${crystalGlsl}
+  void main() {
+    gl_FragColor = lookCrystal(vView, uInterior, uTint, uAlpha, uFresnelAlpha, uBack);
+    #include <colorspace_fragment>
+  }`,
+});

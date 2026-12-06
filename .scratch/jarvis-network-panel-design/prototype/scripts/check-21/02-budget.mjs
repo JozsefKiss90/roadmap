@@ -4,7 +4,8 @@
  *
  *   draw calls   at most the baseline plus 4 (the gem back pass, the ring halo, the centre-boundary
  *                halo, and one to spare)
- *   textures     equal to the baseline: the redesign adds no texture
+ *   textures     at most the baseline: the redesign adds no texture (the four removals of spec
+ *                revision 3, D2, may free some)
  *   geometries   at most the baseline plus 3
  *
  * Frame time is not measured here: it needs the owner's GPU (check-meta-17 section 6).
@@ -26,6 +27,6 @@ export default async function budget({ visit, verdict, baseline }) {
   verdict(opened.clean && seen.tier === 'high' && JSON.stringify(now) === JSON.stringify(seen.again),
     `read on the ${seen.tier} tier at rest, and totals() gives the same twice (${now.triangles} triangles, ${now.lines} lines, ${now.points} points, ${now.programs} programs)${opened.clean ? '' : `: ${opened.dirt}`}`);
   verdict(now.calls <= then.calls + MORE_CALLS, `draw calls ${now.calls}: at most the baseline's ${then.calls} plus ${MORE_CALLS}`);
-  verdict(now.textures === then.textures, `textures ${now.textures}: equal to the baseline's ${then.textures}`);
+  verdict(now.textures <= then.textures, `textures ${now.textures}: at most the baseline's ${then.textures} (spec revision 3 removed L0.2, L0.3, L1.2 and L7.3)`);
   verdict(now.geometries <= then.geometries + MORE_GEOMETRIES, `geometries ${now.geometries}: at most the baseline's ${then.geometries} plus ${MORE_GEOMETRIES}`);
 }

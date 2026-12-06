@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] The wireframe adds no draw call, object or texture, evaluates at most 10 curves per fragment, fades with the void's reveal, below the horizon, behind the disc and at the zenith, and holds still under reduced motion
 - [ ] The wireframe's index, crossings included, is at most 0.4 times the faint star's target (D12 rank 6), and a measured display-luminance cap is asserted and documented

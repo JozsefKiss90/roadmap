@@ -13,11 +13,12 @@ import type { EffectsBudget, EffectsTier, SharedLook, Theme } from '../contract.
 import { GLSL } from './glsl.ts';
 import { BLOOM, EMISSIVE, LAYERS, SCENE_THEME } from './levels.ts';
 import { MATERIAL_RULES, MATERIALS } from './materials.ts';
+import { LINES } from './lines.ts';
 import { PALETTE } from './palette.ts';
 import { attachLook, lookPeak, lookReport, LUMINANCE_REF, LUMINANCE_TABLE, luminanceIndex, luminanceLimits, luminanceRow, measurePasses, withinLuminance } from './report.ts';
 import { glyphCell, sharedTextures } from './textures.ts';
 
-export { CYBER_NAMES, PALETTE, PALETTE_GROUPS } from './palette.ts';
+export { CYBER_NAMES, D6_ROLES, DIRECTION_NAMES, PALETTE, PALETTE_GROUPS, RETIRED_STRUCTURE_KEYS } from './palette.ts';
 export type { PaletteName } from './palette.ts';
 export { GLYPH_NAMES, glyphCell, ATLAS, glyphAtlasRaster, madeTextures, meanderRaster, starSpriteRaster } from './textures.ts';
 export type { Raster } from './raster.ts';
@@ -36,7 +37,10 @@ export {
   measurePasses, withinLuminance,
 } from './report.ts';
 export type { FamilyId, LookAuthor, LookPass, LookPeak, LookReport, LuminanceMark, LuminanceRow, PassOverride, PeakSpec } from './report.ts';
-export { curveGlsl, facetEdgeGlsl, fresnelGlsl, GLSL, hashGlsl, hashOf, hashU, lineGlsl, lookGlsl, pixelGlsl } from './glsl.ts';
+export { createVectorLine, LINE_FLOOR_PX, LINES } from './lines.ts';
+export type { SegmentStyle, VectorLine, VectorLineOptions } from './lines.ts';
+export { rng } from './rng.ts';
+export { CRYSTAL_GLSL, crystalGlsl, curveGlsl, facetEdgeGlsl, fresnelGlsl, GLSL, hashGlsl, hashOf, hashU, lineGlsl, lookGlsl, pixelGlsl } from './glsl.ts';
 
 function colour(theme: Theme, name: string): THREE.Color {
   const hex = (PALETTE[theme] as Record<string, string | undefined>)[name];
@@ -75,4 +79,6 @@ export const look: SharedLook = {
   luminance: { ref: LUMINANCE_REF, table: LUMINANCE_TABLE, row: luminanceRow, limits: luminanceLimits, within: withinLuminance },
   report: { attach: attachLook, build: lookReport, passes: measurePasses, peak: lookPeak },
   glsl: GLSL,
+  // spec revision 3 (ticket 32): the fat-line renderer, promoted from the L3.1 folder
+  lines: LINES,
 };

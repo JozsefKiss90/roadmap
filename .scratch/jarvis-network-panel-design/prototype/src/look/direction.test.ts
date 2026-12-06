@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CYBER_NAMES, look, PALETTE, PALETTE_GROUPS } from './index.ts';
+import { CYBER_NAMES, D6_ROLES, DIRECTION_NAMES, look, PALETTE, PALETTE_GROUPS, RETIRED_STRUCTURE_KEYS } from './index.ts';
 import { cieLightness, hueDistance, inGamut, lighterAtHue, luminance, oklabLightness, oklch } from './oklab.ts';
 
 const DESIGN_MD_DECISION_CLASSES = {
@@ -161,11 +161,11 @@ const GEM_EDGES = [
 /** The keys the environment and the structure draw with (D3): never near a status colour. */
 const ENVIRONMENT_KEYS = ['cyberVoid', 'cyberVoidViolet', 'cyberSurface', 'cyberWire', 'cyberWireHot', 'cyberViolet', 'cyberLavender'] as const;
 
-test('the cyber group is the palette\'s last heading in both themes, with the D4 keys in the spec\'s order', () => {
+test('the cyber group is the palette\'s heading before the direction frame\'s (spec revision 3, D6), with the D4 keys in the spec\'s order', () => {
   const names = [...Object.keys(D4_VALUES), 'gemEdgeTrue', 'gemEdgeTrueUnlit'];
   assert.deepEqual([...CYBER_NAMES], names);
-  for (const theme of ['dark', 'light'] as const) assert.deepEqual(Object.keys(PALETTE[theme]).slice(-names.length), names, theme);
-  const group = PALETTE_GROUPS[PALETTE_GROUPS.length - 1]!;
+  for (const theme of ['dark', 'light'] as const) assert.deepEqual(Object.keys(PALETTE[theme]).slice(-names.length - DIRECTION_NAMES.length, -DIRECTION_NAMES.length), names, theme);
+  const group = PALETTE_GROUPS[PALETTE_GROUPS.length - 2]!;
   assert.deepEqual([...group.names], names);
   assert.match(group.title, /Cyberspace redesign/);
   assert.equal(PALETTE_GROUPS.filter((each) => each.names.some((name) => name.startsWith('cyber'))).length, 1, 'one group holds them all');
@@ -178,7 +178,7 @@ test('every cyber key holds the same value in both themes (D11), and the D4 valu
 
 test('the redesign renamed and reordered no existing key, and the colours the spec keeps (D3) hold their values', () => {
   for (const theme of ['dark', 'light'] as const) {
-    const before = Object.keys(PALETTE[theme]).slice(0, -CYBER_NAMES.length);
+    const before = Object.keys(PALETTE[theme]).slice(0, -CYBER_NAMES.length - DIRECTION_NAMES.length);
     assert.deepEqual([before[0], before[before.length - 1]], ['stage', 'archEdgeLine'], theme);
     assert.ok(!before.some((name) => name.startsWith('cyber') || name.startsWith('gemEdgeTrue')), theme);
   }
@@ -270,4 +270,39 @@ test('cyberWireHot is at most 1.5 times cyberWire in OKLab lightness, and lighte
 
 test('the scene theme is dark (D11, owner decision O5)', () => {
   assert.equal(look.sceneTheme, 'dark');
+});
+
+// ───────────────────────────── spec revision 3: the direction frame's roles (D6, ticket 32) ─────────────────────────────
+
+/** The D6 table: role and the frame's hex. tier.amber is tierGoldEdge [G], held by its own test above. */
+const D6_VALUES: Record<string, string> = {
+  'space.void': '#030307', 'space.gridFar': '#1B2633', 'space.gridNear': '#2C3B4B', 'platform.face': '#06090D', 'structure.dim': '#55687A',
+  'tile.base': '#1A6F80', 'tile.hot': '#3FE0F0', 'pixel.line': '#2FB8D0', 'authority.core': '#6E52D8', 'authority.edge': '#3E2C8C',
+  'crystal.interior': '#0E0820', 'crystal.tint': '#3B2380', 'crystal.edge': '#C9B6FF', 'crystal.edgeUnlit': '#5E4E98',
+  'crystal.node': '#F0EAFF', 'crystal.speck': '#9A84FF', 'orbit.speck': '#D8CCFF',
+  'voxel.lit': '#A4FF3E', 'voxel.edge': '#7FF6FF', 'voxel.catalogued': '#2C7F66', 'bar.off': '#16323A', 'need.wire': '#5FA8FF',
+  'hud.glass': '#04070B', 'hud.edge': '#A9BACB', 'hud.neon': '#DCE6EF', 'hud.text': '#D6E0EA', 'hud.mute': '#8494A4',
+};
+
+test('every D6 role exists in both themes with the direction frame\'s value, the same in both themes', () => {
+  assert.deepEqual(Object.keys(D6_ROLES).sort(), [...Object.keys(D6_VALUES), 'tier.amber'].sort());
+  for (const [role, hex] of Object.entries(D6_VALUES)) {
+    const key = D6_ROLES[role]!;
+    for (const theme of ['dark', 'light'] as const) assert.equal(PALETTE[theme][key], hex, `${role} (${key}), ${theme}`);
+  }
+  assert.equal(D6_ROLES['tier.amber'], 'tierGoldEdge');
+});
+
+test('the direction frame\'s roles are the palette\'s last heading, in the spec\'s order, one group', () => {
+  assert.deepEqual([...DIRECTION_NAMES], Object.keys(D6_VALUES).map((role) => D6_ROLES[role]));
+  for (const theme of ['dark', 'light'] as const) assert.deepEqual(Object.keys(PALETTE[theme]).slice(-DIRECTION_NAMES.length), [...DIRECTION_NAMES], theme);
+  const group = PALETTE_GROUPS[PALETTE_GROUPS.length - 1]!;
+  assert.deepEqual([...group.names], [...DIRECTION_NAMES]);
+  assert.match(group.title, /Direction frame/);
+});
+
+test('the retired structure keys stay in the palette (no factory reads them: check-21/00-coherence)', () => {
+  assert.deepEqual(RETIRED_STRUCTURE_KEYS.slice(0, 5), ['meanderGold', 'bezelIvory', 'bezelGold', 'ringIvory', 'archEdgeLine']);
+  assert.ok(RETIRED_STRUCTURE_KEYS.filter((k) => k.startsWith('cyber')).length === 10);
+  for (const key of RETIRED_STRUCTURE_KEYS) assert.ok(key in PALETTE.dark && key in PALETTE.light, key);
 });

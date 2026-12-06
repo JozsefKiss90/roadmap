@@ -4,7 +4,9 @@
  * resolve assets only through here.
  *
  * The list of assets (ASSETS) is fixed by the spec and never changes, except where the owner removes
- * an asset (L1.1 disc-dust, 2026-12-04: the spec keeps its row, marked removed). What an asset says about
+ * an asset (L1.1 disc-dust, 2026-12-04; L0.2 far-starfield, L0.3 nebula-veils, L1.2 galaxy-fog and
+ * L7.3 constellation-ribbons, 2026-12-06, spec revision 3 D2: the spec keeps each row, marked removed).
+ * A removed asset's folder may stay on disk, unregistered and undrawn, until a later ticket deletes it. What an asset says about
  * itself lives in its own folder, `src/assets/<id>/meta.ts`. To register a built asset, add two lines,
  * each under its layer's heading below: its meta import and its name in BUILT. Nothing else here
  * changes, so asset tickets working in parallel do not collide.
@@ -16,11 +18,8 @@ import type { AssetFactory, AssetProps } from './contract.ts';
 // ---- built assets: one import per asset, under its layer ----
 // L0
 import { meta as l0VoidBackdrop } from './assets/l0-void-backdrop/meta.ts';
-import { meta as l0FarStarfield } from './assets/l0-far-starfield/meta.ts';
-import { meta as l0NebulaVeils } from './assets/l0-nebula-veils/meta.ts';
 import { meta as l0ShootingStar } from './assets/l0-shooting-star/meta.ts';
 // L1
-import { meta as l1GalaxyFog } from './assets/l1-galaxy-fog/meta.ts';
 import { meta as l1AmbientGlow } from './assets/l1-ambient-glow/meta.ts';
 import { meta as l1RimGlow } from './assets/l1-rim-glow/meta.ts';
 // L2
@@ -53,7 +52,6 @@ import { meta as l6Idle } from './assets/l6-idle/meta.ts';
 // L7
 import { meta as l7ServeArcs } from './assets/l7-serve-arcs/meta.ts';
 import { meta as l7FocusBeams } from './assets/l7-focus-beams/meta.ts';
-import { meta as l7ConstellationRibbons } from './assets/l7-constellation-ribbons/meta.ts';
 // L8
 import { meta as l8HoverReticle } from './assets/l8-hover-reticle/meta.ts';
 import { meta as l8FocusHalo } from './assets/l8-focus-halo/meta.ts';
@@ -89,11 +87,8 @@ type AnyAssetMeta = AssetMeta<any>;
 const BUILT: readonly AnyAssetMeta[] = [
   // L0
   l0VoidBackdrop,
-  l0FarStarfield,
-  l0NebulaVeils,
   l0ShootingStar,
   // L1
-  l1GalaxyFog,
   l1AmbientGlow,
   l1RimGlow,
   // L2
@@ -126,7 +121,6 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L7
   l7ServeArcs,
   l7FocusBeams,
-  l7ConstellationRibbons,
   // L8
   l8HoverReticle,
   l8FocusHalo,
@@ -134,6 +128,19 @@ const BUILT: readonly AnyAssetMeta[] = [
 ];
 
 export { APPROVAL_STATUSES };
+
+/**
+ * The assets the owner removed: the spec keeps each row, marked removed, and nothing registers or
+ * draws them. A removed asset's folder and look file may stay on disk, unregistered, until a later
+ * ticket deletes them (L0.2, L0.3, L1.2 and L7.3 still have theirs; ticket 32 could not delete files).
+ */
+export const REMOVED: readonly { code: string; id: string; when: string }[] = [
+  { code: 'L0.2', id: 'l0-far-starfield', when: '2026-12-06, spec revision 3 D2 (ticket 32)' },
+  { code: 'L0.3', id: 'l0-nebula-veils', when: '2026-12-06, spec revision 3 D2 (ticket 32)' },
+  { code: 'L1.1', id: 'l1-disc-dust', when: '2026-12-04 (ticket 19)' },
+  { code: 'L1.2', id: 'l1-galaxy-fog', when: '2026-12-06, spec revision 3 D2 (ticket 32)' },
+  { code: 'L7.3', id: 'l7-constellation-ribbons', when: '2026-12-06, spec revision 3 D2 and R5 (ticket 32)' },
+];
 export type { ApprovalStatus };
 
 /** How an asset is drawn: a three.js factory, a DOM overlay, or a pass or motion of the whole scene. */
@@ -141,16 +148,20 @@ export type DrawnBy = 'three' | 'dom' | 'effect';
 
 /** The spec's full asset list, in its order: [code, name, drawn by]. */
 const ASSETS: readonly (readonly [string, string, DrawnBy])[] = [
-  ['L0.1', 'void-backdrop', 'three'], ['L0.2', 'far-starfield', 'three'], ['L0.3', 'nebula-veils', 'three'], ['L0.4', 'shooting-star', 'three'],
+  ['L0.1', 'void-backdrop', 'three'],
+  // L0.2 far-starfield and L0.3 nebula-veils: removed by the owner, 2026-12-06 (spec revision 3, D2; ticket 32)
+  ['L0.4', 'shooting-star', 'three'],
   // L1.1 disc-dust: removed by the owner, 2026-12-04 (ticket 19)
-  ['L1.2', 'galaxy-fog', 'three'], ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
+  // L1.2 galaxy-fog: removed by the owner, 2026-12-06 (spec revision 3, D2; ticket 32)
+  ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
   ['L2.1', 'tier-plate', 'three'], ['L2.2', 'meander-border', 'three'], ['L2.3', 'sigil-ring', 'three'], ['L2.4', 'tier-label', 'dom'], ['L2.5', 'notes-wedge-label', 'dom'],
   ['L3.1', 'authority-rings', 'three'], ['L3.2', 'orbit-halos', 'three'], ['L3.3', 'centre-boundary', 'three'], ['L3.4', 'galaxy-centre', 'three'],
   ['L4.1', 'cluster-cartouche', 'three'], ['L4.2', 'constellation-arc', 'three'],
   ['L5.1', 'tool-star', 'three'], ['L5.2', 'need-glyph', 'three'], ['L5.3', 'cluster-icon', 'three'], ['L5.4', 'tier-icon', 'three'], ['L5.5', 'free-note', 'three'],
   ['L6.1', 'implemented', 'three'], ['L6.2', 'raised', 'three'], ['L6.3', 'catalogued', 'three'], ['L6.4', 'faint', 'three'],
   ['L6.5', 'retired', 'three'], ['L6.6', 'in-attention', 'three'], ['L6.7', 'active', 'three'], ['L6.8', 'idle', 'three'],
-  ['L7.1', 'serve-arcs', 'three'], ['L7.2', 'focus-beams', 'three'], ['L7.3', 'constellation-ribbons', 'three'],
+  ['L7.1', 'serve-arcs', 'three'], ['L7.2', 'focus-beams', 'three'],
+  // L7.3 constellation-ribbons: removed by the owner, 2026-12-06 (spec revision 3, D2 and R5; ticket 32)
   ['L8.1', 'hover-reticle', 'three'], ['L8.2', 'focus-halo', 'three'], ['L8.3', 'hover-card', 'dom'], ['L8.4', 'legend', 'dom'],
   ['L8.5', 'controls', 'dom'], ['L8.6', 'galaxy-word', 'dom'], ['L8.7', 'hint', 'dom'], ['L8.8', 'panel-header', 'dom'],
   ['L9.1', 'selective-bloom', 'effect'], ['L9.2', 'scanline-grade', 'effect'], ['L9.3', 'reveal-sequence', 'effect'], ['L9.4', 'camera-flight', 'effect'], ['L9.5', 'idle-drift', 'effect'],

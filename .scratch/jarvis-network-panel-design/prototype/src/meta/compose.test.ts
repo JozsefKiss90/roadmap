@@ -57,7 +57,7 @@ test('the composition list names every 3D asset of the spec exactly once, and no
   const listed = COMPOSITION.map((entry) => entry.code);
   assert.equal(new Set(listed).size, listed.length, 'no code twice');
   assert.deepEqual([...listed].sort(), REGISTRY.filter((r) => r.drawnBy === 'three').map((r) => r.code).sort());
-  assert.equal(listed.length, 34); // 35 less L1.1 disc-dust, removed by the owner (2026-12-04)
+  assert.equal(listed.length, 30); // 35 less L1.1 disc-dust (2026-12-04) and L0.2, L0.3, L1.2, L7.3 (2026-12-06, spec revision 3 D2), removed by the owner
 });
 
 const ctx = metaContext(mock as unknown as MetaData);
@@ -68,7 +68,7 @@ const expectedMode = (entry: (typeof COMPOSITION)[number]) =>
 
 test('composed as the registry says, each 3D asset honours the contract: a labelled grey stand-in until approved, its real factory once approved', () => {
   const parts = composeScene(ctx, look, { theme: 'dark' });
-  assert.equal(parts.length, 34);
+  assert.equal(parts.length, 30);
   assert.ok(parts.some((p) => p.mode === 'stand-in') || parts.every((p) => p.mode === 'real'));
   for (const part of parts) {
     assert.deepEqual(checkHandle(part.handle), [], part.record.code);

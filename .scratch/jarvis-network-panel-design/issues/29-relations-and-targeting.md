@@ -4,7 +4,7 @@
 
 **Blocked by:** 22, 25, 26
 
-**Status:** ready-for-agent
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] Every width parameter is inside its D14 range and none is wider than v1; the serve arc's mesh keeps its width and the drawn ribbon is narrowed in its shader, so its fingerprint holds
 - [ ] Paths, rises, counts, the neighbourhood rule, the grow rate, pulse and flow periods, the reticle's 120 ms snap and the halo's turn rate are unchanged; no pulse or flow under reduced motion

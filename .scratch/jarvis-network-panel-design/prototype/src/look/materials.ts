@@ -122,7 +122,7 @@ const M01 = family({
   notes: [
     'cyberVoid at the poles to cyberVoidViolet at the horizon.',
     'D6 names two glow factors: "voidGlow × 0.35" in the colour column (glowTint) and "Glow ×0.4 → ×0.15" in the notes (glow).',
-    'D14 also files L0.3 nebula-veils and L1.2 galaxy-fog under M01 (ASSET_FAMILIES).',
+    'D14 also filed L0.3 nebula-veils and L1.2 galaxy-fog under M01; both were removed in spec revision 3 (D2, ticket 32).',
   ],
 });
 
@@ -130,8 +130,8 @@ const M01 = family({
 const M02 = family({
   id: 'M02',
   name: 'Environment wireframe',
-  assets: ['L0.1', 'L0.3'],
-  approach: 'Analytic curves in the fragment shader, antialiased with fwidth (glsl.ts: lineGlsl, curveGlsl, hashGlsl). L0.1 draws them; L0.3 is re-tinted.',
+  assets: ['L0.1'],
+  approach: 'Analytic curves in the fragment shader, antialiased with fwidth (glsl.ts: lineGlsl, curveGlsl, hashGlsl). L0.1 draws them (L0.3, once re-tinted, was removed in spec revision 3, D2).',
   colours: { line: 'cyberWire', nearest: 'cyberWireHot' },
   alpha: { line: p(0.18, 0.08, 0.28) },
   emission: { line: emit('faint', p(1)) },
@@ -180,7 +180,7 @@ const M02 = family({
   notes: [
     'Normal blending, mixed into the void.',
     'No family is periodic across the whole sphere, so no checkerboard or tunnel can form (D8).',
-    'D6 lists L0.3 nebula-veils here for its re-tint; D14 files it under M01 alone, and L0.2 far-starfield as "M02-adjacent" (ASSET_FAMILIES).',
+    'D6 listed L0.3 nebula-veils here for its re-tint, and D14 L0.2 far-starfield as "M02-adjacent"; both were removed in spec revision 3 (D2, ticket 32).',
   ],
 });
 
@@ -310,7 +310,7 @@ const M05 = family({
 const M06 = family({
   id: 'M06',
   name: 'Relation vector',
-  assets: ['L7.1', 'L7.2', 'L7.3'],
+  assets: ['L7.1', 'L7.2'], // L7.3 constellation-ribbons: removed in spec revision 3 (D2, R5; ticket 32)
   approach: 'The existing ribbon shader.',
   colours: { serve: 'serveArc', oneHop: 'beamOne', twoHop: 'beamNear', ribbon: 'ribbon' },
   alpha: {},
@@ -407,13 +407,10 @@ export interface AssetFamily {
 const under = (family: FamilyId | null, also?: FamilyId, note?: string): AssetFamily =>
   Object.freeze({ family, ...(also === undefined ? {} : { also }), ...(note === undefined ? {} : { note }) });
 
-/** D14's "Family" column for all 47 registry entries, by code. Null where D14 names none. */
+/** D14's "Family" column for all 43 registry entries, by code (L0.2, L0.3, L1.2 and L7.3 removed in spec revision 3, D2). Null where D14 names none. */
 export const ASSET_FAMILIES: Readonly<Record<string, AssetFamily>> = Object.freeze({
   'L0.1': under('M01', 'M02', 'M01 + M02'),
-  'L0.2': under('M02', undefined, 'M02-adjacent'),
-  'L0.3': under('M01', undefined, 'D6 also lists it under M02, for its re-tint toward cyberWire'),
   'L0.4': under('M06'),
-  'L1.2': under('M01'),
   'L1.3': under('M03'),
   'L1.4': under('M03'),
   'L2.1': under('M03'),
@@ -442,7 +439,6 @@ export const ASSET_FAMILIES: Readonly<Record<string, AssetFamily>> = Object.free
   'L6.8': under('M05'),
   'L7.1': under('M06'),
   'L7.2': under('M06'),
-  'L7.3': under('M06'),
   'L8.1': under('M08'),
   'L8.2': under('M08'),
   'L8.3': under('M07'),

@@ -4,7 +4,7 @@
 
 **Blocked by:** 21, 22, 23, 24, 25, 26, 27, 28, 29
 
-**Status:** ready-for-human
+**Status:** wontfix (superseded by spec revision 3 and tickets 32 to 40, 2026-12-06)
 
 - [ ] All nine branches are merged with no conflict left unresolved, and every need the builders reported in the lead's files is handled or listed as open
 - [ ] The full suite passes on the merged tree: typecheck, the Node tests, the build, the meta check, every numbered check, the redesign check with all sections, and the layout checks at 1440 and 1024 against the current build
