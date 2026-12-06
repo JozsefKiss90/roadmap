@@ -1,22 +1,18 @@
 /**
- * The free note's form (L5.5), with no scene objects, so Node tests it: a small papyrus scroll. A
- * sheet folded once down its middle (its ridge towards the viewer) between two hexagonal rollers that
- * stand taller than the sheet. Seen face-on it is wide and low with raised ends, which neither the
- * tall diamond of a star nor the looped ankh of a need is.
+ * The free note's form (L5.5), with no scene objects, so Node tests it. `[designed: 37]`: a flat wire
+ * square tile with one folded corner (a dog-ear), lying on the disc at the note's place, squared to
+ * the radius through it, the fold on its outer corner. The bob is as it was.
  */
-import { prism, type Facet, type P3 } from '../l5-need-glyph/facets.ts';
 import { SPREAD_MAX } from '../../layout/index.ts';
+import { valueOf, type Param } from '../../look/param.ts';
 
-/** World size of one scroll unit: the scroll is about 1.9 units wide and 0.86 tall. */
-export const NOTE_SIZE = 0.036;
-/** The sheet's half-width and half-height, how far its fold stands out, and its thickness. */
-export const SHEET = { hw: 0.76, hh: 0.3, fold: 0.13, thick: 0.05 } as const;
-/** The rollers: their x, radius and half-height. */
-export const ROLLER = { x: 0.84, radius: 0.1, hh: 0.43 } as const;
 /** Highest bob above a note's resting height, in world units (never past the spread bound). */
 export const BOB = 0.03;
 /** Seconds for one bob. */
 export const BOB_PERIOD = 3.2;
+
+type P3 = readonly [number, number, number];
+export type Segment = readonly [P3, P3];
 
 /** How high a note bobs above its place at phase k in [0, 1]: within [0, SPREAD_MAX − spread], so the bound holds. */
 export function bobHeight(spread: number, k: number): number {
@@ -24,23 +20,33 @@ export function bobHeight(spread: number, k: number): number {
   return room * (0.5 - 0.5 * Math.cos(2 * Math.PI * k));
 }
 
-/** The scroll's facets: part 0 the papyrus sheet, part 1 the rollers. */
-export function scrollFacets(): Facet[] {
-  const { hw, hh, fold, thick } = SHEET;
-  const facets: Facet[] = [];
-  // the folded sheet: two thin panels meeting at the ridge (x = 0), each a box-like prism along y
-  for (const side of [-1, 1]) {
-    const x = side * hw;
-    const section: P3[] = [[0, 0, fold], [x, 0, 0], [x, 0, -thick], [0, 0, fold - thick]];
-    facets.push(...prism(section.map(([px, , pz]) => [px, -hh, pz] as P3), section.map(([px, , pz]) => [px, hh, pz] as P3)));
-  }
-  // two rollers, hexagonal, standing at the sheet's ends
-  for (const side of [-1, 1]) {
-    const hex = (y: number): P3[] => Array.from({ length: 6 }, (_, i) => {
-      const t = (i / 6) * Math.PI * 2 + Math.PI / 6;
-      return [side * ROLLER.x + ROLLER.radius * Math.cos(t), y, -thick / 2 + ROLLER.radius * Math.sin(t)];
-    });
-    facets.push(...prism(hex(-ROLLER.hh), hex(ROLLER.hh), 1));
-  }
-  return facets;
+/**
+ * The tile's seven segments at `at` (world units), `half` its half-size and `fold` the dog-ear's leg
+ * as a share of the side: the outline (a square with its outer corner cut), then the fold's two edges
+ * (the corner turned over onto the tile). Squared to the radius: one axis points away from the centre.
+ */
+export function noteTileSegments(at: readonly number[], half: number, fold: number): Segment[] {
+  const [x, y, z] = [at[0]!, at[1]!, at[2]!];
+  const l = Math.hypot(x, z);
+  const R = l > 1e-9 ? [x / l, z / l] : [1, 0];
+  const T = [-R[1]!, R[0]!];
+  const w = (t: number, r: number): P3 => [x + t * T[0]! + r * R[0]!, y, z + t * T[1]! + r * R[1]!];
+  const h = half, f = 2 * half * fold;
+  const a = w(-h, -h), b = w(h, -h), c = w(h, h - f), d = w(h - f, h), e = w(-h, h), inner = w(h - f, h - f);
+  return [[a, b], [b, c], [c, d], [d, e], [e, a], [c, inner], [inner, d]];
+}
+
+/** The look parameters `noteStyle` reads (src/look/assets/l5-free-note.ts). */
+export interface NoteStyleParams { widthPx: Param; alpha: Param; foldAlpha: Param; haloAlpha: Param; onAlpha: Param; onHaloAlpha: Param; recede: Param; dim: Param }
+
+/** What one note is drawn with. */
+export interface NoteStyle { widthPx: number; alpha: number; foldAlpha: number; haloAlpha: number }
+
+/** `on` (hover, focus, legend-lit) lifts the wire; the legend `level` (1 receded, 2 dimmed) scales every alpha down. */
+export function noteStyle(on: boolean, level: 0 | 1 | 2, P: NoteStyleParams): NoteStyle {
+  const share = level === 2 ? valueOf(P.dim) : level === 1 ? valueOf(P.recede) : 1;
+  const alpha = on ? valueOf(P.onAlpha) : valueOf(P.alpha);
+  const foldAlpha = on ? valueOf(P.onAlpha) : valueOf(P.foldAlpha);
+  const haloAlpha = on ? valueOf(P.onHaloAlpha) : valueOf(P.haloAlpha);
+  return { widthPx: valueOf(P.widthPx), alpha: alpha * share, foldAlpha: foldAlpha * share, haloAlpha: haloAlpha * share };
 }

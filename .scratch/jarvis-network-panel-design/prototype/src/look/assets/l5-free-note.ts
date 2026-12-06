@@ -1,55 +1,64 @@
 /**
- * L5.5 free-note: its tunable numbers (spec D12, D14 row L5.5, family M05), as data. The factory
+ * L5.5 free-note: its tunable numbers (spec revision 3, D4 and D10), as data. The factory
  * (src/assets/l5-free-note/factory.ts) draws with these and hard-codes none of them.
  *
- * What the redesign moves: the facet edges become a line of a fixed width on screen (1.0 CSS px),
- * their emission comes down from the neon level to the note's D12 index (at neon the pale rose
- * clipped to white), and the sheen's amplitude is × 0.6. The papyrus scroll, its rollers and its bob
- * (0.03 over 3.2 s, form.ts) are what they were.
+ * The direction frame has no free note (the mock has none). `[designed: 37]`, for the owner, checked
+ * with `#notes=demo`: a flat wire square tile with one folded corner, lying on the disc at the note's
+ * place and squared to its radius, the fold on the outer corner, in `hud.text` at 0.8 (D10). It is
+ * the same language as the needs' wire (1 px vector lines through `look.lines`), and a tile as the
+ * spoke and authority tiles are, but the only flat outline with a dog-ear, so it reads as a note.
+ * - Hover and focus: the tile grows by `highlight` and its wire lifts to `onAlpha` with a halo.
+ * - The legend: receded (level 1) and dimmed (level 2) scale every alpha by `recede` and `dim`.
+ * - The bob (form.ts BOB, BOB_PERIOD) is as it was; it rests under reduced motion.
+ * - Light theme, low tier: the same lines (the scene is identical in both themes; D6).
  */
 import { defineAssetLook } from '../materials.ts';
-import { emit, g, p } from '../param.ts';
+import { g, p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l5-free-note',
   code: 'L5.5',
   family: 'M05',
-  colours: { edge: 'kindNoteEdge', sheet: 'kindNoteCore', roller: 'kindNoteEdge' },
+  colours: { wire: 'hudIceText' },
   params: {
-    /** The facet edge's width on screen, in CSS px ("edge crisper"; as the need glyph's). */
-    edgeWidthPx: p(1.0),
-    /** The antialiasing falloff beyond each side of the edge's core, in CSS px. Not in the spec: this piece's own. */
-    edgeFeatherPx: p(0.75, 0.5, 1.5),
-    /**
-     * The edge. Today the neon level × 1, which on kindNoteEdge is an index of 0.91. D12 "Note" 0.35
-     * to 0.6: a scale of 0.385 to 0.658; 0.5 gives 0.46.
-     */
-    edge: emit('neon', p(0.5, 0.385, 0.658)),
-    /** What the edge is drawn at today: the neon level whole. */
-    edgeToday: g(1),
-    /** The edge's lift on a hovered, focused or legend-lit note: level × (1 + this). Today's. */
-    highlight: g(0.5),
-    /** The sheen along the edges: today's amplitude, and the redesign's share of it (D14: "sheen × 0.6"). */
-    sheen: g(0.12),
-    sheenScale: p(0.6),
-    /** The papyrus sheet: its base and shaded share, and its lift when highlighted. Today's. */
-    sheetBase: g(0.3),
-    sheetShade: g(0.4),
-    sheetHighlight: g(0.3),
-    /** The rollers: the edge colour times this. Today's. */
-    roller: g(0.3),
-    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the scroll is lit as today; a boost would lift its rim above the note's D12 range. */
-    edgeOnBoost: p(0, 0, 0.5),
-    /** The bob (form.ts BOB, BOB_PERIOD): unchanged, D14. */
+    /** [designed: 37] the tile's half-size, world units: the need octahedron's (D10). */
+    halfSize: p(0.035, 0.03, 0.045),
+    /** [designed: 37] the folded corner's leg, as a share of the tile's side. */
+    fold: p(0.35, 0.25, 0.45),
+    /** D4: a 1 px vector line (±0.25). */
+    widthPx: p(1.0, 0.75, 1.25),
+    /** D10: hud.text at 0.8 (±0.1). */
+    alpha: p(0.8, 0.7, 0.9),
+    /** [designed: 37] the fold's own alpha: as the outline. */
+    foldAlpha: p(0.8, 0.6, 0.9),
+    /** [designed: 37] no halo at rest (D4: halo alphas 0 to 0.18). */
+    haloAlpha: p(0, 0, 0.08),
+    /** [designed: 37] hover and focus: the tile's scale (1.35 as v1), its wire alpha and its halo alpha. */
+    highlight: p(1.35, 1.15, 1.5),
+    onAlpha: p(1.0, 0.9, 1.0),
+    onHaloAlpha: p(0.14, 0.08, 0.18),
+    /** [designed: 37] the legend: every alpha × recede when another entry is hovered, × dim when another kind is isolated. */
+    recede: p(0.55, 0.4, 0.7),
+    dim: p(0.28, 0.15, 0.4),
+    /** The halo is drawn this many times the core's width (the kit's ink default). */
+    haloScale: p(3, 2, 4),
+    /** The coverage filter's width, device px (as every vector line). */
+    filterPx: p(1),
+    /** The alpha lift on an sRGB-encoded target (as every vector line). */
+    encodedAlphaPower: p(0.7),
+    /** The bob (form.ts BOB, BOB_PERIOD): unchanged. */
     bob: g(0.03),
     bobPeriod: g(3.2),
   },
   fixed: {
-    silhouette: 'scroll with hex rollers',
+    kit: 'look.lines',
+    silhouette: 'flat square tile with one folded corner',
     blending: 'normal',
-    bloom: 'all',
+    bloom: 'none',
+    depthWrite: false,
   },
   notes: [
-    'D12 index at rest: edge 0.46 (range 0.35 to 0.6). Hovered or focused: 0.68.',
+    'One line object for every note (one colour group, hud.text): two draw calls, the cores and the halo.',
+    'Picking: an invisible instanced flat box per note (userData.ids by instance), which draws nothing.',
   ],
 });

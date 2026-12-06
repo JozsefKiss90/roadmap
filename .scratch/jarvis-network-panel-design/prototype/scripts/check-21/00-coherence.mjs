@@ -35,7 +35,7 @@ const TICKET_OF = {
   'L7.1': 38, 'L7.2': 38, 'L8.1': 38, 'L8.2': 38,
 };
 /** The tickets not landed yet: their entries' failures are expected. A ticket removes its own number when it lands. */
-const PENDING = new Set([35, 36, 37, 38]);
+const PENDING = new Set([35, 36, 38]);
 /** Whether an entry's ticket has landed, so it is drawn in the new language (the older sections skip their checks of it). */
 export const ported = (/** @type {string} */ code) => TICKET_OF[/** @type {keyof typeof TICKET_OF} */ (code)] !== undefined && !PENDING.has(TICKET_OF[/** @type {keyof typeof TICKET_OF} */ (code)]);
 

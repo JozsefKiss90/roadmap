@@ -1,74 +1,67 @@
 /**
- * L5.2 need-glyph: its tunable numbers (spec D12, D14 row L5.2, family M05), as data. The factory
+ * L5.2 need-glyph: its tunable numbers (spec revision 3, D4 and D10), as data. The factory
  * (src/assets/l5-need-glyph/factory.ts) draws with these and hard-codes none of them.
  *
- * What the redesign moves: the glass body goes darker (the edge colour × 0.12 → × 0.08), the facet
- * edges become a line of a fixed width on screen (1.0 CSS px, by the look's lookFacetEdge chunk) where
- * they were a width in barycentric units, a hollow need's edge is dimmed to its D12 index, and a
- * focused need's edge lifts to D12 rank 1. Above emission 1 the edge keeps its blue (keep-hue.ts).
- * The served fill (the core, its glow, its breath and its flash) is what it was.
+ * Ticket 37 ports the direction frame's `needWires` (src/direction-s0/drawings.ts): every need is a
+ * wire octahedron in `need.wire`, drawn through `look.lines` as one line object (two calls).
+ *
+ * `[designed: 37]` (the frame draws every need alike; the owner reviews these on the stage capture):
+ * - Served (status 1) is the frame's wire, 1 px at 0.9, with a faint halo and a CORE: three short
+ *   axes through the centre (vertical, and the two equator diagonals) that grow from the centre as the
+ *   need fills, over FILL_S. An unserved need is the hollow wire alone, at a lower alpha, with no halo.
+ *   So the two differ without colour: in brightness, and in form (a core or none).
+ * - Hover and focus: the octahedron grows by `highlight` and its wire lifts to `onAlpha` with a halo.
+ * - The legend: receded (level 1) and dimmed (level 2) scale every alpha by `recede` and `dim`.
+ * - Light theme, low tier: the same lines (the scene is identical in both themes; D6).
  */
 import { defineAssetLook } from '../materials.ts';
-import { emit, g, p, tuned } from '../param.ts';
+import { p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l5-need-glyph',
   code: 'L5.2',
   family: 'M05',
-  colours: { edge: 'kindNeedEdge', body: 'kindNeedEdge', core: 'kindNeedCore' },
+  colours: { wire: 'needWire' },
   params: {
-    /** The dark glass of the hollow glyph: the edge colour times this (D14: × 0.12 → × 0.08 [0.05, 0.12]). */
-    body: tuned(0.12, 0.08, 0.05, 0.12),
-    /** The facet edge's width on screen, in CSS px (D14: "edge 1.0 px"; it gives no range). */
-    edgeWidthPx: p(1.0),
-    /** The antialiasing falloff beyond each side of the edge's core, in CSS px. Not in the spec: this piece's own, kept inside D8's 1.5 px. */
-    edgeFeatherPx: p(0.75, 0.5, 1.5),
-    /**
-     * The edge of a served need: the neon level, as today. D12 "Served need" 0.65 to 0.95: on
-     * kindNeedEdge that is a scale of 0.911 to 1.33. Kept at 1: above it the blue clips toward cyan,
-     * which is the active colour.
-     */
-    edge: emit('neon', p(1.0, 0.911, 1.33)),
-    /**
-     * A hollow need's edge, as a share of the served edge (0.75 today). D12 "Unserved need" 0.35 to
-     * 0.6: with the served edge at neon that is a share of 0.49 to 0.84; 0.63 gives the target, 0.45.
-     */
-    hollowEdge: tuned(0.75, 0.63, 0.49, 0.84),
-    /**
-     * The edge's lift on a hovered, focused or legend-lit need: level × (1 + this). 0.5 today, which
-     * leaves a focused served need at 1.07, below D12 rank 1 ("Focused mark" 1.1 to 1.4). This piece's
-     * own range, from that row: with the served edge at 0.714, 0.54 to 0.96 puts a focused served
-     * need inside it (0.5, today's, is the floor). 0.75: 1.25, the middle; a focused hollow need
-     * rises with it to 0.79 (fix round 2: under the focus beams the ankh lost its form).
-     */
-    highlight: tuned(0.5, 0.75, 0.5, 0.96),
-    /** The lift in the bloom source: today's (the glow of a focused need stays as today's; the extra lift reaches the screen alone). */
-    bloomHighlight: g(0.5),
-    /** Above emission 1 the edge keeps its hue and lifts toward white by at most this (l6-liveness/keep-hue.ts). This piece's own range. */
-    hueLift: p(0.3, 0.1, 0.5),
-    /** How fast that lift grows with the excess emission. This piece's own range. */
-    hueReach: p(4, 2, 8),
-    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the ankh turns to face the camera and is lit by its facets, as today. */
-    edgeOnBoost: p(0, 0, 0.5),
-    /** How far the filling core lights the glass from inside: the edge colour times this, times the fill. Today's. */
-    innerLight: g(0.22),
-    /** The served core: the glow level. Today's (D14: "served fill unchanged"). */
-    core: emit('glow', g(1)),
-    /** The core's own facet lines: their width in barycentric units and their share of the neon level. Today's. */
-    coreEdgeWidth: g(0.06),
-    coreEdgeMix: g(0.35),
-    /** The flash as a fill completes: the core colour at the neon level times this. Today's. */
-    flash: g(0.6),
+    /** D10 [S0]: the octahedron's half-size on the equator, world units. */
+    halfSize: p(0.035, 0.03, 0.04),
+    /** D10 [S0]: its vertical half-height (the half-size × 1.4), world units. */
+    halfHeight: p(0.049, 0.042, 0.056),
+    /** D4 [S0]: the need wire's width, CSS px (±0.25). */
+    widthPx: p(1.0, 0.75, 1.25),
+    /** D4 [S0]: a served need's wire alpha, the frame's (±0.1). */
+    servedAlpha: p(0.9, 0.8, 1.0),
+    /** [designed: 37] a served need's halo alpha (D4: halo alphas 0 to 0.18). */
+    servedHaloAlpha: p(0.12, 0.06, 0.18),
+    /** [designed: 37] an unserved need's wire alpha: dimmer than served, still readable over the disc. */
+    unservedAlpha: p(0.5, 0.35, 0.65),
+    /** [designed: 37] the served core's alpha. */
+    coreAlpha: p(0.8, 0.6, 0.95),
+    /** [designed: 37] how far the full core reaches, as a share of the octahedron's half-size and half-height. */
+    coreReach: p(0.6, 0.4, 0.8),
+    /** [designed: 37] hover and focus: the octahedron's scale (1.3 as v1), its wire alpha and its halo alpha. */
+    highlight: p(1.3, 1.15, 1.45),
+    onAlpha: p(1.0, 0.9, 1.0),
+    onHaloAlpha: p(0.18, 0.1, 0.18),
+    /** [designed: 37] the legend: every alpha × recede when another entry is hovered, × dim when another kind is isolated. */
+    recede: p(0.55, 0.4, 0.7),
+    dim: p(0.28, 0.15, 0.4),
+    /** The halo is drawn this many times the core's width (the kit's ink default). */
+    haloScale: p(3, 2, 4),
+    /** The coverage filter's width, device px (as every vector line). */
+    filterPx: p(1),
+    /** The alpha lift on an sRGB-encoded target (as every vector line). */
+    encodedAlphaPower: p(0.7),
   },
   fixed: {
-    /** D2: the ankh with the hole in its loop; silhouette.test.ts holds it. */
-    silhouette: 'ankh, one hole',
-    /** M05: as today. */
+    kit: 'look.lines',
+    silhouette: 'wire octahedron; a served one has a three-axis core',
     blending: 'normal',
-    bloom: 'all',
+    bloom: 'none',
+    depthWrite: false,
   },
   notes: [
-    'D12 indices at rest: served edge 0.71 (range 0.65 to 0.95), hollow edge 0.45 (range 0.35 to 0.6).',
-    'A hovered or focused need lifts its edge by 0.75: served 1.25 (D12 rank 1, 1.1 to 1.4), hollow 0.79 (below the rank; reaching 1.1 would put a focused served need at 1.75).',
+    'One line object for every need (one colour group, need.wire): two draw calls, the cores and the halo.',
+    'Picking: an invisible instanced octahedron per need (userData.ids by instance), which draws nothing.',
   ],
 });
