@@ -14,7 +14,7 @@ Every one stays distinct by form without colour.
 
 **Blocked by:** 32
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Read first:** spec D0, D10, D5, D17 (R6). The S0 drawing `toolVoxels`. Then the direction frame images and references 01 and 02.
 
@@ -28,3 +28,7 @@ Every one stays distinct by form without colour.
 - [ ] Light theme, low tier and both viewports: the same language
 - [ ] Anchors equal the baseline. Every touched entry is one version up and `in review`. Nothing is approved. Values are look parameters with ranges and the colours are D6 roles
 - [ ] This ticket's `check-21` section, coherence, typecheck, `npm test`, the asset page checks and `check:meta` pass. The composed capture set is attached
+
+## Comments
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.

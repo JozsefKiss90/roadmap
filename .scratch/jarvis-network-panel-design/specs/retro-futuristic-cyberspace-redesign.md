@@ -1,6 +1,6 @@
 # Spec: Network Panel visual redesign, holographic voxel cyberspace (revision 3)
 
-Status: ready-for-agent (the owner promoted the S0 direction frame to the design authority on 2026-12-06)
+Status: resolved. The owner approved the implemented design as it stands on 2026-12-07 and promoted it to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`), accepting every deviation and open question in [`issues/40-report.md`](../issues/40-report.md) unchanged. Where this text still differs from that build (for example D5's bloom members, D8's L0.4 size, D10's tool sizes), the approved build wins. (The S0 direction frame was the design authority from 2026-12-06; its scaffold was removed by ticket 40, and its images stay in `../direction-s0/`.)
 Parent effort: [Galaxy Centre and Network Panel](../spec.md). Its data model, layout maths, semantics and interaction model still hold. Its visual language does not.
 Brief: [JARVIS — Network Panel Visual Redesign](../JARVIS%20—%20Network%20Panel%20Visual%20Redesign.md), as amended by the owner on 2026-12-06 (see "Changes to the brief").
 **Design authority: the S0 direction frame.** Its images are in [`../direction-s0/`](../direction-s0/), and its reference drawings are `prototype/src/direction-s0/drawings.ts` with their colours in `prototype/src/look/direction-s0.ts`. The test-only fragment `#direction=s0` on the approve-all meta build shows it live.

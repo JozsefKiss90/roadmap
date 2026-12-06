@@ -39,7 +39,7 @@ Primary working directory:
 
 Current integrated JARVIS layout:
 
-`layout/versions/jarvis-layout.v1.html`
+`layout/versions/jarvis-layout.v2.html` (the accepted redesign, released 2026-12-07; v1 kept, reproducible)
 
 Existing asset captures:
 

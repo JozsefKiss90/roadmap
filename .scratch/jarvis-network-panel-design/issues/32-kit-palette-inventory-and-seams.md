@@ -12,7 +12,7 @@ No asset is redrawn by this ticket.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Read first:** the spec's D0 to D3, D6 and Testing. Look at `direction-s0/rest--panel@2x.png` and `direction-s0/focus-tool--panel@2x.png`, `src/direction-s0/drawings.ts`, and references 01 to 04.
 
@@ -45,3 +45,5 @@ No asset is redrawn by this ticket.
   - `check-meta-05`, `-06`, `-13` and `-17` still test the removed assets. They are not in `check:meta`.
   - The unused stand-ins are still in `standins.ts`.
   - The coherence halo-line rule did not catch today's L3.2 ring and needs widening.
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.

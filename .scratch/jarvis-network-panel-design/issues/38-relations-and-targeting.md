@@ -8,7 +8,7 @@ The reticle (L8.1) and the focus halo (L8.2) become voxel-corner brackets and a 
 
 **Blocked by:** 36, 37
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Read first:** spec D0, D11, D13. `direction-s0/focus-tool--panel@2x.png`. Its purple beams are the old look and not the authority (D11). Then references 01 and 02.
 
@@ -20,3 +20,7 @@ The reticle (L8.1) and the focus halo (L8.2) become voxel-corner brackets and a 
 - [ ] Light theme, low tier and both viewports: the same language. Lines hold the 1 device px floor
 - [ ] Anchors equal the baseline. Every touched entry is one version up and `in review`. Nothing is approved. Values are look parameters with ranges
 - [ ] This ticket's `check-21` section, coherence, typecheck, `npm test`, the asset page checks and `check:meta` pass. The composed capture set (focus and hover states especially) is attached
+
+## Comments
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.

@@ -8,7 +8,7 @@
 
 **Blocked by:** 32 (the legend icons also need 34 to 37; until they land, the legend shows whatever the scene draws)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Read first:** spec D0, D12, D17 (R4). `S0_HUD_CSS` in `src/look/direction-s0.ts` and the `s0Label` chip in `src/meta/main.ts`. Then the direction frame images and `docs/agents/design-loop.md`.
 
@@ -21,3 +21,7 @@
 - [ ] Light page theme: the panel HUD is identical; the rest of the page is unchanged
 - [ ] Every touched entry is one version up and `in review`. Nothing is approved. No colour literal outside `src/look/`
 - [ ] The composed capture set is attached beside the frame
+
+## Comments
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.

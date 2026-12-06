@@ -11,7 +11,7 @@ Nothing is approved or released by this ticket.
 
 **Blocked by:** 33, 34, 35, 36, 37, 38, 39
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Read first:** spec D0, D5, D13, D16, D17 and the whole Testing section. The direction frame images and references 01 to 04.
 
@@ -30,3 +30,7 @@ Nothing is approved or released by this ticket.
 
   The open items are stated as questions the owner can answer
 - [ ] No registry entry is marked approved
+
+## Comments
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.

@@ -11,7 +11,7 @@ L0.4, the signal packet, is designed in the same language (a lime voxel gliding 
 
 **Blocked by:** 32
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Read first:** spec D0, D8, D13. The S0 drawings `voidGround`, `platform`, `orbitHalo`, `centre`, `pixelOutlines` and `centreCore` in `src/direction-s0/drawings.ts`. Then the direction frame images and references 01 to 04.
 
@@ -25,3 +25,7 @@ L0.4, the signal packet, is designed in the same language (a lime voxel gliding 
 - [ ] Every touched entry is one version up and `in review`. Nothing is approved. The tunable numbers are look parameters with ranges, and the colours are D6 roles
 - [ ] This ticket's `check-21` section, the coherence check for these entries, typecheck, `npm test`, each asset's page check and `check:meta` pass
 - [ ] The composed capture set (ticket 32's script) is attached beside the frame for the owner
+
+## Comments
+
+**2026-12-07, owner:** approved as it stands, with every deviation and open question in `issues/40-report.md` accepted unchanged; promoted to layout v2 (`prototype/layout/versions/jarvis-layout.v2.html`). Closed.
