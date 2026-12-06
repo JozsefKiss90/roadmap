@@ -14,8 +14,12 @@ export default defineAssetLook({
     contour: 'cyberViolet',
   },
   params: {
-    /** D10, D14: the contour's alpha at rest and on the focused wedge's strips. */
-    alphaRest: p(0.5, 0.35, 1.0),
+    /**
+     * D10, D14: the contour's alpha at rest and on the focused wedge's strips, in [0.35, 1.0]. D10
+     * proposes 0.5 at rest; the panel review found the strips louder than the r 160 ring there, so rest
+     * sits toward the bottom of the range. Lit stays D10's 0.9.
+     */
+    alphaRest: p(0.35, 0.35, 1.0),
     alphaLit: p(0.9, 0.35, 1.0),
     /** A dimmed wedge's strips: alpha times this, as today (1 - 0.35). */
     dimAlpha: g(0.65),
@@ -23,34 +27,36 @@ export default defineAssetLook({
     dimColour: g(0.45),
     /** How far a hovered wedge's strips go toward lit, as today. */
     hoverLight: g(0.35),
-    /** The contour's emission: M03's edge emission (glow x 0.6 [0.4, 1.0]) at rest; lit, glow x 0.8, which is the colour itself (1.0), so the violet keeps its hue. */
-    emissionRest: emit('glow', p(0.6, 0.4, 1.0)),
-    emissionLit: emit('glow', p(0.8, 0.4, 1.0)),
-    /** The contour is a hairline: a core of one CSS pixel, feathered over one more on each side. */
-    widthPx: p(1.0, 0.75, 1.5),
-    featherPx: p(1),
     /**
-     * Where the key is too small on screen for a measured line (a stroke of the key is 10 texels wide),
-     * the strip crossfades to the band about the half level of the key's filtered coverage: from this
-     * many texels per framebuffer pixel to this many, at this gain. The band is the stroke's two edges
-     * while they are apart, and the stroke's own hairline below that.
+     * The contour's emission: M03's edge emission (glow x [0.4, 1.0]; D6 proposes 0.6). Rest sits near
+     * the bottom, so the spokes stay under the r 160 ring; lit lower than the colour itself, so the
+     * focused wedge's gold outline stays the brightest line on its edge.
      */
-    farFrom: p(1.0, 0.5, 3),
-    farTo: p(2.0, 1, 6),
-    farGain: p(0.3, 0.1, 1.0),
-    /** The far outline: the edge of the filtered key, a hairline at this level of its coverage. Once the strokes have merged it is the key's two long rails. */
-    farLevel: p(0.2, 0.1, 0.4),
-    /** The mip bias of the far sample: smoother than the screen needs, so the band cannot sparkle. */
-    farBias: p(0.5, 0, 2),
+    emissionRest: emit('glow', p(0.45, 0.4, 1.0)),
+    emissionLit: emit('glow', p(0.5, 0.4, 1.0)),
+    /** The contour and the rails are hairlines: a core of one CSS pixel. */
+    widthPx: p(1.0, 0.75, 1.5),
+    /** Feathered over half a CSS pixel beyond each side of the core. */
+    featherPx: p(0.5, 0.25, 1),
+    /** The contour is never wider than this share of one stroke of the key on screen. */
+    contourCap: p(0.33, 0.2, 0.5),
+    /**
+     * Below this many framebuffer pixels per stroke of the key the inner key is gone, and above this many
+     * it is whole; between them it fades. Below, only the key's two long strokes stay, as hairlines.
+     */
+    keyFadeFrom: p(3, 2, 4),
+    keyFadeTo: p(4.5, 3, 6),
     /** How long a change of focus takes to settle, as today. */
     settleS: g(0.35),
   },
   fixed: {
     pattern: 'look.textures.meander, as today: no new texture',
     bloom: 'none',
+    band: 'none: no band and no fill in any state',
   },
   notes: [
     'The engraved cut beside the key (a second, offset sample at alpha 0.25) is gone with the gold.',
-    'From the panel\'s rest camera a strip is about 10 CSS px wide, so the key itself (7 units tall) is below a pixel per stroke: there the strip reads as a thin violet band with the key\'s two long rails, by the far band.',
+    'From the panel\'s rest camera a strip is about 10 CSS px wide, so one stroke of the key is about 1.4 CSS px: there the inner key fades out and the strip is the key\'s two long strokes as two hairlines, at DPR 1 and DPR 2 alike.',
+    'Ranges proposed by the implementer, not by the spec: widthPx [0.75, 1.5] (borrowed from M02\'s line width), featherPx, contourCap, keyFadeFrom and keyFadeTo. The spec sets only the alphas, the dim factor and (through M03) the emission range.',
   ],
 });

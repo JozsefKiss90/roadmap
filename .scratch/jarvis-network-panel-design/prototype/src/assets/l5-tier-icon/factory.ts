@@ -28,7 +28,7 @@ import { polar, RADII, S, type Sigil, type Wedge } from '../../layout/index.ts';
 import { attachLook, emissionOf, valueOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l5-tier-icon.ts';
-import { glyphFragment, glyphVertex } from '../l2-sigil-ring/factory.ts';
+import { bloomSourceBlanks, glyphFragment, glyphVertex } from '../l2-sigil-ring/factory.ts';
 import { createTierPlate, plateLookAuthor } from '../l2-tier-plate/factory.ts';
 import { approach, plateLook, wedgeLook } from '../l2-tier-plate/states.ts';
 
@@ -160,7 +160,7 @@ export const createTierIcon: AssetFactory<TierIconProps> = (props, look) => {
         glyphsIgnited: lit.filter((each) => each > 0.5).length,
         plateOutline: show,
         plateWash: plateAuthor.facts!.wash!,
-        bloomSourceBlanksRest: typeof sigilMesh.userData.bloomSource === 'function',
+        bloomSourceBlanksRest: bloomSourceBlanks(sigilMesh, uniforms.uBloomOnly) && material.fragmentShader === glyphFragment,
       },
       passes: { ...plateAuthor.passes, 'tier-icon:sigil': { opacity: 1 } },
     };

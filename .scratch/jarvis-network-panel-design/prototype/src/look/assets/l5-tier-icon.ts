@@ -40,5 +40,6 @@ export default defineAssetLook({
   },
   notes: [
     'In the meta prototype the scene\'s tiers are L2.1\'s and L2.3\'s: this asset builds with sharedWith and draws nothing there; the legend draws it.',
+    'Range proposed by the implementer, not by the spec: ignited [0.65, 0.96] x neon (M05 says "per status"; the range is the one that keeps the D12 index of the ignited glyph inside 0.6 to 0.9).',
   ],
 });

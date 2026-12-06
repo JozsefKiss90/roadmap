@@ -24,9 +24,9 @@ export default defineAssetLook({
   params: {
     /** D10, D14: the contours' alpha over the floor. */
     contourAlpha: p(0.06, 0.03, 0.1),
-    /** The contours are hairlines: a core of one CSS pixel, feathered over one more on each side. The spec names no width. */
+    /** The contours are hairlines: a core of one CSS pixel, feathered over half a pixel more on each side (fix round 1: one pixel read soft at DPR 2). The spec names no width. */
     contourWidthPx: p(1),
-    contourFeatherPx: p(1),
+    contourFeatherPx: p(0.5),
     /** The floor's alpha: opaque today, and D10 keeps it so. */
     floorAlpha: g(1),
     /** The 12 s breath (period and depth as today). It lived in the Lambert emissive; it now scales the contours' alpha. */

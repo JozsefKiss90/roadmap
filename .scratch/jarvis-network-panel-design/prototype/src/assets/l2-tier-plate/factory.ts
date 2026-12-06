@@ -50,6 +50,8 @@ const P = own.params;
 const SETTLE_S = P.settleS.value;
 /** The reveal: how far below the plane a plate starts. */
 const REVEAL_DROP = 0.5;
+/** The plates' render order: after the meander strips (2), so the gold outline lies on top. */
+export const PLATE_ORDER = 3;
 
 const vertexShader = /* glsl */ `
   varying vec3 vWorld;
@@ -200,6 +202,9 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `tier-plate ${w.id}`;
     mesh.layers.set(look.layers.base);
+    // v4 (review, fix round 1): drawn after the meander strips (L2.2, render order 2), so a lit wedge's
+    // gold outline lies over the strip's violet rail on its edge instead of under it. Until v3 it was 0.
+    mesh.renderOrder = PLATE_ORDER;
     // the tier's id, and an anchor in the group's frame for the meta prototype's measures
     mesh.userData = { id: w.id, anchor: polar((w.a0 + w.a1) / 2, RADII.tierAnchor, 0) };
     group.add(mesh);

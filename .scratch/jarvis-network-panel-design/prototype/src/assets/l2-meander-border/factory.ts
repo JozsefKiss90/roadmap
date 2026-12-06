@@ -5,17 +5,18 @@
  * Look, v2 (the cyberspace redesign, spec D10 and D14; material family M03): the look's meander strip
  * (`look.textures.meander`) stays the pattern source, and the key is redrawn as a cyberViolet contour:
  * alpha on the key's edges, not on its fills. The edge is found in the shader from the texture's own
- * coverage (its half level), and drawn as a screen-space hairline (the look's line chunk), so its
- * weight is even along the strip. Where the key is too small on screen for a measured line, the strip
- * crossfades to the band about the half level of the key's filtered coverage: still the two edges of
- * a stroke a few pixels wide, and the stroke's own hairline below that; a smooth function of a
- * mip-filtered sample, so it does not sparkle. The focused
- * wedge's two strips brighten; a hovered wedge's a little; a dimmed wedge's fade. No motion of its
- * own: a change of focus eases in, instantly under reduced motion. It fades in with the reveal.
- * Its numbers are in src/look/assets/l2-meander-border.ts.
+ * coverage (its half level), and drawn as a screen-space hairline (the look's line chunk).
+ * v2, fix round 1 (review): the strip's weight no longer depends on the pixel ratio or on how large
+ * the key is on screen. The contour is one CSS pixel wide but never more than a share of one stroke of
+ * the key on screen; where a stroke is under a few framebuffer pixels, the inner key fades out
+ * completely and only the key's two long strokes stay, each a hairline along the strip. There is no
+ * band and no fill in any state. The focused wedge's two strips brighten; a hovered wedge's a little;
+ * a dimmed wedge's fade. No motion of its own: a change of focus eases in, instantly under reduced
+ * motion. It fades in with the reveal. Its numbers are in src/look/assets/l2-meander-border.ts.
  *
  * Texture: the asset samples a clone of the shared meander texture. The clone shares the look's
  * image (the same Source, one upload) and is the asset's to dispose; the shared one is never touched.
+ * The key's two long strokes and its stroke width are measured from that image (measureKey).
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
@@ -64,32 +65,34 @@ const fragmentShader = /* glsl */ `
   uniform float uWidthPx;
   uniform float uFeatherPx;
   uniform float uPixelRatio;
-  uniform vec3 uFar;
-  uniform float uFarBias;
-  uniform float uFarLevel;
+  uniform float uStroke;     // one stroke of the key, in texels (measured from the texture)
+  uniform float uCap;        // the contour's most width, as a share of one stroke on screen
+  uniform vec2 uKeyFade;     // the stroke's width on screen (framebuffer px) over which the inner key fades in
+  uniform vec2 uRails;       // the v of the key's two long strokes (measured from the texture)
   uniform float uReveal;
   varying vec2 vUv;
   varying float vLight;
   void main() {
     vec2 dx = dFdx(vUv), dy = dFdy(vUv);
-    // the key's coverage here, and its change across this pixel (central differences along the screen axes)
+    // one stroke of the key on screen, in framebuffer pixels
+    float texels = max(length(dx * uMapSize), length(dy * uMapSize));
+    float strokePx = uStroke / max(texels, 1e-4);
+    // the key's contour: its edge is the coverage's half level; its distance in pixels is the level's
+    // over the slope (central differences along the screen axes). One CSS pixel wide, but never more
+    // than a share of the stroke on screen, so a small key is not filled in by its own contour.
     float key = texture2D(uMap, vUv).a;
     vec2 slope = vec2(texture2D(uMap, vUv + 0.5 * dx).a - texture2D(uMap, vUv - 0.5 * dx).a, texture2D(uMap, vUv + 0.5 * dy).a - texture2D(uMap, vUv - 0.5 * dy).a);
-    // the contour: the key's edge is its half level; its distance in pixels is the level's over the slope
     float px = abs(key - 0.5) / max(length(slope), 1e-4);
-    float contour = lookLinePx(px, uWidthPx * uPixelRatio, uFeatherPx * uPixelRatio);
-    // Too small on screen for a measured line (texels per pixel): the band about the half level of the
-    // filtered coverage. On a stroke a few pixels wide it is still the stroke's two edges; on a stroke
-    // under a pixel it is the stroke's own hairline. It is a smooth function of a mip-filtered sample.
-    float texels = max(length(dx * uMapSize), length(dy * uMapSize));
-    float blur = texture2D(uMap, vUv, uFarBias).a;
-    float band = (1.0 - abs(2.0 * blur - 1.0)) * uFar.z;
-    // and the edge of the filtered key itself, a hairline at a low level of its coverage: once the
-    // strokes have merged it is the outline of the whole key, its two long rails
-    vec2 blurSlope = vec2(texture2D(uMap, vUv + 0.5 * dx, uFarBias).a - texture2D(uMap, vUv - 0.5 * dx, uFarBias).a, texture2D(uMap, vUv + 0.5 * dy, uFarBias).a - texture2D(uMap, vUv - 0.5 * dy, uFarBias).a);
-    float rail = lookLinePx(abs(blur - uFarLevel) / max(length(blurSlope), 1e-4), uWidthPx * uPixelRatio, uFeatherPx * uPixelRatio);
-    float far = max(band, rail);
-    float shape = mix(contour, far, smoothstep(uFar.x, uFar.y, texels));
+    float core = min(uWidthPx * uPixelRatio, strokePx * uCap);
+    float contour = lookLinePx(px, core, min(uFeatherPx * uPixelRatio, core));
+    // Under a few pixels per stroke the inner key cannot be drawn as a contour: it fades out completely,
+    // and only the key's two long strokes stay, each a hairline along the strip: no band, no fill.
+    float inner = smoothstep(uKeyFade.x, uKeyFade.y, strokePx);
+    float dv = max(length(vec2(dx.y, dy.y)), 1e-7);
+    float railCore = uWidthPx * uPixelRatio, railFeather = uFeatherPx * uPixelRatio;
+    float rails = max(lookLinePx(abs(vUv.y - uRails.x) / dv, railCore, railFeather),
+                      lookLinePx(abs(vUv.y - uRails.y) / dv, railCore, railFeather));
+    float shape = mix(rails, contour, inner);
 
     float lit = max(vLight, 0.0);
     float dim = clamp(-vLight, 0.0, 1.0);
@@ -100,6 +103,41 @@ const fragmentShader = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
+
+/**
+ * The key as the texture draws it, measured from its own coverage (rows in GL order, v up): the v of
+ * its two long strokes (the runs of rows the key covers along at least 80 % of a period) and one
+ * stroke's width in texels (the coverage summed across a long stroke, its antialiasing included).
+ */
+export function measureKey(image: { width: number; height: number; data: ArrayLike<number> }): { rails: [number, number]; stroke: number } {
+  const { width, height, data } = image;
+  const rows: number[] = [];
+  for (let y = 0; y < height; y++) {
+    let sum = 0;
+    for (let x = 0; x < width; x++) sum += data[(y * width + x) * 4 + 3]! / 255;
+    rows.push(sum / width);
+  }
+  const bands: Array<{ v: number; texels: number }> = [];
+  let run: number[] = [];
+  const close = () => {
+    if (!run.length) return;
+    const weight = run.reduce((a, y) => a + rows[y]!, 0);
+    const centre = run.reduce((a, y) => a + (y + 0.5) * rows[y]!, 0) / weight;
+    const peak = Math.max(...run.map((y) => rows[y]!));
+    let lo = run[0]!, hi = run[run.length - 1]!;
+    while (lo > 0 && rows[lo - 1]! > 0.02 && rows[lo - 1]! < rows[lo]!) lo--;
+    while (hi < height - 1 && rows[hi + 1]! > 0.02 && rows[hi + 1]! < rows[hi]!) hi++;
+    let texels = 0;
+    for (let y = lo; y <= hi; y++) texels += Math.min(1, rows[y]! / peak);
+    bands.push({ v: centre / height, texels });
+    run = [];
+  };
+  rows.forEach((c, y) => { if (c >= 0.8) run.push(y); else close(); });
+  close();
+  if (bands.length < 2) throw new Error(`meander: expected the key's two long strokes, found ${bands.length}`);
+  const first = bands[0]!, last = bands[bands.length - 1]!;
+  return { rails: [first.v, last.v], stroke: (first.texels + last.texels) / 2 };
+}
 
 export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, look) => {
   const wedges = props.wedges.slice(0, MAX_WEDGES);
@@ -129,7 +167,8 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
   const map = look.textures.meander!.clone();
   map.name = 'l2-meander-border:meander';
   map.needsUpdate = true;
-  const image = map.image as { width: number; height: number };
+  const image = map.image as { width: number; height: number; data: ArrayLike<number> };
+  const keyShape = measureKey(image);
   const light = new Array<number>(MAX_WEDGES).fill(0);
   const emission = { rest: emissionOf(P.emissionRest), lit: emissionOf(P.emissionLit) };
   const alpha = { rest: valueOf(P.alphaRest), lit: valueOf(P.alphaLit) };
@@ -144,9 +183,10 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
     uWidthPx: { value: valueOf(P.widthPx) },
     uFeatherPx: { value: valueOf(P.featherPx) },
     uPixelRatio: { value: 1 },
-    uFar: { value: new THREE.Vector3(valueOf(P.farFrom), valueOf(P.farTo), valueOf(P.farGain)) },
-    uFarBias: { value: valueOf(P.farBias) },
-    uFarLevel: { value: valueOf(P.farLevel) },
+    uStroke: { value: keyShape.stroke },
+    uCap: { value: valueOf(P.contourCap) },
+    uKeyFade: { value: new THREE.Vector2(valueOf(P.keyFadeFrom), valueOf(P.keyFadeTo)) },
+    uRails: { value: new THREE.Vector2(keyShape.rails[0], keyShape.rails[1]) },
     uReveal: { value: 1 },
     uLight: { value: light },
   };
@@ -193,6 +233,13 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
         alphaLit: alpha.lit,
         dimAlpha: P.dimAlpha.value,
         contourOnly: true,
+        // no band and no fill in any state: the far strip is the key's two long strokes as hairlines
+        bandAlpha: 0,
+        rails: `${uniforms.uRails.value.x.toFixed(4)},${uniforms.uRails.value.y.toFixed(4)}`,
+        strokeTexels: uniforms.uStroke.value,
+        contourCap: uniforms.uCap.value,
+        keyFadeFromPx: uniforms.uKeyFade.value.x,
+        keyFadeToPx: uniforms.uKeyFade.value.y,
       },
       passes: { 'meander-border:strips': { opacity: alpha.rest * uniforms.uReveal.value, lineWidthPx: valueOf(P.widthPx) } },
     };

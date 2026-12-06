@@ -195,10 +195,12 @@ export const createAmbientGlow: AssetFactory<AmbientGlowProps> = (props, look) =
   /** The breath now, for a test to read. */
   let breath = 1;
   const contourAlpha = () => floorUniforms.uAlpha.value * floorUniforms.uBreath.value;
+  // the radii the shader draws its contours at, read back from its uniform, in layout units
+  const drawnRadii = () => [floorUniforms.uRadii.value.x, floorUniforms.uRadii.value.y, floorUniforms.uRadii.value.z].map((r) => Math.round((r / S) * 1000) / 1000);
   // floorEmissive: v1's Lambert emissive, gone with that material (v2 is unlit); the field stays, at 0
   group.userData.probe = () => ({
     breath, lights: { hemisphere: sky.intensity, key: key.intensity, rim: rim.intensity }, floorEmissive: 0,
-    floor: { contourAlpha: contourAlpha(), radii: [...RADII.guideRings], boundaries: spokes.length },
+    floor: { contourAlpha: contourAlpha(), radii: drawnRadii(), boundaries: floorUniforms.uSpokeCount.value },
   });
   attachLook(group, () => ({
     family: 'M03',
@@ -211,8 +213,9 @@ export const createAmbientGlow: AssetFactory<AmbientGlowProps> = (props, look) =
       floorColour: own.colours.surface,
       contourAlpha: valueOf(P.contourAlpha),
       contourWidthPx: valueOf(P.contourWidthPx),
-      contourRadii: RADII.guideRings.join(','),
-      wedgeBoundaries: spokes.length,
+      // what the shader draws with (its uniforms), not the constants they were made from
+      contourRadii: drawnRadii().join(','),
+      wedgeBoundaries: floorUniforms.uSpokeCount.value,
       lit: false,
     },
     passes: { 'ambient-glow:floor': { opacity: P.floorAlpha.value, lineWidthPx: valueOf(P.contourWidthPx) } },

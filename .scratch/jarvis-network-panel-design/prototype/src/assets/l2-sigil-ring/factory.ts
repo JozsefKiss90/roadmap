@@ -7,7 +7,9 @@
  *     cyberLavender hairline, and a scale of cyberLavender hairline ticks, minor every 2 degrees and
  *     major every 10, over a cyberSurface fill inside the no-colour-surface cap. Every line is measured
  *     in screen pixels (the look's line chunk). The arc of a hovered or focused tier takes a sigilNeon
- *     light, tier identity, on its lines only: its face stays the surface;
+ *     light, tier identity, on its lines only: inside the arc each line IS sigilNeon at its own alpha
+ *     and width (fix round 1: replaced, no longer mixed over the violet into a tan); its face stays
+ *     the surface. Major ticks sit above minor ones in alpha;
  *   - the glyphs (family M05, tier identity): one instanced mesh of flat quads sampling the look's
  *     glyph atlas, numerals in ivory, signs in gold. A glyph ignites neon (sigilNeon, scaled to its D12
  *     index, on the bloom layer) when its tier is hovered or focused; under reduced motion the ignite
@@ -65,11 +67,11 @@ const bezelFragment = /* glsl */ `
   uniform float uLight[${MAX_TIERS}];
   uniform float uReveal;
   uniform float uPixelRatio;
-  uniform vec3 uAlpha;      // rims, ticks, the inner hairline
+  uniform vec4 uAlpha;      // rims, minor ticks, major ticks, the inner hairline
   uniform vec3 uWidthPx;    // rims, ticks, the feather
   uniform float uEmission;
   uniform float uFill;      // the fill's alpha: the same on a lit arc, which lights its lines only
-  uniform vec2 uLit;        // a lit arc's lines: how far they go to the neon, and the neon's level
+  uniform float uLitLevel;  // a lit arc's lines: sigilNeon at this level, in place of their own colour
   varying vec3 vLocal;
   void main() {
     float r = length(vLocal.xz);
@@ -88,14 +90,16 @@ const bezelFragment = /* glsl */ `
     float outer = 1.0 - smoothstep(0.95 - fu, 0.95 + fu, u);
     float minor = lookLine(sin(deg * 1.5707963267948966), tickPx, feather) * smoothstep(0.84 - fu, 0.84 + fu, u) * outer;
     float major = lookLine(sin(deg * 0.3141592653589793), tickPx, feather) * smoothstep(0.78 - fu, 0.78 + fu, u) * outer;
-    float ticks = max(minor, major);
     float lit = 0.0;
     for (int i = 0; i < ${MAX_TIERS}; i++) lit = max(lit, uLight[i] * step(uA0[i], a) * step(a, uA1[i]));
 
     // the lines over the fill, as straight alpha
-    float rimA = rims * uAlpha.x, tickA = max(ticks * uAlpha.y, hair * uAlpha.z);
+    float rimA = rims * uAlpha.x, tickA = max(max(minor * uAlpha.y, major * uAlpha.z), hair * uAlpha.w);
     float lineA = max(rimA, tickA);
-    vec3 lineCol = mix((uRim * rimA + uTick * tickA) / max(rimA + tickA, 1e-5) * uEmission, uNeon * uLit.y, lit * uLit.x);
+    // inside a lit arc the lines are sigilNeon itself: the colour is replaced, never mixed with the violet
+    // or the lavender (a mix of the two reads as a dull tan); the alpha and the width stay the line's own
+    vec3 own = (uRim * rimA + uTick * tickA) / max(rimA + tickA, 1e-5) * uEmission;
+    vec3 lineCol = mix(own, uNeon * uLitLevel, lit);
     float fillA = uFill * (1.0 - lineA);
     float alpha = lineA + fillA;
     gl_FragColor = vec4((lineCol * lineA + uSurface * fillA) / max(alpha, 1e-5), alpha * uReveal);
@@ -141,6 +145,23 @@ export const glyphFragment = /* glsl */ `
   }
 `;
 
+/**
+ * Whether a glyph mesh's bloom-source hook really blanks the glyphs at rest: calls it on and off and
+ * reads back the uniform the glyph shader multiplies the rest colour by (1 - uBloomOnly), restoring
+ * the value it found. False for a missing or a no-op hook. Shared with L5.4.
+ */
+export function bloomSourceBlanks(mesh: THREE.Object3D, uniform: { value: number }): boolean {
+  const hook = mesh.userData.bloomSource as ((on: boolean) => void) | undefined;
+  if (typeof hook !== 'function') return false;
+  const was = uniform.value;
+  hook(true);
+  const on = uniform.value;
+  hook(false);
+  const off = uniform.value;
+  uniform.value = was;
+  return on === 1 && off === 0 && glyphFragment.includes('(1.0 - uBloomOnly)');
+}
+
 export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   const group = new THREE.Group();
   group.name = 'l2-sigil-ring';
@@ -153,7 +174,9 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   bezelGeometry.rotateX(-Math.PI / 2);
   bezelGeometry.translate(0, LIFT * 0.5, 0);
   const arcLight = new Array<number>(MAX_TIERS).fill(0);
-  const tickAlpha = valueOf(B.tickAlpha), rimAlpha = valueOf(B.rimAlpha);
+  const tickAlphaMinor = valueOf(B.tickAlphaMinor), tickAlphaMajor = valueOf(B.tickAlphaMajor);
+  const tickAlpha = Math.max(tickAlphaMinor, tickAlphaMajor), rimAlpha = valueOf(B.rimAlpha), hairlineAlpha = valueOf(B.hairlineAlpha);
+  const litLineLevel = emissionOf(B.litLineEmission);
   const bezelUniforms = {
     uSurface: { value: new THREE.Color() },
     uRim: { value: new THREE.Color() },
@@ -166,11 +189,11 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     uLight: { value: arcLight },
     uReveal: { value: 1 },
     uPixelRatio: { value: 1 },
-    uAlpha: { value: new THREE.Vector3(rimAlpha, tickAlpha, tickAlpha * B.hairlineShare.value) },
+    uAlpha: { value: new THREE.Vector4(rimAlpha, tickAlphaMinor, tickAlphaMajor, hairlineAlpha) },
     uWidthPx: { value: new THREE.Vector3(valueOf(B.rimWidthPx), valueOf(B.tickWidthPx), valueOf(B.featherPx)) },
     uEmission: { value: emissionOf(B.lineEmission) },
     uFill: { value: valueOf(B.fillAlpha) },
-    uLit: { value: new THREE.Vector2(valueOf(B.litLineMix), valueOf(B.litLineLevel)) },
+    uLitLevel: { value: litLineLevel },
   };
   const bezelMaterial = new THREE.ShaderMaterial({
     name: 'sigil-ring bezel', uniforms: bezelUniforms, vertexShader: bezelVertex, fragmentShader: bezelFragment,
@@ -235,10 +258,12 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
 
   group.add(bezel, glyphMesh);
   // read-only, for a test hook: how lit each tier's glyphs and arc are now (0 at rest, 1 neon)
-  group.userData.state = () => ({
+  // It also carries, not enumerable (so nothing that serialises the state sees it), the glyph mesh's
+  // bloom-source hook, for a measured check of its effect inside the page (scripts/check-21/25-substrate.mjs).
+  group.userData.state = () => Object.defineProperty({
     glyphs: glyphs.map((g, k) => ({ tier: g.tier, glyph: g.glyph, lit: lit[k]! })),
     arcs: Object.fromEntries(tierIds.map((id, k) => [id, arcLight[k]!])),
-  });
+  }, 'bloomSource', { value: glyphMesh.userData.bloomSource, enumerable: false });
 
   let theme: Theme = props.theme;
   const setTheme = (next: Theme) => {
@@ -268,11 +293,18 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         rest: restPeak(),
         tierGlyphIgnited: ignitedPeak(),
         tick: { role: 'tick', colour: own.colours.tick, emission: emissionOf(B.lineEmission), alpha: tickAlpha * bezelUniforms.uReveal.value },
+        minorTick: { role: 'tick', colour: own.colours.tick, emission: emissionOf(B.lineEmission), alpha: tickAlphaMinor * bezelUniforms.uReveal.value },
         rim: { role: 'rim', colour: own.colours.rim, emission: emissionOf(B.lineEmission), alpha: rimAlpha * bezelUniforms.uReveal.value },
+        // a lit arc's rim: sigilNeon itself in place of the violet, at the rim's own alpha
+        litRim: { role: 'rim, lit', colour: own.colours.ignited, emission: litLineLevel, alpha: rimAlpha * bezelUniforms.uReveal.value },
       },
       facts: {
         tickAlpha,
+        tickAlphaMinor,
+        tickAlphaMajor,
+        hairlineAlpha,
         rimAlpha,
+        litLine: 'replaced by sigilNeon inside a lit arc, never mixed',
         fillAlpha: valueOf(B.fillAlpha),
         litFaceAlpha: valueOf(B.fillAlpha),
         fillHue: own.colours.surface,
@@ -280,7 +312,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         majorTickDegrees: 10,
         igniteS: IGNITE_S,
         glyphsIgnited: lit.filter((each) => each > 0.5).length,
-        bloomSourceBlanksRest: typeof glyphMesh.userData.bloomSource === 'function',
+        bloomSourceBlanksRest: bloomSourceBlanks(glyphMesh, glyphUniforms.uBloomOnly),
       },
       passes: {
         'sigil-ring:bezel': { opacity: Math.max(rimAlpha, tickAlpha) * bezelUniforms.uReveal.value, lineWidthPx: valueOf(B.rimWidthPx) },

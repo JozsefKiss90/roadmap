@@ -18,8 +18,14 @@
  *
  * One D12 range is out of reach inside the permitted parameters, and is reported, not failed: the
  * rim arch contour (rank 4, 0.25 to 0.45). Its line is cyberViolet drawn additively at alpha 1, so
- * its index is its level times the violet's lightness share; at the top of D14's level range (0.6)
- * that is about 0.135. The check holds that the level is inside D14's range and prints the gap.
+ * its index is its level times the violet's lightness share; at D14's 0.5 that is about 0.11, and at
+ * the top of the range (0.6) about 0.135. The check holds that the level is inside D14's range and
+ * prints the gap as a WARN line, which the section repeats in a closing list of its known gaps.
+ *
+ * "Only ignited glyphs bloom" (D14 L2.3) is held by its effect: the glyphs are measured alone
+ * (metaPanel.measure) with the glyph mesh's bloom-source hook off and on (the hook is reached through
+ * the non-enumerable `bloomSource` of the ring's userData.state()). On, at rest, the glyphs' light
+ * must go; on, with a tier focused, the ignited glyphs' light must stay.
  */
 import { execFileSync } from 'node:child_process';
 import { prototypeDir } from '../page.mjs';
@@ -60,15 +66,36 @@ const read = (/** @type {string[]} */ codes) => {
   };
 };
 
+/**
+ * The ring measured alone, in the page, with its glyph mesh's bloom-source hook off and on: what the
+ * bloom source pass would draw of it. Restores the hook to off.
+ */
+const bloomRead = () => {
+  const m = window.metaPanel;
+  const state = m.assetState('L2.3');
+  if (typeof state?.bloomSource !== 'function') return { hook: false };
+  const off = m.measure('L2.3');
+  state.bloomSource(true);
+  let on;
+  try { on = m.measure('L2.3'); } finally { state.bloomSource(false); }
+  return { hook: true, off, on };
+};
+
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
 export default async function substrate({ visit, verdict, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
+  /** Known gaps against the spec, printed as WARN lines and listed again at the end of the section. */
+  const gaps = /** @type {string[]} */ ([]);
+  const warn = (/** @type {string} */ what) => { gaps.push(what); console.log(`  WARN  ${what}`); };
 
   // ───────────── the composed panel at rest ─────────────
   /** @type {any} */
   let rest = null;
+  /** @type {any} */
+  let restBloom = null;
   const opened = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
     rest = await page.evaluate(read, CODES);
+    restBloom = await page.evaluate(bloomRead);
   });
   if (!rest) throw new Error('the test build was not read');
   const { looks, materials, drawn, probes } = rest;
@@ -129,8 +156,9 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     const inside = within(index, RANGE.archContourIndex);
     // D12, reported and not failed while the level sits inside D14's range: see the header.
     verdict(inside || (within(level, RANGE.archLineLevel) && index <= RANGE.archContourIndex[1]),
-      `L1.4: D12 "rim arch contour" index ${n(index)} (${n(peak)} at the glint's peak) against ${RANGE.archContourIndex.join(' to ')}: `
-      + (inside ? 'inside' : `KNOWN GAP, below the range by ${n(RANGE.archContourIndex[0] - index)}; the level is inside D14's range, and the range's top (${RANGE.archLineLevel[1]}) gives ${n(index / level * RANGE.archLineLevel[1])}`));
+      `L1.4: D12 "rim arch contour" index ${n(index)} (${n(peak)} at the glint's peak) against ${RANGE.archContourIndex.join(' to ')}: ${inside ? 'inside' : 'outside, see the WARN line'}; line level ${level}`);
+    if (!inside) warn(`L1.4: D12 "rim arch contour" index ${n(index)} at line level ${level} is below ${RANGE.archContourIndex.join(' to ')} by ${n(RANGE.archContourIndex[0] - index)}; `
+      + `the top of D14's level range (${RANGE.archLineLevel[1]}) gives ${n(index / level * RANGE.archLineLevel[1])}, and the range's bottom needs a level of ${n(RANGE.archContourIndex[0] / index * level)}`);
   }
 
   // ───────────── L2.1 the tier plates ─────────────
@@ -143,6 +171,8 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     const s = look.states;
     verdict(s.idle.index === 0 && s.dimmed.index === 0 && s.hover.index > 0 && s.focused.index > s.hover.index && s.focused.alpha > s.hover.alpha,
       `L2.1: idle and dimmed draw nothing, hover shows the outline (index ${n(s.hover.index)}), focus a brighter one (${n(s.focused.index)})`);
+    const plateOrder = Math.min(...materials['L2.1'].map((/** @type {any} */ m) => m.renderOrder)), stripOrder = materials['L2.2'][0].renderOrder;
+    verdict(plateOrder > stripOrder, `L2.1: the plates draw after the meander strips (render order ${plateOrder} > ${stripOrder}), so a lit wedge's gold outline lies over the strip's violet rail`);
   }
 
   // ───────────── L2.2 the meander ─────────────
@@ -156,6 +186,10 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     verdict(s.dimmed.index < s.idle.index && s.idle.index < s.hover.index && s.hover.index < s.focused.index && Math.abs(s.dimmed.alpha - s.idle.alpha * 0.65) < 1e-9,
       `L2.2: dimmed < idle < hover < focused by index (${[s.dimmed, s.idle, s.hover, s.focused].map((each) => n(each.index)).join(' < ')})`);
     verdict(s.focused.emission <= 1 + 1e-9, `L2.2: the lit contour's emission ${n(s.focused.emission)} does not exceed the colour itself, so the violet keeps its hue`);
+    const rails = String(look.facts.rails).split(',').map(Number);
+    verdict(look.facts.bandAlpha === 0 && look.facts.contourCap > 0 && look.facts.contourCap <= 0.5 && look.facts.keyFadeFromPx >= 2 && look.facts.keyFadeToPx > look.facts.keyFadeFromPx
+      && rails.length === 2 && rails[0] > 0 && rails[0] < 0.2 && rails[1] > 0.6 && rails[1] < 1 && look.facts.strokeTexels > 5,
+    `L2.2: no band and no fill in any state; the contour is at most ${look.facts.contourCap} of a stroke wide, and under ${look.facts.keyFadeFromPx} px per stroke only the key's two long strokes stay, as hairlines at v ${rails.join(' and ')} (measured from the texture, stroke ${n(look.facts.strokeTexels, 1)} texels)`);
   }
 
   // ───────────── L2.3 the sigil ring ─────────────
@@ -164,12 +198,20 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     const glyphFacts = materials['L2.3'].find((/** @type {any} */ m) => m.name === 'sigil-ring:glyphs'), bezelFacts = materials['L2.3'].find((/** @type {any} */ m) => m.name === 'sigil-ring:bezel');
     verdict(look.passes.length === 2 && bezel.bloom === 'none' && !bezelFacts.onBloomLayer && bezel.lineWidthPx === 1,
       'L2.3: two passes as today; the bezel is off the bloom layer and its rims are 1 px contours');
-    verdict(within(look.facts.tickAlpha, RANGE.tickAlpha) && within(look.facts.rimAlpha, RANGE.rimAlpha) && look.facts.minorTickDegrees === 2 && look.facts.majorTickDegrees === 10,
-      `L2.3: ticks at alpha ${look.facts.tickAlpha} (D14 ${RANGE.tickAlpha.join(' to ')}), minor every ${look.facts.minorTickDegrees} degrees and major every ${look.facts.majorTickDegrees}; rims at ${look.facts.rimAlpha}`);
+    verdict(within(look.facts.tickAlphaMinor, RANGE.tickAlpha) && within(look.facts.tickAlphaMajor, RANGE.tickAlpha) && within(look.facts.hairlineAlpha, RANGE.tickAlpha) && look.facts.tickAlphaMajor > look.facts.tickAlphaMinor
+      && within(look.facts.rimAlpha, RANGE.rimAlpha) && look.facts.minorTickDegrees === 2 && look.facts.majorTickDegrees === 10,
+    `L2.3: ticks at alpha ${look.facts.tickAlphaMinor} minor and ${look.facts.tickAlphaMajor} major, the inner hairline at ${look.facts.hairlineAlpha} (D14 ${RANGE.tickAlpha.join(' to ')}), minor every ${look.facts.minorTickDegrees} degrees and major every ${look.facts.majorTickDegrees}; rims at ${look.facts.rimAlpha}`);
+    verdict(keyOf(s.litRim) === 'sigilNeon' && s.litRim.alpha === s.rim.alpha && s.litRim.emission <= 1 + 1e-9 && look.facts.litLine.startsWith('replaced'),
+      `L2.3: a lit arc's lines are sigilNeon itself (not mixed with the violet), at the line's own alpha ${n(s.litRim.alpha)} and emission ${n(s.litRim.emission)}`);
     verdict(look.facts.fillAlpha <= RANGE.faceAlphaCap && look.facts.litFaceAlpha <= RANGE.faceAlphaCap && look.facts.fillHue === 'cyberSurface' && hex(look.colours.surface) === uniforms('L2.3', 'sigil-ring:bezel').uSurface,
       `L2.3: no colour surface: the bezel's fill is cyberSurface at alpha ${look.facts.fillAlpha}, the same on a lit arc (cap ${RANGE.faceAlphaCap})`);
     verdict(glyphs.bloom === 'partial' && glyphFacts.onBloomLayer && glyphFacts.hasBloomSource && look.facts.bloomSourceBlanksRest === true && look.facts.glyphsIgnited === 0,
-      'L2.3: the glyph mesh is a partial bloom member (its bloomSource hook is alive): at rest no glyph is ignited, so none blooms');
+      'L2.3: the glyph mesh is a partial bloom member, its bloomSource hook drives the shader\'s uBloomOnly, and at rest no glyph is ignited');
+    {
+      const { hook, off, on } = restBloom ?? {};
+      verdict(hook === true && off && on && on.coverage < off.coverage * 0.97 && on.mean < off.mean * 0.97,
+        `L2.3, measured: at rest the bloom source blanks the glyphs: the ring alone covers ${n(off?.coverage, 5)} of the frame (mean ${n(off?.mean, 5)}) with the hook off and ${n(on?.coverage, 5)} (mean ${n(on?.mean, 5)}) with it on`);
+    }
     verdict(keyOf(s.rest) === 'bezelIvory' && look.facts.igniteS === 0.25, `L2.3: numerals stay ivory at rest; the ignite takes ${look.facts.igniteS} s`);
     verdict(within(s.tierGlyphIgnited.index, RANGE.ignitedIndex) && keyOf(s.tierGlyphIgnited) === 'sigilNeon',
       `L2.3: D12 "tier glyph, ignited" index ${n(s.tierGlyphIgnited.index)} inside ${RANGE.ignitedIndex.join(' to ')}`);
@@ -184,9 +226,12 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
   // ───────────── a tier focused ─────────────
   /** @type {any} */
   let lit = null;
+  /** @type {any} */
+  let litBloom = null;
   const focused = await visit('meta.approve-test', `${fragment}&focus=${FOCUS_TIER}`, async (/** @type {import('playwright').Page} */ page) => {
     await frame(page);
     lit = await page.evaluate(read, CODES);
+    litBloom = await page.evaluate(bloomRead);
   });
   if (!lit) throw new Error('the focused page was not read');
   {
@@ -195,6 +240,11 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     verdict(sigil.facts.glyphsIgnited === 2 && keyOf(sigil.peak) === 'sigilNeon' && within(sigil.peakIndex, RANGE.ignitedIndex),
       `L2.3: its two glyphs ignite, and no other (${sigil.facts.glyphsIgnited} ignited); the peak is sigilNeon at index ${n(sigil.peakIndex)}, inside D12's ${RANGE.ignitedIndex.join(' to ')}`);
     verdict(sigil.facts.litFaceAlpha <= RANGE.faceAlphaCap, `L2.3: the lit arc lights its lines only; its face stays at alpha ${sigil.facts.litFaceAlpha}`);
+    {
+      const { hook, off, on } = litBloom ?? {};
+      verdict(hook === true && off && on && on.max >= off.max * 0.9 && on.coverage < off.coverage,
+        `L2.3, measured: with ${FOCUS_TIER} focused the bloom source keeps the ignited glyphs (brightest ${n(off?.max, 4)} off, ${n(on?.max, 4)} on) and blanks the rest (coverage ${n(off?.coverage, 5)} to ${n(on?.coverage, 5)})`);
+    }
     const shown = plate.passes.filter((/** @type {any} */ p) => p.opacity > 0).map((/** @type {any} */ p) => p.name);
     verdict(shown.join() === `tier-plate ${FOCUS_TIER}` && plate.facts.wash === 0 && plate.facts.faceAlpha === 0 && Math.abs(plate.peak.alpha - 0.95) < 1e-6 && keyOf(plate.peak) === 'tierGoldHot',
       `L2.1: only the focused plate draws (${shown.join(', ') || 'none'}): its gold outline at alpha ${n(plate.peak.alpha)}, no wash`);
@@ -253,4 +303,6 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     `L5.4 page: focused, both glyphs ignite to sigilNeon at index ${n(focus.look.peakIndex)}, inside D12's ${RANGE.ignitedIndex.join(' to ')}${focus.clean ? '' : `: ${focus.dirt}`}`);
     verdict(focus.fingerprint.hash === idle.fingerprint.hash, 'L5.4 page: the geometry is the same focused as idle');
   }
+
+  console.log(gaps.length ? `  known gaps (${gaps.length}), passed but out of the spec's range, for the lead's panel balance:\n${gaps.map((each) => `    - ${each}`).join('\n')}` : '  no known gaps');
 }

@@ -27,10 +27,11 @@ export default defineAssetLook({
     /**
      * The line's level: its colour times this, drawn additively at alpha 1, so the level is its emission.
      * D14: 0.45 today, 0.5 proposed in 0.35 to 0.6 (O4's wording keeps today's level; D14's row gives 0.5).
-     * It is set to the top of its range, 0.6: D12 asks the contour for an index of 0.25 to 0.45, the
-     * range allows 0.135 at most, and this is as close as the permitted level gets.
+     * It is D14's 0.5, as the lead recorded for O4 (fix round 1; v3 first drew 0.6, the top of the range,
+     * which read as a strong violet ring in the panel). D12 asks the contour for an index of 0.25 to 0.45:
+     * 0.5 gives about 0.11 (0.18 at the glint's peak), and even 0.6 gives only 0.135. The gap is the owner's.
      */
-    lineLevel: tuned(0.45, 0.6, 0.35, 0.6),
+    lineLevel: tuned(0.45, 0.5, 0.35, 0.6),
     /** D14: sheen x 0.5, on both sheen terms of the body (the studio streak and the hard specular). */
     sheen: tuned(1, 0.5),
     /** The streak's and the specular's strengths before that factor, as today. */
