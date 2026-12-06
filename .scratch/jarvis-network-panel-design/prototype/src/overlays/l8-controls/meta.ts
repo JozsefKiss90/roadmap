@@ -1,4 +1,7 @@
 import { defineOverlay } from '../define.ts';
 
-/** L8.5 controls: the panel controls, restyled in ticket 15. Approved by the owner at v1, 2026-12-04 (ticket 19). */
-export const meta = defineOverlay({ id: 'l8-controls', version: 'v1', status: 'approved', approvedVersion: 'v1' });
+/**
+ * L8.5 controls: the panel controls, restyled in ticket 15. Approved by the owner at v1, 2026-12-04 (ticket 19).
+ * v2 (in review): the cyberspace redesign's M07 instrument look (redesign spec D11, D14); its numbers are in src/look/assets/.
+ */
+export const meta = defineOverlay({ id: 'l8-controls', version: 'v2', status: 'in review', approvedVersion: 'v1' });

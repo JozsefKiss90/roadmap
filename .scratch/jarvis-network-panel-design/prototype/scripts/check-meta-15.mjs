@@ -62,9 +62,12 @@ const survey = () => {
   const inside = (b) => !!b && b.w > 0 && b.x >= stage.x - 0.5 && b.y >= stage.y - 0.5 && b.x + b.w <= stage.x + stage.w + 0.5 && b.y + b.h <= stage.y + stage.h + 0.5;
   const tiers = [...document.querySelectorAll('.g-label[data-focus]')];
   const notes = document.querySelector('.g-label[data-wedge="notes"]');
+  const fillOf = (el) => { const own = getComputedStyle(el).backgroundColor; return /, 0\)$|\/ 0\)$|^transparent$/.test(own) ? getComputedStyle(el, '::before').backgroundColor : own; };
   const parts = {
     labels: tiers.map((b) => ({ id: b.dataset.focus, num: b.querySelector('.num')?.textContent ?? '', first: b.firstElementChild?.classList.contains('num'), code: b.querySelector('b')?.textContent, inside: inside(box(b)) })),
-    notes: notes ? { text: notes.textContent, inside: inside(box(notes)), bg: getComputedStyle(notes).backgroundColor, tierBg: getComputedStyle(tiers[0]).backgroundColor } : null,
+    // redesign spec D11: a chip's glass is drawn by its ::before (the frame with the clipped corner), no longer by
+    // the chip's own background; a chip that still has a background of its own (layout v1) is read as before
+    notes: notes ? { text: notes.textContent, inside: inside(box(notes)), bg: fillOf(notes), tierBg: fillOf(tiers[0]) } : null,
     hover: !!document.querySelector('.g-hover[role=tooltip]'),
     controls: [...document.querySelectorAll('.g-ctl button')].map((b) => b.textContent.trim()),
     controlsInside: inside(box(document.querySelector('.g-ctl'))),
@@ -138,7 +141,9 @@ try {
     const o = await visit('', async (page) => {
       await rest(page);
       await page.waitForTimeout(motion === 'reduce' ? 0 : 1300); // past the chips' entrance
-      const read = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.g-label[data-focus]')].map((b) => [b.dataset.focus, { y: b.getBoundingClientRect().y, lift: -parseFloat(getComputedStyle(b).translate.split(' ')[1] ?? '0') || 0, color: getComputedStyle(b).color, border: getComputedStyle(b).borderTopColor, hot: b.classList.contains('hot') }])));
+      // redesign spec D11: the chip's rim is its ::before's border and the hot rim its ::after, cross-faded in, so the
+      // edge is read there (the rim's colour and how far the hot rim is in); a chip with a border of its own (layout v1) as before
+      const read = () => page.evaluate(() => { const edgeOf = (b) => (parseFloat(getComputedStyle(b, '::before').borderTopWidth) > 0 ? `${getComputedStyle(b, '::before').borderTopColor} hot ${getComputedStyle(b, '::after').opacity}` : getComputedStyle(b).borderTopColor); return Object.fromEntries([...document.querySelectorAll('.g-label[data-focus]')].map((b) => [b.dataset.focus, { y: b.getBoundingClientRect().y, lift: -parseFloat(getComputedStyle(b).translate.split(' ')[1] ?? '0') || 0, color: getComputedStyle(b).color, border: edgeOf(b), hot: b.classList.contains('hot') }])); });
       const before = await read();
       await page.locator('.g-label[data-focus="T3"]').hover();
       await page.waitForTimeout(motion === 'reduce' ? 0 : 400);

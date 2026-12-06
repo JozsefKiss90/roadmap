@@ -1,6 +1,7 @@
 /*
   The meta prototype's page: the Jarvis prototype's network panel region (template.html) in its
-  current look. No colour is named here: every colour is a role set from the shared look (theme.ts).
+  current look. No colour is named here: every colour is a role set from the shared look (theme.ts),
+  and so is every number of the HUD.
 */
 :root {
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
@@ -8,15 +9,6 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --glow: color-mix(in srgb, var(--mark) var(--glow-k), transparent);
   --scan: color-mix(in srgb, var(--ink) var(--scan-k), transparent);
-  --inscription: 'Marcellus', 'Cinzel', Georgia, serif;
-  /* HUD (ticket 15): glass fill, idle and hot edges, the hot glow; each resolves in the element's own theme */
-  --hud-t: 180ms;
-}
-.hud, .g-labels, .g-hover, .g-legend, .g-ctl, .g-word {
-  --hud-fill: color-mix(in srgb, var(--hud-glass) 84%, transparent);
-  --hud-rim: color-mix(in srgb, var(--hud-edge) 42%, transparent);
-  --hud-rim-hot: color-mix(in srgb, var(--hud-neon) 85%, transparent);
-  --hud-halo: 0 0 14px color-mix(in srgb, var(--hud-neon) 30%, transparent), 0 6px 16px color-mix(in srgb, var(--shadow) 45%, transparent);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--mono); font-variant-ligatures: none; }
@@ -56,52 +48,94 @@ h2, p { margin: 0; }
 .galaxy { position: absolute; inset: 0; }
 .galaxy canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .galaxy canvas.dragging { cursor: grabbing; } .galaxy canvas.pointing { cursor: pointer; }
-/* ---------- HUD (ticket 15): the overlays over the scene, as neon-edged glass ---------- */
-.g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/*
+  ---------- HUD: instruments on dark glass (redesign spec D11, family M07) ----------
+  Every overlay over the scene takes the dark roles in both page themes (theme.ts): it is, or sits in, a
+  .hud element or the chip layer .g-labels. One mono face, 1 px rims, 2 px corner brackets, a 45 degree
+  clipped corner on chips and keys, no radius, no glow. Every number is a custom property written by
+  theme.ts from the overlays' look files (src/look/assets/): --chip-*, --notes-*, --card-*, --legend-*,
+  --ctl-*, --word-*, --hint-*.
+
+  THE FRAME of a chip or a key is drawn by pseudo-elements, never by the element's own border or by a
+  clip on the element: so its box, its hit area and its focus ring (an outline, outside the box) are what
+  they were. ::before is the glass, the rim, the clipped corner (bottom right) and the bracket (top
+  left); ::after, where there is a hot state, is the same frame in the hot colour, cross-faded in.
+  A framed element sets: --f-fill, --f-rim, --f-hot, --f-bk (bracket colour), --f-cut, --f-arm,
+  --f-bk-w, --f-rim-w, --f-ul-w (the underline of a focused chip).
+*/
+/* the two layers set the HUD's ink themselves, so nothing in them inherits the page's (the dark rule holds for currentColor too) */
+.g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--hud-text); }
+.g-label, .g-ctl .lbl, .g-ctl .seg, .g-ctl .btn { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
+.g-label::before, .g-label::after, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after {
+  content: ""; position: absolute; inset: calc(-1 * var(--f-rim-w)); z-index: -1; pointer-events: none;
+  border: var(--f-rim-w) solid var(--f-rim); background-color: var(--f-fill);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--f-cut)), calc(100% - var(--f-cut)) 100%, 0 100%);
+  background-image: linear-gradient(-45deg, var(--f-rim) calc(var(--f-cut) * .7071 + var(--f-rim-w)), transparent calc(var(--f-cut) * .7071 + var(--f-rim-w) + .5px)),
+    linear-gradient(var(--f-bk), var(--f-bk)), linear-gradient(var(--f-bk), var(--f-bk)), linear-gradient(var(--hud-neon), var(--hud-neon));
+  background-size: calc(var(--f-cut) + 3px) calc(var(--f-cut) + 3px), var(--f-arm) var(--f-bk-w), var(--f-bk-w) var(--f-arm), calc(100% - var(--f-cut)) var(--f-ul-w);
+  background-position: right bottom, left top, left top, left bottom;
+  background-repeat: no-repeat; background-origin: border-box; background-clip: border-box;
+  transition: border-color var(--hud-t) var(--ease), background-color var(--hud-t) var(--ease), opacity var(--hud-t) var(--ease); }
+.g-label::after, .g-ctl .btn::after { --f-rim: var(--f-hot); --f-bk: var(--hud-neon); --f-fill: transparent; --f-ul-w: 0px; opacity: 0; }
 
 /* L2.4 tier chip: numeral, code, short name. Idle it sits back; with its tier hovered it brightens and lifts. */
-.g-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; gap: 7px; align-items: center; padding: 2px 8px 2px 0; border: 1px solid var(--hud-rim);
-  background: var(--hud-fill); color: var(--mute); font: 500 11px/16px var(--mono); white-space: nowrap; will-change: transform;
-  transition: color var(--hud-t) var(--ease), border-color var(--hud-t) var(--ease), box-shadow var(--hud-t) var(--ease), translate var(--hud-t) var(--ease), background-color var(--hud-t) var(--ease); }
-.g-label .num { align-self: stretch; display: grid; place-items: center; min-width: 26px; padding: 0 6px; margin: -2px 0; border-right: 1px solid var(--hud-rim);
-  font: 400 12px/16px var(--inscription); letter-spacing: .06em; color: var(--hud-numeral); font-style: normal; transition: border-color var(--hud-t) var(--ease); }
-.g-label b { color: var(--mark); font-weight: 700; letter-spacing: .04em; }
+.g-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; gap: 6px; align-items: center; padding: 2px 8px 2px 0;
+  color: var(--hud-mute); font: 500 var(--chip-text)/16px var(--mono); white-space: nowrap; will-change: transform;
+  --f-fill: color-mix(in srgb, var(--hud-glass) var(--chip-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--chip-rim-alpha), transparent);
+  --f-hot: color-mix(in srgb, var(--hud-neon) var(--chip-hot-rim-alpha), transparent); --f-bk: var(--hud-edge);
+  --f-cut: var(--chip-corner-clip); --f-arm: var(--chip-bracket-arm); --f-bk-w: var(--chip-bracket); --f-rim-w: var(--chip-rim); --f-ul-w: 0px;
+  transition: color var(--hud-t) var(--ease), translate var(--hud-t) var(--ease); }
+.g-label .num { align-self: stretch; display: grid; place-items: center; min-width: 28px; padding: 0 3px; margin: -2px 0; border-right: var(--f-rim-w) solid var(--f-rim);
+  font: 600 var(--chip-numeral)/16px var(--mono); color: var(--hud-numeral); font-style: normal; transition: border-color var(--hud-t) var(--ease); }
+.g-label b { color: var(--hud-code); font-weight: 700; letter-spacing: .04em; }
 .g-label .nm { color: inherit; }
-.g-labels:has(.g-label.hot) .g-label:not(.hot):not(.on):not([data-wedge="notes"]) { color: color-mix(in srgb, var(--mute) 80%, var(--hud-glass)); border-color: color-mix(in srgb, var(--hud-edge) 22%, transparent); }
-.g-label:hover, .g-label.hot, .g-label:focus-visible { color: var(--ink); border-color: var(--hud-rim-hot); box-shadow: var(--hud-halo); translate: 0 -3px; }
-.g-label:hover .num, .g-label.hot .num, .g-label:focus-visible .num { border-color: var(--hud-rim-hot); }
+.g-labels:has(.g-label.hot) .g-label:not(.hot):not(.on):not([data-wedge="notes"]) { color: color-mix(in srgb, var(--hud-mute) var(--chip-recede-text), var(--hud-glass));
+  --f-rim: color-mix(in srgb, var(--hud-edge) var(--chip-recede-rim-alpha), transparent); }
+.g-label:hover, .g-label.hot, .g-label:focus-visible { color: var(--hud-text); translate: 0 calc(-1 * var(--chip-lift)); }
+.g-label:hover::after, .g-label.hot::after, .g-label:focus-visible::after, .g-label.on::after { opacity: 1; }
+.g-label:hover .num, .g-label.hot .num, .g-label:focus-visible .num, .g-label.on .num { border-color: var(--f-hot); }
 .g-label:focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 2px; }
 /* focused: tinted fill and a neon underline, so it reads by form as well as colour */
-.g-label.on { color: var(--ink); background: color-mix(in srgb, var(--hud-neon) 16%, var(--hud-glass)); border-color: var(--hud-rim-hot); box-shadow: inset 0 -2px 0 var(--hud-neon), var(--hud-halo); }
+.g-label.on { color: var(--hud-text); --f-fill: color-mix(in srgb, var(--hud-neon) var(--chip-focus-tint), var(--hud-glass)); --f-ul-w: var(--chip-focus-underline); }
 .g-label.on b { color: var(--hud-neon); }
 
-/* L2.5 notes chip: papyrus, not a button target */
-.g-label[data-wedge="notes"] { padding-left: 8px; gap: 6px; background: color-mix(in srgb, var(--hud-papyrus-glass) 88%, transparent); color: var(--hud-papyrus);
-  border-color: color-mix(in srgb, var(--hud-papyrus) 45%, transparent); font-style: italic; letter-spacing: .04em; }
-.g-label[data-wedge="notes"] b { color: var(--hud-papyrus); font-style: normal; }
-.g-label[data-wedge="notes"]:hover { color: var(--hud-papyrus); border-color: color-mix(in srgb, var(--hud-papyrus) 45%, transparent); box-shadow: none; translate: none; }
+/* L2.5 notes chip: papyrus in the same frame, not a button target */
+.g-label[data-wedge="notes"] { padding-left: 8px; gap: 6px; color: var(--hud-papyrus); letter-spacing: .04em;
+  --f-fill: color-mix(in srgb, var(--hud-papyrus-glass) var(--notes-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-papyrus) var(--notes-rim-alpha), transparent);
+  --f-bk: var(--hud-papyrus); --f-cut: var(--notes-corner-clip); --f-arm: var(--notes-bracket-arm); --f-bk-w: var(--notes-bracket); }
+.g-label[data-wedge="notes"] b { color: var(--hud-papyrus); }
+.g-label[data-wedge="notes"]:hover { color: var(--hud-papyrus); translate: none; }
+.g-label[data-wedge="notes"]::after { display: none; }
 
 /* the focus label beside a focused node */
-.g-focus { position: absolute; left: 0; top: 0; pointer-events: none; padding: 2px 8px; background: color-mix(in srgb, var(--hud-neon) 16%, var(--hud-glass)); color: var(--ink);
-  border: 1px solid var(--hud-rim-hot); box-shadow: var(--hud-halo); font: 600 12px/17px var(--mono); white-space: nowrap; opacity: 0; transition: opacity 220ms var(--ease); }
+.g-focus { position: absolute; left: 0; top: 0; pointer-events: none; padding: 2px 8px; background: color-mix(in srgb, var(--hud-neon) var(--chip-focus-tint), var(--hud-glass)); color: var(--hud-text);
+  border: var(--chip-rim) solid color-mix(in srgb, var(--hud-neon) var(--chip-hot-rim-alpha), transparent); font: 600 12px/17px var(--mono); white-space: nowrap; opacity: 0; transition: opacity 220ms var(--ease); }
 .g-focus.show { opacity: 1; }
 
-/* L8.3 hover card and L8.4 legend: glass panels with neon corner brackets */
-.g-hover { position: absolute; left: 0; top: 0; pointer-events: none; background: color-mix(in srgb, var(--hud-glass) 90%, transparent); color: var(--ink); border: 1px solid var(--hud-rim);
-  padding: 9px 12px 10px; max-width: 280px; opacity: 0; translate: 0 4px; z-index: 3; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--shadow) 55%, transparent); transition: opacity 140ms var(--ease), translate 140ms var(--ease); }
+/* L8.3 hover card and L8.4 legend: glass panels with two corner brackets; the card alone blurs what is behind it */
+.g-hover { position: absolute; left: 0; top: 0; pointer-events: none; background: color-mix(in srgb, var(--hud-glass) var(--card-glass-alpha), transparent); color: var(--hud-text);
+  border: var(--card-rim) solid color-mix(in srgb, var(--hud-edge) var(--card-rim-alpha), transparent);
+  padding: 9px 12px 10px; max-width: var(--card-max-width); opacity: 0; translate: 0 4px; z-index: 3; -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+  transition: opacity 140ms var(--ease), translate 140ms var(--ease); }
 .g-hover.show { opacity: 1; translate: none; }
-.g-hover::before, .g-hover::after, .g-legend::before, .g-legend::after { content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid var(--hud-neon); pointer-events: none; }
-.g-hover::before, .g-legend::before { left: -1px; top: -1px; border-top-width: 2px; border-left-width: 2px; }
-.g-hover::after, .g-legend::after { right: -1px; bottom: -1px; border-bottom-width: 2px; border-right-width: 2px; }
-.g-hover .t { font-weight: 600; font-size: 13px; line-height: 18px; }
-.g-hover .s { color: var(--mute); font-size: 11px; line-height: 16px; display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
-.g-hover .s:first-of-type { margin-top: 5px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--hud-edge) 22%, transparent); }
-.g-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 22px; padding: 10px 14px 11px 13px; background: color-mix(in srgb, var(--hud-glass) 90%, transparent); color: var(--ink);
-  border: 1px solid var(--hud-rim); font-size: 12px; line-height: 16px; z-index: 2; box-shadow: 0 12px 28px color-mix(in srgb, var(--shadow) 45%, transparent); }
+/* the card only exists while something is targeted, so its brackets are the hot colour; the legend's rest in the rim's lavender, as a chip's and a key's do */
+.g-hover::before, .g-hover::after, .g-legend::before, .g-legend::after { content: ""; position: absolute; border: 0 solid var(--hud-neon); pointer-events: none; }
+.g-legend::before, .g-legend::after { border-color: var(--hud-edge); }
+.g-hover::before, .g-hover::after { width: var(--card-bracket-arm); height: var(--card-bracket-arm); --bk: var(--card-bracket); --off: calc(-1 * var(--card-rim)); }
+.g-legend::before, .g-legend::after { width: var(--legend-bracket-arm); height: var(--legend-bracket-arm); --bk: var(--legend-bracket); --off: calc(-1 * var(--legend-rim)); }
+.g-hover::before, .g-legend::before { left: var(--off); top: var(--off); border-top-width: var(--bk); border-left-width: var(--bk); }
+.g-hover::after, .g-legend::after { right: var(--off); bottom: var(--off); border-bottom-width: var(--bk); border-right-width: var(--bk); }
+.g-hover .t { font-weight: 600; font-size: var(--card-title); line-height: 18px; }
+/* a row is its swatch and its text: the swatch stays beside the first line when a long id wraps (it used to be left alone on a line of its own) */
+.g-hover .s { color: var(--hud-mute); font-size: var(--card-text); line-height: 16px; display: flex; gap: 6px; align-items: flex-start; margin-top: 3px; }
+.g-hover .s .glyph { margin-top: 3px; }
+.g-hover .s span { min-width: 0; overflow-wrap: anywhere; }
+.g-hover .s:first-of-type { margin-top: 5px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--hud-edge) var(--card-rule-alpha), transparent); }
+.g-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 22px; padding: 10px 14px 11px 13px; background: color-mix(in srgb, var(--hud-glass) var(--legend-glass-alpha), transparent); color: var(--hud-text);
+  border: var(--legend-rim) solid color-mix(in srgb, var(--hud-edge) var(--legend-rim-alpha), transparent); font-size: var(--legend-text); line-height: 16px; z-index: 2; }
 .g-legend[hidden] { display: none; }
 .g-legend .col { display: flex; flex-direction: column; gap: 5px; }
-.g-legend .h { color: var(--hud-edge); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
+.g-legend .h { color: var(--hud-mute); font-size: var(--legend-head); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
 .g-legend .li { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
 /* ticket 16: the live legend. Entries are buttons; the live icons replace the glyphs once drawn (.live) */
 .g-legend .li { cursor: pointer; margin: -2px -6px -2px -4px; padding: 1px 6px 1px 4px; border: 1px solid transparent;
@@ -112,41 +146,57 @@ h2, p { margin: 0; }
 .g-legend.live { gap: 12px; padding-left: 9px; padding-right: 10px; }
 .g-legend.live .li { gap: 6px; }
 /* 18 px icons inside the 16 px rows, so the legend keeps its height and the tier labels under it stay clear */
-.g-legend .icon { width: 18px; height: 18px; display: block; margin: -1px 0; }
+.g-legend .icon { width: var(--legend-icon); height: var(--legend-icon); display: block; margin: -1px 0; }
 .g-legend .icon[data-mode=stand-in] { outline: 1px dashed var(--si-line); outline-offset: -1px; }
-.g-legend .li.hot { border-color: var(--hud-rim-hot); background: color-mix(in srgb, var(--hud-neon) 8%, transparent); }
-.g-legend .li[aria-pressed=true] { background: color-mix(in srgb, var(--hud-neon) 18%, var(--hud-glass)); box-shadow: inset 0 -2px 0 var(--hud-neon); }
-.g-legend[data-isolate] .li[aria-pressed=false]:not(.hot) { opacity: .6; }
+.g-legend .li.hot { border-color: color-mix(in srgb, var(--hud-neon) var(--chip-hot-rim-alpha), transparent); background: color-mix(in srgb, var(--hud-neon) var(--legend-hot-tint), transparent); }
+.g-legend .li[aria-pressed=true] { background: color-mix(in srgb, var(--hud-neon) var(--legend-pressed-tint), var(--hud-glass)); box-shadow: inset 0 calc(-1 * var(--legend-underline)) 0 var(--hud-neon); }
+.g-legend[data-isolate] .li[aria-pressed=false]:not(.hot) { opacity: var(--legend-isolate-opacity); }
 .g-legend .li:focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 1px; }
 
-/* L8.5 controls: glass keys; pressed reads by fill and a neon underline */
-.g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; }
-.g-ctl .lbl { display: inline-flex; align-items: center; height: 28px; padding: 0 9px; margin-right: -7px; border: 1px solid var(--hud-rim); border-right: 0; background: var(--hud-fill);
-  color: var(--mute); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
-.g-ctl .seg, .g-ctl .btn { border: 1px solid var(--hud-rim); background: var(--hud-fill); }
-.g-ctl .btn, .g-ctl .seg button { height: 26px; font: 500 11px/1 var(--mono); letter-spacing: .1em; color: var(--mute);
-  transition: color var(--hud-t) var(--ease), border-color var(--hud-t) var(--ease), background-color var(--hud-t) var(--ease), box-shadow var(--hud-t) var(--ease); }
-.g-ctl .seg button + button { border-left-color: var(--hud-rim); }
-.g-ctl .btn:hover, .g-ctl .seg button:hover { color: var(--ink); background: color-mix(in srgb, var(--hud-neon) 8%, var(--hud-glass)); }
-.g-ctl .btn:hover { border-color: var(--hud-rim-hot); box-shadow: var(--hud-halo); }
-.g-ctl .seg button[aria-pressed=true] { color: var(--ink); background: color-mix(in srgb, var(--hud-neon) 18%, var(--hud-glass)); box-shadow: inset 0 -2px 0 var(--hud-neon); }
-.g-ctl :focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 2px; position: relative; z-index: 1; }
+/* L8.5 controls: glass keys in the frame, one bracket and one clipped corner per group; pressed reads by fill and a neon underline */
+.g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; color: var(--hud-text);
+  --f-fill: color-mix(in srgb, var(--hud-glass) var(--ctl-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--ctl-rim-alpha), transparent);
+  --f-hot: color-mix(in srgb, var(--hud-neon) var(--ctl-hot-rim-alpha), transparent); --f-bk: var(--hud-edge);
+  --f-cut: var(--ctl-corner-clip); --f-arm: var(--ctl-bracket-arm); --f-bk-w: var(--ctl-bracket); --f-rim-w: var(--ctl-rim); --f-ul-w: 0px; }
+.g-ctl .lbl, .g-ctl .seg, .g-ctl .btn { position: relative; }
+.g-ctl .lbl { display: inline-flex; align-items: center; height: 28px; padding: 0 9px; margin-right: -7px; border-right-width: 0; --f-cut: 0px;
+  color: var(--hud-mute); font-size: var(--ctl-text); letter-spacing: .12em; text-transform: uppercase; }
+.g-ctl .lbl::before { right: 0; border-right-width: 0; }
+.g-ctl .lbl + .seg { --f-arm: 0px; }
+.g-ctl .btn, .g-ctl .seg button { position: relative; isolation: isolate; height: var(--ctl-key-height); font: 500 var(--ctl-text)/1 var(--mono); letter-spacing: .1em; color: var(--hud-mute); background: none;
+  transition: color var(--hud-t) var(--ease); }
+.g-ctl .seg button { --key-cut: 0px; }
+.g-ctl .seg button:last-child { --key-cut: max(0px, calc(var(--f-cut) - .6px)); }
+.g-ctl .seg button + button { border-left-color: var(--f-rim); }
+/* a key's tint (::before) and a pressed key's underline (::after), cut with the group's corner */
+.g-ctl .seg button::before, .g-ctl .seg button::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--key-cut)), calc(100% - var(--key-cut)) 100%, 0 100%);
+  transition: background-color var(--hud-t) var(--ease), opacity var(--hud-t) var(--ease); }
+.g-ctl .seg button::before { background-color: transparent; }
+.g-ctl .seg button::after { background: linear-gradient(var(--hud-neon), var(--hud-neon)) left bottom / 100% var(--ctl-underline) no-repeat; opacity: 0; }
+.g-ctl .btn:hover, .g-ctl .seg button:hover, .g-ctl .seg button[aria-pressed=true] { color: var(--hud-text); background: none; }
+.g-ctl .seg button:hover::before { background-color: color-mix(in srgb, var(--hud-neon) var(--ctl-hover-tint), transparent); }
+.g-ctl .seg button[aria-pressed=true]::before { background-color: color-mix(in srgb, var(--hud-neon) var(--ctl-pressed-tint), transparent); }
+.g-ctl .seg button[aria-pressed=true]::after { opacity: 1; }
+.g-ctl .btn:hover { border-color: transparent; --f-fill: color-mix(in srgb, var(--hud-neon) var(--ctl-hover-tint), var(--hud-glass)); }
+.g-ctl .btn:hover::after { opacity: 1; }
+.g-ctl :focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 2px; z-index: 1; }
 
-/* L8.6 galaxy word: the display word with a faint neon glow; crossfades on a focus change (overlays.ts paintChrome) */
-.g-word { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; max-width: calc(100% - 32px); }
-.g-word.enter { animation: word-in 360ms var(--ease) both; }
-.g-word.leave { animation: word-out 260ms var(--ease) forwards; }
-.g-word .cap { display: inline-flex; gap: 10px; align-items: baseline; font-size: 12px; margin-bottom: 6px; max-width: 100%; }
-.g-word .cap b { color: var(--mark); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-[data-theme=dark] .g-word .cap b { color: var(--hi); }
-.g-word .cap span { background: var(--panel); padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--hud-edge) 35%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-word .w { font: 800 clamp(28px, 3.4vw, 46px)/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--mark);
-  text-shadow: 0 0 1px color-mix(in srgb, var(--hud-glow) 60%, transparent), 0 0 18px color-mix(in srgb, var(--hud-glow) 34%, transparent); }
-[data-theme=dark] .g-word .w { color: var(--hi); text-shadow: 0 0 1px color-mix(in srgb, var(--hud-glow) 80%, transparent), 0 0 22px color-mix(in srgb, var(--hud-glow) 55%, transparent); }
+/* L8.6 galaxy word: the display word (Unbounded) with a trace of glow, dark in both page themes; crossfades on a focus change (overlays.ts paintChrome) */
+.g-word { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; max-width: calc(100% - 32px); color: var(--hud-text); }
+.g-word.enter { animation: word-in var(--word-enter) var(--ease) both; }
+.g-word.leave { animation: word-out var(--word-leave) var(--ease) forwards; }
+.g-word .cap { display: inline-flex; gap: 10px; align-items: baseline; font-size: var(--word-caption); margin-bottom: 6px; max-width: 100%; }
+.g-word .cap b { color: var(--hud-value); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-word .cap span { background: color-mix(in srgb, var(--hud-glass) var(--word-caption-glass-alpha), transparent); padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--hud-edge) var(--word-caption-rim-alpha), transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-word .w { font: 800 clamp(var(--word-min), 3.4vw, var(--word-max))/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--hud-word);
+  text-shadow: 0 0 1px color-mix(in srgb, var(--hud-glow) var(--word-glow-tight), transparent), 0 0 var(--word-glow-radius) color-mix(in srgb, var(--hud-glow) var(--word-glow-wide), transparent); }
 
-/* L8.7 hint: as before, and gone after the first interaction */
-.g-hint { position: absolute; right: 14px; bottom: 14px; z-index: 2; pointer-events: none; color: var(--mute); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; text-align: right; line-height: 16px;
-  transition: opacity 600ms var(--ease), visibility 0s linear 600ms; }
+/* L8.7 hint: muted mono, and gone after the first interaction */
+.g-hint { position: absolute; right: 14px; bottom: 14px; z-index: 2; pointer-events: none; color: var(--hud-mute); font-size: var(--hint-text); letter-spacing: var(--hint-tracking); text-transform: uppercase; text-align: right; line-height: 16px;
+  text-shadow: 0 0 var(--hint-knockout) var(--hud-glass), 0 0 var(--hint-knockout) var(--hud-glass), 0 0 1px var(--hud-glass);
+  transition: opacity var(--hint-fade) var(--ease), visibility 0s linear var(--hint-fade); }
 .g-hint.gone { opacity: 0; visibility: hidden; }
 /* backwards, not both: a finished entrance must not hold opacity, or the hint's fade could not run */
 .g-late { animation: rise 520ms var(--ease) 650ms backwards; }
@@ -172,5 +222,6 @@ h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .g-late, .g-word.enter, .g-word.leave { animation: none !important; }
   body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint, .g-legend .li { transition: none !important; }
+  .g-label::before, .g-label::after, .g-label .num, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after { transition: none !important; }
   .g-word.leave { display: none; }
 }

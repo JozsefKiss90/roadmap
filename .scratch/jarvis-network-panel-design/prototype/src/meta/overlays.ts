@@ -4,6 +4,9 @@
  * the header counts and the SVG fallback. They return HTML strings; colours are CSS roles only.
  * Ticket 15 restyled them to the HUD (meta.css): tier chips carry their Roman numeral, the galaxy word
  * crossfades on a focus change and the hint fades after the first interaction (paintChrome).
+ * The cyberspace redesign (spec D11) restyles them again, in meta.css alone, as instruments on dark
+ * glass: here only the galaxy word and the hint join the `.hud` elements, which take the dark roles in
+ * both page themes (theme.ts), and the swatches take the scene's colours.
  */
 import { CENTRE_RADIUS, RADII } from '../layout/index.ts';
 import type { Catalogued, DataState, MetaContext } from './context.ts';
@@ -24,7 +27,14 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
 const KIND_NAME: Record<string, string> = { tool: 'Tool', need: 'Need', cluster: 'Cluster', tier: 'Tier', note: 'Note' };
 const liveName = (lv: string) => (lv === 'attention' ? 'in attention' : lv);
 
-const KC = { tier: 'var(--k-tier)', cluster: 'var(--k-cluster)', need: 'var(--k-need)', tool: 'var(--k-tool)', note: 'var(--k-note)' };
+/**
+ * The swatch roles (redesign spec D11): each resolves to the colour the scene draws that kind or
+ * status in (src/meta/theme.ts SWATCH_ROLES), so a swatch matches the mark it names.
+ */
+const KC = {
+  tier: 'var(--k-tier)', cluster: 'var(--k-cluster)', need: 'var(--k-need)', tool: 'var(--k-tool)', note: 'var(--k-note)',
+  attention: 'var(--k-attention)', active: 'var(--k-active)', idle: 'var(--k-idle)', retired: 'var(--k-retired)', strike: 'var(--k-strike)',
+};
 export function glyph(name: string, size = 12): string {
   const v = (body: string) => `<svg class="glyph" width="${size}" height="${size}" viewBox="-7 -7 14 14" aria-hidden="true">${body}</svg>`;
   const icon = (d: string) => `<svg class="glyph" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
@@ -36,11 +46,11 @@ export function glyph(name: string, size = 12): string {
     case 'tool': return v(`<circle r="3.4" fill="${KC.tool}"/>`);
     case 'note': return v(`<path d="M0,-4.4L4.4,3.4L-4.4,3.4Z" fill="${KC.note}"/>`);
     case 'catalogued': return v(`<circle r="2" fill="${KC.tool}" opacity=".45"/>`);
-    case 'implemented': return v(`<circle r="2.8" fill="${KC.tool}"/><circle r="5.2" fill="none" stroke="var(--mark)" stroke-width="1.4"/>`);
-    case 'retired': return v(`<circle r="2.2" fill="${KC.tool}" opacity=".4"/><path d="M-3.4,-3.4L3.4,3.4M-3.4,3.4L3.4,-3.4" stroke="var(--mute)" stroke-width="1.4"/>`);
-    case 'attention': return v(`<path d="M0,-4.4L4.6,3.6L-4.6,3.6Z" fill="var(--flare)"/>`);
-    case 'active': return v(`<circle r="2.6" fill="var(--ink)"/>`);
-    case 'idle': return v(`<circle r="2.4" fill="none" stroke="var(--mute)" stroke-width="1.3"/>`);
+    case 'implemented': return v(`<circle r="2.8" fill="${KC.tool}"/><circle r="5.2" fill="none" stroke="${KC.tool}" stroke-width="1.4"/>`);
+    case 'retired': return v(`<circle r="2.2" fill="${KC.retired}"/><path d="M-3.4,-3.4L3.4,3.4M-3.4,3.4L3.4,-3.4" stroke="${KC.strike}" stroke-width="1.4"/>`);
+    case 'attention': return v(`<path d="M0,-4.4L4.6,3.6L-4.6,3.6Z" fill="${KC.attention}"/>`);
+    case 'active': return v(`<circle r="2.6" fill="${KC.active}"/>`);
+    case 'idle': return v(`<circle r="2.4" fill="none" stroke="${KC.idle}" stroke-width="1.3"/>`);
     case 'reset': return icon('M2.5 6a3.5 3.5 0 1 0 1-2.5M2.5 1.8v2h2');
   }
   return '';
@@ -115,8 +125,8 @@ export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolea
       <div class="col"><span class="h">Kinds</span>${LEGEND.kinds.map(li).join('')}</div>
       <div class="col"><span class="h">Status</span>${LEGEND.status.map(li).join('')}</div>
     </div>
-    <div class="g-word${g}" data-key="${esc(view.focus)}">${galaxyWord(ctx, m, view)}</div>
-    <div class="g-hint${g}">drag to turn · scroll to zoom<br>click to focus</div>`;
+    <div class="g-word hud${g}" data-key="${esc(view.focus)}">${galaxyWord(ctx, m, view)}</div>
+    <div class="g-hint hud${g}">drag to turn · scroll to zoom<br>click to focus</div>`;
 }
 
 /** The region header's meta: the counts. */
