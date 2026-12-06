@@ -81,6 +81,7 @@ const DEFINES: Readonly<Record<string, string>> = {
   EDGE_PX: f(P.edgeWidthPx.value), EDGE_HOT_PX: f(P.edgeWidthHotPx.value), EDGE_FEATHER_PX: f(P.edgeFeatherPx.value),
   EDGE_THIN_AT_PX: f(P.edgeThinAtPx.value), EDGE_FULL_AT_PX: f(P.edgeFullAtPx.value),
   GLINT: f(P.glint.value), HEART: f(P.heart.value),
+  BODY: f(P.body.front.value), BODY_BACK: f(P.body.back.value),
   FIRE_BASE: f(P.fire.base.value), FIRE_RIM: f(P.fire.rim.value), FIRE_RIM_POWER: f(P.fire.rimPower.value),
   SPARKLE: f(P.fire.sparkle.value), SPARKLE_POWER: f(P.fire.sparklePower.value),
   SPEC_KEY: f(P.specular.key.value), SPEC_KEY_POWER: f(P.specular.keyPower.value), SPEC_FILL: f(P.specular.fill.value),
@@ -179,13 +180,14 @@ const fragmentShader = /* glsl */ `
     #ifdef BACK_PASS
       // the interior: dark, tinted, and in a lit gem a heart of fire on the far facets that face the eye
       float alpha = BACK_ALPHA;
-      vec3 col = mix(interior, tint, FACE_MIX) * faceEmit * level;
+      vec3 col = mix(interior, tint, FACE_MIX) * (BODY_BACK * level) + tint * faceEmit * level;
       col += lit * uFire * (GLINT * HEART) * facing * facing * h;
     #else
       // dark glass: the interior face-on, the gem's tint toward the rim, which also catches the light
       float alpha = FRONT_ALPHA;
-      vec3 col = mix(interior, tint, FACE_MIX + FACE_MIX_FRESNEL * fres) * faceEmit * level;
-      col += tint * faceEmit * (FRESNEL * fres);
+      // the glass's own colour, shaded facet by facet, and the little light the stone gives off
+      vec3 col = mix(interior, tint, FACE_MIX + FACE_MIX_FRESNEL * fres) * (BODY * level);
+      col += tint * faceEmit * (level + FRESNEL * fres);
       // a lit gem's inner fire, strongest at the facets turned away from the eye
       col += lit * uFire * GLINT * (FIRE_BASE + FIRE_RIM * pow(1.0 - facing, FIRE_RIM_POWER)) * h;
       // hard glints from the key and, on the high tier, the fill: capped, and in the fire's colour
@@ -325,8 +327,10 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   group.name = 'l4-cluster-cartouche';
   group.add(mesh, back);
 
-  let painted: Theme = props.theme;
-  const setTheme = (theme: Theme) => {
+  let painted: Theme = look.sceneTheme;
+  // the 3D scene is painted in the look's scene theme whatever the page's theme (spec D11)
+  const setTheme = (_theme: Theme) => {
+    const theme = look.sceneTheme;
     painted = theme;
     const C = own.colours;
     uniforms.uFace.value.copy(look.colour(theme, C.faceLit));

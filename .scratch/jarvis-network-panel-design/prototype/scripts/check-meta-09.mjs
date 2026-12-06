@@ -101,10 +101,11 @@ try {
   const d1 = await visit('state=day1', async (page) => { day1 = await page.evaluate(() => window.metaPanel.lit('L4.1')); });
   verdict(clean(d1) && day1.length === 0, `on day 1 (nothing implemented) no cartouche is lit (${day1.length})`);
 
-  // One draw call.
+  // One instanced geometry, drawn twice (redesign spec D1's first exception and D7: the gem's back-face
+  // pass, then its front faces): two objects, two draw calls; the pick is still the one front mesh.
   const cartoucheAsset = m.assets.find((a) => a.code === 'L4.1');
-  verdict(cartoucheAsset.objects === 1 && m.picks.length === 1 && m.picks[0].ids === expectedTiles.length,
-    `L4.1 is one instanced mesh ("${m.picks[0]?.name}") answering for ${m.picks[0]?.ids} clusters: one draw call`);
+  verdict(cartoucheAsset.objects === 2 && m.picks.length === 1 && m.picks[0].ids === expectedTiles.length,
+    `L4.1 is one instanced gem geometry drawn in two passes (${cartoucheAsset.objects} objects), its front mesh ("${m.picks[0]?.name}") the one pick target, answering for ${m.picks[0]?.ids} clusters: two draw calls`);
 
   // L4.2 on the plane, both clear of the centre.
   verdict(Math.abs(m.arcHeights.max) <= 1e-6 && Math.abs(m.arcHeights.min) <= 1e-6 && m.arcHeights.vertices > 0, `L4.2's bands lie on y = 0 (${m.arcHeights.vertices} vertices)`);

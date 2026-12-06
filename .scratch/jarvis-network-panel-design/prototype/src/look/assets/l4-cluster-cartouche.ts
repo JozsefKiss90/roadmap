@@ -24,13 +24,12 @@ export default defineAssetLook({
     /** D6 M04: the face's alpha in each pass; a facet edge is opaque. */
     alpha: { front: p(0.62, 0.5, 0.8), back: p(0.4, 0.2, 0.5), edge: p(1) },
     emission: {
-      /** D7.5: a lit face, and an unlit one. */
-      faceLit: emit('faint', p(0.7, 0.3, 1.0)),
+      /** D7.5: the light a lit face gives off, and an unlit one. Low: the face is dark glass, the edge carries the light. */
+      faceLit: emit('faint', p(0.32, 0.3, 1.0)),
       faceUnlit: emit('faint', p(0.15)),
       /**
-       * D7.4, D12 rank 3: the lit edge. The top of M04's range: its index is 0.60 (D12 asks 0.55 to
-       * 0.85; the default 0.55 gives 0.41), and it is the only part of the range whose edge clears
-       * the bloom's luminance threshold (D13: 0.62), so the only part where a lit gem blooms at all.
+       * D7.4, D12 rank 3: the lit edge, near the top of M04's range: its index is 0.58 (D12 asks
+       * 0.55 to 0.85; the default 0.55 gives 0.42, the range's top 0.61).
        */
       edgeLit: emit('neon', p(0.76, 0.35, 0.8)),
       edgeUnlit: emit('glow', p(0.35)),
@@ -38,13 +37,23 @@ export default defineAssetLook({
     /** D6 M04: the rim's Fresnel term. */
     fresnel: { strength: p(0.6, 0.3, 0.9), power: p(2.5, 1.5, 4) },
     /** D7.1: the back pass draws its facet edges at this share of the front's. */
-    backEdge: p(0.4, 0.25, 0.6),
+    backEdge: p(0.3, 0.25, 0.6),
     /** D7.2: face colour is mix(interior, faceTint, faceMix + faceMixFresnel · fresnel). */
     faceMix: p(0.35),
     faceMixFresnel: p(0.65),
-    /** D7.2: the facet edge's width in CSS px, constant on screen; and its width when hovered or focused. */
-    edgeWidthPx: p(0.9, 0.6, 1.4),
-    edgeWidthHotPx: p(1.4, 0.6, 1.4),
+    /**
+     * How much of that face colour the glass shows, in each pass: the gem's body. The face is dark
+     * glass seen against the void, not a lamp: its colour is the stone's own, held well under the
+     * palette's, and the emission above is added to it.
+     */
+    body: { front: p(0.27), back: p(0.26) },
+    /**
+     * D7.2: the facet edge's width in CSS px, constant on screen; and its width when hovered or
+     * focused. Toward the fine end of the range: at the rest camera a gem is some 35 px across and
+     * its 49 facets a few px each, and a wider line leaves no face between the edges.
+     */
+    edgeWidthPx: p(0.7, 0.6, 1.4),
+    edgeWidthHotPx: p(1.1, 0.6, 1.4),
     /** The antialiasing feather beyond the edge's core, in px. */
     edgeFeatherPx: p(0.75),
     /**
@@ -92,6 +101,6 @@ export default defineAssetLook({
   notes: [
     'Owner decision O1, taken provisionally as the spec recommends: the opaque v2 gem gives way to D7 as v3.',
     'gemEdge and gemGlint are no longer colour roles of the gem: edges are gemEdgeTrue and gemEdgeTrueUnlit, every glint is gemFire.',
-    'alphaToCoverage is off: on a blended translucent face it turns alpha into sample coverage as well, so the face is thinned twice and dithers; the edges are antialiased by fwidth alone.',
+    'alphaToCoverage is off. Tried under MSAA 4 on the asset page: on a blended translucent face it turns alpha into sample coverage as well, so the faces are thinned a second time (they came out darker and more see-through, the body was lost) and the edges gained nothing over fwidth antialiasing, which is used alone.',
   ],
 });

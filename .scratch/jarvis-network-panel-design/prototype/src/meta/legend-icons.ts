@@ -55,11 +55,11 @@ const star = (status: 0 | 1 | 2, extra: Record<string, unknown> = {}) => ({ star
 const live = (kind: 'attention' | 'active' | 'idle', code: 1 | 2 | 3) => ({ stars: [{ id: ID, a: 0, r: 0, spread: 0, standing: true, status: 1, live: code }], kinds: [kind], withStars: true });
 
 /**
- * The two-pass gem (L5.3, spec D7) draws its facet edges at a width in CSS pixels. This renderer's
- * pixel ratio is 1 and the legend shows each cell smaller than it is drawn, so the gem is told the
- * cell's real ratio: device pixels drawn per CSS pixel shown.
+ * The two-pass gem (L5.3, spec D7) draws its facet edges at a width in pixels. This renderer's pixel
+ * ratio is 1 and the legend shows each cell smaller than it is drawn, so the gem is told the ratio
+ * its look file chooses for this cell (src/look/assets/l5-cluster-icon.ts).
  */
-const GEM_PIXEL_SCALE = clusterIconLook.params.legendCellPx.value / clusterIconLook.params.legendShownPx.value;
+const GEM_PIXEL_SCALE = clusterIconLook.params.legendEdgeScale.value;
 
 const RECIPES: Readonly<Record<string, Recipe>> = {
   'L5.1': { factory: 'L5.1', draws: ['L5.1', 'L6.1'], props: star(1), node: { status: 1, live: 0 }, elev: 0.3 },

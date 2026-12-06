@@ -4,7 +4,7 @@
  * src/look/assets/l4-cluster-cartouche.ts; only what is the icon's own is here.
  */
 import { defineAssetLook } from '../materials.ts';
-import { g } from '../param.ts';
+import { g, p } from '../param.ts';
 import gem from './l4-cluster-cartouche.ts';
 
 export default defineAssetLook({
@@ -14,13 +14,19 @@ export default defineAssetLook({
   colours: { ...gem.colours },
   params: {
     /**
-     * The legend draws each icon into a cell of this many device px and shows it at this many CSS
-     * px (src/meta/legend-icons.ts ICON_CELL, src/meta/meta.css .icon), with a renderer whose own
-     * pixel ratio is 1: the cell over the shown size is the pixel ratio the gem's screen-space edge
-     * is drawn for there. Both kept.
+     * The legend draws each icon into a cell of `legendCellPx` device px and shows it at
+     * `legendShownPx` CSS px (src/meta/legend-icons.ts ICON_CELL, src/meta/meta.css .icon), with a
+     * renderer whose own pixel ratio is 1. Both kept.
      */
     legendCellPx: g(48),
     legendShownPx: g(18),
+    /**
+     * Framebuffer px per px of edge width that the gem is told there. The cell's real ratio (the
+     * cell over the shown size, 2.67) would hold the edge at its full CSS width, which on a gem a
+     * dozen CSS px across leaves no face: the icon turns into a pink blob. At this share the facet
+     * edges stay lines and the dark faces stay between them once the cell is scaled down.
+     */
+    legendEdgeScale: p(1.25),
   },
   notes: ['Every other number is L4.1\'s (l4-cluster-cartouche.ts): the icon is that factory given one tile.'],
 });
