@@ -51,6 +51,10 @@ const PLANE = 0.005;
 const TILE = valueOf(ringsLook.params.tile), SPECK_Y = valueOf(haloLook.params.y), JITTER = valueOf(haloLook.params.jitterY) / 2 + 1e-6;
 const TURN_S = valueOf(haloLook.params.turnPeriodS);
 const WATCH_MS = 800;
+/** The panel's cap on a frame's dt, seconds (panel.ts: Math.min(clock.getDelta(), 0.1)). */
+const DT_CAP_S = 0.1;
+/** How far the halo's measured turn rate may sit from the look's (turnPeriodS). */
+const TURN_TOLERANCE = 0.1;
 
 const browser = await launchBrowser();
 /** Opens a built meta page, waits for ready and rest, runs `inspect`, and closes it. */
@@ -157,23 +161,34 @@ try {
   }
 
   // ---------- the halo turns slowly, and stands still under reduced motion ----------
+  // Read every frame: the turn and the frame's time. The panel caps each frame's dt at 0.1 s (panel.ts), so
+  // on a slow renderer the halo's own clock runs behind the wall clock; the turn it should have made is
+  // the look's rate times the summed capped frame times, and the measured turn must match it within
+  // TURN_TOLERANCE (ticket 40 review: tied to the look value, not "under twice it").
   const turn = async (reducedMotion) => {
     let seen = null;
     const opened = await visit(TEST, '', async (page) => {
-      seen = await page.evaluate(async (ms) => {
+      seen = await page.evaluate((ms) => new Promise((done) => {
         const read = () => window.metaPanel.look('L3.2').facts.turn;
-        const before = read();
-        await new Promise((r) => setTimeout(r, ms));
-        return { before, after: read() };
-      }, WATCH_MS);
+        const samples = [];
+        const step = (t) => {
+          samples.push({ t, turn: read() });
+          if (t - samples[0].t >= ms) done(samples);
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }), WATCH_MS);
     }, { reducedMotion });
-    return { ...seen, clean: clean(opened) };
+    const first = seen[0], last = seen[seen.length - 1];
+    const panelS = seen.reduce((sum, x, i) => (i === 0 ? 0 : sum + Math.min((x.t - seen[i - 1].t) / 1000, DT_CAP_S)), 0);
+    return { before: first.turn, after: last.turn, panelS, frames: seen.length - 1, clean: clean(opened) };
   };
   const still = await turn('reduce');
   verdict(still.clean && typeof still.before === 'number' && still.after === still.before, `reduced motion: the halo stands still (turn ${still.before} → ${still.after} over ${WATCH_MS} ms)`);
   const moving = await turn('no-preference');
-  const rate = Math.abs((moving.after ?? NaN) - (moving.before ?? NaN)) / (WATCH_MS / 1000), want = (Math.PI * 2) / TURN_S;
-  verdict(moving.clean && rate > 0 && rate < 2 * want, `full motion: the halo turns slowly (about ${rate.toFixed(4)} rad/s; one turn in ${TURN_S} s is ${want.toFixed(4)})`);
+  const want = (Math.PI * 2) / TURN_S, turned = Math.abs((moving.after ?? NaN) - (moving.before ?? NaN)), rate = turned / moving.panelS;
+  verdict(moving.clean && Math.abs(rate / want - 1) <= TURN_TOLERANCE && rate < 0.05,
+    `full motion: the halo turns at the look's rate, one turn in ${TURN_S} s (${want.toFixed(5)} rad/s): measured ${rate.toFixed(5)} rad/s over ${moving.frames} frames, ${moving.panelS.toFixed(3)} s of the panel's clock (within ${(TURN_TOLERANCE * 100).toFixed(0)} %; the old creep bound 0.05 rad/s holds too)`);
 
   // ---------- the shipped page ----------
   console.log('The shipped page (as the registry says)');

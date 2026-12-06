@@ -30,6 +30,8 @@ import dialLook from '../src/look/assets/l2-sigil-ring.ts';
 import { valueOf } from '../src/look/index.ts';
 
 const BLOCK = valueOf(dialLook.params.block), HOT_TILE = valueOf(borderLook.params.hotSize);
+/** How many hover samples must be caught mid-ease to prove an ease rather than a jump (the old sweep row's count). */
+const EASED_SAMPLES = 3;
 
 const IDS = ['l2-tier-plate', 'l2-meander-border', 'l2-sigil-ring'];
 const CODES = ['L2.1', 'L2.2', 'L2.3'];
@@ -195,8 +197,15 @@ try {
         sweeps.push(await page.evaluate(() => window.metaPanel.assetState('L2.3').bars.T2.light));
       }
     }
-    const rising = sweeps.filter((x, i) => i > 0 && x > sweeps[i - 1]);
-    verdict(!!at && sweeps[0] > 0 && rising.length >= 1 && sweeps.every((x, i) => i === 0 || x >= sweeps[i - 1]), `hovering T2 eases its dial bar's light in over frames (${sweeps.map((x) => x.toFixed(2)).join(' ')})`);
+    // the light it settles at, read once the ease is long over (well past L2.1's settle time)
+    await page.waitForTimeout(1000);
+    const settled = at ? await page.evaluate(() => window.metaPanel.assetState('L2.3').bars.T2.light) : 0;
+    // easing, not a jump: at least EASED_SAMPLES samples caught mid-way (above 0, short of the settled light)
+    // and moved since the sample before, never turning back (ticket 40 review: the old check's ">= 3 moved
+    // frames", restored)
+    const moved = sweeps.filter((x, i) => x > 0 && x < settled && (i === 0 || x > sweeps[i - 1]));
+    verdict(!!at && settled > 0 && moved.length >= EASED_SAMPLES && sweeps.every((x, i) => i === 0 || x >= sweeps[i - 1]),
+      `hovering T2 eases its dial bar's light in over frames: ${moved.length} of ${sweeps.length} samples moved mid-ease (at least ${EASED_SAMPLES}), settling at ${settled.toFixed(4)} (${sweeps.map((x) => x.toFixed(4)).join(' ')})`);
     verdict(clean(moving), `full motion runs with no console error${clean(moving) ? '' : `: ${dirt(moving)}`}`);
   } finally {
     await moving.context.close();

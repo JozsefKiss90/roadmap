@@ -62,6 +62,8 @@ if (!process.argv.includes('--no-build')) {
 const QUICK = process.argv.includes('--quick');
 const CAPTURE = process.argv.includes('--capture');
 const W = 808, H = 640;
+/** How long a stopped drift must be seen to hold (the check's window before ticket 40). */
+const HOLD_MS = 800;
 const DEG = 180 / Math.PI;
 let failed = 0;
 function verdict(ok, what) {
@@ -302,24 +304,27 @@ try {
       await p.waitForFunction(() => window.metaPanel.motion().drift.drifting, null, { timeout: 10_000 });
       await act();
       await frame(p);
-      // read the hold inside the page, every frame for 800 ms, keeping the last frame before the delay
+      // read the hold inside the page, every frame for HOLD_MS, keeping the last frame before the delay
       // runs out: on a slow renderer (SwiftShader draws this build at about 6 fps) the round trips alone
-      // can outlast the 1.5 s test delay, and the drift then rightly starts again (ticket 40)
-      const seen = await p.evaluate(() => new Promise((done) => {
+      // can outlast the 1.5 s test delay, and the drift then rightly starts again (ticket 40). The verdict
+      // below requires the whole HOLD_MS to have been watched.
+      const seen = await p.evaluate((holdMs) => new Promise((done) => {
         const y1 = window.metaPanel.motion().drift, t0 = performance.now();
         let y2 = y1;
         const step = () => {
           const now = performance.now(), d = window.metaPanel.motion().drift;
           if (now < y1.startsAt) y2 = d;
-          if (now - t0 >= 800 || now >= y1.startsAt) done({ y1, y2, watched: Math.min(now, y1.startsAt) - t0 });
+          if (now - t0 >= holdMs || now >= y1.startsAt) done({ y1, y2, watched: Math.min(now, y1.startsAt) - t0 });
           else requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
-      }));
+      }), HOLD_MS);
       const { y1, y2 } = seen;
       stops[name] = { held: Math.abs(y2.yaw - y1.yaw) < 1e-9, drifting: y2.drifting || y1.drifting, watched: seen.watched };
     }
-    verdict(Object.values(stops).every((s) => s.held && !s.drifting), `pointer, wheel and key input each stop it where it is (${Object.entries(stops).map(([k, s]) => `${k}: held ${s.held} over ${s.watched.toFixed(0)} ms`).join(', ')})`);
+    // the hold must be watched for the old window (HOLD_MS, 800 ms) before the delay runs out: a watch cut
+    // short by the restarting drift proves nothing about the hold (ticket 40 review: restored strength)
+    verdict(Object.values(stops).every((s) => s.held && !s.drifting && s.watched >= HOLD_MS), `pointer, wheel and key input each stop it where it is, held for at least ${HOLD_MS} ms (${Object.entries(stops).map(([k, s]) => `${k}: held ${s.held} over ${s.watched.toFixed(0)} ms`).join(', ')})`);
 
     // after a drift: a tier flight still faces its wedge, and picking still finds a star
     await p.waitForFunction(() => window.metaPanel.motion().drift.drifting, null, { timeout: 10_000 });
@@ -332,8 +337,10 @@ try {
       }
       return null;
     });
-    // force: the label turns with the drifting disc, so it is never "stable" by Playwright's measure on a
-    // slow renderer; the click is still a real pointer press at the label's place (ticket 40)
+    // force is needed: the label turns with the drifting disc, so Playwright's stability check (the same box
+    // on two consecutive frames) never passes while the drift runs; without it this click times out after
+    // 30 s (ticket 40 review: tried without force on SwiftShader, TimeoutError "element is not stable").
+    // The click is still a real pointer press at the label's place.
     await p.locator('.g-label[data-focus="T5"]').click({ force: true });
     await p.waitForFunction(() => !window.metaPanel.state().tweening);
     const after = await p.evaluate(() => ({ az: window.metaPanel.state().camera.azimuth, yaw: window.metaPanel.motion().drift.yaw }));

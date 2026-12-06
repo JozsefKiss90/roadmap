@@ -7,15 +7,19 @@
  *      version (it then follows the tier); with neither approved, no composer runs;
  *   2. the test build (every built asset and L9.1, L9.2 treated as approved), high tier: the composer
  *      runs bloom and the grade; the bloom source pass sees only the bloom layer (its camera layer
- *      mask); every object on that layer belongs to the D5 members: L4.1's lit edges, L5, L6 or L7, L0.4's
- *      packet, L1.4's stacks and L2.3's lit dial blocks (were: L1's glows and L2.3's ignited glyphs); no
- *      structure, ring, tile or label is on it; at rest no dial bar is lit (were: the sigil glyphs unlit);
+ *      mask); every object on that layer belongs to exactly D5's members: implemented voxels and their
+ *      outlines (L5.1, L6.1), lit crystal edges and nodes (L4.1) and the semantic liveness marks (L6.6 to
+ *      L6.8). L1.4's stacks and L2.3's lit dial blocks, which D5's text also names, are left out: they are
+ *      off the bloom as built from the frame, the D5 correction put to the owner (report Q3). L0.4's packet
+ *      and L7 are not D5 members and are not allowed (ticket 40 review; were: L1's glows, L2.3's ignited
+ *      glyphs, then all of L5, L6 and L7, L0.4, L1.4 and L2.3); no structure, ring, tile or label is on it;
+ *      at rest no dial bar is lit (were: the sigil glyphs unlit);
  *   3. the grade is barely perceptible (its settings; scanlines at 0 since spec revision 3, D5) and static: under reduced motion nothing in
  *      it changes and the panel draws no frame while at rest;
  *   4. the low tier (#tier=low): no composer, no bloom, no grade, every composed asset was last given
  *      tier "low", and the tier-dependent assets show their low variants, in full motion: L0.4's packet
- *      shows for a glide on the high tier and never on the low one, and L4.1's glint stays off on the low
- *      tier (were: star shells, nebula veils and fog cards, which went with L0.2, L0.3 and L1.2, removed
+ *      shows for a glide on the high tier and never on the low one, and L4.1's glint shows on the high tier
+ *      and stays off on the low one over the same watch (were: star shells, nebula veils and fog cards, which went with L0.2, L0.3 and L1.2, removed
  *      by spec revision 3, D2, and the uDetail uniforms, which no redrawn asset has; ticket 40); switching the fragment
  *      between tiers switches live; the fragment keeps the tier when a control is pressed;
  *   5. the asset preview page blooms the bloom layer only (l3-orbit-halos has nothing on it);
@@ -43,7 +47,11 @@ if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build.mjs', 'l5-tool-star'], { cwd: prototypeDir, stdio: 'inherit' });
 }
 const W = 1440, H = 900;
-const BLOOM_CODES = /^(L0\.4|L1\.[14]|L2\.3|L4\.1|L5\.\d|L6\.\d|L7\.\d)$/;
+// Exactly D5's members (spec revision 3): implemented voxels and their outlines (L5.1, L6.1), lit crystal
+// edges and nodes (L4.1), the semantic liveness marks (L6.6, L6.7, L6.8). D5 also names the lit dial blocks
+// (L2.3) and tier stacks (L1.4); ticket 34 built them off the bloom from the frame, and that D5 correction is
+// owner question Q3, so they are not allowed here.
+const BLOOM_CODES = /^(L4\.1|L5\.1|L6\.[1678])$/;
 // Redesign (spec D13, "Emissive isolation"): the gem (L4.1) may join the bloom layer, with its edges alone
 // (a partial member, never its back pass). These never bloom: the rest of the structure, the environment
 // but L0.4's streak, the fog and the floor, the targeting marks.
@@ -128,18 +136,18 @@ try {
   for (const m of fx.bloom.members) (byCode[m.code ?? '?'] ??= []).push(m.name);
   const codes = Object.keys(byCode).sort();
   verdict(codes.length > 0 && codes.every((c) => BLOOM_CODES.test(c)),
-    `every object on the bloom layer is a D5 member (L4.1's lit edges, L5, L6, L7, L0.4's packet, L1.4's stacks, L2.3's lit blocks): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
+    `every object on the bloom layer is a D5 member (L5.1 and L6.1 implemented voxels and outlines, L4.1's lit edges and nodes, L6.6 to L6.8 liveness marks): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
   const structure = high.three.filter((c) => STRUCTURE.test(c));
   verdict(structure.every((c) => !byCode[c]), `no structure is on the bloom layer: ${structure.join(', ')} have no object there`);
   const never = high.three.filter((c) => NEVER.test(c));
-  verdict(never.length > 0 && never.every((c) => !byCode[c]), `the never-bloom list holds (spec D13): ${never.join(', ')} have no object on the bloom layer`);
+  verdict(never.length > 0 && never.every((c) => !byCode[c]), `the never-bloom list holds (spec D5): ${never.join(', ')} have no object on the bloom layer`);
   const gem = fx.bloom.members.filter((m) => PARTIAL_ONLY.includes(m.code));
   verdict(gem.every((m) => m.partial && m.pass !== 'back'),
     `${PARTIAL_ONLY.join(', ')} is on the bloom layer only as a partial member, never with its back pass: ${gem.length ? gem.map((m) => `${m.name || m.type} partial ${m.partial}, pass ${m.pass ?? 'host'}`).join('; ') : 'no object there (v2, before the gem edges join)'}`);
   const set = fx.bloom.settings, d13 = bloomLook.params;
   const inside = (pair, v) => v >= pair.proposed.min && v <= pair.proposed.max;
   verdict(!!set && inside(d13.intensity, set.intensity) && inside(d13.threshold, set.threshold) && inside(d13.smoothing, set.smoothing) && inside(d13.blurRadius, set.blurRadius) && inside(d13.sourceScale, set.sourceScale) && set.blurLevels === d13.blurLevels.value,
-    `the bloom draws inside spec D13's ranges: ${set ? `intensity ${set.intensity}, threshold ${set.threshold}, smoothing ${set.smoothing}, blur radius ${set.blurRadius} over ${set.blurLevels} levels, source at ${set.sourceScale} of the frame` : 'no settings'}`);
+    `the bloom draws inside its look file's ranges (src/look/assets/l9-selective-bloom.ts): ${set ? `intensity ${set.intensity}, threshold ${set.threshold}, smoothing ${set.smoothing}, blur radius ${set.blurRadius} over ${set.blurLevels} levels, source at ${set.sourceScale} of the frame` : 'no settings'}`);
   verdict(high.labels > 0 && high.labelsInCanvas === 0, `labels are HTML over the canvas (${high.labels} tier labels), never drawn into the bloom source`);
   verdict(Object.values(high.dial.bars).every((b) => b.light === 0), 'at rest no dial bar is tier-lit (L2.3): only a hovered or focused tier lights its blocks ([designed: 34])');
 
@@ -172,8 +180,8 @@ try {
   const notLow = low.three.filter((c) => low.fx.received[c] !== 'low');
   verdict(low.three.length > 0 && notLow.length === 0, `every composed 3D asset (${low.three.length}) was last given tier "low"${notLow.length ? `; not: ${notLow.join(', ')}` : ''}`);
   const lv = low.v, hv = highV;
-  verdict(hv.packet === true && lv.packet === false && lv.glint === false,
-    `low variants, full motion: L0.4's packet shows for a glide on the high tier (${hv.packet}) and not on the low one (${lv.packet}); L4.1's glint stays off on the low tier (${lv.glint}; high tier over the same watch: ${hv.glint})`);
+  verdict(hv.packet === true && lv.packet === false && hv.glint === true && lv.glint === false,
+    `low variants, full motion: L0.4's packet shows for a glide on the high tier (${hv.packet}) and not on the low one (${lv.packet}); L4.1's glint shows on the high tier (${hv.glint}) and stays off on the low one (${lv.glint}) over the same 1.5 s watch`);
 
   let live = null;
   const sw = await visit('meta.approve-test', '', async (page) => {

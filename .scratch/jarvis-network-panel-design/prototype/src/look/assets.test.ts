@@ -84,7 +84,7 @@ test('l9-selective-bloom: today\'s values are v1\'s, which the look still hands 
   assert.equal(params.composerMsaa.value, 4);
 });
 
-test('l9-selective-bloom: the ranges are D13\'s, and the retuned values (ticket 40, against the frame) sit inside them', () => {
+test('l9-selective-bloom: the ranges are the look file\'s (spec revision 2\'s D13 table), and the retuned values (ticket 40, against the frame) sit inside them', () => {
   const { params } = bloom;
   // Spec revision 3 pins no [P] number: only the ranges an agent may tune in without the owner.
   const range = (each: (typeof params)['intensity']) => [each.today.value, each.proposed.min, each.proposed.max];
@@ -97,7 +97,7 @@ test('l9-selective-bloom: the ranges are D13\'s, and the retuned values (ticket 
   for (const each of [params.intensity, params.threshold, params.smoothing, params.sourceScale, params.blurRadius]) assert.ok(inRange(each) && valueOf(each) === each.proposed.value);
 });
 
-test('l9-scanline-grade: the effect\'s GRADE is the look\'s values, today\'s are v1\'s, the ranges are D13\'s, and the scanlines are 0 (D5)', () => {
+test('l9-scanline-grade: the effect\'s GRADE is the look\'s values, today\'s are v1\'s, the ranges are the look file\'s (spec revision 2\'s D13 table), and the scanlines are 0 (D5)', () => {
   const { params } = grade;
   assert.deepEqual({ scan: valueOf(params.scan), period: params.period.value, fringe: valueOf(params.fringe), vignette: valueOf(params.vignette) }, { ...GRADE });
   assert.deepEqual([todayOf(params.scan), todayOf(params.fringe), todayOf(params.vignette)], [0.045, 0.0016, 0.16]);
@@ -109,4 +109,12 @@ test('l9-scanline-grade: the effect\'s GRADE is the look\'s values, today\'s are
   for (const each of [params.scan, params.fringe, params.vignette]) assert.ok(inRange(each));
   assert.equal(params.period.grounded, true, 'the period is fixed');
   assert.deepEqual(grade.fixed, { static: true });
+});
+
+test('l9-scanline-grade: the scanlines are pinned at 0 (D5: "Scanlines stay at 0"), in the look file and in what the effect draws', () => {
+  const { scan } = grade.params;
+  // D5 is a ruling, not a [P] default: unlike the ranges above, the value itself is pinned.
+  assert.equal(scan.proposed.value, 0, 'the look file proposes 0');
+  assert.equal(valueOf(scan), 0, 'the look hands out 0');
+  assert.equal(GRADE.scan, 0, 'the effect draws 0');
 });
