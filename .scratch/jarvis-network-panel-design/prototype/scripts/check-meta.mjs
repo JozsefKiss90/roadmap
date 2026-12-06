@@ -12,7 +12,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { REGISTRY } from '../src/registry.ts';
-import { builtPathOf, launchBrowser, openAsset, prototypeDir, viewportOf } from './page.mjs';
+import { builtPathOf, frame, launchBrowser, openAsset, prototypeDir, viewportOf } from './page.mjs';
 import { COMPOSITION } from '../src/meta/compose.ts';
 import { expectedMode } from './expected.mjs';
 import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/crystal.ts';
@@ -55,7 +55,6 @@ const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
 const rest = (page) => page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 10_000 });
 /** Waits for two drawn frames, so the scene reflects the last change. */
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const canvasBox = async (page) => page.locator('.galaxy canvas').boundingBox();
 
 try {

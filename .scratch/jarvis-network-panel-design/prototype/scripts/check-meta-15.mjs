@@ -18,7 +18,7 @@
  * Usage, from the prototype folder: node scripts/check-meta-15.mjs [--no-build]
  */
 import { execFileSync } from 'node:child_process';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 
 if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build-meta.mjs'], { cwd: prototypeDir, stdio: 'inherit' });
@@ -45,7 +45,6 @@ async function visit(fragment, inspect, reducedMotion = 'reduce') {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const rest = (page) => page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 10_000 });
 
 /** The star nearest one side of the canvas that picks as itself and is not under an overlay. */

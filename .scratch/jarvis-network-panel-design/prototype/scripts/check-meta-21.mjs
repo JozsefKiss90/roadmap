@@ -63,7 +63,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { allIds } from './ids-21.mjs';
-import { LAYOUT_WIDTH, launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, LAYOUT_WIDTH, openAsset, prototypeDir } from './page.mjs';
 
 const SECTIONS = path.join(prototypeDir, 'scripts', 'check-21');
 const BASELINE = path.join(prototypeDir, 'captures', 'redesign-21', 'baseline.json');
@@ -87,8 +87,6 @@ function verdict(ok, what) {
   if (!ok) failed += 1;
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${what}`);
 }
-/** @param {import('playwright').Page} page */
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const isMeta = (/** @type {string} */ id) => id === 'meta' || id === 'meta.approve-test';
 
 const browser = await launchBrowser();

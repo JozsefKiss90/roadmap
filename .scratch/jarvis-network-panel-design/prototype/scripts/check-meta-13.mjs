@@ -21,7 +21,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { record } from './expected.mjs';
 import { servedArcsOf } from '../src/assets/l7-serve-arcs/arcs.ts';
 
@@ -71,7 +71,6 @@ async function visit(fragment, inspect, reducedMotion = 'reduce') {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 async function focusOn(page, id) {
   await page.evaluate((x) => { location.hash = x ? `focus=${encodeURIComponent(x)}` : ''; }, id);
   await page.waitForFunction((x) => (window.metaPanel.state().focusId ?? '') === x, id, { timeout: 5000 });

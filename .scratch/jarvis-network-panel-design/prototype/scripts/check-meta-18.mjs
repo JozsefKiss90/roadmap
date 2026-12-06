@@ -33,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { launchBrowser, builtPathOf, prototypeDir } from './page.mjs';
+import { builtPathOf, frame, launchBrowser, prototypeDir } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
 import { valueOf } from '../src/look/index.ts';
 import voidLook from '../src/look/assets/l0-void-backdrop.ts';
@@ -70,7 +70,6 @@ function verdict(ok, what) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const shortTurn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /**

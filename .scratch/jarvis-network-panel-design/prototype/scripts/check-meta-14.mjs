@@ -22,7 +22,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { galaxyLayout, polar, RADII } from '../src/layout/index.ts';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { record } from './expected.mjs';
 
 const IDS = ['l8-hover-reticle', 'l8-focus-halo'];
@@ -48,7 +48,6 @@ async function visit(fragment, inspect, reducedMotion = 'reduce') {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 
 const TIERS = new Set(mock.tiers.map((t) => t.id));
 const CLUSTERS = new Set(mock.clusters.map((c) => c.id));

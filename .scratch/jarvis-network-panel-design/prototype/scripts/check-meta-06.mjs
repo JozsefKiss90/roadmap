@@ -23,7 +23,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { expectedMode, record } from './expected.mjs';
 import { RADII } from '../src/layout/index.ts';
 
@@ -48,7 +48,6 @@ function verdict(ok, what) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
 const browser = await launchBrowser();

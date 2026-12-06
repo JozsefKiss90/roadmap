@@ -33,7 +33,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { look } from '../src/look/index.ts';
-import { prototypeDir } from './page.mjs';
+import { frame, prototypeDir } from './page.mjs';
 import {
   approveIds, buildTestMeta, GPU_ARGS, headCommit, launchOnGpu, option, OUT, refuseLayoutMode, rel, sha256, SOFTWARE, sourcesLastChangedAt, TEST_META, uncommittedSources,
 } from './redesign-21.mjs';
@@ -236,7 +236,7 @@ async function restTotals(browser, tier) {
     opened = await open(browser, { fragment, dpr: 1, reducedMotion: 'reduce' });
     if (!await atRest(opened.page)) return { ...run, measured: false, reason: 'the panel did not come to rest within 30 s', totals: null, drawCalls: null };
     // under reduced motion the page draws on demand: two frames on, what it reports is the settled scene
-    await opened.page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))));
+    await frame(opened.page);
     const seen = await opened.page.evaluate(read, { canvas: SCENE_CANVAS, region: REGION });
     return { ...run, measured: !seen.totals.error, ...(seen.totals.error ? { reason: seen.totals.error } : {}), renderer: seen.renderer, canvas: seen.canvas, totals: seen.totals.value, ...drawCallsOf(seen.totals.value) };
   } catch (error) {

@@ -31,7 +31,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { look } from '../src/look/index.ts';
 import bloomLook from '../src/look/assets/l9-selective-bloom.ts';
-import { launchBrowser, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
 
 const BUILT = readdirSync(path.join(prototypeDir, 'src', 'assets'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -57,7 +57,6 @@ function verdict(ok, what) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const ms = (v) => (v === null || v === undefined ? 'n/a' : `${v.toFixed(1)} ms`);
 
 const browser = await launchBrowser();

@@ -97,7 +97,12 @@ export async function openAsset(browser, id, { fragment = '', width = 1280, heig
   }
 }
 
-/** Lets the page draw two more frames, so a screenshot shows the settled state. */
+/**
+ * Lets the page draw two more frames (the double-requestAnimationFrame wait), so a screenshot or a read
+ * shows the settled state. The one definition: the check scripts import it as `frame`.
+ */
 export async function settle(/** @type {import('playwright').Page} */ page) {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))));
 }
+/** The double-frame wait under the name the check scripts use (the same function as settle). */
+export const frame = settle;

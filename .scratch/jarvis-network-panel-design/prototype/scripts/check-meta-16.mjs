@@ -19,7 +19,7 @@
 import { execFileSync } from 'node:child_process';
 import mock from '../src/data/mock.json' with { type: 'json' };
 import { DEMO_NOTE_IDS } from '../src/assets/l5-free-note/demo.ts';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { iconDraws } from '../src/meta/legend-icons.ts';
 import { resolveMode } from '../src/meta/compose.ts';
 import { resolveAsset } from '../src/registry.ts';
@@ -49,7 +49,6 @@ async function visit(id, fragment, reducedMotion, inspect) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const same = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 // ---------- what each entry names, worked out from the mock data (independently of the page) ----------

@@ -23,7 +23,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { LIFT } from '../src/layout/index.ts';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { record } from './expected.mjs';
 
 const IDS = ['l5-tool-star', 'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired'];
@@ -49,7 +49,6 @@ async function visit(fragment, inspect) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 
 /** Everything measured on one load, in the page. */
 const measure = (lift) => {

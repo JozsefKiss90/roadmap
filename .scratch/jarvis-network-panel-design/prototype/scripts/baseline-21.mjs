@@ -36,7 +36,7 @@ import { FINGERPRINT_SCHEME, geometryFingerprint } from '../src/fingerprint.ts';
 import { look } from '../src/look/index.ts';
 import { REGISTRY } from '../src/registry.ts';
 import { allIds } from './ids-21.mjs';
-import { LAYOUT_WIDTH, launchBrowser, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
+import { frame, launchBrowser, LAYOUT_WIDTH, openAsset, prototypeDir, REGION_SIZE } from './page.mjs';
 
 /** The commit the redesign starts from: what the baseline describes. */
 const BASE = '1f008393cd3d452f64b12c8a1997dc0de4fe71cf';
@@ -121,7 +121,6 @@ if (!argv.includes('--no-build')) {
 }
 
 // ---------- reading the pages ----------
-const frame = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))));
 const round = (/** @type {number} */ value) => Math.round(value * 1e6) / 1e6;
 const versionOf = (/** @type {string} */ name) => JSON.parse(readFileSync(path.join(prototypeDir, 'node_modules', name, 'package.json'), 'utf8')).version;
 

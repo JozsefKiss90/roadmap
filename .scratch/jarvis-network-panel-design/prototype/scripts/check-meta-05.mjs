@@ -21,7 +21,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
 import path from 'node:path';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { describe, expectedMode, record } from './expected.mjs';
 
 const IDS = ['l0-shooting-star'];
@@ -67,7 +67,7 @@ try {
   /** Starts a glide half way through (the factory's probe seam, as check-21/33), then reads whether the packet shows. */
   const glide = async (page) => {
     await page.evaluate(() => window.metaPanel.probe('L0.4').start());
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+    await frame(page);
     return shown(page, 'L0.4');
   };
   let assets = [];

@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
+import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
 
 const IDS = ['l2-tier-plate', 'l2-meander-border', 'l2-sigil-ring', 'l4-cluster-cartouche', 'l5-tool-star', 'l5-need-glyph', 'l5-cluster-icon', 'l5-tier-icon', 'l5-free-note',
   'l6-implemented', 'l6-raised', 'l6-catalogued', 'l6-faint', 'l6-retired', 'l6-in-attention', 'l6-active', 'l6-idle'];
@@ -19,7 +19,6 @@ if (!process.argv.includes('--no-build')) {
 }
 const out = path.join(prototypeDir, 'captures', 'legend');
 mkdirSync(out, { recursive: true });
-const frame = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 const browser = await launchBrowser();
 try {
   for (const [id, name] of [['meta', 'shipped'], ['meta.approve-test', 'approved-test']]) {
