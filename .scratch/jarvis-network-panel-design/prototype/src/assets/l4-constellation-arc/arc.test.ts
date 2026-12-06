@@ -1,4 +1,5 @@
-// L4.2 constellation-arc: one faint band per cluster behind its stars, outside the reserved centre.
+// L4.2 constellation-arc: one band per cluster behind its stars, outside the reserved centre, drawn
+// since v2 (ticket 35, spec revision 3) as the direction frame's bracket arcs in tile.hot.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -29,34 +30,52 @@ test('a band reaches no further in than its cluster needs, and a worked case sta
   assert.ok(band!.r1 >= 300 && band!.r1 <= 310);
 });
 
-function drawn(handle: ReturnType<typeof createConstellationArc>) {
-  const meshes: THREE.Mesh[] = [];
-  handle.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
-  return meshes;
+const rest ={ reduced: true, tier: 'high' as const };
+/** Every segment of the brackets' line: its ends (world), and its alpha as the shader draws it. */
+function segments(handle: ReturnType<typeof createConstellationArc>) {
+  const core = handle.group.getObjectByName('constellation-arcs:core') as THREE.Mesh;
+  const g = core.geometry, start = g.getAttribute('instanceStart'), end = g.getAttribute('instanceEnd'), style = g.getAttribute('instanceStyle');
+  return Array.from({ length: style.count }, (_, i) => ({
+    a: [start.getX(i), start.getY(i), start.getZ(i)], b: [end.getX(i), end.getY(i), end.getZ(i)], alpha: style.getY(i), capped: style.getW(i) === 1,
+  }));
 }
+/** The band a segment belongs to: the one whose angles hold its midpoint. */
+const bandAt = (s: { a: number[]; b: number[] }) => {
+  const x = (s.a[0]! + s.b[0]!) / 2, z = (s.a[2]! + s.b[2]!) / 2;
+  const a = Math.atan2(x, -z), signed = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
+  return bands.findIndex((b) => { const t = signed(a - b.a0); return t >= -1e-6 && t <= b.a1 - b.a0 + 1e-6; });
+};
 
-test('the factory draws every band in one mesh, flat on y = 0, outside the reserved centre', () => {
+test('v2 draws each band as the frame\'s brackets: two arcs and four end ticks, one line object in tile.hot, on the plane, clear of the centre', () => {
   const handle = createConstellationArc({ theme: 'dark', bands }, look);
-  const meshes = drawn(handle);
-  assert.equal(meshes.length, 1);
-  const pos = meshes[0]!.geometry.attributes.position!;
-  for (let i = 0; i < pos.count; i++) {
-    assert.equal(pos.getY(i), 0);
-    assert.ok(Math.hypot(pos.getX(i), pos.getZ(i)) > CENTRE_RADIUS_WORLD);
+  const core = handle.group.getObjectByName('constellation-arcs:core') as THREE.Mesh;
+  const halo = handle.group.getObjectByName('constellation-arcs:halo') as THREE.Mesh;
+  assert.ok(core && halo, 'one vector line: its cores and its halo');
+  const colour = (core.material as THREE.ShaderMaterial).uniforms.uColor!.value as THREE.Color;
+  assert.equal(colour.getHexString(), look.colour('dark', 'tileHot').getHexString());
+  const all = segments(handle);
+  const ticks = all.filter((s) => s.capped), arcs = all.filter((s) => !s.capped);
+  assert.equal(ticks.length, 4 * bands.length, 'four end ticks a band');
+  assert.ok(arcs.length > 2 * bands.length);
+  for (const s of all) for (const p of [s.a, s.b]) {
+    assert.ok(Math.abs(p[1]! - 0.003) < 1e-9, 'just above the plane');
+    assert.ok(Math.hypot(p[0]!, p[2]!) > CENTRE_RADIUS_WORLD);
   }
+  assert.ok(arcs.every((s) => Math.abs(s.alpha - 0.26) < 1e-6) && ticks.every((s) => Math.abs(s.alpha - 0.42) < 1e-6), 'D4: arcs 0.26, ticks 0.42');
+  assert.equal(core.layers.isEnabled(look.layers.bloom), false, 'structure never blooms');
   handle.dispose();
 });
 
-test('focus brightens the focused cluster\'s band, whether the cluster or one of its stars is focused', () => {
+test('focus brightens the focused cluster\'s brackets, whether the cluster or one of its stars is focused', () => {
   const handle = createConstellationArc({ theme: 'dark', bands, clusterOf: { 'tool:x': bands[3]!.id } }, look);
-  const material = drawn(handle)[0]!.material as THREE.ShaderMaterial;
-  handle.update(0, { reduced: true, tier: 'high' });
-  assert.equal(material.uniforms.uFocus!.value, -1);
-  handle.update(0, { reduced: true, tier: 'high', focus: bands[5]!.id });
-  assert.equal(material.uniforms.uFocus!.value, 5);
-  handle.update(0, { reduced: true, tier: 'high', focus: 'tool:x' });
-  assert.equal(material.uniforms.uFocus!.value, 3);
-  handle.update(0, { reduced: true, tier: 'high', focus: 'T2' });
-  assert.equal(material.uniforms.uFocus!.value, -1);
+  const brightened = () => [...new Set(segments(handle).filter((s) => s.alpha > 0.5).map(bandAt))];
+  handle.update(0, rest);
+  assert.deepEqual(brightened(), []);
+  handle.update(0, { ...rest, focus: bands[5]!.id });
+  assert.deepEqual(brightened(), [5]);
+  handle.update(0, { ...rest, focus: 'tool:x' });
+  assert.deepEqual(brightened(), [3]);
+  handle.update(0, { ...rest, focus: 'T2' });
+  assert.deepEqual(brightened(), []);
   handle.dispose();
 });

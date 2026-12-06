@@ -14,6 +14,7 @@
  *   33-environment.mjs t33   L0.1, L0.4, L1.3, L3.2, L3.3, L3.4 as ported from the direction frame (D8)
  *   34-structure.mjs   34     structure and tier identity: bands, spokes, the R1 dial, the tier stacks, the tier light, L5.4
  *   37-needs-notes.mjs T37    needs and free notes: one line object each, the served state, picking, the 1 px floor
+ *   35-crystals.mjs    t35    L4.1 crystals (two passes, 13-point hulls, edges-only bloom), L5.3 in the legend, L4.2 brackets
  *
  * The runner builds dist/meta.html and the test build that draws every asset for real
  * (dist/meta.approve-test.html, with allIds() of scripts/ids-21.mjs), then imports every

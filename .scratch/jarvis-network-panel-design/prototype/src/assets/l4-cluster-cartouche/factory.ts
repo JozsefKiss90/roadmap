@@ -1,547 +1,442 @@
 /**
- * L4.1 cluster-cartouche v3 (the cyberspace redesign, spec D7; owner decision O1, taken provisionally
- * as the spec recommends): one cut gem per cluster at the rim, evenly spaced inside its tier wedge
- * (clusterCartouches), its culet on y = 0 at the cartouche's centre. v1 drew a flat stone tile with
- * a neon outline; v2 (the owner, ticket 19) an opaque cut gem; v3 keeps v2's cut, size and place
- * and draws it as holographic obsidian (material family M04).
+ * L4.1 cluster-cartouche v4 (ticket 35, spec revision 3 D7): one vertical holographic obsidian
+ * crystal per cluster, on its gem slot (clusterCartouches), ported from the direction frame's S0
+ * drawing (src/direction-s0/drawings.ts, `crystals`). It replaces the v3 rose gem completely.
  *
- * Each gem (gem.ts) is an oval cut: table, crown, girdle and pavilion, 6·8 + 1 flat facets, scaled to
- * its slot with the long axis along the arc. It is dark glass with volume, drawn in TWO passes of
- * the same instanced geometry (spec D1's first exception):
+ * Each crystal is the kit's seeded 13-point hull (crystal.ts, src/assets/kit/crystal.ts), seeded by
+ * the cluster id; a lit cluster (one implemented tool) stands taller and wider than an unlit one.
+ * Every cluster's hull is built at BOTH sizes into one merged geometry, and the vertex shader shows
+ * the size the cluster's state asks for, so the lit rule, hover, focus and dim change no geometry.
  *
- *   back    the far facets, seen through the stone (BackSide, no depth write, the gem's render
- *           order): the dark, hue-tinted interior, its facet edges at a share of the front's, and a
- *           lit gem's heart of fire. Marked userData.pass = 'back'. Not a pick target, never on the
- *           bloom layer. It shares the front mesh's geometry object, instance matrices and
- *           per-instance attributes, and its uniforms.
- *   front   the near facets (FrontSide, depth write, render order + 1): translucent glass whose
- *           colour runs from the interior, face-on, to the gem's tint at the rim (Fresnel), and a
- *           fine line of light in the gem's own hue on every facet edge, at a constant width on
- *           screen (look.glsl.facetEdge, from the barycentric attribute).
+ *   glass   the kit's two passes over that one geometry (crystalPasses): the back faces, then the
+ *           front faces, neither writing depth (render orders 5 and 6), shaded by look's crystal GLSL
+ *           (dark violet interior, tint toward the rim). Never on the bloom layer.
+ *   edges   the hull edges as vector lines (look.lines), one line object per colour group (D16):
+ *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlit
+ *           for the unlit ones'. The lit object is on the bloom layer as a partial member: in the
+ *           bloom source pass it draws its edges alone, not the pads (userData.bloomSource).
+ *   points  a lit crystal's vertex nodes (crystal.node, on the bloom layer) and interior specks
+ *           (crystal.speck), render order 7.
+ *   glint   [designed: 35] one bright edge, travelling: each lit crystal in turn, every 9 s.
+ *   pulse   [designed: 35] the focus sweep as one ring growing out of the focused crystal's pad over 0.9 s.
  *
- * A lit cluster (one implemented tool) is a rose gem with bright edges and an inner fire; an unlit
- * one near-black garnet glass with dull edges. No colour of the gem is white: edges are
- * gemEdgeTrue / gemEdgeTrueUnlit, every glint is gemFire, and the specular is capped.
- *
- * Bloom: the front mesh is on the bloom layer as a PARTIAL member (userData.bloomSource): into the
- * bloom source it draws the facet edges of lit gems alone; faces and unlit gems draw black there.
- * A hovered or focused edge feeds it at most states.bloomMost times the rest edge, so a hot gem
- * keeps its facets and its outline under the bloom.
- *
- * On a small gem (the rest camera) the inner crown and pavilion edges are thinned to a share of
- * their line, the outline (the girdle) and the table kept whole, so the faces show between them;
- * on a gem only a few dozen framebuffer px across they fade out, so no sub-pixel line breaks into
- * specks. A hovered or focused small gem widens its line only a little. The narrow girdle band
- * draws its own halves of its two long edges at a share, so the girdle is not twice as heavy.
- *
- * The inner fire is v2's at the glint's share (D7.3); the heart seen through the table is that
- * fire's peak times `heart` on the back pass, held on screen to no more than the front's fire.
- *
- * States (unchanged, on both passes): hover brightens the gem and widens its edge lines; focus
- * brightens it further and sweeps a band of light across it (over TRACE_S seconds, instant under
- * reduced motion); a focus elsewhere dims it, after the channel cap, so it shows 0.3 of its colour
- * on screen. A slow sparkle runs over a lit gem's facets (off under reduced motion and on the low
- * tier, which also drops the fill light).
- *
- * Every number is in src/look/assets/l4-cluster-cartouche.ts. Pick target: the front InstancedMesh,
- * `userData.ids[instanceId]` names the cluster; `userData.lit` lists the clusters drawn lit. Colours
- * come only from the shared look.
+ * Pick target: an instanced proxy (one prism per cluster, at the slot, as tall as its crystal) that
+ * draws nothing; `userData.ids[instanceId]` names the cluster and `userData.lit` lists the lit ones.
+ * Every number is in src/look/assets/l4-cluster-cartouche.ts; colours are D6 roles.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import type { Cartouche } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import own from '../../look/assets/l4-cluster-cartouche.ts';
-import { facetEdgeGlsl, fresnelGlsl } from '../../look/glsl.ts';
-import { emissionOf } from '../../look/param.ts';
+import { crystalGlsl } from '../../look/glsl.ts';
+import { LINES, type SegmentStyle, type VectorLine } from '../../look/lines.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
-import { GEM, gemGeometry, gemScale } from './gem.ts';
-import { cartoucheFlags, cartoucheSubject } from './lit.ts';
+import { crystalPasses } from '../kit/crystal.ts';
+import { Ink } from '../kit/ink.ts';
+import { pointSet } from '../kit/particles.ts';
+import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge, specksOf } from './crystal.ts';
+import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
   /** The tiles, from clusterCartouches(data, layout). */
   cartouches: readonly Cartouche[];
   /** Clusters lit when the frame carries no scene nodes (litClusters on the data). */
   lit?: readonly string[];
-  /** Star or need id → its cluster, so a focused star keeps its own cluster's tile undimmed. */
+  /** Star or need id → its cluster, so a focused star keeps its own cluster's crystal undimmed. */
   clusterOf?: Readonly<Record<string, string>>;
   /**
-   * Framebuffer pixels per CSS pixel, where the renderer's own pixel ratio does not say it (the
-   * legend's icon cell, drawn larger than it is shown). Not given: the renderer's pixel ratio.
+   * Line and point widths are multiplied by this where the renderer's own pixel ratio does not say
+   * how large they are shown (the legend's icon cell). Not given: 1.
    */
   pixelScale?: number;
-  /**
-   * The light a lit face gives off (an intensity), where the gem is drawn without the composer and
-   * small (the legend's icon cell): not given, the look file's emission.faceLit.
-   */
+  /** The glass's light where it is drawn small without the composer (the legend): its colour times this. Not given: 1. */
   faceEmission?: number;
 }
 
 const P = own.params;
-/** Seconds the focus sweep takes to cross the gem. */
-export const TRACE_S = P.focusTrace.value;
-/** Seconds for the sparkle to run once over a lit gem's facets. */
-const GLINT_PERIOD_S = P.glintPeriod.value;
-/** The key and fill lights the facets mirror (world directions, toward the light). */
-const KEY = new THREE.Vector3(-0.35, 0.85, 0.4).normalize();
-const FILL = new THREE.Vector3(0.45, 0.8, -0.4).normalize();
-
-/** A number as a GLSL float literal. */
-const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : `${value}`);
-/** The look file's numbers, as the shader's constants. */
-const DEFINES: Readonly<Record<string, string>> = {
-  FRONT_ALPHA: f(P.alpha.front.value), BACK_ALPHA: f(P.alpha.back.value), EDGE_ALPHA: f(P.alpha.edge.value),
-  FACE_EMIT_UNLIT: f(emissionOf(P.emission.faceUnlit)),
-  EDGE_EMIT_LIT: f(emissionOf(P.emission.edgeLit)), EDGE_EMIT_UNLIT: f(emissionOf(P.emission.edgeUnlit)),
-  FRESNEL: f(P.fresnel.strength.value), FRESNEL_POWER: f(P.fresnel.power.value),
-  BACK_EDGE: f(P.backEdge.value), FACE_MIX: f(P.faceMix.value), FACE_MIX_FRESNEL: f(P.faceMixFresnel.value),
-  EDGE_PX: f(P.edgeWidthPx.value), EDGE_HOT_PX: f(P.edgeWidthHotPx.value), EDGE_HOT_SMALL_PX: f(P.edgeWidthHotSmallPx.value), EDGE_FEATHER_PX: f(P.edgeFeatherPx.value),
-  EDGE_THIN_AT_PX: f(P.edgeThinAtPx.value), EDGE_FULL_AT_PX: f(P.edgeFullAtPx.value),
-  GLINT: f(P.glint.value), HEART: f(P.heart.value), HEART_POWER: f(P.heartPower.value), FIRE_PEAK: f(P.fire.base.value + P.fire.rim.value),
-  BODY: f(P.body.front.value), BODY_BACK: f(P.body.back.value),
-  FIRE_BASE: f(P.fire.base.value), FIRE_RIM: f(P.fire.rim.value), FIRE_RIM_POWER: f(P.fire.rimPower.value),
-  SPARKLE: f(P.fire.sparkle.value), SPARKLE_POWER: f(P.fire.sparklePower.value),
-  SPEC_KEY: f(P.specular.key.value), SPEC_KEY_POWER: f(P.specular.keyPower.value), SPEC_FILL: f(P.specular.fill.value),
-  SPEC_FILL_POWER: f(P.specular.fillPower.value), SPEC_CAP: f(P.specular.cap.value), SPEC_UNLIT: f(P.specular.unlit.value),
-  FACET_SHADE: f(P.facet.shade.value), FACET_KEY: f(P.facet.key.value), FACET_SKY: f(P.facet.sky.value),
-  DIM: f(P.dim.value), CHANNEL_CAP: f(P.channelCap.value),
-  HOVER_EDGE: f(P.states.hoverEdge.value), FOCUS_EDGE: f(P.states.focusEdge.value), HOVER_ALL: f(P.states.hoverAll.value), FOCUS_ALL: f(P.states.focusAll.value),
-  SWEEP: f(P.states.sweep.value), SWEEP_WIDTH: f(P.states.sweepWidth.value), BLOOM_MOST: f(P.states.bloomMost.value),
-  INNER_EDGE_SMALL: f(P.innerEdgeSmall.value), OUTLINE_BAND: f(P.outlineBand.value),
-  GIRDLE_EDGE: f(P.girdleEdge.value), INNER_GONE_PX: f(P.innerEdgeFade.gonePx.value), INNER_WHOLE_PX: f(P.innerEdgeFade.wholePx.value),
-  // the unit cut's outline (gem.ts): the girdle's octagon, its corners on radius 0.5, and the table's plane
-  GIRDLE_R: f(0.5), EIGHTH: f(Math.PI / GEM.sides), TABLE_Y: f(GEM.table.y),
-};
+/** Seconds the focus pulse takes ([G] v1's sweep). */
+export const TRACE_S = P.pulse.trace.value;
+/** Seconds between two glints of one lit crystal ([G] v1's sparkle period). */
+const GLINT_PERIOD_S = P.glint.period.value;
 
 const vertexShader = /* glsl */ `
-  attribute vec3 bary;
-  attribute float aPart;
-  attribute float aShade;
-  attribute vec3 aScale;
-  attribute vec4 aFlags;
-  attribute float aSeed;
-  varying vec3 vBary;
-  varying vec3 vNormal;
-  varying vec3 vWorld;
-  varying vec3 vLocal;
-  varying vec4 vFlags;
-  varying float vSeed;
-  varying float vPart;
-  varying float vShade;
+  attribute float aIndex;
+  attribute float aLit;
+  uniform vec4 uState[CRYSTALS];
+  varying vec3 vView;
+  varying vec3 vState;
+  varying float vLit;
   void main() {
-    vBary = bary;
-    vShade = aShade;
-    vFlags = aFlags;
-    vSeed = aSeed;
-    vPart = aPart;
-    vLocal = position;
-    vec4 local = vec4(position, 1.0);
-    vec3 n = normal;
-    #ifdef USE_INSTANCING
-      local = instanceMatrix * local;
-      // the instance is a turn times a scale: its normal matrix is the turn over the scale
-      n = mat3(instanceMatrix) * (normal / (aScale * aScale));
-    #endif
-    vec4 world = modelMatrix * local;
-    vWorld = world.xyz;
-    vNormal = normalize(mat3(modelMatrix) * n);
-    gl_Position = projectionMatrix * viewMatrix * world;
+    vec4 s = uState[int(aIndex + 0.5)];
+    vLit = aLit;
+    vState = s.yzw;
+    vec4 p = modelViewMatrix * vec4(position, 1.0);
+    vView = p.xyz;
+    // each cluster's hull is here at both sizes: the one its state does not ask for is put out of view
+    gl_Position = abs(aLit - s.x) < 0.5 ? projectionMatrix * p : vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uFace;
-  uniform vec3 uFaceUnlit;
-  uniform vec3 uDeep;
-  uniform vec3 uDeepUnlit;
-  uniform vec3 uEdge;
-  uniform vec3 uEdgeUnlit;
-  uniform vec3 uFire;
-  uniform vec3 uKey;
-  uniform vec3 uFill;
-  uniform float uTrace;
-  uniform float uTime;
-  uniform float uGlint;
-  uniform float uDetail;
-  uniform float uBloomOnly;
-  uniform float uPixelRatio;
-  uniform float uFaceEmitLit;
-  varying vec3 vBary;
-  varying vec3 vNormal;
-  varying vec3 vWorld;
-  varying vec3 vLocal;
-  varying vec4 vFlags;
-  varying float vSeed;
-  varying float vPart;
-  varying float vShade;
-  ${facetEdgeGlsl}
-  ${fresnelGlsl}
-
+  uniform vec3 uInterior, uTint;
+  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit;
+  varying vec3 vView;
+  varying vec3 vState;
+  varying float vLit;
+  ${crystalGlsl}
   void main() {
-    float lit = vFlags.x, hover = vFlags.y, focus = vFlags.z, dim = vFlags.w;
-    float hot = max(hover, focus);
-    vec3 V = normalize(cameraPosition - vWorld);
-    vec3 N = normalize(vNormal);
-    #ifdef BACK_PASS
-      N = -N; // a far facet, seen from inside the stone
-    #endif
-    float h = vShade;
-    float facing = clamp(dot(N, V), 0.0, 1.0);
-    float fres = lookFresnel(N, V, FRESNEL_POWER);
-
-    vec3 interior = mix(uDeepUnlit, uDeep, lit);
-    vec3 tint = mix(uFaceUnlit, uFace, lit);
-    float faceEmit = mix(FACE_EMIT_UNLIT, uFaceEmitLit, lit);
-    float edgeEmit = mix(EDGE_EMIT_UNLIT, EDGE_EMIT_LIT, lit);
-
-    // each facet a flat mirror: its own share of the stone's light, of the key light and of the sky
-    vec3 R = reflect(-V, N);
-    float level = (1.0 + FACET_SHADE * (2.0 * h - 1.0)) * (1.0 + FACET_KEY * (2.0 * max(dot(N, uKey), 0.0) - 1.0));
-    level = max(level + FACET_SKY * (smoothstep(-0.1, 0.8, R.y) - 0.5), 0.0);
-
-    #ifdef BACK_PASS
-      // the interior: dark and tinted
-      float alpha = BACK_ALPHA;
-      vec3 col = mix(interior, tint, FACE_MIX) * (BODY_BACK * level) + tint * faceEmit * level;
-      // and in a lit gem a heart of fire on the far facets that face the eye, seen through the table:
-      // v2's inner fire at the glint's share, times HEART. It is light the stone gives off, not a
-      // colour its glass filters, so it is not thinned by the back pass's own alpha (premultiplied:
-      // divided by it here, multiplied back below). Its peak on screen, behind the front facet's
-      // glass, is GLINT · FIRE_PEAK · HEART · (1 - FRONT_ALPHA): the report gives it.
-      col += lit * uFire * (GLINT * FIRE_PEAK * HEART / BACK_ALPHA) * pow(facing, HEART_POWER) * (0.5 + 0.5 * h);
-    #else
-      // dark glass: the interior face-on, the gem's tint toward the rim, which also catches the light
-      float alpha = FRONT_ALPHA;
-      // the glass's own colour, shaded facet by facet, and the little light the stone gives off
-      vec3 col = mix(interior, tint, FACE_MIX + FACE_MIX_FRESNEL * fres) * (BODY * level);
-      col += tint * faceEmit * (level + FRESNEL * fres);
-      // a lit gem's inner fire, strongest at the facets turned away from the eye
-      col += lit * uFire * GLINT * (FIRE_BASE + FIRE_RIM * pow(1.0 - facing, FIRE_RIM_POWER)) * h;
-      // hard glints from the key and, on the high tier, the fill: capped, and in the fire's colour
-      float spec = pow(max(dot(R, uKey), 0.0), SPEC_KEY_POWER) * SPEC_KEY;
-      spec += uDetail * pow(max(dot(R, uFill), 0.0), SPEC_FILL_POWER) * SPEC_FILL;
-      // the slow sparkle over a lit gem's facets
-      float spark = uGlint * lit * pow(abs(fract(h + vSeed - uTime) - 0.5) * 2.0, SPARKLE_POWER) * SPARKLE;
-      col += uFire * GLINT * (min(spec, SPEC_CAP) * mix(SPEC_UNLIT, 1.0, lit) + spark);
-    #endif
-
-    float gain = 1.0 + HOVER_ALL * hover + FOCUS_ALL * focus;
-    col *= gain;
-    // focus: a band of light sweeps across the gem along its long axis, once
-    if (focus > 0.5 && uTrace < 1.0) {
-      float band = 1.0 - smoothstep(0.0, SWEEP_WIDTH, abs(vLocal.x - (uTrace * 1.4 - 0.7)));
-      col += uFire * band * SWEEP;
-    }
-    // on screen a colour keeps its hue at its peak: its channels are held to the cap together, never
-    // clipped one by one by the display (which would turn a rose glint magenta, then white)
-    #ifdef BACK_PASS
-      // the back pass is held to the cap as it reaches the screen (premultiplied by its alpha)
-      col /= max(1.0, max(col.r, max(col.g, col.b)) * alpha / CHANNEL_CAP);
-    #else
-      col /= max(1.0, max(col.r, max(col.g, col.b)) / CHANNEL_CAP);
-    #endif
-    // a focus elsewhere dims the gem, after the cap, so it really shows that share of its colour (D7.6)
-    float dimmed = mix(1.0, DIM, dim);
-    col *= dimmed;
-
-    // how large the gem is on screen, measured on this facet, in framebuffer px across the unit cut,
-    // and in CSS px: 0 where its facets are a few pixels, 1 where they have room
-    float acrossFb = inversesqrt(max(length(cross(dFdx(vLocal), dFdy(vLocal))), 1e-12));
-    float across = acrossFb / uPixelRatio;
-    float roomy = smoothstep(EDGE_THIN_AT_PX, EDGE_FULL_AT_PX, across);
-    // facet edges: a line of constant width on screen; hovered or focused, wider, as far as the gem
-    // has room for it (a small hot gem widens to EDGE_HOT_SMALL_PX, and its inner edges stay thinned,
-    // so its faces stay dark between its lines)
-    float e = lookFacetEdge(vBary, mix(EDGE_PX, mix(EDGE_HOT_SMALL_PX, EDGE_HOT_PX, roomy), hot) * uPixelRatio, EDGE_FEATHER_PX);
-    // the outline (the girdle band, and every edge on the girdle's octagon) and the table keep their
-    // full line; the inner crown and pavilion edges thin out on a small gem, so its faces show, and
-    // on a gem a few dozen framebuffer px across they fade out altogether: a sub-pixel inner line
-    // there breaks into specks, and the outline and the table carry the shape
-    float ring = GIRDLE_R * cos(EIGHTH) / cos(mod(atan(vLocal.z, vLocal.x), 2.0 * EIGHTH) - EIGHTH);
-    float girdle = step(abs(vPart - 2.0), 0.5);
-    float outline = max(girdle, max(step(ring - OUTLINE_BAND, length(vLocal.xz)), step(TABLE_Y - OUTLINE_BAND, vLocal.y)));
-    float inner = mix(INNER_EDGE_SMALL, 1.0, roomy) * smoothstep(INNER_GONE_PX, INNER_WHOLE_PX, acrossFb);
-    // the girdle band is a narrow strip whose two long edges both are lines: seen from the side they
-    // merge into one line twice as heavy as the others, so the band draws its own halves of them at
-    // a share (the crown's and the pavilion's halves stay whole)
-    float share = mix(mix(inner, 1.0, outline), GIRDLE_EDGE, girdle);
-    // the edge's light at rest: the gem's own edge colour at its emission
-    vec3 rest = mix(uEdgeUnlit, uEdge, lit) * edgeEmit;
-    #ifdef BACK_PASS
-      // the far facets' edges, at a share of the front's; none on the outline, which the front pass
-      // already draws there (two lines on one would draw it twice as heavy as the inner edges)
-      rest *= BACK_EDGE;
-    #endif
-    // and with the state's gains
-    float stateGain = (1.0 + HOVER_EDGE * hover + FOCUS_EDGE * focus) * gain;
-    vec3 edge = rest * stateGain;
-    // on screen the edge is that colour held to the cap, so it keeps its hue, then dimmed. What the
-    // REST emission has above the cap goes into the line's weight (its antialiased flanks fill up)
-    // where the gem is large enough for it; a small gem keeps the bare line, and so its dark faces.
-    // Hover and focus widen the line by its hot width alone, never by their gains as well.
-    float over = max(1.0, max(edge.r, max(edge.g, edge.b)) / CHANNEL_CAP);
-    float overRest = max(1.0, max(rest.r, max(rest.g, rest.b)) / CHANNEL_CAP);
-    float cover = min(1.0, e * share * mix(1.0, overRest, roomy));
-    col = mix(col, edge / over * dimmed, cover);
-    alpha = mix(alpha, EDGE_ALPHA, cover);
-    // the bloom source takes the facet edges of a lit gem, and nothing else: at the rest emission,
-    // a hovered or focused one at most BLOOM_MOST times it, dimmed, and thinned with the line
-    col = mix(col, rest * (min(stateGain, BLOOM_MOST) * dimmed * e * share * lit), uBloomOnly);
-    gl_FragColor = vec4(col, alpha);
+    vec4 c = lookCrystal(vView, uInterior, uTint * mix(uTintUnlit, 1.0, vLit), uAlpha, uFresnelAlpha, uBack);
+    float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit;
+    float dim = mix(1.0, uDim, vState.z);
+    // a dimmed crystal darkens but keeps its glass: it recedes as dark obsidian, not as a ghost
+    gl_FragColor = vec4(c.rgb * gain * dim, c.a);
     #include <colorspace_fragment>
-    #include <premultiplied_alpha_fragment>
   }
 `;
 
+type P3 = [number, number, number];
+/** A placeholder colour for the kit's constructors; setTheme paints every role. */
+const BLANK = new THREE.Color();
+const add = (a: readonly number[], x: number, y: number, z: number): P3 => [a[0]! + x, a[1]! + y, a[2]! + z];
+
 export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (props, look) => {
   const tiles = props.cartouches;
-  const n = Math.max(1, tiles.length);
-  const geometry = gemGeometry();
-  const scale = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
-  const flags = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
-  const seed = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
-  flags.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('aScale', scale);
-  geometry.setAttribute('aFlags', flags);
-  geometry.setAttribute('aSeed', seed);
+  const n = tiles.length;
+  const widthScale = props.pixelScale ?? 1;
+  const lit = crystalSize(true), unlit = crystalSize(false);
 
-  // one set of uniforms for both passes: a state reaches the back pass because it is the front's
-  const uniforms = {
-    uFace: { value: new THREE.Color() },
-    uFaceUnlit: { value: new THREE.Color() },
-    uDeep: { value: new THREE.Color() },
-    uDeepUnlit: { value: new THREE.Color() },
-    uEdge: { value: new THREE.Color() },
-    uEdgeUnlit: { value: new THREE.Color() },
-    uFire: { value: new THREE.Color() },
-    uKey: { value: KEY.clone() },
-    uFill: { value: FILL.clone() },
-    uTrace: { value: 1 },
-    uTime: { value: 0 },
-    uGlint: { value: 1 },
-    uDetail: { value: 1 },
-    uBloomOnly: { value: 0 },
-    uPixelRatio: { value: props.pixelScale ?? 1 },
-    uFaceEmitLit: { value: props.faceEmission ?? emissionOf(P.emission.faceLit) },
-  };
-  // translucent, premultiplied (D6 M04): the back faces first, without depth; then the front faces, which write it
-  const pass = (name: string, back: boolean) => new THREE.ShaderMaterial({
-    name,
-    uniforms,
-    defines: { ...DEFINES, ...(back ? { BACK_PASS: '' } : {}) },
-    vertexShader,
-    fragmentShader,
-    side: back ? THREE.BackSide : THREE.FrontSide,
-    transparent: true,
-    premultipliedAlpha: true,
-    blending: THREE.NormalBlending,
-    depthTest: true,
-    depthWrite: !back,
-    toneMapped: false,
-  });
-  const material = pass('cluster-gem', false);
-  const backMaterial = pass('cluster-gem:back', true);
-
-  const mesh = new THREE.InstancedMesh(geometry, material, n);
-  mesh.name = 'cluster-cartouches';
-  mesh.count = tiles.length;
-  mesh.frustumCulled = false;
-  mesh.renderOrder = P.renderOrder.front.value;
-  // on the bloom layer as a partial member: the bloom source gets the lit edges alone (D7.4)
-  mesh.layers.set(look.layers.base);
-  mesh.layers.enable(look.layers.bloom);
-  mesh.userData.bloomSource = (on: boolean) => void (uniforms.uBloomOnly.value = on ? 1 : 0);
-  mesh.userData.ids = tiles.map((t) => t.id);
-  mesh.userData.lit = [] as string[];
-  if (props.pixelScale === undefined) mesh.onBeforeRender = (renderer) => { uniforms.uPixelRatio.value = renderer.getPixelRatio(); };
-
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  // ---------- the glass: every hull at both sizes, one geometry, the kit's two passes ----------
+  const parts: THREE.BufferGeometry[] = [];
   tiles.forEach((t, i) => {
-    const [sx, sy, sz] = gemScale(t);
-    m.compose(p.set(t.world[0], 0, t.world[2]), q.setFromAxisAngle(up, -t.a), sc.set(sx, sy, sz));
-    mesh.setMatrixAt(i, m);
-    scale.setXYZ(i, sx, sy, sz);
-    seed.setX(i, (i * 0.618034) % 1);
+    for (const on of [true, false]) {
+      const g = crystalGeometry(t.id, on).translate(t.world[0], CRYSTAL_BASE, t.world[2]);
+      const count = g.getAttribute('position').count;
+      g.setAttribute('aIndex', new THREE.Float32BufferAttribute(new Float32Array(count).fill(i), 1));
+      g.setAttribute('aLit', new THREE.Float32BufferAttribute(new Float32Array(count).fill(on ? 1 : 0), 1));
+      parts.push(g);
+    }
   });
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.computeBoundingSphere();
-  mesh.computeBoundingBox();
-
-  // the second draw of the gem's own geometry (spec D1): the same instances, seen from inside
-  const back = new THREE.InstancedMesh(geometry, backMaterial, n);
-  back.name = 'cluster-cartouches:back';
+  const geometry = parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry();
+  parts.forEach((g) => g.dispose());
+  const glass = crystalPasses(geometry, {
+    name: 'crystals', interior: new THREE.Color(), tint: new THREE.Color(),
+    back: { alpha: P.back.alpha.value, fresnelAlpha: P.back.fresnelAlpha.value },
+    front: { alpha: P.front.alpha.value, fresnelAlpha: P.front.fresnelAlpha.value },
+    order: [P.renderOrder.back.value, P.renderOrder.front.value],
+  });
+  const state = Array.from({ length: Math.max(1, n) }, () => new THREE.Vector4());
+  const shared = {
+    uState: { value: state },
+    uTintUnlit: { value: P.tintUnlit.value },
+    uHoverFace: { value: P.states.hoverFace.value },
+    uFocusFace: { value: P.states.focusFace.value },
+    uDim: { value: P.states.dim.value },
+    uEmit: { value: props.faceEmission ?? 1 },
+  };
+  glass.materials.forEach((m) => {
+    // the strongest alpha the pass draws with (at the rim), where three.js and the hooks look for it
+    m.opacity = (m.uniforms.uAlpha!.value as number) + (m.uniforms.uFresnelAlpha!.value as number);
+    Object.assign(m.uniforms, shared);
+    m.defines = { CRYSTALS: String(Math.max(1, n)) };
+    m.vertexShader = vertexShader;
+    m.fragmentShader = fragmentShader;
+  });
+  const [back, front] = glass.meshes as [THREE.Mesh, THREE.Mesh];
+  back.name = 'crystals:back';
   back.userData.pass = 'back';
-  back.instanceMatrix = mesh.instanceMatrix;
-  back.count = mesh.count;
-  back.frustumCulled = false;
-  back.renderOrder = P.renderOrder.back.value;
-  back.layers.set(look.layers.base);
-  back.boundingSphere = mesh.boundingSphere;
-  back.boundingBox = mesh.boundingBox;
-  // it is drawn before the front pass, so it reads the pixel ratio first
-  back.onBeforeRender = mesh.onBeforeRender;
+  front.name = 'crystals:front';
+
+  // ---------- the lines: lit edges then the pads (crystal.edge), unlit edges (crystal.edgeUnlit) ----------
+  const E = P.edge, PAD = P.pad;
+  const litInk = new Ink(BLANK), unlitInk = new Ink(BLANK);
+  const litEdges: [number, number][] = [], unlitEdges: [number, number][] = [], pads: [number, number][] = [];
+  const shapes = tiles.map((t) => ({ lit: crystalShape(t.id, true), unlit: crystalShape(t.id, false) }));
+  const glintAt: [P3, P3][] = [];
+  tiles.forEach((t, i) => {
+    const [x, , z] = t.world;
+    const place = (p: readonly number[]) => add(p, x, CRYSTAL_BASE, z);
+    for (const [ink, list, shape, style] of [[litInk, litEdges, shapes[i]!.lit, E.lit], [unlitInk, unlitEdges, shapes[i]!.unlit, E.unlit]] as const) {
+      list.push([ink.count, shape.edges.length]);
+      for (const [a, b] of shape.edges) ink.seg(place(a), place(b), style.widthPx.value, style.alpha.value, style.haloAlpha.value);
+    }
+    const [a, b] = glintEdge(shapes[i]!.lit.edges);
+    glintAt.push([place(a), place(b)]);
+  });
+  const edgeCount = litInk.count;
+  const segments = PAD.segments.value;
+  tiles.forEach((t) => {
+    const [x, , z] = t.world;
+    pads.push([litInk.count, 2 * segments]);
+    for (const [r, alpha] of [[PAD.inner.value, PAD.innerAlpha.value], [PAD.outer.value, PAD.outerAlpha.value]] as const) {
+      for (let k = 0; k < segments; k += 1) {
+        const a0 = (k / segments) * Math.PI * 2, a1 = ((k + 1) / segments) * Math.PI * 2;
+        litInk.seg([x + Math.cos(a0) * r, PAD.y.value, z + Math.sin(a0) * r], [x + Math.cos(a1) * r, PAD.y.value, z + Math.sin(a1) * r], PAD.widthPx.value, alpha);
+      }
+    }
+  });
+  const line = (name: string, ink: Ink): VectorLine => LINES.create({
+    name, coreName: 'core', haloName: 'halo',
+    positions: ink.positions.length ? ink.positions : [0, 0, 0, 0, 0, 0],
+    styles: ink.styles.length ? ink.styles : [{ widthPx: 1, alpha: 0, haloAlpha: 0, capped: false }],
+    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+  });
+  const edgesLit = line('crystals:edges', litInk), edgesUnlit = line('crystals:edges-unlit', unlitInk);
+  const restLit = litInk.styles.map((s) => ({ ...s })), restUnlit = unlitInk.styles.map((s) => ({ ...s }));
+  // the lit edges bloom; in the bloom source pass the object draws its edges alone, not the pads after them
+  // (at the look's bloom share of their light: the frame's crystals keep crisp edges)
+  const share = P.bloomShare.value;
+  for (const o of [edgesLit.core, edgesLit.halo]) {
+    o.layers.enable(look.layers.bloom);
+    o.userData.bloomSource = (on: boolean) => {
+      (edgesLit.geometry as THREE.InstancedBufferGeometry).instanceCount = on ? edgeCount : Infinity;
+      (o.material as THREE.ShaderMaterial).uniforms.uEmission!.value = E.lit.emission.value * (on ? share : 1);
+    };
+  }
+
+  // the glint: one unit segment up y, carried onto its edge by its pivot's matrix
+  const G = P.glint;
+  const glint = LINES.create({
+    name: 'crystals:glint', coreName: 'core', haloName: 'halo',
+    positions: [0, 0, 0, 0, 1, 0], styles: [{ widthPx: G.widthPx.value * widthScale, alpha: G.alpha.value, haloAlpha: G.haloAlpha.value, capped: true }],
+    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+  });
+  const glintPivot = new THREE.Group();
+  glintPivot.name = 'crystals:glint';
+  glintPivot.matrixAutoUpdate = false;
+  glintPivot.add(glint.halo, glint.core);
+  for (const o of [glint.core, glint.halo]) { o.layers.enable(look.layers.bloom); o.visible = false; }
+  const parkAt = (p: readonly number[]) => { glintPivot.matrix.makeScale(1e-6, 1e-6, 1e-6).setPosition(p[0]!, p[1]!, p[2]!); glintPivot.matrixWorldNeedsUpdate = true; };
+  parkAt(glintAt[0]?.[0] ?? [0, 0, 0]);
+
+  // the pulse: one unit ring on the floor, scaled out from the focused crystal's pad
+  const U = P.pulse, ring = new Ink(BLANK), ringSegments = 48;
+  for (let k = 0; k < ringSegments; k += 1) {
+    const a0 = (k / ringSegments) * Math.PI * 2, a1 = ((k + 1) / ringSegments) * Math.PI * 2;
+    ring.seg([Math.cos(a0), 0, Math.sin(a0)], [Math.cos(a1), 0, Math.sin(a1)], U.widthPx.value * widthScale, U.alpha.value);
+  }
+  const pulse = line('crystals:pulse', ring);
+  const pulsePivot = new THREE.Group();
+  pulsePivot.name = 'crystals:pulse';
+  pulsePivot.add(pulse.halo, pulse.core);
+  pulse.core.visible = pulse.halo.visible = false;
+  const pulseAt = (i: number, r: number) => { const t = tiles[i]; if (t) pulsePivot.position.set(t.world[0], PAD.y.value, t.world[2]); pulsePivot.scale.setScalar(r); };
+  pulseAt(0, PAD.outer.value);
+
+  // ---------- the points: nodes and specks, each point's alpha its own ----------
+  const nodePositions: number[] = [], speckPositions: number[] = [], nodeOf: number[] = [], speckOf: number[] = [];
+  tiles.forEach((t, i) => {
+    for (const p of shapes[i]!.lit.points) { nodePositions.push(...add(p, t.world[0], CRYSTAL_BASE, t.world[2])); nodeOf.push(i); }
+    for (const p of specksOf(t.id)) { speckPositions.push(...add(p, t.world[0], CRYSTAL_BASE, t.world[2])); speckOf.push(i); }
+  });
+  const points = (name: string, positions: number[], sizePx: number) => {
+    const set = pointSet(positions, { colour: BLANK, sizePx: sizePx * widthScale, opacity: 1, renderOrder: P.renderOrder.points.value, name });
+    const colours = new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 4).fill(1), 4);
+    set.points.geometry.setAttribute('color', colours);
+    (set.points.material as THREE.PointsMaterial).vertexColors = true;
+    return { ...set, colours };
+  };
+  const nodes = points('crystals:nodes', nodePositions, P.node.sizePx.value);
+  const specks = points('crystals:specks', speckPositions, P.speck.sizePx.value);
+  nodes.points.layers.enable(look.layers.bloom);
+  nodes.points.userData.bloomSource = (on: boolean) => { (nodes.points.material as THREE.PointsMaterial).opacity = on ? P.bloomShare.value : 1; };
+
+  // ---------- the pick target: a prism per cluster that draws nothing ----------
+  const proxyGeometry = new THREE.CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0);
+  const proxyMaterial = new THREE.MeshBasicMaterial({ visible: false });
+  const proxy = new THREE.InstancedMesh(proxyGeometry, proxyMaterial, Math.max(1, n));
+  proxy.name = 'cluster-cartouches';
+  proxy.count = n;
+  proxy.frustumCulled = false;
+  proxy.userData.ids = tiles.map((t) => t.id);
+  proxy.userData.lit = [] as string[];
+  const m = new THREE.Matrix4();
+  const placeProxy = (i: number, on: boolean) => {
+    const t = tiles[i]!, s = on ? lit : unlit;
+    m.makeScale(s.w * 1.15, CRYSTAL_BASE + s.h, s.w * 1.15).setPosition(t.world[0], 0, t.world[2]);
+    proxy.setMatrixAt(i, m);
+  };
+  tiles.forEach((_, i) => placeProxy(i, false));
 
   const group = new THREE.Group();
   group.name = 'l4-cluster-cartouche';
-  group.add(mesh, back);
+  group.add(back, front, edgesUnlit.halo, edgesUnlit.core, edgesLit.halo, edgesLit.core, specks.points, nodes.points, glintPivot, pulsePivot, proxy);
 
+  // ---------- theme: the scene is painted in the scene theme whatever the page's (D6) ----------
   let painted: Theme = look.sceneTheme;
-  // the 3D scene is painted in the look's scene theme whatever the page's theme (spec D11)
+  const C = own.colours;
   const setTheme = (_theme: Theme) => {
     const theme = look.sceneTheme;
     painted = theme;
-    const C = own.colours;
-    uniforms.uFace.value.copy(look.colour(theme, C.faceLit));
-    uniforms.uFaceUnlit.value.copy(look.colour(theme, C.faceUnlit));
-    uniforms.uDeep.value.copy(look.colour(theme, C.interiorLit));
-    uniforms.uDeepUnlit.value.copy(look.colour(theme, C.interiorUnlit));
-    uniforms.uEdge.value.copy(look.colour(theme, C.edgeLit));
-    uniforms.uEdgeUnlit.value.copy(look.colour(theme, C.edgeUnlit));
-    uniforms.uFire.value.copy(look.colour(theme, C.fire));
+    const colour = (key: string) => look.colour(theme, key);
+    glass.materials.forEach((mat) => { mat.uniforms.uInterior!.value.copy(colour(C.interior)); mat.uniforms.uTint!.value.copy(colour(C.tint)); });
+    edgesLit.setColour(colour(C.edge), E.lit.emission.value);
+    edgesUnlit.setColour(colour(C.edgeUnlit), E.unlit.emission.value);
+    pulse.setColour(colour(C.edge), 1);
+    glint.setColour(colour(C.node), 1);
+    (nodes.points.material as THREE.PointsMaterial).color.copy(colour(C.node));
+    (specks.points.material as THREE.PointsMaterial).color.copy(colour(C.speck));
   };
   setTheme(props.theme);
 
+  // ---------- states ----------
   const litDefault = new Set(props.lit ?? []);
   const clusterOf = props.clusterOf ?? {};
-  let clock = 0, traceStart = 0, focused: string | null = null;
-  let prev: unknown[] | null = null;
-  /** What the gems show now: whether any is lit, hovered or focused. */
-  const shown = { lit: tiles.some((t) => litDefault.has(t.id)), hover: false, focus: false };
-
-  // the live legend (ticket 16): how each tile read when last painted
+  const flagsOf: TileFlags[] = tiles.map(() => ({ lit: false, hover: false, focus: false, dim: false }));
   const legend = legendRecorder();
-  // `gem` says what the mark is: opaque (v2) or not (v3), its facet count, its height above the plane, whether it is on the bloom layer
-  const box = geometry.boundingBox!;
+  let litList: number[] = [];
+  const S = P.states;
+
+  const restyle = (line: VectorLine, rest: readonly SegmentStyle[], ranges: readonly [number, number][], show: (f: TileFlags) => boolean, hotWidth: boolean) => {
+    const attribute = line.geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
+    ranges.forEach(([start, count], i) => {
+      const f = flagsOf[i]!, on = show(f);
+      const gain = f.focus ? S.focusAlpha.value : f.hover ? S.hoverAlpha.value : 1;
+      const wider = hotWidth ? (f.focus ? S.focusWidthPx.value : f.hover ? S.hoverWidthPx.value : 0) : 0;
+      const dim = f.dim ? S.dim.value : 1;
+      for (let k = start; k < start + count; k += 1) {
+        const s = rest[k]!;
+        attribute.setXYZW(k, (s.widthPx + wider) * widthScale, on ? Math.min(1, s.alpha * gain) * dim : 0, on ? s.haloAlpha * dim : 0, s.capped ? 1 : 0);
+      }
+    });
+    attribute.needsUpdate = true;
+  };
+  const realpha = (set: typeof nodes, owner: readonly number[], alpha: number) => {
+    owner.forEach((i, k) => {
+      const f = flagsOf[i]!;
+      set.colours.setW(k, f.lit ? Math.min(1, alpha * (f.hover || f.focus ? S.hoverAlpha.value : 1)) * (f.dim ? S.dim.value : 1) : 0);
+    });
+    set.colours.needsUpdate = true;
+  };
+
+  const paint = (frame: AssetState) => {
+    legend.begin();
+    const litIds: string[] = [];
+    litList = [];
+    tiles.forEach((t, i) => {
+      const f = cartoucheFlags(t, frame, litDefault, clusterOf);
+      flagsOf[i] = f;
+      legend.note(t.id, legendLook(frame, cartoucheSubject(t.id)));
+      if (f.lit) { litIds.push(t.id); litList.push(i); }
+      state[i]!.set(+f.lit, +f.hover, +f.focus, +f.dim);
+      placeProxy(i, f.lit);
+    });
+    proxy.instanceMatrix.needsUpdate = true;
+    proxy.computeBoundingSphere();
+    restyle(edgesLit, restLit, litEdges, (f) => f.lit, true);
+    restyle(edgesLit, restLit, pads, (f) => f.lit, false);
+    restyle(edgesUnlit, restUnlit, unlitEdges, (f) => !f.lit, true);
+    realpha(nodes, nodeOf, P.node.alpha.value);
+    realpha(specks, speckOf, P.speck.alpha.value);
+    proxy.userData.lit = litIds;
+    legend.end();
+  };
+
+  // ---------- motion: the glint and the pulse ----------
+  const along = new THREE.Vector3(), from = new THREE.Vector3(), x = new THREE.Vector3(), zz = new THREE.Vector3();
+  const showGlint = (on: boolean) => { glint.core.visible = glint.halo.visible = on; };
+  const placeGlint = (clock: number) => {
+    if (!litList.length) { showGlint(false); return; }
+    const slot = GLINT_PERIOD_S / litList.length;
+    const t = ((clock % GLINT_PERIOD_S) + GLINT_PERIOD_S) % GLINT_PERIOD_S;
+    const k = Math.min(litList.length - 1, Math.floor(t / slot));
+    const i = litList[k]!;
+    const u = (t - k * slot) / (slot * G.travel.value);
+    const [a, b] = glintAt[i]!;
+    const s0 = Math.min(1, u) * (1 - G.length.value);
+    from.set(a[0] + (b[0] - a[0]) * s0, a[1] + (b[1] - a[1]) * s0, a[2] + (b[2] - a[2]) * s0);
+    along.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).multiplyScalar(G.length.value);
+    x.set(1, 0, 0);
+    zz.set(0, 0, 1);
+    glintPivot.matrix.makeBasis(x, along, zz).setPosition(from);
+    glintPivot.matrixWorldNeedsUpdate = true;
+    const on = u <= 1;
+    showGlint(on);
+    glint.setFade(on ? Math.sin(Math.PI * u) * (flagsOf[i]!.dim ? S.dim.value : 1) : 0);
+  };
+
+  let clock = 0, traceStart = 0, focused: number | null = null;
+  let prev: unknown[] | null = null;
+
+  group.userData.formOf = (id: string) => {
+    const i = tiles.findIndex((t) => t.id === id);
+    if (i < 0) return null;
+    const f = flagsOf[i]!;
+    return { ...(f.lit ? lit : unlit), lit: f.lit, hover: f.hover, focus: f.focus, dim: f.dim };
+  };
   group.userData.probe = () => ({
     legend: legend.report(),
-    gem: { opaque: !material.transparent && material.depthWrite, facets: geometry.attributes.position!.count / 3, height: box.max.y, bloom: mesh.layers.isEnabled(look.layers.bloom) },
+    crystal: { passes: 2, depthWrite: (back.material as THREE.ShaderMaterial).depthWrite, lit: litList.length, top: CRYSTAL_BASE + lit.h },
   });
 
-  // the look report (spec "The one seam, extended"): the edge is the gem's brightest mark
-  const edgeLit = emissionOf(P.emission.edgeLit), edgeUnlit = emissionOf(P.emission.edgeUnlit), edgeAlpha = P.alpha.edge.value;
-  const hoverGain = (1 + P.states.hoverEdge.value) * (1 + P.states.hoverAll.value), focusGain = (1 + P.states.focusEdge.value) * (1 + P.states.focusAll.value);
+  // ---------- the look report ----------
   const peaks = {
-    litGemEdge: { role: 'edge, lit', colour: own.colours.edgeLit, emission: edgeLit, alpha: edgeAlpha },
-    unlitGemEdge: { role: 'edge, unlit', colour: own.colours.edgeUnlit, emission: edgeUnlit, alpha: edgeAlpha },
-    hoveredGemEdge: { role: 'edge, lit and hovered', colour: own.colours.edgeLit, emission: edgeLit * hoverGain, alpha: edgeAlpha },
-    focusedMark: { role: 'edge, lit and focused', colour: own.colours.edgeLit, emission: edgeLit * focusGain, alpha: edgeAlpha },
-    dimmedGemEdge: { role: 'edge, lit and dimmed', colour: own.colours.edgeLit, emission: edgeLit * P.dim.value, alpha: edgeAlpha },
+    litCrystalEdge: { role: 'edge, lit', colour: C.edge, emission: E.lit.emission.value, alpha: E.lit.alpha.value },
+    unlitCrystalEdge: { role: 'edge, unlit', colour: C.edgeUnlit, emission: E.unlit.emission.value, alpha: E.unlit.alpha.value },
+    hoveredCrystalEdge: { role: 'edge, lit and hovered', colour: C.edge, emission: E.lit.emission.value, alpha: Math.min(1, E.lit.alpha.value * S.hoverAlpha.value) },
+    focusedMark: { role: 'edge, lit and focused', colour: C.edge, emission: E.lit.emission.value, alpha: Math.min(1, E.lit.alpha.value * S.focusAlpha.value) },
+    dimmedCrystalEdge: { role: 'edge, lit and dimmed', colour: C.edge, emission: E.lit.emission.value, alpha: E.lit.alpha.value * S.dim.value },
+    node: { role: 'vertex node', colour: C.node, emission: 1, alpha: P.node.alpha.value },
   } satisfies Record<string, PeakSpec>;
-  // What the screen shows of each edge, as a multiple of its palette colour, before bloom: the
-  // shader holds an edge's brightest channel to the cap, so every emission above it shows at the
-  // cap (the D12 indices above are nominal, as the reference star's are); the dim factor applies
-  // after the cap. And what each puts into the bloom source.
-  const capped = (key: string, emission: number) => {
-    const c = look.colour(look.sceneTheme, key);
-    return Math.min(emission, P.channelCap.value / Math.max(c.r, c.g, c.b));
-  };
-  const bloomMost = P.states.bloomMost.value;
-  const onScreen = {
-    onScreenEdgeCap: P.channelCap.value,
-    onScreenLitEdge: capped(own.colours.edgeLit, edgeLit),
-    onScreenHoveredEdge: capped(own.colours.edgeLit, edgeLit * hoverGain),
-    onScreenFocusedEdge: capped(own.colours.edgeLit, edgeLit * focusGain),
-    onScreenDimmedEdge: capped(own.colours.edgeLit, edgeLit) * P.dim.value,
-    onScreenUnlitEdge: capped(own.colours.edgeUnlit, edgeUnlit),
-    onScreenDimmedUnlitEdge: capped(own.colours.edgeUnlit, edgeUnlit) * P.dim.value,
-    bloomLitEdge: edgeLit,
-    bloomHoveredEdge: edgeLit * Math.min(hoverGain, bloomMost),
-    bloomFocusedEdge: edgeLit * Math.min(focusGain, bloomMost),
-    bloomDimmedEdge: edgeLit * P.dim.value,
-    bloomMost,
-    innerEdgeSmall: P.innerEdgeSmall.value,
-    innerEdgeGonePx: P.innerEdgeFade.gonePx.value,
-    innerEdgeWholePx: P.innerEdgeFade.wholePx.value,
-  };
-  // D7.3's accounting of the inner fire, as amplitudes of gemFire on screen: v2's fire peak, what
-  // the front facets now show of it (the glint's share), and the heart seen through the table
-  // (behind the front facet's glass), which is held to no more than the front's
-  const v2FirePeak = P.fire.base.value + P.fire.rim.value;
-  const fire = {
-    v2FirePeak,
-    fireOnScreen: P.glint.value * v2FirePeak,
-    heartOnScreen: P.glint.value * v2FirePeak * P.heart.value * (1 - P.alpha.front.value),
-  };
   look.report.attach(group, (): LookAuthor => ({
     family: 'M04',
     theme: painted,
     colours: own.colours,
-    // at rest the brightest mark is a lit gem's edge; with no gem lit, an unlit one's
-    peak: shown.lit ? peaks.litGemEdge : peaks.unlitGemEdge,
+    peak: litList.length ? peaks.litCrystalEdge : peaks.unlitCrystalEdge,
     states: peaks,
+    linePath: 'fat',
     facts: {
       passes: 2,
-      edgeWidthPx: P.edgeWidthPx.value,
-      edgeWidthHotPx: P.edgeWidthHotPx.value,
-      backEdgeShare: P.backEdge.value,
-      glintShare: P.glint.value,
+      hullPoints: 13,
+      litHeight: lit.h, litWidth: lit.w, unlitHeight: unlit.h, unlitWidth: unlit.w,
+      frontAlphaMost: P.front.alpha.value + P.front.fresnelAlpha.value,
+      backAlphaMost: P.back.alpha.value + P.back.fresnelAlpha.value,
       glintPeriodS: GLINT_PERIOD_S,
       focusTraceS: TRACE_S,
-      dim: P.dim.value,
-      specularCap: P.specular.cap.value,
-      edgeThinAtPx: P.edgeThinAtPx.value,
-      edgeFullAtPx: P.edgeFullAtPx.value,
-      alphaToCoverage: material.alphaToCoverage || backMaterial.alphaToCoverage,
-      premultiplied: material.premultipliedAlpha && backMaterial.premultipliedAlpha,
-      sharedGeometry: back.geometry === mesh.geometry && back.instanceMatrix === mesh.instanceMatrix,
-      anyLit: shown.lit,
-      anyHover: shown.hover,
-      anyFocus: shown.focus,
-      ...onScreen,
-      ...fire,
-    },
-    passes: {
-      [mesh.name]: { opacity: P.alpha.front.value, lineWidthPx: P.edgeWidthPx.value },
-      [back.name]: { opacity: P.alpha.back.value, lineWidthPx: P.edgeWidthPx.value },
+      dim: S.dim.value,
+      anyLit: litList.length > 0,
+      bloom: 'lit edges, glint and nodes',
     },
   }));
 
-  const paint = (state: AssetState) => {
-    const lit: string[] = [];
-    shown.hover = false;
-    shown.focus = false;
-    legend.begin();
-    tiles.forEach((t, i) => {
-      const fl = cartoucheFlags(t, state, litDefault, clusterOf);
-      legend.note(t.id, legendLook(state, cartoucheSubject(t.id)));
-      if (fl.lit) lit.push(t.id);
-      shown.hover ||= fl.hover;
-      shown.focus ||= fl.focus;
-      flags.setXYZW(i, +fl.lit, +fl.hover, +fl.focus, +fl.dim);
-    });
-    flags.needsUpdate = true;
-    mesh.userData.lit = lit;
-    shown.lit = lit.length > 0;
-    legend.end();
-  };
-
   return {
     group,
-    pick: [mesh],
-    update(dt: number, state: AssetState) {
-      const keys = [state.nodes, state.hover, state.focus, state.isolate];
-      if (!prev || keys.some((k, i) => k !== prev![i])) { prev = keys; paint(state); }
-      const focus = state.focus && mesh.userData.ids.includes(state.focus) ? state.focus : null;
+    pick: [proxy],
+    update(dt: number, frame: AssetState) {
+      const keys = [frame.nodes, frame.hover, frame.focus, frame.isolate];
+      if (!prev || keys.some((k, i) => k !== prev![i])) { prev = keys; paint(frame); }
+      const f = frame.focus ? tiles.findIndex((t) => t.id === frame.focus) : -1;
+      const focus = f >= 0 ? f : null;
       if (focus !== focused) { focused = focus; traceStart = clock; }
-      uniforms.uDetail.value = state.tier === 'low' ? 0 : 1;
-      if (state.reduced) {
-        uniforms.uGlint.value = 0;
-        uniforms.uTrace.value = 1;
+      if (frame.reduced) {
+        showGlint(false);
+        pulse.core.visible = pulse.halo.visible = false;
         return;
       }
       clock += dt;
-      uniforms.uGlint.value = state.tier === 'low' ? 0 : 1;
-      uniforms.uTime.value = (clock / GLINT_PERIOD_S) % 1;
-      uniforms.uTrace.value = Math.min(1, (clock - traceStart) / TRACE_S);
+      if (frame.tier === 'low') showGlint(false);
+      else placeGlint(clock);
+      const u = (clock - traceStart) / TRACE_S;
+      const pulsing = focused !== null && u < 1;
+      pulse.core.visible = pulse.halo.visible = pulsing;
+      if (pulsing) {
+        const ease = 1 - (1 - u) * (1 - u);
+        pulseAt(focused!, PAD.inner.value + (U.to.value - PAD.inner.value) * ease);
+        pulse.setFade((1 - u) * (flagsOf[focused!]!.dim ? S.dim.value : 1));
+      }
     },
     setTheme,
     dispose() {
-      group.remove(mesh, back);
-      mesh.dispose();
-      back.dispose();
+      group.clear();
       geometry.dispose();
-      material.dispose();
-      backMaterial.dispose();
+      glass.materials.forEach((mat) => mat.dispose());
+      for (const l of [edgesLit, edgesUnlit, glint, pulse]) l.dispose();
+      nodes.dispose();
+      specks.dispose();
+      proxyGeometry.dispose();
+      proxyMaterial.dispose();
+      proxy.dispose();
     },
   };
 };

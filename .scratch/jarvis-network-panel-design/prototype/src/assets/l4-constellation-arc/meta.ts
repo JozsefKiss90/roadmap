@@ -18,16 +18,16 @@ const star = data.tools.find((t) => t.cluster === SHOWN)!.id;
 
 export const meta = defineAsset<ConstellationArcProps>({
   id: 'l4-constellation-arc',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createConstellationArc,
   props: { theme: 'dark', bands, clusterOf },
   states: [
-    { name: 'rest', label: 'At rest: every band faint' },
-    { name: 'focused', label: `Cluster ${SHOWN} focused: its band brightens`, state: { focus: SHOWN } },
+    { name: 'rest', label: 'At rest: each band\'s bracket arcs and end ticks, faint' },
+    { name: 'focused', label: `Cluster ${SHOWN} focused: its brackets brighten`, state: { focus: SHOWN } },
     { name: 'star-focused', label: `A star of ${SHOWN} focused: its constellation brightens`, state: { focus: star } },
   ],
-  budget: { calls: 1 },
+  budget: { calls: 2 },
   animated: false,
 });

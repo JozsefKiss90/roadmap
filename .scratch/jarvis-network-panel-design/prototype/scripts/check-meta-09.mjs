@@ -4,10 +4,10 @@
  * read through window.metaPanel, never pixels.
  *
  *   - every cartouche sits at y = 0 and is evenly spaced inside its tier wedge, equal margins at both ends;
- *     its gem (v2, the owner, ticket 19) stands on the plane and rises to its table;
+ *     its crystal (v4, ticket 35) stands on the plane and rises no higher than a lit crystal's top;
  *   - a cartouche is lit exactly when its cluster has an implemented tool (mock data), and none is in day1;
  *   - hovering a cartouche shows the hover card for that cluster; clicking it focuses the cluster;
- *   - L4.1 is one instanced mesh naming all 57 clusters (one draw call; `npm run check` measures it);
+ *   - L4.1's pick target is one instanced proxy naming all 57 clusters (`npm run check` measures its draw calls);
  *   - L4.2 is flat on y = 0 and nothing of either asset is inside the reserved centre.
  *
  * Usage, from the prototype folder: node scripts/check-meta-09.mjs [--no-build]
@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { clusterCartouches, galaxyLayout } from '../src/layout/index.ts';
-import { GEM, gemScale } from '../src/assets/l4-cluster-cartouche/gem.ts';
+import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/crystal.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
 
 const IDS = ['l4-cluster-cartouche', 'l4-constellation-arc'];
@@ -73,11 +73,10 @@ try {
   // Placement: y = 0, evenly spaced inside each wedge, equal margins.
   verdict(m.tiles.length === expectedTiles.length && m.tiles.every((t) => Math.abs(t.at[1]) < 1e-6),
     `all ${m.tiles.length} cartouches sit at y = 0 (largest |y| ${Math.max(...m.tiles.map((t) => Math.abs(t.at[1]))).toExponential(1)})`);
-  // v2 (changed by the owner, 2026-12-04, ticket 19): each cluster is a 3D cut gem, its culet on y = 0
-  // at the cartouche, rising to its table. Nothing goes below the plane; the top is the tallest gem's table.
-  const gemTop = Math.max(...expectedTiles.map((t) => gemScale(t)[1] * GEM.height));
-  verdict(Math.abs(m.cartoucheHeights.min) <= 1e-6 && Math.abs(m.cartoucheHeights.max - gemTop) <= 1e-4 && gemTop <= 0.2,
-    `every L4.1 gem stands on y = 0 and rises to its table, nothing below the plane (${m.cartoucheHeights.min.toFixed(6)} .. ${m.cartoucheHeights.max.toFixed(4)}, expected top ${gemTop.toFixed(4)})`);
+  // v4 (ticket 35, spec revision 3 D7): each cluster is a vertical crystal on its slot, its pick
+  // prism from y = 0; nothing goes below the plane, and the top is a lit crystal's (base + lit height).
+  verdict(Math.abs(m.cartoucheHeights.min) <= 1e-6 && Math.abs(m.cartoucheHeights.max - GEM_TOP) <= 1e-4,
+    `every L4.1 crystal stands on y = 0 and rises to a lit crystal's top, nothing below the plane (${m.cartoucheHeights.min.toFixed(6)} .. ${m.cartoucheHeights.max.toFixed(4)}, expected top ${GEM_TOP.toFixed(4)})`);
   const angleOf = (at) => Math.atan2(at[0], -at[2]);
   const unwrap = (a, near) => a + 2 * Math.PI * Math.round((near - a) / (2 * Math.PI));
   let worst = 0, wedges = 0;
@@ -101,14 +100,15 @@ try {
   const d1 = await visit('state=day1', async (page) => { day1 = await page.evaluate(() => window.metaPanel.lit('L4.1')); });
   verdict(clean(d1) && day1.length === 0, `on day 1 (nothing implemented) no cartouche is lit (${day1.length})`);
 
-  // One instanced geometry, drawn twice (redesign spec D1's first exception and D7: the gem's back-face
-  // pass, then its front faces): two objects, two draw calls; the pick is still the one front mesh.
+  // v4: the crystals are drawn by several objects (the glass's two passes, the edge lines, the points);
+  // the pick is one instanced proxy that draws nothing, answering for every cluster.
   const cartoucheAsset = m.assets.find((a) => a.code === 'L4.1');
-  verdict(cartoucheAsset.objects === 2 && m.picks.length === 1 && m.picks[0].ids === expectedTiles.length,
-    `L4.1 is one instanced gem geometry drawn in two passes (${cartoucheAsset.objects} objects), its front mesh ("${m.picks[0]?.name}") the one pick target, answering for ${m.picks[0]?.ids} clusters: two draw calls`);
+  verdict(cartoucheAsset.objects >= 2 && m.picks.length === 1 && m.picks[0].ids === expectedTiles.length,
+    `L4.1 is drawn by ${cartoucheAsset.objects} objects, its proxy (${m.picks[0]?.name}) the one pick target, answering for ${m.picks[0]?.ids} clusters`);
 
   // L4.2 on the plane, both clear of the centre.
-  verdict(Math.abs(m.arcHeights.max) <= 1e-6 && Math.abs(m.arcHeights.min) <= 1e-6 && m.arcHeights.vertices > 0, `L4.2's bands lie on y = 0 (${m.arcHeights.vertices} vertices)`);
+  // v2 (ticket 35): the bands are drawn as bracket arcs just above the plane (the look's y, 0.003), inside check-meta's plane policy (0.005)
+  verdict(m.arcHeights.max <= 0.005 && m.arcHeights.min >= 0 && m.arcHeights.vertices > 0, `L4.2's brackets lie on the plane, at most 0.005 above it (${m.arcHeights.min.toFixed(4)} .. ${m.arcHeights.max.toFixed(4)}, ${m.arcHeights.vertices} vertices)`);
   verdict(m.centre.length === 0, `nothing of L4.1 or L4.2 is inside the reserved centre${m.centre.length ? `: ${JSON.stringify(m.centre)}` : ''}`);
 
   // Hover and click.
