@@ -7,13 +7,16 @@
  *      version (it then follows the tier); with neither approved, no composer runs;
  *   2. the test build (every built asset and L9.1, L9.2 treated as approved), high tier: the composer
  *      runs bloom and the grade; the bloom source pass sees only the bloom layer (its camera layer
- *      mask); every object on that layer belongs to L1's glows, L5, L6 or L7 (or the two assets that
- *      put a glowing part there: L0.4's streak, L2.3's ignited glyphs); no plate, border, ring,
- *      cartouche or label is on it;
- *   3. the grade is barely perceptible (its settings) and static: under reduced motion nothing in
+ *      mask); every object on that layer belongs to the D5 members: L4.1's lit edges, L5, L6 or L7, L0.4's
+ *      packet, L1.4's stacks and L2.3's lit dial blocks (were: L1's glows and L2.3's ignited glyphs); no
+ *      structure, ring, tile or label is on it; at rest no dial bar is lit (were: the sigil glyphs unlit);
+ *   3. the grade is barely perceptible (its settings; scanlines at 0 since spec revision 3, D5) and static: under reduced motion nothing in
  *      it changes and the panel draws no frame while at rest;
  *   4. the low tier (#tier=low): no composer, no bloom, no grade, every composed asset was last given
- *      tier "low", and the tier-dependent assets show their low variants; switching the fragment
+ *      tier "low", and the tier-dependent assets show their low variants, in full motion: L0.4's packet
+ *      shows for a glide on the high tier and never on the low one, and L4.1's glint stays off on the low
+ *      tier (were: star shells, nebula veils and fog cards, which went with L0.2, L0.3 and L1.2, removed
+ *      by spec revision 3, D2, and the uDetail uniforms, which no redrawn asset has; ticket 40); switching the fragment
  *      between tiers switches live; the fragment keeps the tier when a control is pressed;
  *   5. the asset preview page blooms the bloom layer only (l3-orbit-halos has nothing on it);
  *   6. the frame-time budget at the Jarvis region size (808 × 640) on both tiers, measured on the
@@ -70,15 +73,21 @@ async function visit(id, fragment, inspect, { reducedMotion = 'reduce', on = bro
   }
 }
 
-/** The tier-dependent assets as drawn now: visible drawables, low-tier uniforms. (L1.1's dust count went with L1.1, removed by the owner.) */
-const variants = () => {
+/**
+ * The tier-dependent assets as drawn now, in full motion: whether L0.4's packet shows for a glide
+ * started through its probe, and whether L4.1's glint showed over a watch of 1.5 s. (L1.1's dust count
+ * went with L1.1, removed by the owner; L0.2's shells, L0.3's veils and L1.2's fog cards with those
+ * entries, removed by spec revision 3, D2: retired, ticket 40.)
+ */
+const variants = async () => {
   const h = window.metaPanel;
-  const shown = (code) => h.drawables(code).filter((d) => d.visible).length;
-  const uniform = (code, name) => (h.drawn(code)?.objects ?? []).map((o) => o.uniforms[name]).filter((v) => typeof v === 'number');
-  return {
-    shells: shown('L0.2'), veils: shown('L0.3'), fogCards: shown('L1.2'),
-    detail: ['L0.1', 'L2.1', 'L3.2', 'L4.1', 'L5.1'].flatMap((c) => uniform(c, 'uDetail')),
-  };
+  const shown = (code, name) => h.drawables(code).some((d) => d.visible && (!name || d.name.startsWith(name)));
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+  let glint = false;
+  for (let k = 0; k < 15; k += 1) { glint ||= shown('L4.1', 'crystals:glint'); await new Promise((r) => setTimeout(r, 100)); }
+  h.probe('L0.4').start();
+  await frames();
+  return { packet: shown('L0.4'), glint };
 };
 
 try {
@@ -105,7 +114,7 @@ try {
     high = await page.evaluate(() => ({
       fx: window.metaPanel.effects(),
       three: window.metaPanel.assets().filter((a) => a.drawnBy === 'three').map((a) => a.code),
-      sigils: window.metaPanel.assetState('L2.3'),
+      dial: window.metaPanel.assetState('L2.3'),
       labels: window.metaPanel.boxes().labels.length,
       labelsInCanvas: [...document.querySelectorAll('.g-label')].filter((el) => el.closest('canvas')).length,
     }));
@@ -120,7 +129,7 @@ try {
   for (const m of fx.bloom.members) (byCode[m.code ?? '?'] ??= []).push(m.name);
   const codes = Object.keys(byCode).sort();
   verdict(codes.length > 0 && codes.every((c) => BLOOM_CODES.test(c)),
-    `every object on the bloom layer is an L1 glow, L5, L6 or L7 (or L0.4's streak, L2.3's glyphs): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
+    `every object on the bloom layer is a D5 member (L4.1's lit edges, L5, L6, L7, L0.4's packet, L1.4's stacks, L2.3's lit blocks): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
   const structure = high.three.filter((c) => STRUCTURE.test(c));
   verdict(structure.every((c) => !byCode[c]), `no structure is on the bloom layer: ${structure.join(', ')} have no object there`);
   const never = high.three.filter((c) => NEVER.test(c));
@@ -133,13 +142,14 @@ try {
   verdict(!!set && inside(d13.intensity, set.intensity) && inside(d13.threshold, set.threshold) && inside(d13.smoothing, set.smoothing) && inside(d13.blurRadius, set.blurRadius) && inside(d13.sourceScale, set.sourceScale) && set.blurLevels === d13.blurLevels.value,
     `the bloom draws inside spec D13's ranges: ${set ? `intensity ${set.intensity}, threshold ${set.threshold}, smoothing ${set.smoothing}, blur radius ${set.blurRadius} over ${set.blurLevels} levels, source at ${set.sourceScale} of the frame` : 'no settings'}`);
   verdict(high.labels > 0 && high.labelsInCanvas === 0, `labels are HTML over the canvas (${high.labels} tier labels), never drawn into the bloom source`);
-  verdict(high.sigils.glyphs.every((g) => g.lit === 0), 'the sigil glyphs at rest are unlit: their ivory and gold are kept out of the bloom source (only an ignited glyph blooms)');
+  verdict(Object.values(high.dial.bars).every((b) => b.light === 0), 'at rest no dial bar is tier-lit (L2.3): only a hovered or focused tier lights its blocks ([designed: 34])');
 
   // ---------- 3. the grade ----------
   console.log('L9.2 scanline grade');
   const g = fx.grade.settings;
-  verdict(fx.grade.on && g.uScan > 0 && g.uScan <= 0.06 && g.uVignette > 0 && g.uVignette <= 0.2 && g.uFringe > 0 && g.uFringe <= 0.002,
-    `barely perceptible: scanlines ${(g.uScan * 100).toFixed(1)} % every ${g.uPeriod} px, corner fringe ${g.uFringe} UV, vignette ${(g.uVignette * 100).toFixed(0)} %`);
+  // spec revision 3, D5: "Scanlines stay at 0" (ticket 40's retune, L9.2 v3); was: scanlines above 0, at most 6 %
+  verdict(fx.grade.on && g.uScan === 0 && g.uVignette > 0 && g.uVignette <= 0.2 && g.uFringe > 0 && g.uFringe <= 0.002,
+    `barely perceptible: scanlines ${(g.uScan * 100).toFixed(1)} % (D5: at 0), corner fringe ${g.uFringe} UV, vignette ${(g.uVignette * 100).toFixed(0)} %`);
   let still = null;
   const st = await visit('meta.approve-test', '', async (page) => {
     const a = await page.evaluate(() => ({ grade: window.metaPanel.effects().grade.settings, frames: window.metaPanel.state().frames }));
@@ -155,17 +165,16 @@ try {
   let low = null, highV = null;
   const lo = await visit('meta.approve-test', 'tier=low', async (page) => {
     low = await page.evaluate(() => ({ fx: window.metaPanel.effects(), three: window.metaPanel.assets().filter((a) => a.drawnBy === 'three').map((a) => a.code) }));
-    low.v = await page.evaluate(variants);
   });
-  await visit('meta.approve-test', 'tier=high', async (page) => { highV = await page.evaluate(variants); });
+  await visit('meta.approve-test', 'tier=low', async (page) => { low.v = await page.evaluate(variants); }, { reducedMotion: 'no-preference' });
+  await visit('meta.approve-test', 'tier=high', async (page) => { highV = await page.evaluate(variants); }, { reducedMotion: 'no-preference' });
   verdict(clean(lo) && low.fx.tier === 'low' && low.fx.source === 'fragment' && low.fx.composer === null && !low.fx.bloom.on && !low.fx.grade.on,
     `#tier=low: tier ${low.fx.tier} from the ${low.fx.source}; no composer, bloom ${low.fx.bloom.on ? 'on' : 'off'}, grade ${low.fx.grade.on ? 'on' : 'off'}`);
   const notLow = low.three.filter((c) => low.fx.received[c] !== 'low');
   verdict(low.three.length > 0 && notLow.length === 0, `every composed 3D asset (${low.three.length}) was last given tier "low"${notLow.length ? `; not: ${notLow.join(', ')}` : ''}`);
   const lv = low.v, hv = highV;
-  verdict(lv.shells === 1 && hv.shells === 3 && lv.veils === 0 && hv.veils > 0 && lv.fogCards === 1 && hv.fogCards === 2
-    && lv.detail.length > 0 && lv.detail.every((d) => d === 0) && hv.detail.every((d) => d === 1),
-    `low variants: star shells ${hv.shells} → ${lv.shells}, nebula veils ${hv.veils} → ${lv.veils}, fog cards ${hv.fogCards} → ${lv.fogCards}, detail uniforms [${hv.detail}] → [${lv.detail}]`);
+  verdict(hv.packet === true && lv.packet === false && lv.glint === false,
+    `low variants, full motion: L0.4's packet shows for a glide on the high tier (${hv.packet}) and not on the low one (${lv.packet}); L4.1's glint stays off on the low tier (${lv.glint}; high tier over the same watch: ${hv.glint})`);
 
   let live = null;
   const sw = await visit('meta.approve-test', '', async (page) => {

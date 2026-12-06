@@ -11,7 +11,10 @@
  *   2. the test build (every built asset and L9.3 to L9.5 treated as approved), full motion: the
  *      reveal lasts 1.5 to 2.5 s; sampled every frame, the void (L0.1) fades in, then the plates
  *      (L2.1) settle, then the stars (L5.1) ignite, from the centre outward (ignition time against
- *      radius); it ends at rest, and the ready signal comes after rest;
+ *      radius); it ends at rest, and the ready signal comes after rest. Ticket 40 reads the void's fade
+ *      through L0.1 v3's grid alpha (uAlpha over its look alpha; was the uReveal uniform), and splits
+ *      the plate rows from the void and star rows: L2.1 v5 draws nothing and no longer settles, so the
+ *      plate rows fail while spec revision 3 keeps L9.3 unchanged, an owner question;
  *   3. flights, sampled every frame: a tier flight swings the azimuth round with ease-out progress
  *      (monotone, most of the way in the first half) at a constant orbit radius; a star flight keeps
  *      the camera between its start and end distances (it never cuts through);
@@ -32,6 +35,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser, builtPathOf, prototypeDir } from './page.mjs';
 import { isApproved, record } from './expected.mjs';
+import { valueOf } from '../src/look/index.ts';
+import voidLook from '../src/look/assets/l0-void-backdrop.ts';
+
+/** L0.1's grid alpha at rest: its uAlpha over this is the void's fade (voidFade, L9.3). */
+const VOID_ALPHA = valueOf(voidLook.params.grid.alpha);
 
 /**
  * The reveal's length on its own clock. That clock advances at most 100 ms a frame (panel.ts), so a
@@ -70,7 +78,7 @@ const shortTurn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - fr
  * the reveal every frame from the test hook: the void's fade, each plate's height, each star's first
  * drawn frame.
  */
-function sampler(reveal) {
+function sampler([reveal, voidAlpha]) {
   const m = (window.__m18 = { readyAt: null, samples: [], lit: {} });
   new MutationObserver(() => {
     if (m.readyAt === null && document.documentElement.dataset.ready === 'true') m.readyAt = performance.now();
@@ -85,7 +93,8 @@ function sampler(reveal) {
     // only once the panel has drawn a frame: before it, the assets have not yet been given the reveal
     if (h.state().frames > 0) {
       drawnAt ??= now;
-      m.samples.push({ t: now, fade: h.drawn('L0.1')?.objects[0]?.uniforms.uReveal ?? null, plates: Object.values(h.assetState('L2.1') ?? {}).map((p) => p.y) });
+      const alpha = h.drawn('L0.1')?.objects[0]?.uniforms.uAlpha;
+      m.samples.push({ t: now, fade: typeof alpha === 'number' ? alpha / voidAlpha : null, plates: Object.values(h.assetState('L2.1') ?? {}).map((p) => p.y) });
       for (const e of h.elements('L5.1')) if (e.shown && m.lit[e.id] === undefined) m.lit[e.id] = now;
     }
     // until 200 ms past both the reveal's rest and the first drawn frame
@@ -106,7 +115,7 @@ async function open(id, { fragment = '', reducedMotion = 'no-preference', reveal
     const url = request.url();
     if (!url.startsWith('file:') && !url.startsWith('data:') && !url.startsWith('blob:')) requests.push(url);
   });
-  await page.addInitScript(sampler, reveal);
+  await page.addInitScript(sampler, [reveal, VOID_ALPHA]);
   const url = new URL(pathToFileURL(builtPathOf(id)).href);
   url.hash = fragment;
   await page.goto(url.href);
@@ -172,16 +181,16 @@ try {
   {
     const o = await open(TEST, { reveal: true });
     await o.page.waitForFunction(() => window.metaPanel.motion().reveal.restAt !== null && performance.now() > window.metaPanel.motion().reveal.restAt + 250);
-    const r = await o.page.evaluate(() => {
+    const r = await o.page.evaluate((voidAlpha) => {
       const h = window.metaPanel, m = window.__m18;
       const radius = Object.fromEntries(h.free().elements.filter((e) => e.kind === 'tool').map((e) => [e.id, e.r]));
       const shownNow = h.elements('L5.1').filter((e) => e.shown && radius[e.id] !== undefined).length;
       return {
         motion: h.motion(), state: h.state(), readyAt: m.readyAt, samples: m.samples, lit: m.lit, radius, shownNow,
-        stars: Object.keys(radius).length, notes: h.assets().filter((a) => /^L9\.[345]$/.test(a.code)).map((a) => [a.code, a.effect]),
-        plates: Object.values(h.assetState('L2.1')).map((p) => p.y), fade: h.drawn('L0.1').objects[0].uniforms.uReveal,
+        stars: Object.keys(radius).length, voidAlpha, notes: h.assets().filter((a) => /^L9\.[345]$/.test(a.code)).map((a) => [a.code, a.effect]),
+        plates: Object.values(h.assetState('L2.1')).map((p) => p.y), alpha: h.drawn('L0.1').objects[0].uniforms.uAlpha,
       };
-    });
+    }, VOID_ALPHA);
     // a tier flight from home, for section 4 and 6 to compare against
     await o.page.locator('.g-label[data-focus="T5"]').click();
     await o.page.waitForFunction(() => !window.metaPanel.state().tweening);
@@ -203,7 +212,11 @@ try {
     const litTimes = Object.entries(r.lit).filter(([id]) => r.radius[id] !== undefined).map(([id, t]) => ({ r: r.radius[id], t: t - t0 }));
     const starStart = Math.min(...litTimes.map((x) => x.t)), starEnd = Math.max(...litTimes.map((x) => x.t));
     const ms = (v) => `${v.toFixed(0)}`;
-    verdict(DROP < -0.1 && S[0].fade < 0.1, `it starts dark and low (void ${S[0].fade.toFixed(2)}, plates at ${DROP.toFixed(2)})`);
+    verdict(S[0].fade < 0.1, `it starts dark (void ${S[0].fade?.toFixed(2)})`);
+    // OWNER QUESTION (ticket 40): the plate rows. L2.1 v5 draws nothing and has no settle (ticket 34), while
+    // spec revision 3 keeps L9.3's behaviour unchanged ("the plates settle"); kept as written, they fail.
+    verdict(DROP < -0.1, `the plates start low (lowest plate at ${DROP.toFixed(2)})`);
+    verdict(voidStart < starStart && voidEnd < starEnd, `the void fades in before the stars ignite: it starts at ${ms(voidStart)} and is in at ${ms(voidEnd)} ms; the stars start at ${ms(starStart)}, finish at ${ms(starEnd)} ms`);
     verdict(voidStart <= plateStart && plateStart < starStart, `in order, they start: void ${ms(voidStart)}, plates ${ms(plateStart)}, stars ${ms(starStart)} ms`);
     verdict(voidEnd < plateEnd && plateEnd < starEnd, `in order, they finish: void ${ms(voidEnd)}, plates ${ms(plateEnd)}, stars ${ms(starEnd)} ms`);
 
@@ -220,8 +233,9 @@ try {
     }
     verdict(n === r.stars, `every star ignites during the reveal (${n} of ${r.stars})`);
     verdict(corr > 0.95 && ordered / pairs > 0.99, `stars ignite from the centre outward (ignition time vs radius: r = ${corr.toFixed(3)}; ${ordered} of ${pairs} pairs 25+ units apart in order)`);
-    verdict(r.fade === 1 && r.plates.every((y) => Math.abs(y) < 1e-9) && r.shownNow === r.stars && r.state.reveal === 1 && !r.state.revealing && !r.motion.reveal.revealing,
-      `it ends at rest: void ${r.fade}, plates at y = 0, ${r.shownNow} stars lit, reveal ${r.state.reveal}`);
+    const fade = r.alpha / r.voidAlpha;
+    verdict(fade === 1 && r.plates.every((y) => Math.abs(y) < 1e-9) && r.shownNow === r.stars && r.state.reveal === 1 && !r.state.revealing && !r.motion.reveal.revealing,
+      `it ends at rest: void ${fade}, plates at y = 0, ${r.shownNow} stars lit, reveal ${r.state.reveal}`);
   }
 
   // ---------- 3. flights ----------
@@ -289,12 +303,24 @@ try {
       await p.waitForFunction(() => window.metaPanel.motion().drift.drifting, null, { timeout: 10_000 });
       await act();
       await frame(p);
-      const y1 = await p.evaluate(() => window.metaPanel.motion().drift);
-      await p.waitForTimeout(800);
-      const y2 = await p.evaluate(() => window.metaPanel.motion().drift);
-      stops[name] = { held: Math.abs(y2.yaw - y1.yaw) < 1e-9, drifting: y2.drifting };
+      // read the hold inside the page, every frame for 800 ms, keeping the last frame before the delay
+      // runs out: on a slow renderer (SwiftShader draws this build at about 6 fps) the round trips alone
+      // can outlast the 1.5 s test delay, and the drift then rightly starts again (ticket 40)
+      const seen = await p.evaluate(() => new Promise((done) => {
+        const y1 = window.metaPanel.motion().drift, t0 = performance.now();
+        let y2 = y1;
+        const step = () => {
+          const now = performance.now(), d = window.metaPanel.motion().drift;
+          if (now < y1.startsAt) y2 = d;
+          if (now - t0 >= 800 || now >= y1.startsAt) done({ y1, y2, watched: Math.min(now, y1.startsAt) - t0 });
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }));
+      const { y1, y2 } = seen;
+      stops[name] = { held: Math.abs(y2.yaw - y1.yaw) < 1e-9, drifting: y2.drifting || y1.drifting, watched: seen.watched };
     }
-    verdict(Object.values(stops).every((s) => s.held && !s.drifting), `pointer, wheel and key input each stop it where it is (${Object.entries(stops).map(([k, s]) => `${k}: held ${s.held}`).join(', ')})`);
+    verdict(Object.values(stops).every((s) => s.held && !s.drifting), `pointer, wheel and key input each stop it where it is (${Object.entries(stops).map(([k, s]) => `${k}: held ${s.held} over ${s.watched.toFixed(0)} ms`).join(', ')})`);
 
     // after a drift: a tier flight still faces its wedge, and picking still finds a star
     await p.waitForFunction(() => window.metaPanel.motion().drift.drifting, null, { timeout: 10_000 });
@@ -307,7 +333,9 @@ try {
       }
       return null;
     });
-    await p.locator('.g-label[data-focus="T5"]').click();
+    // force: the label turns with the drifting disc, so it is never "stable" by Playwright's measure on a
+    // slow renderer; the click is still a real pointer press at the label's place (ticket 40)
+    await p.locator('.g-label[data-focus="T5"]').click({ force: true });
     await p.waitForFunction(() => !window.metaPanel.state().tweening);
     const after = await p.evaluate(() => ({ az: window.metaPanel.state().camera.azimuth, yaw: window.metaPanel.motion().drift.yaw }));
     const off = shortTurn(homeT5 + after.yaw, after.az);
