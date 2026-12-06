@@ -5,8 +5,8 @@ import { createCentreBoundary } from './factory.ts';
 
 export const meta = defineAsset<AssetProps>({
   id: 'l3-centre-boundary',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createCentreBoundary,
   props: { theme: 'dark' },
@@ -20,6 +20,7 @@ export const meta = defineAsset<AssetProps>({
     { name: 'close', position: [0, 1.6, 2.0], target: [0, 0, 0] },
     { name: 'top', position: [0, 3.2, 0.01], target: [0, 0, 0] },
   ],
-  budget: { calls: 1 },
+  // two draws of one geometry: the line's cores and their halo (redesign spec D9, D18)
+  budget: { calls: 2 },
   animated: false,
 });

@@ -80,14 +80,17 @@ try {
   }
   verdict(m.heights['L3.4']?.vertices === 0, 'L3.4 draws no vertex at all');
   const at = (code, r) => m.drawn[code]?.radii[r] ?? 0;
-  verdict([160, 280, 360].every((r) => at('L3.1', r) >= 256) && m.drawn['L3.1'].objects.length === 1,
-    `the three guide rings are present at 160, 280 and 360 (${[160, 280, 360].map((r) => at('L3.1', r)).join(', ')} ring vertices), with ticks, in one object`);
+  // Redesign spec D9, D1(2): the lines and their halo, a second draw of the same geometry. Each of
+  // the two objects holds every segment, so the hook counts each ring vertex twice.
+  verdict([160, 280, 360].every((r) => at('L3.1', r) >= 256) && m.drawn['L3.1'].objects.length === 2,
+    `the three guide rings are present at 160, 280 and 360 (${[160, 280, 360].map((r) => at('L3.1', r)).join(', ')} ring vertices), with ticks, in two objects (the lines and their halo)`);
   const halo = m.drawn['L3.2'];
   verdict(at('L3.2', 492) === 360 && at('L3.2', 540) === 150 && Object.values(halo.radii).reduce((a, b) => a + b, 0) === 510 && halo.objects.length === 1,
     `the two dotted orbits are present: ${at('L3.2', 492)} dots at 492 and ${at('L3.2', 540)} at 540, in one object`);
   const boundary = m.drawn['L3.3'];
   const boundaryTotal = Object.values(boundary.radii).reduce((a, b) => a + b, 0);
-  verdict(boundaryTotal > 0 && at('L3.3', 70) === boundaryTotal && boundary.objects.length === 1, `the centre boundary is one hairline at exactly the reserved radius (${boundaryTotal} vertices, all at 70)`);
+  verdict(boundaryTotal > 0 && at('L3.3', 70) === boundaryTotal && boundary.objects.length === 2, // redesign spec D9, D1(2): the line and its halo
+    `the centre boundary is one hairline (and its halo) at exactly the reserved radius (${boundaryTotal} vertices, all at 70)`);
   verdict(m.violations.length === 0, `no asset draws inside the reserved centre (centreViolations: ${JSON.stringify(m.violations)})`);
   verdict(Object.keys(m.scan).length === 0, `nothing at all in the panel's world draws inside the centre, so the old recessed hub disc is gone (${JSON.stringify(m.scan)})`);
   const mt = m.mount;
@@ -131,8 +134,9 @@ try {
   for (const theme of ['dark', 'light']) {
     let colour = '';
     await visit(TEST, `theme=${theme}`, async (page) => { colour = await page.evaluate(() => window.metaPanel.drawn('L3.2').objects[0].uniforms.uColor); });
-    const expected = look.colour(look.sceneTheme, 'orbitHalo').getHexString();
-    verdict(colour === expected, `the orbits keep the scene theme (${look.sceneTheme}; spec D11, O5) in the ${theme} page theme: ${colour} (orbitHalo ${expected})`);
+    // redesign spec D14 (L3.2): the dots go from orbitHalo to cyberLavender
+    const expected = look.colour(look.sceneTheme, 'cyberLavender').getHexString();
+    verdict(colour === expected, `the orbits keep the scene theme (${look.sceneTheme}; spec D11, O5) in the ${theme} page theme: ${colour} (cyberLavender ${expected})`);
   }
 
   // ---------- the dots creep, and stand still under reduced motion ----------
