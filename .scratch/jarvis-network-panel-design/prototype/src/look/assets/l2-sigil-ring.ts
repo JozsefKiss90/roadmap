@@ -30,6 +30,9 @@ export default defineAssetLook({
        */
       tickAlphaMinor: p(0.4, 0.35, 0.7),
       tickAlphaMajor: p(0.65, 0.35, 0.7),
+      /** The ticks' spacing in degrees, as today (D14 Accept: "tick spacing unchanged"): minor every 2, major every 10. */
+      tickMinorDeg: g(2),
+      tickMajorDeg: g(10),
       /** The ticks are hairlines: a core of one CSS pixel. */
       tickWidthPx: p(1),
       /** D10: the two rims are 1 px cyberViolet contours; their alpha is M03's edge alpha [0.35, 0.8], here 0.45 so the ring family sits under the r 160 ring. */

@@ -41,3 +41,18 @@ for (const [label, build, name] of [
     handle.dispose();
   });
 }
+
+test('L2.3: the tick spacing (D14 Accept: unchanged, minor every 2 degrees, major every 10) is what the bezel shader draws with', () => {
+  const handle = meta.factory(meta.props, look);
+  const material = (handle.group.getObjectByName('sigil-ring:bezel') as THREE.Mesh).material as THREE.ShaderMaterial;
+  assert.equal(material.uniforms.uTickMinorDeg!.value, 2);
+  assert.equal(material.uniforms.uTickMajorDeg!.value, 10);
+  // each tick family is the zero set of sin(deg * PI / its spacing), read from the uniform, and no other sine of the angle
+  assert.match(material.fragmentShader, /sin\(deg \* 3\.141592653589793 \/ uTickMinorDeg\)/);
+  assert.match(material.fragmentShader, /sin\(deg \* 3\.141592653589793 \/ uTickMajorDeg\)/);
+  assert.equal((material.fragmentShader.match(/sin\(deg/g) ?? []).length, 2);
+  const facts = (handle.group.userData.probe as () => { look: { facts: Record<string, unknown> } })().look.facts;
+  assert.equal(facts.minorTickDegrees, 2);
+  assert.equal(facts.majorTickDegrees, 10);
+  handle.dispose();
+});

@@ -72,6 +72,8 @@ const bezelFragment = /* glsl */ `
   uniform float uEmission;
   uniform float uFill;      // the fill's alpha: the same on a lit arc, which lights its lines only
   uniform float uLitLevel;  // a lit arc's lines: sigilNeon at this level, in place of their own colour
+  uniform float uTickMinorDeg; // a minor tick every this many degrees
+  uniform float uTickMajorDeg; // a major tick every this many degrees
   varying vec3 vLocal;
   void main() {
     float r = length(vLocal.xz);
@@ -88,8 +90,8 @@ const bezelFragment = /* glsl */ `
     float deg = a * 57.2957795;
     float fu = fwidth(u);
     float outer = 1.0 - smoothstep(0.95 - fu, 0.95 + fu, u);
-    float minor = lookLine(sin(deg * 1.5707963267948966), tickPx, feather) * smoothstep(0.84 - fu, 0.84 + fu, u) * outer;
-    float major = lookLine(sin(deg * 0.3141592653589793), tickPx, feather) * smoothstep(0.78 - fu, 0.78 + fu, u) * outer;
+    float minor = lookLine(sin(deg * 3.141592653589793 / uTickMinorDeg), tickPx, feather) * smoothstep(0.84 - fu, 0.84 + fu, u) * outer;
+    float major = lookLine(sin(deg * 3.141592653589793 / uTickMajorDeg), tickPx, feather) * smoothstep(0.78 - fu, 0.78 + fu, u) * outer;
     float lit = 0.0;
     for (int i = 0; i < ${MAX_TIERS}; i++) lit = max(lit, uLight[i] * step(uA0[i], a) * step(a, uA1[i]));
 
@@ -194,6 +196,8 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     uEmission: { value: emissionOf(B.lineEmission) },
     uFill: { value: valueOf(B.fillAlpha) },
     uLitLevel: { value: litLineLevel },
+    uTickMinorDeg: { value: B.tickMinorDeg.value },
+    uTickMajorDeg: { value: B.tickMajorDeg.value },
   };
   const bezelMaterial = new THREE.ShaderMaterial({
     name: 'sigil-ring bezel', uniforms: bezelUniforms, vertexShader: bezelVertex, fragmentShader: bezelFragment,
@@ -308,8 +312,10 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         fillAlpha: valueOf(B.fillAlpha),
         litFaceAlpha: valueOf(B.fillAlpha),
         fillHue: own.colours.surface,
-        minorTickDegrees: 2,
-        majorTickDegrees: 10,
+        // read back from the uniforms the bezel shader draws its ticks with
+        minorTickDegrees: bezelUniforms.uTickMinorDeg.value,
+        majorTickDegrees: bezelUniforms.uTickMajorDeg.value,
+        passOpacity: 'the bezel pass: its brightest line\'s alpha; a lit arc keeps each line\'s own alpha, so it does not change with the state',
         igniteS: IGNITE_S,
         glyphsIgnited: lit.filter((each) => each > 0.5).length,
         bloomSourceBlanksRest: bloomSourceBlanks(glyphMesh, glyphUniforms.uBloomOnly),

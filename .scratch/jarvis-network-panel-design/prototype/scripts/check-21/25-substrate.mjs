@@ -26,6 +26,11 @@
  * (metaPanel.measure) with the glyph mesh's bloom-source hook off and on (the hook is reached through
  * the non-enumerable `bloomSource` of the ring's userData.state()). On, at rest, the glyphs' light
  * must go; on, with a tier focused, the ignited glyphs' light must stay.
+ *
+ * "A contour of the key, not its fill" (D10, L2.2) is held by its effect too: the strips are measured
+ * alone as drawn and with a test-only switch that draws the key's raw coverage (a fill), reached the same
+ * way (the non-enumerable `probeFill` of the meander's userData.state()). At the rest camera, DPR 1, what
+ * is drawn must cover well under what the fill covers.
  */
 import { execFileSync } from 'node:child_process';
 import { prototypeDir } from '../page.mjs';
@@ -81,6 +86,21 @@ const bloomRead = () => {
   return { hook: true, off, on };
 };
 
+/**
+ * The meander measured alone, in the page, as drawn and with its test-only fill switch on (the key's raw
+ * coverage, what a fill of the key would draw). Restores the switch to off.
+ */
+const meanderRead = () => {
+  const m = window.metaPanel;
+  const state = m.assetState('L2.2');
+  if (typeof state?.probeFill !== 'function') return { hook: false };
+  const drawn = m.measure('L2.2');
+  state.probeFill(true);
+  let fill;
+  try { fill = m.measure('L2.2'); } finally { state.probeFill(false); }
+  return { hook: true, drawn, fill };
+};
+
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
 export default async function substrate({ visit, verdict, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
@@ -93,9 +113,12 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
   let rest = null;
   /** @type {any} */
   let restBloom = null;
+  /** @type {any} */
+  let restMeander = null;
   const opened = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
     rest = await page.evaluate(read, CODES);
     restBloom = await page.evaluate(bloomRead);
+    restMeander = await page.evaluate(meanderRead);
   });
   if (!rest) throw new Error('the test build was not read');
   const { looks, materials, drawn, probes } = rest;
@@ -171,25 +194,38 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     const s = look.states;
     verdict(s.idle.index === 0 && s.dimmed.index === 0 && s.hover.index > 0 && s.focused.index > s.hover.index && s.focused.alpha > s.hover.alpha,
       `L2.1: idle and dimmed draw nothing, hover shows the outline (index ${n(s.hover.index)}), focus a brighter one (${n(s.focused.index)})`);
-    const plateOrder = Math.min(...materials['L2.1'].map((/** @type {any} */ m) => m.renderOrder)), stripOrder = materials['L2.2'][0].renderOrder;
-    verdict(plateOrder > stripOrder, `L2.1: the plates draw after the meander strips (render order ${plateOrder} > ${stripOrder}), so a lit wedge's gold outline lies over the strip's violet rail`);
+    const orders = [...new Set(materials['L2.1'].map((/** @type {any} */ m) => m.renderOrder))], stripOrder = materials['L2.2'][0].renderOrder;
+    const strip = uniforms('L2.2', 'meander-border:strips'), band = look.facts.outlineWidthWorld + 0.008;
+    // M03: render order as today (0). The strips draw after the plates, so a lit wedge's strip keeps the
+    // band under the gold outline's solid core clear (its end, as a share of the strip's 0.11 width, is 0.6 of the lit outline's width)
+    verdict(orders.join() === '0' && stripOrder > 0 && Math.abs(looks['L2.2'].facts.underOutlineV - 0.6 * band / 0.11) < 1e-9 && strip.uHoverLight > 0,
+      `L2.1: the plates keep render order ${orders.join()} as today (M03); a lit wedge's meander strip (order ${stripOrder}) leaves the outline's solid core clear, to v ${n(looks['L2.2'].facts.underOutlineV)} of the strip, so the gold is not covered`);
   }
 
   // ───────────── L2.2 the meander ─────────────
   {
     const look = looks['L2.2'], s = look.states, strips = pass('L2.2', 'meander-border:strips');
     verdict(look.passes.length === 1 && strips.bloom === 'none' && strips.depthWrite === false && !materials['L2.2'][0].onBloomLayer, 'L2.2: one pass, no depth write, off the bloom layer');
-    verdict(look.facts.contourOnly === true && look.facts.pattern === 'l2-meander-border:meander' && strips.lineWidthPx >= 0.75 && strips.lineWidthPx <= 1.5,
-      `L2.2: a contour of the key (alpha on its edges, a ${strips.lineWidthPx} px line), found from the look's own meander texture`);
+    verdict(look.facts.pattern === 'l2-meander-border:meander' && strips.lineWidthPx >= 0.75 && strips.lineWidthPx <= 1.5 && look.facts.probeFill === 0,
+      `L2.2: drawn from the look's own meander texture, as ${strips.lineWidthPx} px lines; the test-only fill switch is off`);
+    {
+      // what the strips draw at the rest camera, DPR 1, against a fill of the key: there one stroke of the
+      // key is under ${look.facts.strokeFadeFromPx} framebuffer px for most of the strip, so what is drawn is the key's two long strokes as hairlines
+      const { hook, drawn: d, fill } = restMeander ?? {};
+      const share = d && fill ? d.coverage / fill.coverage : NaN;
+      verdict(hook === true && d && fill && share < 0.75,
+        `L2.2, measured at the rest camera (DPR 1): the strips cover ${n(d?.coverage, 5)} of the frame, ${n(share * 100, 1)} % of what a fill of the key covers (${n(fill?.coverage, 5)}): hairlines, not a fill`);
+    }
     verdict(within(look.facts.alphaRest, RANGE.meanderAlpha) && within(look.facts.alphaLit, RANGE.meanderAlpha) && look.facts.alphaLit > look.facts.alphaRest && look.facts.dimAlpha === 0.65,
       `L2.2: alpha ${look.facts.alphaRest} at rest and ${look.facts.alphaLit} lit, inside D14's ${RANGE.meanderAlpha.join(' to ')}; dim x ${look.facts.dimAlpha} as today`);
     verdict(s.dimmed.index < s.idle.index && s.idle.index < s.hover.index && s.hover.index < s.focused.index && Math.abs(s.dimmed.alpha - s.idle.alpha * 0.65) < 1e-9,
       `L2.2: dimmed < idle < hover < focused by index (${[s.dimmed, s.idle, s.hover, s.focused].map((each) => n(each.index)).join(' < ')})`);
     verdict(s.focused.emission <= 1 + 1e-9, `L2.2: the lit contour's emission ${n(s.focused.emission)} does not exceed the colour itself, so the violet keeps its hue`);
     const rails = String(look.facts.rails).split(',').map(Number);
-    verdict(look.facts.bandAlpha === 0 && look.facts.contourCap > 0 && look.facts.contourCap <= 0.5 && look.facts.keyFadeFromPx >= 2 && look.facts.keyFadeToPx > look.facts.keyFadeFromPx
-      && rails.length === 2 && rails[0] > 0 && rails[0] < 0.2 && rails[1] > 0.6 && rails[1] < 1 && look.facts.strokeTexels > 5,
-    `L2.2: no band and no fill in any state; the contour is at most ${look.facts.contourCap} of a stroke wide, and under ${look.facts.keyFadeFromPx} px per stroke only the key's two long strokes stay, as hairlines at v ${rails.join(' and ')} (measured from the texture, stroke ${n(look.facts.strokeTexels, 1)} texels)`);
+    const u = uniforms('L2.2', 'meander-border:strips');
+    verdict(look.facts.contourCap > 0 && look.facts.contourCap <= 0.5 && look.facts.strokeFadeFromPx < look.facts.strokeFadeToPx && look.facts.strokeFadeToPx <= look.facts.keyFadeFromPx && look.facts.keyFadeToPx > look.facts.keyFadeFromPx
+      && rails.length === 2 && rails[0] > 0 && rails[0] < 0.2 && rails[1] > 0.6 && rails[1] < 1 && look.facts.strokeTexels > 5 && u.uStroke === look.facts.strokeTexels && u.uCap === look.facts.contourCap,
+    `L2.2, by one stroke's width on screen (framebuffer px, blended between): over ${look.facts.keyFadeToPx} the key's contour (at most ${look.facts.contourCap} of a stroke wide); ${look.facts.strokeFadeToPx} to ${look.facts.keyFadeFromPx} the key's strokes themselves as the hairline (the contour collapsed onto them); under ${look.facts.strokeFadeFromPx} only the key's two long strokes, as hairlines at v ${rails.join(' and ')} (measured from the texture, stroke ${n(look.facts.strokeTexels, 1)} texels)`);
   }
 
   // ───────────── L2.3 the sigil ring ─────────────
@@ -199,8 +235,9 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
     verdict(look.passes.length === 2 && bezel.bloom === 'none' && !bezelFacts.onBloomLayer && bezel.lineWidthPx === 1,
       'L2.3: two passes as today; the bezel is off the bloom layer and its rims are 1 px contours');
     verdict(within(look.facts.tickAlphaMinor, RANGE.tickAlpha) && within(look.facts.tickAlphaMajor, RANGE.tickAlpha) && within(look.facts.hairlineAlpha, RANGE.tickAlpha) && look.facts.tickAlphaMajor > look.facts.tickAlphaMinor
-      && within(look.facts.rimAlpha, RANGE.rimAlpha) && look.facts.minorTickDegrees === 2 && look.facts.majorTickDegrees === 10,
-    `L2.3: ticks at alpha ${look.facts.tickAlphaMinor} minor and ${look.facts.tickAlphaMajor} major, the inner hairline at ${look.facts.hairlineAlpha} (D14 ${RANGE.tickAlpha.join(' to ')}), minor every ${look.facts.minorTickDegrees} degrees and major every ${look.facts.majorTickDegrees}; rims at ${look.facts.rimAlpha}`);
+      && within(look.facts.rimAlpha, RANGE.rimAlpha) && look.facts.minorTickDegrees === 2 && look.facts.majorTickDegrees === 10
+      && uniforms('L2.3', 'sigil-ring:bezel').uTickMinorDeg === 2 && uniforms('L2.3', 'sigil-ring:bezel').uTickMajorDeg === 10,
+    `L2.3: ticks at alpha ${look.facts.tickAlphaMinor} minor and ${look.facts.tickAlphaMajor} major, the inner hairline at ${look.facts.hairlineAlpha} (D14 ${RANGE.tickAlpha.join(' to ')}), minor every ${uniforms('L2.3', 'sigil-ring:bezel').uTickMinorDeg} degrees and major every ${uniforms('L2.3', 'sigil-ring:bezel').uTickMajorDeg} as the shader's uniforms hold them (D14: unchanged); rims at ${look.facts.rimAlpha}`);
     verdict(keyOf(s.litRim) === 'sigilNeon' && s.litRim.alpha === s.rim.alpha && s.litRim.emission <= 1 + 1e-9 && look.facts.litLine.startsWith('replaced'),
       `L2.3: a lit arc's lines are sigilNeon itself (not mixed with the violet), at the line's own alpha ${n(s.litRim.alpha)} and emission ${n(s.litRim.emission)}`);
     verdict(look.facts.fillAlpha <= RANGE.faceAlphaCap && look.facts.litFaceAlpha <= RANGE.faceAlphaCap && look.facts.fillHue === 'cyberSurface' && hex(look.colours.surface) === uniforms('L2.3', 'sigil-ring:bezel').uSurface,
