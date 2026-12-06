@@ -52,8 +52,16 @@ function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.
     const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
     // A fat line (LineSegmentsGeometry): `position` is the quad template; the line's own points are the
     // instanced segment ends, as in src/fingerprint.ts.
+    // A zero-length segment (start = end) rasterises nothing: it is a spare slot of a line set allocated
+    // to its capacity (the kit's tool outlines, stems, retired cubes and free notes park theirs at the
+    // origin, ticket 36 and 37), so it is not a drawn vertex (ticket 40).
     if (attributes.instanceStart && attributes.instanceEnd) {
-      for (const end of [attributes.instanceStart, attributes.instanceEnd]) for (let i = 0; i < end.count; i++) each(v.fromBufferAttribute(end as THREE.BufferAttribute, i).applyMatrix4(local));
+      const a = attributes.instanceStart as THREE.BufferAttribute, b = attributes.instanceEnd as THREE.BufferAttribute, w = new THREE.Vector3();
+      for (let i = 0; i < a.count; i++) {
+        v.fromBufferAttribute(a, i); w.fromBufferAttribute(b, i);
+        if (v.equals(w)) continue;
+        each(v.applyMatrix4(local)); each(w.applyMatrix4(local));
+      }
       return;
     }
     const position = attributes.position;
