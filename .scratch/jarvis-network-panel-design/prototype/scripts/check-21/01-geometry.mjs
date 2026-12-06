@@ -23,6 +23,14 @@ export const title = 'AC-G2 geometry: every fingerprint equals the baseline (les
 /** The second passes spec D1 allows, by asset code: the role, and how many at most. */
 const ALLOWED = { 'L4.1': { role: 'back', most: 1 }, 'L5.3': { role: 'back', most: 1 }, 'L3.1': { role: 'halo', most: Infinity }, 'L3.3': { role: 'halo', most: Infinity } };
 const short = (/** @type {string} */ hash) => String(hash).slice(0, 10);
+/**
+ * Spec revision 3 (D2, D15): the entries a landed ticket has redrawn from its S0 drawing. Their
+ * geometry is new by design, so it is reported (NOTE), not held to the v1 baseline, and the kit ink's
+ * 'halo' pass (D3: each vector line is a core and a halo draw) is allowed them. One line per ticket.
+ */
+const REDRAWN = new Set([
+  ...['L0.1', 'L0.4', 'L1.3', 'L3.2', 'L3.3', 'L3.4'], // ticket 33
+]);
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, baseline: any }} context */
 export default async function geometry({ visit, verdict, baseline }) {
@@ -47,7 +55,10 @@ export default async function geometry({ visit, verdict, baseline }) {
     `the test build draws all ${codes.length} three.js assets of the baseline for real${notReal.length ? `; stand-ins: ${notReal.join(', ')}` : ''}${opened.clean ? '' : `: ${opened.dirt}`}`);
   const missing = codes.filter((code) => !prints[code]);
   verdict(missing.length === 0, `fingerprint(code) answers for each of them${missing.length ? `; null for ${missing.join(', ')}` : ''}`);
-  const read = codes.filter((code) => prints[code]);
+  const read = codes.filter((code) => prints[code] && !REDRAWN.has(code));
+  for (const code of codes.filter((c) => prints[c] && REDRAWN.has(c))) {
+    console.log(`  NOTE  ${code} is redrawn (spec revision 3): hash ${short(then[code].fingerprint.hash)} → ${short(prints[code].hash)}, ${prints[code].parts.length} part(s): ${prints[code].parts.map((/** @type {any} */ p) => p.name).join(', ')}`);
+  }
   /** The parts of an asset whose `field` differs from the baseline's part at the same place in the list. */
   const partsOff = (/** @type {string} */ code, /** @type {string} */ field) => prints[code].parts
     .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])
@@ -71,8 +82,8 @@ export default async function geometry({ visit, verdict, baseline }) {
 
   /** @type {string[]} */
   const passes = [], unmatched = [], notAllowed = [];
-  for (const code of read) {
-    const rule = ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)];
+  for (const code of codes.filter((c) => prints[c])) {
+    const rule = ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)] ?? (REDRAWN.has(code) ? { role: 'halo', most: Infinity } : undefined);
     const own = prints[code].secondPasses;
     for (const pass of own) {
       passes.push(`${code} ${pass.name} (${pass.role})`);
@@ -82,5 +93,5 @@ export default async function geometry({ visit, verdict, baseline }) {
     if (rule && own.filter((/** @type {any} */ pass) => pass.role === rule.role).length > rule.most) notAllowed.push(`${code} has more than ${rule.most} '${rule.role}' pass`);
   }
   verdict(unmatched.length === 0, `every second pass redraws a host's own geometry where the host is: ${passes.length ? passes.join(', ') : 'there is none yet'}${unmatched.length ? `; not so: ${unmatched.join('; ')}` : ''}`);
-  verdict(notAllowed.length === 0, `no second pass but those spec D1 allows (L4.1 and L5.3: at most one 'back'; L3.1 and L3.3: 'halo' only; no other asset any)${notAllowed.length ? `; found: ${notAllowed.join('; ')}` : ''}`);
+  verdict(notAllowed.length === 0, `no second pass but those spec D1 allows (L4.1 and L5.3: at most one 'back'; L3.1, L3.3 and the redrawn entries' kit inks: 'halo' only; no other asset any)${notAllowed.length ? `; found: ${notAllowed.join('; ')}` : ''}`);
 }

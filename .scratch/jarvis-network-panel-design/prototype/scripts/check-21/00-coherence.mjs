@@ -13,7 +13,8 @@
  *
  * The Absent list (spec): the Greek-key texture; zodiac or Roman glyph geometry; the torus arch;
  * starfield, nebula and fog objects; Lambert or Standard materials; light objects; ribbons; any
- * relation line at rest; any continuous line on the L3.2 halo. AC-6: no factory reads
+ * relation line at rest; any continuous line on the L3.2 halo (since ticket 33 also any line object
+ * and any ring, continuous, dashed or dotted, read from the vertices per radius). AC-6: no factory reads
  * meanderGold, bezelIvory, bezelGold, ringIvory, archEdgeLine or any cyber* key.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -34,7 +35,7 @@ const TICKET_OF = {
   'L7.1': 38, 'L7.2': 38, 'L8.1': 38, 'L8.2': 38,
 };
 /** The tickets not landed yet: their entries' failures are expected. A ticket removes its own number when it lands. */
-const PENDING = new Set([33, 34, 35, 36, 37, 38]);
+const PENDING = new Set([34, 35, 36, 37, 38]);
 
 // ---------- the entries' own sources ----------
 
@@ -64,6 +65,9 @@ const retired = RETIRED_STRUCTURE_KEYS.filter((key) => !key.startsWith('cyber'))
 /** A retired structure key read as a palette name: a string literal or a property, or any cyber* key. */
 const RETIRED_READ = new RegExp(`['"\`.](${retired.join('|')}|cyber[A-Z]\\w*)\\b`);
 
+/** A halo radius (whole layout units) holding this share of its vertices or more is a ring, not a particle band (ticket 33). */
+const RING_SHARE = 0.1;
+
 /** The static rules: [rule, pattern]. A match in an entry's own sources fails the rule for that entry. */
 const STATIC_RULES = [
   ['AC-6: reads a retired structure key', RETIRED_READ],
@@ -84,6 +88,7 @@ export default async function coherence({ visit, verdict, baseline }) {
         code: a.code, id: a.id, mode: a.mode, objects: a.objects,
         drawables: window.metaPanel.drawables(a.code),
         materials: window.metaPanel.materials(a.code) ?? [],
+        radii: a.code === 'L3.2' ? (window.metaPanel.drawn(a.code)?.radii ?? {}) : null,
       }));
     });
   });
@@ -120,6 +125,15 @@ export default async function coherence({ visit, verdict, baseline }) {
     if (a.code === 'L3.2') {
       const lines = a.materials.filter((/** @type {any} */ m) => m.visible && (m.linewidth !== undefined || /line/i.test(m.type)));
       if (lines.length) fail(a.code, `Absent: a continuous line on the halo (${lines.map((/** @type {any} */ m) => m.name).join(', ')})`);
+      // Widened by ticket 33 (ticket 32 found the line rule missed v1's dotted orbits, which are points):
+      // any GL line drawable, and any ring, continuous, dashed or dotted, of whatever object: a ring puts
+      // a large share of its vertices on one radius, where a particle band spreads them across it.
+      const glLines = shown.filter((/** @type {any} */ d) => /Line/.test(d.type));
+      if (glLines.length) fail(a.code, `Absent: a line object on the halo (${glLines.map((/** @type {any} */ d) => `${d.name} ${d.type}`).join(', ')})`);
+      const counts = Object.entries(a.radii ?? {}).map(([r, n]) => [Number(r), Number(n)]);
+      const total = counts.reduce((sum, [, n]) => sum + n, 0);
+      const rings = counts.filter(([, n]) => n >= Math.max(24, total * RING_SHARE)).map(([r, n]) => `${n} of ${total} vertices at r ${r}`);
+      if (rings.length) fail(a.code, `Absent: a continuous or dashed ring on the halo (${rings.join('; ')})`);
     }
   }
 

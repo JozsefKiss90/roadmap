@@ -1,84 +1,79 @@
 /**
- * L3.3 centre-boundary: the edge of the reserved centre. One thin vector line at exactly the
- * reserved radius (CENTRE_RADIUS), on the plane, in the structure's lavender with a faint halo
- * (redesign spec D9); nothing inside it. It is drawn below the innermost authority ring in weight
- * and alpha, so the centre is marked and is not a focal point. No motion, no states.
+ * L3.3 centre-boundary, v3 (spec revision 3, D8 and D4; ticket 33): the edge of the centre in the
+ * direction frame, ported from the S0 drawings `centre` and the centre part of `pixelOutlines`.
  *
- * Two draw calls of one geometry: the line and its halo, by the authority rings' line material
- * (look.lines, src/look/lines.ts). The segments are the closed loop v1 drew, in its order.
- * Its numbers are in src/look/assets/l3-centre-boundary.ts; colours come only from the shared look.
+ * - The ring: a 1 px vector line at exactly the reserved radius (CENTRE_RADIUS), in structure.dim,
+ *   with four ticks across it at 45° + k·90°.
+ * - The pixel circle: the stepped outline of a disc of radius 0.66 on a 0.06 grid (the kit's
+ *   pixelCircle), just inside the ring, in pixel.line.
+ *
+ * Two kit inks, one per colour role, each one vector line through look.lines: two draws (their halo
+ * passes, at alpha 0, are hidden). No motion
+ * and no states [designed: 33]. Its numbers are in src/look/assets/l3-centre-boundary.ts.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, Theme } from '../../contract.ts';
-import { CENTRE_RADIUS, polar } from '../../layout/index.ts';
+import { CENTRE_RADIUS } from '../../layout/index.ts';
 import own from '../../look/assets/l3-centre-boundary.ts';
-import { emissionOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
-import type { SegmentStyle } from '../../look/index.ts';
+import { drawInks, Ink } from '../kit/ink.ts';
+import { pixelCircle } from '../kit/pixel.ts';
 
-/** How far above y = 0 the line is drawn, so it does not fight the plates' top face for depth. */
-export const RING_LIFT = 0.002;
-const SEGMENTS = 256;
-const { params } = own;
+const P = own.params;
+const deg = THREE.MathUtils.degToRad;
+
+/** How far above y = 0 the ring is drawn, so it does not fight the plane for depth. */
+export const RING_LIFT = P.ring.y.value;
 
 export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
-  const points: number[][] = [];
-  for (let i = 0; i < SEGMENTS; i++) points.push(polar((i / SEGMENTS) * Math.PI * 2, CENTRE_RADIUS, RING_LIFT));
-  // the closed loop as segments: each point to the next, and the last back to the first
-  const positions = points.flatMap((point, i) => [...point, ...points[(i + 1) % SEGMENTS]!]);
-  const style: SegmentStyle = { widthPx: params.widthPx.value, alpha: params.alpha.value, haloAlpha: params.haloAlpha.value, capped: false };
-  const line = look.lines.create({
-    name: 'centre-boundary',
-    coreName: 'hairline',
-    haloName: 'halo',
-    positions,
-    styles: points.map(() => style),
-    haloScale: params.haloScale.value,
-    filterPx: params.filterPx.value,
-    encodedAlphaPower: params.encodedAlphaPower.value,
-    layer: look.layers.base,
+  const ring = new Ink(look.colour(props.theme, own.colours.ring));
+  ring.arc(CENTRE_RADIUS, 0, Math.PI * 2, P.ring.y.value, P.ring.widthPx.value, P.ring.alpha.value);
+  for (let k = 0; k < 4; k += 1) ring.radial(deg(P.ticks.firstDeg.value + 90 * k), P.ticks.from.value, P.ticks.to.value, P.ring.y.value, P.ticks.widthPx.value, P.ticks.alpha.value);
+  const pixel = new Ink(look.colour(props.theme, own.colours.pixel));
+  pixelCircle(pixel, P.pixel.radius.value, P.pixel.cell.value, P.pixel.y.value, P.pixel.widthPx.value, P.pixel.alpha.value);
+
+  const [ringLine, pixelLine] = drawInks('centre-boundary', [ring, pixel], {
+    haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
   });
+  const lines = [ringLine!, pixelLine!];
+  // the frame draws both flat: a halo pass at alpha 0 everywhere is hidden, so it costs no draw
+  lines.forEach((line) => (line.halo.visible = line.peak.haloAlpha > 0));
   const group = new THREE.Group();
   group.name = 'l3-centre-boundary';
-  // the host first, so it stays the first drawable of the group; the halo is its second draw
-  group.add(line.core, line.halo);
+  // each line's core first, then its halo, so a core stays the first drawable of its pair
+  lines.forEach((line) => group.add(line.core, line.halo));
 
-  const emission = emissionOf(params.emission);
-  let theme = props.theme;
+  let theme: Theme = props.theme;
   const setTheme = (next: Theme) => {
     theme = next;
-    line.setColour(look.colour(next, own.colours.core), emission);
+    ringLine!.setColour(look.colour(next, own.colours.ring), 1);
+    pixelLine!.setColour(look.colour(next, own.colours.pixel), 1);
   };
   setTheme(props.theme);
 
-  // what the shader draws with, read back from the geometry's style attribute: one style for the loop
-  const drawn = line.drawnStyles();
-  const first = drawn[0]!;
-  const uniform = drawn.every((each) => each.widthPx === first.widthPx && each.alpha === first.alpha && each.haloAlpha === first.haloAlpha);
   look.report.attach(group, (): LookAuthor => ({
     family: own.family,
     theme,
     colours: own.colours,
-    peak: { role: 'line', colour: own.colours.core, emission, alpha: first.alpha },
-    passes: {
-      [line.core.name]: { lineWidthPx: line.peak.widthPx },
-      [line.halo.name]: { lineWidthPx: line.peak.widthPx * params.haloScale.value },
+    peak: { role: 'pixel circle', colour: own.colours.pixel, emission: 1, alpha: P.pixel.alpha.value },
+    states: {
+      ring: { role: 'ring', colour: own.colours.ring, emission: 1, alpha: P.ring.alpha.value },
+      ticks: { role: 'ticks', colour: own.colours.ring, emission: 1, alpha: P.ticks.alpha.value },
+      pixel: { role: 'pixel circle', colour: own.colours.pixel, emission: 1, alpha: P.pixel.alpha.value },
     },
     facts: {
-      coreWidthPx: first.widthPx,
-      coreAlpha: first.alpha,
-      haloScale: params.haloScale.value,
-      haloAlpha: first.haloAlpha,
-      rolesUniform: uniform,
-      segments: SEGMENTS,
+      ringRadius: CENTRE_RADIUS,
+      ringSegments: ring.count - 4,
+      ticks: 4,
+      pixelSegments: pixel.count,
+      pixelRadius: P.pixel.radius.value,
+      pixelCell: P.pixel.cell.value,
+      coreWidthPx: P.ring.widthPx.value,
       lift: RING_LIFT,
       worldUnits: own.fixed.worldUnits,
       antialias: own.fixed.antialias,
-      alphaToCoverage: false,
-      encodedAlphaPower: params.encodedAlphaPower.value,
-      // the power the shader raised every alpha to in the last render (1 before the first): 1 in the
-      // composer's linear light, encodedAlphaPower on the canvas. The indices above are at linear-light alpha.
-      alphaPowerActive: line.alphaPower(),
+      encodedAlphaPower: P.encodedAlphaPower.value,
+      alphaPowerActive: ringLine!.alphaPower(),
       indexAlpha: 'linear-light',
     },
   }));
@@ -88,8 +83,8 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
     update() {},
     setTheme,
     dispose() {
-      group.remove(line.core, line.halo);
-      line.dispose();
+      group.clear();
+      lines.forEach((line) => line.dispose());
     },
   };
 };

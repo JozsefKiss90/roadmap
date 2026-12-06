@@ -1,227 +1,135 @@
 /**
- * L0.4 shooting-star: an ambient event, a hairline signal trace across the far sky, one draw call
- * (redesign spec D14 L0.4: a lavender head on a violet tail, where v1 was white on cyan).
+ * L0.4 shooting-star, v3 (spec revision 3, D8; ticket 33): the signal packet, designed in the
+ * direction frame's language [designed: 33] (the frame, a still, cannot show an event 20 to 40 s
+ * apart). The registry name stays.
  *
- * - Form: one quad stretched in the vertex shader from the streak's tail to its head, turned to face
- *   the camera, its width a fixed share of its depth (so it reads as a hairline at any distance).
- *   Bright at the head, fading to nothing along the tail, additive, on the bloom layer as well.
- * - Timing: one flight of about a second, every 20 to 40 seconds at random (seeded). Each flight
- *   starts below the horizon, where the panel's camera looks past the disc, and falls slantwise.
- * - Forced (`forced: true`, the asset prototype's state): flights run back to back, the first one
- *   already half way, so a capture always shows a streak. The meta prototype never forces it.
- * - Reduced motion: off. Tier: the same on both.
+ * - Form: one lime voxel (the kit's shaded cube, voxel.lit), translucent, resting on the L0.1 ground
+ *   plane (grid.ts: y = −9, cell 1.6).
+ * - Motion: every 20 to 40 s at random (seeded), it glides along one grid line, z = −1.6 k for k 13
+ *   to 16 (the ground the rest camera sees clear of the platform, behind the disc), across ten
+ *   cells in x, fading in and out at the ends. Like L0.1 it is a background entry, so it shares the
+ *   grid's world frame.
+ * - Forced (`forced: true`, the asset page's state): glides run back to back, the first already
+ *   under way, so a capture always shows one. The meta prototype never forces it.
+ * - High tier only; none under reduced motion. Never on the bloom layer.
  *
- * Colours come only from the shared look, and its numbers from src/look/assets/l0-shooting-star.ts.
+ * One draw while a glide shows. Its numbers are in src/look/assets/l0-shooting-star.ts.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
-import { attachLook, emissionOf } from '../../look/index.ts';
-import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l0-shooting-star.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import { rng } from '../../look/rng.ts';
+import { voxels } from '../kit/voxel.ts';
+import { GRID_CELL, GROUND_Y } from '../l0-void-backdrop/grid.ts';
 
 export interface ShootingStarProps extends AssetProps {
-  /** Run flights back to back, starting mid-flight (for the asset prototype and its captures). */
+  /** Run glides back to back, starting mid-glide (for the asset page and its captures). */
   forced?: boolean;
-  /** How far out the streak flies; inside the void backdrop (radius 90). */
-  distance?: number;
 }
 
-/** Seconds between the starts of two flights, at random in this range (the spec: 20 to 40 s). */
-export const GAP_S = [own.params.gapFromS.value, own.params.gapToS.value] as const;
-const FLIGHT_S = own.params.flightS.value;
-/** How far the head travels in one flight, and the tail's full length, in world units. */
-const TRAVEL = 26;
-const TAIL = 15;
-/** Where a flight starts: degrees of azimuth either side of -z, and the elevation band. */
-const AMBIENT = { azimuth: 70, elevation: [-44, -12] as const };
-const FORCED = { azimuth: 16, elevation: [-38, -24] as const };
-/** The streak's half width as a share of its depth. */
-const WIDTH = own.params.halfWidth.value;
+const P = own.params;
+/** Seconds between the starts of two glides, at random in this range (D8: 20 to 40 s). */
+export const GAP_S = [P.gapFromS.value, P.gapToS.value] as const;
+const GLIDE_S = P.glideS.value;
+const SIZE = P.size.value;
 
-/** A small seeded random source (mulberry32). */
-function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const vertexShader = /* glsl */ `
-  uniform vec3 uHead;
-  uniform vec3 uTail;
-  uniform float uWidth;
-  attribute float aEnd;
-  attribute float aSide;
-  varying float vAlong;
-  varying float vSide;
-  void main() {
-    vec4 head = modelViewMatrix * vec4(uHead, 1.0);
-    vec4 tail = modelViewMatrix * vec4(uTail, 1.0);
-    vec4 p = mix(tail, head, aEnd);
-    vec3 axis = head.xyz - tail.xyz;
-    vec3 across = cross(axis, p.xyz);
-    float len = length(across);
-    across = len > 1e-6 ? across / len : vec3(0.0, 1.0, 0.0);
-    p.xyz += across * aSide * uWidth * -p.z * mix(0.3, 1.0, aEnd);
-    gl_Position = projectionMatrix * p;
-    vAlong = aEnd;
-    vSide = aSide;
-  }
-`;
-
-const fragmentShader = /* glsl */ `
-  uniform vec3 uTrail;
-  uniform vec3 uHot;
-  uniform float uFade;
-  uniform float uGlow;
-  varying float vAlong;
-  varying float vSide;
-  void main() {
-    float core = pow(max(1.0 - vSide * vSide, 0.0), 1.5);
-    float along = pow(vAlong, 1.7);
-    float a = core * along * uFade;
-    if (a < 0.003) discard;
-    vec3 c = mix(uTrail, uHot, pow(vAlong, 8.0) * core) * uGlow;
-    gl_FragColor = vec4(c, a);
-    #include <colorspace_fragment>
-  }
-`;
-
-interface Flight {
-  start: THREE.Vector3;
-  direction: THREE.Vector3;
+interface Glide {
+  z: number;
+  x0: number;
+  /** +1 or −1: the way along the line. */
+  way: number;
 }
 
 export const createShootingStar: AssetFactory<ShootingStarProps> = (props, look) => {
-  const random = seeded(props.seed ?? 4048);
-  const distance = props.distance ?? 64;
+  const random = rng(`signal-packet:${props.seed ?? 4048}`);
   const forced = props.forced === true;
-  const band = forced ? FORCED : AMBIENT;
 
-  const geometry = new THREE.BufferGeometry();
-  // tail-left, tail-right, head-left, head-right; positions are placed by the shader
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
-  geometry.setAttribute('aEnd', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 1]), 1));
-  geometry.setAttribute('aSide', new THREE.BufferAttribute(new Float32Array([-1, 1, -1, 1]), 1));
-  geometry.setIndex([0, 1, 2, 2, 1, 3]);
-  const uniforms = {
-    uHead: { value: new THREE.Vector3() },
-    uTail: { value: new THREE.Vector3() },
-    uWidth: { value: WIDTH },
-    uTrail: { value: new THREE.Color() },
-    uHot: { value: new THREE.Color() },
-    uFade: { value: 0 },
-    uGlow: { value: emissionOf(own.params.emission) },
-  };
-  const material = new THREE.ShaderMaterial({
-    name: 'shooting-star',
-    uniforms,
-    vertexShader,
-    fragmentShader,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'shooting-star:streak';
-  mesh.frustumCulled = false;
-  mesh.renderOrder = -890;
+  // one voxel at the mesh's origin: the glide moves the mesh itself
+  const set = voxels('shooting-star:packet', [{ at: [0, 0, 0], size: SIZE, colour: look.colour(props.theme, own.colours.voxel) }], P.alpha.value);
+  const mesh = set.mesh;
+  const material = mesh.material as THREE.MeshBasicMaterial;
   mesh.layers.set(look.layers.base);
-  mesh.layers.enable(look.layers.bloom);
   mesh.visible = false;
   const group = new THREE.Group();
   group.name = 'l0-shooting-star';
   group.add(mesh);
   group.userData.flight = 0;
 
-  const newFlight = (): Flight => {
-    const a = THREE.MathUtils.degToRad((random() * 2 - 1) * band.azimuth);
-    const e = THREE.MathUtils.degToRad(band.elevation[0] + random() * (band.elevation[1] - band.elevation[0]));
-    const start = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(distance);
-    // slantwise down across the sky: along the sky's east-west, tipped down by 20 to 55 degrees
-    const out = start.clone().normalize();
-    const east = new THREE.Vector3(0, 1, 0).cross(out).normalize();
-    const north = out.clone().cross(east).normalize();
-    const tip = THREE.MathUtils.degToRad(20 + random() * 35);
-    const side = random() < 0.5 ? -1 : 1;
-    const direction = east.multiplyScalar(side * Math.cos(tip)).addScaledVector(north, -Math.sin(tip)).normalize();
-    return { start, direction };
+  const span = P.cells.value * GRID_CELL;
+  const newGlide = (): Glide => {
+    const k = P.lineFrom.value + Math.floor(random() * (P.lineTo.value - P.lineFrom.value + 1));
+    const way = random() < 0.5 ? -1 : 1;
+    return { z: -GRID_CELL * k, x0: (-way * span) / 2, way };
   };
   const gap = () => GAP_S[0] + random() * (GAP_S[1] - GAP_S[0]);
 
-  let flight: Flight | null = null;
-  /** Seconds into the current flight, or (between flights) seconds until the next. */
-  let clock = forced ? FLIGHT_S * 0.5 : 0;
+  let glide: Glide | null = null;
+  /** Seconds into the current glide, or (between glides) seconds until the next. */
+  let clock = forced ? GLIDE_S * 0.5 : 0;
   let wait = forced ? 0 : gap();
   if (forced) {
-    flight = newFlight();
+    glide = newGlide();
     group.userData.flight = 1;
   }
-
   const place = () => {
-    if (!flight) return;
-    const p = Math.min(1, clock / FLIGHT_S);
-    const eased = 1 - Math.pow(1 - p, 1.6);
-    uniforms.uHead.value.copy(flight.start).addScaledVector(flight.direction, TRAVEL * eased);
-    uniforms.uTail.value.copy(uniforms.uHead.value).addScaledVector(flight.direction, -TAIL * Math.min(1, p * 4));
-    uniforms.uFade.value = Math.min(1, p / 0.08) * (1 - THREE.MathUtils.smoothstep(p, 0.65, 1));
+    if (!glide) return;
+    const t = Math.min(1, clock / GLIDE_S), f = P.fadeShare.value;
+    mesh.position.set(glide.x0 + glide.way * span * t, GROUND_Y + SIZE / 2, glide.z);
+    material.opacity = P.alpha.value * Math.min(1, t / f, (1 - t) / f);
   };
-  place();
 
   let theme: Theme = props.theme;
   const setTheme = (next: Theme) => {
     theme = next;
-    uniforms.uTrail.value.copy(look.colour(theme, own.colours.tail));
-    uniforms.uHot.value.copy(look.colour(theme, own.colours.head));
+    mesh.setColorAt(0, look.colour(next, own.colours.voxel));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   };
   setTheme(props.theme);
 
-  // The brightest point of a flight: the head, on the streak's axis, at the flight's full fade.
-  attachLook(group, (): LookAuthor => ({
+  // A test seam for scripts/check-21/33-environment.mjs: start a glide now, half way through, so a
+  // check can see whether the tier and reduced motion let it show. A function, never serialized.
+  group.userData.probe = () => ({
+    gliding: glide !== null,
+    start() { glide = newGlide(); clock = GLIDE_S * 0.5; group.userData.flight += 1; place(); },
+  });
+  look.report.attach(group, (): LookAuthor => ({
     family: 'M06',
     theme,
     colours: own.colours,
-    peak: { role: 'the head of the streak, mid flight', colour: own.colours.head, emission: uniforms.uGlow.value, alpha: 1 },
-    facts: { flying: mesh.visible, flightS: FLIGHT_S, gapFromS: GAP_S[0], gapToS: GAP_S[1], halfWidth: WIDTH },
-    passes: { 'shooting-star:streak': { opacity: 1 } },
+    peak: { role: 'the packet, mid glide', colour: own.colours.voxel, emission: 1, alpha: P.alpha.value },
+    facts: { gliding: mesh.visible, glideS: GLIDE_S, gapFromS: GAP_S[0], gapToS: GAP_S[1], size: SIZE, groundY: GROUND_Y, cell: GRID_CELL, highTierOnly: true },
   }));
 
   return {
     group,
     update(dt: number, state: AssetState) {
-      if (state.reduced) {
+      if (state.reduced || state.tier === 'low') {
         mesh.visible = false;
         return;
       }
-      if (flight) {
+      if (glide) {
         clock += dt;
-        if (clock >= FLIGHT_S) {
-          // the flight is over: the next one waits its gap (from this flight's start), or, forced, starts now
-          const over = clock - FLIGHT_S;
-          flight = null;
+        if (clock >= GLIDE_S) {
+          // the glide is over: the next one waits its gap (from this glide's start), or, forced, starts now
+          const over = clock - GLIDE_S;
+          glide = null;
           clock = 0;
-          wait = forced ? -over : Math.max(0, gap() - FLIGHT_S) - over;
+          wait = forced ? -over : Math.max(0, gap() - GLIDE_S) - over;
         }
       } else wait -= dt;
-      if (!flight && wait <= 0) {
-        flight = newFlight();
+      if (!glide && wait <= 0) {
+        glide = newGlide();
         clock = -wait;
         group.userData.flight += 1;
       }
-      mesh.visible = flight !== null;
+      mesh.visible = glide !== null;
       place();
     },
     setTheme,
     dispose() {
       group.remove(mesh);
-      geometry.dispose();
-      material.dispose();
+      set.dispose();
     },
   };
 };

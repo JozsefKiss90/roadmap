@@ -5,12 +5,13 @@ import { createCentreBoundary } from './factory.ts';
 
 export const meta = defineAsset<AssetProps>({
   id: 'l3-centre-boundary',
-  version: 'v2',
+  version: 'v3',
   status: 'in review',
   approvedVersion: 'v1',
   factory: createCentreBoundary,
   props: { theme: 'dark' },
-  // The spec gives it no states; the theme is the only thing that changes it.
+  // v3 (ticket 33): the frame's ring, ticks and pixel circle (spec revision 3, D8). No states; the
+  // scene is painted the same in both themes (D6).
   states: [
     { name: 'dark', label: 'Dark theme', theme: 'dark' },
     { name: 'light', label: 'Light theme', theme: 'light' },
@@ -20,7 +21,7 @@ export const meta = defineAsset<AssetProps>({
     { name: 'close', position: [0, 1.6, 2.0], target: [0, 0, 0] },
     { name: 'top', position: [0, 3.2, 0.01], target: [0, 0, 0] },
   ],
-  // two draws of one geometry: the line's cores and their halo (redesign spec D9, D18)
+  // two kit inks (ring and ticks; pixel circle): their cores (the halo passes, at alpha 0, are hidden)
   budget: { calls: 2 },
   animated: false,
 });
