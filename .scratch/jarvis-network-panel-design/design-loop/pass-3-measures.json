@@ -1,0 +1,5581 @@
+{
+ "pass": 3,
+ "file": "dist/layout.approve-test.html",
+ "backdrops": {
+  "nominal": "#030307",
+  "worst": "#EAFFD9"
+ },
+ "views": [
+  {
+   "view": "rest",
+   "viewport": "1440x900",
+   "theme": "dark",
+   "image": "pass-3-rest-1440-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "hover-card",
+   "viewport": "1440x900",
+   "theme": "dark",
+   "image": "pass-3-hover-card-1440-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": {
+     "x": 318.4,
+     "y": 351.9,
+     "w": 280,
+     "h": 93
+    }
+   },
+   "overlaps": [
+    {
+     "a": "T2",
+     "b": ".g-hover.show",
+     "px2": 691
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.3 .t",
+     "text": "firecrawl/firecrawl-mcp-",
+     "px": 13,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.3 span",
+     "text": "Tool · firecrawl-firecra",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.3 .s",
+     "text": "implemented · active",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "legend",
+   "viewport": "1440x900",
+   "theme": "dark",
+   "image": "pass-3-legend-1440-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": {
+     "x": 12,
+     "y": 12,
+     "w": 405,
+     "h": 167
+    },
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    },
+    {
+     "a": "T7",
+     "b": ".g-legend",
+     "px2": 5124
+    },
+    {
+     "a": "notes",
+     "b": ".g-legend",
+     "px2": 1511
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.4 .h",
+     "text": "Kinds",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 5.28
+    },
+    {
+     "what": "L8.4 span",
+     "text": "Tool, a star",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.54,
+     "worst": 12.55
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "tier-hover",
+   "viewport": "1440x900",
+   "theme": "dark",
+   "image": "pass-3-tier-hover-1440-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 539.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 284
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "color(srgb 0.518118 0.492235 0.65051)",
+     "glass": true,
+     "nominal": 5.3,
+     "worst": 4.1
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Pipelines and applicati…",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "focus-control",
+   "viewport": "1440x900",
+   "theme": "dark",
+   "image": "pass-3-focus-control-1440-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": null,
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    }
+   ]
+  },
+  {
+   "view": "rest",
+   "viewport": "1440x900",
+   "theme": "light",
+   "image": "pass-3-rest-1440-light.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "hover-card",
+   "viewport": "1440x900",
+   "theme": "light",
+   "image": "pass-3-hover-card-1440-light.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": {
+     "x": 318.4,
+     "y": 351.9,
+     "w": 280,
+     "h": 93
+    }
+   },
+   "overlaps": [
+    {
+     "a": "T2",
+     "b": ".g-hover.show",
+     "px2": 691
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.3 .t",
+     "text": "firecrawl/firecrawl-mcp-",
+     "px": 13,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.3 span",
+     "text": "Tool · firecrawl-firecra",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.3 .s",
+     "text": "implemented · active",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "legend",
+   "viewport": "1440x900",
+   "theme": "light",
+   "image": "pass-3-legend-1440-light.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": {
+     "x": 12,
+     "y": 12,
+     "w": 405,
+     "h": 167
+    },
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 534
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    },
+    {
+     "a": "T7",
+     "b": ".g-legend",
+     "px2": 5124
+    },
+    {
+     "a": "notes",
+     "b": ".g-legend",
+     "px2": 1511
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.4 .h",
+     "text": "Kinds",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 5.28
+    },
+    {
+     "what": "L8.4 span",
+     "text": "Tool, a star",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.54,
+     "worst": 12.55
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "tier-hover",
+   "viewport": "1440x900",
+   "theme": "light",
+   "image": "pass-3-tier-hover-1440-light.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 539.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 550.7,
+     "y": 558,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 284
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "color(srgb 0.518118 0.492235 0.65051)",
+     "glass": true,
+     "nominal": 5.3,
+     "worst": 4.1
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Pipelines and applicati…",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "focus-control",
+   "viewport": "1440x900",
+   "theme": "light",
+   "image": "pass-3-focus-control-1440-light.png",
+   "errors": [],
+   "stage": {
+    "w": 806,
+    "h": 604
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 439.5,
+     "y": 136.1,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 584.8,
+     "y": 226.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 567,
+     "y": 373,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 401.2,
+     "y": 542.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 28.6,
+     "y": 478.3,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 323.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 48.4,
+     "y": 189.4,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 182.5,
+     "y": 136.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 335.6,
+     "y": 109.9,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": null,
+    ".g-word": {
+     "x": 16,
+     "y": 521.2,
+     "w": 418,
+     "h": 68.8
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 358,
+     "h": 28
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 722
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 46,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    }
+   ]
+  },
+  {
+   "view": "rest",
+   "viewport": "1024x900",
+   "theme": "dark",
+   "image": "pass-3-rest-1024-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "hover-card",
+   "viewport": "1024x900",
+   "theme": "dark",
+   "image": "pass-3-hover-card-1024-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": {
+     "x": 289.3,
+     "y": 370.4,
+     "w": 280,
+     "h": 93
+    }
+   },
+   "overlaps": [
+    {
+     "a": "T2",
+     "b": ".g-hover.show",
+     "px2": 1767
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.3 .t",
+     "text": "firecrawl/firecrawl-mcp-",
+     "px": 13,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.3 span",
+     "text": "Tool · firecrawl-firecra",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.3 .s",
+     "text": "implemented · active",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "legend",
+   "viewport": "1024x900",
+   "theme": "dark",
+   "image": "pass-3-legend-1024-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": {
+     "x": 12,
+     "y": 12,
+     "w": 405,
+     "h": 167
+    },
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T0",
+     "b": ".g-legend",
+     "px2": 260
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    },
+    {
+     "a": "T7",
+     "b": ".g-legend",
+     "px2": 5124
+    },
+    {
+     "a": "notes",
+     "b": ".g-legend",
+     "px2": 1511
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.4 .h",
+     "text": "Kinds",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 5.28
+    },
+    {
+     "what": "L8.4 span",
+     "text": "Tool, a star",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.54,
+     "worst": 12.55
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "tier-hover",
+   "viewport": "1024x900",
+   "theme": "dark",
+   "image": "pass-3-tier-hover-1024-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 565.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 140
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "color(srgb 0.518118 0.492235 0.65051)",
+     "glass": true,
+     "nominal": 5.3,
+     "worst": 4.1
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Pipelines and applicati…",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "focus-control",
+   "viewport": "1024x900",
+   "theme": "dark",
+   "image": "pass-3-focus-control-1024-dark.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": null,
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    }
+   ]
+  },
+  {
+   "view": "rest",
+   "viewport": "1024x900",
+   "theme": "light",
+   "image": "pass-3-rest-1024-light.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "hover-card",
+   "viewport": "1024x900",
+   "theme": "light",
+   "image": "pass-3-hover-card-1024-light.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": {
+     "x": 289.3,
+     "y": 370.4,
+     "w": 280,
+     "h": 93
+    }
+   },
+   "overlaps": [
+    {
+     "a": "T2",
+     "b": ".g-hover.show",
+     "px2": 1767
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.3 .t",
+     "text": "firecrawl/firecrawl-mcp-",
+     "px": 13,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.3 span",
+     "text": "Tool · firecrawl-firecra",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.3 .s",
+     "text": "implemented · active",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "legend",
+   "viewport": "1024x900",
+   "theme": "light",
+   "image": "pass-3-legend-1024-light.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": {
+     "x": 12,
+     "y": 12,
+     "w": 405,
+     "h": 167
+    },
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T0",
+     "b": ".g-legend",
+     "px2": 260
+    },
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 524
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    },
+    {
+     "a": "T7",
+     "b": ".g-legend",
+     "px2": 5124
+    },
+    {
+     "a": "notes",
+     "b": ".g-legend",
+     "px2": 1511
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.4 .h",
+     "text": "Kinds",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 5.28
+    },
+    {
+     "what": "L8.4 span",
+     "text": "Tool, a star",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.54,
+     "worst": 12.55
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "tier-hover",
+   "viewport": "1024x900",
+   "theme": "light",
+   "image": "pass-3-tier-hover-1024-light.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 565.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": {
+     "x": 472.7,
+     "y": 586,
+     "w": 241.3,
+     "h": 32
+    },
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-hint",
+     "px2": 140
+    },
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "color(srgb 0.518118 0.492235 0.65051)",
+     "glass": true,
+     "nominal": 5.3,
+     "worst": 4.1
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Pipelines and applicati…",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    },
+    {
+     "what": "L8.7",
+     "text": "drag to turn · scroll to",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": false,
+     "nominal": 6.22,
+     "worst": 3.12
+    }
+   ]
+  },
+  {
+   "view": "focus-control",
+   "viewport": "1024x900",
+   "theme": "light",
+   "image": "pass-3-focus-control-1024-light.png",
+   "errors": [],
+   "stage": {
+    "w": 728,
+    "h": 632
+   },
+   "chips": [
+    {
+     "id": "T0",
+     "x": 405.2,
+     "y": 142.9,
+     "w": 127.9,
+     "h": 22
+    },
+    {
+     "id": "T1",
+     "x": 517,
+     "y": 237.4,
+     "w": 204.9,
+     "h": 22
+    },
+    {
+     "id": "T2",
+     "x": 489,
+     "y": 390.8,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T3",
+     "x": 367.5,
+     "y": 568.1,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T4",
+     "x": 6,
+     "y": 500.9,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T5",
+     "x": 6,
+     "y": 338.5,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T6",
+     "x": 6,
+     "y": 198.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "T7",
+     "x": 138.7,
+     "y": 143.6,
+     "w": 232.9,
+     "h": 22
+    },
+    {
+     "id": "notes",
+     "x": 295,
+     "y": 115.5,
+     "w": 68.7,
+     "h": 22
+    }
+   ],
+   "others": {
+    ".g-hint": null,
+    ".g-word": {
+     "x": 16,
+     "y": 559.3,
+     "w": 418,
+     "h": 58.7
+    },
+    ".g-ctl": {
+     "x": 436,
+     "y": 12,
+     "w": 280,
+     "h": 60
+    },
+    ".g-legend": null,
+    ".g-hover.show": null
+   },
+   "overlaps": [
+    {
+     "a": "T3",
+     "b": ".g-word",
+     "px2": 1463
+    }
+   ],
+   "minText": 11,
+   "faces": {
+    "mono": true,
+    "display": true,
+    "loaded": [
+     "JetBrains Mono",
+     "Unbounded"
+    ]
+   },
+   "contrast": [
+    {
+     "what": "L2.4 .num",
+     "text": "N",
+     "px": 11,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(226, 190, 106)",
+     "glass": true,
+     "nominal": 11.4,
+     "worst": 8.82
+    },
+    {
+     "what": "L2.4 b",
+     "text": "T0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": true,
+     "nominal": 9.99,
+     "worst": 7.72
+    },
+    {
+     "what": "L2.4 .nm",
+     "text": "Substrate",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L2.5",
+     "text": "notes 0",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L2.5 b",
+     "text": "0",
+     "px": 11,
+     "weight": "700",
+     "face": "JetBrains Mono",
+     "colour": "rgb(234, 219, 184)",
+     "glass": true,
+     "nominal": 13.37,
+     "worst": 9.36
+    },
+    {
+     "what": "L8.5 .lbl",
+     "text": "Catalogued",
+     "px": 11,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Dim",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 10.03,
+     "worst": 7.04
+    },
+    {
+     "what": "L8.5 button",
+     "text": "Hide",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.5 .btn",
+     "text": "Reset",
+     "px": 11,
+     "weight": "500",
+     "face": "JetBrains Mono",
+     "colour": "rgb(143, 136, 179)",
+     "glass": true,
+     "nominal": 6.12,
+     "worst": 4.74
+    },
+    {
+     "what": "L8.6 b",
+     "text": "39 / 850",
+     "px": 12,
+     "weight": "600",
+     "face": "JetBrains Mono",
+     "colour": "rgb(194, 168, 255)",
+     "glass": false,
+     "nominal": 10.14,
+     "worst": 1.92
+    },
+    {
+     "what": "L8.6 span",
+     "text": "implemented, nearer the ",
+     "px": 12,
+     "weight": "400",
+     "face": "JetBrains Mono",
+     "colour": "rgb(220, 215, 244)",
+     "glass": true,
+     "nominal": 14.55,
+     "worst": 11.26
+    },
+    {
+     "what": "L8.6 .w",
+     "text": "Galaxy",
+     "px": 34.816,
+     "weight": "800",
+     "face": "Unbounded",
+     "colour": "rgb(171, 158, 255)",
+     "glass": false,
+     "nominal": 8.89,
+     "worst": 2.18
+    }
+   ]
+  }
+ ],
+ "errors": 0
+}

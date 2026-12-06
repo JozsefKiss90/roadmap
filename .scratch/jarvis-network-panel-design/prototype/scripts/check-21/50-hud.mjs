@@ -75,10 +75,13 @@ function survey({ overlays, roles, anchors, backdrop }) {
     return list;
   };
   const name = (el, root) => (el === root ? '' : el.className && typeof el.className === 'string' ? `.${el.className.split(' ')[0]}` : el.tagName.toLowerCase());
-  const out = { roles: {}, text: [], radius: [], bent: [], blur: [], clipped: [], small: [] };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const out = { reduced, roles: {}, ink: {}, moving: [], text: [], radius: [], bent: [], blur: [], clipped: [], small: [] };
   for (const [code, selector] of Object.entries(overlays)) {
     const roots = [...panel.querySelectorAll(selector)];
     out.roles[code] = roots.length ? Object.fromEntries(roles.map((role) => [role, getComputedStyle(roots[0]).getPropertyValue(`--${role}`).trim()])) : null;
+    // the colour a root hands down to anything in it that draws with currentColor
+    out.ink[code] = roots.length ? getComputedStyle(roots[0]).color : null;
     for (const root of roots) {
       for (const el of [root, ...root.querySelectorAll('*')]) {
         if (el.closest('svg')) continue;
@@ -87,6 +90,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
           if (pseudo && !drawn(el, pseudo)) continue;
           const ps = pseudo ? getComputedStyle(el, pseudo) : cs;
           if (['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'].some((k) => parseFloat(ps[k]) > 0)) out.radius.push(`${code} ${name(el, root)}${pseudo ?? ''}`);
+          if (reduced && ps.transitionDuration.split(',').some((t) => parseFloat(t) > 0)) out.moving.push(`${code} ${name(el, root)}${pseudo ?? ''} ${ps.transitionDuration}`);
           if (ps.backdropFilter && ps.backdropFilter !== 'none') out.blur.push(`${code} ${name(el, root)}${pseudo ?? ''} ${ps.backdropFilter}`);
         }
         if (cs.clipPath !== 'none') out.clipped.push(`${code} ${name(el, root)}`);
@@ -117,7 +121,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
     const b = getComputedStyle(el, '::before'), own = getComputedStyle(el);
     const px = (v) => parseFloat(own.getPropertyValue(v)) || 0;
     return { rim: parse(b.borderTopColor), rimPx: parseFloat(b.borderTopWidth), fill: parse(b.backgroundColor), clip: b.clipPath, ownClip: own.clipPath, ownBorder: parse(own.borderTopColor).a, ownFill: parse(own.backgroundColor).a,
-      cut: px('--f-cut'), arm: px('--f-arm'), bracket: px('--f-bk-w'), brackets: (b.backgroundImage.match(/linear-gradient/g) ?? []).length, hot: drawn(el, '::after') ? parse(getComputedStyle(el, '::after').borderTopColor) : null };
+      bk: ((v) => (v.startsWith('#') ? hex(v) : parse(v)))(own.getPropertyValue('--f-bk').trim()), cut: px('--f-cut'), arm: px('--f-arm'), bracket: px('--f-bk-w'), brackets: (b.backgroundImage.match(/linear-gradient/g) ?? []).length, hot: drawn(el, '::after') ? parse(getComputedStyle(el, '::after').borderTopColor) : null };
   };
   const corner = (el) => { const b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after'), own = getComputedStyle(el); return { top: parseFloat(b.borderTopWidth), left: parseFloat(b.borderLeftWidth), bottom: parseFloat(a.borderBottomWidth), right: parseFloat(a.borderRightWidth), arm: parseFloat(b.width), colour: parse(b.borderTopColor), rim: parse(own.borderTopColor), rimPx: parseFloat(own.borderTopWidth), fill: parse(own.backgroundColor) }; };
   const q = (s) => panel.querySelector(s);
@@ -129,6 +133,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
   out.cardMax = getComputedStyle(q('.g-hover')).maxWidth;
   out.numeral = { colour: parse(getComputedStyle(q('.g-label .num')).color), stack: getComputedStyle(q('.g-label .num')).fontFamily, style: getComputedStyle(q('.g-label .num')).fontStyle };
   out.word = { stack: getComputedStyle(q('.g-word .w')).fontFamily, shadow: getComputedStyle(q('.g-word .w')).textShadow };
+  out.layers = Object.fromEntries(['.g-labels', '.g-ctl', '.g-ctl .seg', '.g-legend', '.g-hover', '.g-word', '.g-hint'].map((s) => [s, q(s) ? getComputedStyle(q(s)).color : null]));
   out.header = { ink: getComputedStyle(q('.rh h2')).color, panel: getComputedStyle(panel).backgroundColor };
   out.faces = { mono: document.fonts.check('11px "JetBrains Mono"'), display: document.fonts.check('800 40px "Unbounded"') };
   // anchors: where src/meta/panel.ts puts each chip for its anchor's screen point
@@ -195,6 +200,8 @@ export default async function hud({ visit, verdict, frame }) {
     verdict(wrong.length === 0, `${label}: L2.4, L2.5 and L8.3 to L8.7 resolve the dark roles in both page themes (${roleNames.length} roles each)${wrong.length ? `: ${wrong.slice(0, 4).join('; ')}` : ''}`);
     const inks = (/** @type {any} */ s) => s.text.map((/** @type {any} */ t) => `${t.what}|${t.colour}|${t.ratio}`).join('\n');
     verdict(inks(d) === inks(l) && d.text.length > 30, `${label}: every HUD text has the same colour and the same glass under it in the light page theme as in the dark (${d.text.length} texts)`);
+    const inherited = Object.entries({ ...d.ink, ...d.layers }).filter(([k, c]) => !c || c !== ({ ...l.ink, ...l.layers })[k]).map(([k, c]) => `${k} ${c} / ${({ ...l.ink, ...l.layers })[k]}`);
+    verdict(inherited.length === 0, `${label}: every overlay root and HUD layer hands down the same ink in the light page theme as in the dark (.g-labels ${d.layers['.g-labels']}, .g-ctl ${d.layers['.g-ctl']}), so nothing inherits the page's${inherited.length ? `: ${inherited.join('; ')}` : ''}`);
     verdict(d.header.ink !== l.header.ink && d.header.panel !== l.header.panel, `${label}: the panel header (L8.8) follows the page theme (ink ${d.header.ink} dark, ${l.header.ink} light)`);
 
     // ---------- 3. swatch roles ----------
@@ -232,11 +239,14 @@ export default async function hud({ visit, verdict, frame }) {
     verdict(framed.every((x) => x.cut > 0 && inRange(clipRange, x.cut) && /^polygon/.test(x.clip)) && f.lbl.cut === 0 && d.clipped.length === 0 && l.clipped.length === 0,
       `${label}: chips and keys have a clipped corner of ${f.chip.cut} px (range ${clipRange.min} to ${clipRange.max}), drawn by ::before; no overlay element is clipped itself, so hit areas and focus rings are whole${d.clipped.length ? `: clipped ${d.clipped.join(', ')}` : ''}`);
     verdict([f.chip, f.notes, f.lbl, f.legendKey, f.reset].every((x) => x.bracket === 2 && x.arm > 0 && x.brackets >= 3) && f.seg.arm === 0
-      && [d.panels.card, d.panels.legend].every((p) => p.top === 2 && p.left === 2 && p.bottom === 2 && p.right === 2 && p.arm === 10 && near(p.colour, dark.hudNeon)),
-      `${label}: 2 px corner brackets: one on each chip and each key group (arm ${f.chip.arm} px), two on the card and the legend (arm ${d.panels.card.arm} px)`);
+      && [d.panels.card, d.panels.legend].every((p) => p.top === 2 && p.left === 2 && p.bottom === 2 && p.right === 2 && p.arm === 10)
+      // the card is only there while something is targeted: hudNeon. The legend's rest in hudEdge, as a chip's and a key's do; cyan is the hot state's (D3)
+      && near(d.panels.card.colour, dark.hudNeon) && near(d.panels.legend.colour, dark.hudEdge) && near(l.panels.legend.colour, dark.hudEdge) && near(f.chip.bk, dark.hudEdge) && near(f.reset.bk, dark.hudEdge),
+      `${label}: 2 px corner brackets: one on each chip and each key group (arm ${f.chip.arm} px), two on the card (hudNeon) and the legend (hudEdge at rest, as the chips and keys) (arm ${d.panels.card.arm} px)`);
     verdict(f.chip.ownBorder === 0 && f.chip.ownFill === 0 && f.reset.ownBorder === 0 && f.chip.ownClip === 'none', `${label}: a framed element keeps a transparent border and no fill of its own, so its box is what it was`);
     verdict(d.blur.length === 1 && /^L8\.3 /.test(d.blur[0]) && d.blur[0].includes(`blur(${valueOf(M07.params.blurPx)}px)`), `${label}: backdrop blur on the hover card only (${d.blur.join('; ') || 'none'})`);
     verdict(d.bent.length === 0 && l.bent.length === 0, `${label}: no skew, rotation, scale or perspective on a text-bearing element or its ancestors in the overlay (translations only)${d.bent.length ? `: ${d.bent.slice(0, 3).join('; ')}` : ''}`);
+    verdict(d.reduced && l.reduced && d.moving.length === 0 && l.moving.length === 0, `${label}: under reduced motion no overlay element or frame pseudo-element keeps a transition${d.moving.length ? `: ${d.moving.slice(0, 5).join('; ')}` : ''}`);
     verdict(d.numbers['hud-t'] === `${valueOf(M07.params.hoverMs)}ms` && d.numbers['chip-lift'] === `${valueOf(M07.params.chipLiftPx)}px` && f.chip.hot && near(f.chip.hot, dark.hudNeon) && Math.abs(f.chip.hot.a - valueOf(M07.params.hotRim)) < 0.011
       && f.reset.hot && near(f.reset.hot, dark.hudNeon) && d.cardMax === '280px',
       `${label}: hover timing ${d.numbers['hud-t']}, chip lift ${d.numbers['chip-lift']}, hot rim hudNeon at ${f.chip.hot?.a.toFixed(2)}, card max width ${d.cardMax}: as before`);
@@ -323,11 +333,17 @@ export default async function hud({ visit, verdict, frame }) {
       const shape = document.querySelector('.g-hover .s svg.glyph > *');
       return { fill: nums(getComputedStyle(shape).fill), text: document.querySelector('.g-hover .s span').textContent };
     });
-    card.text3 = (await page.evaluate(survey, { overlays: { 'L8.3': OVERLAYS['L8.3'] }, roles: [], anchors: [], backdrop: dark.cyberVoid })).text;
+    card.shown = await page.evaluate(survey, { overlays: { 'L8.3': OVERLAYS['L8.3'] }, roles: [], anchors: [], backdrop: dark.cyberVoid });
   });
   const tool = hexToSrgb(dark.toolGreenEdge).map((c) => Math.round(c * 255));
   verdict(opened.clean && !!card && card.fill.join() === tool.join() && /^Tool/.test(card.text), `the hover card of a tool draws its swatch in the star's green, toolGreenEdge (${card?.fill.join(', ')}), in the light page theme too${opened.clean ? '' : `: ${opened.dirt}`}`);
-  const rows = card?.text3 ?? [];
+  const rows = card?.shown?.text ?? [];
   verdict(rows.length >= 3 && rows.every((/** @type {any} */ t) => t.ratio >= AA && t.face === 'JetBrains Mono' && t.px >= 11),
     `the shown hover card's text holds ${AA}:1 on its glass, in mono, at 11 px or more: ${rows.map((/** @type {any} */ t) => `${t.what} ${t.px} px ${t.ratio}`).join(', ')}`);
+  // the frame rules on the SHOWN card: at rest it has no children, so its title and rows are only surveyed here (D11)
+  const shown = card?.shown ?? { radius: ['not surveyed'], bent: ['not surveyed'], clipped: ['not surveyed'], blur: [], small: ['not surveyed'] };
+  const blurOk = shown.blur.length === 1 && /^L8\.3 +blur\(/.test(shown.blur[0]) && shown.blur[0].includes(`blur(${valueOf(M07.params.blurPx)}px)`);
+  const broken = [...shown.radius.map((/** @type {string} */ x) => `radius ${x}`), ...shown.bent.map((/** @type {string} */ x) => `bent ${x}`), ...shown.clipped.map((/** @type {string} */ x) => `clipped ${x}`), ...shown.small.map((/** @type {string} */ x) => `small ${x}`)];
+  verdict(rows.length >= 3 && broken.length === 0 && blurOk,
+    `the shown hover card's title and rows: no rounded corner, no clip, no skew, rotation, scale or perspective (translations only), and the blur on the card's root alone (${shown.blur.join('; ') || 'none'})${broken.length ? `: ${broken.slice(0, 4).join('; ')}` : ''}`);
 }

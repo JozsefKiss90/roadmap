@@ -1,0 +1,443 @@
+{
+  "feature": "jarvis-network-panel-design",
+  "pass": 3,
+  "scope": "HUD restyle: L2.4 tier-label, L2.5 notes-wedge-label, L8.3 hover-card, L8.4 legend (DOM), L8.5 controls, L8.6 galaxy-word, L8.7 hint (redesign spec D16, D17 step 9)",
+  "inputs": {
+    "figmaFileKey": "",
+    "figmaNodes": [],
+    "sceneSpec": "",
+    "commit": "f42807f plus the fix-round-1 changes of this pass (the commit that adds this record)",
+    "build": "dist/layout.approve-test.html (node layout/build.mjs --approve <every id>)",
+    "note": "No Figma: stages 2, 3 and 8 were not run (see stages)."
+  },
+  "stages": {
+    "1 direction": "The art-direction brief and the redesign spec (D11, D6 row M07, D14 rows L2.4, L2.5, L8.3 to L8.8, D16). Not written into DESIGN.md: its Obelisk tokens govern the real Jarvis, not this prototype (spec D16, O8).",
+    "2 wireframe": "Not run. The prototype HUD has no Figma frames, and this effort must not create or edit a Figma file.",
+    "3 read": "Not run, for the same reason: there is no Figma frame to read. The reference is the v1 HUD (layout/versions/jarvis-layout.v1.html, measured with the same script) and the spec.",
+    "4 build": "Fix round 1 on f42807f: src/meta/meta.css (the legend's brackets at rest in hudEdge; color on .g-labels and .g-ctl; .g-ctl .lbl::before and .seg::before in the reduced-motion rule), src/look/assets/l8-legend.ts (bracket role hudEdge), scripts/check-21/50-hud.mjs (four assertions added or widened). npm run typecheck and npm test pass (444 tests).",
+    "5 observe": "design-loop/observe.mjs (Playwright): the centre region of the layout test build dist/layout.approve-test.html, where JetBrains Mono and Unbounded are present, at 1440 and 1024 px, dark and light page theme: rest, hover card, legend open, a tier chip hovered, keyboard focus on a control; DPR 2 for legend and tier-hover at 1440 dark. Measures in pass-<n>-measures.json.",
+    "6 judge": "Not an Impeccable run in this pass. The judging was done by two independent reviewers of the workflow (a visual critic and a technical auditor) on the pass 2 result; their nine findings are R1 to R9 below. The fixes were then looked at in this pass's captures (pass-3-legend-1440-dark@2x.png beside pass-2-legend-1440-dark@2x.png). The scores under judge are pass 2's, carried over unchanged.",
+    "7 route": "R1, R5, R6, R7, R8 fixed in code or in the records. R2, R3, R4 are inherited overlaps that D11's frozen positions keep (the same as F4, F5, F6) and go to the lead or owner. R9 needs no code change and waits on the lead or owner.",
+    "8 sync back": "Not run: no Figma file."
+  },
+  "captures": [
+    {
+      "view": "rest",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "image": "pass-3-rest-1440-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "hover-card",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "image": "pass-3-hover-card-1440-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "legend",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "image": "pass-3-legend-1440-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "tier-hover",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "image": "pass-3-tier-hover-1440-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "focus-control",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "image": "pass-3-focus-control-1440-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "rest",
+      "viewport": "1440x900",
+      "theme": "light",
+      "image": "pass-3-rest-1440-light.png",
+      "reference": ""
+    },
+    {
+      "view": "hover-card",
+      "viewport": "1440x900",
+      "theme": "light",
+      "image": "pass-3-hover-card-1440-light.png",
+      "reference": ""
+    },
+    {
+      "view": "legend",
+      "viewport": "1440x900",
+      "theme": "light",
+      "image": "pass-3-legend-1440-light.png",
+      "reference": ""
+    },
+    {
+      "view": "tier-hover",
+      "viewport": "1440x900",
+      "theme": "light",
+      "image": "pass-3-tier-hover-1440-light.png",
+      "reference": ""
+    },
+    {
+      "view": "focus-control",
+      "viewport": "1440x900",
+      "theme": "light",
+      "image": "pass-3-focus-control-1440-light.png",
+      "reference": ""
+    },
+    {
+      "view": "rest",
+      "viewport": "1024x900",
+      "theme": "dark",
+      "image": "pass-3-rest-1024-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "hover-card",
+      "viewport": "1024x900",
+      "theme": "dark",
+      "image": "pass-3-hover-card-1024-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "legend",
+      "viewport": "1024x900",
+      "theme": "dark",
+      "image": "pass-3-legend-1024-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "tier-hover",
+      "viewport": "1024x900",
+      "theme": "dark",
+      "image": "pass-3-tier-hover-1024-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "focus-control",
+      "viewport": "1024x900",
+      "theme": "dark",
+      "image": "pass-3-focus-control-1024-dark.png",
+      "reference": ""
+    },
+    {
+      "view": "rest",
+      "viewport": "1024x900",
+      "theme": "light",
+      "image": "pass-3-rest-1024-light.png",
+      "reference": ""
+    },
+    {
+      "view": "hover-card",
+      "viewport": "1024x900",
+      "theme": "light",
+      "image": "pass-3-hover-card-1024-light.png",
+      "reference": ""
+    },
+    {
+      "view": "legend",
+      "viewport": "1024x900",
+      "theme": "light",
+      "image": "pass-3-legend-1024-light.png",
+      "reference": ""
+    },
+    {
+      "view": "tier-hover",
+      "viewport": "1024x900",
+      "theme": "light",
+      "image": "pass-3-tier-hover-1024-light.png",
+      "reference": ""
+    },
+    {
+      "view": "focus-control",
+      "viewport": "1024x900",
+      "theme": "light",
+      "image": "pass-3-focus-control-1024-light.png",
+      "reference": ""
+    },
+    {
+      "view": "legend",
+      "viewport": "1440x900@2x",
+      "theme": "dark",
+      "image": "pass-3-legend-1440-dark@2x.png",
+      "reference": ""
+    },
+    {
+      "view": "tier-hover",
+      "viewport": "1440x900@2x",
+      "theme": "dark",
+      "image": "pass-3-tier-hover-1440-dark@2x.png",
+      "reference": ""
+    }
+  ],
+  "checks": {
+    "consoleErrors": 0,
+    "contrast": {
+      "method": "WCAG 2 contrast ratio of each computed text colour against the fills under it composited over cyberVoid (nominal); \"worst\" is the same over toolGreenCore, the brightest mark a glass can lie on. Dark and light page themes give the same numbers (the HUD takes the dark roles in both).",
+      "floor": 4.5,
+      "nominal": {
+        "chip numeral": 11.4,
+        "chip code": 9.99,
+        "chip name": 6.12,
+        "chip name, faded back while another chip is hot": 5.3,
+        "chip name, hot": 14.55,
+        "notes chip": 13.37,
+        "card title": 14.55,
+        "card rows": 6.12,
+        "legend heads": 6.12,
+        "legend entries": 14.54,
+        "controls label and idle keys": 6.12,
+        "pressed key": 10.03,
+        "word caption value": 10.14,
+        "word caption readout": 14.55,
+        "galaxy word (large text)": 8.89,
+        "hint": 6.22
+      },
+      "worstCaseOnGlass": {
+        "lowest": 4.74,
+        "faded-back chip name": 4.1
+      },
+      "glasslessOverBrightestStar": {
+        "word caption value": 1.92,
+        "galaxy word": 2.18,
+        "hint": 3.12
+      },
+      "v1ForComparison": {
+        "hint, light page": 3.33,
+        "galaxy word and caption value, light page": 2.85,
+        "chip name": 6.08
+      },
+      "result": "pass (nominal)"
+    },
+    "accessibility": "check-meta-21 section 50-hud: roles, aria, tab order by real Tab presses, focus ring on all 23 stops, and (new) no transition left under reduced motion: pass",
+    "touch": "not run: no touch script in this prototype; see F8",
+    "check-meta-15": "pass (36), plain and in the layout at 1440 and 1024",
+    "check-meta-16": "pass (37), plain and in the layout at 1440 and 1024",
+    "check-meta-21": "pass: 80 plain, 82 in the layout at 1440 and at 1024 (five verdicts more than at pass 2: inherited ink and reduced-motion transitions, each on both pages, and the shown card's frame rules). Each new or changed assertion was seen to fail on a deliberate break (a skew and a radius on the card's children, the two selectors taken out of the reduced-motion rule, the color taken off .g-labels, the legend's brackets back to hudNeon).",
+    "minTextPx": 11,
+    "faces": "JetBrains Mono and Unbounded loaded in the layout build",
+    "chipBoxes": "T0 127.9, T1 204.9, T2 to T7 232.9, notes 68.7 px; all 22 px tall; none wider than at v1 (T3 234.0, T7 238.7 at v1); every anchor kept (check-meta-21: within 0.15 px)",
+    "measures": "pass-3-measures.json equals pass-2-measures.json apart from the pass number and image names: no box, overlap, face or contrast number moved."
+  },
+  "judge": {
+    "nielsen": {
+      "visibility of status": 3,
+      "match with the real world": 3,
+      "user control": 3,
+      "consistency": 4,
+      "error prevention": "n/a",
+      "recognition": 3,
+      "flexibility": 3,
+      "aesthetic and minimalist": 3,
+      "error recovery": "n/a",
+      "help": 2
+    },
+    "audit": {
+      "accessibility": 3,
+      "performance": 4,
+      "theming": 4,
+      "responsive": 2,
+      "implementation integrity": 4,
+      "total": "17/20"
+    },
+    "strengths": [
+      "One frame language on every overlay: 1 px rim, one 2 px bracket, one clipped corner; nothing rounded, nothing glowing.",
+      "The gold numeral and the scene-true swatches tie the HUD to the marks it names.",
+      "Light and dark page themes give the same HUD, so the light-theme contrast failures of v1 (hint 3.33, word 2.85) are gone."
+    ],
+    "note": "Scores carried over from pass 2; pass 3 was judged by the workflow's reviewers, not by a new Impeccable critique."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "major",
+      "owner": "code",
+      "rule": "Spec D11 swatches and user story 48: a swatch stands beside the thing it names. In the hover card a long id wrapped the row and left the swatch alone on a line (the same at v1).",
+      "evidence": "pass-2-hover-card-1440-dark.png",
+      "status": "fixed",
+      "fix": "meta.css: a card row no longer wraps as a whole; the swatch stays beside the first line and the text wraps inside its own box. Card 280 x 93 (110 before)."
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Brief: do not make the known overlaps worse. The mono numeral made the III and VII chips 2 px wider than the rest; T3 was 234.9 px against 234.0 at v1, so its overlap with the galaxy word grew from 733 to 744 px2 (1474 to 1485 at 1024) and with the hint from 538 to 540.",
+      "evidence": "pass-2-measures.json",
+      "status": "fixed",
+      "fix": "meta.css: the numeral cell's side padding 4 to 3 px, so every numeral fits the 28 px cell. T3 232.9 px; overlaps 722 px2 with the word and 534 with the hint at 1440 (733 and 538 at v1), 1463 and 524 at 1024 (1474 and 526)."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Legibility (impeccable craft floor, contrast): the hint has no glass and at 1440 lies over the disc rim, which turns gold when T3 is lit; its ratio over the brightest mark is 3.12.",
+      "evidence": "pass-2-tier-hover-1440-dark@2x.png",
+      "status": "fixed",
+      "fix": "A 3 px knock-out of the glass colour behind the hint's letters (l8-hint.ts knockoutPx, range 0 to 4). It helps over the rim; it does not resolve the overlap with T3 (F4)."
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Composition: the hint overlaps the T3 chip (534 px2 at 1440, 524 at 1024; 538 and 526 at v1). Open from ticket 20; anchors and positions are frozen by spec D11.",
+      "evidence": "pass-2-rest-1440-dark.png",
+      "status": "open",
+      "note": "Inherited, not worse. Needs an owner decision on the hint or the T3 anchor."
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Composition: the open legend covers the T7 and notes chips (5168 and 1511 px2; 5225 and 1511 at v1), and T0 by 260 px2 at 1024; the covered chips show faintly through the glass, which is at the top of its range (0.92).",
+      "evidence": "pass-2-legend-1440-dark@2x.png",
+      "status": "open",
+      "note": "Inherited, not worse. Open from ticket 20."
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Responsive: at 1024 the controls wrap to two rows with Reset alone on the second. Open from ticket 20 (spec D14 row L8.5 risk).",
+      "evidence": "pass-2-rest-1024-dark.png",
+      "status": "open",
+      "note": "Inherited, unchanged (controls box 280 x 60 at v1 and now)."
+    },
+    {
+      "id": "F7",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Legibility: the legend icon of \"Tier, its wedge\" is nearly invisible on the glass. It is the 3D icon (src/meta/legend-icons.ts, spec O7), not the legend DOM.",
+      "evidence": "pass-2-legend-1440-dark@2x.png",
+      "status": "open",
+      "note": "Routed to the lead: legend-icons.ts and L5.4 belong to other pieces."
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "WCAG 2.2 SC 2.5.8 target size: legend entries are 20 px tall at a 21 px pitch, below 24 px without the spacing exception. The same at v1 (ticket 16 fixed the legend height so the chips under it stay clear); the panel is a pointer-and-keyboard surface.",
+      "evidence": "pass-2-legend-1440-dark.png",
+      "status": "open",
+      "note": "Inherited; sizes are held by check-meta-16 and positions by spec D11."
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Contrast of text with no glass (galaxy word, its value, the hint) depends on the scene behind it: 6.2 to 10.1 over the void, 1.9 to 3.1 over a star core. They lie in the lower corners at rest.",
+      "evidence": "pass-2-measures.json",
+      "status": "open",
+      "note": "Inherited placement. The hint has a knock-out now (F3)."
+    },
+    {
+      "id": "F10",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Composition: the hover card can cover a chip (T2: 691 px2 at 1440, 1767 at 1024; the same at v1). Card placement is the panel code.",
+      "evidence": "pass-2-hover-card-1024-dark.png",
+      "status": "open",
+      "note": "Inherited, unchanged."
+    },
+    {
+      "id": "F11",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "impeccable detect on the built page: \"dark-glow\" (the header dot of L8.8, kept by the spec) and \"repeating-stripes-gradient\" (the stage background, page chrome). Neither is in the seven overlays; meta.css itself has no finding. The galaxy word keeps a text-shadow at 0.6 of v1, which spec D14 row L8.6 pins.",
+      "evidence": "impeccable detect --json dist/layout.approve-test.html",
+      "status": "open",
+      "note": "Out of this piece: L8.8 and the stage background are the lead's."
+    },
+    {
+      "id": "R1",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Consistency (visual critic): the legend's resting brackets were cyan (hudNeon) while a chip's and a key's bracket rests in hudEdge and turns cyan only when hot.",
+      "evidence": "pass-2-legend-1440-dark@2x.png (before), pass-3-legend-1440-dark@2x.png (after)",
+      "status": "fixed",
+      "note": "The legend's brackets are hudEdge at rest, 2 px and 10 px arm kept. The hover card keeps hudNeon: it only exists while something is targeted. Asserted in 50-hud."
+    },
+    {
+      "id": "R2",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Composition (visual critic): the hint's first line runs along the T3 chip's bottom rim. The same finding as F4.",
+      "evidence": "pass-3-rest-1440-dark.png",
+      "status": "open",
+      "note": "Inherited, not worse (534 and 524 px2; 538 and 526 at v1). Positions are frozen by D11: a lead or owner decision."
+    },
+    {
+      "id": "R3",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Composition (visual critic): the T7 and notes chips ghost through the open legend. The same finding as F5.",
+      "evidence": "pass-3-legend-1440-dark@2x.png, pass-3-legend-1024-light.png",
+      "status": "open",
+      "note": "The legend's glass is 0.92, the top of D6's range; no parameter is left. Whether chips under an open legend draw at all is a behaviour decision, not this piece's."
+    },
+    {
+      "id": "R4",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Responsive (visual critic): at 1024 Reset wraps alone to a second row and the word's caption covers the T3 numeral. The same as F6.",
+      "evidence": "pass-3-rest-1024-dark.png",
+      "status": "open",
+      "note": "Exactly as at v1 (controls box 280 x 60). D14 lists the two-row wrap as open from ticket 20."
+    },
+    {
+      "id": "R5",
+      "severity": "major",
+      "owner": "code",
+      "rule": "Check integrity (technical auditor): 50-hud's frame assertions did not cover the hover card's title and rows, which exist only while the card is shown; a skew on the title passed.",
+      "evidence": "scripts/check-21/50-hud.mjs",
+      "status": "fixed",
+      "note": "The shown-card visit keeps the whole survey and asserts no radius, no clip, no bent transform, no small text and blur on the card's root alone. A skew on .g-hover .t and a radius on .g-hover .s now fail."
+    },
+    {
+      "id": "R6",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Theming (technical auditor): .g-labels and .g-ctl inherited the page's ink as their computed color in the light theme. Nothing was painted with it.",
+      "evidence": "computed styles, dist/jarvis-layout.next.html",
+      "status": "fixed",
+      "note": "color: var(--hud-text) on both layers; 50-hud compares every overlay root's and layer's computed color between the two themes."
+    },
+    {
+      "id": "R7",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Reduced motion (technical auditor): .g-ctl .lbl::before and .g-ctl .seg::before kept a 180 ms transition under reduced motion. Nothing animated with it.",
+      "evidence": "src/meta/meta.css",
+      "status": "fixed",
+      "note": "Both are in the reduced-motion rule; 50-hud asserts that no overlay element or drawn pseudo-element has a transition duration above 0 under reduced motion."
+    },
+    {
+      "id": "R8",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Record shape (technical auditor): F7 and F11 used an owner value outside docs/agents/design-loop.md's enum.",
+      "evidence": "pass-1.json, pass-2.json",
+      "status": "fixed",
+      "note": "owner is code in all three records; the lead and the file are named in each finding's note."
+    },
+    {
+      "id": "R9",
+      "severity": "minor",
+      "owner": "code",
+      "rule": "Spec (technical auditor): the hint's knock-out shadow (l8-hint.ts knockoutPx 3, own range 0 to 4) and the faded-back chip's text share (l2-tier-label.ts recedeText 0.92, 0.8 at v1) are parameters the spec does not give.",
+      "evidence": "src/look/assets/l8-hint.ts, src/look/assets/l2-tier-label.ts",
+      "status": "open",
+      "note": "No code change asked. The lead or owner confirms them, or sets knockoutPx to 0 and recedeText to 0.8."
+    }
+  ],
+  "exit": {
+    "openAboveMinor": 0,
+    "passesLeft": 0,
+    "note": "The third and last pass. Every open finding is minor and is inherited, outside this piece, or waiting on a lead or owner decision."
+  }
+}

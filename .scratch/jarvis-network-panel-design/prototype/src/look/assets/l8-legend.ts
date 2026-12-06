@@ -11,7 +11,7 @@ export default defineAssetLook({
   code: 'L8.4',
   family: 'M07',
   colours: {
-    glass: 'cyberGlass', rim: 'hudEdge', hot: 'hudNeon', bracket: 'hudNeon', text: 'cyberText', textMute: 'cyberTextMute',
+    glass: 'cyberGlass', rim: 'hudEdge', hot: 'hudNeon', bracket: 'hudEdge', text: 'cyberText', textMute: 'cyberTextMute',
     /** D11 swatches: the scene's colours. */
     tool: 'toolGreenEdge', tier: 'tierGoldEdge', cluster: 'gemRose', need: 'kindNeedEdge', note: 'kindNoteEdge',
     attention: 'statusAttention', active: 'statusActive', idle: 'statusIdle', retired: 'statusRetired', strike: 'statusRetiredStrike',
@@ -21,6 +21,7 @@ export default defineAssetLook({
     glassAlpha: tuned(0.9, 0.92, 0.78, 0.92),
     rimAlpha: tuned(0.42, 0.5),
     rimPx: g(1),
+    /** The two corner brackets, kept in size. At rest they take the rim's lavender (hudEdge), as a chip's and a key's bracket does: cyan is the hot state's. */
     bracketPx: g(2),
     bracketArmPx: g(10),
     headPx: g(11),

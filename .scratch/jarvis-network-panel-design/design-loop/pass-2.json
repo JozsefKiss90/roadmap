@@ -309,7 +309,7 @@
     {
       "id": "F7",
       "severity": "minor",
-      "owner": "code (lead: src/meta/legend-icons.ts)",
+      "owner": "code",
       "rule": "Legibility: the legend icon of \"Tier, its wedge\" is nearly invisible on the glass. It is the 3D icon (src/meta/legend-icons.ts, spec O7), not the legend DOM.",
       "evidence": "pass-2-legend-1440-dark@2x.png",
       "status": "open",
@@ -345,7 +345,7 @@
     {
       "id": "F11",
       "severity": "minor",
-      "owner": "code (lead)",
+      "owner": "code",
       "rule": "impeccable detect on the built page: \"dark-glow\" (the header dot of L8.8, kept by the spec) and \"repeating-stripes-gradient\" (the stage background, page chrome). Neither is in the seven overlays; meta.css itself has no finding. The galaxy word keeps a text-shadow at 0.6 of v1, which spec D14 row L8.6 pins.",
       "evidence": "impeccable detect --json dist/layout.approve-test.html",
       "status": "open",

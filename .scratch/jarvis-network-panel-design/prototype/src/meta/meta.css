@@ -63,7 +63,8 @@ h2, p { margin: 0; }
   A framed element sets: --f-fill, --f-rim, --f-hot, --f-bk (bracket colour), --f-cut, --f-arm,
   --f-bk-w, --f-rim-w, --f-ul-w (the underline of a focused chip).
 */
-.g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* the two layers set the HUD's ink themselves, so nothing in them inherits the page's (the dark rule holds for currentColor too) */
+.g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--hud-text); }
 .g-label, .g-ctl .lbl, .g-ctl .seg, .g-ctl .btn { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
 .g-label::before, .g-label::after, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after {
   content: ""; position: absolute; inset: calc(-1 * var(--f-rim-w)); z-index: -1; pointer-events: none;
@@ -117,7 +118,9 @@ h2, p { margin: 0; }
   padding: 9px 12px 10px; max-width: var(--card-max-width); opacity: 0; translate: 0 4px; z-index: 3; -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
   transition: opacity 140ms var(--ease), translate 140ms var(--ease); }
 .g-hover.show { opacity: 1; translate: none; }
+/* the card only exists while something is targeted, so its brackets are the hot colour; the legend's rest in the rim's lavender, as a chip's and a key's do */
 .g-hover::before, .g-hover::after, .g-legend::before, .g-legend::after { content: ""; position: absolute; border: 0 solid var(--hud-neon); pointer-events: none; }
+.g-legend::before, .g-legend::after { border-color: var(--hud-edge); }
 .g-hover::before, .g-hover::after { width: var(--card-bracket-arm); height: var(--card-bracket-arm); --bk: var(--card-bracket); --off: calc(-1 * var(--card-rim)); }
 .g-legend::before, .g-legend::after { width: var(--legend-bracket-arm); height: var(--legend-bracket-arm); --bk: var(--legend-bracket); --off: calc(-1 * var(--legend-rim)); }
 .g-hover::before, .g-legend::before { left: var(--off); top: var(--off); border-top-width: var(--bk); border-left-width: var(--bk); }
@@ -151,7 +154,7 @@ h2, p { margin: 0; }
 .g-legend .li:focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 1px; }
 
 /* L8.5 controls: glass keys in the frame, one bracket and one clipped corner per group; pressed reads by fill and a neon underline */
-.g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2;
+.g-ctl { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 2; color: var(--hud-text);
   --f-fill: color-mix(in srgb, var(--hud-glass) var(--ctl-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--ctl-rim-alpha), transparent);
   --f-hot: color-mix(in srgb, var(--hud-neon) var(--ctl-hot-rim-alpha), transparent); --f-bk: var(--hud-edge);
   --f-cut: var(--ctl-corner-clip); --f-arm: var(--ctl-bracket-arm); --f-bk-w: var(--ctl-bracket); --f-rim-w: var(--ctl-rim); --f-ul-w: 0px; }
@@ -219,6 +222,6 @@ h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .g-late, .g-word.enter, .g-word.leave { animation: none !important; }
   body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint, .g-legend .li { transition: none !important; }
-  .g-label::before, .g-label::after, .g-label .num, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after { transition: none !important; }
+  .g-label::before, .g-label::after, .g-label .num, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after { transition: none !important; }
   .g-word.leave { display: none; }
 }
