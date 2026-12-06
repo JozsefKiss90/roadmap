@@ -1,4 +1,4 @@
-/** L2.2 meander-border, as the registry and its asset prototype see it. */
+/** L2.2 meander-border, as the registry and its asset prototype see it. v2: the key as a cyberViolet contour (the cyberspace redesign, spec D10). */
 import { defineAsset } from '../../asset-meta.ts';
 import mock from '../../data/mock.json' with { type: 'json' };
 import { galaxyLayout, type MockData } from '../../layout/index.ts';
@@ -9,8 +9,8 @@ const layout = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<MeanderBorderProps>({
   id: 'l2-meander-border',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createMeanderBorder,
   props: { theme: 'dark', wedges: layout.wedges },

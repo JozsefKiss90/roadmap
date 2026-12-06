@@ -9,14 +9,15 @@ const layout = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<TierPlateProps>({
   id: 'l2-tier-plate',
-  version: 'v3',
-  status: 'approved',
+  // v4 (the cyberspace redesign, spec D10, owner decision O3 taken provisionally): the lit wash is removed
+  version: 'v4',
+  status: 'in review',
   approvedVersion: 'v3',
   factory: createTierPlate,
   props: { theme: 'dark', wedges: layout.wedges },
   states: [
     { name: 'idle', label: 'Idle: nothing drawn, still a pick target' },
-    { name: 'hover', label: 'Hover: T3 turns gold, outline and a faint wash', state: { hover: 'T3' } },
+    { name: 'hover', label: 'Hover: T3 shows its gold outline, no wash', state: { hover: 'T3' } },
     { name: 'focused', label: 'Focused: T3, brighter gold', state: { focus: 'T3' } },
     { name: 'dimmed', label: 'Dimmed: T6 focused, the rest stay invisible', state: { focus: 'T6' } },
   ],

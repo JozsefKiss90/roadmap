@@ -12,8 +12,9 @@ export const ICON_TIER = { wedge: layout.wedges.find((w) => w.id === 'T3')!, sig
 
 export const meta = defineAsset<TierIconProps>({
   id: 'l5-tier-icon',
-  version: 'v3',
-  status: 'approved',
+  // v4 (the cyberspace redesign): inherits L2.1 v4 and L2.3 v2; the glyph's side from 0.5 to 0.6 (owner decision O7, taken provisionally)
+  version: 'v4',
+  status: 'in review',
   approvedVersion: 'v3',
   factory: createTierIcon,
   props: { theme: 'dark', ...ICON_TIER },

@@ -10,9 +10,16 @@
  *   archSide, archRim, archRimLit, archSheen): a near-black body, lit top and side faces, a glossy
  *   studio streak and hard specular from a fixed key, a cool Fresnel rim, crisp carved edges where
  *   the profile's runs meet. On the base layer only: it never blooms.
- * - **The edge line**, one thin steel line on the inner ledge, facing the disc (archEdgeLine), the only part on the bloom
+ * - **The edge line**, one thin line on the inner ledge, facing the disc, the only part on the bloom
  *   layer. A faint glint travels slowly round it, carving light (a full turn in 60 seconds; still
  *   under reduced motion).
+ *
+ * v3 (the cyberspace redesign, spec D6 row M03 and D14, owner decision O4 taken provisionally): the
+ * same carved body, darker: half the sheen (the streak and the specular), and the Fresnel rim as the
+ * M03 rim term (the look's Fresnel chunk). The line goes from steel (archEdgeLine) to one luminous
+ * cyberViolet contour, a single hue with no hue travel, at the level D14 gives it. The glint's clock
+ * and amplitude, the gold tier-hover tint, the profile and the height are unchanged. Its numbers are
+ * in src/look/assets/l1-rim-glow.ts.
  *
  * Hovering a tier tints that tier's arc: the crest channel fills with a soft gold and the edge line
  * turns gold over the arc. The tint eases in and out, or is instant under reduced motion. The low
@@ -24,6 +31,8 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { S } from '../../layout/index.ts';
+import { attachLook, fresnelGlsl, valueOf } from '../../look/index.ts';
+import own from '../../look/assets/l1-rim-glow.ts';
 import { ARCH_HEIGHT, RIM_BAND, archProfile, hoveredArc, type ProfileRun, type RimArc } from './arc.ts';
 
 export interface RimGlowProps extends AssetProps {
@@ -31,9 +40,10 @@ export interface RimGlowProps extends AssetProps {
   wedges: readonly { id: string; a0: number; a1: number; notes?: boolean }[];
 }
 
-const GLINT_PERIOD_S = 60;
+const P = own.params;
+const GLINT_PERIOD_S = P.glintPeriodS.value;
 /** How fast the hover tint follows (per second). */
-const TINT_RATE = 9;
+const TINT_RATE = P.tintRate.value;
 /** Segments round the ring. */
 const SEGMENTS = 256;
 /** The key light the obsidian mirrors (world direction, toward the light). */
@@ -116,11 +126,15 @@ const bodyFragment = /* glsl */ `
   uniform vec2 uArc;
   uniform float uHover;
   uniform float uDetail;
+  uniform vec2 uSheenLevel;  // the streak's and the specular's strengths, the v3 sheen factor included
+  uniform vec2 uRimTerm;     // the M03 rim term: its strength, and its Fresnel power
+  uniform vec2 uChannel;     // a hovered arc's crest channel: the tint's level, and how far it mixes in
   varying vec3 vNormal;
   varying vec3 vWorld;
   varying vec2 vPlane;
   varying float vPart;
   ${arcGlsl}
+  ${fresnelGlsl}
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorld);
@@ -130,15 +144,14 @@ const bodyFragment = /* glsl */ `
     // polish: a studio softbox streak and a hard specular, mirrored off the glass
     vec3 R = reflect(-V, N);
     float streak = smoothstep(0.5, 0.56, R.y) * (1.0 - smoothstep(0.7, 0.8, R.y));
-    col += uSheen * streak * 0.16 * uDetail;
-    col += uSheen * pow(max(dot(R, uKey), 0.0), 220.0) * 1.4;
-    // the cool rim of polished stone where it turns from the eye
-    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
-    col += mix(uRim, uRimLit, smoothstep(0.0, 0.8, N.y)) * fresnel * 0.3;
+    col += uSheen * streak * uSheenLevel.x * uDetail;
+    col += uSheen * pow(max(dot(R, uKey), 0.0), 220.0) * uSheenLevel.y;
+    // the cool rim of polished stone where it turns from the eye: the M03 rim term, on this body only
+    col += mix(uRim, uRimLit, smoothstep(0.0, 0.8, N.y)) * lookFresnel(N, V, uRimTerm.y) * uRimTerm.x;
     // the crest channel: cut deeper (darker); a hovered tier's arc fills it with soft gold
     if (vPart > 1.5 && vPart < 2.5) {
       col *= 0.55;
-      col = mix(col, uTint * 0.75, inArc(vPlane, uArc) * uHover * 0.85);
+      col = mix(col, uTint * uChannel.x, inArc(vPlane, uArc) * uHover * uChannel.y);
     }
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -152,6 +165,8 @@ const lineFragment = /* glsl */ `
   uniform float uHover;
   uniform float uPhase;
   uniform float uLevel;
+  uniform float uGlint;      // what the travelling glint adds to the level at its peak
+  uniform vec2 uTintLevel;   // a hovered arc: the gold's level, and what it adds to the line's
   varying vec3 vNormal;
   varying vec3 vWorld;
   varying vec2 vPlane;
@@ -159,11 +174,11 @@ const lineFragment = /* glsl */ `
   ${arcGlsl}
   void main() {
     float a = mod(atan(vPlane.x, -vPlane.y) + TAU, TAU);
-    // carving light: one faint glint travelling slowly round the line
+    // carving light: one faint glint travelling slowly round the line (its brightness travels, its hue does not)
     float d = abs(mod(a - uPhase + 3.14159265, TAU) - 3.14159265);
-    float glint = 0.6 * exp(-d * d / 0.08);
+    float glint = uGlint * exp(-d * d / 0.08);
     float tint = inArc(vPlane, uArc) * uHover;
-    vec3 col = mix(uLine, uTint * 1.25, tint) * uLevel * (1.0 + glint + 0.6 * tint);
+    vec3 col = mix(uLine, uTint * uTintLevel.x, tint) * uLevel * (1.0 + glint + uTintLevel.y * tint);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -188,12 +203,17 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
     uSheen: { value: new THREE.Color() },
     uKey: { value: KEY.clone() },
     uDetail: { value: 1 },
+    uSheenLevel: { value: new THREE.Vector2(P.streak.value * valueOf(P.sheen), P.specular.value * valueOf(P.sheen)) },
+    uRimTerm: { value: new THREE.Vector2(valueOf(P.rimTerm), P.rimPower.value) },
+    uChannel: { value: new THREE.Vector2(P.channelTint.value, P.channelMix.value) },
   };
   const lineUniforms = {
     ...shared,
     uLine: { value: new THREE.Color() },
     uPhase: { value: 0 },
-    uLevel: { value: 0.45 },
+    uLevel: { value: valueOf(P.lineLevel) },
+    uGlint: { value: P.glint.value },
+    uTintLevel: { value: new THREE.Vector2(P.tintLevel.value, P.tintBoost.value) },
   };
   // the body: opaque obsidian, writes depth, base layer only
   const bodyMaterial = new THREE.ShaderMaterial({
@@ -218,17 +238,19 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
   group.name = 'l1-rim-glow';
   group.add(body, line);
 
-  const setTheme = (theme: Theme) => {
-    bodyUniforms.uBody.value.copy(look.colour(theme, 'archBody'));
-    bodyUniforms.uTop.value.copy(look.colour(theme, 'archTop'));
-    bodyUniforms.uSide.value.copy(look.colour(theme, 'archSide'));
-    bodyUniforms.uRim.value.copy(look.colour(theme, 'archRim'));
-    bodyUniforms.uRimLit.value.copy(look.colour(theme, 'archRimLit'));
-    bodyUniforms.uSheen.value.copy(look.colour(theme, 'archSheen'));
-    lineUniforms.uLine.value.copy(look.colour(theme, 'archEdgeLine'));
-    shared.uTint.value.copy(look.colour(theme, 'tierGoldEdge'));
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    bodyUniforms.uBody.value.copy(look.colour(theme, own.colours.body));
+    bodyUniforms.uTop.value.copy(look.colour(theme, own.colours.top));
+    bodyUniforms.uSide.value.copy(look.colour(theme, own.colours.side));
+    bodyUniforms.uRim.value.copy(look.colour(theme, own.colours.rim));
+    bodyUniforms.uRimLit.value.copy(look.colour(theme, own.colours.rimLit));
+    bodyUniforms.uSheen.value.copy(look.colour(theme, own.colours.sheen));
+    lineUniforms.uLine.value.copy(look.colour(theme, own.colours.line));
+    shared.uTint.value.copy(look.colour(theme, own.colours.tint));
   };
-  setTheme(props.theme);
+  setTheme(theme);
 
   /** The arc tinted now (kept while the tint fades out). */
   let arc: RimArc | null = null;
@@ -248,6 +270,31 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
       line: { bloom: line.layers.isEnabled(look.layers.bloom) },
     },
   });
+  // The look report. The line is drawn additively at alpha 1 as its colour times the level, so the
+  // level is its emission; the glint adds its share at its peak, wherever on the ring that is now.
+  const level = lineUniforms.uLevel.value;
+  attachLook(group, () => ({
+    family: 'M03',
+    theme,
+    colours: { ...own.colours },
+    peak: { role: 'contour', colour: own.colours.line, emission: level, alpha: 1 },
+    states: {
+      rimArchContour: { role: 'contour', colour: own.colours.line, emission: level, alpha: 1 },
+      glintPeak: { role: 'contour, at the glint', colour: own.colours.line, emission: level * (1 + P.glint.value), alpha: 1 },
+      hovered: { role: 'contour, a hovered tier\'s arc', colour: own.colours.tint, emission: P.tintLevel.value * level * (1 + P.tintBoost.value), alpha: 1 },
+    },
+    facts: {
+      lineLevel: level,
+      hueTravel: false,
+      glint: P.glint.value,
+      glintPeriodS: GLINT_PERIOD_S,
+      sheen: valueOf(P.sheen),
+      rimTerm: valueOf(P.rimTerm),
+      archHeight: ARCH_HEIGHT,
+      bodyOpaque: !bodyMaterial.transparent && bodyMaterial.depthWrite,
+    },
+    passes: { 'rim-arch:body': { opacity: 1 }, 'rim-arch:edge-line': { opacity: 1 } },
+  }));
 
   let clock = 0;
   return {

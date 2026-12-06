@@ -69,8 +69,10 @@ test('at rest every plate draws nothing, no outline and no wash, yet stays a vis
 test('hovered or focused, the wedge turns gold: its outline, and a wash that never hides the stars', () => {
   const hover = shownAfter({ hover: 'T3' }).shown;
   const focus = shownAfter({ focus: 'T3' }).shown;
-  assert.ok(hover.T3!.outline > 0.5 && hover.T3!.wash > 0, JSON.stringify(hover.T3));
-  assert.ok(focus.T3!.outline === 1 && focus.T3!.wash > hover.T3!.wash, JSON.stringify(focus.T3));
+  // The cyberspace redesign, owner decision O3 (spec D19, taken provisionally): the lit wash is removed,
+  // so the wash is 0 hovered and focused (v3 pinned wash > 0 here); the outline assertions are kept.
+  assert.ok(hover.T3!.outline > 0.5 && hover.T3!.wash === 0, JSON.stringify(hover.T3));
+  assert.ok(focus.T3!.outline === 1 && focus.T3!.wash === 0, JSON.stringify(focus.T3));
   for (const s of [hover.T3!, focus.T3!]) assert.ok(s.wash <= WASH_MAX && WASH_MAX < 0.15, `wash ${s.wash}`);
   assert.deepEqual(hover.T2, { outline: 0, wash: 0 }, 'the other wedges stay invisible');
 });
@@ -83,7 +85,8 @@ test('dimmed wedges (another tier focused) stay invisible', () => {
 test('rest "active" (the legend\'s tier icon) shows the active look at rest, and fades but stays when dimmed', () => {
   const idle = shownAfter({}, 'active').shown;
   const dimmed = shownAfter({ isolate: 'tool' }, 'active').shown;
-  assert.ok(idle.T3!.outline > 0.5 && idle.T3!.wash > 0);
+  // O3 (spec D19): no wash on the icon's plate either (v3 pinned wash > 0 here)
+  assert.ok(idle.T3!.outline > 0.5 && idle.T3!.wash === 0);
   assert.ok(dimmed.T3!.outline > 0 && dimmed.T3!.outline < idle.T3!.outline);
   assert.deepEqual(plateLook({ hover: 0, focus: 0, dim: 0 }, 'active'), plateLook({ hover: 1, focus: 0, dim: 0 }, 'hidden'), 'its rest is the hover look');
 });

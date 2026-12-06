@@ -1,20 +1,30 @@
 /**
- * L2.3 sigil-ring: the engraved bezel at the sigil radius (462), carrying per tier its Roman numeral
- * (T0 is N) and its zodiac sign (glyphs.ts, from the layout maths' sigilRing). Two draw calls:
+ * L2.3 sigil-ring: the bezel at the sigil radius (462), carrying per tier its Roman numeral (T0 is N)
+ * and its zodiac sign (glyphs.ts, from the layout maths' sigilRing). Two draw calls:
  *
- *   - the bezel: one flat ring, a shader engraving its gold rims, an astrolabe scale of ticks and a
- *     faint ivory fill; the arc of a hovered or focused tier warms;
- *   - the glyphs: one instanced mesh of flat quads sampling the look's glyph atlas, numerals in
- *     ivory, signs in gold. A glyph ignites neon (sigilNeon, at the neon emissive level, on the bloom
- *     layer) when its tier is hovered or focused; under reduced motion the ignite is instant.
+ *   - the bezel: one flat ring, drawn by a shader as an instrument dial (v2, the cyberspace redesign,
+ *     spec D5, D10 and D14; material family M03): two 1 px cyberViolet rim contours, an inner
+ *     cyberLavender hairline, and a scale of cyberLavender hairline ticks, minor every 2 degrees and
+ *     major every 10, over a cyberSurface fill inside the no-colour-surface cap. Every line is measured
+ *     in screen pixels (the look's line chunk). The arc of a hovered or focused tier takes a sigilNeon
+ *     light, tier identity;
+ *   - the glyphs (family M05, tier identity): one instanced mesh of flat quads sampling the look's
+ *     glyph atlas, numerals in ivory, signs in gold. A glyph ignites neon (sigilNeon, scaled to its D12
+ *     index, on the bloom layer) when its tier is hovered or focused; under reduced motion the ignite
+ *     is instant. Only an ignited glyph blooms: `userData.bloomSource` blanks the glyphs at rest in the
+ *     bloom source pass.
  *
  * Everything lies on y = 0 (the instances exactly, their faces a hair above). The glyph mesh is the
  * pick target: `userData.ids[instanceId]` names the tier. It fades in with the reveal.
  * The atlas is sampled through a clone that shares the look's image and is the asset's to dispose.
+ * Its numbers are in src/look/assets/l2-sigil-ring.ts.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { RADII, S, type Sigil, type Wedge } from '../../layout/index.ts';
+import { attachLook, emissionOf, lineGlsl, valueOf } from '../../look/index.ts';
+import own from '../../look/assets/l2-sigil-ring.ts';
+import { followPixelRatio } from '../l2-tier-plate/screen.ts';
 import { approach, wedgeLook } from '../l2-tier-plate/states.ts';
 import { sigilGlyphs } from './glyphs.ts';
 
@@ -27,10 +37,11 @@ export interface SigilRingProps extends AssetProps {
   glyphSize?: number;
 }
 
+const B = own.params.bezel, G = own.params.glyph;
 const LIFT = 0.003;
 const BEZEL_IN = (RADII.sigilRing - 18) * S;
 const BEZEL_OUT = (RADII.sigilRing + 22) * S;
-const IGNITE_S = 0.25;
+const IGNITE_S = G.igniteS.value;
 const MAX_TIERS = 12;
 
 const bezelVertex = /* glsl */ `
@@ -42,8 +53,10 @@ const bezelVertex = /* glsl */ `
 `;
 
 const bezelFragment = /* glsl */ `
-  uniform vec3 uIvory;
-  uniform vec3 uGold;
+  ${lineGlsl}
+  uniform vec3 uSurface;
+  uniform vec3 uRim;
+  uniform vec3 uTick;
   uniform vec3 uNeon;
   uniform float uR0;
   uniform float uR1;
@@ -51,29 +64,42 @@ const bezelFragment = /* glsl */ `
   uniform float uA1[${MAX_TIERS}];
   uniform float uLight[${MAX_TIERS}];
   uniform float uReveal;
+  uniform float uPixelRatio;
+  uniform vec3 uAlpha;      // rims, ticks, the inner hairline
+  uniform vec3 uWidthPx;    // rims, ticks, the feather
+  uniform float uEmission;
+  uniform vec2 uFill;       // the fill's alpha at rest, and on a lit arc
+  uniform vec2 uLit;        // a lit arc: the face's neon tint, and the tint added to its lines
   varying vec3 vLocal;
-  float line(float d, float w) {
-    float f = fwidth(d);
-    return 1.0 - smoothstep(w - f, w + f, abs(d));
-  }
   void main() {
     float r = length(vLocal.xz);
     float a = atan(vLocal.x, -vLocal.z);
     if (a < 0.0) a += 6.28318530718;
     float u = (r - uR0) / (uR1 - uR0);
-    // gold rims, an inner hairline
-    float rims = line(r - uR0 - 0.012, 0.006) + line(r - uR1 + 0.012, 0.008) + line(r - uR0 - 0.05, 0.002) * 0.6;
-    // the astrolabe scale on the outer band: minor ticks every 2 degrees, major every 10
+    float feather = uWidthPx.z * uPixelRatio;
+    // two rim contours, and an inner hairline
+    float rimPx = uWidthPx.x * uPixelRatio, tickPx = uWidthPx.y * uPixelRatio;
+    float rims = max(lookLine(r - uR0 - 0.012, rimPx, feather), lookLine(r - uR1 + 0.012, rimPx, feather));
+    float hair = lookLine(r - uR0 - 0.05, tickPx, feather);
+    // the scale on the outer band: minor ticks every 2 degrees, major every 10. Each family is the zero
+    // set of a sine of the angle, so the field is smooth everywhere, across the angle's seam too.
     float deg = a * 57.2957795;
-    float minor = line(fract(deg / 2.0 + 0.5) - 0.5, 0.06) * step(0.84, u) * step(u, 0.95);
-    float major = line(fract(deg / 10.0 + 0.5) - 0.5, 0.018) * step(0.78, u) * step(u, 0.95);
+    float fu = fwidth(u);
+    float outer = 1.0 - smoothstep(0.95 - fu, 0.95 + fu, u);
+    float minor = lookLine(sin(deg * 1.5707963267948966), tickPx, feather) * smoothstep(0.84 - fu, 0.84 + fu, u) * outer;
+    float major = lookLine(sin(deg * 0.3141592653589793), tickPx, feather) * smoothstep(0.78 - fu, 0.78 + fu, u) * outer;
+    float ticks = max(minor, major);
     float lit = 0.0;
     for (int i = 0; i < ${MAX_TIERS}; i++) lit = max(lit, uLight[i] * step(uA0[i], a) * step(a, uA1[i]));
-    vec3 col = uGold * clamp(rims + major, 0.0, 1.0) + uIvory * minor * 0.8;
-    float alpha = clamp(rims + major + minor * 0.7, 0.0, 1.0) * 0.85 + 0.07;
-    col = mix(col + uIvory * 0.07, col + uNeon * 0.16, lit);
-    alpha = min(1.0, alpha + lit * 0.06);
-    gl_FragColor = vec4(col, alpha * uReveal);
+
+    // the lines over the fill, as straight alpha
+    float rimA = rims * uAlpha.x, tickA = max(ticks * uAlpha.y, hair * uAlpha.z);
+    float lineA = max(rimA, tickA);
+    vec3 lineCol = (uRim * rimA + uTick * tickA) / max(rimA + tickA, 1e-5) * uEmission + uNeon * uLit.y * lit;
+    vec3 fillCol = mix(uSurface, uNeon * uLit.x, lit);
+    float fillA = mix(uFill.x, uFill.y, lit) * (1.0 - lineA);
+    float alpha = lineA + fillA;
+    gl_FragColor = vec4((lineCol * lineA + fillCol * fillA) / max(alpha, 1e-5), alpha * uReveal);
     #include <colorspace_fragment>
   }
 `;
@@ -99,6 +125,7 @@ export const glyphFragment = /* glsl */ `
   uniform vec3 uIvory;
   uniform vec3 uGold;
   uniform vec3 uNeon;
+  uniform float uRestLevel;
   uniform float uNeonLevel;
   uniform float uReveal;
   uniform float uBloomOnly;
@@ -108,7 +135,7 @@ export const glyphFragment = /* glsl */ `
   void main() {
     float ink = texture2D(uAtlas, vUv).a;
     if (ink * uReveal < 0.02) discard;
-    vec3 rest = mix(uIvory, uGold, vKind) * 0.95 * (1.0 - uBloomOnly); // the bloom source sees only the neon
+    vec3 rest = mix(uIvory, uGold, vKind) * uRestLevel * (1.0 - uBloomOnly); // the bloom source sees only the neon
     vec3 col = mix(rest, uNeon * uNeonLevel, vLit);
     gl_FragColor = vec4(col, ink * uReveal);
     #include <colorspace_fragment>
@@ -127,9 +154,11 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   bezelGeometry.rotateX(-Math.PI / 2);
   bezelGeometry.translate(0, LIFT * 0.5, 0);
   const arcLight = new Array<number>(MAX_TIERS).fill(0);
+  const tickAlpha = valueOf(B.tickAlpha), rimAlpha = valueOf(B.rimAlpha);
   const bezelUniforms = {
-    uIvory: { value: new THREE.Color() },
-    uGold: { value: new THREE.Color() },
+    uSurface: { value: new THREE.Color() },
+    uRim: { value: new THREE.Color() },
+    uTick: { value: new THREE.Color() },
     uNeon: { value: new THREE.Color() },
     uR0: { value: BEZEL_IN },
     uR1: { value: BEZEL_OUT },
@@ -137,6 +166,12 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     uA1: { value: Array.from({ length: MAX_TIERS }, (_, i) => tiers[i]?.a1 ?? 9) },
     uLight: { value: arcLight },
     uReveal: { value: 1 },
+    uPixelRatio: { value: 1 },
+    uAlpha: { value: new THREE.Vector3(rimAlpha, tickAlpha, tickAlpha * B.hairlineShare.value) },
+    uWidthPx: { value: new THREE.Vector3(valueOf(B.rimWidthPx), valueOf(B.tickWidthPx), valueOf(B.featherPx)) },
+    uEmission: { value: emissionOf(B.lineEmission) },
+    uFill: { value: new THREE.Vector2(valueOf(B.fillAlpha), valueOf(B.litFaceAlpha)) },
+    uLit: { value: new THREE.Vector2(valueOf(B.litFaceTint), B.litLineTint.value) },
   };
   const bezelMaterial = new THREE.ShaderMaterial({
     name: 'sigil-ring bezel', uniforms: bezelUniforms, vertexShader: bezelVertex, fragmentShader: bezelFragment,
@@ -146,6 +181,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   bezel.name = 'sigil-ring:bezel';
   bezel.renderOrder = 2;
   bezel.layers.set(look.layers.base);
+  followPixelRatio(bezel, bezelUniforms.uPixelRatio);
 
   // ---- the glyphs ----
   const glyphs = sigilGlyphs(props.sigils);
@@ -167,12 +203,14 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   const atlas = look.textures.glyphAtlas!.clone();
   atlas.name = 'l2-sigil-ring:glyphAtlas';
   atlas.needsUpdate = true;
+  const ignited = emissionOf(G.ignited);
   const glyphUniforms = {
     uAtlas: { value: atlas },
     uIvory: { value: new THREE.Color() },
     uGold: { value: new THREE.Color() },
     uNeon: { value: new THREE.Color() },
-    uNeonLevel: { value: look.emissive.neon },
+    uRestLevel: { value: G.restLevel.value },
+    uNeonLevel: { value: ignited },
     uReveal: { value: 1 },
     uBloomOnly: { value: 0 },
   };
@@ -186,13 +224,14 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   glyphMesh.frustumCulled = false;
   glyphMesh.layers.set(look.layers.base);
   glyphMesh.layers.enable(look.layers.bloom);
-  // L9.1 (ticket 17): in the bloom source pass only an ignited glyph's neon is drawn, so the ivory and
-  // gold glyphs at rest (structure) never bloom
-  glyphMesh.userData.bloomSource = (on: boolean) => void (glyphUniforms.uBloomOnly.value = on ? 1 : 0);
   const m = new THREE.Matrix4();
   glyphs.forEach((g, k) => glyphMesh.setMatrixAt(k, m.makeRotationY(g.turn).setPosition(g.world[0], 0, g.world[2])));
   glyphMesh.instanceMatrix.needsUpdate = true;
-  glyphMesh.userData = { ids: glyphs.map((g) => g.tier) };
+  // the pick target's element names
+  glyphMesh.userData.ids = glyphs.map((g) => g.tier);
+  // L9.1 (ticket 17): in the bloom source pass only an ignited glyph's neon is drawn, so the ivory and
+  // gold glyphs at rest never bloom. (v1 set this hook and then replaced userData, which dropped it.)
+  glyphMesh.userData.bloomSource = (on: boolean) => void (glyphUniforms.uBloomOnly.value = on ? 1 : 0);
   glyphMesh.computeBoundingSphere();
 
   group.add(bezel, glyphMesh);
@@ -202,14 +241,53 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     arcs: Object.fromEntries(tierIds.map((id, k) => [id, arcLight[k]!])),
   });
 
-  const setTheme = (theme: Theme) => {
-    for (const u of [bezelUniforms, glyphUniforms]) {
-      u.uIvory.value.copy(look.colour(theme, 'bezelIvory'));
-      u.uGold.value.copy(look.colour(theme, 'bezelGold'));
-      u.uNeon.value.copy(look.colour(theme, 'sigilNeon'));
-    }
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    bezelUniforms.uSurface.value.copy(look.colour(theme, own.colours.surface));
+    bezelUniforms.uRim.value.copy(look.colour(theme, own.colours.rim));
+    bezelUniforms.uTick.value.copy(look.colour(theme, own.colours.tick));
+    bezelUniforms.uNeon.value.copy(look.colour(theme, own.colours.ignited));
+    glyphUniforms.uIvory.value.copy(look.colour(theme, own.colours.numeral));
+    glyphUniforms.uGold.value.copy(look.colour(theme, own.colours.sign));
+    glyphUniforms.uNeon.value.copy(look.colour(theme, own.colours.ignited));
   };
   setTheme(props.theme);
+
+  // the look report: the peak is an ignited glyph while one is lit, else the ivory numeral at rest
+  const restPeak = () => ({ role: 'numeral', colour: own.colours.numeral, emission: G.restLevel.value, alpha: glyphUniforms.uReveal.value });
+  const ignitedPeak = (level = 1) => ({ role: 'glyph, ignited', colour: own.colours.ignited, emission: ignited * level, alpha: glyphUniforms.uReveal.value });
+  attachLook(group, () => {
+    const most = lit.reduce((best, each) => Math.max(best, each), 0);
+    return {
+      family: 'M03',
+      alsoFamily: 'M05',
+      theme,
+      colours: { ...own.colours },
+      peak: most > 0.5 ? ignitedPeak(most) : restPeak(),
+      states: {
+        rest: restPeak(),
+        tierGlyphIgnited: ignitedPeak(),
+        tick: { role: 'tick', colour: own.colours.tick, emission: emissionOf(B.lineEmission), alpha: tickAlpha * bezelUniforms.uReveal.value },
+        rim: { role: 'rim', colour: own.colours.rim, emission: emissionOf(B.lineEmission), alpha: rimAlpha * bezelUniforms.uReveal.value },
+      },
+      facts: {
+        tickAlpha,
+        rimAlpha,
+        fillAlpha: valueOf(B.fillAlpha),
+        litFaceAlpha: valueOf(B.litFaceAlpha),
+        minorTickDegrees: 2,
+        majorTickDegrees: 10,
+        igniteS: IGNITE_S,
+        glyphsIgnited: lit.filter((each) => each > 0.5).length,
+        bloomSourceBlanksRest: typeof glyphMesh.userData.bloomSource === 'function',
+      },
+      passes: {
+        'sigil-ring:bezel': { opacity: Math.max(rimAlpha, tickAlpha) * bezelUniforms.uReveal.value, lineWidthPx: valueOf(B.rimWidthPx) },
+        'sigil-ring:glyphs': { opacity: glyphUniforms.uReveal.value },
+      },
+    };
+  });
 
   return {
     group,
@@ -240,4 +318,3 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     },
   };
 };
-
