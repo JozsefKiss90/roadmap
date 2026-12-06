@@ -1,18 +1,23 @@
 /**
- * Ticket 11's checks in the meta prototype: the liveness overlays L6.6 in attention, L6.7 active and
- * L6.8 idle, drawn by their real factories in the test-only build that treats them (and the tool star
+ * Ticket 11's checks in the meta prototype: the liveness marks L6.6 in attention, L6.7 active and
+ * L6.8 idle, drawn by their real factories in the test-only build that treats them (and the tool
  * with every status it carries) as approved. Offline, in Playwright, measured facts only through
- * `window.metaPanel` (never pixels):
+ * `window.metaPanel` (never pixels).
  *
+ * Spec revision 3 redrew the marks as small voxels round the tool cube (D10, ticket 36); ticket 40
+ * rewrote the look rows to the new forms, as check-21/36 asserts them, and kept the behaviour rows:
  *   1. the three draw for real, at the registry's status and version, and each is one instanced mesh (one draw call);
- *   2. across the whole mock dataset, each overlay marks exactly the implemented standing tools with
- *      its liveness, and never a catalogued, retired or triggered tool (read through the hook and its
+ *   2. across the whole mock dataset, each mark is on exactly the implemented standing tools with its
+ *      liveness, and never a catalogued, retired or triggered tool (read through the hook and its
  *      probe, compared with the mock data read here in Node);
- *   3. each mark sits on its star (the star's drawn place);
- *   4. the three differ by form: their own meshes and shapes (brackets, a tilted ring, a halo);
- *   5. reduced motion holds them still (no time, no motion), full motion moves them;
- *   6. the day-1 state, with nothing implemented, draws no overlay;
- *   7. the shipped page, drawing each overlay as the registry says (grey stand-in until approved, real
+ *   3. each mark sits on its tool (the tool's drawn place);
+ *   4. the three differ by form (D10): their own meshes, and their pieces round the cube: in attention
+ *      four above it, active a ring round its middle, idle one tile at its foot (were: brackets, a
+ *      tilted ring, a halo, each spanning more than 0.05 high);
+ *   5. reduced motion holds them still (the marks' clock at 0, no motion), full motion moves them
+ *      (were: the uTime and uMotion uniforms; now uClock and the probe's motion);
+ *   6. the day-1 state, with nothing implemented, draws no mark;
+ *   7. the shipped page, drawing each mark as the registry says (grey stand-in until approved, real
  *      once approved), keeps the same gate (no mark on a triggered tool).
  *
  * Usage, from the prototype folder: node scripts/check-meta-11.mjs [--no-build]
@@ -68,24 +73,33 @@ const measure = (codes) => {
   const out = {};
   for (const code of codes) {
     const asset = h.assets().find((a) => a.code === code);
+    // one element a piece (several voxels a mark), each answering for its mark's tool id
     const shown = h.elements(code).filter((e) => e.shown);
     const probe = h.probe(code);
     const drawn = h.drawn(code);
-    const off = shown.filter((e) => {
+    const marks = probe?.marks ?? [];
+    const off = marks.filter((m) => {
+      const star = h.formOf('L5.1', m.id);
+      return !star || Math.hypot(star.at[0] - m.at[0], star.at[1] - m.at[1], star.at[2] - m.at[2]) > 1e-4;
+    }).map((m) => m.id);
+    // each piece against its tool: how far off the cube's centre, and how high
+    const pieces = {};
+    for (const e of shown) {
       const star = h.formOf('L5.1', e.id);
-      return !star || Math.hypot(star.at[0] - e.at[0], star.at[1] - e.at[1], star.at[2] - e.at[2]) > 1e-4;
-    }).map((e) => e.id);
+      if (!star) continue; // the shipped page's stand-in tool has no form to measure against
+      (pieces[e.id] ??= []).push({ reach: Math.hypot(e.at[0] - star.at[0], e.at[2] - star.at[2]), dy: e.at[1] - star.at[1], size: star.size });
+    }
     out[code] = {
-      asset, ids: shown.map((e) => e.id).sort(), off, probe,
+      asset, ids: [...new Set(shown.map((e) => e.id))].sort(), off, probe, pieces,
       drawables: h.drawables(code), heights: h.heights(code),
-      objects: drawn?.objects.map((o) => ({ name: o.name, type: o.type, uTime: o.uniforms.uTime ?? null, uMotion: o.uniforms.uMotion ?? null })) ?? [],
+      objects: drawn?.objects.map((o) => ({ name: o.name, type: o.type, uClock: o.uniforms.uClock ?? null })) ?? [],
     };
   }
   return out;
 };
 
 try {
-  console.log('Ticket 11: the liveness overlays L6.6 to L6.8, in the meta prototype (test-only approval)');
+  console.log('Ticket 11: the liveness marks L6.6 to L6.8, in the meta prototype (test-only approval)');
   console.log(`  (the mock data: ${claims.length} tools claim a liveness; ${barred.length} of them are not implemented standing tools and must carry none)`);
   let reduced = {}, moving = [], day1 = {}, standIns = {};
   const codes = Object.keys(CODES);
@@ -113,43 +127,49 @@ try {
   }
   const all = codes.flatMap((c) => reduced[c].ids);
   verdict(all.every((id) => !notStanding.has(id) && !notImplemented.has(id)) && !barred.some((id) => all.includes(id)),
-    `no overlay on any catalogued, retired or triggered tool, across all ${mock.tools.length} tools (${barred.length} barred claims, ${barred.filter((id) => presence.get(id) === 'triggered').length} of them triggered)`);
+    `no mark on any catalogued, retired or triggered tool, across all ${mock.tools.length} tools (${barred.length} barred claims, ${barred.filter((id) => presence.get(id) === 'triggered').length} of them triggered)`);
   verdict(codes.every((c) => reduced[c].probe.marks.every((m) => m.status === 1 && m.standing && m.kind === CODES[c])),
     'each asset reports every mark on an implemented (status 1) standing tool of its own liveness');
 
-  // 3. on its star
-  verdict(codes.every((c) => reduced[c].off.length === 0), `every mark sits on its star${codes.flatMap((c) => reduced[c].off).slice(0, 3).join(', ')}`);
+  // 3. on its tool
+  verdict(codes.every((c) => reduced[c].off.length === 0 && reduced[c].probe.marks.length === reduced[c].ids.length), `every mark sits on its tool${codes.flatMap((c) => reduced[c].off).slice(0, 3).join(', ')}`);
 
   // 4. form
   const names = codes.map((c) => reduced[c].drawables[0].name);
-  const span = (c) => { const h = reduced[c].heights; return h ? h.max - h.min : 0; };
+  const groups = (c) => Object.values(reduced[c].pieces);
+  const per = (c) => reduced[c].probe.kinds[0].pieces;
+  // round the cube: every piece within two cube edges of its centre across the plane
+  const round = (c) => groups(c).every((g) => g.length === per(c) && g.every((x) => x.reach <= 2 * x.size));
+  const where = { 'L6.6': (x) => x.dy > 0, 'L6.7': (x) => Math.abs(x.dy) < x.size / 2, 'L6.8': (x) => x.dy < 0 };
   verdict(new Set(names).size === 3 && names.join() === 'liveness:attention,liveness:active,liveness:idle',
     `three distinct forms, each its own mesh: ${names.join(', ')}`);
-  verdict(codes.every((c) => reduced[c].heights.vertices > 0 && span(c) > 0.05),
-    `each frames its star (vertical span ${codes.map((c) => `${c} ${span(c).toFixed(3)}`).join(', ')})`);
+  verdict(codes.every((c) => reduced[c].heights.vertices > 0 && groups(c).length > 0 && round(c)),
+    `each mark's voxels sit round its tool, ${codes.map((c) => `${c} ${per(c)}`).join(', ')} a mark, none further than two cube edges out (D10)`);
+  verdict(codes.every((c) => groups(c).every((g) => g.every(where[c]))),
+    'in attention above the cube, active round its middle, idle at its foot (D10)');
 
   // 5. motion
-  verdict(reduced.still && codes.every((c) => reduced[c].objects[0].uTime === 0 && reduced[c].objects[0].uMotion === 0),
-    'reduced motion: steady brackets, a static ring, a steady halo (no time, no motion, nothing changes across frames)');
+  verdict(reduced.still && codes.every((c) => reduced[c].objects[0].uClock === 0 && reduced[c].probe.kinds[0].motion === 0),
+    'reduced motion: the corners, the ring and the tile hold still (the clock at 0, no motion, nothing changes across frames)');
   const p2 = await visit('meta.approve-test', '', 'no-preference', async (page) => {
     const a = await page.evaluate(measure, codes);
     await page.waitForTimeout(300);
     await frame(page);
     const b = await page.evaluate(measure, codes);
-    moving = codes.map((c) => ({ code: c, t0: a[c].objects[0].uTime, t1: b[c].objects[0].uTime, motion: b[c].objects[0].uMotion }));
+    moving = codes.map((c) => ({ code: c, t0: a[c].objects[0].uClock, t1: b[c].objects[0].uClock, motion: b[c].probe.kinds[0].motion }));
   });
   verdict(clean(p2) && moving.every((m) => m.motion === 1 && m.t1 > m.t0),
-    `full motion: every overlay's clock runs (${moving.map((m) => `${m.code} ${m.t0?.toFixed(2)}→${m.t1?.toFixed(2)} s`).join(', ')})`);
-  verdict(codes.map((c) => reduced[c].probe.kinds[0].period).join() === '1.2,2,6', 'periods: bracket pulse 1.2 s, ring orbit 2 s, halo breath 6 s');
+    `full motion: every mark's clock runs (${moving.map((m) => `${m.code} ${m.t0?.toFixed(2)}→${m.t1?.toFixed(2)} s`).join(', ')})`);
+  verdict(codes.map((c) => reduced[c].probe.kinds[0].period).join() === '1.2,2,6', 'periods: corner pulse 1.2 s, ring orbit 2 s, tile breath 6 s (D10)');
 
   // 6. day 1: nothing implemented, nothing live
   const p3 = await visit('meta.approve-test', '#state=day1', 'reduce', async (page) => { day1 = await page.evaluate(measure, codes); });
-  verdict(clean(p3) && codes.every((c) => day1[c].ids.length === 0), 'the day-1 state draws no liveness overlay');
+  verdict(clean(p3) && codes.every((c) => day1[c].ids.length === 0), 'the day-1 state draws no liveness mark');
 
   // 7. the shipped page, each overlay drawn as the registry says
   const p4 = await visit('meta', '', 'reduce', async (page) => { standIns = await page.evaluate(measure, codes); });
   verdict(clean(p4) && codes.every((c) => standIns[c].asset.mode === expectedMode(c) && JSON.stringify(standIns[c].ids) === JSON.stringify(expected[c])),
-    `the shipped page's overlays, drawn as the registry says, keep the same gate (${codes.map((c) => `${c} ${standIns[c].asset.mode} ${standIns[c].ids.length}`).join(', ')})`);
+    `the shipped page's marks, drawn as the registry says, keep the same gate (${codes.map((c) => `${c} ${standIns[c].asset.mode} ${standIns[c].ids.length}`).join(', ')})`);
 } finally {
   await browser.close();
 }
