@@ -19,8 +19,8 @@ export const ICON_VIEWS: readonly CameraView[] = [
 
 export const meta = defineAsset<ClusterIconProps>({
   id: 'l5-cluster-icon',
-  version: 'v2',
-  status: 'approved',
+  version: 'v3',
+  status: 'in review',
   approvedVersion: 'v2',
   factory: createClusterIcon,
   props: { theme: 'dark', cluster: ICON_CLUSTER, lit: true },
@@ -32,6 +32,6 @@ export const meta = defineAsset<ClusterIconProps>({
     { name: 'dimmed', label: 'Dimmed: another legend entry isolated', state: { isolate: 'tool' } },
   ],
   views: ICON_VIEWS,
-  budget: { calls: 1 },
+  budget: { calls: 2 },
   animated: true,
 });

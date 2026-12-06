@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import mock from '../../data/mock.json' with { type: 'json' };
 import * as THREE from 'three';
 import { clusterCartouches, galaxyLayout, type MockData } from '../../layout/index.ts';
-import { look } from '../../look/index.ts';
+import { inRange, look } from '../../look/index.ts';
+import type { LookReport } from '../../look/index.ts';
 import { cartoucheFlags, litClusters, mockStatusOf } from './lit.ts';
 import { createClusterCartouche } from './factory.ts';
 import { GEM, GEM_TOP, gemFacets, gemGeometry, gemScale } from './gem.ts';
@@ -61,10 +62,16 @@ test('the factory draws one instanced gem per cluster, its culet on y = 0 at its
   const handle = createClusterCartouche({ theme: 'dark', cartouches }, look);
   const meshes: THREE.InstancedMesh[] = [];
   handle.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o as THREE.InstancedMesh); });
-  assert.equal(meshes.length, 1);
-  const mesh = meshes[0]!;
+  // v3 (the redesign, spec D1 and D7): one instanced geometry drawn twice, the front pass and the
+  // back-face pass of the same instances; the pick is still the front mesh alone
+  assert.equal(meshes.length, 2);
+  const mesh = meshes[0]!, back = meshes[1]!;
   assert.equal(mesh.count, 57);
   assert.deepEqual(handle.pick, [mesh]);
+  assert.equal(back.userData.pass, 'back');
+  assert.equal(back.geometry, mesh.geometry, 'the back pass draws the gem\'s own geometry');
+  assert.equal(back.instanceMatrix, mesh.instanceMatrix, 'and its own instances');
+  assert.equal(back.count, mesh.count);
   const m = new THREE.Matrix4(), p = new THREE.Vector3();
   cartouches.forEach((c, i) => {
     assert.equal(mesh.userData.ids[i], c.id);
@@ -79,23 +86,67 @@ test('the factory draws one instanced gem per cluster, its culet on y = 0 at its
   handle.dispose();
 });
 
-test('v2 (owner, ticket 19): the gem is opaque, faceted, off the bloom layer, and reports so', () => {
+test('v3 (the redesign, spec D7): the gem is translucent obsidian in two passes, faceted, its edges alone bloom, and it reports so', () => {
   const cartouches = clusterCartouches(data, galaxyLayout(data));
   const handle = createClusterCartouche({ theme: 'dark', cartouches }, look);
   const mesh = handle.pick![0]! as THREE.InstancedMesh;
-  const material = mesh.material as THREE.ShaderMaterial;
-  assert.equal(material.transparent, false);
-  assert.equal(material.depthWrite, true);
-  assert.equal(material.blending, THREE.NormalBlending);
+  const back = handle.group.children.find((o) => o.userData.pass === 'back') as THREE.InstancedMesh;
+  const material = mesh.material as THREE.ShaderMaterial, backMaterial = back.material as THREE.ShaderMaterial;
+  // front: the near facets, translucent, writing depth, drawn after the back pass
+  assert.deepEqual([material.transparent, material.depthWrite, material.depthTest, material.side], [true, true, true, THREE.FrontSide]);
+  // back: the far facets, no depth write, at the gem's own order
+  assert.deepEqual([backMaterial.transparent, backMaterial.depthWrite, backMaterial.depthTest, backMaterial.side], [true, false, true, THREE.BackSide]);
+  assert.equal(mesh.renderOrder, back.renderOrder + 1);
+  for (const each of [material, backMaterial]) {
+    assert.equal(each.blending, THREE.NormalBlending);
+    assert.equal(each.premultipliedAlpha, true);
+    assert.equal(each.toneMapped, false);
+  }
+  assert.notEqual(material, backMaterial, 'the back pass has a material of its own');
+  assert.equal(material.uniforms.uDetail, backMaterial.uniforms.uDetail, 'one set of uniforms: a state reaches both passes');
   const facets = gemFacets();
   assert.equal(facets.length, 6 * GEM.sides + 1);
   assert.ok(facets.length >= 40, `${facets.length} facets`);
   assert.equal(mesh.geometry.attributes.position!.count, facets.reduce((s, f) => s + 3 * (f.pts.length - 2), 0));
   assert.ok(mesh.geometry.attributes.bary, 'facet edges come from barycentrics');
-  assert.equal(mesh.layers.isEnabled(look.layers.bloom), false);
-  const probe = (handle.group.userData.probe as () => { gem: { opaque: boolean; facets: number; bloom: boolean } })().gem;
-  assert.deepEqual([probe.opaque, probe.bloom], [true, false]);
-  assert.ok(probe.facets >= 40 * 1);
+  // bloom: the front mesh is a partial member (its lit edges alone reach the bloom source); the back pass never blooms
+  assert.equal(mesh.layers.isEnabled(look.layers.bloom), true);
+  assert.equal(typeof mesh.userData.bloomSource, 'function');
+  assert.equal(back.layers.isEnabled(look.layers.bloom), false);
+  (mesh.userData.bloomSource as (on: boolean) => void)(true);
+  assert.equal(material.uniforms.uBloomOnly!.value, 1);
+  (mesh.userData.bloomSource as (on: boolean) => void)(false);
+  assert.equal(material.uniforms.uBloomOnly!.value, 0);
+  const probe = (handle.group.userData.probe as () => { gem: { opaque: boolean; facets: number; bloom: boolean; height: number }; look: LookReport })();
+  assert.deepEqual([probe.gem.opaque, probe.gem.bloom], [false, true]);
+  assert.ok(probe.gem.facets >= 40 * 1);
+  assert.ok(Math.abs(probe.gem.height - GEM.height) < 1e-6);
+  // the look report: family M04, the two passes as measured, the edge as the peak
+  const report = probe.look;
+  assert.equal(report.family, 'M04');
+  assert.deepEqual(report.passes.map((each) => [each.name, each.role, each.side, each.depthWrite, each.bloom, each.renderOrder]), [
+    ['cluster-cartouches', 'host', 'front', true, 'partial', 1],
+    ['cluster-cartouches:back', 'back', 'back', false, 'none', 0],
+  ]);
+  assert.ok(report.passes[0]!.opacity < 1 && report.passes[1]!.opacity < report.passes[0]!.opacity);
+  assert.equal(report.peak.colour, 'gemEdgeTrueUnlit', 'with no cluster lit, the peak is an unlit edge');
+  assert.ok(!Object.values(report.colours).includes(PALETTE.dark.gemEdge) && !Object.values(report.colours).includes(PALETTE.dark.gemGlint), 'the pale edge and the near-white glint are no longer gem colours');
+  handle.dispose();
+});
+
+test('v3: the lit edge sits in its D12 range and M04\'s, at least 2.5 times an unlit edge, and every state\'s peak is reported', () => {
+  const cartouches = clusterCartouches(data, galaxyLayout(data));
+  const handle = createClusterCartouche({ theme: 'dark', cartouches, lit: ['7C'] }, look);
+  const report = (handle.group.userData.probe as () => { look: LookReport })().look;
+  const states = report.states!;
+  assert.equal(report.peak.colour, 'gemEdgeTrue');
+  assert.equal(report.peakIndex, states.litGemEdge!.index);
+  assert.ok(look.luminance.within('litGemEdge', report.peakIndex), `lit edge index ${report.peakIndex.toFixed(3)}`);
+  const scale = states.litGemEdge!.emission / look.emissive.neon;
+  assert.ok(inRange(look.materials.M04.emission.edgeLit.scale, scale), `neon x ${scale}`);
+  assert.ok(states.litGemEdge!.index / states.unlitGemEdge!.index >= look.materials.M04.rules.litToUnlitEdge);
+  assert.ok(states.focusedMark!.index > states.litGemEdge!.index && states.hoveredGemEdge!.index > states.litGemEdge!.index && states.dimmedGemEdge!.index < states.litGemEdge!.index);
+  assert.ok(Math.abs(states.dimmedGemEdge!.index / states.litGemEdge!.index - 0.3) < 1e-9, 'dim is x 0.3, as before');
   handle.dispose();
 });
 
