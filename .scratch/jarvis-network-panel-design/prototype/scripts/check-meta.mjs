@@ -15,7 +15,7 @@ import { REGISTRY } from '../src/registry.ts';
 import { builtPathOf, launchBrowser, openAsset, prototypeDir, viewportOf } from './page.mjs';
 import { COMPOSITION } from '../src/meta/compose.ts';
 import { expectedMode } from './expected.mjs';
-import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/gem.ts';
+import { GEM_TOP } from '../src/assets/l4-cluster-cartouche/crystal.ts';
 
 // The approval subject: the first 3D asset still drawn by a stand-in on the shipped page (no carries),
 // which the test build treats as approved. Was L0.1 until the owner approved it (2026-12-04).

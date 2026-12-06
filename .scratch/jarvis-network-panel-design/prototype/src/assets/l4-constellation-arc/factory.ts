@@ -1,12 +1,17 @@
 /**
- * L4.2 constellation-arc: a very faint band behind each cluster's stars, flat on y = 0, every band in
- * one merged mesh (one draw call). Each band is an annular sector (bandSectors) whose edges fade
- * softly; the tint is constellationTint at low alpha. When a cluster, or one of its stars or needs,
- * is focused, that cluster's band brightens. No motion. Colours come only from the shared look.
+ * L4.2 constellation-arc v2 (ticket 35, spec revision 3 D4, D6): each cluster's band (bandSectors,
+ * unchanged since v1) drawn as the direction frame's bracket arcs (src/direction-s0/drawings.ts,
+ * `brackets`): the band's inner and outer arcs, faint, and a short radial tick at both ends of each,
+ * brighter; all in tile.hot, as ONE vector line (look.lines: two draws, the cores and the halo).
+ * When a cluster, or one of its stars or needs, is focused, that cluster's brackets brighten
+ * ([designed: 35], as v1's band did). No motion; never on the bloom layer. Every number is in
+ * src/look/assets/l4-constellation-arc.ts; the colour is the D6 role.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
-import { polar } from '../../layout/index.ts';
+import own from '../../look/assets/l4-constellation-arc.ts';
+import { LINES } from '../../look/lines.ts';
+import { Ink } from '../kit/ink.ts';
 import type { Band } from './bands.ts';
 
 export interface ConstellationArcProps extends AssetProps {
@@ -16,110 +21,65 @@ export interface ConstellationArcProps extends AssetProps {
   clusterOf?: Readonly<Record<string, string>>;
 }
 
-/** Angular step of the band mesh, in radians. */
-const STEP = 0.02;
-
-const vertexShader = /* glsl */ `
-  attribute float aIndex;
-  varying vec2 vUv;
-  varying float vIndex;
-  void main() {
-    vUv = uv;
-    vIndex = aIndex;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const fragmentShader = /* glsl */ `
-  uniform vec3 uTint;
-  uniform float uFocus;
-  uniform float uAlpha;
-  uniform float uFocusAlpha;
-  varying vec2 vUv;
-  varying float vIndex;
-  void main() {
-    float on = 1.0 - step(0.5, abs(vIndex - uFocus));
-    float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x) * smoothstep(0.0, 0.3, vUv.y) * smoothstep(1.0, 0.7, vUv.y);
-    float a = mix(uAlpha, uFocusAlpha, on) * edge;
-    if (a <= 0.001) discard;
-    gl_FragColor = vec4(uTint * mix(1.0, 3.0, on), a);
-    #include <colorspace_fragment>
-  }
-`;
-
-/** Every band as one geometry: position on y = 0, uv (u along the arc, v outward), aIndex (the band). */
-export function bandGeometry(bands: readonly Band[]): THREE.BufferGeometry {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [], index: number[] = [];
-  bands.forEach((b, k) => {
-    const n = Math.max(2, Math.ceil((b.a1 - b.a0) / STEP));
-    const base = pos.length / 3;
-    for (let i = 0; i <= n; i++) {
-      const u = i / n, a = b.a0 + (b.a1 - b.a0) * u;
-      for (const [r, v] of [[b.r0, 0], [b.r1, 1]] as const) {
-        const [x, , z] = polar(a, r, 0);
-        pos.push(x, 0, z);
-        uv.push(u, v);
-        idx.push(k);
-      }
-    }
-    for (let i = 0; i < n; i++) {
-      const p = base + i * 2;
-      index.push(p, p + 1, p + 3, p, p + 3, p + 2);
-    }
-  });
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute('aIndex', new THREE.Float32BufferAttribute(idx, 1));
-  g.setIndex(index);
-  g.computeBoundingSphere();
-  return g;
-}
+const P = own.params;
 
 export const createConstellationArc: AssetFactory<ConstellationArcProps> = (props, look) => {
-  const geometry = bandGeometry(props.bands);
-  const uniforms = {
-    uTint: { value: new THREE.Color() },
-    uFocus: { value: -1 },
-    uAlpha: { value: 0.11 },
-    uFocusAlpha: { value: 0.6 },
-  };
-  const material = new THREE.ShaderMaterial({
-    name: 'constellation-arc',
-    uniforms,
-    vertexShader,
-    fragmentShader,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-    toneMapped: false,
+  const ink = new Ink(new THREE.Color(), P.emission.value);
+  const y = P.y.value, tick = P.tick.length.value;
+  /** Each band's segments: where they start in the ink, and how many. */
+  const ranges: [number, number][] = [];
+  for (const b of props.bands) {
+    const start = ink.count;
+    ink.arc(b.r0, b.a0, b.a1, y, P.arc.widthPx.value, P.arc.alpha.value);
+    ink.arc(b.r1, b.a0, b.a1, y, P.arc.widthPx.value, P.arc.alpha.value);
+    for (const a of [b.a0, b.a1]) {
+      ink.radial(a, b.r0, Math.min(b.r0 + tick, b.r1), y, P.tick.widthPx.value, P.tick.alpha.value);
+      ink.radial(a, Math.max(b.r1 - tick, b.r0), b.r1, y, P.tick.widthPx.value, P.tick.alpha.value);
+    }
+    ranges.push([start, ink.count - start]);
+  }
+  const line = LINES.create({
+    name: 'constellation-arcs', coreName: 'core', haloName: 'halo',
+    positions: ink.positions.length ? ink.positions : [0, 0, 0, 0, 0, 0],
+    styles: ink.styles.length ? ink.styles : [{ widthPx: 1, alpha: 0, haloAlpha: 0, capped: false }],
+    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
   });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'constellation-arcs';
-  mesh.renderOrder = -10;
+  const rest = ink.styles.map((s) => ({ ...s }));
   const group = new THREE.Group();
   group.name = 'l4-constellation-arc';
-  group.add(mesh);
+  group.add(line.halo, line.core);
 
-  const setTheme = (theme: Theme) => uniforms.uTint.value.copy(look.colour(theme, 'constellationTint'));
+  const setTheme = (_theme: Theme) => line.setColour(look.colour(look.sceneTheme, own.colours.bracket), P.emission.value);
   setTheme(props.theme);
 
   const indexOf = new Map(props.bands.map((b, k) => [b.id, k]));
   const clusterOf = props.clusterOf ?? {};
+  let lit = -2;
+  const brighten = (k: number) => {
+    const attribute = line.geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
+    for (const band of [lit, k]) {
+      const range = ranges[band];
+      if (!range) continue;
+      for (let i = range[0]; i < range[0] + range[1]; i += 1) {
+        const s = rest[i]!;
+        attribute.setY(i, band === k ? (s.capped ? P.focused.tickAlpha.value : P.focused.arcAlpha.value) : s.alpha);
+      }
+    }
+    attribute.needsUpdate = true;
+    lit = k;
+  };
+  group.userData.focusedBand = () => props.bands[lit]?.id ?? null;
   return {
     group,
     update(_dt: number, state: AssetState) {
       const f = state.focus ?? '';
-      uniforms.uFocus.value = indexOf.get(f) ?? indexOf.get(clusterOf[f] ?? '') ?? -1;
+      const k = indexOf.get(f) ?? indexOf.get(clusterOf[f] ?? '') ?? -1;
+      if (k !== lit) brighten(k);
     },
     setTheme,
     dispose() {
-      group.remove(mesh);
-      geometry.dispose();
-      material.dispose();
+      group.clear();
+      line.dispose();
     },
   };
 };

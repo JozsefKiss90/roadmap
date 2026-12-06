@@ -18,16 +18,16 @@ const at = cartouches.find((c) => c.id === SHOWN)!.world;
 
 export const meta = defineAsset<ClusterCartoucheProps>({
   id: 'l4-cluster-cartouche',
-  version: 'v3',
+  version: 'v4',
   status: 'in review',
   approvedVersion: 'v2',
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },
   states: [
     { name: 'lit', label: 'Lit: clusters with an implemented tool (mock data)' },
-    { name: 'unlit', label: 'Unlit: no tool implemented, a duller garnet', props: { lit: [] } },
+    { name: 'unlit', label: 'Unlit: no tool implemented, every crystal small and dim-edged', props: { lit: [] } },
     { name: 'hover', label: `Hover on ${SHOWN}`, state: { hover: SHOWN } },
-    { name: 'focused', label: `Focused on ${SHOWN}: a band of light sweeps across the gem`, state: { focus: SHOWN } },
+    { name: 'focused', label: `Focused on ${SHOWN}: one ring pulses out of its projector pad`, state: { focus: SHOWN } },
     { name: 'dimmed', label: 'Dimmed: tier T3 focused, other tiers recede', state: { focus: 'T3' } },
   ],
   views: [
@@ -35,6 +35,6 @@ export const meta = defineAsset<ClusterCartoucheProps>({
     { name: 'rim', position: [at[0] * 1.45, 1.6, at[2] * 1.45], target: [at[0], 0, at[2]], fov: 40 },
     { name: 'top', position: [0, 16.6, 0.01], target: [0, 0, 0] },
   ],
-  budget: { calls: 2 },
+  budget: { calls: 12 },
   animated: true,
 });

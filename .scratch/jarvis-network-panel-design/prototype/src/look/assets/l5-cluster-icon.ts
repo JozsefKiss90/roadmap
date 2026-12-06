@@ -1,6 +1,6 @@
 /**
- * L5.3 cluster-icon v3: the cluster gem as a standalone icon. It wraps the L4.1 factory and so
- * inherits the whole holographic obsidian look (spec D7, D14 row L5.3) from
+ * L5.3 cluster-icon v4 (ticket 35): the cluster crystal as a standalone icon. It wraps the L4.1
+ * factory and so inherits the whole holographic obsidian crystal (spec revision 3 D7) from
  * src/look/assets/l4-cluster-cartouche.ts; only what is the icon's own is here.
  */
 import { defineAssetLook } from '../materials.ts';
@@ -14,22 +14,18 @@ export default defineAssetLook({
   colours: { ...gem.colours },
   params: {
     /**
-     * Framebuffer px per px of edge width that the gem is told in the legend. The legend draws each
-     * icon into a cell of 48 device px (src/meta/legend-icons.ts ICON_CELL) and shows it at 18 CSS px
-     * (src/meta/meta.css .g-legend .icon), with a renderer whose own pixel ratio is 1; those two are
-     * the legend's, not the icon's, and are not repeated here. The cell's real ratio (2.67) would hold
-     * the edge at its full CSS width, which on a gem a dozen CSS px across leaves no face: the icon
-     * turns into a pink blob; at 1 the icon is a dark oval in which no facet reads. At 1.3 the outline
-     * and the table read as lines of light and the crown's faces stay dark between them.
+     * [designed: 35] The legend draws each icon into a cell of 48 device px with a renderer whose
+     * pixel ratio is 1 (src/meta/legend-icons.ts) and shows it at 24 CSS px, so a line keeps its
+     * device width at DPR 2. The crystal's edges, nodes and specks are drawn this many times their
+     * scene width there, so a crystal some 30 device px tall still reads as lines of light.
      */
-    legendEdgeScale: p(1.4),
+    legendEdgeScale: p(1.2, 1, 1.6),
     /**
-     * The light a lit face gives off in the legend (D7.5's faint x 0.6 [P, 0.3-1.0], the spec's own
-     * value): the legend draws the icon without the composer's bloom and some 13 device px across,
-     * where L4.1's dark-glass faint x 0.3 leaves a dark spot. Here the body is tinted, so the icon
-     * reads as an outlined rose stone. Only the legend's offscreen render uses it.
+     * [designed: 35] The glass's colour times this in the legend: drawn small and without the
+     * composer's bloom, the dark violet glass needs a little light to read as glass against the
+     * legend's dark HUD panel. Only the legend's offscreen render uses it.
      */
-    legendFaceEmission: emit('faint', p(1.0, 0.3, 1.0)),
+    legendFaceEmission: emit('glow', p(1.2, 0.8, 1.6)),
   },
   notes: ['Every other number is L4.1\'s (l4-cluster-cartouche.ts): the icon is that factory given one tile.'],
 });

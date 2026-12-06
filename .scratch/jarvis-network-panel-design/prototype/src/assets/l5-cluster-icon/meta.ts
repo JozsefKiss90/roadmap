@@ -19,7 +19,7 @@ export const ICON_VIEWS: readonly CameraView[] = [
 
 export const meta = defineAsset<ClusterIconProps>({
   id: 'l5-cluster-icon',
-  version: 'v3',
+  version: 'v4',
   status: 'in review',
   approvedVersion: 'v2',
   factory: createClusterIcon,
@@ -27,11 +27,11 @@ export const meta = defineAsset<ClusterIconProps>({
   states: [
     { name: 'lit', label: 'Lit: the cluster holds an implemented tool' },
     { name: 'unlit', label: 'Unlit: no tool implemented', props: { lit: false } },
-    { name: 'hover', label: 'Hover: the gem brightens, its facet edges widen', state: { hover: ICON_CLUSTER.id } },
-    { name: 'focused', label: 'Focused: a band of light sweeps across the gem', state: { focus: ICON_CLUSTER.id } },
+    { name: 'hover', label: 'Hover: the crystal brightens, its edges widen', state: { hover: ICON_CLUSTER.id } },
+    { name: 'focused', label: 'Focused: one ring pulses out of its projector pad', state: { focus: ICON_CLUSTER.id } },
     { name: 'dimmed', label: 'Dimmed: another legend entry isolated', state: { isolate: 'tool' } },
   ],
   views: ICON_VIEWS,
-  budget: { calls: 2 },
+  budget: { calls: 12 },
   animated: true,
 });

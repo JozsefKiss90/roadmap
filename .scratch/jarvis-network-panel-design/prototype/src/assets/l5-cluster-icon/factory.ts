@@ -1,13 +1,12 @@
 /**
- * L5.3 cluster-icon v3: a cluster's cut gem (L4.1 v3, the holographic obsidian of the cyberspace
- * redesign, spec D7) as a standalone icon, for the live legend's Cluster entry (and, later, a hover
- * thumbnail). Pure three.js, no React, no DOM.
+ * L5.3 cluster-icon v4 (ticket 35, spec revision 3 D7): a cluster's crystal (L4.1 v4, the vertical
+ * holographic obsidian crystal) as a standalone icon, for the live legend's Cluster entry. Pure
+ * three.js, no React, no DOM.
  *
- * It is the L4.1 factory itself, given one tile, so the look (both passes: the far facets seen
- * through the stone, then the near ones), the states (unlit, lit, hover, focused, dimmed) and the
- * motion (the focus sweep, the sparkle over a lit gem) are L4.1's. The slot is turned to face +z,
- * centred on the origin and scaled so its long side is `size` world units, the gem's culet on y = 0
- * and the gem rising above it. Two draw calls: the gem's back pass and its front pass.
+ * It is the L4.1 factory itself, given one tile, so the look (the glass in two passes, the hull
+ * edges, a lit crystal's nodes, specks and projector pad), the states (unlit, lit, hover, focused,
+ * dimmed) and the motion (the glint, the focus pulse) are L4.1's. The slot is turned to face +z,
+ * centred on the origin and scaled so its long side is `size` world units, the crystal rising above it.
  *
  * In the meta prototype the scene's clusters are L4.1's: this asset's composition line builds with
  * `sharedWith: 'L4.1'` and draws nothing there.
@@ -20,17 +19,16 @@ import { createClusterCartouche } from '../l4-cluster-cartouche/factory.ts';
 export interface ClusterIconProps extends AssetProps {
   /** The tile to draw, as clusterCartouches() gives it. */
   cluster: Cartouche;
-  /** Draws the outline lit (the cluster holds an implemented tool) when the frame carries no scene nodes. */
+  /** Draws the crystal lit (the cluster holds an implemented tool) when the frame carries no scene nodes. */
   lit?: boolean;
   /** The tile's long side, in world units (1 if not given). */
   size?: number;
   /**
-   * Framebuffer pixels per CSS pixel where the renderer's own pixel ratio does not say it: the
-   * legend draws the icon into a cell larger than it shows it. The gem's edge lines keep their
-   * width in CSS pixels by it. Not given: the renderer's pixel ratio.
+   * The crystal's line and point widths times this, where the renderer's own pixel ratio does not
+   * say how large they are shown (the legend's icon cell). Not given: 1.
    */
   pixelScale?: number;
-  /** The light a lit face gives off (an intensity), for the legend's small offscreen cell; not given, L4.1's. */
+  /** The glass's colour times this, for the legend's small offscreen cell; not given, 1. */
   faceEmission?: number;
   /** Draws nothing: the clusters are drawn by the named asset (the meta prototype's L4.1). */
   sharedWith?: string;
