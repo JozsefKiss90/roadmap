@@ -28,6 +28,13 @@ export default defineAssetLook({
     igniteFlash: g(0.7),
     /** The share of toolGreenHot in the core colour: kept. */
     coreHot: g(0.5),
+    /**
+     * New: the face colour (the core above) is tinted toward the edge's toolGreenEdge by this share,
+     * so the see-through face reads as dark green glass, not a near-white at partial alpha that shows
+     * grey (D14 L5.1 "a darker face"). The edge, the reference, is untouched. Today 0 (no tint); the
+     * range is the builder's.
+     */
+    faceTint: tuned(0, 0.7, 0.5, 0.7),
     /** The forms table's opacity, the alpha of the whole fragment: kept. Sizes and the split are geometry and stay in form.ts. */
     opacity: g(1),
   },

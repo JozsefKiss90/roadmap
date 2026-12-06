@@ -36,7 +36,7 @@ export interface StarForm {
   status: StarStatus;
   /** Size over the implemented star's (0 when hidden). */
   scale: number;
-  /** Edge strength over full neon: 1 implemented, 0.2 catalogued, 0.7 retired (0.35 before the redesign, spec D12). */
+  /** Edge strength over full neon: 1 implemented, 0.25 catalogued, 0.3 faint, 0.7 retired (0.2, 0.2 and 0.35 before the redesign, spec D12). */
   edge: number;
   /** Core emission over glow: 1 lit, 0 unlit. */
   glow: number;

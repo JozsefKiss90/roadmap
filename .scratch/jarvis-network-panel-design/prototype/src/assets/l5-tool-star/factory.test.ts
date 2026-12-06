@@ -49,7 +49,7 @@ test('each status reads its own form from the drawn buffers', () => {
   const { handle, formOf } = drawn();
   const a = formOf('tool:a')!, b = formOf('tool:b')!, c = formOf('tool:c')!, d = formOf('tool:d')!;
   assert.equal(a.edge, 1);
-  assert.ok(b.edge <= 0.2 + 1e-6 && b.opacity < 0.5); // float32 buffers
+  assert.ok(b.edge <= 0.4 + 1e-6 && b.opacity < 0.5); // float32 buffers; look pin: was 0.2; spec D12 rank 5 puts faint (edge x 0.4) in 0.08 to 0.16
   assert.ok(c.split > 0 && c.strike);
   assert.ok(a.pillar && !b.pillar && !c.pillar);
   assert.equal(d.scale, 0);

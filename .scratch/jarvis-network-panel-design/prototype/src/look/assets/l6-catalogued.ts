@@ -12,10 +12,12 @@ export default defineAssetLook({
   colours: { face: 'toolGreenCatalogued', edge: 'toolGreenEdge' },
   params: {
     /**
-     * The edge strength over full neon. Today's 0.2 is inside D12's 0.18 to 0.32 and is kept: the
-     * forms test, the factory test and check-meta-10 hold a catalogued edge to at most 0.2.
+     * The edge strength over full neon, which is its D12 index. Today 0.2; 0.25 is D12's target (in
+     * 0.18 to 0.32): it gives the catalogued mass presence at rest and keeps catalogued above
+     * retired (0.218) inside rank 5, as today. The forms test, the factory test and check-meta-10
+     * hold it to D12's top, 0.32.
      */
-    edge: tuned(0.2, 0.2, 0.18, 0.32),
+    edge: tuned(0.2, 0.25, 0.18, 0.32),
     /** The face: opaque, unlit, as today. */
     faceAlpha: g(1),
     /** The forms table's opacity: kept. Its size (1.8 / 3.2 of an implemented star's) is geometry and stays in form.ts. */

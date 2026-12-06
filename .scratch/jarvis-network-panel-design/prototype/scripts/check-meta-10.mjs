@@ -109,7 +109,8 @@ try {
   // 5. form
   const { implemented: fi, faint: ff, retired: fr } = m1.form;
   verdict(fi.edge === 1 && fi.opacity === 1 && fi.split === 0 && fi.pillar && !fi.strike && fi.at[1] >= LIFT - 1e-6, 'implemented and raised: full neon edges, whole, lifted onto a pillar');
-  verdict(ff.edge <= 0.2 + 1e-6 && ff.opacity < 0.5 && ff.scale < fr.scale && !ff.pillar && !ff.strike, `catalogued under Dim (faint): edges ${ff.edge.toFixed(2)}, opacity ${ff.opacity.toFixed(2)}, smallest`);
+  // look pin: was 0.2; spec D12 rank 5 puts the faint index (edge x opacity 0.4) in 0.08 to 0.16, so the edge is at most 0.4
+  verdict(ff.edge <= 0.4 + 1e-6 && ff.opacity < 0.5 && ff.scale < fr.scale && !ff.pillar && !ff.strike, `catalogued under Dim (faint): edges ${ff.edge.toFixed(2)}, opacity ${ff.opacity.toFixed(2)}, smallest`);
   verdict(fr.split > 0 && fr.strike && !fr.pillar && fr.scale < fi.scale, `retired: split facets (${fr.split.toFixed(2)} of the radius) and a strike`);
 
   // 6. Catalogued Dim and Hide

@@ -7,7 +7,7 @@
  *   ignites (grows in with a flash) on reveal and when its status becomes implemented.
  * - **Statuses** are instance states of that one mesh (form.ts gives the numbers):
  *   implemented (L6.1) full neon; raised (L6.2) the lift; catalogued (L6.3) an unlit crystal, edges
- *   at 20%; faint (L6.4) catalogued under Dim, smaller and see-through, faded out under Hide except
+ *   at 25% (20% before the redesign); faint (L6.4) catalogued under Dim, smaller and see-through, faded out under Hide except
  *   the focused star; retired (L6.5) a desaturated crystal whose facets split apart.
  * - **Pillars (L6.2):** one InstancedMesh of laser light from the plane up to each raised star.
  * - **Strikes (L6.5):** one InstancedMesh, a dim red diagonal across each retired star.
@@ -112,6 +112,16 @@ const P = starLook.params, IMPLEMENTED = implementedLook.params, RAISED = raised
 const HIGHLIGHT = valueOf(P.focusSize);
 const STRETCH = 1.3; // the crystal's height over its width
 const PILLAR_WIDTH = valueOf(RAISED.pillarWidth);
+/**
+ * The inradius of one of the crystal's facets, in the units of its half-width (1): the facet from
+ * (1, 0, 0) through (0, STRETCH, 0) to (0, 0, 1), its area over its half-perimeter. Geometry, read
+ * by the shader to size the edge on a small star.
+ */
+const FACET_INRADIUS = (() => {
+  const ab = Math.hypot(1, STRETCH), ac = Math.SQRT2;
+  const area = 0.5 * Math.hypot(STRETCH, 1, STRETCH);
+  return area / ((2 * ab + ac) / 2);
+})();
 /** A float as a GLSL literal. */
 const f = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 /** Under a focus, an unrelated star keeps this much of its opacity and edge, and of its height. */
@@ -165,12 +175,14 @@ const crystalVertex = /* glsl */ `
   attribute vec4 aForm;  // status, edge, opacity, split
   attribute vec4 aLife;  // flash, seed, highlight, faint
   uniform float uTime;
+  uniform float uTargetPx;  // the height of the target being drawn, in its pixels
   varying vec3 vBary;
   varying vec3 vNormal;
   varying vec4 vForm;
   varying vec4 vLife;
   varying vec3 vViewNormal;
   varying vec3 vViewPosition;
+  varying float vFacetPx;
   void main() {
     float ang = uTime * ${SPIN.toFixed(3)} + aLife.y * 6.2831853;
     float c = cos(ang), s = sin(ang);
@@ -185,6 +197,11 @@ const crystalVertex = /* glsl */ `
     vViewNormal = mat3(modelViewMatrix) * mat3(instanceMatrix) * vNormal;
     vViewPosition = mv.xyz;
     gl_Position = projectionMatrix * mv;
+    // the star's own size on screen, the same for every facet of it: a facet's inradius seen face-on,
+    // in pixels (the crystal's unit facet inradius times its scale, projected at its centre)
+    mat4 toView = modelViewMatrix * instanceMatrix;
+    vec4 centre = projectionMatrix * toView * vec4(0.0, 0.0, 0.0, 1.0);
+    vFacetPx = ${FACET_INRADIUS.toFixed(4)} * length(toView[0].xyz) * projectionMatrix[1][1] * 0.5 * uTargetPx / max(centre.w, 1e-6);
   }
 `;
 
@@ -200,7 +217,8 @@ const crystalFragment = (glsl: { facetEdge: string; fresnel: string }) => /* gls
   uniform float uDetail;
   uniform float uEdgePx;      // the edge's core, in framebuffer pixels of the target being drawn
   uniform float uFeatherPx;   // its antialiasing falloff, in the same pixels
-  uniform float uReachShare;  // the line reaches at most this share of the facet's inradius on screen
+  uniform float uReachShare;  // the line reaches at most this share of the star's facet inradius on screen
+  uniform float uFeatherFloorPx; // the feather never falls below this, in the target's pixels
   uniform float uFaceAlphaImplemented;  // each face's own alpha
   uniform float uFaceAlphaCatalogued;
   uniform float uFaceAlphaRetired;
@@ -212,17 +230,17 @@ const crystalFragment = (glsl: { facetEdge: string; fresnel: string }) => /* gls
   varying vec4 vLife;
   varying vec3 vViewNormal;
   varying vec3 vViewPosition;
+  varying float vFacetPx;
   ${glsl.facetEdge}
   ${glsl.fresnel}
   void main() {
     float e = min(min(vBary.x, vBary.y), vBary.z);
-    // the facet's inradius in pixels (1 over the sum of the barycentrics' gradients): on a star a few
-    // pixels across, the line is narrowed so it cannot fill the facet
-    vec3 bx = dFdx(vBary), by = dFdy(vBary);
-    vec3 grad = sqrt(bx * bx + by * by);
-    float inradius = 1.0 / max(grad.x + grad.y + grad.z, 1e-7);
-    float narrow = min(1.0, uReachShare * inradius / (0.5 * uEdgePx + uFeatherPx));
-    float line = lookFacetEdge(vBary, uEdgePx * narrow, uFeatherPx * narrow);
+    // on a star a few pixels across the line would fill its facets: its core is narrowed so that its
+    // reach stays inside a share of the star's facet inradius (one value per star, so a facet seen
+    // edge-on keeps the star's line), and its feather never drops below about a pixel, so the outline
+    // stays closed. What the narrowed line gives up, an implemented face takes back as coverage (below)
+    float narrow = min(1.0, uReachShare * vFacetPx / (0.5 * uEdgePx + uFeatherPx));
+    float line = lookFacetEdge(vBary, uEdgePx * narrow, max(uFeatherPx * narrow, uFeatherFloorPx));
     float halo = (1.0 - smoothstep(0.0, ${f(valueOf(P.innerGlowReach))}, e)) * uDetail;
     float shade = ${f(valueOf(P.shadeFloor))} + ${f(1 - valueOf(P.shadeFloor))} * max(dot(normalize(vNormal), normalize(vec3(0.4, 0.85, 0.35))), 0.0);
     float glance = 1.0;
@@ -231,26 +249,31 @@ const crystalFragment = (glsl: { facetEdge: string; fresnel: string }) => /* gls
     vec3 core;
     vec3 edge;
     float faceAlpha;
+    float fill = 0.0;            // how far the face moves to its edge: an implemented star too small for its line
     if (status > 1.5) {          // retired: cold grey glass, dull edges
       core = uRetired * shade * ${f(valueOf(RETIRED.face))};
       edge = uRetired * ${f(valueOf(RETIRED.edgeGain))};
       faceAlpha = uFaceAlphaRetired;
     } else if (status > 0.5) {   // implemented: the glow core behind a see-through face, full neon edges
-      core = mix(uCore, uHot, ${f(valueOf(IMPLEMENTED.coreHot))}) * (${f(valueOf(IMPLEMENTED.coreFloor))} + ${f(1 - valueOf(IMPLEMENTED.coreFloor))} * shade) * uGlow * (1.0 + ${f(valueOf(P.focusCore) - 1)} * vLife.z);
+      // the glow core, tinted toward the edge's green so the see-through face reads as green glass
+      core = mix(mix(uCore, uHot, ${f(valueOf(IMPLEMENTED.coreHot))}), uEdge, ${f(valueOf(IMPLEMENTED.faceTint))}) * (${f(valueOf(IMPLEMENTED.coreFloor))} + ${f(1 - valueOf(IMPLEMENTED.coreFloor))} * shade) * uGlow * (1.0 + ${f(valueOf(P.focusCore) - 1)} * vLife.z);
       edge = uEdge * uNeon;
       faceAlpha = uFaceAlphaImplemented;
       // a facet seen edge-on is brighter (implemented only, so no other face rises above its edge)
       glance = 1.0 + uEdgeOn * lookFresnel(vViewNormal, -vViewPosition, ${f(valueOf(P.edgeOnPower))});
+      // a star a few pixels across stays a solid point: its face becomes its edge as its line narrows
+      fill = min(1.0, ${f(valueOf(P.smallFillGain))} * (1.0 - narrow));
     } else {                     // catalogued (faint under Dim): unlit
       core = mix(uCatalogued, uFaint, vLife.w) * shade;
       edge = uEdge * uNeon;
       faceAlpha = uFaceAlphaCatalogued;
     }
     vec3 lit = edge * level;
-    vec3 col = mix(core * glance, lit, line) + lit * halo * ${f(valueOf(P.innerGlow))} * step(0.5, status) * step(status, 1.5);
+    float cover = max(line, fill);
+    vec3 col = mix(core * glance, lit, cover) + lit * halo * ${f(valueOf(P.innerGlow))} * step(0.5, status) * step(status, 1.5);
     col += uHot * vLife.x * uNeon * ${f(valueOf(IMPLEMENTED.igniteFlash))};
     // the face's alpha is its own; the edge keeps the whole fragment's (the form's opacity)
-    gl_FragColor = vec4(col, vForm.z * mix(faceAlpha, 1.0, line));
+    gl_FragColor = vec4(col, vForm.z * mix(faceAlpha, 1.0, cover));
     #include <colorspace_fragment>
   }
 `;
@@ -313,7 +336,10 @@ const ENTRY_ROW: Readonly<Record<StarEntry, string>> = { 'L5.1': 'implementedSta
  * implemented star. The pillar and the strike are listed beside them.
  */
 /** The shader's live values the report states: read from the material when there is one, so the report says what is drawn. */
-interface LiveLook { faceAlphaImplemented: number; faceAlphaCatalogued: number; faceAlphaRetired: number; focusBoost: number }
+interface LiveLook { faceAlphaImplemented: number; faceAlphaCatalogued: number; faceAlphaRetired: number; focusBoost: number; drawn?: DrawnPx }
+/** The edge as last drawn, in the target's pixels: into a frame-sized target (share 1) and into a smaller one (the bloom source). */
+interface DrawnEdge { edgePx: number; featherPx: number; pixelRatio: number; share: number }
+interface DrawnPx { frame: DrawnEdge | null; reduced: DrawnEdge | null }
 const LOOK_FILES: LiveLook = {
   faceAlphaImplemented: valueOf(IMPLEMENTED.faceAlpha), faceAlphaCatalogued: valueOf(cataloguedLook.params.faceAlpha),
   faceAlphaRetired: valueOf(RETIRED.faceAlpha), focusBoost: valueOf(P.focusBoost),
@@ -357,6 +383,16 @@ function lookAuthor(entry: StarEntry, theme: Theme, parts: ReadonlySet<StarPart>
       edgeLineWidthIs: 'core',
       edgeFeatherPx: valueOf(P.edgeFeatherPx),
       edgeReachShare: valueOf(P.edgeReachShare),
+      // lineWidthPx (the pass) is the line's maximum: on a star whose facet inradius on screen is
+      // below (core / 2 + feather) / edgeReachShare the core narrows, its feather is held at or above
+      // edgeFeatherFloorPx device px, and an implemented face takes up the coverage (smallFillGain)
+      edgeWidthIs: 'maximum; narrowed on small stars to edgeReachShare of the facet inradius',
+      edgeFeatherFloorPx: valueOf(P.edgeFeatherFloorPx),
+      smallFillGain: valueOf(P.smallFillGain),
+      faceTint: valueOf(IMPLEMENTED.faceTint),
+      // the edge as last drawn, in each target's own pixels: frame-sized (share 1) and smaller (the bloom source)
+      ...(live.drawn?.frame ? { edgePxFrame: live.drawn.frame.edgePx, featherPxFrame: live.drawn.frame.featherPx, pixelRatioFrame: live.drawn.frame.pixelRatio } : {}),
+      ...(live.drawn?.reduced ? { edgePxReduced: live.drawn.reduced.edgePx, featherPxReduced: live.drawn.reduced.featherPx, shareReduced: live.drawn.reduced.share } : {}),
       edgeOn: valueOf(P.edgeOn),
       edgeOnStatuses: 'implemented',
       focusBoost: live.focusBoost,
@@ -404,12 +440,14 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     uCatalogued: { value: new THREE.Color() }, uFaint: { value: new THREE.Color() }, uRetired: { value: new THREE.Color() },
     uNeon: { value: emissionOf(IMPLEMENTED.edge) }, uGlow: { value: emissionOf(IMPLEMENTED.core) }, uDetail: { value: 1 }, uTime: { value: 0 },
     uEdgePx: { value: valueOf(P.edgeWidthPx) }, uFeatherPx: { value: valueOf(P.edgeFeatherPx) }, uReachShare: { value: valueOf(P.edgeReachShare) },
+    uFeatherFloorPx: { value: valueOf(P.edgeFeatherFloorPx) }, uTargetPx: { value: 1 },
     uFaceAlphaImplemented: { value: valueOf(IMPLEMENTED.faceAlpha) },
     uFaceAlphaCatalogued: { value: valueOf(cataloguedLook.params.faceAlpha) },
     uFaceAlphaRetired: { value: valueOf(RETIRED.faceAlpha) },
     uEdgeOn: { value: valueOf(P.edgeOn) }, uFocusBoost: { value: valueOf(P.focusBoost) - 1 },
   };
   const targetSize = new THREE.Vector2();
+  const drawnPx: DrawnPx = { frame: null, reduced: null };
   if (parts.has('stars')) {
     const geometry = own(crystalGeometry());
     aForm = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
@@ -432,10 +470,14 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     // pixel ratio, and times the share of the frame a smaller target holds (the half-size bloom source).
     starMesh.onBeforeRender = (renderer) => {
       const target = renderer.getRenderTarget();
-      const share = target ? Math.min(1, target.height / Math.max(1, renderer.getDrawingBufferSize(targetSize).y)) : 1;
+      const frame = renderer.getDrawingBufferSize(targetSize).y;
+      const share = target ? Math.min(1, target.height / Math.max(1, frame)) : 1;
       const scale = renderer.getPixelRatio() * share;
       crystalUniforms.uEdgePx.value = valueOf(P.edgeWidthPx) * scale;
       crystalUniforms.uFeatherPx.value = valueOf(P.edgeFeatherPx) * scale;
+      crystalUniforms.uTargetPx.value = target ? target.height : frame;
+      // what the last frame-sized target (share 1) and the last smaller one were drawn with, for the report
+      drawnPx[share === 1 ? 'frame' : 'reduced'] = { edgePx: crystalUniforms.uEdgePx.value, featherPx: crystalUniforms.uFeatherPx.value, pixelRatio: renderer.getPixelRatio(), share };
     };
     group.add(starMesh);
   }
@@ -493,6 +535,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const live = (): LiveLook => (starMesh ? {
     faceAlphaImplemented: crystalUniforms.uFaceAlphaImplemented.value, faceAlphaCatalogued: crystalUniforms.uFaceAlphaCatalogued.value,
     faceAlphaRetired: crystalUniforms.uFaceAlphaRetired.value, focusBoost: 1 + crystalUniforms.uFocusBoost.value,
+    drawn: { frame: drawnPx.frame && { ...drawnPx.frame }, reduced: drawnPx.reduced && { ...drawnPx.reduced } },
   } : LOOK_FILES);
   attachLook(group, () => lookAuthor(props.entry ?? (parts.size === 1 && parts.has('pillars') ? 'L6.2' : parts.size === 1 && parts.has('strikes') ? 'L6.5' : 'L5.1'), painted, parts, n, undefined, live()));
 

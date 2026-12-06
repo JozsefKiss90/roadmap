@@ -13,6 +13,9 @@
  *                   forms table's order and its grounded values (faint 0.4 and 0.45) kept
  *   L6.2            the pillar: additive, on the bloom layer, its alpha factor inside D14's range
  *   L6.5            the strike off the bloom layer; the crystal's edge emission as D12 needs it
+ *   on screen       drawn alone, the brightest star pixel is the reference edge as the display shows
+ *                   it (toolGreenEdge at the neon level, clipped), so a change to the shader body of
+ *                   the reference product fails here and not only in the report
  *   D11             the same colours when the page is in the light theme
  *
  * The indices come from the look core's one function (src/look/report.ts), as the factory states
@@ -20,6 +23,8 @@
  */
 import { luminanceLimits, luminanceRow, withinLuminance } from '../../src/look/report.ts';
 import { valueOf } from '../../src/look/param.ts';
+import { PALETTE } from '../../src/look/palette.ts';
+import { srgbDecode, srgbEncode } from '../../src/fingerprint.ts';
 import starLook from '../../src/look/assets/l5-tool-star.ts';
 import implementedLook from '../../src/look/assets/l6-implemented.ts';
 import raisedLook from '../../src/look/assets/l6-raised.ts';
@@ -84,10 +89,14 @@ export default async function stars({ visit, verdict, baseline }) {
   verdict(starPass.bloom === 'all' && starPass.blending === 'normal' && starPass.transparent && starPass.depthTest && starPass.depthWrite && starPass.side === 'front' && starPass.renderOrder === 0,
     `it blooms whole, with blending, depth and order as today (${starPass.blending}, depth test ${starPass.depthTest}, depth write ${starPass.depthWrite}, order ${starPass.renderOrder}) (D6 M05)`);
   const width = starLook.params.edgeWidthPx, uniforms = dark.drawn['L5.1'].objects[0].uniforms, uniforms2 = dense.drawn['L5.1'].objects[0].uniforms;
-  // the uniform holds the width of the last target drawn: the frame, or the half-size bloom source
-  const drawnAt = (/** @type {number} */ px, /** @type {number} */ dpr) => [1, 0.5].some((share) => near(px, valueOf(width) * dpr * share, 1e-3));
-  verdict(inside(width, starPass.lineWidthPx) && starPass.lineWidthPx === valueOf(width) && drawnAt(uniforms.uEdgePx, dark.dpr) && dense.dpr === 2 && drawnAt(uniforms2.uEdgePx, 2),
-    `its edge is a line ${starPass.lineWidthPx} CSS px wide on screen (D14: ${width.min} to ${width.max}); the shader draws ${fix(uniforms.uEdgePx, 2)} px at DPR ${dark.dpr} and ${fix(uniforms2.uEdgePx, 2)} px at DPR 2`);
+  // the factory records what each kind of target was last drawn with: a frame-sized one (share 1,
+  // the frame and the hook's plain render) and a smaller one (the half-size bloom source), apart
+  const f1 = star.facts, f2 = dense.looks['L5.1'].facts;
+  const frameOk = (/** @type {any} */ f, /** @type {number} */ dpr) => typeof f.edgePxFrame === 'number' && near(f.edgePxFrame, valueOf(width) * dpr, 1e-6) && f.pixelRatioFrame === dpr;
+  const reducedOk = (/** @type {any} */ f, /** @type {number} */ dpr) => f.edgePxReduced === undefined || (f.shareReduced < 1 && near(f.edgePxReduced, valueOf(width) * dpr * f.shareReduced, 1e-6));
+  verdict(inside(width, starPass.lineWidthPx) && starPass.lineWidthPx === valueOf(width) && dense.dpr === 2 && frameOk(f1, dark.dpr) && frameOk(f2, 2) && reducedOk(f1, dark.dpr) && reducedOk(f2, 2),
+    `its edge is a line ${starPass.lineWidthPx} CSS px wide on screen (D14: ${width.min} to ${width.max}): the frame is drawn at ${fix(f1.edgePxFrame, 2)} px at DPR ${dark.dpr} and ${fix(f2.edgePxFrame, 2)} px at DPR 2 (share 1); the bloom source at ${f1.edgePxReduced === undefined ? 'none' : `${fix(f1.edgePxReduced, 2)} px (share ${fix(f1.shareReduced, 2)})`}`);
+  verdict(typeof star.facts.edgeWidthIs === 'string' && star.facts.edgeWidthIs.startsWith('maximum'), `the report says lineWidthPx is the line's maximum, narrowed on small stars (${star.facts.edgeWidthIs})`);
   const face = implementedLook.params.faceAlpha.proposed;
   // read from the material: the uniforms the shader draws with, and the report must say the same
   verdict(inside(face, uniforms.uFaceAlphaImplemented) && uniforms.uFaceAlphaImplemented === star.facts.faceAlpha && uniforms.uFaceAlphaImplemented < starPass.opacity && starPass.opacity === 1
@@ -97,10 +106,13 @@ export default async function stars({ visit, verdict, baseline }) {
   verdict(typeof uniforms.uFocusBoost === 'number' && near(1 + uniforms.uFocusBoost, star.facts.focusBoost, 1e-9) && inside(boost, 1 + uniforms.uFocusBoost) && near(star.states.focusedMark.emission, 3 * (1 + uniforms.uFocusBoost), 1e-9),
     `a hovered, focused or legend-highlighted edge is x${fix(1 + uniforms.uFocusBoost, 2)} in the shader (D12 rank 1 over the reference: ${boost.min} to ${boost.max}), and the report's focused mark is that edge`);
   const feather = starLook.params.edgeFeatherPx, reach = starLook.params.edgeReachShare;
+  const floor = starLook.params.edgeFeatherFloorPx, fillGain = starLook.params.smallFillGain, tint = implementedLook.params.faceTint.proposed;
+  verdict(inside(floor, uniforms.uFeatherFloorPx) && uniforms.uFeatherFloorPx === star.facts.edgeFeatherFloorPx && inside(fillGain, star.facts.smallFillGain) && inside(tint, star.facts.faceTint),
+    `a small star's line keeps a feather of at least ${uniforms.uFeatherFloorPx} px (${floor.min} to ${floor.max}), an implemented one fills by x${star.facts.smallFillGain} (${fillGain.min} to ${fillGain.max}); the face is tinted ${star.facts.faceTint} toward the edge (${tint.min} to ${tint.max})`);
   const scaleOf = (/** @type {any} */ u) => u.uEdgePx / valueOf(width);
   verdict(near(uniforms.uFeatherPx, valueOf(feather) * scaleOf(uniforms), 1e-3) && near(uniforms2.uFeatherPx, valueOf(feather) * scaleOf(uniforms2), 1e-3) && inside(feather, star.facts.edgeFeatherPx)
     && inside(reach, uniforms.uReachShare) && uniforms.uReachShare === star.facts.edgeReachShare,
-    `the edge's feather scales with it (${fix(uniforms.uFeatherPx, 2)} px at DPR ${dark.dpr}, ${fix(uniforms2.uFeatherPx, 2)} at DPR 2: ${star.facts.edgeFeatherPx} CSS px), and its reach is held to ${uniforms.uReachShare} of a facet's inradius`);
+    `the edge's feather scales with it (${fix(uniforms.uFeatherPx, 2)} px at DPR ${dark.dpr}, ${fix(uniforms2.uFeatherPx, 2)} at DPR 2: ${star.facts.edgeFeatherPx} CSS px), and its reach is held to ${uniforms.uReachShare} of the star's facet inradius`);
   const edgeOn = starLook.params.edgeOn;
   verdict(inside(edgeOn, star.facts.edgeOn) && uniforms.uEdgeOn === star.facts.edgeOn, `the edge-on boost is ${star.facts.edgeOn} (D6 M05: ${edgeOn.min} to ${edgeOn.max})`);
   verdict(typeof uniforms.uDetail === 'number' && uniforms.uNeon === 3 && uniforms.uGlow === 1.25, `the shader keeps uDetail, the neon edge level (${uniforms.uNeon}) and the glow core level (${uniforms.uGlow}) (D14 L6.1 "Glow core kept")`);
@@ -149,6 +161,17 @@ export default async function stars({ visit, verdict, baseline }) {
   // ---- on screen ----
   const seen = dark.onScreen.star;
   verdict(seen.max > 0.5 && seen.coverage > 0, `drawn alone, the stars reach a display luminance of ${fix(seen.max)} over black (${fix(seen.coverage * 100, 2)}% of the frame lit): still bright points`);
+  // the reference as the display shows it: toolGreenEdge in linear light at the neon level, each
+  // channel clipped to 1 and stored as 8-bit sRGB, as displayLuminance reads it. Clipping hides a
+  // change above about 0.85 of the reference emission; anything below that fails here
+  const hex = PALETTE.dark[/** @type {'toolGreenEdge'} */ (states.implementedStar.colour)];
+  const shown = [1, 3, 5].map((at) => {
+    const linear = Math.min(1, srgbDecode(parseInt(hex.slice(at, at + 2), 16) / 255) * states.implementedStar.emission);
+    return srgbDecode(Math.round(srgbEncode(linear) * 255) / 255);
+  });
+  const expected = 0.2126 * shown[0] + 0.7152 * shown[1] + 0.0722 * shown[2];
+  verdict(Math.abs(seen.max - expected) <= 0.015 && Math.abs(dense.onScreen.star.max - expected) <= 0.015,
+    `the brightest star pixel is the reference edge: display luminance ${fix(seen.max)} at DPR ${dark.dpr} and ${fix(dense.onScreen.star.max)} at DPR 2, expected ${fix(expected)} (${hex} x ${states.implementedStar.emission}, clipped), within 0.015`);
 
   // ---- D11: the page's light theme ----
   const same = CODES.filter((code) => JSON.stringify(light.looks[code]?.colours) === JSON.stringify(looks[code].colours) && JSON.stringify(light.looks[code]?.states) === JSON.stringify(looks[code].states));

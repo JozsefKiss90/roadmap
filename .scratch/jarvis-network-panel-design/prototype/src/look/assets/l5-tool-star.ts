@@ -31,10 +31,24 @@ export default defineAssetLook({
     /**
      * On a star only a few pixels across the edge would cover the whole facet and fill the crystal
      * in the edge colour. So the line's reach into a facet (half its core plus its feather) is held
-     * to at most this share of the facet's inradius on screen (from the same derivatives the edge
-     * uses). It never binds in the close views. Not named by the spec; the range is the builder's.
+     * to at most this share of the star's facet inradius on screen (one value per star, from its
+     * projected size, so a facet seen edge-on keeps the star's line). It never binds in the close
+     * views. Not named by the spec; the range is the builder's.
      */
     edgeReachShare: p(0.5, 0.33, 0.75),
+    /**
+     * The feather of a narrowed line never drops below this, in device pixels of the target drawn,
+     * so a small star's outline stays closed instead of breaking into sub-pixel strokes. Not named by
+     * the spec; the range is the builder's.
+     */
+    edgeFeatherFloorPx: p(1, 0.75, 1.25),
+    /**
+     * An implemented star too small for its full line keeps its coverage: its face moves toward its
+     * edge (colour and alpha) by this gain times what the line was narrowed by (1 - narrow), up to
+     * the whole way, so at panel scale it is a solid green point, never a hollow outline. Nothing
+     * moves in the close views (no narrowing). Not named by the spec; the range is the builder's.
+     */
+    smallFillGain: p(2, 1, 3),
     /**
      * D6 M05 "Fresnel": an implemented facet seen edge-on is this much brighter than one seen
      * face-on. New: the face had no view term. The spec proposes 0.3; 0.5 (its top) keeps a rim
