@@ -136,11 +136,15 @@ try {
     await page.waitForSelector('html[data-ready="true"]', { state: 'attached', timeout: 30_000 });
     await page.waitForFunction(() => window.metaPanel?.ready && window.metaPanel.atRest(), null, { timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
+    // the region to the top of the viewport first, clear of the fixed prototype bar: a hover that had to scroll
+    // the page, or a screenshot that did, would move the panel from under the pointer and drop the hover
+    await page.evaluate(() => document.querySelector('[data-region=centre]').scrollIntoView({ block: 'start' }));
     if (act) await act(page);
     await page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 30_000 });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
     const name = `pass-${pass}-${view}-${width}-${theme}${scale > 1 ? '@2x' : ''}.png`;
-    if (shots) await page.locator('[data-region=centre]').screenshot({ path: path.join(out, name) });
+    const clip = await page.evaluate(() => { const r = document.querySelector('[data-region=centre]').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, innerHeight - r.y) }; });
+    if (shots) await page.screenshot({ path: path.join(out, name), clip });
     if (scale === 1) record.views.push({ view, viewport: `${width}x900`, theme, image: name, errors, ...(await page.evaluate(measure, BACKDROPS)) });
     record.errors += errors.length;
     await context.close();
