@@ -2,7 +2,7 @@
  * L2.3 sigil-ring v3, the block dial (spec revision 3, D9 [S0], ruling R1; ticket 34): at r 462 one
  * bar of voxel blocks per tier wedge (none for the notes wedge), lit by the tier's implemented share
  * on R1's log scale; the last lit block outlined in tile.hot. The numerals moved to the L2.4 chips
- * (D2). The numbers are the direction frame's (`blockDial` in src/direction-s0/drawings.ts), and the
+ * (D2). The numbers are the direction frame's (`blockDial` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40), and the
  * tier light (a hovered or focused tier) is designed here [designed: 34].
  */
 import { defineAssetLook } from '../materials.ts';

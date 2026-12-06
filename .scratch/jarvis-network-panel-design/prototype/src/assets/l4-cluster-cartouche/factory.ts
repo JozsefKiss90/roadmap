@@ -1,7 +1,7 @@
 /**
  * L4.1 cluster-cartouche v4 (ticket 35, spec revision 3 D7): one vertical holographic obsidian
  * crystal per cluster, on its gem slot (clusterCartouches), ported from the direction frame's S0
- * drawing (src/direction-s0/drawings.ts, `crystals`). It replaces the v3 rose gem completely.
+ * drawing (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40, `crystals`). It replaces the v3 rose gem completely.
  *
  * Each crystal is the kit's seeded 13-point hull (crystal.ts, src/assets/kit/crystal.ts), seeded by
  * the cluster id; a lit cluster (one implemented tool) stands taller and wider than an unlit one.

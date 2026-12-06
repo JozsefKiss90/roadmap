@@ -1,6 +1,6 @@
 /**
  * L1.4 tier stacks (spec revision 3, D9): where each implemented tool's cube goes. Pure, no
- * three.js; the S0 drawing's placement (`tierStacks` in src/direction-s0/drawings.ts), as data. The
+ * three.js; the S0 drawing's placement (`tierStacks` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40), as data. The
  * spacing factors are in src/look/assets/l1-rim-glow.ts (`stack`).
  */
 import { polar, RADII, S } from '../../layout/index.ts';

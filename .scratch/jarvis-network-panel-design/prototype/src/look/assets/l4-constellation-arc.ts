@@ -3,7 +3,7 @@
  * cluster's band, as data. The factory (src/assets/l4-constellation-arc/factory.ts) draws with these
  * and hard-codes none of them. The bands themselves are v1's (bandSectors), unchanged (D1).
  *
- * [S0] values are the direction frame's (src/direction-s0/drawings.ts, `brackets`), with D4's ranges
+ * [S0] values are the direction frame's (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40, `brackets`), with D4's ranges
  * (±0.25 px, ±0.1 alpha). The focused band, which the frame does not show, is `[designed: 35]`.
  */
 import { defineAssetLook } from '../materials.ts';

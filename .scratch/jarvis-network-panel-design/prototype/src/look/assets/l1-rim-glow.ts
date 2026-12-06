@@ -2,7 +2,7 @@
  * L1.4 rim-glow v4, re-roled as the rim tier stacks (spec revision 3, D2, D9 [S0], ruling R2;
  * ticket 34): at r halos[0] + 10, on each tier's mid angle, one voxel.lit cube per implemented tool,
  * stacked six high, then a second column; each cube outlined in voxel.edge. The numbers are the
- * direction frame's (`tierStacks` in src/direction-s0/drawings.ts); a lit tier's stack (hovered or
+ * direction frame's (`tierStacks` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40); a lit tier's stack (hovered or
  * focused) is designed here [designed: 34].
  */
 import { defineAssetLook } from '../materials.ts';

@@ -2,7 +2,7 @@
  * L5.2 need-glyph: its tunable numbers (spec revision 3, D4 and D10), as data. The factory
  * (src/assets/l5-need-glyph/factory.ts) draws with these and hard-codes none of them.
  *
- * Ticket 37 ports the direction frame's `needWires` (src/direction-s0/drawings.ts): every need is a
+ * Ticket 37 ports the direction frame's `needWires` (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40): every need is a
  * wire octahedron in `need.wire`, drawn through `look.lines` as one line object (two calls).
  *
  * `[designed: 37]` (the frame draws every need alike; the owner reviews these on the stage capture):

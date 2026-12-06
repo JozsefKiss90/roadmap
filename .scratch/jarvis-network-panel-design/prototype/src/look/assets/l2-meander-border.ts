@@ -2,7 +2,7 @@
  * L2.2 meander-border v3, the wedge spokes (spec revision 3, D9 [S0]; ticket 34): along each wedge
  * boundary, the notes wedge's too, a run of flat cyan voxel tiles, one every 0.13 world units from
  * r 84 to r 432; every fifth tile is tile.hot and larger, the rest tile.base. The numbers are the
- * direction frame's (`tileSpokes` in src/direction-s0/drawings.ts); the placement is
+ * direction frame's (`tileSpokes` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40); the placement is
  * src/assets/l2-meander-border/spokes.ts and the factory reads its sizes from here.
  */
 import { defineAssetLook } from '../materials.ts';

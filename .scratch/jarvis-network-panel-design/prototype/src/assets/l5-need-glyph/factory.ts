@@ -1,7 +1,7 @@
 /**
  * L5.2 need-glyph. Pure three.js, no React.
  *
- * Spec revision 3 (ticket 37) ports the direction frame's `needWires` (src/direction-s0/drawings.ts):
+ * Spec revision 3 (ticket 37) ports the direction frame's `needWires` (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40):
  * every need is a wire octahedron in `need.wire` (form.ts), and every need's wire is ONE line object
  * of `look.lines` (one colour group: two draw calls, the cores and the halo). The segments' places
  * and styles are written into that one geometry as the state changes.

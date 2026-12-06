@@ -1,13 +1,10 @@
 /**
- * AC-G2, geometry (redesign spec D1, D2): on the test build, which draws every asset for real, each
- * three.js asset's geometry fingerprint at rest equals the baseline's.
+ * AC-G2, geometry (redesign spec D1, D2): on the test build, which draws every asset for real, every
+ * three.js asset of the baseline is drawn and fingerprinted, and every one is redrawn in the new language
+ * (spec revision 3, D2), so each is held by its own ticket's section. The v1 hash, placement and frame
+ * comparisons ran only for an entry still waiting for its ticket; ticket 40 removed them once none was.
+ * Each redrawn entry's change of hash is printed as a NOTE.
  *
- *   hash        vertex positions, index, draw range and instance matrices of the host drawables
- *               (src/fingerprint.ts). It must equal the baseline for every asset.
- *   placement   where the hosts sit in the asset's group, and frame, where the group sits in what
- *               holds it. They must equal the baseline too, except for an asset the baseline's
- *               `varies` names for that field: its place legitimately follows the reading (the tier,
- *               the camera), so it is reported and not held.
  *   second passes   an object with userData.pass 'back' or 'halo' is out of the hash. Spec D1 allows
  *               exactly these: L4.1 and L5.3 at most one 'back' (the gem back-face pass); L3.1 and
  *               L3.3 'halo' passes only (the fat-line halo). No other asset has any. Each one must
@@ -19,7 +16,7 @@
 import { REMOVED } from '../../src/registry.ts';
 import { ported } from './00-coherence.mjs';
 
-export const title = 'AC-G2 geometry: every fingerprint equals the baseline (less the assets spec revision 3 removed)';
+export const title = 'AC-G2 geometry: every baseline entry is drawn, fingerprinted and redrawn (less the assets spec revision 3 removed), and only the second passes spec D1 allows';
 
 /** The second passes spec D1 allows, by asset code: the role, and how many at most. */
 const ALLOWED = { 'L4.1': { role: 'back', most: 1 }, 'L5.3': { role: 'back', most: 1 }, 'L3.1': { role: 'halo', most: Infinity }, 'L3.3': { role: 'halo', most: Infinity } };
@@ -54,32 +51,12 @@ export default async function geometry({ visit, verdict, baseline }) {
   for (const code of codes.filter((c) => prints[c] && ported(c))) {
     console.log(`  NOTE  ${code} is redrawn (spec revision 3): hash ${short(then[code].fingerprint.hash)} → ${short(prints[code].hash)}, ${prints[code].parts.length} part(s): ${prints[code].parts.map((/** @type {any} */ p) => p.name).join(', ')}`);
   }
-  /** The parts of an asset whose `field` differs from the baseline's part at the same place in the list. */
-  const partsOff = (/** @type {string} */ code, /** @type {string} */ field) => prints[code].parts
-    .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])
-    .map((/** @type {any} */ part) => part.name).join(', ');
-
-  // Gated by ticket 38: once every entry is redrawn (no ticket PENDING), no entry is held by the v1 fingerprint, so the three
-  // checks below have nothing to read; each ticket's own section holds its entries. They run again for any entry not ported.
-  if (read.length === 0 && codes.every((code) => !prints[code] || ported(code))) {
-    console.log(`  NOTE  every one of the ${codes.length} three.js entries is redrawn (spec revision 3): the v1 hash, placement and frame checks are gated off (ticket 38)`);
-  } else {
-  const moved = read.filter((code) => prints[code].hash !== then[code].fingerprint.hash);
-  verdict(read.length > 0 && moved.length === 0,
-    `the geometry hash of ${read.length - moved.length} of ${read.length} assets equals the baseline`
-    + (moved.length ? `; changed: ${moved.map((code) => `${code} (${short(then[code].fingerprint.hash)} → ${short(prints[code].hash)}; parts: ${partsOff(code, 'hash') || 'one added or removed'})`).join('; ')}` : ''));
-
-  for (const field of ['placement', 'frame']) {
-    const free = baseline.varies.filter((/** @type {any} */ v) => v.field === field).map((/** @type {any} */ v) => v.code);
-    const held = read.filter((code) => !free.includes(code));
-    const off = held.filter((code) => prints[code][field] !== then[code].fingerprint[field]);
-    const note = free.map((/** @type {string} */ code) => `${code} ${prints[code]?.[field] === then[code].fingerprint[field] ? 'equals it here too' : 'differs here'}`).join(', ');
-    verdict(held.length > 0 && off.length === 0,
-      `the ${field} of ${held.length - off.length} of ${held.length} assets equals the baseline`
-      + (off.length ? `; changed: ${off.map((code) => (field === 'placement' ? `${code} (parts: ${partsOff(code, 'place') || 'none by name'})` : code)).join('; ')}` : '')
-      + (free.length ? `; not held, because the baseline's varies says it follows the reading: ${note}` : ''));
-  }
-  }
+  // Since ticket 40 every three.js entry is redrawn (spec revision 3, D2): none is held by the v1 fingerprint any more, so
+  // the v1 hash, placement and frame checks are gone, and each ticket's own section holds its entries. An entry that is
+  // not redrawn would be a regression of the redesign: it fails here.
+  const unported = codes.filter((code) => prints[code] && !ported(code));
+  verdict(read.length === 0 && unported.length === 0,
+    `every one of the ${codes.length} three.js entries is redrawn (spec revision 3) and held by its ticket's section${unported.length ? `; not redrawn: ${unported.join(', ')}` : ''}`);
 
   /** @type {string[]} */
   const passes = [], unmatched = [], notAllowed = [];

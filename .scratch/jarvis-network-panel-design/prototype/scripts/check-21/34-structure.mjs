@@ -16,8 +16,8 @@
  *             every other stack, bar and the static bands and spokes are unchanged
  *   draws     every tile set and block set is one instanced draw call
  *   AC-8      by mean and p99 luminance at the rest camera: the bands rank under the lit dial and the
- *             stacks; over the spoke tiles they do not, as the frame draws them: printed as a WARN (a
- *             known gap for ticket 40's balance), not failed
+ *             stacks; over the spoke tiles they do not, as the frame draws them: printed as a WARN
+ *             (an owner question in issues/40-report.md), not failed
  *   light     the light theme and the low tier draw the same counts and the same D6 roles
  *   L5.4      the legend's Tier icon, at DPR 1 and 2: drawn for real, two marks with a clear gap
  *             between them, outlines at least one device pixel
@@ -135,7 +135,7 @@ export default async function structure({ visit, verdict, frame, baseline }) {
   if (!tiles || !(bands.mean > tiles.mean)) {
     // the direction frame draws the spoke tiles (tile.base, every fifth tile.hot) brighter than the violet bands: a faithful port
     // keeps them so (D0: the frame wins). Printed as a known gap for the lead and the post balance (ticket 40), not failed here.
-    console.log(`  WARN  AC-8: the bands do not rank over the spoke tiles, as the direction frame draws them too (mean bands ${n(bands?.mean, 4)} against spoke tiles ${n(tiles?.mean, 4)}; p99 ${n(bands?.p99, 4)} against ${n(tiles?.p99, 4)}): a known gap for ticket 40's balance`);
+    console.log(`  WARN  AC-8: the bands do not rank over the spoke tiles, as the direction frame draws them too (mean bands ${n(bands?.mean, 4)} against spoke tiles ${n(tiles?.mean, 4)}; p99 ${n(bands?.p99, 4)} against ${n(tiles?.p99, 4)}): not a post-balance matter (the measure is before bloom); put to the owner in issues/40-report.md`);
   } else verdict(true, `AC-8: the bands rank over the spoke tiles (mean ${n(bands.mean, 4)} > ${n(tiles.mean, 4)})`);
 
   // ───────────── a tier hovered with the real pointer, and a tier focused ─────────────
