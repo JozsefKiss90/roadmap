@@ -4,6 +4,8 @@
  * wedge's own id lights or dims a wedge, and a focused tier dims every other wedge.
  */
 import { legendLook } from '../../legend-match.ts';
+import plate from '../../look/assets/l2-tier-plate.ts';
+import { valueOf } from '../../look/param.ts';
 
 export type WedgeLook = 'idle' | 'hover' | 'focused' | 'dimmed';
 
@@ -32,23 +34,23 @@ export function approach(from: number, to: number, dt: number, seconds: number, 
   return Math.abs(next - to) < 1e-4 ? to : next;
 }
 
-/** v3 (changed by the owner, 2026-12-04, ticket 19): the most a hovered or focused wedge's gold wash covers. */
-export const WASH_MAX = 0.03;
+const PLATE = plate.params;
 
 /**
- * How visible a tier plate's gold is, v3: `outline` 0..1 scales the gold outline of the top face,
- * `wash` is the faint gold wash's alpha over it. A wedge at rest, or dimmed, draws nothing
- * (outline 0, wash 0), though it stays a pick target. Hover and focus colour it: the outline, and a
- * wash of at most WASH_MAX, so the stars inside always show. `rest: 'active'` (the legend's tier
- * icon, L5.4) draws the hover look at rest, so the icon never vanishes; dimmed, it fades but stays.
+ * The most a hovered or focused wedge's gold wash covers. v3 (the owner, 2026-12-04, ticket 19) cut
+ * it to 0.03; v4 (the cyberspace redesign, owner decision O3, taken provisionally) removes it: 0.
+ */
+export const WASH_MAX = valueOf(PLATE.wash);
+
+/**
+ * How visible a tier plate's gold is: `outline` 0..1 scales the gold outline of the top face. A wedge
+ * at rest, or dimmed, draws nothing (outline 0), though it stays a pick target. Hover and focus show
+ * the outline. `rest: 'active'` (the legend's tier icon, L5.4) draws the hover look at rest, so the
+ * icon never vanishes; dimmed, it fades but stays. `wash`, the gold wash's alpha over the face, is 0
+ * in every state since v4 (O3): the face carries no colour.
  */
 export function plateLook(levels: { hover: number; focus: number; dim: number }, rest: 'hidden' | 'active' = 'hidden'): { outline: number; wash: number } {
-  const lit = Math.max(levels.hover * 0.6, levels.focus);
-  let outline = Math.max(levels.hover * 0.85, levels.focus);
-  let washLevel = lit;
-  if (rest === 'active') {
-    outline = Math.max(outline, 0.85 * (1 - 0.6 * levels.dim));
-    washLevel = Math.max(washLevel, 0.6 * (1 - levels.dim));
-  }
-  return { outline, wash: WASH_MAX * washLevel };
+  let outline = Math.max(levels.hover * PLATE.hoverOutline.value, levels.focus);
+  if (rest === 'active') outline = Math.max(outline, PLATE.hoverOutline.value * (1 - PLATE.activeDim.value * levels.dim));
+  return { outline, wash: 0 };
 }

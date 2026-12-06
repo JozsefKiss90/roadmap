@@ -9,8 +9,9 @@ const { wedges } = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<RimGlowProps>({
   id: 'l1-rim-glow',
-  version: 'v2',
-  status: 'approved',
+  // v3 (the cyberspace redesign, spec D14, owner decision O4 taken provisionally): half the sheen, a cyberViolet contour line
+  version: 'v3',
+  status: 'in review',
   approvedVersion: 'v2',
   factory: createRimGlow,
   props: { theme: 'dark', wedges },

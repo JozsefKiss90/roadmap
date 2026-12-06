@@ -1,16 +1,18 @@
 /**
- * L2.1 tier-plate v3: the tier galaxies' ground. One thin bevelled annular sector per tier wedge,
+ * L2.1 tier-plate v4: the tier galaxies' ground. One thin bevelled annular sector per tier wedge,
  * and one for the notes wedge (9 meshes, 9 draw calls), the top face at y = 0 and the thickness below it.
  *
  * Look, v3 (changed by the owner, 2026-12-04, ticket 19: "fully transparent, only becoming coloured
  * when active or selected"): at rest the plate draws nothing at all, no outline and no fill. It is
  * transparent, writes no depth, and stays whole, so it is still the tier's pick target. Hovered or
- * focused, it turns gold: a crisp gold outline of the wedge's top face (tierGoldEdge; papyrus-gold
- * tierGoldNotes for the notes wedge) and a faint gold wash of at most WASH_MAX alpha (states.ts
- * plateLook), so the stars and everything inside still show. v2 drew the outline at rest too.
+ * focused, it shows a crisp gold outline of the wedge's top face (tierGoldEdge; papyrus-gold
+ * tierGoldNotes for the notes wedge): tier identity. v2 drew the outline at rest too.
+ * v4 (the cyberspace redesign, spec D10 and D14, owner decision O3 taken provisionally): the faint
+ * gold wash over a lit wedge's face is removed, so the face carries no colour in any state; the
+ * outline's width and alpha are unchanged. Its numbers are in src/look/assets/l2-tier-plate.ts.
  *
  * States, per wedge (states.ts): idle (nothing drawn); hover (the outline toward tierGoldHot, a touch
- * wider, and the wash); focused (brighter still); dimmed (another tier is focused: nothing drawn).
+ * wider); focused (brighter still, the whole outline); dimmed (another tier is focused: nothing drawn).
  * `rest: 'active'` (the legend's tier icon, L5.4) draws the hover look at rest instead. The reveal
  * settles each plate up into place, staggered (MetaState.reveal, 0 to 1; absent means 1). Under
  * reduced motion state changes are instant. The hover sweep and sheen clocks still run (the test
@@ -22,7 +24,10 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { polar, RADII, S, type Wedge } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
-import { approach, plateLook, wedgeLook, wedgeSubject } from './states.ts';
+import { attachLook } from '../../look/index.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import own from '../../look/assets/l2-tier-plate.ts';
+import { approach, plateLook, WASH_MAX, wedgeLook, wedgeSubject } from './states.ts';
 import { plateSettle, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
 
 export interface TierPlateProps extends AssetProps {
@@ -40,8 +45,9 @@ const SWEEP_S = 0.9;
 const SWEEP_EVERY_S = 2.6;
 /** The idle sheen's slow turn. */
 const SHEEN_PERIOD_S = 48;
+const P = own.params;
 /** How long hover, focus and dim take to settle. */
-const SETTLE_S = 0.35;
+const SETTLE_S = P.settleS.value;
 /** The reveal: how far below the plane a plate starts. */
 const REVEAL_DROP = 0.5;
 
@@ -67,18 +73,18 @@ const fragmentShader = /* glsl */ `
   uniform float uR1;
   uniform float uHover;
   uniform float uFocus;
-  uniform float uDim;
   uniform float uGlowLevel;
   uniform float uShow;
-  uniform float uWash;
+  uniform vec3 uOutline;   // the outline's alpha, its width (world units), and what hover or focus adds to the width
+  uniform vec2 uLitShare;  // how far a hover goes toward lit, and a lit outline's share of the glow level
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying vec3 vLocal;
 
   void main() {
     // v3 (the owner, ticket 19): nothing at rest; hovered or focused, a gold outline of the top face
-    // and a faint gold wash over it (uShow, uWash: states.ts plateLook)
-    if (uShow <= 0.0 && uWash <= 0.0) discard;
+    // (uShow: states.ts plateLook). v4 (O3): no wash over the face.
+    if (uShow <= 0.0) discard;
     vec3 n = normalize(vNormal);
     float r = length(vLocal.xz);
     float a = atan(vLocal.x, -vLocal.z);
@@ -87,18 +93,55 @@ const fragmentShader = /* glsl */ `
 
     // the wedge's edges on the top face, in world units; a touch wider when hovered or focused
     float dEdge = min(min((a - uA0) * r, (uA1 - a) * r), min(r - uR0, uR1 - r));
-    float width = 0.022 + 0.008 * max(uHover, uFocus);
+    float width = uOutline.y + uOutline.z * max(uHover, uFocus);
     float edge = (1.0 - smoothstep(width * 0.6, width, dEdge)) * top * uShow;
-    float wash = top * uWash;
-    if (edge <= 0.0 && wash <= 0.0) discard;
+    if (edge <= 0.0) discard;
 
-    float lit = max(uHover * 0.6, uFocus);
-    vec3 col = mix(uEdge, uHot, lit) * (1.0 + lit * uGlowLevel * 0.4);
-    float alpha = max(edge * 0.95, wash);
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+    float lit = max(uHover * uLitShare.x, uFocus);
+    vec3 col = mix(uEdge, uHot, lit) * (1.0 + lit * uGlowLevel * uLitShare.y);
+    gl_FragColor = vec4(col, clamp(edge * uOutline.x, 0.0, 1.0));
     #include <colorspace_fragment>
   }
 `;
+
+/** One plate as the look report reads it: its mesh name, and its levels now. */
+export interface PlateShown { name: string; notes: boolean; hover: number; focus: number; show: number }
+
+/**
+ * The stated half of the plates' look report (L5.4 states the same for its one plate): the outline
+ * as the shader draws it. The peak is the most visible plate's outline now; at rest in the scene
+ * that is nothing (alpha 0).
+ */
+export function plateLookAuthor(theme: Theme, glowLevel: number, plates: readonly PlateShown[]): LookAuthor {
+  const outline = (hover: number, focus: number, show: number, notes = false) => {
+    const lit = Math.max(hover * P.hoverLit.value, focus);
+    return { role: 'outline', colour: lit > 0.5 ? own.colours.outlineHot : notes ? own.colours.outlineNotes : own.colours.outline, emission: 1 + lit * glowLevel * P.litGlow.value, alpha: P.outlineAlpha.value * show };
+  };
+  const most = plates.reduce<PlateShown | null>((best, each) => (!best || each.show > best.show ? each : best), null);
+  return {
+    family: 'M03',
+    theme,
+    colours: { ...own.colours },
+    peak: most ? outline(most.hover, most.focus, most.show, most.notes) : outline(0, 0, 0),
+    states: {
+      idle: outline(0, 0, plateLook({ hover: 0, focus: 0, dim: 0 }).outline),
+      hover: outline(1, 0, plateLook({ hover: 1, focus: 0, dim: 0 }).outline),
+      focused: outline(0, 1, plateLook({ hover: 0, focus: 1, dim: 0 }).outline),
+      dimmed: outline(0, 0, plateLook({ hover: 0, focus: 0, dim: 1 }).outline),
+    },
+    facts: {
+      wash: WASH_MAX,
+      faceAlpha: WASH_MAX,
+      outlineAlpha: P.outlineAlpha.value,
+      outlineWidthWorld: P.outlineWidth.value,
+      shown: plates.filter((each) => each.show > 0).length,
+      // the shader draws mix(outline, outlineHot, lit): a hover is lit 0.6 of the way to the hot gold, a
+      // focus all the way; each mark names the nearer end (the index uses that end's lightness)
+      litColourMix: `${own.colours.outline} to ${own.colours.outlineHot}: hover ${P.hoverLit.value}, focus 1`,
+    },
+    passes: Object.fromEntries(plates.map((each) => [each.name, { opacity: P.outlineAlpha.value * each.show }])),
+  };
+}
 
 /** A flat annular sector in the shape's (x, y) plane: x = r sin a, y = r cos a (world units). */
 function sector(r0: number, r1: number, a0: number, a1: number): THREE.Shape {
@@ -134,10 +177,8 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
   const plates = props.wedges.map((w, i) => {
     const geometry = plateGeometry(w);
     const uniforms = {
-      uBase: { value: new THREE.Color() },
       uEdge: { value: new THREE.Color() },
       uHot: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
       uA0: { value: w.a0 },
       uA1: { value: w.a1 },
       uR0: { value: RADII.plateInner * S },
@@ -150,27 +191,29 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
       uDetail: { value: 1 },
       uGlowLevel: { value: look.emissive.glow },
       uShow: { value: 0 },
+      // the wash's alpha: 0 in every state since v4 (O3). The shader no longer reads it; the probe and the Node tests do.
       uWash: { value: 0 },
+      uOutline: { value: new THREE.Vector3(P.outlineAlpha.value, P.outlineWidth.value, P.outlineWidthLit.value) },
+      uLitShare: { value: new THREE.Vector2(P.hoverLit.value, P.litGlow.value) },
     };
     // no surface: transparent, and no depth write, so whatever lies behind the wedge shows through it
     const material = new THREE.ShaderMaterial({ name: `tier-plate ${w.id}`, uniforms, vertexShader, fragmentShader, toneMapped: false, transparent: true, depthWrite: false });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `tier-plate ${w.id}`;
     mesh.layers.set(look.layers.base);
+    // render order 0, as today (M03). A lit wedge's meander strip (L2.2, drawn after) leaves the band
+    // under this outline clear, so the gold is not covered by the strip's violet.
     // the tier's id, and an anchor in the group's frame for the meta prototype's measures
     mesh.userData = { id: w.id, anchor: polar((w.a0 + w.a1) / 2, RADII.tierAnchor, 0) };
     group.add(mesh);
-    const base = w.notes ? 'notesPlate' : i % 2 ? 'plateGlassAlt' : 'plateGlass';
-    return { w, i, base, mesh, geometry, material, uniforms, hover: 0, sweepClock: -1 };
+    return { w, i, mesh, geometry, material, uniforms, hover: 0, sweepClock: -1 };
   });
 
   const setTheme = (next: Theme) => {
     theme = next;
     for (const p of plates) {
-      p.uniforms.uBase.value.copy(look.colour(theme, p.base));
-      p.uniforms.uEdge.value.copy(look.colour(theme, p.w.notes ? 'tierGoldNotes' : 'tierGoldEdge'));
-      p.uniforms.uHot.value.copy(look.colour(theme, 'tierGoldHot'));
-      p.uniforms.uGlow.value.copy(look.colour(theme, 'plateGlow'));
+      p.uniforms.uEdge.value.copy(look.colour(theme, p.w.notes ? own.colours.outlineNotes : own.colours.outline));
+      p.uniforms.uHot.value.copy(look.colour(theme, own.colours.outlineHot));
     }
   };
   setTheme(theme);
@@ -191,6 +234,7 @@ export const createTierPlate: AssetFactory<TierPlateProps> = (props, look) => {
     rest,
     shown: Object.fromEntries(plates.map((p) => [p.w.id, { outline: p.uniforms.uShow.value, wash: p.uniforms.uWash.value }])),
   });
+  attachLook(group, () => plateLookAuthor(theme, look.emissive.glow, plates.map((p) => ({ name: p.mesh.name, notes: !!p.w.notes, hover: p.uniforms.uHover.value, focus: p.uniforms.uFocus.value, show: p.uniforms.uShow.value }))));
 
   let sheenClock = 0;
   return {
