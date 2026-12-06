@@ -209,8 +209,10 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
       'L2.3: the glyph mesh is a partial bloom member, its bloomSource hook drives the shader\'s uBloomOnly, and at rest no glyph is ignited');
     {
       const { hook, off, on } = restBloom ?? {};
-      verdict(hook === true && off && on && on.coverage < off.coverage * 0.97 && on.mean < off.mean * 0.97,
-        `L2.3, measured: at rest the bloom source blanks the glyphs: the ring alone covers ${n(off?.coverage, 5)} of the frame (mean ${n(off?.mean, 5)}) with the hook off and ${n(on?.coverage, 5)} (mean ${n(on?.mean, 5)}) with it on`);
+      // the glyphs are about a tenth of the ring's lit pixels; blanked, they leave the frame (the mean is
+      // over lit pixels only, so it hardly moves: the coverage is the measure)
+      verdict(hook === true && off && on && on.coverage < off.coverage * 0.95,
+        `L2.3, measured: at rest the bloom source blanks the glyphs: the ring alone covers ${n(off?.coverage, 5)} of the frame with the hook off and ${n(on?.coverage, 5)} with it on (${n((1 - on?.coverage / off?.coverage) * 100, 1)} % less)`);
     }
     verdict(keyOf(s.rest) === 'bezelIvory' && look.facts.igniteS === 0.25, `L2.3: numerals stay ivory at rest; the ignite takes ${look.facts.igniteS} s`);
     verdict(within(s.tierGlyphIgnited.index, RANGE.ignitedIndex) && keyOf(s.tierGlyphIgnited) === 'sigilNeon',
