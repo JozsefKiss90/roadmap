@@ -41,6 +41,27 @@ const box = (el: Element | null) => {
   return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
 
+/**
+ * Each drawn segment of a fat line (LineSegmentsGeometry), its two ends mapped by `local`; false when
+ * `o` is not a fat line. Its `position` is the quad template; the line's own points are the instanced
+ * segment ends, as in src/fingerprint.ts. A zero-length segment (start = end) rasterises nothing: it is
+ * a spare slot of a line set allocated to its capacity (the kit's tool outlines, stems, retired cubes and
+ * free notes park theirs at the origin, tickets 36 and 37), so it is left out (ticket 40). The two
+ * vectors handed to `each` are reused between calls.
+ */
+function eachSegment(o: THREE.Object3D, local: THREE.Matrix4, each: (a: THREE.Vector3, b: THREE.Vector3) => void): boolean {
+  const at = (o as THREE.Mesh).geometry?.attributes;
+  if (!at?.instanceStart || !at.instanceEnd) return false;
+  const starts = at.instanceStart as THREE.BufferAttribute, ends = at.instanceEnd as THREE.BufferAttribute;
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < starts.count; i++) {
+    a.fromBufferAttribute(starts, i); b.fromBufferAttribute(ends, i);
+    if (a.equals(b)) continue;
+    each(a.applyMatrix4(local), b.applyMatrix4(local));
+  }
+  return true;
+}
+
 /** Each visible vertex of an object, in the frame of `root` (the layout frame for a part's group). */
 function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.Vector3) => void) {
   root.updateMatrixWorld(true);
@@ -50,20 +71,8 @@ function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.
     const attributes = (o as THREE.Mesh).geometry?.attributes;
     if (!attributes?.position) return;
     const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
-    // A fat line (LineSegmentsGeometry): `position` is the quad template; the line's own points are the
-    // instanced segment ends, as in src/fingerprint.ts.
-    // A zero-length segment (start = end) rasterises nothing: it is a spare slot of a line set allocated
-    // to its capacity (the kit's tool outlines, stems, retired cubes and free notes park theirs at the
-    // origin, ticket 36 and 37), so it is not a drawn vertex (ticket 40).
-    if (attributes.instanceStart && attributes.instanceEnd) {
-      const a = attributes.instanceStart as THREE.BufferAttribute, b = attributes.instanceEnd as THREE.BufferAttribute, w = new THREE.Vector3();
-      for (let i = 0; i < a.count; i++) {
-        v.fromBufferAttribute(a, i); w.fromBufferAttribute(b, i);
-        if (v.equals(w)) continue;
-        each(v.applyMatrix4(local)); each(w.applyMatrix4(local));
-      }
-      return;
-    }
+    // a fat line: its drawn segment ends (eachSegment)
+    if (eachSegment(o, local, (a, b) => { each(a); each(b); })) return;
     const position = attributes.position;
     const instanced = (o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh) : null;
     for (let k = 0; k < (instanced ? instanced.count : 1); k++) {
@@ -324,19 +333,11 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       root.updateMatrixWorld(true);
       const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
       const out: Record<string, [Vec3, Vec3][]> = {};
-      const a = new THREE.Vector3(), b = new THREE.Vector3();
       part.handle.group.traverseVisible((o) => {
-        const at = (o as THREE.Mesh).geometry?.attributes;
-        if (!at?.instanceStart || !at.instanceEnd || o.userData.pass === 'halo') return;
+        if (o.userData.pass === 'halo') return;
         const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
-        const list = (out[o.name] ??= []);
-        for (let i = 0; i < at.instanceStart.count; i++) {
-          a.fromBufferAttribute(at.instanceStart as THREE.BufferAttribute, i);
-          b.fromBufferAttribute(at.instanceEnd as THREE.BufferAttribute, i);
-          if (a.equals(b)) continue;
-          a.applyMatrix4(local); b.applyMatrix4(local);
-          list.push([[a.x, a.y, a.z], [b.x, b.y, b.z]]);
-        }
+        const list: [Vec3, Vec3][] = [];
+        if (eachSegment(o, local, (a, b) => list.push([[a.x, a.y, a.z], [b.x, b.y, b.z]]))) (out[o.name] ??= []).push(...list);
       });
       return out;
     },
