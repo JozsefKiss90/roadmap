@@ -10,7 +10,7 @@
  * size whatever the camera does, as v1). Each cube is turned to show its top and two sides, so it
  * reads as a lit voxel with the kit's face shades. One instanced mesh: one draw call.
  */
-import { defineAssetLook } from '../materials.ts';
+import { defineAssetLook, MATERIALS } from '../materials.ts';
 import { g, p } from '../param.ts';
 
 export default defineAssetLook({
@@ -34,12 +34,18 @@ export default defineAssetLook({
     /** [designed: 38] the cube's turn, degrees: about the screen's vertical, then tipped toward the viewer, so the top and two sides show. */
     yawDeg: g(45),
     tiltDeg: g(35.26),
+    /**
+     * The opacity the kit voxel set is built at: just under 1, so the kit makes its material
+     * transparent with no depth write; the drawn opacity (`opacity`, eased by the snap) is set each frame.
+     */
+    buildOpacity: g(0.999),
+    /** Draw order, over the scene, over the focus halo: M08's reticle order (materials.ts), its one source. */
+    renderOrder: g(MATERIALS.M08.renderOrder.values.reticle),
   },
   fixed: {
     kit: 'voxel',
     layout: 'screen pixels round the element',
     depthTest: false,
-    renderOrder: '20',
     bloom: false,
   },
   notes: [

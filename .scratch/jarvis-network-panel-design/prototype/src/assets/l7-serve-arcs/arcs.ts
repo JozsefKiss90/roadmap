@@ -18,6 +18,17 @@ export function servedArcsOf(pairs: readonly Pair[], targets: readonly (string |
   return pairs.filter(([tool, need]) => want.has(tool) || want.has(need) || want.has(clusterOf(tool) ?? '\u0000'));
 }
 
+/** A travelling pulse's shape: its numbers are the caller's look parameters (L7.2's `pulse`). */
+export interface PulseShape {
+  /** Pulse cycles along the arc's length. */
+  span: number;
+  /** Cycles a second the pulses travel at, from the arc's start toward its end. */
+  speed: number;
+  /** Where in its cycle (0 to 1) a pulse starts to brighten, and where it peaks; it falls back to nothing by the cycle's end. */
+  riseFrom: number;
+  peak: number;
+}
+
 export interface ArcStyleInput {
   /** How many segments the arc is drawn in. */
   segments: number;
@@ -35,6 +46,8 @@ export interface ArcStyleInput {
   seed: number;
   /** A pulse's peak brightening, as a share of the base alpha. */
   pulseGain: number;
+  /** The pulse's shape; with none, no pulse is drawn. */
+  shape?: PulseShape;
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -44,13 +57,16 @@ const smooth = (a: number, b: number, x: number) => {
 
 /** Each segment's alpha and halo alpha, from the arc's start to its end. */
 export function arcSegmentStyles(input: ArcStyleInput): { alpha: number; haloAlpha: number }[] {
-  const { segments, alpha, haloAlpha, grow, dashed, pulse, time, seed, pulseGain } = input;
+  const { segments, alpha, haloAlpha, grow, dashed, pulse, time, seed, pulseGain, shape } = input;
   const out: { alpha: number; haloAlpha: number }[] = [];
   for (let i = 0; i < segments; i += 1) {
     const end = (i + 1) / segments, mid = (i + 0.5) / segments;
     if (end > grow + 1e-9 || (dashed && i % 2 === 1)) { out.push({ alpha: 0, haloAlpha: 0 }); continue; }
-    const head = (((mid * 1.5 - time * 0.6 + seed) % 1) + 1) % 1;
-    const k = pulse * smooth(0.82, 0.97, head) * (1 - smooth(0.97, 1, head));
+    let k = 0;
+    if (shape) {
+      const head = (((mid * shape.span - time * shape.speed + seed) % 1) + 1) % 1;
+      k = pulse * smooth(shape.riseFrom, shape.peak, head) * (1 - smooth(shape.peak, 1, head));
+    }
     const lift = 1 + pulseGain * k;
     out.push({ alpha: Math.min(1, alpha * lift), haloAlpha: Math.min(1, haloAlpha * lift) });
   }

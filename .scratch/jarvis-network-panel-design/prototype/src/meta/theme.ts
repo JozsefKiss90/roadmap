@@ -13,7 +13,7 @@
  * (src/look/assets/<overlay id>.ts), and so do its numbers: `--<overlay>-<name>`, in the same dark
  * block, so they resolve wherever the HUD is drawn.
  */
-import { PALETTE, valueOf } from '../look/index.ts';
+import { PALETTE, p, valueOf } from '../look/index.ts';
 import type { AssetLook, PaletteName, Param, Tuned } from '../look/index.ts';
 import type { Theme } from '../contract.ts';
 import chip from '../look/assets/l2-tier-label.ts';
@@ -64,6 +64,17 @@ export const HEADER_ROLES = {
   light: { 'rh-glass': 'metaPanel', 'rh-edge': 'metaPanel', 'rh-ink': 'metaInk', 'rh-mute': 'metaMute', 'rh-dot': 'metaMark' },
 } as const satisfies Record<Theme, Record<string, PaletteName>>;
 
+/**
+ * L8.8's own numbers (it has no look file), fed by page theme as HEADER_ROLES are: `--rh-<name>`.
+ * In the dark page theme, the alpha of the hud.edge line under it: 45 %, the value it shared with the
+ * tier chip's rim (L2.4) until it was given its own. [designed: 39] The light page theme sets none, as
+ * before: its line is drawn in the region's own panel colour.
+ */
+export const HEADER_NUMBERS = {
+  dark: { rimAlpha: p(0.45) },
+  light: {},
+} as const satisfies Record<Theme, Record<string, Param>>;
+
 /** The overlays' look files, by the prefix of their CSS numbers. */
 export const HUD_LOOKS = { chip, notes, card, legend, ctl: controls, word, hint } as const satisfies Record<string, AssetLook>;
 
@@ -71,7 +82,7 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase(
 const trim = (n: number) => String(+n.toFixed(4));
 /**
  * One number as a CSS value, its unit read from its name: `…Px` px, `…Ms` ms, `tracking` em,
- * `…Opacity` a plain number, anything else a share written as a percentage (an alpha, a tint).
+ * `…Opacity` and `…Weight` a plain number, anything else a share written as a percentage (an alpha, a tint).
  * A number CSS does not draw with (the anchor radius, a layout fact) gives null.
  */
 function cssNumber(name: string, param: Param | Tuned): [name: string, value: string] | null {
@@ -80,7 +91,7 @@ function cssNumber(name: string, param: Param | Tuned): [name: string, value: st
   if (name.endsWith('Px')) return [kebab(name.slice(0, -2)), `${trim(value)}px`];
   if (name.endsWith('Ms')) return [kebab(name.slice(0, -2)), `${trim(value)}ms`];
   if (name === 'tracking') return [name, `${trim(value)}em`];
-  if (name.endsWith('Opacity')) return [kebab(name), trim(value)];
+  if (name.endsWith('Opacity') || name.endsWith('Weight')) return [kebab(name), trim(value)];
   return [kebab(name), `${trim(value * 100)}%`];
 }
 
@@ -101,11 +112,22 @@ export function hudNumbers(): Record<string, string> {
 const block = (theme: Theme) => Object.entries({ ...ROLES, ...HEADER_ROLES[theme] }).map(([role, key]) => `--${role}:${PALETTE[theme][key]};`).join('');
 const numbers = () => Object.entries(hudNumbers()).map(([name, value]) => `--${name}:${value};`).join('');
 
+/** L8.8's numbers in a page theme, as custom properties: `--rh-rim-alpha:45%` in the dark one. */
+export function headerNumbers(theme: Theme): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, param] of Object.entries(HEADER_NUMBERS[theme] as Record<string, Param>)) {
+    const made = cssNumber(name, param);
+    if (made) out[`rh-${made[0]}`] = made[1];
+  }
+  return out;
+}
+const header = (theme: Theme) => Object.entries(headerNumbers(theme)).map(([name, value]) => `--${name}:${value};`).join('');
+
 /**
  * The style sheet text: one block per page theme, and the HUD (`.hud`, `.g-labels`) in the dark one.
  * layout/build.mjs scopes the two blocks to the centre region by their exact selectors (scopePalette).
  */
 export function paletteCss(): string {
-  return `[data-theme=light]{color-scheme:light;${block('light')}--glow-k:11%;--scan-k:3.5%}\n`
-    + `[data-theme=dark],.hud,.g-labels{color-scheme:dark;${block('dark')}--glow-k:17%;--scan-k:2.5%;${numbers()}}`;
+  return `[data-theme=light]{color-scheme:light;${block('light')}${header('light')}--glow-k:11%;--scan-k:3.5%}\n`
+    + `[data-theme=dark],.hud,.g-labels{color-scheme:dark;${block('dark')}${header('dark')}--glow-k:17%;--scan-k:2.5%;${numbers()}}`;
 }

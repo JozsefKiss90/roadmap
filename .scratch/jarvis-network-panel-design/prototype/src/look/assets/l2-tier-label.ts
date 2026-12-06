@@ -36,6 +36,8 @@ export default defineAssetLook({
     /** The text floor: 11 px mono, the digit included. */
     textPx: g(11),
     numeralPx: tuned(12, 11),
+    /** The digit's weight: bold, today's. */
+    numeralWeight: g(700),
     /** Hover timing and the chip's lift, kept. */
     hoverMs: g(180),
     liftPx: g(3),

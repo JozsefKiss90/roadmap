@@ -1,7 +1,8 @@
 /**
- * The L7 relations' drawing (spec revision 3, D3 and D11; ticket 38): a set of arcs in one colour as
+ * The kit's arc line: the L7 relations' drawing (spec revision 3, D3 and D11; ticket 38), shared by
+ * L7.1 serve-arcs and L7.2 focus-beams. A set of arcs in one colour as
  * ONE vector line of `look.lines` (two draws: cores and halo; the halo pass is hidden when the line
- * has no halo alpha). Each arc is `segments` segments of `arcPath` (ribbon.ts), kept outside the
+ * has no halo alpha). Each arc is `segments` segments of `arcPath` (l7-serve-arcs/ribbon.ts), kept outside the
  * reserved centre. The line's buffers are written as arcs change (`set`) and as they grow and pulse
  * (`paint`); it grows its capacity when a set needs more segments, and is hidden when it has none,
  * so at rest it costs no draw call. Holds no colour of its own: the caller passes a palette value in.
@@ -11,8 +12,14 @@ import type { InterleavedBufferAttribute } from 'three';
 import type { SharedLook } from '../../contract.ts';
 import type { Vec3 } from '../../layout/index.ts';
 import type { VectorLine } from '../../look/index.ts';
-import { arcSegmentStyles } from './arcs.ts';
-import { arcPath, type Rise } from './ribbon.ts';
+import { arcSegmentStyles, type PulseShape } from '../l7-serve-arcs/arcs.ts';
+import { arcPath, type Rise } from '../l7-serve-arcs/ribbon.ts';
+
+/**
+ * Each arc's pulse phase is k × (2 − φ) mod 1 (φ the golden ratio): a golden-ratio sequence, so the
+ * arcs' pulses spread evenly and never march in step. A property of the sequence, not a tunable.
+ */
+const GOLDEN_STEP = 0.381966;
 
 export interface ArcLineStyle {
   widthPx: number;
@@ -22,6 +29,8 @@ export interface ArcLineStyle {
   segments: number;
   rise: Rise;
   pulseGain: number;
+  /** The travelling pulse's shape (the caller's look parameters); with none, the line has no pulse. */
+  pulseShape?: PulseShape;
   haloScale: number;
   filterPx: number;
   encodedAlphaPower: number;
@@ -97,7 +106,7 @@ export function createArcLine(name: string, group: THREE.Group, look: SharedLook
       positions.fill(0);
       styles.fill(0);
       arcs = list.length;
-      seeds = list.map((_, k) => (k * 0.381966) % 1);
+      seeds = list.map((_, k) => (k * GOLDEN_STEP) % 1);
       list.forEach(({ a, b }, k) => {
         const pts = arcPath(a, b, { steps: per, rise: style.rise });
         for (let i = 0; i < per; i += 1) {
@@ -119,7 +128,7 @@ export function createArcLine(name: string, group: THREE.Group, look: SharedLook
     paint(grow, time, pulse) {
       const { styles, st } = buffers();
       for (let k = 0; k < arcs; k += 1) {
-        const each = arcSegmentStyles({ segments: per, alpha: style.alpha, haloAlpha: style.haloAlpha, grow, dashed: style.dashed, pulse, time, seed: seeds[k]!, pulseGain: style.pulseGain });
+        const each = arcSegmentStyles({ segments: per, alpha: style.alpha, haloAlpha: style.haloAlpha, grow, dashed: style.dashed, pulse, time, seed: seeds[k]!, pulseGain: style.pulseGain, shape: style.pulseShape });
         each.forEach((s, i) => styles.set([style.widthPx, s.alpha, s.haloAlpha, 0], (k * per + i) * 4));
       }
       st.needsUpdate = true;

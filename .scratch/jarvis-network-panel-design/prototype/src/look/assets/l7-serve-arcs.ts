@@ -41,6 +41,8 @@ export default defineAssetLook({
     haloScale: g(3),
     filterPx: g(1),
     encodedAlphaPower: g(0.7),
+    /** Draw order: under the focus beams (L7.2, 3 and 4). */
+    renderOrder: g(2),
   },
   fixed: {
     kit: 'look.lines',

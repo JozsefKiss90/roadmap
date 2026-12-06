@@ -39,8 +39,9 @@ export const createFocusHalo: AssetFactory<FocusHaloProps> = (props, look) => {
   const w = valueOf(P.widthPx), a = valueOf(P.alpha), h = valueOf(P.haloAlpha);
   pixelCircle(ink, valueOf(P.ring), valueOf(P.cell), 0, w, a);
   for (let k = 0; k < ink.count; k += 1) ink.styles[k]!.haloAlpha = h;
-  for (let k = 0; k < 4; k += 1) {
-    const ang = (Math.PI / 2) * k, cx = Math.cos(ang), cz = Math.sin(ang);
+  const ticks = valueOf(P.ticks);
+  for (let k = 0; k < ticks; k += 1) {
+    const ang = ((Math.PI * 2) / ticks) * k, cx = Math.cos(ang), cz = Math.sin(ang);
     ink.seg([cx * valueOf(P.tickFrom), 0, cz * valueOf(P.tickFrom)], [cx * valueOf(P.tickTo), 0, cz * valueOf(P.tickTo)], w, a, h, true);
   }
   const [line] = drawInks('focus-halo', [ink], {
@@ -52,7 +53,7 @@ export const createFocusHalo: AssetFactory<FocusHaloProps> = (props, look) => {
   const show = (on: boolean) => { line!.core.visible = on; line!.halo.visible = on && h > 0; };
   for (const o of [line!.core, line!.halo]) {
     (o.material as THREE.Material).depthTest = false;
-    o.renderOrder = 19;
+    o.renderOrder = valueOf(P.renderOrder);
     o.frustumCulled = false;
   }
   ring.add(line!.core, line!.halo);

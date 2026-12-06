@@ -51,13 +51,13 @@ const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
 const deg = THREE.MathUtils.degToRad;
 
 export const createHoverReticle: AssetFactory<HoverReticleProps> = (props, look) => {
-  const set4 = voxels('hover-reticle:brackets', CORNERS.map(() => ({ at: [0, 0, 0], size: VOXEL_PX, colour: look.colour(props.theme, own.colours.voxel) })), 0.999);
+  const set4 = voxels('hover-reticle:brackets', CORNERS.map(() => ({ at: [0, 0, 0], size: VOXEL_PX, colour: look.colour(props.theme, own.colours.voxel) })), valueOf(P.buildOpacity));
   const mesh = set4.mesh;
   const material = mesh.material as THREE.MeshBasicMaterial;
   material.transparent = true;
   material.depthTest = false;
   material.depthWrite = false;
-  mesh.renderOrder = 20;
+  mesh.renderOrder = valueOf(P.renderOrder);
   mesh.visible = false;
   mesh.layers.set(look.layers.base);
   mesh.raycast = () => {};

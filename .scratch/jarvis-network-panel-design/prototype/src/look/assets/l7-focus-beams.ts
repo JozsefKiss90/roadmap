@@ -47,9 +47,17 @@ export default defineAssetLook({
     growRate: g(2.2),
     /** A pulse's peak, as a share of the beam's alpha (alphas are capped at 1). */
     pulseGain: p(1, 0.5, 1.5),
+    /**
+     * The pulse's shape [G: the v1 ribbon shader's, kept for today's timing]: cycles along a beam, cycles
+     * a second, and where in its cycle a pulse starts to brighten and where it peaks (it falls back to
+     * nothing by the cycle's end). Each beam's phase is offset by a golden-ratio step (kit/arc-line.ts).
+     */
+    pulse: { span: g(1.5), speed: g(0.6), riseFrom: g(0.82), peak: g(0.97) },
     haloScale: g(3),
     filterPx: g(1),
     encodedAlphaPower: g(0.7),
+    /** Draw order: the two-hop beams over the serve arcs (L7.1, 2), the one-hop beams over both. */
+    renderOrder: { near: g(3), one: g(4) },
   },
   fixed: {
     kit: 'look.lines',

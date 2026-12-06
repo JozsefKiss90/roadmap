@@ -1,7 +1,7 @@
 /**
  * L7.2 focus-beams, v2 (spec revision 3, D11; ticket 38): the one-hop and two-hop neighbourhood of a
  * focus (app.js sceneState's `one` and `near`, today's rules [G]), drawn as vector lines of
- * `look.lines` over the disc. Two colour groups, two line objects (arc-line.ts):
+ * `look.lines` over the disc. Two colour groups, two line objects (kit/arc-line.ts):
  *
  * - one-hop: the focus to each neighbour, in `tile.hot`, W 1.25, solid, with a faint halo;
  * - two-hop: each neighbour to its own neighbours, in `crystal.edge`, W 1, dimmer, dashed, no halo.
@@ -19,7 +19,7 @@ import type { Vec3 } from '../../layout/index.ts';
 import type { LookAuthor, PeakSpec } from '../../look/index.ts';
 import { valueOf } from '../../look/index.ts';
 import own from '../../look/assets/l7-focus-beams.ts';
-import { createArcLine } from '../l7-serve-arcs/arc-line.ts';
+import { createArcLine } from '../kit/arc-line.ts';
 import { approach } from '../l7-serve-arcs/ribbon.ts';
 import type { Nodes } from '../l7-serve-arcs/factory.ts';
 
@@ -47,10 +47,11 @@ export const createFocusBeams: AssetFactory<FocusBeamsProps> = (props, look) => 
   group.name = 'l7-focus-beams';
   const shared = {
     segments: valueOf(P.segments), rise: { base: valueOf(P.rise.base), gain: valueOf(P.rise.gain) }, pulseGain: valueOf(P.pulseGain),
+    pulseShape: { span: valueOf(P.pulse.span), speed: valueOf(P.pulse.speed), riseFrom: valueOf(P.pulse.riseFrom), peak: valueOf(P.pulse.peak) },
     haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower), layer: look.layers.base,
   };
-  const near = createArcLine('two-hop beams', group, look, { ...shared, ...BEAM.near, renderOrder: 3 });
-  const one = createArcLine('one-hop beams', group, look, { ...shared, ...BEAM.one, renderOrder: 4 });
+  const near = createArcLine('two-hop beams', group, look, { ...shared, ...BEAM.near, renderOrder: valueOf(P.renderOrder.near) });
+  const one = createArcLine('one-hop beams', group, look, { ...shared, ...BEAM.one, renderOrder: valueOf(P.renderOrder.one) });
 
   let painted: Theme = props.theme;
   const setTheme = (theme: Theme) => {

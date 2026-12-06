@@ -7,7 +7,7 @@
  *
  * `[designed: 38]` (src/look/assets/l7-serve-arcs.ts): every arc is a 1 px vector line in
  * `need.wire`, rising lower over the disc than the focus beams; all of them are ONE line object of
- * `look.lines` (arc-line.ts): two calls when shown, none at rest. A new set draws out from each tool
+ * `look.lines` (kit/arc-line.ts): two calls when shown, none at rest. A new set draws out from each tool
  * over about 0.45 s; at once under reduced motion. No flow and no pulse.
  *
  * The arcs follow the frame's scene nodes: a tool that becomes implemented gains its arcs.
@@ -19,7 +19,7 @@ import type { Vec3 } from '../../layout/index.ts';
 import type { LookAuthor, PeakSpec } from '../../look/index.ts';
 import { valueOf } from '../../look/index.ts';
 import own from '../../look/assets/l7-serve-arcs.ts';
-import { createArcLine } from './arc-line.ts';
+import { createArcLine } from '../kit/arc-line.ts';
 import { servedArcsOf, type Pair } from './arcs.ts';
 import { approach } from './ribbon.ts';
 
@@ -46,7 +46,7 @@ export const createServeArcs: AssetFactory<ServeArcsProps> = (props, look) => {
     widthPx: valueOf(P.widthPx), alpha: valueOf(P.alpha), haloAlpha: valueOf(P.haloAlpha), dashed: false,
     segments: valueOf(P.segments), rise: { base: valueOf(P.rise.base), gain: valueOf(P.rise.gain) }, pulseGain: 0,
     haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower),
-    layer: look.layers.base, renderOrder: 2,
+    layer: look.layers.base, renderOrder: valueOf(P.renderOrder),
   });
 
   let painted: Theme = props.theme;

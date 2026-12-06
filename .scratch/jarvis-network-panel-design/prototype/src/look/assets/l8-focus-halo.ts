@@ -10,7 +10,7 @@
  * in `tile.hot` (the one-hop beams' colour, so the focus and its links read as one), with a faint halo.
  * Drawn over the scene (no depth test), as v1.
  */
-import { defineAssetLook } from '../materials.ts';
+import { defineAssetLook, MATERIALS } from '../materials.ts';
 import { g, p } from '../param.ts';
 
 export default defineAssetLook({
@@ -35,6 +35,8 @@ export default defineAssetLook({
     /** [designed: 38] the ticks across the ring: from and to, as shares of the radius (at most 1.1, as above). */
     tickFrom: p(0.95, 0.9, 1),
     tickTo: p(1.1, 1.02, 1.1),
+    /** [designed: 38] how many ticks, evenly round the ring from 0° (four: at k·90°). */
+    ticks: g(4),
     widthPx: p(1.25, 1, 1.5),
     alpha: p(0.95, 0.85, 1),
     /** D4: halo alphas 0 to 0.18. */
@@ -44,11 +46,12 @@ export default defineAssetLook({
     haloScale: g(3),
     filterPx: g(1),
     encodedAlphaPower: g(0.7),
+    /** Draw order, over the scene, under the hover reticle: M08's halo order (materials.ts), its one source. */
+    renderOrder: g(MATERIALS.M08.renderOrder.values.halo),
   },
   fixed: {
     kit: 'pixel circle, look.lines',
     depthTest: false,
-    renderOrder: '19',
     bloom: false,
   },
   notes: [
