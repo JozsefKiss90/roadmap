@@ -30,6 +30,7 @@ import { hexToSrgb, inRange, MATERIALS, PALETTE, valueOf } from '../../src/look/
 import { HUD_LOOKS, HUD_ROLES, hudNumbers, SWATCH_ROLES } from '../../src/meta/theme.ts';
 import { REGISTRY } from '../../src/registry.ts';
 import { LAYOUT_WIDTH } from '../page.mjs';
+import { PENDING } from './00-coherence.mjs';
 
 export const title = 'HUD (D11, M07): dark roles in both themes, true swatches, mono type, frames, contrast, and what must not change';
 
@@ -164,12 +165,19 @@ function survey({ overlays, roles, anchors, backdrop }) {
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function }} context */
 export default async function hud({ visit, verdict, frame }) {
+  // Since ticket 39 (spec revision 3, D12) the look rows of this section (versions, the M07 roles and rims, brackets, the
+  // Unbounded word and its glow, the gold numeral, the cyan hot rim and focus ring, the old swatches) are superseded by
+  // 39-hud.mjs, which asserts the direction frame's values; they run again only while 39 is pending. What must not
+  // change (themes, type floor, radius, clip, blur, motion, contrast, anchors, aria, tab order, keys) still runs here.
+  /** @type {string[]} */
+  const superseded = [];
+  const gated = PENDING.has(39) ? verdict : (/** @type {boolean} */ _ok, /** @type {string} */ what) => { superseded.push(what.replace(/^the (test build|shipped page): /, '').slice(0, 48)); };
   // ---------- 1. registry ----------
   const records = IDS.map((id) => REGISTRY.find((r) => r.id === id));
-  verdict(records.every((r) => r && r.drawnBy === 'dom' && r.version === 'v2' && r.status === 'in review' && r.approvedVersion === 'v1'),
+  gated(records.every((r) => r && r.drawnBy === 'dom' && r.version === 'v2' && r.status === 'in review' && r.approvedVersion === 'v1'),
     `the seven restyled overlays are v2, in review, approved at v1: ${records.map((r) => `${r?.code} ${r?.version} ${r?.status}`).join(', ')}`);
   const header = REGISTRY.find((r) => r.id === 'l8-panel-header');
-  verdict(!!header && header.version === 'v1' && header.status === 'approved' && header.approvedVersion === 'v1', `L8.8 panel-header is kept: ${header?.version} ${header?.status}`);
+  gated(!!header && header.version === 'v1' && header.status === 'approved' && header.approvedVersion === 'v1', `L8.8 panel-header is kept: ${header?.version} ${header?.status}`);
   const numbers = hudNumbers();
   const out = Object.entries(HUD_LOOKS).flatMap(([prefix, own]) => Object.entries(own.params).filter(([, param]) => !inRange(param)).map(([key]) => `${prefix}.${key}`));
   verdict(out.length === 0 && Object.keys(numbers).length > 40, `every HUD number comes from a look file, inside its range (${Object.keys(numbers).length} custom properties)${out.length ? `; outside: ${out.join(', ')}` : ''}`);
@@ -207,16 +215,16 @@ export default async function hud({ visit, verdict, frame }) {
     // ---------- 3. swatch roles ----------
     const off = Object.entries(SWATCH_ROLES).filter(([role, key]) => !['L8.3', 'L8.4'].every((code) => sameHex(d.roles[code][role], dark[key]) && sameHex(l.roles[code][role], dark[key])));
     const want = { 'k-tool': 'toolGreenEdge', 'k-tier': 'tierGoldEdge', 'k-cluster': 'gemRose', 'k-need': 'kindNeedEdge', 'k-note': 'kindNoteEdge' };
-    verdict(off.length === 0 && Object.entries(want).every(([role, key]) => SWATCH_ROLES[role] === key),
+    gated(off.length === 0 && Object.entries(want).every(([role, key]) => SWATCH_ROLES[role] === key),
       `${label}: the legend's and the hover card's swatch roles are the scene's colours (tool ${dark.toolGreenEdge}, tier ${dark.tierGoldEdge}, cluster ${dark.gemRose}, need ${dark.kindNeedEdge}, note ${dark.kindNoteEdge})${off.length ? `: ${off.map(([r]) => r).join(', ')}` : ''}`);
     const SHAPES = { tool: ['k-tool'], need: ['k-need'], cluster: ['k-cluster'], tier: ['k-tier'], note: ['k-note'], implemented: ['k-tool', 'k-tool'], catalogued: ['k-tool'], retired: ['k-retired', 'k-strike'], attention: ['k-attention'], active: ['k-active'], idle: ['k-idle'] };
     const drawnOff = Object.entries(SHAPES).filter(([key, rolesOf]) => [d, l].some((s) => { const shapes = s.swatches[key] ?? []; return shapes.length !== rolesOf.length || rolesOf.some((role, i) => !near(shapes[i], dark[SWATCH_ROLES[role]])); })).map(([key]) => key);
-    verdict(drawnOff.length === 0, `${label}: each of the legend's 11 swatches is drawn in the colour the scene draws its mark in, in both themes${drawnOff.length ? `: not ${drawnOff.join(', ')}` : ''}`);
+    gated(drawnOff.length === 0, `${label}: each of the legend's 11 swatches is drawn in the colour the scene draws its mark in, in both themes${drawnOff.length ? `: not ${drawnOff.join(', ')}` : ''}`);
 
     // ---------- 4. type ----------
     const faces = d.text.filter((/** @type {any} */ t) => t.face !== (t.what === 'L8.6 .w' ? 'Unbounded' : 'JetBrains Mono')).map((/** @type {any} */ t) => `${t.what} ${t.face}`);
-    verdict(faces.length === 0 && /Unbounded/.test(d.word.stack), `${label}: all HUD text is JetBrains Mono, and the galaxy word Unbounded${faces.length ? `: ${faces.join(', ')}` : ''}`);
-    verdict(near(d.numeral.colour, dark.hudNumeral) && near(l.numeral.colour, dark.hudNumeral) && /^"?JetBrains Mono/.test(d.numeral.stack) && !/Marcellus|Cinzel|Georgia|serif/.test(d.numeral.stack.replace(/sans-serif/g, '')) && d.numeral.style === 'normal',
+    gated(faces.length === 0 && /Unbounded/.test(d.word.stack), `${label}: all HUD text is JetBrains Mono, and the galaxy word Unbounded${faces.length ? `: ${faces.join(', ')}` : ''}`);
+    gated(near(d.numeral.colour, dark.hudNumeral) && near(l.numeral.colour, dark.hudNumeral) && /^"?JetBrains Mono/.test(d.numeral.stack) && !/Marcellus|Cinzel|Georgia|serif/.test(d.numeral.stack.replace(/sans-serif/g, '')) && d.numeral.style === 'normal',
       `${label}: the tier numeral is mono and gold (hudNumeral ${dark.hudNumeral}), with no serif in its stack: ${d.numeral.stack}`);
     verdict(d.small.length === 0 && l.small.length === 0 && Math.min(...d.text.map((/** @type {any} */ t) => t.px)) >= valueOf(M07.params.textFloorPx),
       `${label}: no HUD text is below ${valueOf(M07.params.textFloorPx)} px (smallest ${Math.min(...d.text.map((/** @type {any} */ t) => t.px))} px)${d.small.length ? `: ${d.small.join(', ')}` : ''}`);
@@ -228,17 +236,17 @@ export default async function hud({ visit, verdict, frame }) {
     const rimOk = (/** @type {any} */ c) => near(c, dark.hudEdge) && Math.abs(c.a - valueOf(M07.alpha.rim)) < 0.011;
     const rims = { chip: f.chip.rim, 'controls label': f.lbl.rim, 'controls group': f.seg.rim, 'Legend key': f.legendKey.rim, Reset: f.reset.rim, card: d.panels.card.rim, legend: d.panels.legend.rim, caption: d.caption.rim };
     const badRims = Object.entries(rims).filter(([, c]) => !rimOk(c)).map(([k, c]) => `${k} ${JSON.stringify(c)}`);
-    verdict(badRims.length === 0 && [f.chip, f.lbl, f.seg, f.legendKey, f.reset].every((x) => x.rimPx === 1) && d.panels.card.rimPx === 1 && d.panels.legend.rimPx === 1,
+    gated(badRims.length === 0 && [f.chip, f.lbl, f.seg, f.legendKey, f.reset].every((x) => x.rimPx === 1) && d.panels.card.rimPx === 1 && d.panels.legend.rimPx === 1,
       `${label}: every frame has a 1 px rim of hudEdge at ${valueOf(M07.alpha.rim) * 100} % (chips, keys, card, legend, caption)${badRims.length ? `: ${badRims.join('; ')}` : ''}`);
     const glasses = { chip: f.chip.fill, 'controls label': f.lbl.fill, 'controls group': f.seg.fill, 'Legend key': f.legendKey.fill, Reset: f.reset.fill, card: d.panels.card.fill, legend: d.panels.legend.fill, caption: d.caption.fill };
     const badGlass = Object.entries(glasses).filter(([, c]) => !near(c, dark.cyberGlass) || !inRange(glassRange, Math.round(c.a * 1000) / 1000)).map(([k, c]) => `${k} ${JSON.stringify(c)}`);
-    verdict(badGlass.length === 0, `${label}: every glass is cyberGlass inside ${glassRange.min} to ${glassRange.max} (chip ${f.chip.fill.a.toFixed(2)}, keys ${f.seg.fill.a.toFixed(2)}, card ${d.panels.card.fill.a.toFixed(2)}, legend ${d.panels.legend.fill.a.toFixed(2)}, caption ${d.caption.fill.a.toFixed(2)})${badGlass.length ? `: ${badGlass.join('; ')}` : ''}`);
-    verdict(near(f.notes.fill, dark.hudPapyrusGlass) && near(f.notes.rim, dark.hudPapyrus) && f.notes.cut === f.chip.cut && f.notes.arm === f.chip.arm,
+    gated(badGlass.length === 0, `${label}: every glass is cyberGlass inside ${glassRange.min} to ${glassRange.max} (chip ${f.chip.fill.a.toFixed(2)}, keys ${f.seg.fill.a.toFixed(2)}, card ${d.panels.card.fill.a.toFixed(2)}, legend ${d.panels.legend.fill.a.toFixed(2)}, caption ${d.caption.fill.a.toFixed(2)})${badGlass.length ? `: ${badGlass.join('; ')}` : ''}`);
+    gated(near(f.notes.fill, dark.hudPapyrusGlass) && near(f.notes.rim, dark.hudPapyrus) && f.notes.cut === f.chip.cut && f.notes.arm === f.chip.arm,
       `${label}: the notes chip keeps its papyrus glass and rim in the same frame (clip ${f.notes.cut} px, bracket arm ${f.notes.arm} px)`);
     const framed = [f.chip, f.notes, f.seg, f.legendKey, f.reset];
     verdict(framed.every((x) => x.cut > 0 && inRange(clipRange, x.cut) && /^polygon/.test(x.clip)) && f.lbl.cut === 0 && d.clipped.length === 0 && l.clipped.length === 0,
       `${label}: chips and keys have a clipped corner of ${f.chip.cut} px (range ${clipRange.min} to ${clipRange.max}), drawn by ::before; no overlay element is clipped itself, so hit areas and focus rings are whole${d.clipped.length ? `: clipped ${d.clipped.join(', ')}` : ''}`);
-    verdict([f.chip, f.notes, f.lbl, f.legendKey, f.reset].every((x) => x.bracket === 2 && x.arm > 0 && x.brackets >= 3) && f.seg.arm === 0
+    gated([f.chip, f.notes, f.lbl, f.legendKey, f.reset].every((x) => x.bracket === 2 && x.arm > 0 && x.brackets >= 3) && f.seg.arm === 0
       && [d.panels.card, d.panels.legend].every((p) => p.top === 2 && p.left === 2 && p.bottom === 2 && p.right === 2 && p.arm === 10)
       // the card is only there while something is targeted: hudNeon. The legend's rest in hudEdge, as a chip's and a key's do; cyan is the hot state's (D3)
       && near(d.panels.card.colour, dark.hudNeon) && near(d.panels.legend.colour, dark.hudEdge) && near(l.panels.legend.colour, dark.hudEdge) && near(f.chip.bk, dark.hudEdge) && near(f.reset.bk, dark.hudEdge),
@@ -247,11 +255,11 @@ export default async function hud({ visit, verdict, frame }) {
     verdict(d.blur.length === 1 && /^L8\.3 /.test(d.blur[0]) && d.blur[0].includes(`blur(${valueOf(M07.params.blurPx)}px)`), `${label}: backdrop blur on the hover card only (${d.blur.join('; ') || 'none'})`);
     verdict(d.bent.length === 0 && l.bent.length === 0, `${label}: no skew, rotation, scale or perspective on a text-bearing element or its ancestors in the overlay (translations only)${d.bent.length ? `: ${d.bent.slice(0, 3).join('; ')}` : ''}`);
     verdict(d.reduced && l.reduced && d.moving.length === 0 && l.moving.length === 0, `${label}: under reduced motion no overlay element or frame pseudo-element keeps a transition${d.moving.length ? `: ${d.moving.slice(0, 5).join('; ')}` : ''}`);
-    verdict(d.numbers['hud-t'] === `${valueOf(M07.params.hoverMs)}ms` && d.numbers['chip-lift'] === `${valueOf(M07.params.chipLiftPx)}px` && f.chip.hot && near(f.chip.hot, dark.hudNeon) && Math.abs(f.chip.hot.a - valueOf(M07.params.hotRim)) < 0.011
+    gated(d.numbers['hud-t'] === `${valueOf(M07.params.hoverMs)}ms` && d.numbers['chip-lift'] === `${valueOf(M07.params.chipLiftPx)}px` && f.chip.hot && near(f.chip.hot, dark.hudNeon) && Math.abs(f.chip.hot.a - valueOf(M07.params.hotRim)) < 0.011
       && f.reset.hot && near(f.reset.hot, dark.hudNeon) && d.cardMax === '280px',
       `${label}: hover timing ${d.numbers['hud-t']}, chip lift ${d.numbers['chip-lift']}, hot rim hudNeon at ${f.chip.hot?.a.toFixed(2)}, card max width ${d.cardMax}: as before`);
     const glow = (d.word.shadow.match(/[\d.]+(?=\))/g) ?? []).map(Number);
-    verdict(glow.length === 2 && Math.abs(glow[0] - 0.8 * valueOf(M07.params.wordGlow)) < 0.011 && Math.abs(glow[1] - 0.55 * valueOf(M07.params.wordGlow)) < 0.011, `${label}: the galaxy word's glow is ${valueOf(M07.params.wordGlow)} of v1's (alphas ${glow.join(' and ')}; v1 0.8 and 0.55)`);
+    gated(glow.length === 2 && Math.abs(glow[0] - 0.8 * valueOf(M07.params.wordGlow)) < 0.011 && Math.abs(glow[1] - 0.55 * valueOf(M07.params.wordGlow)) < 0.011, `${label}: the galaxy word's glow is ${valueOf(M07.params.wordGlow)} of v1's (alphas ${glow.join(' and ')}; v1 0.8 and 0.55)`);
 
     // ---------- 6. contrast ----------
     const worst = (/** @type {any} */ s) => [...s.text].sort((a, b) => a.ratio - b.ratio)[0];
@@ -312,7 +320,7 @@ export default async function hud({ visit, verdict, frame }) {
     verdict(opened.clean && names.join(' ') === TAB_ORDER.join(' '), `${label}: Tab walks the panel in the order it always did: ${names.join(' > ')}${opened.clean ? '' : `: ${opened.dirt}`}`);
     const neon = hexToSrgb(dark.hudNeon).map((c) => Math.round(c * 255)).join(', ');
     const rings = keys.order.filter((/** @type {any} */ o) => !(o.visible && o.ring.startsWith('solid 2px') && o.ring.includes(`(${neon})`) && parseFloat(o.ring.split(' ').at(-1)) >= 1 && o.clip === 'none')).map((/** @type {any} */ o) => `${o.name} ${o.ring}`);
-    verdict(keys.order.length === TAB_ORDER.length && rings.length === 0, `${label}: every stop shows the focus ring: 2 px solid hudNeon, outside the box, not clipped (light page theme)${rings.length ? `: ${rings.slice(0, 3).join('; ')}` : ''}`);
+    gated(keys.order.length === TAB_ORDER.length && rings.length === 0, `${label}: every stop shows the focus ring: 2 px solid hudNeon, outside the box, not clipped (light page theme)${rings.length ? `: ${rings.slice(0, 3).join('; ')}` : ''}`);
     verdict(keys.on.on && keys.on.underline === 2 && keys.on.word === 'Tier' && keys.legendShown === false && keys.kept === 'Legend',
       `${label}: Enter on a chip focuses its tier (the chip takes its ${keys.on.underline} px underline, the word reads "${keys.on.word}"), Escape clears it, Space on the Legend key closes the legend and the key keeps the focus`);
   }
@@ -336,7 +344,7 @@ export default async function hud({ visit, verdict, frame }) {
     card.shown = await page.evaluate(survey, { overlays: { 'L8.3': OVERLAYS['L8.3'] }, roles: [], anchors: [], backdrop: dark.cyberVoid });
   });
   const tool = hexToSrgb(dark.toolGreenEdge).map((c) => Math.round(c * 255));
-  verdict(opened.clean && !!card && card.fill.join() === tool.join() && /^Tool/.test(card.text), `the hover card of a tool draws its swatch in the star's green, toolGreenEdge (${card?.fill.join(', ')}), in the light page theme too${opened.clean ? '' : `: ${opened.dirt}`}`);
+  gated(opened.clean && !!card && card.fill.join() === tool.join() && /^Tool/.test(card.text), `the hover card of a tool draws its swatch in the star's green, toolGreenEdge (${card?.fill.join(', ')}), in the light page theme too${opened.clean ? '' : `: ${opened.dirt}`}`);
   const rows = card?.shown?.text ?? [];
   verdict(rows.length >= 3 && rows.every((/** @type {any} */ t) => t.ratio >= AA && t.face === 'JetBrains Mono' && t.px >= 11),
     `the shown hover card's text holds ${AA}:1 on its glass, in mono, at 11 px or more: ${rows.map((/** @type {any} */ t) => `${t.what} ${t.px} px ${t.ratio}`).join(', ')}`);
@@ -346,4 +354,5 @@ export default async function hud({ visit, verdict, frame }) {
   const broken = [...shown.radius.map((/** @type {string} */ x) => `radius ${x}`), ...shown.bent.map((/** @type {string} */ x) => `bent ${x}`), ...shown.clipped.map((/** @type {string} */ x) => `clipped ${x}`), ...shown.small.map((/** @type {string} */ x) => `small ${x}`)];
   verdict(rows.length >= 3 && broken.length === 0 && blurOk,
     `the shown hover card's title and rows: no rounded corner, no clip, no skew, rotation, scale or perspective (translations only), and the blur on the card's root alone (${shown.blur.join('; ') || 'none'})${broken.length ? `: ${broken.slice(0, 4).join('; ')}` : ''}`);
+  if (superseded.length) console.log(`  NOTE  ${superseded.length} look row(s) superseded by 39-hud.mjs (ticket 39, D12), not run: ${[...new Set(superseded)].join(' | ')}`);
 }

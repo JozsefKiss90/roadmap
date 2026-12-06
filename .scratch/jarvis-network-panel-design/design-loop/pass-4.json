@@ -1,0 +1,51 @@
+{
+  "feature": "jarvis-network-panel-design",
+  "pass": 4,
+  "scope": "Ticket 39 (spec revision 3, D12, R4): the HUD in the direction frame's language: L2.4 tier-label, L8.3 hover-card, L8.4 legend, L8.5 controls, L8.6 galaxy-word, L8.7 hint, L8.8 panel-header (colours only). L2.5 notes-wedge-label is unchanged: the frame draws it as it already was.",
+  "inputs": {
+    "figmaFileKey": "",
+    "figmaNodes": [],
+    "sceneSpec": "",
+    "commit": "a7043ce plus ticket 39 (the commit that adds this record)",
+    "build": "dist/layout.approve-test.html (node layout/build.mjs --approve <every id>) for the measures and pass-4-*.png; dist/meta.approve-test.html for the side-by-side set (captures/direction-39/, scripts/capture-direction.mjs)",
+    "reference": "direction-s0/rest--panel@2x.png, focus-tool--panel@2x.png, rest--page@2x.png (the design authority, spec D0)",
+    "note": "No Figma: stages 2, 3 and 8 were not run, as in passes 1 to 3."
+  },
+  "stages": {
+    "1 direction": "The direction frame (spec D0) and S0_HUD_CSS (src/look/direction-s0.ts), ported into the real CSS through the hud.* roles (D6, D12).",
+    "2 wireframe": "Not run (no Figma for the prototype).",
+    "3 read": "Not run (no Figma frame). The reference is the direction frame images.",
+    "4 build": "src/look/assets/l2-tier-label.ts, l8-*.ts, src/meta/theme.ts, meta.css, overlays.ts; npm run typecheck and npm test (562/562) pass.",
+    "5 observe": "node ../design-loop/observe.mjs --pass 4 --file dist/layout.approve-test.html: 20 views (rest, hover-card, legend, tier-hover, focus-control; 1440 and 1024; dark and light), 0 console errors. Side-by-side with the frame: captures/direction-39/*--side@2x.png.",
+    "6 judge": "By the agent against the frame, with the measures below. The Impeccable critique and audit were NOT run as separate Impeccable sessions in this pass: the owner or the lead should run them on captures/direction-39/ before closing the loop.",
+    "7 route": "Findings below; none above minor is open."
+  },
+  "captures": [
+    { "view": "rest", "viewport": "1440x900", "image": "pass-4-rest-1440-dark.png", "reference": "../direction-s0/rest--panel@2x.png" },
+    { "view": "legend", "viewport": "1440x900", "image": "pass-4-legend-1440-dark@2x.png", "reference": "../direction-s0/rest--panel@2x.png" },
+    { "view": "rest, side by side", "viewport": "1440x900", "image": "../prototype/captures/direction-39/dark--high--rest--side@2x.png", "reference": "right half of the image" },
+    { "view": "focus-tool, side by side", "viewport": "1440x900", "image": "../prototype/captures/direction-39/dark--high--focus-tool--side@2x.png", "reference": "right half of the image" },
+    { "view": "hover-gem, light, side by side", "viewport": "1440x900", "image": "../prototype/captures/direction-39/light--high--hover-gem--side@2x.png", "reference": "right half of the image" }
+  ],
+  "checks": {
+    "consoleErrors": 0,
+    "contrast": "pass: lowest HUD text 5.62:1 over the void (L2.4 short name, tier hover), 4.33:1 over the brightest star core (pass 3: 5.3 and 4.1)",
+    "smallestText": "11 px everywhere",
+    "check-21/39-hud": "46 pass",
+    "check-meta-15": "36 pass", "check-meta-16": "37 pass"
+  },
+  "findings": [
+    { "id": "F1", "severity": "minor", "owner": "code", "rule": "D0 faithful port: the frame's tier digit is the older hudNumeral gold (#E2BE6A); the ticket and D6 name tier.amber (tierGoldEdge #FFC94A), so the digit is a touch brighter and warmer than the frame image", "evidence": "captures/direction-39/dark--high--rest--side@2x.png against direction-s0/rest--panel@2x.png", "status": "accepted", "acceptedBy": "the ticket's checklist (tier.amber); the owner may rule otherwise" },
+    { "id": "F2", "severity": "minor", "owner": "code", "rule": "R4: the frame's header is the page's dark violet; the ruling recolours it to hud.glass and hud.edge, so it is cooler and darker than the frame image", "evidence": "pass-4-rest-1440-dark.png", "status": "accepted", "acceptedBy": "ruling R4 (owner, 2026-12-06)" },
+    { "id": "F3", "severity": "minor", "owner": "code", "rule": "Open item since pass 1: at 1440 px the hint and the galaxy word overlap the T3 chip (467 and 491 px2, pass 3 534 and 722); the frame shows the same overlap", "evidence": "pass-4-measures.json overlaps", "status": "open" },
+    { "id": "F4", "severity": "minor", "owner": "code", "rule": "The legend's 'Tier, its wedge' now shows the dial block and stack cube (L5.4), not a wedge; the text is the semantic name and was left", "evidence": "pass-4-legend-1440-dark@2x.png", "status": "open" }
+  ],
+  "designed": [
+    "[designed: 39] hover card and legend: the chips' ice glass, 45 % hud.edge rim and 6 px clipped corner, no brackets (the frame shows neither open)",
+    "[designed: 39] hot rim, focused chip tint and underline, and the focus ring in hud.neon (the pale ice) instead of cyan",
+    "[designed: 39] the 2D swatches (hover card, legend without WebGL) quote the new forms: voxel square, crystal, wire octahedron, folded tile, hollow retired cube, four attention corners, active tile ring, idle tile",
+    "[designed: 39] the header keeps the page's roles in the light page theme (only the in-panel HUD is dark in both)",
+    "[designed: 39] the tier code is kept as visually hidden text, so the chip's accessible name is unchanged"
+  ],
+  "exit": { "openAboveMinor": 0, "passesLeft": 0 }
+}
