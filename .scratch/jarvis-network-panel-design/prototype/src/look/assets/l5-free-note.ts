@@ -49,6 +49,8 @@ export default defineAssetLook({
     /** The bob (form.ts BOB, BOB_PERIOD): unchanged. */
     bob: g(0.03),
     bobPeriod: g(3.2),
+    /** The reveal (L9.3): a mark grows from this share of its size to all of it, eased (kit/reveal.ts). */
+    revealFloor: g(0.3),
   },
   fixed: {
     kit: 'look.lines',

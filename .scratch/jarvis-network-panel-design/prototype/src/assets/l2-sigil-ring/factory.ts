@@ -58,7 +58,8 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   const blocks: { bar: (typeof bars)[number]; k: number; a: number }[] = bars.flatMap((bar) => bar.angles.map((a, k) => ({ bar, k, a })));
   const set = voxels('sigil-ring:dial-blocks', blocks.map((b) => ({ at: polar(b.a, r, 0), size, colour: 0, yaw: -b.a })));
   set.mesh.layers.set(look.layers.base);
-  const outline = new GroupOutline(look, 'sigil-ring:outline', { widthPx: valueOf(P.outline.widthPx), alpha: valueOf(P.outline.alpha), haloAlpha: valueOf(P.outline.haloAlpha) }, false);
+  const outline = new GroupOutline(look, 'sigil-ring:outline', { widthPx: valueOf(P.outline.widthPx), alpha: valueOf(P.outline.alpha), haloAlpha: valueOf(P.outline.haloAlpha),
+    haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower) }, false);
   group.add(set.mesh, outline.holder);
 
   const voxelOf = (b: (typeof blocks)[number]): Voxel => {

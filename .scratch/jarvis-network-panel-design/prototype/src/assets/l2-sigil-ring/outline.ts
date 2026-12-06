@@ -15,6 +15,10 @@ export interface OutlineStyle {
   widthPx: number;
   alpha: number;
   haloAlpha: number;
+  /** The kit ink's vector-line settings, from the calling asset's look: halo width, coverage filter, encoded alpha lift. */
+  haloScale: number;
+  filterPx: number;
+  encodedAlphaPower: number;
 }
 
 export class GroupOutline {
@@ -56,7 +60,7 @@ export class GroupOutline {
     const line = this.look.lines.create({
       name: this.name, coreName: `${this.name}:core`, haloName: `${this.name}:halo`,
       positions, styles: Array.from({ length: count }, () => ({ widthPx: s.widthPx, alpha: s.alpha, haloAlpha: s.haloAlpha, capped: false })),
-      haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: this.look.layers.base,
+      haloScale: s.haloScale, filterPx: s.filterPx, encodedAlphaPower: s.encodedAlphaPower, layer: this.look.layers.base,
     });
     if (this.bloom) for (const o of [line.core, line.halo]) o.layers.enable(this.look.layers.bloom);
     line.setColour(this.colour, this.emission);

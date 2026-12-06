@@ -69,7 +69,7 @@ export const createTierIcon: AssetFactory<TierIconProps> = (props, look) => {
     const made = look.lines.create({
       name, coreName: `${name}:core`, haloName: `${name}:halo`, positions,
       styles: Array.from({ length: positions.length / 6 }, () => ({ widthPx: style.widthPx.value, alpha: style.alpha.value, haloAlpha: 0, capped: false })),
-      haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+      haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower), layer: look.layers.base,
     });
     made.halo.visible = false; // no halo in a 24 px icon
     return made;

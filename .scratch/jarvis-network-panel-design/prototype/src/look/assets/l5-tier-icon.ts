@@ -40,6 +40,10 @@ export default defineAssetLook({
     dimShare: p(0.45, 0.3, 0.6),
     /** The ease, seconds (L2.1's settle time). */
     settleS: g(0.35),
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
   },
   fixed: {
     kit: 'voxel (one instanced call for both) and two vector lines (one per outline colour, halos never drawn)',

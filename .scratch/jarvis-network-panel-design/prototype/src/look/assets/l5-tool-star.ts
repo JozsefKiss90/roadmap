@@ -30,6 +30,12 @@ export default defineAssetLook({
     unrelatedAlpha: g(0.3),
     unrelatedOutline: g(0.4),
     unrelatedHeight: g(0.65),
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
+    /** The reveal (L9.3): a mark grows from this share of its size to all of it, eased (kit/reveal.ts). */
+    revealFloor: g(0.3),
   },
   fixed: {
     /** One instanced box for every tool, the pick target; one line object per outline colour group. */

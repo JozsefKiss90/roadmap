@@ -44,6 +44,10 @@ export default defineAssetLook({
     outlineGain: p(1.25, 1, 1.5),
     /** [designed: 34] The pick band round each half bar (two pick targets a tier, as v2's glyphs), world units across the ring. */
     pickDepth: g(0.24),
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
   },
   fixed: {
     kit: 'voxel (src/assets/kit/voxel.ts): every block of every bar in one instanced draw call; the outlines one vector line (two draws)',

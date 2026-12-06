@@ -26,6 +26,7 @@ import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/tim
 import { valueOf } from '../../look/index.ts';
 import type { LookAuthor, PeakSpec, SegmentStyle } from '../../look/index.ts';
 import own from '../../look/assets/l5-free-note.ts';
+import { reveal } from '../kit/reveal.ts';
 import { BOB, BOB_PERIOD, bobHeight, noteStyle, noteTileSegments } from './form.ts';
 
 /** One free note: its place in the notes wedge and its y-spread. */
@@ -52,7 +53,6 @@ const HALF = valueOf(L.halfSize), FOLD = valueOf(L.fold), HIGHLIGHT = valueOf(L.
 /** Segments a note: five outline edges, then the fold's two. */
 const OUTLINE = 5, PER = 7;
 
-const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const seedOf = (id: string) => {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -133,7 +133,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
       const level = legendView.level === 2 ? 2 : legendView.level === 1 ? 1 : 0;
       dimmed[i] = level > 0 ? 1 : 0;
       share[i] = level === 2 ? valueOf(L.dim) : level === 1 ? valueOf(L.recede) : 1;
-      const k = revealK > 0 ? (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK)) : 0;
+      const k = revealK > 0 ? (on ? HIGHLIGHT : 1) * reveal(revealK, valueOf(L.revealFloor)) : 0;
       const at = polar(note.a, note.r, STAR_Y + note.spread + bob[i]!);
       centre[i] = at;
       const style = noteStyle(on, level, L);

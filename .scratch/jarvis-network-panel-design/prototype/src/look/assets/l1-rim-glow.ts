@@ -6,7 +6,7 @@
  * focused) is designed here [designed: 34].
  */
 import { defineAssetLook } from '../materials.ts';
-import { p } from '../param.ts';
+import { g, p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l1-rim-glow',
@@ -31,6 +31,15 @@ export default defineAssetLook({
      */
     litGain: p(1.4, 1.15, 1.7),
     outlineGain: p(1.6, 1, 1.8),
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
+    /**
+     * The stack spacing [S0] (`tierStacks`): a column steps along the arc by `columnGap` cube edges
+     * over the inner halo's world radius plus `columnPad` (world units); a row rises `rowGap` cube edges.
+     */
+    stack: { columnGap: g(1.08), columnPad: g(0.2), rowGap: g(1.04) },
   },
   fixed: {
     kit: 'voxel (src/assets/kit/voxel.ts): every cube of every stack in one instanced draw call; the outlines one vector line (two draws)',

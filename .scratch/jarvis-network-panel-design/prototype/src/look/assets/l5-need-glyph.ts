@@ -15,7 +15,7 @@
  * - Light theme, low tier: the same lines (the scene is identical in both themes; D6).
  */
 import { defineAssetLook } from '../materials.ts';
-import { p } from '../param.ts';
+import { g, p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l5-need-glyph',
@@ -52,6 +52,8 @@ export default defineAssetLook({
     filterPx: p(1),
     /** The alpha lift on an sRGB-encoded target (as every vector line). */
     encodedAlphaPower: p(0.7),
+    /** The reveal (L9.3): a mark grows from this share of its size to all of it, eased (kit/reveal.ts). */
+    revealFloor: g(0.3),
   },
   fixed: {
     kit: 'look.lines',

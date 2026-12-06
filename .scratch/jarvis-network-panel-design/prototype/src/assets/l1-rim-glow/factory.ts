@@ -58,7 +58,8 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
   const set = voxels('rim-glow:tier-stacks', Array.from({ length: Math.max(1, next) }, () => ({ at: [0, 0, 0], size: 0, colour: 0 })));
   set.mesh.count = next;
   set.mesh.layers.set(look.layers.base);
-  const outline = new GroupOutline(look, 'rim-glow:outline', { widthPx: valueOf(P.outline.widthPx), alpha: valueOf(P.outline.alpha), haloAlpha: valueOf(P.outline.haloAlpha) }, false);
+  const outline = new GroupOutline(look, 'rim-glow:outline', { widthPx: valueOf(P.outline.widthPx), alpha: valueOf(P.outline.alpha), haloAlpha: valueOf(P.outline.haloAlpha),
+    haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower) }, false);
   group.add(set.mesh, outline.holder);
 
   const cubesOf = (s: (typeof stacks)[number]): Voxel[] => stackCubes(s.count, s.mid, size).map((c) => ({ at: c.at, size, colour: 0, yaw: c.yaw }));

@@ -7,7 +7,7 @@
  * (±0.25 px, ±0.1 alpha). The focused band, which the frame does not show, is `[designed: 35]`.
  */
 import { defineAssetLook } from '../materials.ts';
-import { p } from '../param.ts';
+import { g, p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l4-constellation-arc',
@@ -27,6 +27,10 @@ export default defineAssetLook({
      * as v1 brightened the band: arcs and ticks at these alphas.
      */
     focused: { arcAlpha: p(0.6, 0.4, 0.8), tickAlpha: p(0.85, 0.6, 1) },
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
   },
   fixed: {
     blending: 'normal',

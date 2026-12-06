@@ -42,7 +42,7 @@ export const createConstellationArc: AssetFactory<ConstellationArcProps> = (prop
     name: 'constellation-arcs', coreName: 'core', haloName: 'halo',
     positions: ink.positions.length ? ink.positions : [0, 0, 0, 0, 0, 0],
     styles: ink.styles.length ? ink.styles : [{ widthPx: 1, alpha: 0, haloAlpha: 0, capped: false }],
-    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+    haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
   });
   const rest = ink.styles.map((s) => ({ ...s }));
   const group = new THREE.Group();

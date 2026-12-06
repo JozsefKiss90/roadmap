@@ -180,7 +180,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     name, coreName: 'core', haloName: 'halo',
     positions: ink.positions.length ? ink.positions : [0, 0, 0, 0, 0, 0],
     styles: ink.styles.length ? ink.styles : [{ widthPx: 1, alpha: 0, haloAlpha: 0, capped: false }],
-    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+    haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
   });
   const edgesLit = line('crystals:edges', litInk), edgesUnlit = line('crystals:edges-unlit', unlitInk);
   const restLit = litInk.styles.map((s) => ({ ...s })), restUnlit = unlitInk.styles.map((s) => ({ ...s }));
@@ -200,7 +200,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const glint = LINES.create({
     name: 'crystals:glint', coreName: 'core', haloName: 'halo',
     positions: [0, 0, 0, 0, 1, 0], styles: [{ widthPx: G.widthPx.value * widthScale, alpha: G.alpha.value, haloAlpha: G.haloAlpha.value, capped: true }],
-    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: look.layers.base,
+    haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
   });
   const glintPivot = new THREE.Group();
   glintPivot.name = 'crystals:glint';

@@ -41,6 +41,7 @@ import raisedLook from '../../look/assets/l6-raised.ts';
 import cataloguedLook from '../../look/assets/l6-catalogued.ts';
 import faintLook from '../../look/assets/l6-faint.ts';
 import retiredLook from '../../look/assets/l6-retired.ts';
+import { ease, reveal } from '../kit/reveal.ts';
 import { shadedCube } from '../kit/voxel.ts';
 import { keepHueFor } from '../l6-liveness/keep-hue.ts';
 import { STAR_RADIUS, starForm, starHeight, type StarForm, type StarStatus } from './form.ts';
@@ -170,7 +171,7 @@ const voxelFragment = /* glsl */ `
   }
 `;
 
-export const ease = (k: number) => 1 - Math.pow(1 - k, 3);
+export { ease };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 const ENTRY_LOOK = { 'L5.1': starLook, 'L6.1': implementedLook, 'L6.2': raisedLook, 'L6.3': cataloguedLook, 'L6.4': faintLook, 'L6.5': retiredLook } as const;
@@ -287,18 +288,19 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
 
   // ---- the three lines, one colour group each ----
   const lines: LiveLine[] = [];
+  const ink = { haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower) };
   const line = (made: LiveLine) => { lines.push(made); group.add(made.line.halo, made.line.core); return made; };
   const outline = parts.has('stars') ? line(liveLine({
     name: 'tool-star:outline', capacity: n * 12, colour: colour(implementedLook.colours.edge), emission: valueOf(IMPLEMENTED.outlineEmission),
-    widthPx: valueOf(IMPLEMENTED.outlineWidthPx), alpha: valueOf(IMPLEMENTED.outlineAlpha), haloAlpha: valueOf(IMPLEMENTED.outlineHalo), bloomLayer: look.layers.bloom,
+    widthPx: valueOf(IMPLEMENTED.outlineWidthPx), alpha: valueOf(IMPLEMENTED.outlineAlpha), haloAlpha: valueOf(IMPLEMENTED.outlineHalo), bloomLayer: look.layers.bloom, ...ink,
   })) : null;
   const stems = parts.has('pillars') ? line(liveLine({
     name: 'tool-star:stems', capacity: n, colour: colour(raisedLook.colours.stem), emission: 1,
-    widthPx: valueOf(RAISED.stemWidthPx), alpha: valueOf(RAISED.stemAlpha), haloAlpha: valueOf(RAISED.stemHalo),
+    widthPx: valueOf(RAISED.stemWidthPx), alpha: valueOf(RAISED.stemAlpha), haloAlpha: valueOf(RAISED.stemHalo), ...ink,
   })) : null;
   const retired = parts.has('strikes') ? line(liveLine({
     name: 'tool-star:retired', capacity: n * 12, colour: colour(retiredLook.colours.outline), emission: valueOf(RETIRED.outlineEmission),
-    widthPx: valueOf(RETIRED.outlineWidthPx), alpha: valueOf(RETIRED.outlineAlpha), haloAlpha: valueOf(RETIRED.outlineHalo),
+    widthPx: valueOf(RETIRED.outlineWidthPx), alpha: valueOf(RETIRED.outlineAlpha), haloAlpha: valueOf(RETIRED.outlineHalo), ...ink,
   })) : null;
 
   const entry: StarEntry = props.entry ?? (parts.size === 1 && parts.has('pillars') ? 'L6.2' : parts.size === 1 && parts.has('strikes') ? 'L6.5' : 'L5.1');
@@ -352,7 +354,7 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const dim = LEGEND_FADE[legendView.level];
       const on = state.hover === star.id || state.focus === star.id || legendView.lit;
       const authority = gain ? 1 + gain * ((star.authority ?? 0.5) - 0.5) : 1;
-      const size = form.size * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
+      const size = form.size * authority * (on ? HIGHLIGHT : 1) * fade[i]! * reveal(igniteK, valueOf(P.revealFloor));
       // under a focus, tools outside its neighbourhood dim and sink
       const dimTarget = related && !related.has(star.id) ? 1 : 0;
       if (dimOf[i]! < 0 || reduced) dimOf[i] = dimTarget;

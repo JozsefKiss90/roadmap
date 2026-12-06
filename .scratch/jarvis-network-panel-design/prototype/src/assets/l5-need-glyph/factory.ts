@@ -31,6 +31,7 @@ import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/tim
 import { valueOf } from '../../look/index.ts';
 import type { LookAuthor, PeakSpec, SegmentStyle } from '../../look/index.ts';
 import own from '../../look/assets/l5-need-glyph.ts';
+import { reveal } from '../kit/reveal.ts';
 import { FILL_S, needCoreSegments, needStyle, octahedronSegments, type Segment } from './form.ts';
 
 /** One need on the disc: its layout angle and radius and its y-spread; `served` when no scene state says. */
@@ -67,7 +68,6 @@ const HIGHLIGHT = valueOf(L.highlight);
 /** Segments a need: the octahedron's 12 edges, then the core's three axes. */
 const WIRE = 12, CORE = 3, PER = WIRE + CORE;
 
-const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 
 export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   const group = new THREE.Group();
@@ -155,7 +155,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
       const on = state.hover === need.id || state.focus === need.id || legendView.lit;
       const level = legendView.level === 2 ? 2 : legendView.level === 1 ? 1 : 0;
       dimmed[i] = level > 0 ? 1 : 0;
-      const k = revealK > 0 ? (on ? HIGHLIGHT : 1) * (0.3 + 0.7 * ease(revealK)) : 0;
+      const k = revealK > 0 ? (on ? HIGHLIGHT : 1) * reveal(revealK, valueOf(L.revealFloor)) : 0;
       share[i] = level === 2 ? valueOf(L.dim) : level === 1 ? valueOf(L.recede) : 1;
       const style = needStyle(fill[i]!, on, level, L);
       const shown = k > 0 ? 1 : 0;

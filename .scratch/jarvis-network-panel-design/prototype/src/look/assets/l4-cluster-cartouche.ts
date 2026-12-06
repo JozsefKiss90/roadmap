@@ -80,6 +80,10 @@ export default defineAssetLook({
      * was instant there).
      */
     pulse: { trace: g(0.9), to: p(0.22, 0.15, 0.3), widthPx: p(1.25, 1, 1.5), alpha: p(0.9, 0.6, 1) },
+    /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
+    haloScale: g(3),
+    filterPx: g(1),
+    encodedAlphaPower: g(0.7),
   },
   fixed: {
     blending: 'normal',

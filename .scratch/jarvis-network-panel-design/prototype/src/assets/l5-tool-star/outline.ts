@@ -32,6 +32,10 @@ export interface LiveLineOptions {
   widthPx: number;
   alpha: number;
   haloAlpha: number;
+  /** The kit ink's vector-line settings, from the calling asset's look: halo width, coverage filter, encoded alpha lift. */
+  haloScale: number;
+  filterPx: number;
+  encodedAlphaPower: number;
   /** Also on this layer (the bloom layer), or none. */
   bloomLayer?: number;
 }
@@ -42,7 +46,7 @@ export function liveLine(options: LiveLineOptions): LiveLine {
   const line = LINES.create({
     name: options.name, coreName: 'core', haloName: 'halo',
     positions: new Array(capacity * 6).fill(0), styles: new Array(capacity).fill(style),
-    haloScale: 3, filterPx: 1, encodedAlphaPower: 0.7, layer: 0,
+    haloScale: options.haloScale, filterPx: options.filterPx, encodedAlphaPower: options.encodedAlphaPower, layer: 0,
   });
   line.setColour(options.colour, options.emission);
   for (const o of [line.core, line.halo]) {
