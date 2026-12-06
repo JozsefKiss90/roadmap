@@ -41,6 +41,7 @@ const STATES = [
   { name: 'rest', fragment: '' },
   { name: 'focus-tool', fragment: 'focus=tool:autoresearch' },
   { name: 'hover-gem', fragment: '', hover: GEM },
+  { name: 'focus-implemented', fragment: 'focus=tool:gas-town' },
 ];
 
 const argv = process.argv.slice(2);

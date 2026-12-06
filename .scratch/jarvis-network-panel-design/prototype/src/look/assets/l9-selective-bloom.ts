@@ -3,10 +3,11 @@
  * Each is what the effect draws with today, beside the value the spec proposes and the range it
  * may be tuned in.
  *
- * The effect (src/effects/l9-selective-bloom/effect.ts, v2, in review) draws with the proposed values,
- * so the restyled assets are judged under the redesign's post chain; the post step (D17, step 10) tunes
- * them in their ranges once the bloom's members are final. `today` is v1's value, which look.bloom
- * still holds (src/look/assets.test.ts).
+ * The effect (src/effects/l9-selective-bloom/effect.ts, v3, in review) draws with these values. Ticket 40
+ * (spec revision 3, D5, S5) retuned them against the direction frame: the frame's voxels, crystal
+ * edges and liveness marks read crisp, with no visible halo, so intensity and the blur radius sit at
+ * the bottom of their ranges and the threshold at the top. The members still bloom (D5), faintly.
+ * `today` is v1's value, which look.bloom still holds (src/look/assets.test.ts).
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, tuned } from '../param.ts';
@@ -17,16 +18,16 @@ export default defineAssetLook({
   family: null,
   colours: {},
   params: {
-    /** Bloom intensity: look.bloom.intensity today. */
-    intensity: tuned(1.6, 0.9, 0.6, 1.2),
-    /** The luminance threshold: look.bloom.threshold today. */
-    threshold: tuned(0.5, 0.62, 0.5, 0.75),
+    /** Bloom intensity: look.bloom.intensity today; the range's floor since ticket 40 (the frame shows no halo). */
+    intensity: tuned(1.6, 0.6, 0.6, 1.2),
+    /** The luminance threshold: look.bloom.threshold today; the range's top since ticket 40, so only the lit members' brightest faces feed the blur. */
+    threshold: tuned(0.5, 0.75, 0.5, 0.75),
     /** The threshold's smoothing: look.bloom.smoothing today. */
     smoothing: tuned(0.15, 0.08, 0.05, 0.15),
     /** The bloom source's size over the frame's: kept at a half; 1.0 only if the frame budget allows. */
     sourceScale: tuned(0.5, 0.5, 0.5, 1.0),
-    /** The mipmap blur's radius. D13 writes "default" for today: postprocessing 6.39's is 0.85. */
-    blurRadius: tuned(0.85, 0.45, 0.3, 0.6),
+    /** The mipmap blur's radius. D13 writes "default" for today: postprocessing 6.39's is 0.85. The range's floor since ticket 40: a tight glow, no spread halo. */
+    blurRadius: tuned(0.85, 0.3, 0.3, 0.6),
     /** The mipmap blur's levels: postprocessing's default, which D13 leaves as it is. */
     blurLevels: g(8),
     /** The composer's multisampling on WebGL2 (src/meta/effects.ts), which both L9 effects draw through: fixed. */

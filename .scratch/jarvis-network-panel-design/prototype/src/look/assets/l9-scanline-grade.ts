@@ -3,8 +3,9 @@
  * Each is what the effect draws with today, beside the value the spec proposes and the range it
  * may be tuned in. The keys are GRADE's own (src/effects/l9-scanline-grade/effect.ts).
  *
- * The effect (v2, in review) draws with the proposed values: its GRADE reads them from here. `today`
- * is v1's value. The redesign's post step (D17, step 10) tunes them in their ranges.
+ * The effect (v3, in review) draws with these values: its GRADE reads them from here. `today` is v1's
+ * value. Ticket 40 (spec revision 3, D5) set the scanlines to 0; the fringe and the vignette stay
+ * at their proposed values, which the frame does not contradict (its corners are as dark).
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, tuned } from '../param.ts';
@@ -15,8 +16,8 @@ export default defineAssetLook({
   family: null,
   colours: {},
   params: {
-    /** Scanline darkening at the middle of a line. */
-    scan: tuned(0.045, 0.03, 0, 0.045),
+    /** Scanline darkening at the middle of a line: 0, spec revision 3 D5 ("scanlines stay at 0"; ticket 40). */
+    scan: tuned(0.045, 0, 0, 0.045),
     /** Device pixels from one scanline to the next: fixed. */
     period: g(3),
     /** The chromatic fringe's channel offset at the corners, in UV units. */
