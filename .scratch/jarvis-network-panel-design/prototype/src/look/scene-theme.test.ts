@@ -15,6 +15,8 @@ import type { MetaData } from '../meta/context.ts';
 import { look } from './index.ts';
 
 const ctx = metaContext(mock as unknown as MetaData);
+/** Every code and carried code of the composition: the test-only approval that draws each by its real factory. */
+const ALL = COMPOSITION.flatMap((entry) => [entry.code, ...(entry.carries ?? [])]);
 
 /** The look, counting the colours read per theme; `sceneTheme` as given. */
 function recording(sceneTheme: Theme): { look: SharedLook; asked: Record<Theme, number> } {
@@ -31,7 +33,9 @@ test('the composition builds every part in the scene theme, in the light page th
     const seen = recording(look.sceneTheme);
     const parts = composeScene(ctx, seen.look, { theme: page });
     assert.equal(parts.length, COMPOSITION.length);
-    assert.ok(seen.asked.dark > 100, `${page} page: ${seen.asked.dark} colours read in the dark theme`);
+    // How many colours the default composition reads depends on how many assets are in review (drawn
+    // as stand-ins); the count is held on the real factories in the last test.
+    assert.ok(seen.asked.dark > 0, `${page} page: ${seen.asked.dark} colours read in the dark theme`);
     assert.equal(seen.asked.light, 0, `${page} page: no colour is read in the light theme`);
     for (const part of parts) part.handle.dispose();
   }
@@ -39,16 +43,17 @@ test('the composition builds every part in the scene theme, in the light page th
 
 test('it is the look\'s one rule that decides: a look whose scene theme is light builds a light scene on a dark page', () => {
   const seen = recording('light');
-  const parts = composeScene(ctx, seen.look, { theme: 'dark' });
-  assert.ok(seen.asked.light > 100);
+  const parts = composeScene(ctx, seen.look, { theme: 'dark', approve: ALL });
+  assert.ok(seen.asked.light > 100, `${seen.asked.light} colours read in the light theme`);
   assert.equal(seen.asked.dark, 0);
   for (const part of parts) part.handle.dispose();
 });
 
 test('the same holds with every asset drawn by its real factory (the test-only approval)', () => {
   const seen = recording(look.sceneTheme);
-  const parts = composeScene(ctx, seen.look, { theme: 'light', approve: COMPOSITION.flatMap((entry) => [entry.code, ...(entry.carries ?? [])]) });
+  const parts = composeScene(ctx, seen.look, { theme: 'light', approve: ALL });
   assert.ok(parts.every((part) => part.mode === 'real'));
+  assert.ok(seen.asked.dark > 100, `${seen.asked.dark} colours read in the dark theme`);
   assert.equal(seen.asked.light, 0);
   for (const part of parts) part.handle.dispose();
 });
