@@ -8,8 +8,9 @@
  * - The wireframe (M02): a few long curved lines, fixed in world space, computed per fragment from
  *   the direction of the sphere point the fragment shows. Family A is a handful of latitude-like
  *   arcs about a tilted pole, unevenly spaced by a seeded hash; family B a few meridian-like curves
- *   converging toward a point below the horizon (the look file says in which convention), which
- *   fade out near both of their ends so they never meet in a burst of rays. At most ten curves,
+ *   converging toward a point below and behind the disc (D8; the look file says in which
+ *   convention). The horizon fade has them gone before they reach that point, so they never meet
+ *   in view, and the half of each through the point's antipode fades. At most ten curves,
  *   written out one by one when the shader is built: no loop, no texture, no second object. Each is
  *   a line of constant width in CSS pixels (its distance measured in framebuffer pixels from the
  *   field's own gradient), drawn as one union per family, so a crossing is never brighter than its
@@ -47,8 +48,18 @@ const direction = (azimuth: number, elevation: number): THREE.Vector3 => {
 };
 /** Family A's pole: the world up axis leaned by the tilt toward the pole's azimuth. */
 const POLE = direction(PL.poleAzimuthDegrees.value, 90 - W.poleTiltDegrees.value);
-/** Family B's convergence point. */
-const POINT = direction(W.convergeAzimuthDegrees.value, W.convergeElevationDegrees.value);
+/**
+ * A unit direction in three.js's Spherical convention (THREE.Vector3.setFromSphericalCoords, the
+ * convention the panel's own camera orbit uses): azimuth 0 points along +z and turns toward +x.
+ * D8's convergence point is read in it, which puts azimuth 200 on the far side of the disc from the
+ * rest camera (which sits at azimuth 0, on +z): "below and behind the disc", as D8 words it.
+ */
+const sphericalDirection = (azimuth: number, elevation: number): THREE.Vector3 => {
+  const a = rad(azimuth), e = rad(elevation);
+  return new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+};
+/** Family B's convergence point: below and beyond the disc as the rest camera sees it (D8). */
+const POINT = sphericalDirection(W.convergeAzimuthDegrees.value, W.convergeElevationDegrees.value);
 const vec3 = (v: THREE.Vector3): string => `vec3(${f(v.x)}, ${f(v.y)}, ${f(v.z)})`;
 
 /** One curve of the wireframe, as the shader evaluates it. */
@@ -90,7 +101,6 @@ function fragmentShader(curves: readonly WireCurve[]): string {
   const each = curves.map((curve) => (curve.family === 'arc'
     ? `    px = lookArcPx(w, WIRE_POLE, ${f(curve.offset)}); arcSecond = min(arcSecond, max(arcNearest, px)); arcNearest = min(arcNearest, px);`
     : `    px = lookMeridianPx(w, WIRE_POINT, ${f(curve.angle)}, ${f(curve.bend)}); merSecond = min(merSecond, max(merNearest, px)); merNearest = min(merNearest, px);`)).join('\n');
-  const cosNear = Math.cos(rad(PL.convergeFadeNearDegrees.value)), cosFar = Math.cos(rad(PL.convergeFadeFarDegrees.value));
   return /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uHorizon;
@@ -141,16 +151,16 @@ function fragmentShader(curves: readonly WireCurve[]): string {
     vec3 w = vec3(ct * dir.x + st * dir.z, dir.y, ct * dir.z - st * dir.x);
     float arcNearest = 1e6, arcSecond = 1e6, merNearest = 1e6, merSecond = 1e6, px;
 ${each}
-    // the meridians fade out near both ends, so they converge toward the point and never meet
-    float ends = 1.0 - smoothstep(${f(cosFar)}, ${f(cosNear)}, abs(dot(w, WIRE_POINT)));
+    // a meridian's great circle passes through the point's antipode too: that half fades (glsl.ts lookMeridianPx)
+    float ends = smoothstep(${f(PL.antipodeFadeFrom.value)}, ${f(PL.antipodeFadeTo.value)}, dot(w, WIRE_POINT));
     float core = ${f(W.widthPx.value)} * uPixel, soft = ${f(W.featherPx.value)} * uPixel;
     float line = max(lookLinePx(arcNearest, core, soft), lookLinePx(merNearest, core, soft) * ends);
     // two curves of either family within the crossing distance (a faded meridian counts as far as it shows)
     float near2 = ${f(W.crossingPx.value)} * uPixel;
     float crossing = max(1.0 - smoothstep(uPixel, near2, arcSecond),
       max(1.0 - smoothstep(uPixel, near2, max(arcNearest, merNearest)), 1.0 - smoothstep(uPixel, near2, merSecond)) * ends);
-    float fade = smoothstep(${f(DV.horizonFrom.value)}, ${f(DV.horizonTo.value)}, dir.y)
-      * (1.0 - ${f(DV.discFade.value)} * smoothstep(${f(DV.discFrom.value)}, ${f(DV.discTo.value)}, dot(view, normalize(-from))))
+    float fade = smoothstep(${f(W.horizonFrom.value)}, ${f(DV.horizonTo.value)}, dir.y)
+      * (1.0 - ${f(W.discFade.value)} * smoothstep(${f(DV.discFrom.value)}, ${f(DV.discTo.value)}, dot(view, -from * inversesqrt(max(dot(from, from), 1e-8)))))
       * (1.0 - smoothstep(${f(W.zenithFrom.value)}, ${f(W.zenithTo.value)}, dir.y));
     col = mix(col, mix(uWire, uWireHot, crossing * uHotShare), line * fade * uWireAlpha * uReveal);
 
@@ -261,8 +271,11 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
         crossingHotShare: uniforms.uHotShare.value,
         crossingLift: W.crossingLift.value,
         lineFeatherPx: W.featherPx.value,
-        meridianEndFadeNearDegrees: PL.convergeFadeNearDegrees.value,
-        meridianEndFadeFarDegrees: PL.convergeFadeFarDegrees.value,
+        convergePointX: POINT.x,
+        convergePointY: POINT.y,
+        convergePointZ: POINT.z,
+        antipodeFadeFrom: PL.antipodeFadeFrom.value,
+        antipodeFadeTo: PL.antipodeFadeTo.value,
         turn: uniforms.uTurn.value,
         reveal: uniforms.uReveal.value,
       },

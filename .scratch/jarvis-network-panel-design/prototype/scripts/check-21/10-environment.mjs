@@ -20,10 +20,15 @@
  *                 share x capAlpha x Y(toolGreenFaint)
  *             where Y is the linear relative luminance of the palette colour D8 names for the faint
  *             catalogued star, capAlpha is D8's 0.4 (that colour over black at alpha 0.4), and share
- *             is the asset's luminanceCap (D8's range 0.25 to 0.5). It is read at five cameras: the
- *             rest camera, the controls' two polar limits (1.2 rad, the shallowest, where the void
- *             under a line is lightest, and 0.18 rad, top-down), each reached by dragging the panel
- *             as a person does, and the rest camera and the 1.2 limit again at DPR 2.
+ *             is the asset's luminanceCap, which must be 0.4: the share D14's Accept cell and D12
+ *             rank 6 name (D8's own range is 0.25 to 0.5). It is read at ten cameras, each reached by
+ *             dragging the panel as a person does: the rest camera; the shallow polar limit (1.2
+ *             rad, where the void under a line is lightest) at azimuths 0, 0.8, -0.8, 1.57, 3.14 and
+ *             -1.57; the camera facing the convergence point (polar 0.957, azimuth 0.35) and the one
+ *             facing away from it (0.957, 2.8); the top-down limit (0.18 rad); and the rest camera
+ *             and the 1.2 limit again at DPR 2. The renderer string is printed with the figures, and
+ *             a NOTE is printed where the margin under the cap is under 10%, since the figures move
+ *             a little from one renderer to another.
  *
  *   lift      What the lines themselves add. The same render with the wireframe switched off
  *             through the asset's test seam (probe().showWire(false)): the void alone. At rest the
@@ -59,14 +64,21 @@ const RESERVED = ['statusIdle', 'statusActive', 'statusAttention'];
 const RESERVED_DE = 15;
 /**
  * At rest the wireframe must lift the brightest pixel of the void by at least this much linear
- * luminance: about a third of what it adds in this build (0.0048 at rest), and well above what the
- * readback's rounding can make (one 8-bit step of the void's colour is under 0.0003 there).
+ * luminance: under half of what it adds in this build (0.0039 at rest on SwiftShader), and well above
+ * what the readback's rounding can make (one 8-bit step of the void's colour is under 0.0003 there).
  */
 const LIFT_FLOOR = 0.0015;
 /** The cameras the measured cap is read at: the rest camera and the controls' polar limits (rad), and the DPR. */
 const CAMERAS = [
   { name: 'rest', polar: null, azimuth: 0, scale: 1 },
   { name: 'polar 1.2 (shallow limit)', polar: 1.2, azimuth: 0, scale: 1 },
+  { name: 'polar 1.2 at azimuth 0.8', polar: 1.2, azimuth: 0.8, scale: 1 },
+  { name: 'polar 1.2 at azimuth -0.8', polar: 1.2, azimuth: -0.8, scale: 1 },
+  { name: 'polar 1.2 at azimuth 1.57', polar: 1.2, azimuth: 1.57, scale: 1 },
+  { name: 'polar 1.2 at azimuth 3.14', polar: 1.2, azimuth: 3.14, scale: 1 },
+  { name: 'polar 1.2 at azimuth -1.57', polar: 1.2, azimuth: -1.57, scale: 1 },
+  { name: 'facing the convergence point (0.957, 0.35)', polar: 0.957, azimuth: 0.35, scale: 1 },
+  { name: 'facing away from it (0.957, 2.8)', polar: 0.957, azimuth: 2.8, scale: 1 },
   { name: 'polar 0.18 (top-down limit)', polar: 0.18, azimuth: 0, scale: 1 },
   { name: 'rest at DPR 2', polar: null, azimuth: 0, scale: 2 },
   { name: 'polar 1.2 at DPR 2', polar: 1.2, azimuth: 0, scale: 2 },
@@ -112,6 +124,13 @@ const measureWire = (/** @type {import('playwright').Page} */ page) => page.eval
   }
 });
 const hexOf = (/** @type {string} */ key) => PALETTE[SCENE_THEME][key];
+/** The WebGL renderer string of the page's browser, recorded with the measured figures. */
+const rendererOf = () => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return 'no WebGL 2';
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+};
 
 /** Everything this section reads of the five assets, in one evaluate. */
 const read = (/** @type {import('playwright').Page} */ page) => page.evaluate((codes) => Object.fromEntries(codes.map((code) => [code, {
@@ -120,6 +139,7 @@ const read = (/** @type {import('playwright').Page} */ page) => page.evaluate((c
   drawn: window.metaPanel.drawn(code),
   print: window.metaPanel.fingerprint(code),
   probe: window.metaPanel.probe(code),
+  camera: window.metaPanel.state().camera,
 }])), CODES);
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
@@ -181,13 +201,25 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     verdict(glow.index <= glowMax && inRange(voidLook.params.void.glow, glow.alpha), `D12 rank 7: the void glow's index ${fixed(glow.index)} is at most ${glowMax} (voidGlow, emission ${glow.emission}, share ${glow.alpha} in 0.08 to 0.25)`);
 
     const share = W.luminanceCap.value, faint = MATERIALS.M02.references.cap;
+    verdict(share === 0.4 && inRange(W.luminanceCap), `the measured cap uses the share D14 L0.1 and D12 rank 6 name: luminanceCap ${share} (D8's range ${W.luminanceCap.min} to ${W.luminanceCap.max})`);
+    // D8: family B converges toward a point below and behind the disc, as the rest camera sees it
+    {
+      const point = [look.facts.convergePointX, look.facts.convergePointY, look.facts.convergePointZ], cam = rest['L0.1'].camera;
+      const toCamera = [Math.sin(cam.polar) * Math.sin(cam.azimuth), Math.cos(cam.polar), Math.sin(cam.polar) * Math.cos(cam.azimuth)];
+      const facing = -(point[0] * toCamera[0] + point[1] * toCamera[1] + point[2] * toCamera[2]);
+      verdict(point[1] < 0 && facing > 0.5,
+        `D8: the meridians converge toward a point below the horizon (elevation ${fixed(Math.asin(point[1]) * 180 / Math.PI, 1)} degrees) on the far side of the disc from the rest camera (cosine ${fixed(facing, 3)} between the point and the rest camera's view toward the disc), and the half through its antipode fades (dot ${look.facts.antipodeFadeFrom} to ${look.facts.antipodeFadeTo})`);
+    }
     const yFaint = luminance(hexOf(faint));
     const shown = share * W.capAlpha.value * yFaint;
     const ownShare = 0.4 * W.capAlpha.value * yFaint;
+    /** @type {string | null} */ let renderer = null;
+    let worst = 0;
     for (const camera of CAMERAS) {
       /** @type {any} */ let got = null;
       /** @type {any} */ let at = null;
       const opened2 = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
+        if (!renderer) renderer = await page.evaluate(rendererOf);
         at = camera.polar === null ? await page.evaluate(() => window.metaPanel.state().camera) : await orbitTo(page, camera.polar, camera.azimuth);
         await frame(page);
         got = await measureWire(page);
@@ -197,12 +229,16 @@ export default async function environment({ visit, verdict, frame, baseline }) {
       const reached = camera.polar === null || Math.abs(at.polar - camera.polar) < 0.02;
       verdict(opened2.clean && reached && inRange(W.luminanceCap) && m.max <= shown && m.max > 0,
         `D8's cap, measured at ${camera.name} (polar ${fixed(at.polar, 3)}, azimuth ${fixed(at.azimuth, 3)}, ${m.width} x ${m.height} device px, ${m.path} path): the brightest pixel of the void drawn alone, lines included, has luminance ${fixed(m.max, 5)}, at most ${share} x ${W.capAlpha.value} x Y(${faint}) = ${fixed(shown, 5)}${opened2.clean ? '' : `: ${opened2.dirt}`}`);
+      worst = Math.max(worst, m.max);
+      if (m.max > 0.9 * shown) console.log(`  NOTE  at ${camera.name} the margin under the cap is ${fixed(100 * (1 - m.max / shown), 1)}%, under 10% (renderer: ${renderer})`);
       console.log(`  NOTE  at ${camera.name} the void alone peaks at ${fixed(got.voidOnly.max, 5)}; the lines lift the peak by ${fixed(lift, 5)} (D12's own share, 0.4 x ${W.capAlpha.value} x Y(${faint}), is ${fixed(ownShare, 5)})`);
       if (camera.name === 'rest') {
         verdict(lift >= LIFT_FLOOR,
           `the wireframe is there: at rest it lifts the void's brightest pixel by ${fixed(lift, 5)} (from ${fixed(got.voidOnly.max, 5)} with the lines switched off to ${fixed(m.max, 5)}), at least ${LIFT_FLOOR}`);
       }
     }
+
+    console.log(`  NOTE  the brightest pixel over all ${CAMERAS.length} cameras is ${fixed(worst, 5)} against the cap ${fixed(shown, 5)}: a margin of ${fixed(100 * (1 - worst / shown), 1)}%, measured on ${renderer}`);
 
     const u = drawn.objects[0].uniforms, after = later['L0.1'].drawn.objects[0].uniforms;
     verdict(drawn.objects[0].name === 'void-backdrop:sphere' && u.uReveal === 1 && u.uDetail === 1 && look.facts.reveal === u.uReveal,
@@ -225,9 +261,12 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     const allowed = { low: look.peakIndex * (P.gain.min / P.gain.value), high: look.peakIndex * (P.gain.max / P.gain.value) };
     verdict(inRange(P.gain) && look.facts.gain === P.gain.value && look.peak.alpha === Math.min(1, P.shellBrightness.near.value * P.gain.value) && look.facts.twinkle === 0,
       `its brightness gain is ${P.gain.value}, inside D14's ${P.gain.min} to ${P.gain.max}; its brightest star is drawn at alpha ${fixed(look.peak.alpha, 3)}, index ${fixed(look.peakIndex)} (the range allows ${fixed(allowed.low)} to ${fixed(allowed.high)})`);
-    console.log(look.peakIndex <= max
-      ? `  PASS  D12 rank 7: the starfield's index ${fixed(look.peakIndex)} is at most ${max}`
-      : `  GAP   D12 rank 7 asks the starfield for an index of at most ${max}; inside D14's gain range the least is ${fixed(allowed.low)} (this build: ${fixed(look.peakIndex)}, ${fixed(look.peakIndex / max, 1)} times the ceiling). ${max} would need a gain of ${fixed(P.gain.value * (max / look.peakIndex), 3)}. Reported, not failed: the parameter range wins (the lead's rule).`);
+    const crest = look.states.starfieldTwinklePeak;
+    verdict(look.states.starfield.index === look.peakIndex && crest.index >= look.peakIndex && crest.alpha === Math.min(1, look.peak.alpha * look.facts.twinkleCrest),
+      `it also reports its brightest star at the full-motion twinkle's crest: alpha ${fixed(crest.alpha, 3)} (x ${fixed(look.facts.twinkleCrest, 3)} of rest), index ${fixed(crest.index)}`);
+    console.log(crest.index <= max
+      ? `  PASS  D12 rank 7: the starfield's index ${fixed(crest.index)} at the twinkle's crest is at most ${max}`
+      : `  GAP   D12 rank 7 asks the starfield for an index of at most ${max}; its brightest star reaches ${fixed(crest.index)} at the full-motion twinkle's crest (${fixed(crest.index / max, 1)} times the ceiling; ${fixed(look.peakIndex)} at rest, ${fixed(look.peakIndex / max, 1)} times). Inside D14's gain range the least at rest is ${fixed(allowed.low)}; ${max} at the crest would need a gain of ${fixed(P.gain.value * (max / crest.index), 3)}. Reported, not failed: the parameter range wins (the lead's rule).`);
   }
 
   // ---------- L0.3: three veils where they were, and D14's ceiling ----------

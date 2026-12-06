@@ -9,6 +9,10 @@
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p, tuned } from '../param.ts';
+import type { Param } from '../param.ts';
+
+/** A value the builder chose where the spec names no number: no range, flagged `chosen: true` (a local marker until the look core has one). */
+const chosen = (value: number): Param & { readonly chosen: true } => Object.freeze({ ...p(value), chosen: true as const });
 
 export default defineAssetLook({
   id: 'l0-nebula-veils',
@@ -25,9 +29,9 @@ export default defineAssetLook({
     /**
      * How far the deep veil's colour goes from cyberVoidViolet toward cyberWire, in linear light:
      * whole cyberVoidViolet changed the page by at most one 8-bit step, where the cyberWire veils
-     * give two or three. The builder's choice (D14 names the two colours, not a mix): one value, no range.
+     * give two or three. The builder's choice (D14 names the two colours, not a mix): chosen(), no range.
      */
-    deepMix: p(0.7),
+    deepMix: chosen(0.7),
     /** D13 and D14: peak alpha 0.12 -> 0.035, in 0.02 to 0.05. */
     alpha: tuned(0.12, 0.05, 0.02, 0.05),
     /** The colour is drawn at 0.8 to 1.4 times its own strength, by the noise: today's. */

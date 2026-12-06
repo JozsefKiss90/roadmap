@@ -120,10 +120,10 @@ const vertexShader = /* glsl */ `
   void main() {
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     float rate = 0.6 + aPhase * 1.9;
-    float twinkle = 1.0 + uTwinkle * (0.35 + 0.3 * (1.0 - aMag)) * sin(uTime * rate + aPhase * 6.2831853);
+    float twinkle = 1.0 + uTwinkle * (${f(P.twinkleDepth.base.value)} + ${f(P.twinkleDepth.byDimness.value)} * (1.0 - aMag)) * sin(uTime * rate + aPhase * 6.2831853);
     gl_PointSize = uSize * uScale * (0.55 + 2.2 * aMag);
     vColour = aTint < 0.5 ? uWhite : uTint;
-    vAlpha = clamp((0.38 + 0.62 * aMag) * twinkle * uBrightness, 0.0, 1.0);
+    vAlpha = clamp((${f(P.magnitudeAlpha.base.value)} + ${f(P.magnitudeAlpha.byMag.value)} * aMag) * twinkle * uBrightness, 0.0, 1.0);
   }
 `;
 
@@ -208,6 +208,13 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
 
   // The brightest star a shown shell can hold: magnitude 1, whose alpha is the shell's brightness
   // times the gain (the shader clamps it at 1), at the sprite's centre. At rest: the twinkle adds to it.
+  // The twinkle's crest under full motion, as a factor on the brightest star's alpha: the most, over every
+  // magnitude, of (alpha by magnitude) x (1 + twinkle depth), relative to magnitude 1 at rest.
+  const twinkleCrest = Math.max(...Array.from({ length: 101 }, (_, i) => {
+    const m = i / 100;
+    return (P.magnitudeAlpha.base.value + P.magnitudeAlpha.byMag.value * m)
+      * (1 + valueOf(P.twinkle) * (P.twinkleDepth.base.value + P.twinkleDepth.byDimness.value * (1 - m)));
+  })) / (P.magnitudeAlpha.base.value + P.magnitudeAlpha.byMag.value);
   attachLook(group, (): LookAuthor => {
     const shown = parts.filter((part) => part.points.visible);
     const brightest = Math.max(0, ...shown.map((part) => part.spec.brightness)) * gain;
@@ -216,6 +223,11 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
       theme,
       colours: own.colours,
       peak: { role: 'the brightest star of the shells shown', colour: own.colours.star, emission: P.emission.value, alpha: Math.min(1, brightest) },
+      states: {
+        // at rest (no twinkle, as under reduced motion), and the most any star reaches with the full-motion twinkle at its crest
+        starfield: { role: 'the brightest star of the shells shown, at rest', colour: own.colours.star, emission: P.emission.value, alpha: Math.min(1, brightest) },
+        starfieldTwinklePeak: { role: 'the brightest star of the shells shown, at the twinkle crest under full motion', colour: own.colours.star, emission: P.emission.value, alpha: Math.min(1, brightest * twinkleCrest) },
+      },
       facts: {
         shells: shown.length,
         points: shown.reduce((sum, part) => sum + part.spec.count, 0),
@@ -225,6 +237,7 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
         tinted: parts.reduce((sum, part) => sum + part.tinted, 0),
         magenta: parts.reduce((sum, part) => sum + part.magenta, 0),
         twinkle: twinkle.value,
+        twinkleCrest,
       },
     };
   });

@@ -10,30 +10,45 @@
  * - `void` and `wire`: the values D6, D8 and D14 give, with the spec's range where it gives one
  *   (p(value, min, max)), or the spec's single value (p(value)), or today's value (g(value)).
  * - `placement`: the builder's own choices where D8 names no number (where the pole leans, the
- *   arcs' band, the meridians' fan and bow, the fade near the convergence point). Single values,
- *   no range: no reader should take them for the spec's.
- * - `deviation`: two of D8's attenuations, whose literal numbers the build does not use (below).
- *   Single values, no range, awaiting a ruling.
+ *   arcs' band, the meridians' fan and bow, the antipode fade). Marked with chosen() below: a
+ *   Param with no range and the flag `chosen: true`, so no reader takes one for the spec's [P].
+ * - `deviation`: two of D8's attenuation numbers that the build does not use (below), also
+ *   chosen(), awaiting a ruling.
  *
- * WHY D8'S FADE NUMBERS ARE NOT USED. D8 writes the horizon fade smoothstep(-0.55, 0.1, d.y) and the
- * disc fade 1 - 0.85 * smoothstep(0.55, 0.95, dot(d, disc)). The panel's camera always looks DOWN at
- * the disc (polar angle 0.18 to 1.2 rad, a vertical field of view of 30 degrees): at rest every
- * direction on screen has d.y between -0.38 and -0.87 and lies within 24 degrees of the disc's
- * centre (a dot of 0.92 or more). With D8's numbers the two fades multiply to 0.03 or less
- * everywhere in the panel at rest, so no line shows at any alpha in the permitted range (measured:
- * the void alone, 0.0028, is all that L0.1 then draws at rest). The fades are kept, each doing what
- * D8 says it is for, with the numbers in `deviation`; the zenith fade is D8's unchanged.
+ * WHY TWO OF D8'S FADE NUMBERS ARE NOT USED. D8 writes the horizon fade smoothstep(-0.55, 0.1, d.y)
+ * and the disc fade 1 - 0.85 * smoothstep(0.55, 0.95, dot(d, disc)). The panel's camera always looks
+ * DOWN at the disc's centre (polar angle 0.18 to 1.2 rad, a vertical field of view of 30 to 33
+ * degrees). Every direction on screen therefore lies within about 24 degrees of the direction to the
+ * disc's centre (a dot of 0.91 or more), so D8's disc fade holds every line at 0.15 to 0.17 of its
+ * alpha everywhere on screen, at every camera the controls allow. At rest every direction on screen
+ * also has d.y between -0.39 and -0.80, so D8's horizon fade gives at most 0.15 at the top of the
+ * frame. Together they leave at most 0.03: no line shows at rest at any alpha in the permitted
+ * range. (Measured with D8's numbers and alpha 0.18, SwiftShader: the lines lift the void's
+ * brightest pixel by 0.00026 at rest, 0.00036 at polar 1.2 and 0 facing the convergence point,
+ * about one 8-bit step; with these numbers, 0.0039, 0.0035 and 0.0040.) The build keeps each fade
+ * doing what D8 says it is for, and keeps D8's numbers where it can: the horizon fade starts at
+ * D8's -0.55 (so the lines are gone before they reach the convergence point, at d.y -0.57: they
+ * converge TOWARD it and never meet in view) and is whole by the `deviation` value -0.4, not D8's
+ * 0.1; the disc fade keeps D8's share 0.85 over a cone of 4.4 to 17 degrees about the disc's centre
+ * (`deviation`), not 18 to 57. The zenith fade is D8's unchanged.
  *
- * THE CONVERGENCE POINT'S CONVENTION. Azimuth 200, elevation -35 is read in the layout's convention
- * (glsl.ts lookDirection: azimuth 0 looks down -z, the rest camera's own view, turning toward +x).
- * The point is then below the horizon on the far side of the viewer: at rest the meridians the
- * camera sees are the half that sweeps up and away beyond the disc toward the point's antipode, a
- * vanishing direction above the top of the frame. Read in three.js's Spherical convention instead,
- * the same numbers put the point near the middle of the rest view, under the disc, where every
- * meridian would leave the disc's hub as a ray: the "second network" the lead ruled out.
+ * THE CONVERGENCE POINT'S CONVENTION. Azimuth 200, elevation -35 is read in three.js's Spherical
+ * convention (Vector3.setFromSphericalCoords, the convention of the panel's own camera orbit:
+ * azimuth 0 points along +z, where the rest camera sits, and turns toward +x). The point is then
+ * below the horizon on the far side of the disc from the rest camera: "below and behind the disc",
+ * D8's words. (glsl.ts lookDirection's convention, azimuth 0 looking down -z, would put the same
+ * numbers behind the viewer.) A meridian's great circle runs on through the point's antipode; that
+ * half fades by dot(d, point), as glsl.ts lookMeridianPx says.
  */
 import { defineAssetLook } from '../materials.ts';
 import { emit, g, p, tuned } from '../param.ts';
+import type { Param } from '../param.ts';
+
+/**
+ * A value the builder chose where the spec names no number: a Param with no range (so the asset
+ * test holds it like any other) and `chosen: true`. A local marker until the look core has one.
+ */
+const chosen = (value: number): Param & { readonly chosen: true } => Object.freeze({ ...p(value), chosen: true as const });
 
 export default defineAssetLook({
   id: 'l0-void-backdrop',
@@ -71,11 +86,11 @@ export default defineAssetLook({
     },
     wire: {
       /** D6 M02: line alpha 0.18 in 0.08 to 0.28. */
-      alpha: p(0.22, 0.08, 0.28),
+      alpha: p(0.18, 0.08, 0.28),
       /** D6 M02: "faint x 1". */
       emission: emit('faint', p(1)),
       /** D8: a 1.0 CSS px core (0.75 to 1.5) and a 1.5 px smooth falloff. */
-      widthPx: p(1.25, 0.75, 1.5),
+      widthPx: p(1.5, 0.75, 1.5),
       featherPx: p(1.5),
       /** D8 family A: latitude-like arcs about a pole tilted from the world up axis. */
       arcs: p(5, 3, 7),
@@ -88,9 +103,17 @@ export default defineAssetLook({
       convergeElevationDegrees: p(-35),
       /** D8: no more than this many curves in all. */
       maxCurves: p(10),
-      /** D8: two curves within this many px lift toward wireHot; the lift is at most this factor in linear luminance. */
+      /**
+       * D8: two curves within this many px lift toward wireHot, "at most 1.5x" in linear luminance,
+       * so the lift's range is 1 to 1.5. 1.25: at 1.5 the crossings set the measured peak and held
+       * the line alpha near 0.15; at 1.25 the line keeps D8's default alpha 0.18 under the cap.
+       */
       crossingPx: p(3),
-      crossingLift: p(1.5),
+      crossingLift: p(1.25, 1, 1.5),
+      /** D8: the horizon fade smoothstep(-0.55, 0.1, d.y) starts here (its end is under `deviation`). */
+      horizonFrom: p(-0.55),
+      /** D8: the disc fade's share, 1 - 0.85 * smoothstep(...) (its edges are under `deviation`). */
+      discFade: p(0.85),
       /** D8: the zenith fade 1 - smoothstep(0.6, 1.0, d.y). */
       zenithFrom: p(0.6),
       zenithTo: p(1.0),
@@ -98,41 +121,38 @@ export default defineAssetLook({
       drift: p(0.01, 0, 0.02),
       /**
        * D8's cap: a wireframe pixel is at most this share of a faint catalogued star, which D8 names
-       * as toolGreenFaint at alpha 0.4 (D8's range 25 to 50%). D12 rank 6 holds the index to 0.4 of
-       * the faint star's separately; the look report and the section assert both.
+       * as toolGreenFaint at alpha 0.4 (D8's range 25 to 50%): 0.4, the share D14's Accept cell and
+       * D12 rank 6 name. The look report (index) and the section (measured pixel) assert both.
        */
-      luminanceCap: p(0.5, 0.25, 0.5),
+      luminanceCap: p(0.4, 0.25, 0.5),
       capAlpha: g(0.4),
     },
     /** The builder's placement choices (see the header): D8 names no number for any of them. */
     placement: {
       /** Which way family A's pole leans: an azimuth in degrees, in the layout's convention. */
-      poleAzimuthDegrees: p(118),
+      poleAzimuthDegrees: chosen(118),
       /** The arcs' sine-latitudes about that pole lie between these two; the seed spaces them unevenly. */
-      arcFrom: p(-0.92),
-      arcTo: p(0.3),
+      arcFrom: chosen(-0.92),
+      arcTo: chosen(0.3),
       /** The meridians' planes fan between these two turns about the point, in degrees; the seed spaces them. */
-      fanFromDegrees: p(-75),
-      fanToDegrees: p(-25),
+      fanFromDegrees: chosen(-75),
+      fanToDegrees: chosen(-25),
       /** How far a meridian bows sideways at most (glsl.ts lookMeridianPx `bend`), either way. */
-      bend: p(0.3),
+      bend: chosen(0.45),
       /**
-       * The meridians fade out near both of their ends (the point and its antipode), so they sweep
-       * TOWARD the point and never meet in a burst of rays: gone within `near` degrees of an end,
-       * whole beyond `far`. It is not one of D8's attenuations; it keeps D8's "converging toward".
+       * A meridian's great circle runs on through the point's antipode: that half fades out, by
+       * dot(direction, point) from `from` (gone) to `to` (whole), as glsl.ts lookMeridianPx says.
        */
-      convergeFadeNearDegrees: p(25),
-      convergeFadeFarDegrees: p(50),
+      antipodeFadeFrom: chosen(0),
+      antipodeFadeTo: chosen(0.35),
     },
-    /** D8's horizon and disc fades as the build draws them, NOT D8's numbers (see the header). */
+    /** The two D8 fade numbers the build does not use (see the header). */
     deviation: {
-      /** The horizon fade smoothstep(from, to, d.y). D8 writes -0.55 and 0.1. */
-      horizonFrom: p(-0.97),
-      horizonTo: p(-0.3),
-      /** The disc fade 1 - share * smoothstep(from, to, dot(view, toward the disc's centre)). D8 writes 0.85 (kept), 0.55 and 0.95. */
-      discFade: p(0.85),
-      discFrom: p(0.955),
-      discTo: p(0.997),
+      /** The horizon fade smoothstep(wire.horizonFrom, to, d.y) is whole here. D8 writes 0.1. */
+      horizonTo: chosen(-0.4),
+      /** The disc fade 1 - wire.discFade * smoothstep(from, to, dot(view, toward the disc's centre)). D8 writes 0.55 and 0.95. */
+      discFrom: chosen(0.955),
+      discTo: chosen(0.997),
     },
   },
   fixed: {

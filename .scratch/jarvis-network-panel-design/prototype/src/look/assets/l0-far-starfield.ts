@@ -12,6 +12,10 @@
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p, tuned } from '../param.ts';
+import type { Param } from '../param.ts';
+
+/** A value the builder chose where the spec names no number: no range, flagged `chosen: true` (a local marker until the look core has one). */
+const chosen = (value: number): Param & { readonly chosen: true } => Object.freeze({ ...p(value), chosen: true as const });
 
 export default defineAssetLook({
   id: 'l0-far-starfield',
@@ -32,6 +36,13 @@ export default defineAssetLook({
     gain: p(0.4, 0.4, 0.7),
     /** D14: twinkle amplitude x0.5. */
     twinkle: tuned(1, 0.5),
+    /**
+     * Today's twinkle depth: a star's alpha swings by twinkle x (base + byDimness x (1 - magnitude)),
+     * so the dimmest stars swing most. Read by the shader and by the look report's twinkle peak.
+     */
+    twinkleDepth: { base: g(0.35), byDimness: g(0.3) },
+    /** Today's alpha by magnitude, before the twinkle and the shell's brightness: base + byMag x magnitude. */
+    magnitudeAlpha: { base: g(0.38), byMag: g(0.62) },
     /** The colour is drawn as it is: no emissive scale. */
     emission: g(1),
     /** Each shell's brightness before the gain, far to near: today's. */
@@ -44,9 +55,9 @@ export default defineAssetLook({
      * Pinpoints, not glints: the shared sprite's alpha is masked to a round core in the shader, whole
      * inside `from` and gone beyond `to` (fractions of the sprite's radius), which takes off the
      * four-point spikes; the texture and the point size are unchanged, and the centre, where the peak
-     * is read, is untouched. The builder's choice (D14 asks for "pinpoints"): single values, no range.
+     * is read, is untouched. The builder's choice (D14 asks for "pinpoints"): chosen(), no range.
      */
-    roundCore: { from: p(0.2), to: p(0.55) },
+    roundCore: { from: chosen(0.2), to: chosen(0.55) },
   },
   fixed: {
     /** The tint is per-point data drawn from the same seeded stream as today: one draw per star, so no position moves. */
