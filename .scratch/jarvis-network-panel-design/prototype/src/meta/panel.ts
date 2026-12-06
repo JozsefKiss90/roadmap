@@ -289,8 +289,8 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     }
     const state = metaState();
     for (const part of parts) { part.handle.update(dt, state); fx.received(part.record.code, state.tier); }
-    // an asset mid-transient (the L8.1 snap) asks for frames through its group's userData.busy()
-    if (parts.some((p) => (p.handle.group.userData.busy as (() => boolean) | undefined)?.())) busy = true;
+    // an asset mid-transient (the L8.1 snap, the L1.4 and L2.3 tier light settling) asks for frames through its handle's busy()
+    if (parts.some((p) => p.handle.busy?.())) busy = true;
     fx.render(dt);
     if (revealT0 === -2) { revealT0 = revealStart = performance.now(); revealMs = 0; }
     placeOverlay();

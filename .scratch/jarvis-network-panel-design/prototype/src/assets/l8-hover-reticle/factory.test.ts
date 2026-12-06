@@ -49,12 +49,12 @@ test('the reticle snaps in 120 ms under full motion, and at once under reduced m
   r.update(0.1, { reduced: false, tier: 'high', hover: 'star' }); // a stale first dt does not count
   assert.equal(probe().snap, 0);
   assert.equal(probe().halfPx, HALF_PX.tool * SNAP_FROM);
-  assert.equal(r.group.userData.busy(), true);
+  assert.equal(r.busy?.(), true);
   let frames = 0;
   while (probe().snap < 1 && frames < 100) { r.update(dt, { reduced: false, tier: 'high', hover: 'star' }); frames += 1; }
   assert.ok(Math.abs(frames * dt - SNAP_S) <= dt + 1e-9, `${frames} frames`);
   assert.equal(probe().halfPx, HALF_PX.tool);
-  assert.equal(r.group.userData.busy(), false);
+  assert.equal(r.busy?.(), false);
   // to the next element: it slides from the last one
   r.update(dt, { reduced: false, tier: 'high', hover: 'need' });
   assert.deepEqual(probe().at, PLACES.star!.at);

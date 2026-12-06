@@ -26,6 +26,7 @@ import own from '../../look/assets/l2-sigil-ring.ts';
 import { valueOf } from '../../look/param.ts';
 import { voxels, voxelMatrix, type Voxel } from '../kit/voxel.ts';
 import { approach, tierLight, TIER_SETTLE_S, wedgeLook } from '../l2-tier-plate/states.ts';
+import { settleWatch } from '../kit/settle.ts';
 import { dialAngles, implementedOf, litCount, tierTally } from './dial.ts';
 import { GroupOutline } from './outline.ts';
 
@@ -169,21 +170,19 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     };
   });
 
-  // The tier light eases in full motion: while it settles the asset asks the panel for frames (ticket 40;
-  // a panel with no other animated asset stops drawing at rest, which froze the light mid-ease).
-  let settling = false;
-  group.userData.busy = () => settling;
+  // The tier light eases in full motion: while it settles the asset asks the panel for frames (the kit's settle watch).
+  const settle = settleWatch();
 
   return {
     group,
+    busy: settle.busy,
     pick: [pick],
     update(dt: number, state: AssetState) {
       count(state.nodes);
-      settling = false;
+      settle.begin();
       for (const bar of bars) {
         const target = tierLight(wedgeLook(bar.w.id, state, ids));
-        const next = approach(bar.light, target, dt, TIER_SETTLE_S, state.reduced);
-        if (next !== target) settling = true;
+        const next = settle.track(approach(bar.light, target, dt, TIER_SETTLE_S, state.reduced), target);
         if (next === bar.light) continue;
         bar.light = next;
         paint(bar);

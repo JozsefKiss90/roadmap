@@ -24,6 +24,7 @@ import { voxels, voxelMatrix, type Voxel } from '../kit/voxel.ts';
 import { implementedOf, tierTally } from '../l2-sigil-ring/dial.ts';
 import { GroupOutline } from '../l2-sigil-ring/outline.ts';
 import { approach, tierLight, TIER_SETTLE_S, wedgeLook } from '../l2-tier-plate/states.ts';
+import { settleWatch } from '../kit/settle.ts';
 import { stackCubes, STACK_HEIGHT, STACK_R } from './stacks.ts';
 
 export interface RimGlowProps extends AssetProps {
@@ -138,20 +139,18 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
     };
   });
 
-  // The tier light eases in full motion: while it settles the asset asks the panel for frames (ticket 40;
-  // a panel with no other animated asset stops drawing at rest, which froze the light mid-ease).
-  let settling = false;
-  group.userData.busy = () => settling;
+  // The tier light eases in full motion: while it settles the asset asks the panel for frames (the kit's settle watch).
+  const settle = settleWatch();
 
   return {
     group,
+    busy: settle.busy,
     update(dt: number, state: AssetState) {
       count(state.nodes);
-      settling = false;
+      settle.begin();
       for (const s of stacks) {
         const target = tierLight(wedgeLook(s.w.id, state, ids));
-        const light = approach(s.light, target, dt, TIER_SETTLE_S, state.reduced);
-        if (light !== target) settling = true;
+        const light = settle.track(approach(s.light, target, dt, TIER_SETTLE_S, state.reduced), target);
         if (light === s.light) continue;
         s.light = light;
         paint(s);

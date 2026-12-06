@@ -15,7 +15,7 @@
  * - Generic: it reads only `state.hover` and asks the `locate` prop where that id is and what kind it is.
  *
  * Pure three.js, no DOM; colours only through the shared look. `group.userData.probe()` reports what
- * it draws (read through `metaPanel.probe('L8.1')`), and `group.userData.busy()` is true while a snap
+ * it draws (read through `metaPanel.probe('L8.1')`), and the handle's `busy()` is true while a snap
  * is under way, so a page can keep drawing frames.
  */
 import * as THREE from 'three';
@@ -119,7 +119,6 @@ export const createHoverReticle: AssetFactory<HoverReticleProps> = (props, look)
     voxels: mesh.count,
     opacity,
   });
-  group.userData.busy = () => mesh.visible && snap < 1;
 
   const peak: PeakSpec = { role: 'corner voxel', colour: own.colours.voxel, emission: 1, alpha: valueOf(P.opacity) };
   look.report.attach(group, (): LookAuthor => ({
@@ -133,6 +132,7 @@ export const createHoverReticle: AssetFactory<HoverReticleProps> = (props, look)
 
   return {
     group,
+    busy: () => mesh.visible && snap < 1,
     update(dt, state) {
       const next = state.hover ?? null;
       const found = next ? props.locate(next, state.nodes) : null;

@@ -10,6 +10,7 @@ import { pixelCircleEdges } from './pixel.ts';
 import { ringParticles, SIZE_CLASS_THRESHOLDS, sizeClassOf } from './particles.ts';
 import { cubeEdgePoints, FACE_SHADES, faceShades, shadedCube, voxelMatrix, voxels } from './voxel.ts';
 import { Ink } from './ink.ts';
+import { settleWatch } from './settle.ts';
 
 // ---------- crystal ----------
 test('the crystal hull has 13 points (a foot, six lower, five upper, a tip) and is seeded-deterministic', () => {
@@ -136,4 +137,18 @@ test('the kit names no colour: every colour is passed in', () => {
     const offenders = readFileSync(new URL(name, dir), 'utf8').split('\n').filter((line) => literal.test(line.replace(/\/\/.*$/, '')));
     assert.deepEqual(offenders, [], name);
   }
+});
+
+// ---------- settle watch ----------
+test('the settle watch is busy exactly while a light tracked this frame is short of its target', () => {
+  const w = settleWatch();
+  assert.equal(w.busy(), false, 'idle before any frame');
+  w.begin();
+  assert.equal(w.track(0.4, 1), 0.4, 'track returns the value it is given');
+  assert.equal(w.track(0, 0), 0);
+  assert.equal(w.busy(), true, 'one light still easing');
+  w.begin();
+  w.track(1, 1);
+  w.track(0, 0);
+  assert.equal(w.busy(), false, 'every light at its target');
 });

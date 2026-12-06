@@ -46,6 +46,11 @@ export interface AssetHandle {
   setTheme?(theme: Theme): void;
   /** Raycast targets, if the asset is functional. */
   pick?: THREE.Object3D[];
+  /**
+   * True while the asset is mid-transient (L8.1's snap, the tier light settling in L1.4 and L2.3) and
+   * needs the panel to keep drawing frames though it has no motion of its own. Read after update().
+   */
+  busy?(): boolean;
   /** Frees every geometry, material and texture the factory made. Shared-look textures are not the asset's to free. */
   dispose(): void;
 }
