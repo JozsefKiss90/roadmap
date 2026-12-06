@@ -18,7 +18,7 @@
  *   7. swatches   the legend's swatches and the hover card's (a tool, a crystal) are the new scene's colours
  *   8. themes     every HUD text and frame is identical in both page themes
  */
-import { D6_ROLES, PALETTE } from '../../src/look/index.ts';
+import { cssRgb, D6_ROLES, PALETTE } from '../../src/look/index.ts';
 import { HEADER_ROLES, SWATCH_ROLES, hudNumbers } from '../../src/meta/theme.ts';
 import { REGISTRY } from '../../src/registry.ts';
 import { LAYOUT_WIDTH } from '../page.mjs';
@@ -167,8 +167,7 @@ export default async function hud39({ visit, verdict, frame }) {
         rings.push(await page.evaluate(() => { const el = document.activeElement; if (!el?.closest('[data-region=centre] .stagebody')) return null; const cs = getComputedStyle(el); return { visible: el.matches(':focus-visible'), ring: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`, offset: parseFloat(cs.outlineOffset) }; }));
       }
     });
-    const neon = hexOf(role('hud.neon'));
-    const want = `solid 2px rgb(${[neon.r, neon.g, neon.b].map((v) => Math.round(v * 255)).join(', ')})`;
+    const want = `solid 2px ${cssRgb(role('hud.neon'))}`;
     const bad = rings.filter((r) => !r || !r.visible || r.ring !== want || r.offset < 1);
     verdict(tabbed.clean && rings.length === STOPS && bad.length === 0, `${label}: every one of the ${STOPS} Tab stops shows a 2 px solid hud.neon ring outside its box [designed: 39]${bad.length ? `: ${bad.slice(0, 3).map((r) => JSON.stringify(r)).join('; ')}` : ''}`);
   }
@@ -192,10 +191,9 @@ export default async function hud39({ visit, verdict, frame }) {
     await frame(page);
     cards.cluster = await read();
   });
-  const rgb = (/** @type {string} */ hex) => { const h = hexOf(hex); return `rgb(${[h.r, h.g, h.b].map((v) => Math.round(v * 255)).join(', ')})`; };
-  verdict(opened.clean && cards.tool?.fill === rgb(role('voxel.lit')) && cards.tool?.tag === 'rect' && /^Tool/.test(cards.tool.text),
+  verdict(opened.clean && cards.tool?.fill === cssRgb(role('voxel.lit')) && cards.tool?.tag === 'rect' && /^Tool/.test(cards.tool.text),
     `the hover card of a tool draws a voxel swatch in voxel.lit (${cards.tool?.fill}, ${cards.tool?.tag}), in the light page theme too${opened.clean ? '' : `: ${opened.dirt}`}`);
-  verdict(cards.cluster?.fill === rgb(role('crystal.edge')) && /^Cluster/.test(cards.cluster?.text ?? ''),
+  verdict(cards.cluster?.fill === cssRgb(role('crystal.edge')) && /^Cluster/.test(cards.cluster?.text ?? ''),
     `the hover card of a cluster draws its swatch in the crystal's edge, crystal.edge (${cards.cluster?.fill}), no longer the old rose`);
 }
 

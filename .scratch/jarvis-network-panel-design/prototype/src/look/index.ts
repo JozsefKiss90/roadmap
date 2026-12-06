@@ -26,7 +26,7 @@ export { deltaE, lab } from './lab.ts';
 // the cyberspace redesign
 export { BLOOM, EMISSIVE, LAYERS, SCENE_THEME } from './levels.ts';
 export type { EmissiveLevel } from './levels.ts';
-export { cieLightness, hexToLinear, hexToSrgb, hueDistance, inGamut, lighterAtHue, luminance, oklab, oklabLightness, oklch, oklchToHex } from './oklab.ts';
+export { cieLightness, cssRgb, hexToLinear, hexToSrgb, hueDistance, inGamut, lighterAtHue, luminance, oklab, oklabLightness, oklch, oklchToHex } from './oklab.ts';
 export type { Lighter, Oklch } from './oklab.ts';
 export { clampTo, emissionOf, emit, frozen, g, inRange, isParam, isTuned, p, paramProblems, paramsOf, paramTreeProblems, todayOf, tuned, valueOf } from './param.ts';
 export type { Emission, Param, Tuned } from './param.ts';

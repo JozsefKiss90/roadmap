@@ -162,3 +162,8 @@ export function lighterAtHue(hex: string, lift: number): Lighter {
   const lch = { ...face, L };
   return { hex: oklchToHex(lch), lch, lift: cieLightnessOf(lch) - from, clamped };
 }
+
+/** A hex colour as the browser's computed-style string, `rgb(r, g, b)`: for checks that compare against getComputedStyle. */
+export function cssRgb(hex: string): string {
+  return `rgb(${hexToSrgb(hex).map((v) => Math.round(v * 255)).join(', ')})`;
+}
