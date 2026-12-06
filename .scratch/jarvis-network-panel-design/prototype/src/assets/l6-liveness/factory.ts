@@ -1,76 +1,71 @@
 /**
- * The liveness overlays L6.6 in attention, L6.7 active and L6.8 idle. Pure three.js, no React, no DOM.
+ * The liveness marks L6.6 in attention, L6.7 active and L6.8 idle, in the voxel language (spec
+ * revision 3, D10; ticket 36). Pure three.js, no React, no DOM.
  *
- * Each overlay is one InstancedMesh (one draw call) round the stars it marks, and the three differ by
- * form, not only by colour:
+ * Each mark is one InstancedMesh of the kit's shaded cube (one draw call) round the tools it marks,
+ * and the three differ by form, not only by colour (form.ts gives the numbers):
  *
- * - **in attention (L6.6):** four laser-cut corner brackets framing the star, turned to face the
- *   camera, magenta-red. They pulse outward and brighten with a 1.2-second period.
- * - **active (L6.7):** a thin cyan laser ring tilted about the star. It orbits (precesses about the
- *   star's vertical axis) with a 2-second period, a bright head running round it.
- * - **idle (L6.8):** a soft, filled teal halo behind the star, facing the camera. It breathes, in size
- *   and brightness, with a 6-second period.
+ * - **in attention (L6.6):** four small tier.amber cubes beyond the cube's top corners, pulsing out
+ *   and brighter with a 1.2 s period.
+ * - **active (L6.7):** a flat ring of small tile.hot tiles round the cube's middle, orbiting once per
+ *   2 s.
+ * - **idle (L6.8):** one dim tile.base tile beside the cube at its foot, breathing in brightness with
+ *   a 6 s period.
  *
- * Under reduced motion all three hold still: steady brackets, a static ring, a steady halo. Motion is
- * in the shaders (a time uniform), so instance matrices change only with the data.
+ * Under reduced motion all three hold still at rest. The pieces are placed on the CPU each frame
+ * (a few voxels per marked tool).
  *
  * Per the glossary, a liveness applies only to an implemented standing tool: `liveKindOf` is the one
  * gate, and nothing is drawn for a catalogued, retired, hidden or triggered tool whatever its `live`.
  *
  * The meta prototype builds one kind per composition line (`kinds: ['attention']`); an asset page may
- * build all three, and the tool star under them (`withStars`) for context. Each overlay mesh names
- * its elements in `userData.ids`; `group.userData.probe()` reports what is drawn, for tests.
+ * build all three, and the tool voxels under them (`withStars`) for context. Each mark mesh names the
+ * tools it marks in `userData.ids` (one per tool; `userData.piecesPerMark` voxels each), and
+ * `group.userData.probe()` reports what is drawn, for tests.
  *
- * The live legend (ticket 16, legend-match.ts): a mark follows its tool. While a legend entry that
- * does not match the tool is isolated, the mark is left out (the star under it fades); a hovered
- * entry draws every mark as it is. `probe().legend` reports the last frame's reading.
+ * The live legend (legend-match.ts): a mark follows its tool. While a legend entry that does not
+ * match the tool is isolated, the mark is left out; a hovered entry draws every mark as it is.
  *
- * The cyberspace redesign (v2, spec D12 and D14, family M05): each mark's emission and alpha at its
- * D12 index, the brackets with a crisp contour of a fixed width on screen over a nearly solid face,
- * their colour kept to the attention hue above 1 on screen (keep-hue.ts: the excess lifts it toward a
- * lighter tint, so the pulse still shows) while the bloom source takes no more than today's emission, the
- * ring a flat tube as today, the halo's light spread further out from its centre with no rim. Forms, sizes, periods and the gate are as they were.
- * Every number of the look is in src/look/assets/l6-in-attention.ts, l6-active.ts and l6-idle.ts, and
- * each is a scalar uniform of its overlay; `probe().look` reports the marks from those uniforms.
+ * Every number is in src/look/assets/l6-in-attention.ts, l6-active.ts and l6-idle.ts; every colour a
+ * D6 role, painted in the scene theme whatever the page theme (D6, D11).
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetHandle, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { emissionOf, valueOf } from '../../look/index.ts';
-import type { LookAuthor, PaletteName, PassOverride, PeakSpec } from '../../look/index.ts';
+import { valueOf } from '../../look/index.ts';
+import type { LookAuthor, PaletteName, PeakSpec } from '../../look/index.ts';
 import attentionLook from '../../look/assets/l6-in-attention.ts';
 import activeLook from '../../look/assets/l6-active.ts';
 import idleLook from '../../look/assets/l6-idle.ts';
-import { keepHueFor, keepHueGlsl } from './keep-hue.ts';
+import { shadedCube } from '../kit/voxel.ts';
 import { createToolStar, DIM_S, ease, UNRELATED } from '../l5-tool-star/factory.ts';
 import { STAR_RADIUS, starHeight, type StarStatus } from '../l5-tool-star/form.ts';
+import { LIVE_PERIOD, LIVE_PIECES, liveVoxels, type LiveKind } from './form.ts';
 
-export type LiveKind = 'attention' | 'active' | 'idle';
+export type { LiveKind } from './form.ts';
 export type LiveCode = 0 | 1 | 2 | 3;
 
 /** The scene state's live encoding: 1 active, 2 idle, 3 attention. */
 export const LIVE_CODE: Readonly<Record<LiveKind, LiveCode>> = { active: 1, idle: 2, attention: 3 };
 const KIND_OF: Readonly<Record<number, LiveKind>> = { 1: 'active', 2: 'idle', 3: 'attention' };
 
-/** Each overlay's spec: its code, period (seconds), palette colour and world size. */
-export const LIVE_FORM: Readonly<Record<LiveKind, { code: string; period: number; colour: PaletteName; size: number }>> = {
-  attention: { code: attentionLook.code, period: attentionLook.params.period.value, colour: attentionLook.colours.bracket, size: STAR_RADIUS * 2.1 },
-  active: { code: activeLook.code, period: activeLook.params.period.value, colour: activeLook.colours.ring, size: STAR_RADIUS * 2.3 },
-  idle: { code: idleLook.code, period: idleLook.params.period.value, colour: idleLook.colours.halo, size: STAR_RADIUS * 3.0 },
+const LOOKS = { attention: attentionLook, active: activeLook, idle: idleLook } as const;
+const COLOUR_ROLE = { attention: 'corner', active: 'tile', idle: 'tile' } as const;
+
+/** Each mark's spec: its code, period (seconds), palette colour, the size of one piece and how many pieces a tool. */
+export const LIVE_FORM: Readonly<Record<LiveKind, { code: string; period: number; colour: PaletteName; size: number; pieces: number }>> = {
+  attention: { code: attentionLook.code, period: LIVE_PERIOD.attention, colour: attentionLook.colours.corner, size: valueOf(attentionLook.params.size), pieces: LIVE_PIECES.attention },
+  active: { code: activeLook.code, period: LIVE_PERIOD.active, colour: activeLook.colours.tile, size: valueOf(activeLook.params.size), pieces: LIVE_PIECES.active },
+  idle: { code: idleLook.code, period: LIVE_PERIOD.idle, colour: idleLook.colours.tile, size: valueOf(idleLook.params.size), pieces: LIVE_PIECES.idle },
 };
 
-const A = attentionLook.params, R = activeLook.params, H = idleLook.params;
-
-/**
- * Each mark's brightest part as it is drawn at rest (reduced motion), for the look report: its D12
- * row, and the emission and alpha the shaders below draw it with.
- */
+/** Each mark at rest (reduced motion), for the look report. */
 const LIVE_PEAK: Readonly<Record<LiveKind, { row: string; peak: PeakSpec }>> = {
-  attention: { row: 'attentionBrackets', peak: { role: 'bracket contour', colour: attentionLook.colours.bracket, emission: emissionOf(A.rest), alpha: 1 } },
-  active: { row: 'activeRing', peak: { role: 'ring', colour: activeLook.colours.ring, emission: emissionOf(R.rest), alpha: 1 } },
-  idle: { row: 'idleHalo', peak: { role: 'halo centre', colour: idleLook.colours.halo, emission: emissionOf(H.glow), alpha: valueOf(H.alpha) * H.restK.value } },
+  attention: { row: 'attentionBrackets', peak: { role: 'corner voxel', colour: attentionLook.colours.corner, emission: valueOf(attentionLook.params.rest), alpha: 1 } },
+  active: { row: 'activeRing', peak: { role: 'ring tile', colour: activeLook.colours.tile, emission: valueOf(activeLook.params.rest), alpha: 1 } },
+  idle: { row: 'idleHalo', peak: { role: 'idle tile', colour: idleLook.colours.tile, emission: valueOf(idleLook.params.rest), alpha: 1 } },
 };
 
 /** One tool: where the layout places it, whether it is a standing tool, and its defaults for a page. */
@@ -81,18 +76,18 @@ export interface LiveStar {
   spread: number;
   /** A standing tool (presence "standing"); a triggered tool never carries a liveness. */
   standing: boolean;
-  /** The status and liveness when the frame's state names none for this star. */
+  /** The status and liveness when the frame's state names none for this tool. */
   status?: StarStatus;
   live?: LiveCode;
 }
 
 export interface LivenessProps extends AssetProps {
   stars: LiveStar[];
-  /** Which overlays this handle draws, one InstancedMesh each. */
+  /** Which marks this handle draws, one InstancedMesh each. */
   kinds: LiveKind[];
-  /** Also draw the tool star (L5.1, stars only) under the overlays: an asset page's context. */
+  /** Also draw the tool voxels (L5.1, voxels only) under the marks: an asset page's context. */
   withStars?: boolean;
-  /** The focus's neighbourhood (L7.2), so a mark sinks with its star when the star is unrelated to the focus. */
+  /** The focus's neighbourhood (L7.2), so a mark sinks with its tool when the tool is unrelated to the focus. */
   related?: (focus: string) => ReadonlySet<string> | null;
 }
 
@@ -102,174 +97,38 @@ export function liveKindOf(node: Pick<NodeState, 'status' | 'live' | 'hidden'>, 
   return KIND_OF[node.live] ?? null;
 }
 
-/** What is drawn for one star, as `probe()` reports it. */
+/** What is drawn for one tool, as `probe()` reports it. */
 export interface LiveMark {
   id: string;
   kind: LiveKind;
   status: number;
   live: number;
   standing: boolean;
+  /** The tool's cube centre the mark is placed round. */
   at: Vec3;
+  /** One piece's edge, world units. */
   size: number;
+  pieces: number;
 }
 
-// ---- geometry: unit size, scaled per instance ----
-
-/** Four L-shaped corner brackets of a unit square, in the XY plane (turned to face the camera in the shader). */
-function bracketGeometry(): THREE.BufferGeometry {
-  const arm = A.arm.value, w = A.width.value, position: number[] = [], uv: number[] = [];
-  const quad = (x0: number, y0: number, x1: number, y1: number) => {
-    for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]] as const) {
-      position.push(x, y, 0);
-      uv.push((x + 1) / 2, (y + 1) / 2);
-    }
-  };
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      // the horizontal arm and the vertical arm of the corner (sx, sy), meeting at the corner
-      quad(Math.min(sx, sx * (1 - arm)), Math.min(sy, sy * (1 - w)), Math.max(sx, sx * (1 - arm)), Math.max(sy, sy * (1 - w)));
-      quad(Math.min(sx, sx * (1 - w)), Math.min(sy * (1 - w), sy * (1 - arm)), Math.max(sx, sx * (1 - w)), Math.max(sy * (1 - w), sy * (1 - arm)));
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  return g;
-}
-
-const RING_TILT = R.tilt.value; // radians from the vertical: the ring leans well over, so it reads as a ring at the panel's angle
-
-/** A thin unit ring, tilted about X; its uv.x runs once round it. */
-function ringGeometry(): THREE.BufferGeometry {
-  const g = new THREE.TorusGeometry(1, R.tube.value, 6, 72);
-  g.rotateX(RING_TILT);
-  return g;
-}
-
-/** A unit quad in the XY plane (turned to face the camera in the shader). */
-function haloGeometry(): THREE.BufferGeometry {
-  return new THREE.PlaneGeometry(2, 2);
-}
-
-// ---- shaders ----
-
-/** Turns a unit XY shape to face the camera about the instance's centre, at the instance's scale. */
-const billboardVertex = (pulse: string) => /* glsl */ `
-  attribute float aSeed;
-  uniform float uTime;
-  uniform float uMotion;
-  uniform float uPeriod;
-  varying vec2 vUv;
-  varying float vBeat;
+const voxelVertex = /* glsl */ `
+  attribute float aEmit;
+  varying vec3 vShade;
+  varying float vEmit;
   void main() {
-    vUv = uv;
-    mat4 mv = modelViewMatrix * instanceMatrix;
-    float size = length(mv[0].xyz);
-    float beat = 0.5 + 0.5 * sin(6.2831853 * (uTime / uPeriod + aSeed));
-    vBeat = mix(0.5, beat, uMotion);
-    ${pulse}
-    vec4 c = mv * vec4(0.0, 0.0, 0.0, 1.0);
-    c.xy += position.xy * size * grow;
-    gl_Position = projectionMatrix * c;
+    vShade = color;
+    vEmit = aEmit;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   }
 `;
-
-/**
- * The brackets: a crisp contour of a fixed width on screen along every edge of each L, over a face
- * that is part see-through. The L is where max(|x|, |y|) is within `width` of 1 and min(|x|, |y|)
- * within `arm` of 1 (bracketGeometry), so the distance to its nearest edge is exact, and a bracket
- * whose stroke is thinner on screen than two contours is the contour all through, as flat as before.
- */
-const bracketFragment = /* glsl */ `
+const voxelFragment = /* glsl */ `
   uniform vec3 uColour;
-  uniform float uEmit;             // the emission at rest
-  uniform float uPulseLow;         // in motion the emission is uEmit × (low + gain × beat)
-  uniform float uPulseGain;
-  uniform float uMotion;
-  uniform float uArm;              // the L's arm and width, in units of the half-box
-  uniform float uWidth;
-  uniform float uContourPx;        // the contour's core and feather, in CSS pixels
-  uniform float uContourFeatherPx;
-  uniform float uPixelRatio;       // framebuffer pixels per CSS pixel
-  uniform float uFill;             // the face's alpha inside the contour
-  uniform float uHueLift;          // above emission 1 the colour keeps its hue, lifting toward white by at most this
-  uniform float uHueReach;         // as fast as this
-  uniform float uKeepHue;          // 1 on screen, 0 in the bloom source
-  uniform float uBloomEmit;        // the bloom source takes the emission up to this: today's
-  varying vec2 vUv;
-  varying float vBeat;
-  ${keepHueGlsl}
+  uniform float uEmitTest;   // below 0: each piece's own emission; else every piece at this one
+  uniform float uClock;      // the marks' motion time, seconds (0 under reduced motion): the pieces are placed on the CPU from it
+  varying vec3 vShade;
+  varying float vEmit;
   void main() {
-    float k = mix(1.0, uPulseLow + uPulseGain * vBeat, uMotion);
-    vec2 a = abs(vUv * 2.0 - 1.0);
-    float hi = max(a.x, a.y), lo = min(a.x, a.y);
-    float d = min(min(1.0 - hi, hi - (1.0 - uWidth)), lo - (1.0 - uArm));
-    // the billboard is square to the screen, so one unit is the same count of pixels along x and y
-    float unitPerPx = 2.0 * length(vec2(dFdx(vUv.x), dFdy(vUv.x)));
-    float px = max(d, 0.0) / max(unitPerPx, 1e-7);
-    float core = uContourPx * uPixelRatio;
-    float contour = 1.0 - smoothstep(core, core + uContourFeatherPx * uPixelRatio, px);
-    // on screen the colour keeps its hue above 1; the bloom source takes no more than today's emission,
-    // so its halo stands to the stroke as today's did
-    vec3 colour = uColour * mix(min(uEmit, uBloomEmit), uEmit, uKeepHue) * k;
-    gl_FragColor = vec4(mix(colour, keepHue(colour, uHueLift, uHueReach), uKeepHue), max(contour, uFill));
-    #include <colorspace_fragment>
-  }
-`;
-
-const haloFragment = /* glsl */ `
-  uniform vec3 uColour;
-  uniform float uEmit;
-  uniform float uMotion;
-  uniform float uHaloAlpha;   // the alpha at the centre, before k
-  uniform float uHaloRestK;   // k at rest
-  uniform float uBreathLow;   // k in motion: low + gain × beat
-  uniform float uBreathGain;
-  uniform float uFalloff;
-  varying vec2 vUv;
-  varying float vBeat;
-  void main() {
-    float d = length(vUv - 0.5) * 2.0;
-    // (1 − d²)^falloff: the centre at 1, a zero slope at the rim, so the disc has no edge
-    float soft = pow(max(1.0 - d * d, 0.0), uFalloff);  // max: a NaN would smear through the bloom
-    float k = mix(uHaloRestK, uBreathLow + uBreathGain * vBeat, uMotion);
-    float a = soft * uHaloAlpha * k;        // additive (src alpha, one): the colour is scaled by a once
-    gl_FragColor = vec4(uColour * uEmit, a);
-    #include <colorspace_fragment>
-  }
-`;
-
-const ringVertex = /* glsl */ `
-  attribute float aSeed;
-  uniform float uTime;
-  uniform float uMotion;
-  uniform float uPeriod;
-  varying float vAround;
-  void main() {
-    vAround = uv.x;
-    float ang = uMotion * 6.2831853 * (uTime / uPeriod + aSeed);
-    float c = cos(ang), s = sin(ang);
-    mat3 orbit = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(orbit * position, 1.0);
-  }
-`;
-
-/** The ring: a flat tube of the active colour, as today, with its running head. */
-const ringFragment = /* glsl */ `
-  uniform vec3 uColour;
-  uniform float uEmit;     // the emission away from the head
-  uniform float uHeadGain; // the head adds this times its trail to the scale
-  uniform float uTrail;    // the trail's exponent
-  uniform float uTime;
-  uniform float uMotion;
-  uniform float uPeriod;
-  uniform float uDetail;
-  varying float vAround;
-  void main() {
-    float head = fract(vAround - uTime / uPeriod);
-    float trail = pow(1.0 - head, uTrail) * uMotion * uDetail;
-    float k = 1.0 + uHeadGain * trail;
-    gl_FragColor = vec4(uColour * uEmit * k, 1.0);
+    gl_FragColor = vec4(uColour * vShade * (uEmitTest < 0.0 ? vEmit : uEmitTest), 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -279,106 +138,64 @@ const seedOf = (id: string) => {
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return ((h >>> 0) % 10000) / 10000;
 };
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
   const group = new THREE.Group();
   group.name = `l6-liveness:${props.kinds.join('+')}`;
   const stars = props.stars;
   const n = stars.length;
-  const geometries: THREE.BufferGeometry[] = [];
-  const materials: THREE.Material[] = [];
+  // painted in the theme the composition hands it: the look's scene theme whatever the page theme (D11)
+  let painted: Theme = props.theme;
 
   const starHandle: AssetHandle | null = props.withStars
     ? createToolStar({ theme: props.theme, stars: stars.map(({ id, a, r, spread, status }) => ({ id, a, r, spread, status })), parts: ['stars'] }, look)
     : null;
   if (starHandle) group.add(starHandle.group);
 
-  interface Overlay { kind: LiveKind; mesh: THREE.InstancedMesh; ids: string[]; uniforms: Record<string, { value: number | THREE.Color | THREE.Vector2 | THREE.Vector3 | THREE.Vector4 }> }
+  interface Overlay { kind: LiveKind; mesh: THREE.InstancedMesh; ids: string[]; aEmit: THREE.InstancedBufferAttribute; uniforms: { uColour: { value: THREE.Color }; uEmitTest: { value: number }; uClock: { value: number } }; geometry: THREE.BufferGeometry; material: THREE.ShaderMaterial; motion: number }
   const overlays: Overlay[] = [...new Set(props.kinds)].map((kind) => {
     const form = LIVE_FORM[kind];
-    const uniforms: Overlay['uniforms'] = {
-      uColour: { value: new THREE.Color() }, uEmit: { value: LIVE_PEAK[kind].peak.emission },
-      uTime: { value: 0 }, uMotion: { value: 1 }, uPeriod: { value: form.period }, uDetail: { value: 1 },
-    };
-    // every number of the look is a scalar uniform, so the test hook reads what is drawn
-    if (kind === 'attention') {
-      Object.assign(uniforms, {
-        uPulseLow: { value: valueOf(A.pulseLow) }, uPulseGain: { value: valueOf(A.pulseGain) },
-        uArm: { value: A.arm.value }, uWidth: { value: A.width.value },
-        uContourPx: { value: valueOf(A.contourPx) }, uContourFeatherPx: { value: valueOf(A.contourFeatherPx) },
-        uPixelRatio: { value: 1 }, uFill: { value: valueOf(A.fill) }, uHueLift: { value: valueOf(A.hueLift) }, uHueReach: { value: valueOf(A.hueReach) }, uKeepHue: { value: 1 }, uBloomEmit: { value: emissionOf(A.bloom) },
-      });
-    } else if (kind === 'active') {
-      Object.assign(uniforms, { uHeadGain: { value: valueOf(R.head) }, uTrail: { value: R.trail.value } });
-    } else {
-      Object.assign(uniforms, {
-        uHaloAlpha: { value: valueOf(H.alpha) }, uHaloRestK: { value: H.restK.value },
-        uBreathLow: { value: H.breathLow.value }, uBreathGain: { value: H.breathGain.value }, uFalloff: { value: valueOf(H.falloff) },
-      });
-    }
-    const geometry = kind === 'attention' ? bracketGeometry() : kind === 'active' ? ringGeometry() : haloGeometry();
-    const seeds = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n, 1)), 1);
-    seeds.setUsage(THREE.DynamicDrawUsage);
-    geometry.setAttribute('aSeed', seeds);
-    geometries.push(geometry);
+    const capacity = Math.max(n, 1) * form.pieces;
+    const geometry = shadedCube();
+    const aEmit = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1);
+    aEmit.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aEmit', aEmit);
+    const uniforms = { uColour: { value: look.colour(painted, form.colour) }, uEmitTest: { value: -1 }, uClock: { value: 0 } };
     const material = new THREE.ShaderMaterial({
-      name: `liveness:${kind}`, uniforms,
-      vertexShader: kind === 'active' ? ringVertex : billboardVertex(kind === 'attention'
-        ? `float grow = 1.0 + ${A.grow.value.toFixed(4)} * vBeat * uMotion;`     // the brackets spring outward on each beat
-        : `float grow = 1.0 + ${H.grow.value.toFixed(4)} * (vBeat - 0.5) * uMotion;`), // the halo swells and settles
-      fragmentShader: kind === 'attention' ? bracketFragment : kind === 'active' ? ringFragment : haloFragment,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-      blending: kind === 'idle' ? THREE.AdditiveBlending : THREE.NormalBlending,
+      name: `liveness:${kind}`, uniforms, vertexShader: voxelVertex, fragmentShader: voxelFragment,
+      vertexColors: true, depthWrite: true, toneMapped: false,
     });
-    materials.push(material);
-    const mesh = new THREE.InstancedMesh(geometry, material, Math.max(n, 1));
+    const mesh = new THREE.InstancedMesh(geometry, material, capacity);
     mesh.name = `liveness:${kind}`;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.count = 0;
     mesh.visible = false;
-    mesh.renderOrder = kind === 'idle' ? -1 : 1; // the halo sits behind its star, the brackets and ring over it
-    mesh.layers.enable(look.layers.bloom);
-    // the contour keeps its width in CSS pixels (the shader measures in framebuffer pixels), and the
-    // brackets keep their hue on screen while the bloom source takes today's emission
-    if (kind === 'attention') mesh.onBeforeRender = (renderer, _scene, camera) => {
-      uniforms.uPixelRatio!.value = renderer.getPixelRatio();
-      uniforms.uKeepHue!.value = keepHueFor(camera, look.layers.bloom);
-    };
+    mesh.layers.enable(look.layers.bloom); // the semantic liveness marks bloom (D5)
     const ids: string[] = [];
     mesh.userData.ids = ids;
     mesh.userData.code = form.code;
+    mesh.userData.kit = 'voxel';
+    mesh.userData.piecesPerMark = form.pieces;
     group.add(mesh);
-    return { kind, mesh, ids, uniforms };
+    return { kind, mesh, ids, aEmit, uniforms, geometry, material, motion: 1 };
   });
-
-  let painted: Theme = props.theme;
-  const setTheme = (theme: Theme) => {
-    painted = theme;
-    overlays.forEach((o) => (o.uniforms.uColour!.value as THREE.Color).copy(look.colour(theme, LIVE_FORM[o.kind].colour)));
-    starHandle?.setTheme?.(theme);
-  };
-  setTheme(props.theme);
 
   const marks: LiveMark[] = [];
   const legend = legendRecorder();
   let clock = 0;
-  const sinkOf = new Float32Array(n).fill(-1); // as the star's dimOf: 0 at rest, 1 sunk; -1 before the first frame
+  const sinkOf = new Float32Array(n).fill(-1); // as the tool's dimOf: 0 at rest, 1 sunk; -1 before the first frame
   let focusSeen: string | null = null, related: ReadonlySet<string> | null = null;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
 
   function update(dt: number, state: AssetState) {
     starHandle?.update(dt, state);
     const reduced = state.reduced;
     if (!reduced) clock += dt;
     const nodes = state.nodes ?? {};
-    overlays.forEach((o) => {
-      o.uniforms.uTime!.value = reduced ? 0 : clock;
-      o.uniforms.uMotion!.value = reduced ? 0 : 1;
-      o.uniforms.uDetail!.value = state.tier === 'low' ? 0 : 1;
-      o.ids.length = 0;
-    });
+    const motion = reduced ? 0 : 1;
+    overlays.forEach((o) => { o.ids.length = 0; o.motion = motion; o.uniforms.uClock.value = reduced ? 0 : clock; });
     marks.length = 0;
     const focus = state.focus ?? '';
     if (focus !== focusSeen) { focusSeen = focus; related = focus && props.related ? props.related(focus) : null; }
@@ -389,103 +206,81 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
       const kind = liveKindOf(node, star.standing);
       const overlay = kind && overlays.find((o) => o.kind === kind);
       if (!overlay) continue;
-      const revealK = ignition(state as RevealState, star.a, star.r); // the tool star's reveal (L9.3), so a mark lights with its star
+      const revealK = ignition(state as RevealState, star.a, star.r); // the tool's reveal (L9.3), so a mark lights with its tool
       if (revealK <= 0) continue;
       const legendView = legendLook(state, { id: star.id, kind: 'tool', code: LIVE_FORM[kind].code, node });
       legend.note(star.id, legendView);
       if (legendView.level === 2) continue;
-      // sink with the star when it is unrelated to the focus (the tool star's own rule and timing)
+      // sink with the tool when it is unrelated to the focus (the tool's own rule and timing)
       const sinkTarget = related && !related.has(star.id) ? 1 : 0;
       if (sinkOf[i]! < 0 || reduced) sinkOf[i] = sinkTarget;
       else sinkOf[i] = sinkTarget > sinkOf[i]! ? Math.min(sinkTarget, sinkOf[i]! + dt / DIM_S) : Math.max(sinkTarget, sinkOf[i]! - dt / DIM_S);
       const at = polar(star.a, star.r, starHeight(1, star.spread) * (1 - (1 - UNRELATED.height) * ease(sinkOf[i]!)));
-      const size = LIVE_FORM[kind].size * revealK;
-      const k = overlay.ids.length;
-      overlay.mesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
-      (overlay.mesh.geometry.getAttribute('aSeed') as THREE.InstancedBufferAttribute).setX(k, seedOf(star.id));
+      const yaw = Math.atan2(at[0], at[2]); // the cube's own yaw: its +z points out from the centre
+      const c = Math.cos(yaw), sn = Math.sin(yaw);
+      const pieces = liveVoxels(kind, STAR_RADIUS * revealK, reduced ? 0 : clock, motion, seedOf(star.id));
+      const base = overlay.ids.length * LIVE_FORM[kind].pieces;
+      pieces.forEach((piece, k) => {
+        // the piece's frame: its x is outward from the centre (the cube's +z), its z the cube's x
+        const lx = piece.at[2], lz = piece.at[0];
+        p.set(at[0] + lx * c + lz * sn, at[1] + piece.at[1], at[2] - lx * sn + lz * c);
+        q.setFromAxisAngle(UP, yaw + piece.yaw);
+        overlay.mesh.setMatrixAt(base + k, m.compose(p, q, s.set(piece.size * revealK, piece.size * piece.yScale * revealK, piece.size * revealK)));
+        overlay.aEmit.setX(base + k, piece.emission);
+      });
       overlay.ids.push(star.id);
-      marks.push({ id: star.id, kind, status: node.status, live: node.live, standing: star.standing, at, size });
+      marks.push({ id: star.id, kind, status: node.status, live: node.live, standing: star.standing, at, size: LIVE_FORM[kind].size * revealK, pieces: pieces.length });
     }
     legend.end();
     overlays.forEach((o) => {
-      o.mesh.count = o.ids.length;
+      o.mesh.count = o.ids.length * LIVE_FORM[o.kind].pieces;
       o.mesh.visible = o.ids.length > 0;
       o.mesh.instanceMatrix.needsUpdate = true;
-      o.mesh.geometry.getAttribute('aSeed').needsUpdate = true;
+      o.aEmit.needsUpdate = true;
     });
   }
 
-  // A test seam for the redesign's check (scripts/check-21/45-glyphs.mjs), so the reported emission
-  // is tied to what the shaders draw: `emissionTest(e)` draws every overlay at emission e (times its
-  // own factors) until `emissionTest(null)` puts each back. The page's own frame is not run in
-  // between; nothing else changes. A function: JSON and Playwright drop it, so the probe's data reads as before.
-  const keptEmit = overlays.map((o) => o.uniforms.uEmit!.value as number);
-  const emissionTest = (e: number | null) => overlays.forEach((o, i) => { o.uniforms.uEmit!.value = e ?? keptEmit[i]!; });
+  // A test seam (the check-21 section): `emissionTest(e)` draws every piece at emission e until
+  // `emissionTest(null)` puts each back. A function: JSON and Playwright drop it.
+  const emissionTest = (e: number | null) => overlays.forEach((o) => { o.uniforms.uEmitTest.value = e ?? -1; });
   group.userData.probe = () => ({
-    kinds: overlays.map((o) => ({ kind: o.kind, code: LIVE_FORM[o.kind].code, period: LIVE_FORM[o.kind].period, mesh: o.mesh.name, count: o.ids.length, motion: o.uniforms.uMotion!.value })),
+    kinds: overlays.map((o) => ({ kind: o.kind, code: LIVE_FORM[o.kind].code, period: LIVE_FORM[o.kind].period, mesh: o.mesh.name, count: o.ids.length, pieces: LIVE_FORM[o.kind].pieces, motion: o.motion })),
     marks: marks.map((x) => ({ ...x, at: [...x.at] })),
     legend: legend.report(),
     emissionTest,
   });
 
-  // The look report (spec D12): each mark at rest, by its D12 row, read from the uniforms the shaders
-  // draw with; the peak is the brightest of the marks this handle draws. What a shader sets itself
-  // is stated beside the measured passes.
-  const u = (kind: LiveKind, name: string) => overlays.find((o) => o.kind === kind)!.uniforms[name]!.value as number;
-  const drawnPeak = (kind: LiveKind): { row: string; peak: PeakSpec } => {
-    const { row, peak } = LIVE_PEAK[kind];
-    return { row, peak: { ...peak, emission: u(kind, 'uEmit'), alpha: kind === 'idle' ? u('idle', 'uHaloAlpha') * u('idle', 'uHaloRestK') : 1 } };
-  };
-  const has = (kind: LiveKind) => overlays.some((o) => o.kind === kind);
   look.report.attach(group, (): LookAuthor => {
-    const peaks = overlays.map((o) => drawnPeak(o.kind));
+    const peaks = overlays.map((o) => LIVE_PEAK[o.kind]);
     const brightest = peaks.reduce((best, each) => (look.index(each.peak) > look.index(best.peak) ? each : best), peaks[0] ?? LIVE_PEAK.attention);
-    const stated: Record<string, PassOverride> = {};
-    for (const o of overlays) {
-      if (o.kind === 'idle') stated[o.mesh.name] = { opacity: drawnPeak('idle').peak.alpha };
-      if (o.kind === 'attention') stated[o.mesh.name] = { lineWidthPx: u('attention', 'uContourPx') };
-    }
     return {
       family: 'M05',
       theme: painted,
-      // by the look files' own role names: bracket, ring, halo
-      colours: Object.assign({}, ...overlays.map((o) => ({ attention: attentionLook, active: activeLook, idle: idleLook })[o.kind].colours)),
+      colours: Object.assign({}, ...overlays.map((o) => ({ [`${o.kind}:${COLOUR_ROLE[o.kind]}`]: LOOKS[o.kind].colours[COLOUR_ROLE[o.kind] as never] as PaletteName }))),
       peak: brightest.peak,
       states: Object.fromEntries(peaks.map((each) => [each.row, each.peak])),
       facts: {
-        ...(has('attention') ? (() => {
-          const peak = drawnPeak('attention').peak, low = u('attention', 'uPulseLow'), gain = u('attention', 'uPulseGain');
-          return {
-            // the pulse in motion, as indices: the contour at the beat's trough and at its crest
-            attentionLow: look.index({ ...peak, emission: peak.emission * low }),
-            attentionHigh: look.index({ ...peak, emission: peak.emission * (low + gain) }),
-            attentionFill: u('attention', 'uFill'),
-          };
-        })() : {}),
-        ...(has('active') ? {
-          // the running head at its brightest, in motion
-          activeHead: look.index({ ...drawnPeak('active').peak, emission: u('active', 'uEmit') * (1 + u('active', 'uHeadGain')) }),
-        } : {}),
-        ...(has('idle') ? {
-          // the breath's crest, in motion
-          idleHigh: look.index({ ...drawnPeak('idle').peak, alpha: u('idle', 'uHaloAlpha') * (u('idle', 'uBreathLow') + u('idle', 'uBreathGain')) }),
-          idleAlpha: u('idle', 'uHaloAlpha'),
-        } : {}),
+        kit: 'voxel',
+        ...Object.fromEntries(overlays.flatMap((o) => [[`${o.kind}Pieces`, LIVE_FORM[o.kind].pieces], [`${o.kind}Period`, LIVE_FORM[o.kind].period], [`${o.kind}Size`, LIVE_FORM[o.kind].size]])),
+        sceneTheme: true,
       },
-      passes: stated,
     };
   });
 
   return {
     group,
     update,
-    setTheme,
+
+    setTheme(theme) {
+      painted = theme;
+      overlays.forEach((o) => o.uniforms.uColour.value.copy(look.colour(theme, LIVE_FORM[o.kind].colour)));
+      starHandle?.setTheme?.(theme);
+    },
     ...(starHandle?.pick ? { pick: starHandle.pick } : {}),
     dispose() {
       starHandle?.dispose();
       group.clear();
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((x) => x.dispose());
+      overlays.forEach((o) => { o.geometry.dispose(); o.material.dispose(); });
     },
   };
 };

@@ -29,6 +29,7 @@ import starLook from '../../src/look/assets/l5-tool-star.ts';
 import implementedLook from '../../src/look/assets/l6-implemented.ts';
 import raisedLook from '../../src/look/assets/l6-raised.ts';
 import retiredLook from '../../src/look/assets/l6-retired.ts';
+import { PENDING } from './00-coherence.mjs';
 
 export const title = 'Tool stars and their standing statuses (L5.1, L6.1 to L6.5): D12, D14';
 
@@ -57,6 +58,8 @@ const read = (/** @type {string[]} */ codes) => {
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, baseline: any }} context */
 export default async function stars({ visit, verdict, baseline }) {
+  // ticket 36 redrew L5.1 and L6.1 to L6.5 as kit voxels (spec revision 3, D10): 36-voxel-tools.mjs holds them now
+  if (!PENDING.has(36)) { console.log('  NOTE  superseded by 36-voxel-tools.mjs: the revision 2 star rows (D12, D14) no longer describe these entries'); return; }
   /** @type {any} */
   let dark = null;
   /** @type {any} */

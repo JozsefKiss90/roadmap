@@ -1,17 +1,17 @@
 /**
- * The tool star's form per standing status (L6.1 to L6.5): pure numbers, no three.js, so Node tests
- * them and the factory, the pillars and the strikes all read one rule. Each status differs by form,
- * not only by colour: size, lift, edge strength, opacity, split facets, pillar and strike.
+ * The tool voxel's form per standing status (L6.1 to L6.5; spec revision 3, D10; ticket 36): pure
+ * numbers, no three.js, so Node tests them and the factory reads one rule. Each status differs from
+ * every other by form, not only by colour: its size, its fill (lit, catalogued or none), its outline
+ * and its stem.
  *
- * Size rule (faithful to the original): galaxy.js sizes a star by its status only, as radii of
- * 3.2 px (implemented), 2.4 px (retired) and 1.8 px (catalogued); a tool's authority sets its radius
- * on the disc (layout/existing.ts), not its size. The spec's "size by authority, as now" therefore
- * keeps these status ratios. A factory prop, `authorityGain`, can add an authority term for the
- * owner to judge; it is 0 by default, which is the original.
+ *   implemented (L6.1)  the frame's lit cube, 0.075, opaque, voxel.edge outline [S0]
+ *   raised (L6.2)       the same cube lifted to LIFT on a 1 px voxel.lit stem [designed: 36]
+ *   catalogued (L6.3)   the bare status: a solid voxel.catalogued cube, 0.046 [designed: 36]
+ *   faint (L6.4)        catalogued under Dim, the panel at rest: the S0 cube at alpha 0.85 [S0], 0.036 for the 2 px floor (AC-7)
+ *   retired (L6.5)      a grey hollow cube outline, no fill, 0.056 [designed: 36]
  *
- * Redesign (ticket 21, spec D12): the look numbers of each row (edge strength, opacity) are read from
- * the status's own look file, src/look/assets/l6-<status>.ts; the sizes, the split and the lift are
- * geometry and stay here, unchanged.
+ * The sizes, alphas and outline weights are read from each status's look file
+ * (src/look/assets/l6-<status>.ts); the lift is the layout's.
  */
 import { LIFT, STAR_Y } from '../../layout/index.ts';
 import { valueOf } from '../../look/param.ts';
@@ -23,54 +23,44 @@ import retiredLook from '../../look/assets/l6-retired.ts';
 /** 0 catalogued, 1 implemented, 2 retired (the scene state's encoding). */
 export type StarStatus = 0 | 1 | 2;
 
-/** World radius of an implemented star's crystal (its tip to its centre). */
-export const STAR_RADIUS = 0.05;
-
-/** The original's radii, over the implemented one. */
-export const SIZE: Readonly<Record<StarStatus, number>> = { 1: 1, 2: 2.4 / 3.2, 0: 1.8 / 3.2 };
-
-/** Faint (L6.4): catalogued under Dim. Opacity is the original's faint 0.4; scale shrinks a fifth. */
-export const FAINT = { opacity: valueOf(faintLook.params.opacity), scale: 0.8 } as const;
+/** The edge of an implemented tool's cube, world units: the unit every other size is read against. */
+export const STAR_RADIUS = valueOf(implementedLook.params.size) / 2;
 
 export interface StarForm {
   status: StarStatus;
-  /** Size over the implemented star's (0 when hidden). */
-  scale: number;
-  /** Edge strength over full neon: 1 implemented, 0.25 catalogued, 0.3 faint, 0.7 retired (0.2, 0.2 and 0.35 before the redesign, spec D12). */
-  edge: number;
-  /** Core emission over glow: 1 lit, 0 unlit. */
-  glow: number;
-  opacity: number;
-  /** How far each facet is pushed out along its normal, over the radius: the crack of a retired star. */
-  split: number;
-  /** 1 full colour, 0 grey. */
-  saturation: number;
-  /** A raised star stands on a light pillar (L6.2). */
-  pillar: boolean;
-  /** A retired star carries the struck diagonal (L6.5). */
-  strike: boolean;
+  /** The cube's edge, world units (0 when hidden). */
+  size: number;
+  /** What fills the cube: voxel.lit, voxel.catalogued, or nothing (a hollow outline). */
+  fill: 'lit' | 'catalogued' | 'none';
+  fillAlpha: number;
+  /** The cube outline drawn round it: the implemented voxel.edge, the retired grey, or none. */
+  outline: 'edge' | 'retired' | null;
+  /** A raised tool stands on a stem down to the disc (L6.2). */
+  stem: boolean;
+  /** Whether the voxel and its outline feed the bloom (D5: implemented only). */
+  bloom: boolean;
 }
 
 export interface FormOptions {
-  /** How catalogued stars are drawn: 'dim' is the panel's Dim (faint, L6.4), 'plain' the bare L6.3 form. */
+  /** How catalogued tools are drawn: 'dim' is the panel's Dim (faint, L6.4), 'plain' the bare L6.3 form. */
   catalogued?: 'dim' | 'plain';
   /** Under Hide (the scene state's hidden flag): removed. */
   hidden?: boolean;
-  /** Whether an implemented star is lifted onto its pillar (L6.2). Off only to show L6.1 alone. */
+  /** Whether an implemented tool is lifted onto its stem (L6.2). Off only to show L6.1 alone. */
   raise?: boolean;
 }
 
 export function starForm(status: StarStatus, options: FormOptions = {}): StarForm {
   const { catalogued = 'dim', hidden = false, raise = true } = options;
   const base: StarForm =
-    status === 1 ? { status, scale: SIZE[1], edge: implementedLook.params.edge.scale.value, glow: 1, opacity: valueOf(implementedLook.params.opacity), split: 0, saturation: 1, pillar: raise, strike: false }
-    : status === 2 ? { status, scale: SIZE[2], edge: valueOf(retiredLook.params.edge), glow: 0, opacity: valueOf(retiredLook.params.opacity), split: 0.22, saturation: 0.15, pillar: false, strike: true }
-    : catalogued === 'dim' ? { status, scale: SIZE[0] * FAINT.scale, edge: valueOf(faintLook.params.edge), glow: 0, opacity: FAINT.opacity, split: 0, saturation: 0.6, pillar: false, strike: false }
-    : { status, scale: SIZE[0], edge: valueOf(cataloguedLook.params.edge), glow: 0, opacity: valueOf(cataloguedLook.params.opacity), split: 0, saturation: 0.6, pillar: false, strike: false };
-  return hidden ? { ...base, scale: 0, opacity: 0, pillar: false, strike: false } : base;
+    status === 1 ? { status, size: valueOf(implementedLook.params.size), fill: 'lit', fillAlpha: valueOf(implementedLook.params.fillAlpha), outline: 'edge', stem: raise, bloom: true }
+    : status === 2 ? { status, size: valueOf(retiredLook.params.size), fill: 'none', fillAlpha: 0, outline: 'retired', stem: false, bloom: false }
+    : catalogued === 'dim' ? { status, size: valueOf(faintLook.params.size), fill: 'catalogued', fillAlpha: valueOf(faintLook.params.fillAlpha), outline: null, stem: false, bloom: false }
+    : { status, size: valueOf(cataloguedLook.params.size), fill: 'catalogued', fillAlpha: valueOf(cataloguedLook.params.fillAlpha), outline: null, stem: false, bloom: false };
+  return hidden ? { ...base, size: 0, fillAlpha: 0, outline: null, stem: false } : base;
 }
 
-/** A star's world height: its resting height (LIFT when raised, else STAR_Y) plus its y-spread. */
+/** A tool's world height: its resting height (LIFT when raised, else STAR_Y) plus its y-spread. */
 export function starHeight(status: StarStatus, spread: number, options: { raise?: boolean } = {}): number {
   return (status === 1 && options.raise !== false ? LIFT : STAR_Y) + spread;
 }

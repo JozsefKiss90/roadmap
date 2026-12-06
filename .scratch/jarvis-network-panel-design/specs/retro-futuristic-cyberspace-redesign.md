@@ -297,14 +297,14 @@ Unused v1 keys stay in the palette [G rule], and no factory reads them. The stru
 - **L5.1 tool voxels**, carrying L6.1, L6.3, L6.4 and L6.5:
   - Every tool is a shaded cube at its star position, yawed to face the centre.
   - Implemented: `voxel.lit`, 0.075, with a `voxel.edge` outline (W 1.25, α 0.95, halo 0.12).
-  - Catalogued: `voxel.catalogued`, 0.026, α 0.85.
-  - Faint: catalogued at 0.5 alpha. Retired: an unlit grey hollow cube outline with no fill `[designed]`.
+  - Catalogued: a solid `voxel.catalogued` cube, 0.046, α 1 `[designed: 36]`.
+  - Faint (catalogued under Dim, the panel's rest): the frame's catalogued cube, `voxel.catalogued` α 0.85, raised from 0.026 to 0.036 because 0.026 draws 1.5 device px at the rest camera and AC-7 asks 2 `[S0, corrected: 36]`. (Revision 3 read the frame's 0.026 cube as Catalogued and Faint as 0.5 alpha; the frame is the Dim rest, so the 0.026 cube is Faint.) Retired: an unlit `structureDim` hollow cube outline with no fill, 0.056, 1 px α 0.9 `[designed: 36]`.
   - Instanced, with picking by instance.
-- **L6.2 raised:** the thin stem from a raised tool down to the disc stays (the frame keeps the v1 stem). It is redrawn in `voxel.lit` at 0.4 alpha as a 1 px vector line `[designed]`.
+- **L6.2 raised:** the thin stem from a raised tool down to the disc stays (the frame keeps the v1 stem). It is redrawn in `voxel.lit` at 0.4 alpha as a 1 px vector line `[designed: 36]`.
 - **L6.6 attention, L6.7 active, L6.8 idle:** not redesigned in the frame (they kept v1 looks). Designed in the voxel language and distinct by form `[designed]`:
-  - Attention: four corner voxels at the cube's top corners, pulsing (1.2 s).
-  - Active: a flat ring of small tiles orbiting the cube.
-  - Idle: one dim tile beside the cube.
+  - Attention: four `tier.amber` corner voxels (0.028) just beyond the cube's top corners, pulsing in size and light (1.2 s) `[designed: 36]`.
+  - Active: a flat ring of eight `tile.hot` tiles (0.031) at 2.1 half-edges, orbiting the cube (2 s) `[designed: 36]`.
+  - Idle: one dim `tile.base` tile (0.034) on the outward side at the cube's foot, breathing (6 s) `[designed: 36]`.
   - The owner approves them on the stage capture.
 - **L5.2 needs:** a wire octahedron at the need position, half-size 0.035, vertical half-height 0.049, `need.wire`, W 1 α 0.9. Served needs (status 1) are brighter than unserved ones `[designed]`.
 - **L5.5 free note:** not in the frame (the mock has none). A flat wire square tile with one folded corner, in `hud.text` α 0.8, tested with `#notes=demo` `[designed]`.

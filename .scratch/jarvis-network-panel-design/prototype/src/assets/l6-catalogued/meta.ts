@@ -10,7 +10,7 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-catalogued',
-  version: 'v3',
+  version: 'v4',
   status: 'in review',
   approvedVersion: 'v2',
   factory: createToolStar,
@@ -18,7 +18,8 @@ export const meta = defineAsset<ToolStarProps>({
   props: { theme: 'dark', stars: DEMO_STARS, entry: 'L6.3' },
   states: statusStates('catalogued'),
   views: DEMO_VIEWS,
-  // The page draws the star (1 instanced call), the pillars (1) and the strikes (1), as the status needs.
-  budget: { calls: 3 },
-  animated: true,
+  // The page draws the voxels (1 instanced call), their outline (2), the stems (1) and the retired outlines (1).
+  budget: { calls: 5 },
+  // still at rest: the frame's cubes do not turn (v1's spin is gone); the reveal and ignite are events
+  animated: false,
 });

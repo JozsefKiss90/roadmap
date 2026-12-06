@@ -1,41 +1,39 @@
 /**
- * L5.1 tool-star, with its standing statuses L6.1 to L6.5. Pure three.js, no React.
+ * L5.1 tool voxels, with their standing statuses L6.1 to L6.5 (spec revision 3, D10; ticket 36).
+ * Pure three.js, no React. The direction frame's S0 drawing `toolVoxels` is the reference.
  *
- * - **Stars:** one InstancedMesh for every tool (about 850, one draw call). Each is an octahedral
- *   crystal, a little taller than wide, whose laser-edge outline is drawn in the same shader from
- *   per-vertex barycentrics, so the edges cost no extra call. It spins slowly on its own axis and
- *   ignites (grows in with a flash) on reveal and when its status becomes implemented.
- * - **Statuses** are instance states of that one mesh (form.ts gives the numbers):
- *   implemented (L6.1) full neon; raised (L6.2) the lift; catalogued (L6.3) an unlit crystal, edges
- *   at 25% (20% before the redesign); faint (L6.4) catalogued under Dim, smaller and see-through, faded out under Hide except
- *   the focused star; retired (L6.5) a desaturated crystal whose facets split apart.
- * - **Pillars (L6.2):** one InstancedMesh of laser light from the plane up to each raised star.
- * - **Strikes (L6.5):** one InstancedMesh, a dim red diagonal across each retired star.
+ * - **Voxels (part 'stars'):** one InstancedMesh of the kit's shaded cube (face shades top 1,
+ *   ±x 0.72, ±z 0.5, bottom 0.3) for every tool, about 850, one draw call. Each sits at its star
+ *   position, yawed to face the centre. It is the pick target, by instance id (`userData.ids`).
+ *   implemented (L6.1) voxel.lit, 0.075; faint (L6.4, catalogued under the panel's Dim) and catalogued
+ *   (L6.3, the bare status) voxel.catalogued, small; retired (L6.5) no fill (the instance stays a
+ *   pick box, its fragments discarded). Only implemented voxels feed the bloom (D5): in the bloom
+ *   source the others draw black.
+ * - **Implemented outline (part 'stars'):** voxel.edge, the 12 cube edges of every implemented voxel,
+ *   one vector line (look.lines, cores and halo), on the bloom layer.
+ * - **Stems (part 'pillars', L6.2):** a 1 px voxel.lit line at 0.4 alpha from each raised tool down
+ *   to the disc, one vector line, no halo.
+ * - **Retired outline (part 'strikes', L6.5):** the grey hollow cube of every retired tool, one vector
+ *   line in structure.dim, no halo, out of the bloom.
  *
- * The meta prototype draws the three parts from three composition lines (L5.1 stars, L6.2 pillars,
- * L6.5 strikes) with `parts`; the lines of the statuses that live in the star shader (L6.1, L6.3,
- * L6.4) build with `sharedWith: 'L5.1'` and draw nothing. An asset page draws all three parts.
+ * The meta prototype draws the three parts from three composition lines (L5.1 voxels, L6.2 stems,
+ * L6.5 retired outlines) with `parts`; L6.1, L6.3 and L6.4 build with `sharedWith: 'L5.1'` and draw
+ * nothing. An asset page draws all three. The part names are v1's, so the composition is unchanged.
  *
- * Each instanced mesh names its elements in `userData.ids`; `group.userData.formOf(id)` reports
- * what is drawn for a star, read back from the instance buffers, for tests.
+ * `group.userData.formOf(id)` reports what is drawn for a tool, read back from the instance
+ * buffers, for tests. The live legend (legend-match.ts): a hovered entry that matches a tool
+ * highlights it as a hover does; one that does not recedes it, and an isolated entry fades it
+ * further. `group.userData.probe()` reports the last frame's reading.
  *
- * The live legend (ticket 16, legend-match.ts): a hovered entry that matches a star highlights it as a
- * hover does; one that does not recedes it, and an isolated entry fades it further (opacity, edges,
- * pillar) and drops its strike. `group.userData.probe()` reports the last frame's reading.
- *
- * Redesign (ticket 21, spec D12 and D14 rows L5.1, L6.1 to L6.5): the same forms, drawn as glass.
- * An implemented star's face takes an alpha of its own, below its edge's; every edge is a line of
- * constant width on screen (the shared facet-edge chunk); a facet seen edge-on is a little brighter
- * (the shared Fresnel chunk); the pillar is fainter. Every number of the look comes from
- * src/look/assets/l5-tool-star.ts and the five l6-<status>.ts files, and the probe carries the look
- * report (`look`): `props.entry` names the registry entry a handle stands for.
+ * Every number is a look parameter of src/look/assets/l5-tool-star.ts and the five l6-<status>.ts
+ * files; every colour a D6 role, painted in the scene theme whatever the page theme (D6, D11).
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import { polar, type Vec3 } from '../../layout/index.ts';
 import { LEGEND_FADE, legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { attachLook, emissionOf, valueOf } from '../../look/index.ts';
+import { attachLook, valueOf } from '../../look/index.ts';
 import type { LookAuthor, PaletteName, PassOverride, PeakSpec } from '../../look/index.ts';
 import starLook from '../../look/assets/l5-tool-star.ts';
 import implementedLook from '../../look/assets/l6-implemented.ts';
@@ -43,7 +41,10 @@ import raisedLook from '../../look/assets/l6-raised.ts';
 import cataloguedLook from '../../look/assets/l6-catalogued.ts';
 import faintLook from '../../look/assets/l6-faint.ts';
 import retiredLook from '../../look/assets/l6-retired.ts';
-import { STAR_RADIUS, starForm, starHeight, type StarStatus } from './form.ts';
+import { shadedCube } from '../kit/voxel.ts';
+import { keepHueFor } from '../l6-liveness/keep-hue.ts';
+import { STAR_RADIUS, starForm, starHeight, type StarForm, type StarStatus } from './form.ts';
+import { liveLine, type LiveLine } from './outline.ts';
 
 export type StarPart = 'stars' | 'pillars' | 'strikes';
 
@@ -58,79 +59,70 @@ export interface StarPlace {
   spread: number;
   /** In [0, 1]; only read when `authorityGain` is set. */
   authority?: number;
-  /** The status when the frame's state names none for this star. */
+  /** The status when the frame's state names none for this tool. */
   status?: StarStatus;
 }
 
 export interface ToolStarProps extends AssetProps {
   stars: StarPlace[];
-  /** Which parts this handle draws; all three if not given. */
+  /** Which parts this handle draws ('stars' the voxels and their outline, 'pillars' the stems, 'strikes' the retired outlines); all three if not given. */
   parts?: StarPart[];
-  /** How catalogued stars are drawn: 'dim' (faint, the panel's Dim) or 'plain' (the bare L6.3 form). */
+  /** How catalogued tools are drawn: 'dim' (faint, the panel's Dim) or 'plain' (the bare L6.3 form). */
   catalogued?: 'dim' | 'plain';
-  /** Lift implemented stars onto their pillars (L6.2). Off only to show L6.1 alone. */
+  /** Lift implemented tools onto their stems (L6.2). Off only to show L6.1 alone. */
   raise?: boolean;
   /** Size gain by authority, around the status size. 0 (the default) is the original rule. */
   authorityGain?: number;
-  /** Seconds: replays every implemented star's ignite on this period (an asset-page demo of L6.1's ignite). */
+  /** Seconds: replays every implemented tool's ignite on this period (an asset-page demo). */
   replayIgnite?: number;
-  /** Draws nothing: the status is drawn by the named asset's shader (the meta prototype's L6.1, L6.3, L6.4). */
+  /** Draws nothing: the status is drawn by the named asset (the meta prototype's L6.1, L6.3, L6.4). */
   sharedWith?: string;
-  /**
-   * The ids a focus relates to (its one-hop and two-hop neighbourhood, L7.2), or null when nothing
-   * should dim. Under such a focus every other star dims and sinks a little (spec, story 31).
-   */
+  /** The ids a focus relates to (L7.2), or null when nothing should dim. Under such a focus every other tool dims and sinks. */
   related?: (focus: string) => ReadonlySet<string> | null;
-  /**
-   * The registry entry this handle stands for: its look report (the probe's `look`) takes that
-   * entry's family and its D12 mark as the peak. Not given, it follows the parts: pillars alone are
-   * L6.2, strikes alone L6.5, anything else L5.1. Changes nothing that is drawn.
-   */
+  /** The registry entry this handle stands for, for the look report. Not given, it follows the parts. */
   entry?: StarEntry;
 }
 
-/** What is drawn for one star, read back from the buffers. */
+/** What is drawn for one tool, read back from the buffers. */
 export interface DrawnForm {
   id: string;
   status: StarStatus;
   at: Vec3;
-  /** Drawn size over an implemented star's (0 when hidden). */
+  /** The cube's drawn edge, world units (0 when hidden). */
+  size: number;
+  /** Drawn size over an implemented tool's resting size. */
   scale: number;
-  edge: number;
+  /** The fill drawn, and its alpha. */
+  fill: StarForm['fill'];
   opacity: number;
-  split: number;
-  pillar: boolean;
-  strike: boolean;
+  /** The outline drawn round it and its strength (1 at rest; 0 with no outline). */
+  outline: StarForm['outline'];
+  edge: number;
+  stem: boolean;
   /** 0 as drawn at rest, 1 fully dimmed and sunk (unrelated to the focus). */
   dimmed: number;
+  /** The yaw about y, radians: facing the centre. */
+  yaw: number;
 }
 
 const IGNITE_S = 0.7;
 const FADE_S = 0.25;
-const SPIN = 0.35; // radians a second
 const P = starLook.params, IMPLEMENTED = implementedLook.params, RAISED = raisedLook.params, RETIRED = retiredLook.params;
 const HIGHLIGHT = valueOf(P.focusSize);
-const STRETCH = 1.3; // the crystal's height over its width
-const PILLAR_WIDTH = valueOf(RAISED.pillarWidth);
-/**
- * The inradius of one of the crystal's facets, in the units of its half-width (1): the facet from
- * (1, 0, 0) through (0, STRETCH, 0) to (0, 0, 1), its area over its half-perimeter. Geometry, read
- * by the shader to size the edge on a small star.
- */
-const FACET_INRADIUS = (() => {
-  const ab = Math.hypot(1, STRETCH), ac = Math.SQRT2;
-  const area = 0.5 * Math.hypot(STRETCH, 1, STRETCH);
-  return area / ((2 * ab + ac) / 2);
-})();
-/** A float as a GLSL literal. */
-const f = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
-/** Under a focus, an unrelated star keeps this much of its opacity and edge, and of its height. */
-export const UNRELATED = { opacity: 0.3, edge: 0.4, height: 0.65 } as const;
+/** Under a focus, an unrelated tool keeps this much of its alpha and outline, and of its height. */
+export const UNRELATED = { opacity: valueOf(P.unrelatedAlpha), edge: valueOf(P.unrelatedOutline), height: valueOf(P.unrelatedHeight) } as const;
 /** Seconds to dim and sink, or to return. */
 export const DIM_S = 0.35;
+/** The fill kinds as the shader reads them. */
+const FILL_CODE: Readonly<Record<StarForm['fill'], number>> = { none: 0, catalogued: 1, lit: 2 };
+const FILL_OF = ['none', 'catalogued', 'lit'] as const;
 
-/** A non-indexed octahedron with flat face normals and per-vertex barycentrics (for the edges). */
+/**
+ * A non-indexed octahedron with flat face normals and per-vertex barycentrics: v1's crystal, no
+ * longer drawn here. Kept for the need glyph's silhouette test, which builds on it (ticket 37's).
+ */
 export function crystalGeometry(): THREE.BufferGeometry {
+  const STRETCH = 1.3;
   const v = [[1, 0, 0], [-1, 0, 0], [0, STRETCH, 0], [0, -STRETCH, 0], [0, 0, 1], [0, 0, -1]];
   const faces = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [0, 4, 3], [4, 1, 3], [1, 5, 3], [5, 0, 3]];
   const position: number[] = [], normal: number[] = [], bary: number[] = [];
@@ -149,259 +141,94 @@ export function crystalGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-/** Two crossed vertical quads from y = -1 (the plane, once scaled) to y = 0 (the star). */
-function pillarGeometry(): THREE.BufferGeometry {
-  const w = PILLAR_WIDTH / 2, position: number[] = [], uv: number[] = [];
-  for (const [dx, dz] of [[w, 0], [0, w]] as const) {
-    const quad = [[-dx, -1, -dz, 0, 0], [dx, -1, dz, 1, 0], [dx, 0, dz, 1, 1], [-dx, -1, -dz, 0, 0], [dx, 0, dz, 1, 1], [-dx, 0, -dz, 0, 1]];
-    for (const [x, y, z, u, t] of quad) { position.push(x!, y!, z!); uv.push(u!, t!); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  return g;
-}
-
-/** A thin bar across the unit star, struck at 45°. */
-function strikeGeometry(): THREE.BufferGeometry {
-  const g = new THREE.BoxGeometry(2.7, 0.08, 0.08);
-  g.rotateZ(Math.PI / 4);
-  g.rotateY(-Math.PI / 10);
-  return g;
-}
-
-const crystalVertex = /* glsl */ `
-  attribute vec3 bary;
-  attribute vec4 aForm;  // status, edge, opacity, split
-  attribute vec4 aLife;  // flash, seed, highlight, faint
-  uniform float uTime;
-  uniform float uTargetPx;  // the height of the target being drawn, in its pixels
-  varying vec3 vBary;
-  varying vec3 vNormal;
-  varying vec4 vForm;
-  varying vec4 vLife;
-  varying vec3 vViewNormal;
-  varying vec3 vViewPosition;
-  varying float vFacetPx;
+const voxelVertex = /* glsl */ `
+  attribute vec4 aFill;    // fill kind (0 none, 1 catalogued, 2 lit), alpha, emission, ignite flash
+  varying vec3 vShade;
+  varying vec4 vFill;
   void main() {
-    float ang = uTime * ${SPIN.toFixed(3)} + aLife.y * 6.2831853;
-    float c = cos(ang), s = sin(ang);
-    mat3 spin = mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c);
-    vec3 p = spin * (position + normal * aForm.w);
-    vNormal = spin * normal;
-    vBary = bary;
-    vForm = aForm;
-    vLife = aLife;
-    // an instance is a translation and a uniform scale, so its matrix turns a normal as it is
-    vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
-    vViewNormal = mat3(modelViewMatrix) * mat3(instanceMatrix) * vNormal;
-    vViewPosition = mv.xyz;
-    gl_Position = projectionMatrix * mv;
-    // the star's own size on screen, the same for every facet of it: a facet's inradius seen face-on,
-    // in pixels (the crystal's unit facet inradius times its scale, projected at its centre)
-    mat4 toView = modelViewMatrix * instanceMatrix;
-    vec4 centre = projectionMatrix * toView * vec4(0.0, 0.0, 0.0, 1.0);
-    vFacetPx = ${FACET_INRADIUS.toFixed(4)} * length(toView[0].xyz) * projectionMatrix[1][1] * 0.5 * uTargetPx / max(centre.w, 1e-6);
-  }
-`;
-
-const crystalFragment = (glsl: { facetEdge: string; fresnel: string }) => /* glsl */ `
-  uniform vec3 uCore;
-  uniform vec3 uHot;
-  uniform vec3 uEdge;
-  uniform vec3 uCatalogued;
-  uniform vec3 uFaint;
-  uniform vec3 uRetired;
-  uniform float uNeon;
-  uniform float uGlow;
-  uniform float uDetail;
-  uniform float uEdgePx;      // the edge's core, in framebuffer pixels of the target being drawn
-  uniform float uFeatherPx;   // its antialiasing falloff, in the same pixels
-  uniform float uReachShare;  // the line reaches at most this share of the star's facet inradius on screen
-  uniform float uFeatherFloorPx; // the feather never falls below this, in the target's pixels
-  uniform float uFaceAlphaImplemented;  // each face's own alpha
-  uniform float uFaceAlphaCatalogued;
-  uniform float uFaceAlphaRetired;
-  uniform float uEdgeOn;
-  uniform float uFocusBoost;  // what a hover, a focus or a legend highlight adds to the edge
-  varying vec3 vBary;
-  varying vec3 vNormal;
-  varying vec4 vForm;
-  varying vec4 vLife;
-  varying vec3 vViewNormal;
-  varying vec3 vViewPosition;
-  varying float vFacetPx;
-  ${glsl.facetEdge}
-  ${glsl.fresnel}
-  void main() {
-    float e = min(min(vBary.x, vBary.y), vBary.z);
-    // on a star a few pixels across the line would fill its facets: its core is narrowed so that its
-    // reach stays inside a share of the star's facet inradius (one value per star, so a facet seen
-    // edge-on keeps the star's line), and its feather never drops below about a pixel, so the outline
-    // stays closed. What the narrowed line gives up, an implemented face takes back as coverage (below)
-    float narrow = min(1.0, uReachShare * vFacetPx / (0.5 * uEdgePx + uFeatherPx));
-    float line = lookFacetEdge(vBary, uEdgePx * narrow, max(uFeatherPx * narrow, uFeatherFloorPx));
-    float halo = (1.0 - smoothstep(0.0, ${f(valueOf(P.innerGlowReach))}, e)) * uDetail;
-    float shade = ${f(valueOf(P.shadeFloor))} + ${f(1 - valueOf(P.shadeFloor))} * max(dot(normalize(vNormal), normalize(vec3(0.4, 0.85, 0.35))), 0.0);
-    float glance = 1.0;
-    float status = vForm.x;
-    float level = vForm.y * (1.0 + uFocusBoost * vLife.z);
-    vec3 core;
-    vec3 edge;
-    float faceAlpha;
-    float fill = 0.0;            // how far the face moves to its edge: an implemented star too small for its line
-    if (status > 1.5) {          // retired: cold grey glass, dull edges
-      core = uRetired * shade * ${f(valueOf(RETIRED.face))};
-      edge = uRetired * ${f(valueOf(RETIRED.edgeGain))};
-      faceAlpha = uFaceAlphaRetired;
-    } else if (status > 0.5) {   // implemented: the glow core behind a see-through face, full neon edges
-      // the glow core, tinted toward the edge's green so the see-through face reads as green glass
-      core = mix(mix(uCore, uHot, ${f(valueOf(IMPLEMENTED.coreHot))}), uEdge, ${f(valueOf(IMPLEMENTED.faceTint))}) * (${f(valueOf(IMPLEMENTED.coreFloor))} + ${f(1 - valueOf(IMPLEMENTED.coreFloor))} * shade) * uGlow * (1.0 + ${f(valueOf(P.focusCore) - 1)} * vLife.z);
-      edge = uEdge * uNeon;
-      faceAlpha = uFaceAlphaImplemented;
-      // a facet seen edge-on is brighter (implemented only, so no other face rises above its edge)
-      glance = 1.0 + uEdgeOn * lookFresnel(vViewNormal, -vViewPosition, ${f(valueOf(P.edgeOnPower))});
-      // a star a few pixels across stays a solid point: its face becomes its edge as its line narrows
-      fill = min(1.0, ${f(valueOf(P.smallFillGain))} * (1.0 - narrow));
-    } else {                     // catalogued (faint under Dim): unlit
-      core = mix(uCatalogued, uFaint, vLife.w) * shade;
-      edge = uEdge * uNeon;
-      faceAlpha = uFaceAlphaCatalogued;
-    }
-    vec3 lit = edge * level;
-    float cover = max(line, fill);
-    vec3 col = mix(core * glance, lit, cover) + lit * halo * ${f(valueOf(P.innerGlow))} * step(0.5, status) * step(status, 1.5);
-    col += uHot * vLife.x * uNeon * ${f(valueOf(IMPLEMENTED.igniteFlash))};
-    // the face's alpha is its own; the edge keeps the whole fragment's (the form's opacity)
-    gl_FragColor = vec4(col, vForm.z * mix(faceAlpha, 1.0, cover));
-    #include <colorspace_fragment>
-  }
-`;
-
-const pillarVertex = /* glsl */ `
-  attribute float aFade;
-  varying vec2 vUv;
-  varying float vFade;
-  void main() {
-    vUv = uv;
-    vFade = aFade;
+    vShade = color;
+    vFill = aFill;
     gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   }
 `;
 
-const pillarFragment = /* glsl */ `
-  uniform vec3 uBeam;
-  uniform float uGlow;
-  uniform float uTime;
-  uniform float uShimmer;
-  uniform float uAlpha;
-  varying vec2 vUv;
-  varying float vFade;
+const voxelFragment = /* glsl */ `
+  uniform vec3 uLit;
+  uniform vec3 uCatalogued;
+  uniform float uScreen;   // 1 on screen, 0 while the bloom source is drawn
+  varying vec3 vShade;
+  varying vec4 vFill;
   void main() {
-    float across = pow(max(1.0 - abs(vUv.x - 0.5) * 2.0, 0.0), 1.5); // max: a NaN would smear through the bloom
-    float up = mix(${f(valueOf(RAISED.foot))}, ${f(valueOf(RAISED.top))}, vUv.y) + ${f(valueOf(RAISED.cap))} * smoothstep(0.9, 1.0, vUv.y);
-    float shimmer = 1.0 + uShimmer * ${f(valueOf(RAISED.shimmer))} * sin(vUv.y * 46.0 - uTime * 5.0);
-    float a = across * up * shimmer * vFade * uAlpha;
-    gl_FragColor = vec4(uBeam * uGlow * a, a);
+    if (vFill.x < 0.5 || vFill.y < 0.004) discard;   // a retired tool: a pick box with no fill
+    bool lit = vFill.x > 1.5;
+    vec3 colour = (lit ? uLit : uCatalogued) * vShade * vFill.z;
+    colour = mix(colour, vec3(1.0), vFill.w);
+    // only implemented voxels feed the bloom (D5): the rest draw black into its source, so they still hide what is behind
+    if (!lit) colour *= uScreen;
+    gl_FragColor = vec4(colour, vFill.y);
     #include <colorspace_fragment>
   }
 `;
 
 export const ease = (k: number) => 1 - Math.pow(1 - k, 3);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const seedOf = (id: string) => {
-  let h = 2166136261;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
-};
 
-/** The star's edge in a status, as the shader draws it: the neon level times the form's edge strength, at the form's opacity. */
-const edgeOf = (status: StarStatus, catalogued: 'dim' | 'plain', boost = 1): PeakSpec => {
-  const form = starForm(status, { catalogued });
-  return status === 2
-    ? { role: 'edge', colour: retiredLook.colours.crystal, emission: valueOf(RETIRED.edgeGain) * form.edge * boost, alpha: form.opacity }
-    : { role: 'edge', colour: starLook.colours.edge, emission: emissionOf(IMPLEMENTED.edge) * form.edge * boost, alpha: form.opacity };
-};
-/** The pillar where it is brightest at rest (its foot, on its axis), and the strike. */
-const PILLAR_PEAK: PeakSpec = { role: 'pillar', colour: raisedLook.colours.pillar, emission: emissionOf(RAISED.pillar), alpha: valueOf(RAISED.foot) * valueOf(RAISED.pillarAlpha) };
-const STRIKE_PEAK: PeakSpec = { role: 'strike', colour: retiredLook.colours.strike, emission: valueOf(RETIRED.strikeEmission), alpha: valueOf(RETIRED.strikeAlpha) };
 const ENTRY_LOOK = { 'L5.1': starLook, 'L6.1': implementedLook, 'L6.2': raisedLook, 'L6.3': cataloguedLook, 'L6.4': faintLook, 'L6.5': retiredLook } as const;
-/** Each entry's D12 row (report.ts LUMINANCE_TABLE): its mark is the report's peak. L5.1 has no row of its own: its brightest mark is the implemented star. */
-const ENTRY_ROW: Readonly<Record<StarEntry, string>> = { 'L5.1': 'implementedStar', 'L6.1': 'implementedStar', 'L6.2': 'raisedStar', 'L6.3': 'cataloguedStar', 'L6.4': 'faintStar', 'L6.5': 'retiredStar' };
+/** The state each entry's own mark is, by name in the report's `states`. L5.1's brightest mark is the implemented voxel. */
+const ENTRY_STATE: Readonly<Record<StarEntry, string>> = { 'L5.1': 'implementedStar', 'L6.1': 'implementedStar', 'L6.2': 'raisedStar', 'L6.3': 'cataloguedStar', 'L6.4': 'faintStar', 'L6.5': 'retiredStar' };
 
-/**
- * What the factory states for its look report (spec "The one seam, extended"). The states are the
- * D12 rows the star answers for, by row id, each computed from the forms table and the look files,
- * so they are what the shader draws; `focusedMark` is a hovered, focused or legend-highlighted
- * implemented star. The pillar and the strike are listed beside them.
- */
-/** The shader's live values the report states: read from the material when there is one, so the report says what is drawn. */
-interface LiveLook { faceAlphaImplemented: number; faceAlphaCatalogued: number; faceAlphaRetired: number; focusBoost: number; drawn?: DrawnPx }
-/** The edge as last drawn, in the target's pixels: into a frame-sized target (share 1) and into a smaller one (the bloom source). */
-interface DrawnEdge { edgePx: number; featherPx: number; pixelRatio: number; share: number }
-interface DrawnPx { frame: DrawnEdge | null; reduced: DrawnEdge | null }
-const LOOK_FILES: LiveLook = {
-  faceAlphaImplemented: valueOf(IMPLEMENTED.faceAlpha), faceAlphaCatalogued: valueOf(cataloguedLook.params.faceAlpha),
-  faceAlphaRetired: valueOf(RETIRED.faceAlpha), focusBoost: valueOf(P.focusBoost),
+/** Each status's brightest mark as drawn at rest: the fill's top face (shade 1) at its alpha, or the retired outline. */
+const fillPeak = (status: StarStatus, catalogued: 'dim' | 'plain'): PeakSpec => {
+  const form = starForm(status, { catalogued });
+  return form.fill === 'lit' ? { role: 'fill', colour: starLook.colours.lit, emission: valueOf(P.emission), alpha: form.fillAlpha }
+    : form.fill === 'catalogued' ? { role: 'fill', colour: starLook.colours.catalogued, emission: valueOf(P.emission), alpha: form.fillAlpha }
+    : { role: 'outline', colour: retiredLook.colours.outline, emission: valueOf(RETIRED.outlineEmission), alpha: valueOf(RETIRED.outlineAlpha) };
 };
 
-function lookAuthor(entry: StarEntry, theme: Theme, parts: ReadonlySet<StarPart>, instances: number, sharedWith?: string, live: LiveLook = LOOK_FILES): LookAuthor {
+function lookAuthor(entry: StarEntry, theme: Theme, parts: ReadonlySet<StarPart>, instances: number, sharedWith?: string): LookAuthor {
   const own = ENTRY_LOOK[entry];
   const states: Record<string, PeakSpec> = {
-    implementedStar: edgeOf(1, 'dim'),
-    raisedStar: edgeOf(1, 'dim'),
-    cataloguedStar: edgeOf(0, 'plain'),
-    faintStar: edgeOf(0, 'dim'),
-    retiredStar: edgeOf(2, 'dim'),
-    focusedMark: edgeOf(1, 'dim', live.focusBoost),
-    pillar: PILLAR_PEAK,
-    strike: STRIKE_PEAK,
+    implementedStar: fillPeak(1, 'dim'),
+    raisedStar: fillPeak(1, 'dim'),
+    cataloguedStar: fillPeak(0, 'plain'),
+    faintStar: fillPeak(0, 'dim'),
+    retiredStar: fillPeak(2, 'dim'),
+    focusedMark: { ...fillPeak(1, 'dim'), emission: valueOf(P.emission) * valueOf(P.focusEmission) },
+    outline: { role: 'outline', colour: starLook.colours.edge, emission: valueOf(IMPLEMENTED.outlineEmission), alpha: valueOf(IMPLEMENTED.outlineAlpha) },
+    stem: { role: 'stem', colour: raisedLook.colours.stem, emission: 1, alpha: valueOf(RAISED.stemAlpha) },
   };
   const passes: Record<string, PassOverride> = {};
-  // the edge is opaque (alpha 1 at rest); the face's own alpha is in the facts. lineWidthPx is the
-  // line's core; its half-coverage width is core + feather (facts.edgeFeatherPx)
-  if (parts.has('stars')) passes['tool-star:stars'] = { opacity: valueOf(IMPLEMENTED.edgeAlpha), lineWidthPx: valueOf(P.edgeWidthPx) };
-  if (parts.has('pillars')) passes['tool-star:pillars'] = { opacity: PILLAR_PEAK.alpha };
-  const colours: Record<string, PaletteName> = { ...starLook.colours, pillar: raisedLook.colours.pillar, strike: retiredLook.colours.strike };
+  if (parts.has('stars')) passes['tool-star:outline:core'] = { lineWidthPx: valueOf(IMPLEMENTED.outlineWidthPx) };
+  if (parts.has('pillars')) passes['tool-star:stems:core'] = { lineWidthPx: valueOf(RAISED.stemWidthPx) };
+  if (parts.has('strikes')) passes['tool-star:retired:core'] = { lineWidthPx: valueOf(RETIRED.outlineWidthPx) };
+  const colours: Record<string, PaletteName> = { ...starLook.colours, stem: raisedLook.colours.stem, retiredOutline: retiredLook.colours.outline };
   return {
     family: own.family,
     ...('alsoFamily' in own ? { alsoFamily: own.alsoFamily } : {}),
     theme,
     colours,
-    peak: states[ENTRY_ROW[entry]]!,
+    peak: states[ENTRY_STATE[entry]]!,
     states,
     passes,
     facts: {
       entry,
-      row: ENTRY_ROW[entry],
+      state: ENTRY_STATE[entry],
       ...(sharedWith === undefined ? {} : { sharedWith }),
       instances,
-      faceAlpha: live.faceAlphaImplemented,
-      faceAlphaCatalogued: live.faceAlphaCatalogued,
-      faceAlphaRetired: live.faceAlphaRetired,
-      edgeWidthPx: valueOf(P.edgeWidthPx),
-      edgeLineWidthIs: 'core',
-      edgeFeatherPx: valueOf(P.edgeFeatherPx),
-      edgeReachShare: valueOf(P.edgeReachShare),
-      // lineWidthPx (the pass) is the line's maximum: on a star whose facet inradius on screen is
-      // below (core / 2 + feather) / edgeReachShare the core narrows, its feather is held at or above
-      // edgeFeatherFloorPx device px, and an implemented face takes up the coverage (smallFillGain)
-      edgeWidthIs: 'maximum; narrowed on small stars to edgeReachShare of the facet inradius',
-      edgeFeatherFloorPx: valueOf(P.edgeFeatherFloorPx),
-      smallFillGain: valueOf(P.smallFillGain),
-      faceTint: valueOf(IMPLEMENTED.faceTint),
-      // the edge as last drawn, in each target's own pixels: frame-sized (share 1) and smaller (the bloom source)
-      ...(live.drawn?.frame ? { edgePxFrame: live.drawn.frame.edgePx, featherPxFrame: live.drawn.frame.featherPx, pixelRatioFrame: live.drawn.frame.pixelRatio } : {}),
-      ...(live.drawn?.reduced ? { edgePxReduced: live.drawn.reduced.edgePx, featherPxReduced: live.drawn.reduced.featherPx, shareReduced: live.drawn.reduced.share } : {}),
-      edgeOn: valueOf(P.edgeOn),
-      edgeOnStatuses: 'implemented',
-      focusBoost: live.focusBoost,
-      // the high tier's inner glow lifts every implemented edge by this share, the reference and the
-      // focused mark alike, and is left out of the indices (their ratio is unchanged)
-      innerGlow: valueOf(P.innerGlow),
-      igniteFlash: valueOf(IMPLEMENTED.igniteFlash),
-      pillarAlpha: valueOf(RAISED.pillarAlpha),
-      retiredEdgeEmission: valueOf(RETIRED.edgeGain) * valueOf(RETIRED.edge),
+      kit: 'voxel, lines',
+      implementedSize: valueOf(IMPLEMENTED.size),
+      cataloguedSize: valueOf(cataloguedLook.params.size),
+      faintSize: valueOf(faintLook.params.size),
+      retiredSize: valueOf(RETIRED.size),
+      outlineWidthPx: valueOf(IMPLEMENTED.outlineWidthPx),
+      outlineAlpha: valueOf(IMPLEMENTED.outlineAlpha),
+      outlineHalo: valueOf(IMPLEMENTED.outlineHalo),
+      stemWidthPx: valueOf(RAISED.stemWidthPx),
+      stemAlpha: valueOf(RAISED.stemAlpha),
+      retiredOutlineWidthPx: valueOf(RETIRED.outlineWidthPx),
+      retiredOutlineAlpha: valueOf(RETIRED.outlineAlpha),
+      bloom: 'implemented voxels and their outline',
+      sceneTheme: true,
     },
   };
 }
@@ -409,13 +236,15 @@ function lookAuthor(entry: StarEntry, theme: Theme, parts: ReadonlySet<StarPart>
 export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const group = new THREE.Group();
   group.name = 'l5-tool-star';
+  // The theme it is painted in: the composition hands every factory the look's scene theme whatever
+  // the page theme (D11), so the scene draws the same D6 colours on a light page.
+  let painted: Theme = props.theme;
   if (props.sharedWith) {
-    // This status is an instance state of the star shader, drawn by the named asset.
+    // This status is an instance state of the L5.1 voxels, drawn by the named asset.
     group.userData.sharedWith = props.sharedWith;
     group.userData.formOf = () => null;
-    let shared: Theme = props.theme;
-    attachLook(group, () => lookAuthor(props.entry ?? 'L5.1', shared, new Set(), 0, props.sharedWith));
-    return { group, update() {}, setTheme(theme) { shared = theme; }, dispose() {} };
+    attachLook(group, () => lookAuthor(props.entry ?? 'L5.1', painted, new Set(), 0, props.sharedWith));
+    return { group, update() {}, setTheme(theme) { painted = theme; }, dispose() {} };
   }
 
   const parts = new Set<StarPart>(props.parts ?? ['stars', 'pillars', 'strikes']);
@@ -426,129 +255,65 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
   const catalogued = props.catalogued ?? 'dim';
   const raise = props.raise !== false;
   const gain = props.authorityGain ?? 0;
-  const geometries: THREE.BufferGeometry[] = [];
-  const materials: THREE.Material[] = [];
-  const own = <T extends THREE.BufferGeometry>(g: T) => (geometries.push(g), g);
-  const mat = <T extends THREE.Material>(m: T) => (materials.push(m), m);
+  const colour = (name: PaletteName) => look.colour(painted, name);
 
-  // ---- stars ----
-  let starMesh: THREE.InstancedMesh | null = null;
-  let aForm: THREE.InstancedBufferAttribute | null = null;
-  let aLife: THREE.InstancedBufferAttribute | null = null;
-  const crystalUniforms = {
-    uCore: { value: new THREE.Color() }, uHot: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() },
-    uCatalogued: { value: new THREE.Color() }, uFaint: { value: new THREE.Color() }, uRetired: { value: new THREE.Color() },
-    uNeon: { value: emissionOf(IMPLEMENTED.edge) }, uGlow: { value: emissionOf(IMPLEMENTED.core) }, uDetail: { value: 1 }, uTime: { value: 0 },
-    uEdgePx: { value: valueOf(P.edgeWidthPx) }, uFeatherPx: { value: valueOf(P.edgeFeatherPx) }, uReachShare: { value: valueOf(P.edgeReachShare) },
-    uFeatherFloorPx: { value: valueOf(P.edgeFeatherFloorPx) }, uTargetPx: { value: 1 },
-    uFaceAlphaImplemented: { value: valueOf(IMPLEMENTED.faceAlpha) },
-    uFaceAlphaCatalogued: { value: valueOf(cataloguedLook.params.faceAlpha) },
-    uFaceAlphaRetired: { value: valueOf(RETIRED.faceAlpha) },
-    uEdgeOn: { value: valueOf(P.edgeOn) }, uFocusBoost: { value: valueOf(P.focusBoost) - 1 },
-  };
-  const targetSize = new THREE.Vector2();
-  const drawnPx: DrawnPx = { frame: null, reduced: null };
+  // ---- voxels: one instanced shaded cube per tool, the pick target ----
+  let voxelMesh: THREE.InstancedMesh | null = null;
+  let aFill: THREE.InstancedBufferAttribute | null = null;
+  let geometry: THREE.BufferGeometry | null = null;
+  let material: THREE.ShaderMaterial | null = null;
+  const uniforms = { uLit: { value: colour(starLook.colours.lit) }, uCatalogued: { value: colour(starLook.colours.catalogued) }, uScreen: { value: 1 } };
   if (parts.has('stars')) {
-    const geometry = own(crystalGeometry());
-    aForm = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
-    aLife = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
-    aForm.setUsage(THREE.DynamicDrawUsage);
-    aLife.setUsage(THREE.DynamicDrawUsage);
-    geometry.setAttribute('aForm', aForm);
-    geometry.setAttribute('aLife', aLife);
-    const material = mat(new THREE.ShaderMaterial({
-      name: 'tool-star:crystal', uniforms: crystalUniforms, vertexShader: crystalVertex, fragmentShader: crystalFragment(look.glsl),
-      transparent: true, depthWrite: true, toneMapped: false,
-    }));
-    starMesh = new THREE.InstancedMesh(geometry, material, n);
-    starMesh.name = 'tool-star:stars';
-    starMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    starMesh.frustumCulled = false;
-    starMesh.userData.ids = ids;
-    starMesh.layers.enable(look.layers.bloom);
-    // The edge and its feather are CSS px on the display: in framebuffer pixels that is times the
-    // pixel ratio, and times the share of the frame a smaller target holds (the half-size bloom source).
-    starMesh.onBeforeRender = (renderer) => {
-      const target = renderer.getRenderTarget();
-      const frame = renderer.getDrawingBufferSize(targetSize).y;
-      const share = target ? Math.min(1, target.height / Math.max(1, frame)) : 1;
-      const scale = renderer.getPixelRatio() * share;
-      crystalUniforms.uEdgePx.value = valueOf(P.edgeWidthPx) * scale;
-      crystalUniforms.uFeatherPx.value = valueOf(P.edgeFeatherPx) * scale;
-      crystalUniforms.uTargetPx.value = target ? target.height : frame;
-      // what the last frame-sized target (share 1) and the last smaller one were drawn with, for the report
-      drawnPx[share === 1 ? 'frame' : 'reduced'] = { edgePx: crystalUniforms.uEdgePx.value, featherPx: crystalUniforms.uFeatherPx.value, pixelRatio: renderer.getPixelRatio(), share };
-    };
-    group.add(starMesh);
+    geometry = shadedCube();
+    aFill = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n, 1) * 4), 4);
+    aFill.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aFill', aFill);
+    material = new THREE.ShaderMaterial({
+      name: 'tool-star:voxel', uniforms, vertexShader: voxelVertex, fragmentShader: voxelFragment,
+      vertexColors: true, transparent: true, depthWrite: true, toneMapped: false,
+    });
+    voxelMesh = new THREE.InstancedMesh(geometry, material, Math.max(n, 1));
+    voxelMesh.count = n;
+    voxelMesh.name = 'tool-star:stars';
+    voxelMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    voxelMesh.frustumCulled = false;
+    voxelMesh.userData.ids = ids;
+    voxelMesh.userData.kit = 'voxel';
+    voxelMesh.layers.enable(look.layers.bloom);
+    // the bloom source is drawn by a camera that sees the bloom layer alone: there, only lit voxels glow
+    voxelMesh.onBeforeRender = (_renderer, _scene, camera) => { uniforms.uScreen.value = keepHueFor(camera, look.layers.bloom); };
+    group.add(voxelMesh);
   }
 
-  // ---- pillars ----
-  let pillarMesh: THREE.InstancedMesh | null = null;
-  let aFade: THREE.InstancedBufferAttribute | null = null;
-  const pillarIds: string[] = [];
-  const pillarUniforms = { uBeam: { value: new THREE.Color() }, uGlow: { value: emissionOf(RAISED.pillar) }, uTime: { value: 0 }, uShimmer: { value: 1 }, uAlpha: { value: valueOf(RAISED.pillarAlpha) } };
-  if (parts.has('pillars')) {
-    const geometry = own(pillarGeometry());
-    aFade = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
-    aFade.setUsage(THREE.DynamicDrawUsage);
-    geometry.setAttribute('aFade', aFade);
-    const material = mat(new THREE.ShaderMaterial({
-      name: 'tool-star:pillar', uniforms: pillarUniforms, vertexShader: pillarVertex, fragmentShader: pillarFragment,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
-    }));
-    pillarMesh = new THREE.InstancedMesh(geometry, material, Math.max(n, 1));
-    pillarMesh.name = 'tool-star:pillars';
-    pillarMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    pillarMesh.frustumCulled = false;
-    pillarMesh.userData.ids = pillarIds;
-    pillarMesh.layers.enable(look.layers.bloom);
-    group.add(pillarMesh);
-  }
+  // ---- the three lines, one colour group each ----
+  const lines: LiveLine[] = [];
+  const line = (made: LiveLine) => { lines.push(made); group.add(made.line.halo, made.line.core); return made; };
+  const outline = parts.has('stars') ? line(liveLine({
+    name: 'tool-star:outline', capacity: n * 12, colour: colour(implementedLook.colours.edge), emission: valueOf(IMPLEMENTED.outlineEmission),
+    widthPx: valueOf(IMPLEMENTED.outlineWidthPx), alpha: valueOf(IMPLEMENTED.outlineAlpha), haloAlpha: valueOf(IMPLEMENTED.outlineHalo), bloomLayer: look.layers.bloom,
+  })) : null;
+  const stems = parts.has('pillars') ? line(liveLine({
+    name: 'tool-star:stems', capacity: n, colour: colour(raisedLook.colours.stem), emission: 1,
+    widthPx: valueOf(RAISED.stemWidthPx), alpha: valueOf(RAISED.stemAlpha), haloAlpha: valueOf(RAISED.stemHalo),
+  })) : null;
+  const retired = parts.has('strikes') ? line(liveLine({
+    name: 'tool-star:retired', capacity: n * 12, colour: colour(retiredLook.colours.outline), emission: valueOf(RETIRED.outlineEmission),
+    widthPx: valueOf(RETIRED.outlineWidthPx), alpha: valueOf(RETIRED.outlineAlpha), haloAlpha: valueOf(RETIRED.outlineHalo),
+  })) : null;
 
-  // ---- strikes ----
-  let strikeMesh: THREE.InstancedMesh | null = null;
-  const strikeIds: string[] = [];
-  const strikeMaterial = new THREE.MeshBasicMaterial({ name: 'tool-star:strike', toneMapped: false });
-  if (parts.has('strikes')) {
-    strikeMesh = new THREE.InstancedMesh(own(strikeGeometry()), mat(strikeMaterial), Math.max(n, 1));
-    strikeMesh.name = 'tool-star:strikes';
-    strikeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    strikeMesh.frustumCulled = false;
-    strikeMesh.userData.ids = strikeIds;
-    group.add(strikeMesh);
-  } else strikeMaterial.dispose();
+  const entry: StarEntry = props.entry ?? (parts.size === 1 && parts.has('pillars') ? 'L6.2' : parts.size === 1 && parts.has('strikes') ? 'L6.5' : 'L5.1');
+  attachLook(group, () => lookAuthor(entry, painted, parts, n));
 
-  let painted: Theme = props.theme;
-  const setTheme = (theme: Theme) => {
-    painted = theme;
-    // v2 (ticket 19, the owner's call): green, so the tools stand out from the violet scene
-    crystalUniforms.uCore.value.copy(look.colour(theme, starLook.colours.core));
-    crystalUniforms.uHot.value.copy(look.colour(theme, starLook.colours.hot));
-    crystalUniforms.uEdge.value.copy(look.colour(theme, starLook.colours.edge));
-    crystalUniforms.uCatalogued.value.copy(look.colour(theme, starLook.colours.catalogued));
-    crystalUniforms.uFaint.value.copy(look.colour(theme, starLook.colours.faint));
-    crystalUniforms.uRetired.value.copy(look.colour(theme, starLook.colours.retired));
-    pillarUniforms.uBeam.value.copy(look.colour(theme, raisedLook.colours.pillar));
-    strikeMaterial.color.copy(look.colour(theme, retiredLook.colours.strike));
-  };
-  setTheme(props.theme);
-  const live = (): LiveLook => (starMesh ? {
-    faceAlphaImplemented: crystalUniforms.uFaceAlphaImplemented.value, faceAlphaCatalogued: crystalUniforms.uFaceAlphaCatalogued.value,
-    faceAlphaRetired: crystalUniforms.uFaceAlphaRetired.value, focusBoost: 1 + crystalUniforms.uFocusBoost.value,
-    drawn: { frame: drawnPx.frame && { ...drawnPx.frame }, reduced: drawnPx.reduced && { ...drawnPx.reduced } },
-  } : LOOK_FILES);
-  attachLook(group, () => lookAuthor(props.entry ?? (parts.size === 1 && parts.has('pillars') ? 'L6.2' : parts.size === 1 && parts.has('strikes') ? 'L6.5' : 'L5.1'), painted, parts, n, undefined, live()));
-
-  // ---- per-star state that outlives a frame ----
+  // ---- per-tool state that outlives a frame ----
   const lastStatus = new Int8Array(n).fill(-1);
-  const sinceImplemented = new Float32Array(n).fill(Infinity); // seconds since the status became implemented
+  const sinceImplemented = new Float32Array(n).fill(Infinity);
   const fade = new Float32Array(n).fill(-1); // 1 shown, 0 hidden; -1 before the first frame
-  const pillarOf = new Uint8Array(n);
-  const strikeOf = new Uint8Array(n);
   const dimOf = new Float32Array(n).fill(-1); // 0 at rest, 1 dimmed and sunk; -1 before the first frame
+  const drawn = Array.from({ length: n }, () => ({ status: 0 as StarStatus, at: [0, 0, 0] as Vec3, size: 0, fill: 'none' as StarForm['fill'], opacity: 0, outline: null as StarForm['outline'], edge: 0, stem: false, yaw: 0 }));
   let focusSeen: string | null = null, related: ReadonlySet<string> | null = null;
-  let clock = 0, replayClock = 0;
+  let replayClock = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   const legend = legendRecorder();
 
@@ -556,21 +321,15 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
     const reduced = state.reduced;
     const nodes = state.nodes ?? {};
     const step = reduced ? 0 : dt;
-    if (!reduced) clock += dt;
-    crystalUniforms.uTime.value = reduced ? 0 : clock;
-    pillarUniforms.uTime.value = reduced ? 0 : clock;
-    crystalUniforms.uDetail.value = state.tier === 'low' ? 0 : 1;
-    pillarUniforms.uShimmer.value = state.tier === 'low' || reduced ? 0 : 1;
     let replay = false;
     if (props.replayIgnite && !reduced) {
       replayClock += dt;
       if (replayClock >= props.replayIgnite) { replayClock = 0; replay = true; }
     }
-    pillarIds.length = 0;
-    strikeIds.length = 0;
     const focus = state.focus ?? '';
     if (focus !== focusSeen) { focusSeen = focus; related = focus && props.related ? props.related(focus) : null; }
     legend.begin();
+    lines.forEach((l) => l.begin());
     for (let i = 0; i < n; i++) {
       const star = stars[i]!;
       const node: NodeState | undefined = nodes[star.id];
@@ -593,81 +352,82 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       const dim = LEGEND_FADE[legendView.level];
       const on = state.hover === star.id || state.focus === star.id || legendView.lit;
       const authority = gain ? 1 + gain * ((star.authority ?? 0.5) - 0.5) : 1;
-      const size = STAR_RADIUS * form.scale * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
-      // under a focus, stars outside its neighbourhood dim and sink
+      const size = form.size * authority * (on ? HIGHLIGHT : 1) * fade[i]! * (0.3 + 0.7 * ease(igniteK));
+      // under a focus, tools outside its neighbourhood dim and sink
       const dimTarget = related && !related.has(star.id) ? 1 : 0;
       if (dimOf[i]! < 0 || reduced) dimOf[i] = dimTarget;
       else dimOf[i] = dimTarget > dimOf[i]! ? Math.min(dimTarget, dimOf[i]! + dt / DIM_S) : Math.max(dimTarget, dimOf[i]! - dt / DIM_S);
       const d = ease(dimOf[i]!);
       const at = polar(star.a, star.r, starHeight(status, star.spread, { raise }) * (1 - (1 - UNRELATED.height) * d));
+      const yaw = Math.atan2(at[0], at[2]); // facing the centre [S0]
       const visible = size > 0 && revealK > 0;
-      pillarOf[i] = visible && form.pillar ? 1 : 0;
-      strikeOf[i] = visible && form.strike ? 1 : 0;
-      if (starMesh ? visible : pillarMesh ? pillarOf[i] : strikeOf[i]) legend.note(star.id, legendView);
-      if (legendView.level === 2) strikeOf[i] = 0; // isolated away: the strike goes, the faded star stays
-      if (starMesh) {
-        if (visible) starMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(size)));
-        else starMesh.setMatrixAt(i, ZERO);
-        aForm!.setXYZW(i, status, form.edge * dim * (1 - (1 - UNRELATED.edge) * d), form.opacity * fade[i]! * dim * (1 - (1 - UNRELATED.opacity) * d), form.split);
-        aLife!.setXYZW(i, Math.sin(Math.PI * igniteK) * (igniteK < 1 ? 1 : 0), seedOf(star.id), on ? 1 : 0, catalogued === 'dim' && status === 0 ? 1 : 0);
+      const alpha = form.fillAlpha * fade[i]! * dim * (1 - (1 - UNRELATED.opacity) * d);
+      const edge = (form.outline ? 1 : 0) * fade[i]! * dim * (1 - (1 - UNRELATED.edge) * d);
+      const flash = Math.sin(Math.PI * igniteK) * (igniteK < 1 ? 1 : 0) * valueOf(P.igniteFlash);
+      const stem = visible && form.stem;
+      const record = drawn[i]!;
+      Object.assign(record, { status, at, size: visible ? size : 0, fill: form.fill, opacity: visible ? alpha : 0, outline: visible ? form.outline : null, edge: visible ? edge : 0, stem, yaw });
+      if (voxelMesh ? visible : (stems && stem) || (retired && visible && form.outline === 'retired')) legend.note(star.id, legendView);
+      if (voxelMesh) {
+        if (visible) voxelMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.setFromAxisAngle(UP, yaw), s.setScalar(size)));
+        else voxelMesh.setMatrixAt(i, ZERO);
+        aFill!.setXYZW(i, FILL_CODE[form.fill], alpha, valueOf(P.emission) * (on ? valueOf(P.focusEmission) : 1), flash);
       }
-      if (pillarMesh && pillarOf[i]) {
-        const k = pillarIds.length;
-        pillarMesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.set(1, at[1], 1)));
-        aFade!.setX(k, fade[i]! * ease(igniteK) * dim * (1 - (1 - UNRELATED.opacity) * d));
-        pillarIds.push(star.id);
-      }
-      if (strikeMesh && strikeOf[i]) {
-        const k = strikeIds.length;
-        strikeMesh.setMatrixAt(k, m.compose(p.set(at[0], at[1], at[2]), q.identity(), s.setScalar(STAR_RADIUS * form.scale * fade[i]!)));
-        strikeIds.push(star.id);
-      }
+      if (!visible) continue;
+      const voxel = { at, size, colour: 0, yaw };
+      const width = on ? valueOf(P.focusOutline) : 1;
+      if (outline && form.outline === 'edge') outline.cube(voxel, edge, width);
+      // isolated away (legend level 2), a retired tool keeps only its faded fill-less box: its outline goes, as v1's strike did
+      if (retired && form.outline === 'retired' && legendView.level !== 2) retired.cube(voxel, edge, width);
+      if (stems && stem) stems.seg([at[0], at[1] - size / 2, at[2]], [at[0], 0, at[2]], fade[i]! * dim * (1 - (1 - UNRELATED.opacity) * d));
     }
     legend.end();
-    if (starMesh) {
-      starMesh.instanceMatrix.needsUpdate = true;
-      aForm!.needsUpdate = true;
-      aLife!.needsUpdate = true;
-      starMesh.boundingSphere = null;
-    }
-    if (pillarMesh) {
-      pillarMesh.count = pillarIds.length;
-      pillarMesh.visible = pillarIds.length > 0;
-      pillarMesh.instanceMatrix.needsUpdate = true;
-      aFade!.needsUpdate = true;
-    }
-    if (strikeMesh) {
-      strikeMesh.count = strikeIds.length;
-      strikeMesh.visible = strikeIds.length > 0;
-      strikeMesh.instanceMatrix.needsUpdate = true;
+    lines.forEach((l) => l.end());
+    if (voxelMesh) {
+      voxelMesh.instanceMatrix.needsUpdate = true;
+      aFill!.needsUpdate = true;
+      voxelMesh.boundingSphere = null;
     }
   }
 
-  /** What is drawn for one star, read back from the instance buffers. */
+  /** What is drawn for one tool, read back from the instance buffers where there are some. */
   function formOf(id: string): DrawnForm | null {
     const i = indexOf.get(id);
-    if (i === undefined || !starMesh) return null;
-    starMesh.getMatrixAt(i, m);
-    m.decompose(p, q, s);
-    const scale = Math.hypot(m.elements[0]!, m.elements[1]!, m.elements[2]!) / STAR_RADIUS;
+    if (i === undefined) return null;
+    const record = drawn[i]!;
+    let size = record.size, opacity = record.opacity, at: Vec3 = [...record.at];
+    if (voxelMesh) {
+      voxelMesh.getMatrixAt(i, m);
+      size = Math.hypot(m.elements[0]!, m.elements[1]!, m.elements[2]!);
+      if (size > 0) { m.decompose(p, q, s); at = [p.x, p.y, p.z]; }
+      opacity = size > 0 ? aFill!.getY(i) : 0;
+    }
+    const fill = voxelMesh ? FILL_OF[Math.round(aFill!.getX(i))]! : record.fill;
     return {
-      id, status: aForm!.getX(i) as StarStatus, at: [p.x, p.y, p.z], scale,
-      edge: aForm!.getY(i), opacity: aForm!.getZ(i), split: aForm!.getW(i),
-      pillar: pillarOf[i] === 1, strike: strikeOf[i] === 1, dimmed: Math.max(0, dimOf[i]!),
+      id, status: record.status, at, size, scale: size / (STAR_RADIUS * 2), fill, opacity,
+      outline: record.outline, edge: record.edge, stem: record.stem, dimmed: Math.max(0, dimOf[i]!), yaw: record.yaw,
     };
   }
   group.userData.formOf = formOf;
-  group.userData.probe = () => ({ legend: legend.report() });
+  group.userData.probe = () => ({ legend: legend.report(), lines: Object.fromEntries(lines.map((l) => [l.line.core.name, l.count()])) });
 
   return {
     group,
     update,
-    setTheme,
-    ...(starMesh ? { pick: [starMesh] } : {}),
+    setTheme(theme) {
+      painted = theme;
+      uniforms.uLit.value.copy(colour(starLook.colours.lit));
+      uniforms.uCatalogued.value.copy(colour(starLook.colours.catalogued));
+      outline?.line.setColour(colour(implementedLook.colours.edge), valueOf(IMPLEMENTED.outlineEmission));
+      stems?.line.setColour(colour(raisedLook.colours.stem), 1);
+      retired?.line.setColour(colour(retiredLook.colours.outline), valueOf(RETIRED.outlineEmission));
+    },
+    ...(voxelMesh ? { pick: [voxelMesh] } : {}),
     dispose() {
       group.clear();
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((x) => x.dispose());
+      geometry?.dispose();
+      material?.dispose();
+      lines.forEach((l) => l.dispose());
     },
   };
 };
