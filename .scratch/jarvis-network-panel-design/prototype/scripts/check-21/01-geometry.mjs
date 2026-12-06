@@ -59,6 +59,11 @@ export default async function geometry({ visit, verdict, baseline }) {
     .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])
     .map((/** @type {any} */ part) => part.name).join(', ');
 
+  // Gated by ticket 38: once every entry is redrawn (no ticket PENDING), no entry is held by the v1 fingerprint, so the three
+  // checks below have nothing to read; each ticket's own section holds its entries. They run again for any entry not ported.
+  if (read.length === 0 && codes.every((code) => !prints[code] || ported(code))) {
+    console.log(`  NOTE  every one of the ${codes.length} three.js entries is redrawn (spec revision 3): the v1 hash, placement and frame checks are gated off (ticket 38)`);
+  } else {
   const moved = read.filter((code) => prints[code].hash !== then[code].fingerprint.hash);
   verdict(read.length > 0 && moved.length === 0,
     `the geometry hash of ${read.length - moved.length} of ${read.length} assets equals the baseline`
@@ -73,6 +78,7 @@ export default async function geometry({ visit, verdict, baseline }) {
       `the ${field} of ${held.length - off.length} of ${held.length} assets equals the baseline`
       + (off.length ? `; changed: ${off.map((code) => (field === 'placement' ? `${code} (parts: ${partsOff(code, 'place') || 'none by name'})` : code)).join('; ')}` : '')
       + (free.length ? `; not held, because the baseline's varies says it follows the reading: ${note}` : ''));
+  }
   }
 
   /** @type {string[]} */

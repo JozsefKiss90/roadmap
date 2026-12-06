@@ -1,17 +1,27 @@
 /**
- * L7.1 serve-arcs: the existing serve edges (an implemented tool to each need it serves) as thin
- * violet laser arcs rising over the disc, as galaxy.js draws its base edges. Every arc is one strand
- * of one ribbon mesh: one draw call. A faint shimmer flows along the arcs (off under reduced motion).
- * Under focus the arcs dim, as the original dims its base edges (0.13 to 0.05 opacity).
+ * L7.1 serve-arcs, v2 (spec revision 3, D2 and D11; ticket 38). Pure three.js, no DOM.
  *
- * The arcs follow the frame's scene nodes: a tool that becomes implemented gains its arcs, and an
- * implemented star stands at its raised height, so its arcs start there. `group.userData.probe()`
- * reports what is drawn, for tests.
+ * At rest nothing is drawn (owner ruling; the S0 drawing of L7.1 is null). The serve edges (an
+ * implemented tool to each need it serves) are drawn only for the hovered or focused element: a
+ * tool's own, a need's serving tools', a cluster's member tools' (arcs.ts `servedArcsOf`).
+ *
+ * `[designed: 38]` (src/look/assets/l7-serve-arcs.ts): every arc is a 1 px vector line in
+ * `need.wire`, rising lower over the disc than the focus beams; all of them are ONE line object of
+ * `look.lines` (arc-line.ts): two calls when shown, none at rest. A new set draws out from each tool
+ * over about 0.45 s; at once under reduced motion. No flow and no pulse.
+ *
+ * The arcs follow the frame's scene nodes: a tool that becomes implemented gains its arcs.
+ * `group.userData.probe()` reports what is drawn, for tests.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, NodeState, Theme } from '../../contract.ts';
 import type { Vec3 } from '../../layout/index.ts';
-import { approach, arcPath, ribbonMaterial, ribbonMesh } from './ribbon.ts';
+import type { LookAuthor, PeakSpec } from '../../look/index.ts';
+import { valueOf } from '../../look/index.ts';
+import own from '../../look/assets/l7-serve-arcs.ts';
+import { createArcLine } from './arc-line.ts';
+import { servedArcsOf, type Pair } from './arcs.ts';
+import { approach } from './ribbon.ts';
 
 export type Nodes = Record<string, NodeState>;
 
@@ -22,66 +32,95 @@ export interface ServeArcsProps extends AssetProps {
   worldOf: (id: string, nodes: Nodes) => Vec3 | null;
   /** The scene nodes used when the frame's state names none (the asset page). */
   nodes: Nodes;
+  /** A tool's cluster, so a hovered or focused cluster draws its member tools' arcs. */
+  clusterOf?: (tool: string) => string | null;
 }
 
-/** Full width of an arc, world units: a thin laser line. */
-export const SERVE_WIDTH = 0.014;
-/** Opacity at rest, and under focus: the original's ratio (0.13 to 0.05). */
-export const SERVE_ALPHA = { rest: 0.55, focus: 0.55 * (0.05 / 0.13) } as const;
-const DIM_RATE = 4; // per second
+const P = own.params;
 
 export const createServeArcs: AssetFactory<ServeArcsProps> = (props, look) => {
   const group = new THREE.Group();
   group.name = 'l7-serve-arcs';
-  const material = ribbonMaterial('serve-arcs', { level: look.emissive.glow, alpha: SERVE_ALPHA.rest, soft: 1.2 });
-  const ribbon = ribbonMesh('serve-arcs', material, look.layers.bloom);
-  group.add(ribbon.mesh);
-  const u = material.uniforms;
+  const clusterOf = props.clusterOf ?? (() => null);
+  const arcs = createArcLine('serve-arcs', group, look, {
+    widthPx: valueOf(P.widthPx), alpha: valueOf(P.alpha), haloAlpha: valueOf(P.haloAlpha), dashed: false,
+    segments: valueOf(P.segments), rise: { base: valueOf(P.rise.base), gain: valueOf(P.rise.gain) }, pulseGain: 0,
+    haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower),
+    layer: look.layers.base, renderOrder: 2,
+  });
 
-  const setTheme = (theme: Theme) => u.uColour.value.copy(look.colour(theme, 'serveArc'));
+  let painted: Theme = props.theme;
+  const setTheme = (theme: Theme) => {
+    painted = theme;
+    arcs.setColour(look.colour(theme, own.colours.arc));
+  };
   setTheme(props.theme);
 
-  let lastNodes: Nodes | null = null, pairs: [string, string][] = [];
-  let dim = -1, clock = 0, reduced = false;
+  let lastNodes: Nodes | null = null, lastKey = '\u0000';
+  let drawn: Pair[] = [], all: Pair[] = [];
+  let grow = 1, reduced = false;
 
   function update(dt: number, state: AssetState) {
     reduced = state.reduced;
     const nodes = state.nodes ?? props.nodes;
-    if (nodes !== lastNodes) {
+    const key = `${state.focus ?? ''}|${state.hover ?? ''}`;
+    if (nodes !== lastNodes || key !== lastKey) {
+      if (nodes !== lastNodes) all = props.pairs(nodes);
+      const next = servedArcsOf(all, [state.focus, state.hover], clusterOf);
+      const changed = JSON.stringify(next) !== JSON.stringify(drawn);
       lastNodes = nodes;
-      pairs = props.pairs(nodes);
-      ribbon.set(pairs.flatMap(([a, b]) => {
-        const pa = props.worldOf(a, nodes), pb = props.worldOf(b, nodes);
-        return pa && pb ? [{ points: arcPath(pa, pb, { halfWidth: SERVE_WIDTH / 2 }), width: SERVE_WIDTH }] : [];
-      }));
+      lastKey = key;
+      if (changed) {
+        // a new set draws out; the first frame of the asset (or of an empty set) has nothing to draw out from
+        if (next.length && drawn.length === 0) grow = 0;
+        drawn = next;
+        arcs.set(drawn.flatMap(([a, b]) => {
+          const pa = props.worldOf(a, nodes), pb = props.worldOf(b, nodes);
+          return pa && pb ? [{ a: pa, b: pb }] : [];
+        }));
+      }
     }
-    const target = state.focus ? 1 : 0;
-    dim = approach(dim, target, dt, DIM_RATE, reduced || dim < 0);
-    u.uAlpha.value = SERVE_ALPHA.rest + (SERVE_ALPHA.focus - SERVE_ALPHA.rest) * dim;
-    u.uLitAlpha.value = u.uAlpha.value;
-    if (!reduced) clock += dt;
-    u.uTime.value = reduced ? 0 : clock;
-    u.uFlow.value = reduced ? 0 : 1;
+    grow = approach(grow, 1, dt, valueOf(P.growRate), reduced);
+    arcs.paint(grow, 0, 0);
   }
 
   group.userData.probe = () => ({
-    arcs: pairs.length,
-    alpha: u.uAlpha.value,
-    dimmed: dim >= 1,
-    flow: u.uFlow.value,
-    pulse: u.uPulse.value,
-    time: u.uTime.value,
+    arcs: arcs.count(),
+    pairs: drawn.map((p) => [...p]),
+    shown: arcs.shown(),
+    widthPx: valueOf(P.widthPx),
+    alpha: valueOf(P.alpha),
+    grow,
+    flow: 0,
+    pulse: 0,
+    time: 0,
     reduced,
   });
+
+  const peak: PeakSpec = { role: 'serve arc', colour: own.colours.arc, emission: 1, alpha: valueOf(P.alpha) };
+  look.report.attach(group, (): LookAuthor => ({
+    family: own.family,
+    theme: painted,
+    colours: own.colours,
+    linePath: 'fat',
+    peak,
+    states: { serveArc: peak },
+    facts: {
+      kit: 'look.lines',
+      atRest: 'nothing drawn',
+      widthPx: valueOf(P.widthPx),
+      haloAlpha: valueOf(P.haloAlpha),
+      arcs: arcs.count(),
+    },
+  }));
 
   return {
     group,
     update,
     setTheme,
     dispose() {
+      arcs.dispose();
       group.clear();
-      ribbon.dispose();
-      material.dispose();
     },
   };
 };

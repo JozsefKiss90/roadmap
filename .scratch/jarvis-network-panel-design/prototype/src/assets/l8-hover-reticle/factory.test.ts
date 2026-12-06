@@ -10,6 +10,8 @@ import { look } from '../../look/index.ts';
 import type { Vec3 } from '../../layout/index.ts';
 import { createHoverReticle, HALF_PX, SNAP_FROM, SNAP_S, type Locate } from './factory.ts';
 import { createFocusHalo, RADIUS } from '../l8-focus-halo/factory.ts';
+import * as THREE from 'three';
+import { PALETTE } from '../../look/palette.ts';
 
 const PLACES: Record<string, { at: Vec3; kind: string }> = {
   star: { at: [1, 0.1, 2], kind: 'tool' },
@@ -84,5 +86,53 @@ test('the halo sits on the focus, skips a tier, turns slowly, and not under redu
   assert.equal(probe().angle, still, 'reduced: no turn');
   for (let i = 0; i < 60; i++) h.update(1 / 60, { reduced: false, tier: 'high', focus: 'star' });
   assert.ok(probe().angle > still, 'full motion: it turns');
+  h.dispose();
+});
+
+// Ticket 38 (spec revision 3, D11): the new forms. The timings and triggers above are today's, unchanged.
+test('the reticle is four kit voxels in hud.neon, one at each corner of its box, in one draw call', () => {
+  const r = createHoverReticle({ theme: 'dark', locate }, look);
+  const meshes: THREE.InstancedMesh[] = [];
+  r.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o as THREE.InstancedMesh); });
+  assert.equal(meshes.length, 1);
+  const mesh = meshes[0]!;
+  assert.equal(mesh.userData.kit, 'voxel');
+  assert.equal(mesh.count, 4);
+  r.update(1 / 60, { reduced: true, tier: 'high', hover: 'cell' });
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Color();
+  const corners = [0, 1, 2, 3].map((i) => { mesh.getMatrixAt(i, m); p.setFromMatrixPosition(m); return [Math.round(p.x), Math.round(p.y)] as const; });
+  assert.ok(corners.every(([x, y]) => Math.abs(x) === HALF_PX.cluster && Math.abs(y) === HALF_PX.cluster), JSON.stringify(corners));
+  assert.equal(new Set(corners.map((xy) => xy.join())).size, 4);
+  mesh.getColorAt(0, c);
+  assert.equal(`#${c.getHexString().toUpperCase()}`, PALETTE.dark.hudIceNeon.toUpperCase());
+  r.dispose();
+});
+
+test('the halo is a closed pixel-stepped ring in tile.hot: every step runs along x or z, every end shared by two', () => {
+  const h = createFocusHalo({ theme: 'dark', locate }, look);
+  h.update(1 / 60, { reduced: true, tier: 'high', focus: 'star' });
+  const cores: THREE.Mesh[] = [];
+  h.group.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.pass !== 'halo') cores.push(o as THREE.Mesh); });
+  assert.equal(cores.length, 1);
+  const g = cores[0]!.geometry;
+  const s = g.getAttribute('instanceStart') as THREE.InterleavedBufferAttribute, e = g.getAttribute('instanceEnd') as THREE.InterleavedBufferAttribute;
+  const style = g.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
+  const ends = new Map<string, number>();
+  const key = (x: number, z: number) => `${x.toFixed(4)},${z.toFixed(4)}`;
+  let steps = 0;
+  for (let i = 0; i < s.count; i++) {
+    if (style.getW(i) === 1) continue; // the four capped ticks
+    steps += 1;
+    assert.ok(Math.abs(s.getX(i) - e.getX(i)) < 1e-6 || Math.abs(s.getZ(i) - e.getZ(i)) < 1e-6, `step ${i} is axis-aligned`);
+    for (const k of [key(s.getX(i), s.getZ(i)), key(e.getX(i), e.getZ(i))]) ends.set(k, (ends.get(k) ?? 0) + 1);
+  }
+  assert.ok(steps >= 16, `${steps} steps`);
+  assert.ok([...ends.values()].every((n) => n === 2), 'closed');
+  // ticks included, nothing reaches past 1.1 radii: a need at the inner edge (r 0.90, radius 0.18) stays outside the centre (r 0.70)
+  let reach = 0;
+  for (let i = 0; i < s.count; i++) reach = Math.max(reach, Math.hypot(s.getX(i), s.getZ(i)), Math.hypot(e.getX(i), e.getZ(i)));
+  assert.ok(reach <= 1.1 + 1e-6, `reach ${reach}`); // float32 buffers
+  const colour = (cores[0]!.material as THREE.ShaderMaterial).uniforms.uColor!.value as THREE.Color;
+  assert.equal(`#${colour.getHexString().toUpperCase()}`, PALETTE.dark.tileHot.toUpperCase());
   h.dispose();
 });

@@ -16,6 +16,7 @@
  *   35-crystals.mjs    t35    L4.1 crystals (two passes, 13-point hulls, edges-only bloom), L5.3 in the legend, L4.2 brackets
  *   36-voxel-tools.mjs t36    the voxel tools, statuses and liveness (L5.1, L6.1 to L6.8), AC-7, AC-8
  *   37-needs-notes.mjs t37    needs and free notes: one line object each, the served state, picking, the 1 px floor
+ *   38-relations.mjs   t38    relations and targeting: none at rest, beams and arcs on focus and hover, D6 colours, the floors
  *   39-hud.mjs         t39    the HUD (D12): digit chips, ice glass frames, the mono word, the R4 header, the new swatches
  *
  * The runner builds dist/meta.html and the test build that draws every asset for real

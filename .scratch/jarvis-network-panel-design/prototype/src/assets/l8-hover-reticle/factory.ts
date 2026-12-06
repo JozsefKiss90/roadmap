@@ -1,22 +1,31 @@
 /**
- * L8.1 hover-reticle: four white-cyan laser corner brackets that snap round whatever the pointer is
- * over (a star, a need, a free note, a cluster cartouche or a tier plate), and nothing otherwise.
+ * L8.1 hover-reticle, v2 (spec revision 3, D11; ticket 38): four voxel-corner brackets that snap round
+ * whatever the pointer is over (a star, a need, a free note, a cluster cartouche or a tier plate), and
+ * nothing otherwise. Its numbers are in src/look/assets/l8-hover-reticle.ts.
  *
- * - Screen-aligned 3D: one mesh sits at the hovered element's world place; its vertex shader lays the
- *   brackets out in screen pixels round that point, so they stay square and the same size whatever the
- *   camera does. The bracket size goes by the element's kind (a plate's is the largest).
- * - Snap: when the hover moves to a new element, the brackets start 1.8 times wider and clear, and
- *   close in to rest in 120 ms (ease-out). Moving from one element to the next also slides them across.
- *   Under reduced motion they appear at rest at once.
+ * - The form `[designed: 38]`: four small kit voxels (src/assets/kit/voxel.ts, one instanced mesh,
+ *   one draw call) in `hud.neon`, one at each corner of a box round the element. Each cube is turned
+ *   to show its top and two sides, so it reads as a lit voxel with the kit's face shades.
+ * - Screen-aligned, as v1: the mesh sits at the hovered element's world place and, as it is drawn,
+ *   faces the camera and takes one CSS pixel as its unit, so the box stays square and the same size
+ *   whatever the camera does. The box size goes by the element's kind (a plate's is the largest).
+ * - Today's timing [G]: on a new element the corners start 1.8 times wider and clear and close in to
+ *   rest in 120 ms (ease-out), sliding over from the last element. Under reduced motion they appear
+ *   at rest at once.
  * - Generic: it reads only `state.hover` and asks the `locate` prop where that id is and what kind it is.
  *
- * One draw call. Pure three.js, no DOM; colours only through the shared look (`reticle`).
- * `group.userData.probe()` reports what it draws (read through `metaPanel.probe('L8.1')`), and
- * `group.userData.busy()` is true while a snap is under way, so a page can keep drawing frames.
+ * Pure three.js, no DOM; colours only through the shared look. `group.userData.probe()` reports what
+ * it draws (read through `metaPanel.probe('L8.1')`), and `group.userData.busy()` is true while a snap
+ * is under way, so a page can keep drawing frames.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, NodeState, Theme } from '../../contract.ts';
 import type { Vec3 } from '../../layout/index.ts';
+import type { LookAuthor, PeakSpec } from '../../look/index.ts';
+import { valueOf } from '../../look/index.ts';
+import own from '../../look/assets/l8-hover-reticle.ts';
+import { ease } from '../kit/reveal.ts';
+import { voxels } from '../kit/voxel.ts';
 
 export type TargetKind = 'tool' | 'need' | 'note' | 'cluster' | 'tier';
 
@@ -27,124 +36,100 @@ export interface HoverReticleProps extends AssetProps {
   locate: Locate;
 }
 
+const P = own.params;
 /** Half the bracket box, in CSS pixels, by the hovered element's kind. */
-export const HALF_PX: Record<TargetKind, number> = { tool: 12, need: 13, note: 12, cluster: 18, tier: 34 };
+export const HALF_PX: Record<TargetKind, number> = {
+  tool: valueOf(P.halfPx.tool), need: valueOf(P.halfPx.need), note: valueOf(P.halfPx.note), cluster: valueOf(P.halfPx.cluster), tier: valueOf(P.halfPx.tier),
+};
 /** The snap's length, in seconds, and how much wider the brackets start. */
-export const SNAP_S = 0.12;
-export const SNAP_FROM = 1.8;
-/** Each arm's length as a share of the half box, and the laser line's thickness in CSS pixels. */
-const ARM = 0.42;
-const THICK_PX = 1.6;
-const OPACITY: Record<Theme, number> = { dark: 0.95, light: 1 };
+export const SNAP_S = valueOf(P.snapS);
+export const SNAP_FROM = valueOf(P.snapFrom);
+/** Each corner voxel's edge, CSS px. */
+export const VOXEL_PX = valueOf(P.voxelPx);
 
-const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-
-/**
- * The four brackets as quads. `aBox` is a vertex's place in half-box units (corners at ±1), `aThick`
- * its offset in line thicknesses, so the box scales with the size while the line stays thin.
- */
-function bracketGeometry(): THREE.BufferGeometry {
-  const box: number[] = [], thick: number[] = [], index: number[] = [];
-  const quad = (b: [number, number][], t: [number, number][]) => {
-    const base = box.length / 2;
-    b.forEach((p, i) => { box.push(...p); thick.push(...t[i]!); });
-    index.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  };
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      // the horizontal arm, from the corner inward along x; its thickness runs inward along y
-      quad([[sx, sy], [sx * (1 - ARM), sy], [sx * (1 - ARM), sy], [sx, sy]], [[0, 0], [0, 0], [0, -sy], [0, -sy]]);
-      // the vertical arm, from the corner inward along y; its thickness runs inward along x
-      quad([[sx, sy], [sx, sy * (1 - ARM)], [sx, sy * (1 - ARM)], [sx, sy]], [[0, 0], [0, 0], [-sx, 0], [-sx, 0]]);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  // every vertex sits at the mesh's origin; the shader spreads them on screen
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Array((box.length / 2) * 3).fill(0), 3));
-  g.setAttribute('aBox', new THREE.Float32BufferAttribute(box, 2));
-  g.setAttribute('aThick', new THREE.Float32BufferAttribute(thick, 2));
-  g.setIndex(index);
-  return g;
-}
-
-const vertexShader = /* glsl */ `
-  attribute vec2 aBox;
-  attribute vec2 aThick;
-  uniform float uHalf;
-  uniform float uScale;
-  uniform float uThick;
-  uniform vec2 uViewport;
-  void main() {
-    vec4 c = projectionMatrix * modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-    vec2 px = aBox * uHalf * uScale + aThick * uThick;
-    c.xy += px * 2.0 / uViewport * c.w;
-    gl_Position = c;
-  }`;
-const fragmentShader = /* glsl */ `
-  uniform vec3 uColour;
-  uniform float uOpacity;
-  void main() {
-    gl_FragColor = vec4(uColour, uOpacity);
-    #include <colorspace_fragment>
-  }`;
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
+const deg = THREE.MathUtils.degToRad;
 
 export const createHoverReticle: AssetFactory<HoverReticleProps> = (props, look) => {
-  const geometry = bracketGeometry();
-  const material = new THREE.ShaderMaterial({
-    name: 'hover-reticle',
-    uniforms: {
-      uColour: { value: new THREE.Color() },
-      uOpacity: { value: 0 },
-      uHalf: { value: HALF_PX.tool },
-      uScale: { value: 1 },
-      uThick: { value: THICK_PX },
-      uViewport: { value: new THREE.Vector2(808, 640) },
-    },
-    vertexShader,
-    fragmentShader,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'hover-reticle:brackets';
-  mesh.frustumCulled = false;
+  const set4 = voxels('hover-reticle:brackets', CORNERS.map(() => ({ at: [0, 0, 0], size: VOXEL_PX, colour: look.colour(props.theme, own.colours.voxel) })), 0.999);
+  const mesh = set4.mesh;
+  const material = mesh.material as THREE.MeshBasicMaterial;
+  material.transparent = true;
+  material.depthTest = false;
+  material.depthWrite = false;
   mesh.renderOrder = 20;
   mesh.visible = false;
   mesh.layers.set(look.layers.base);
-  // the pixel layout needs the drawing size; read it from the renderer as it draws, never from the DOM
-  mesh.onBeforeRender = (renderer) => { renderer.getSize(material.uniforms.uViewport!.value as THREE.Vector2); };
+  mesh.raycast = () => {};
+
+  // each cube turned about the screen's vertical, then tipped toward the viewer: its top and two sides show
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(valueOf(P.tiltDeg)), deg(valueOf(P.yawDeg)), 0, 'XYZ'));
+  const m = new THREE.Matrix4(), v = new THREE.Vector3(), unit = new THREE.Vector3(VOXEL_PX, VOXEL_PX, VOXEL_PX);
+  const layoutCorners = (halfPx: number) => {
+    CORNERS.forEach(([sx, sy], i) => mesh.setMatrixAt(i, m.compose(v.set(sx * halfPx, sy * halfPx, 0), turn, unit)));
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+
+  // as it is drawn: face the camera, and take one CSS pixel at the element's depth as the mesh's unit
+  const size = new THREE.Vector2(), view = new THREE.Vector3();
+  mesh.onBeforeRender = (renderer, _scene, camera) => {
+    renderer.getSize(size);
+    view.setFromMatrixPosition(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+    const persp = camera as THREE.PerspectiveCamera;
+    const perPx = persp.isPerspectiveCamera
+      ? (2 * Math.max(1e-6, -view.z) * Math.tan(deg(persp.fov) / 2)) / Math.max(1, size.y)
+      : ((camera as THREE.OrthographicCamera).top - (camera as THREE.OrthographicCamera).bottom) / Math.max(1, size.y);
+    mesh.quaternion.copy(camera.quaternion);
+    mesh.scale.setScalar(perPx);
+    mesh.updateMatrixWorld(true);
+  };
+
   const group = new THREE.Group();
   group.name = 'l8-hover-reticle';
   group.add(mesh);
 
   let theme = props.theme;
   let id: string | null = null, kind: string | null = null;
-  let snap = 1;
+  let snap = 1, halfPx = HALF_PX.tool, scale = 1, opacity = 0;
   const from = new THREE.Vector3(), to = new THREE.Vector3();
+  const c = new THREE.Color();
 
   const paint = () => {
-    material.uniforms.uColour!.value.copy(look.colour(theme, 'reticle'));
+    c.copy(look.colour(theme, own.colours.voxel));
+    for (let i = 0; i < CORNERS.length; i += 1) mesh.setColorAt(i, c);
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   };
   paint();
 
-  const set = (k: number) => {
-    const e = easeOut(k);
+  const place = (k: number) => {
+    const e = ease(Math.min(1, Math.max(0, k)));
     if (e >= 1) mesh.position.copy(to);
     else mesh.position.lerpVectors(from, to, e);
-    material.uniforms.uScale!.value = 1 + (SNAP_FROM - 1) * (1 - e);
-    material.uniforms.uOpacity!.value = OPACITY[theme] * e;
+    scale = 1 + (SNAP_FROM - 1) * (1 - e);
+    opacity = valueOf(P.opacity) * e;
+    material.opacity = opacity;
+    layoutCorners(halfPx * scale);
   };
 
   group.userData.probe = () => ({
     id, kind, visible: mesh.visible, snap,
     at: [mesh.position.x, mesh.position.y, mesh.position.z] as Vec3,
-    halfPx: (material.uniforms.uHalf!.value as number) * (material.uniforms.uScale!.value as number),
-    opacity: material.uniforms.uOpacity!.value as number,
+    halfPx: halfPx * scale,
+    voxelPx: VOXEL_PX,
+    voxels: mesh.count,
+    opacity,
   });
   group.userData.busy = () => mesh.visible && snap < 1;
+
+  const peak: PeakSpec = { role: 'corner voxel', colour: own.colours.voxel, emission: 1, alpha: valueOf(P.opacity) };
+  look.report.attach(group, (): LookAuthor => ({
+    family: own.family,
+    theme,
+    colours: own.colours,
+    peak,
+    states: { hover: peak },
+    facts: { kit: 'voxel', voxels: CORNERS.length, voxelPx: VOXEL_PX, snapS: SNAP_S, snapFrom: SNAP_FROM, layout: 'screen px' },
+  }));
 
   return {
     group,
@@ -161,23 +146,22 @@ export const createHoverReticle: AssetFactory<HoverReticleProps> = (props, look)
         // a new element: slide over from the last one if the brackets were showing, else close in where it is
         from.copy(mesh.visible ? mesh.position : to);
         id = next; kind = found.kind;
-        material.uniforms.uHalf!.value = HALF_PX[found.kind as TargetKind] ?? HALF_PX.tool;
+        halfPx = HALF_PX[found.kind as TargetKind] ?? HALF_PX.tool;
         // the snap is timed from the frame that first sees the new element: an idle page's first dt is stale
         snap = 0;
       } else snap = Math.min(1, snap + dt / SNAP_S);
       if (state.reduced) snap = 1;
       mesh.visible = true;
-      set(snap);
+      place(snap);
     },
     setTheme(next: Theme) {
       theme = next;
       paint();
-      set(snap);
+      place(snap);
     },
     dispose() {
       group.remove(mesh);
-      geometry.dispose();
-      material.dispose();
+      set4.dispose();
     },
   };
 };
