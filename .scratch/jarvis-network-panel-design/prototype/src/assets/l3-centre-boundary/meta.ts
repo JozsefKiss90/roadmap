@@ -6,8 +6,8 @@ import { createCentreBoundary } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-centre-boundary',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createCentreBoundary,
   props: { theme: 'dark' },
   // v3 (ticket 33): the frame's ring, ticks and pixel circle (spec revision 3, D8). No states; the

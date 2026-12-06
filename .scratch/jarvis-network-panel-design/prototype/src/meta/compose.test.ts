@@ -122,13 +122,14 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   return out;
 }
 
-test('nothing is drawn inside the reserved centre, and the Galaxy Centre is an empty, named mount point', () => {
+test('nothing but the Galaxy Centre\'s step pyramid is drawn inside the reserved centre (spec rev. 3 D8, ruling R3, approved 2026-12-07), and its mount point stays empty', () => {
   const parts = composeScene(ctx, look, { theme: 'dark' });
   const nodes = ctx.sceneNodes('mock', 'dim', '');
   for (const part of parts) {
     part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes, focus: 'tool:autoresearch', hover: 'T3' });
     if (part.background) continue;
     const inside = vertices(part.handle.group).filter((v) => Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4);
+    if (part.record.code === 'L3.4') { assert.ok(inside.length > 0, 'the step pyramid sits in the centre'); continue; }
     assert.equal(inside.length, 0, `${part.record.code} draws ${inside.length} vertices inside the centre`);
   }
   const centre = parts.find((part) => part.record.code === 'L3.4')!;

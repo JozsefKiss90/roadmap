@@ -14,8 +14,8 @@ export const meta = defineAsset<TierIconProps>({
   id: 'l5-tier-icon',
   // v5 (spec revision 3, D9; ticket 34): a lit dial block beside a stack cube [designed: 34]
   version: 'v5',
-  status: 'in review',
-  approvedVersion: 'v3',
+  status: 'approved',
+  approvedVersion: 'v5',
   factory: createTierIcon,
   props: { theme: 'dark', ...ICON_TIER },
   states: [

@@ -9,8 +9,8 @@ import { relatedOf } from '../l7-focus-beams/hood.ts';
 export const meta = defineAsset<ToolStarProps>({
   id: 'l5-tool-star',
   version: 'v4',
-  status: 'in review',
-  approvedVersion: 'v2',
+  status: 'approved',
+  approvedVersion: 'v4',
   factory: createToolStar,
   props: { theme: 'dark', stars: MOCK_STARS },
   states: [

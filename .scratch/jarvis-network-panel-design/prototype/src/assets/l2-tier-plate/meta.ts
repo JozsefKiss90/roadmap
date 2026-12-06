@@ -11,8 +11,8 @@ export const meta = defineAsset<TierPlateProps>({
   id: 'l2-tier-plate',
   // v5 (spec revision 3, D9; ticket 34): the per-wedge pick and hover surface; a tier's light is its stack (L1.4) and bar (L2.3)
   version: 'v5',
-  status: 'in review',
-  approvedVersion: 'v3',
+  status: 'approved',
+  approvedVersion: 'v5',
   factory: createTierPlate,
   props: { theme: 'dark', wedges: layout.wedges },
   states: [

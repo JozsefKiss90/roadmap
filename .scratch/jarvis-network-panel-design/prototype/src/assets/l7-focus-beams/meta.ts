@@ -7,8 +7,8 @@ import type { FocusBeamsProps } from './factory.ts';
 export const meta = defineAsset<FocusBeamsProps>({
   id: 'l7-focus-beams',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createFocusBeams,
   props: { theme: 'dark', neighbourhood: DEMO.neighbourhood, worldOf: DEMO.worldOf, nodes: MOCK_NODES },
   // v2 (ticket 38, spec revision 3 D11): one hop in tile.hot (W 1.25, solid, haloed), two hops in crystal.edge (W 1, dashed).

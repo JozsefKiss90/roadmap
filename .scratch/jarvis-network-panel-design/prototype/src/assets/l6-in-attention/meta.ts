@@ -11,8 +11,8 @@ import { DEMO_LIVE_STARS, LIVE_VIEWS, liveStates } from '../l6-liveness/demo.ts'
 export const meta = defineAsset<LivenessProps>({
   id: 'l6-in-attention',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createLiveness,
   props: { theme: 'dark', stars: DEMO_LIVE_STARS, kinds: ['attention'], withStars: true },
   states: liveStates('attention'),

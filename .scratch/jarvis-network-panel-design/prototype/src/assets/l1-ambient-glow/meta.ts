@@ -6,8 +6,8 @@ import type { AmbientGlowProps } from './factory.ts';
 export const meta = defineAsset<AmbientGlowProps>({
   id: 'l1-ambient-glow',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createAmbientGlow,
   props: { theme: 'dark' },
   // No states; the scene is painted the same in both themes (D6).

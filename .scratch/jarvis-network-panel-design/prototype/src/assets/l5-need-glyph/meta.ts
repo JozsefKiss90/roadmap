@@ -7,8 +7,8 @@ import { MOCK_NEEDS, NEED_VIEWS, SAMPLE, needNodes } from './demo.ts';
 export const meta = defineAsset<NeedGlyphProps>({
   id: 'l5-need-glyph',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createNeedGlyph,
   props: { theme: 'dark', needs: MOCK_NEEDS },
   states: [

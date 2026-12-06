@@ -11,8 +11,8 @@ export const meta = defineAsset<AuthorityRingsProps>({
   id: 'l3-authority-rings',
   // v3 (spec revision 3, D9; ticket 34): bands of flat violet voxel tiles, ported from the direction frame
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createAuthorityRings,
   props: { theme: 'dark', wedges },
   // [designed: 34] no state changes the bands: at rest, with a tier or a tool in focus, they are the same

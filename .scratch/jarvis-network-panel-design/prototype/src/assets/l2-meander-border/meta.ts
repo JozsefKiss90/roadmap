@@ -10,8 +10,8 @@ const layout = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<MeanderBorderProps>({
   id: 'l2-meander-border',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createMeanderBorder,
   props: { theme: 'dark', wedges: layout.wedges },
   // [designed: 34] no state changes the spokes: at rest and with a tier in focus they are the same

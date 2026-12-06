@@ -11,8 +11,8 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-retired',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createToolStar,
   // `entry` names this registry entry for the look report (its family, its D12 mark); it changes nothing drawn.
   props: { theme: 'dark', stars: DEMO_STARS, entry: 'L6.5' },

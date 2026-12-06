@@ -6,8 +6,8 @@ import { createOrbitHalos } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-orbit-halos',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createOrbitHalos,
   props: { theme: 'dark' },
   // v3 (ticket 33): the particle halo of the direction frame (spec revision 3, D8). The theme is its

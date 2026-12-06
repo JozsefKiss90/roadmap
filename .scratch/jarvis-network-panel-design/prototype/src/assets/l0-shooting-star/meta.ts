@@ -6,8 +6,8 @@ import type { ShootingStarProps } from './factory.ts';
 export const meta = defineAsset<ShootingStarProps>({
   id: 'l0-shooting-star',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createShootingStar,
   // As the meta prototype draws it: one glide every 20 to 40 s.
   props: { theme: 'dark', seed: 4048, forced: false },

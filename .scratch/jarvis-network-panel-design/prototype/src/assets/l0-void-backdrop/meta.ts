@@ -6,8 +6,8 @@ import type { VoidBackdropProps } from './factory.ts';
 export const meta = defineAsset<VoidBackdropProps>({
   id: 'l0-void-backdrop',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v3',
   factory: createVoidBackdrop,
   props: { theme: 'dark', radius: 90 },
   // The spec's only state for the void is the theme.

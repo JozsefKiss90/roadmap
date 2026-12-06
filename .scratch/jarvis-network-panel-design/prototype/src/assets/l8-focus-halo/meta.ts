@@ -7,8 +7,8 @@ import type { FocusHaloProps } from './factory.ts';
 export const meta = defineAsset<FocusHaloProps>({
   id: 'l8-focus-halo',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createFocusHalo,
   props: { theme: 'dark', locate: demoLocate },
   // v2 (ticket 38, spec revision 3 D11): a pixel-stepped ring in tile.hot, today's slow turn

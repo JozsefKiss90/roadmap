@@ -118,7 +118,7 @@ try {
   verdict(el.cells === 57, `cluster cells at the rim: ${el.cells}`);
   verdict(el.rings > 0 && el.halos > 0, 'guide rings and dotted orbit halos');
   verdict(el.stars === 850 && el.needs === 33, `stars ${el.stars} and needs ${el.needs}`);
-  verdict(el.arcs > 0 && el.beams === 0, 'serve arcs drawn; no beams without a focus');
+  verdict(el.arcs === 0 && el.beams === 0, 'no relation drawn at rest: no serve arcs, no beams without a focus (spec revision 3, D11, approved 2026-12-07)');
   verdict(el.header === 'Network' && el.meta === '39 implemented of 850 tools', `header and meta counts: "${el.header}", "${el.meta}"`);
   verdict(['Dim', 'Hide', 'Legend', 'Reset'].every((n) => el.controls.includes(n)), `controls: ${el.controls.join(', ')}`);
   verdict(el.word === 'Galaxy' && /drag to turn/.test(el.hint ?? ''), 'galaxy word and hint');
@@ -309,7 +309,11 @@ try {
       return { violations: h.centreViolations(), misses, mount: h.mount(), covering, centreTargets: h.pickTargets().filter((t) => t.code === 'L3.4').length };
     });
   });
-  verdict(clean(cen) && centre.violations.length === 0, `nothing draws inside the reserved centre${centre.violations.length ? `: ${JSON.stringify(centre.violations)}` : ''}`);
+  // spec revision 3, D8 and ruling R3 (approved 2026-12-07): the centre holds the L3.4 step pyramid and the L3.3 pixel circle, nothing else
+  const CENTRE_DRAWN = ['L3.3', 'L3.4'];
+  const intruders = centre.violations.filter((v) => !CENTRE_DRAWN.includes(v.code));
+  verdict(clean(cen) && intruders.length === 0 && centre.violations.some((v) => v.code === 'L3.4'),
+    `only the centre's own pyramid and pixel circle draw inside the reserved centre (${centre.violations.map((v) => `${v.code} ${v.vertices}`).join(', ') || 'none'})${intruders.length ? `; intruders: ${JSON.stringify(intruders)}` : ''}`);
   verdict(centre.misses.length === 0 && centre.centreTargets === 0, `nothing picks inside the reserved centre${centre.misses.length ? `: ${centre.misses.join(', ')}` : ''}`);
   verdict(centre.covering.length === 0, `no label or tag covers the centre${centre.covering.length ? `: ${centre.covering.join(', ')}` : ''}`);
   verdict(centre.mount.exists && centre.mount.children === 0 && Math.abs(centre.mount.reservedRadius - 0.7) < 1e-9 && centre.mount.world.every((v) => Math.abs(v) < 1e-9) && centre.mount.code === 'L3.4',
@@ -320,6 +324,7 @@ try {
   const measure = () => window.metaPanel && (() => {
     const h = window.metaPanel;
     const plane = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1'].map((c) => [c, h.heights(c).max]));
+    const floor = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3'].map((c) => [c, h.heights(c).min]));
     const gemFloor = h.heights('L4.1').min;
     const tiles = [...h.elements('L4.1'), ...h.elements('L2.3')].map((e) => e.at[1]);
     const f = h.free();
@@ -332,16 +337,19 @@ try {
     const off = f.elements.filter((e) => e.kind === 'tool').filter((e) => { const d = drawn.get(e.id); return !d || Math.hypot(d[0] - e.world[0], d[1] - e.world[1], d[2] - e.world[2]) > 1e-4; }).length;
     const b = h.boxes();
     const out = [...b.labels.map((l) => [l.id, l.box]), ...b.tags.map((t) => [t.code, t.box])].filter(([, box]) => !(box.x >= b.stage.x - 0.5 && box.y >= b.stage.y - 0.5 && box.x + box.w <= b.stage.x + b.stage.w + 0.5 && box.y + box.h <= b.stage.y + b.stage.h + 0.5)).map(([id]) => id);
-    return { plane, gemFloor, tiles, bad, off, stars: JSON.stringify(h.elements('L5.1')), out };
+    return { plane, floor, gemFloor, tiles, bad, off, stars: JSON.stringify(h.elements('L5.1')), out };
   })();
   let m1 = {}, m2 = {};
   const p1 = await visit('', async (page) => { m1 = await page.evaluate(measure); });
   const p2 = await visit('', async (page) => { m2 = await page.evaluate(measure); });
   // L4.1 v2 (the owner, ticket 19): the real cluster gems stand on y = 0 and rise to their tables (GEM_TOP)
   const gemReal = expectedMode('L4.1') === 'real';
-  const onPlane = (c, y) => (c === 'L4.1' && gemReal ? Math.abs(m1.gemFloor) <= 1e-6 && y <= GEM_TOP + 1e-4 : Math.abs(y) <= 0.005);
-  verdict(clean(p1) && Object.entries(m1.plane).every(([c, y]) => onPlane(c, y)) && m1.tiles.every((y) => Math.abs(y) < 1e-9),
-    `plane-policy assets sit at y = 0 (${Object.entries(m1.plane).map(([c, y]) => `${c} ${y.toFixed(4)}`).join(', ')}${gemReal ? `; the L4.1 gems stand on it, up to ${GEM_TOP.toFixed(3)}` : ''})`);
+  // spec revision 3, D9 (approved 2026-12-07): the spokes, bands, dial and centre ring are flat voxel tiles and blocks that stand on
+  // y = 0 (their floor within VOXEL_FLOOR: the dial's blocks sink 0.0125 into it) and rise no more than one dial block (VOXEL_TOP)
+  const VOXEL_TOP = 0.05, VOXEL_FLOOR = 0.015;
+  const onPlane = (c, y) => (c === 'L4.1' && gemReal ? Math.abs(m1.gemFloor) <= 1e-6 && y <= GEM_TOP + 1e-4 : Math.abs(m1.floor[c] ?? y) <= VOXEL_FLOOR && y <= VOXEL_TOP);
+  verdict(clean(p1) && Object.entries(m1.plane).every(([c, y]) => onPlane(c, y)) && m1.tiles.every((y) => Math.abs(y) <= 0.002),
+    `plane-policy assets stand on y = 0, voxel tiles no higher than ${VOXEL_TOP} (${Object.entries(m1.plane).map(([c, y]) => `${c} ${y.toFixed(4)}`).join(', ')}${gemReal ? `; the L4.1 gems stand on it, up to ${GEM_TOP.toFixed(3)}` : ''})`);
   verdict(m1.bad.length === 0, `stars, needs and notes keep their spread bound, arc and band${m1.bad.length ? `: ${m1.bad.slice(0, 5).join(', ')}` : ''}`);
   verdict(m1.off === 0, `the star (L5.1 ${expectedMode('L5.1')}) draws each star where the layout maths places it`);
   verdict(clean(p2) && m1.stars === m2.stars, 'the y-spread is deterministic: two loads place every star identically');

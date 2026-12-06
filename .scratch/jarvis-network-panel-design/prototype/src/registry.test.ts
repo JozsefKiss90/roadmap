@@ -43,28 +43,31 @@ test('an unknown asset id does not resolve', () => {
   assert.throws(() => resolveAsset('l0-no-such-asset'), /no asset/i);
 });
 
-test('the void backdrop is built and approved by the owner at v1 (2026-12-04)', () => {
+/**
+ * The owner approved the whole redesign as it stands (spec revision 3, tickets 32 to 40) on 2026-12-07
+ * and promoted it to layout v2: every entry is approved at the version below. (The earlier approvals of
+ * 2026-12-04, at v1 and the ticket 19 adjustments, are in the git history.)
+ */
+const APPROVED_2026_12_07: Record<string, string> = {
+  'L0.1': 'v3', 'L0.4': 'v3', 'L1.3': 'v3', 'L1.4': 'v5', 'L2.1': 'v5', 'L2.2': 'v3', 'L2.3': 'v4', 'L2.4': 'v3', 'L2.5': 'v2',
+  'L3.1': 'v3', 'L3.2': 'v3', 'L3.3': 'v3', 'L3.4': 'v2', 'L4.1': 'v4', 'L4.2': 'v2', 'L5.1': 'v4', 'L5.2': 'v3', 'L5.3': 'v4',
+  'L5.4': 'v5', 'L5.5': 'v3', 'L6.1': 'v4', 'L6.2': 'v4', 'L6.3': 'v4', 'L6.4': 'v4', 'L6.5': 'v3', 'L6.6': 'v3', 'L6.7': 'v3',
+  'L6.8': 'v3', 'L7.1': 'v2', 'L7.2': 'v2', 'L8.1': 'v2', 'L8.2': 'v2', 'L8.3': 'v3', 'L8.4': 'v3', 'L8.5': 'v3', 'L8.6': 'v3',
+  'L8.7': 'v3', 'L8.8': 'v2', 'L9.1': 'v3', 'L9.2': 'v3',
+};
+
+test('the void backdrop is built and approved by the owner', () => {
   const record = resolveAsset('L0.1');
   assert.equal(record.id, 'l0-void-backdrop');
   assert.equal(record.layer, 0);
-  assert.equal(record.approvedVersion, 'v1'); // the owner's approval; the redesign may put a later version in review (approvedOrRestyled, below)
+  assert.equal(record.status, 'approved');
   assert.equal(typeof record.factory, 'function');
 });
 
-test('the owner sent the tool star (with the looks its shader draws) to v2 and approved v2 (2026-12-04)', () => {
-  for (const code of ['L5.1', 'L6.1', 'L6.2', 'L6.3', 'L6.4']) {
+test('the owner approved the redesign as it stands and promoted it to layout v2 (2026-12-07): each entry at its version', () => {
+  for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
     const record = resolveAsset(code);
-    assert.equal(record.approvedVersion, 'v2', code); // the approval stays at v2 while a later version is in review (ticket 21)
-  }
-});
-
-/** The owner's three adjustments before ticket 19 closed (2026-12-04): new versions, approved by the owner the same day. */
-const ADJUSTED: Record<string, string> = { 'L4.1': 'v2', 'L5.3': 'v2', 'L2.1': 'v3', 'L5.4': 'v3', 'L1.4': 'v2' };
-
-test("the owner's ticket 19 adjustments (gems, invisible tier plates, the obsidian arch) are new versions, approved (2026-12-04)", () => {
-  for (const [code, version] of Object.entries(ADJUSTED)) {
-    const record = resolveAsset(code);
-    assert.equal(record.approvedVersion, version, code); // the approval stays there while a later version is in review (ticket 21)
+    assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', version, version], code);
   }
 });
 
@@ -88,12 +91,11 @@ test('every 3D asset and every effect is approved at its version, or in review a
   for (const record of REGISTRY.filter((r) => r.drawnBy !== 'dom')) approvedOrRestyled(record);
 });
 
-test('every DOM overlay has a record, approved by the owner at v1 (2026-12-04), and is at v1 or in review at a later version', () => {
+test('every DOM overlay has a record, approved by the owner, and draws through the DOM (no factory)', () => {
   const overlays = REGISTRY.filter((r) => r.drawnBy === 'dom');
   assert.deepEqual(overlays.map((r) => r.code), ['L2.4', 'L2.5', 'L8.3', 'L8.4', 'L8.5', 'L8.6', 'L8.7', 'L8.8']);
   for (const record of overlays) {
     approvedOrRestyled(record);
-    assert.equal(record.approvedVersion, 'v1', record.id);
     assert.equal(record.factory, null, record.id);
   }
 });

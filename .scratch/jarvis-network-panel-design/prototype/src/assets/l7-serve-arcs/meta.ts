@@ -12,8 +12,8 @@ const SERVED_CLUSTER = clusterOf(SERVER)!;
 export const meta = defineAsset<ServeArcsProps>({
   id: 'l7-serve-arcs',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createServeArcs,
   props: { theme: 'dark', pairs: DEMO.serveEdges, worldOf: DEMO.worldOf, nodes: MOCK_NODES, clusterOf },
   // v2 (ticket 38): none at rest (spec revision 3, D11); the hovered or focused element's arcs only, in need.wire.

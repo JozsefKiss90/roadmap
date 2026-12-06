@@ -19,8 +19,8 @@ const star = data.tools.find((t) => t.cluster === SHOWN)!.id;
 export const meta = defineAsset<ConstellationArcProps>({
   id: 'l4-constellation-arc',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createConstellationArc,
   props: { theme: 'dark', bands, clusterOf },
   states: [

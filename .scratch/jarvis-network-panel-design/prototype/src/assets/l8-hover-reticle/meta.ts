@@ -7,8 +7,8 @@ import { DEMO, DEMO_VIEWS, demoLocate } from './demo.ts';
 export const meta = defineAsset<HoverReticleProps>({
   id: 'l8-hover-reticle',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createHoverReticle,
   props: { theme: 'dark', locate: demoLocate },
   // v2 (ticket 38, spec revision 3 D11): four kit voxels in hud.neon at the corners, today's 120 ms snap

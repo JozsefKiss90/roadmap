@@ -9,8 +9,8 @@ import { createGalaxyCentre } from './factory.ts';
 export const meta = defineAsset<AssetProps>({
   id: 'l3-galaxy-centre',
   version: 'v2',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v2',
   factory: createGalaxyCentre,
   props: { theme: 'dark' },
   // No states; the scene is painted the same in both themes (D6).

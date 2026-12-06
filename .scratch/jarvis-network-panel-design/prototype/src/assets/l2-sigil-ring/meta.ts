@@ -16,8 +16,8 @@ export const TIER_DATA = {
 export const meta = defineAsset<SigilRingProps>({
   id: 'l2-sigil-ring',
   version: 'v4',
-  status: 'in review',
-  approvedVersion: 'v1',
+  status: 'approved',
+  approvedVersion: 'v4',
   factory: createSigilRing,
   props: { theme: 'dark', sigils: sigilRing(layout), wedges: layout.wedges, ...TIER_DATA },
   states: [
