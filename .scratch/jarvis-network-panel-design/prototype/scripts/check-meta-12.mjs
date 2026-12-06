@@ -4,7 +4,12 @@
  * carries) as approved. Offline, in Playwright, measured facts only through `window.metaPanel`
  * (never pixels). The mock dataset has no free notes, so the note checks load `#notes=demo`.
  *
- *   1. both draw for real, each in one instanced mesh that is also its pick target; both at the registry's status and version;
+ * Spec revision 3 redrew both as vector wires (D10, D16; ticket 37): ticket 40 rewrote row 1's look
+ * (was: each one instanced mesh that is also its pick target) and kept the behaviour rows.
+ *
+ *   1. both draw for real, at the registry's status and version; each draws one line object in two
+ *      calls (the wires and their glow), and answers picks through one instanced target that is never
+ *      drawn, holding every need (or note) id (D10, D16, as check-21/37 asserts it);
  *   2. a need is drawn filled exactly when an implemented tool serves it (worked out here from
  *      mock.json's serves edges), and on day one (nothing implemented) every need is hollow;
  *   3. every need and note sits where the layout maths places it, inside its spread bound, arc and
@@ -74,6 +79,7 @@ const measure = ({ needY, starY }) => {
   return {
     assets,
     pick: h.pickTargets().filter((t) => t.code === 'L5.2' || t.code === 'L5.5'),
+    drawables: Object.fromEntries(['L5.2', 'L5.5'].map((c) => [c, h.drawables(c)])),
     needs: placement('need', 'L5.2', needY),
     notes: placement('note', 'L5.5', starY),
     probe: { need: h.probe('L5.2'), note: h.probe('L5.5') },
@@ -90,15 +96,21 @@ try {
   const p2 = await visit('notes=demo', async (page) => { m2 = await page.evaluate(measure, args); });
   const p0 = await visit('', async (page) => { plain = await page.evaluate(measure, args); });
 
-  // 1. real, one instanced mesh each, at the registry's status and version
+  // 1. real, at the registry's status and version; one line object (two calls) and one undrawn pick target each
   const mine = ['L5.2', 'L5.5'].map((c) => m1.assets[c]);
   verdict(clean(p1) && mine.every((a) => a && a.mode === 'real' && a.present && a.tag === null), `L5.2 and L5.5 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
   verdict(mine.every((a) => a.status === record(a.code).status && a.version === record(a.code).version), `both report the registry's status and version (${mine.map((a) => `${a.code} ${a.status} ${a.version}`).join(', ')})`);
   const pickOf = (code) => m1.pick.filter((t) => t.code === code);
-  verdict(m1.assets['L5.2'].objects === 1 && pickOf('L5.2').length === 1 && pickOf('L5.2')[0].ids === mock.needs.length,
-    `all ${mock.needs.length} needs in one instanced mesh (one draw call), which is also the pick target`);
-  verdict(m1.assets['L5.5'].objects === 1 && pickOf('L5.5').length === 1 && pickOf('L5.5')[0].ids === m1.notes.count && m1.notes.count >= 5,
-    `all ${m1.notes.count} demo notes in one instanced mesh, which is also the pick target`);
+  const wires = (code, pickName) => {
+    const shown = m1.drawables[code].filter((d) => d.visible), pick = m1.drawables[code].find((d) => d.name === pickName);
+    return { ok: shown.length === 2 && shown.some((d) => /:wires$/.test(d.name)) && shown.some((d) => /:glow$/.test(d.name)) && !!pick && !pick.visible
+      && pickOf(code).length === 1 && pickOf(code)[0].name === pickName, names: shown.map((d) => d.name).join(', ') };
+  };
+  const needWires = wires('L5.2', 'need-glyph:needs'), noteWires = wires('L5.5', 'free-note:notes');
+  verdict(needWires.ok && pickOf('L5.2')[0].ids === mock.needs.length && m1.probe.need.calls === 2,
+    `all ${mock.needs.length} needs in one line object, two calls (${needWires.names}), picked through need-glyph:needs, never drawn`);
+  verdict(noteWires.ok && pickOf('L5.5')[0].ids === m1.notes.count && m1.notes.count >= 5 && m1.probe.note.calls === 2,
+    `all ${m1.notes.count} demo notes in one line object, two calls (${noteWires.names}), picked through free-note:notes, never drawn`);
   verdict(clean(p0) && plain.notes.count === 0 && plain.probe.note.count === 0 && /notes\s*0/.test(plain.notesLabel ?? ''),
     `without #notes=demo the mock data's notes wedge stays empty ("${plain.notesLabel}")`);
 

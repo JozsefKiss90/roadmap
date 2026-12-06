@@ -2,7 +2,7 @@
  * L3.1 authority-rings v3 (spec revision 3, D9 [S0]; ticket 34): the three guide rings as bands of
  * flat violet voxel tiles, three, two and one rows from the centre outward, the strength falling
  * with them. No markers, no lines, no glow (owner ruling). The numbers are the direction frame's
- * (`rings` in src/direction-s0/drawings.ts); the factory (src/assets/l3-authority-rings/factory.ts)
+ * (`rings` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40); the factory (src/assets/l3-authority-rings/factory.ts)
  * and its placement (tiles.ts) read them from here.
  */
 import { defineAssetLook } from '../materials.ts';

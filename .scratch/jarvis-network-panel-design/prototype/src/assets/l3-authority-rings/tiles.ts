@@ -1,6 +1,6 @@
 /**
  * L3.1 authority rings (spec revision 3, D9): where the flat tiles of the three bands go. Pure, no
- * three.js; the S0 drawing's placement (`rings` in src/direction-s0/drawings.ts), as data. Its
+ * three.js; the S0 drawing's placement (`rings` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40), as data. Its
  * numbers are the look file's (src/look/assets/l3-authority-rings.ts).
  */
 import { RADII } from '../../layout/index.ts';

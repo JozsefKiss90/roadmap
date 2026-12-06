@@ -1,4 +1,4 @@
-/** L2.3 sigil-ring, as the registry and its asset prototype see it. v3: the block dial, one lit-share bar per tier (spec revision 3, D9, ruling R1; ticket 34). */
+/** L2.3 sigil-ring, as the registry and its asset prototype see it. v3: the block dial, one lit-share bar per tier (spec revision 3, D9, ruling R1; ticket 34). v4 (ticket 40): asks for frames while the tier light settles. */
 import { defineAsset } from '../../asset-meta.ts';
 import mock from '../../data/mock.json' with { type: 'json' };
 import { galaxyLayout, sigilRing, type MockData } from '../../layout/index.ts';
@@ -15,7 +15,7 @@ export const TIER_DATA = {
 
 export const meta = defineAsset<SigilRingProps>({
   id: 'l2-sigil-ring',
-  version: 'v3',
+  version: 'v4',
   status: 'in review',
   approvedVersion: 'v1',
   factory: createSigilRing,

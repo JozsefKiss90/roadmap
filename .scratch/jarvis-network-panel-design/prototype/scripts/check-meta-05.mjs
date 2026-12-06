@@ -1,20 +1,22 @@
 /**
- * Ticket 05's checks (L0.2 far-starfield, L0.3 nebula-veils, L0.4 shooting-star), offline, in
- * Playwright. Measured facts only, through the test hooks, never pixels:
+ * Ticket 05's checks, offline, in Playwright. Measured facts only, through the test hooks, never pixels.
  *
- *   1. Parallax, on the far-starfield's asset page (window.assetPage.worldRotations): after an orbit
- *      drag, each shell has turned by a different angle, so the shells slide against each other.
- *   2. The meta prototype, in a test-only build that treats the three as approved
- *      (build-meta --approve, copied to dist/meta.approve-05.html), through window.metaPanel:
- *      - the three are drawn for real, present, as background entries, with no console error;
- *      - high tier: three star shells and the nebula veils drawn;
- *      - low tier (#tier=low): one star shell and no nebula;
- *      - reduced motion: no shooting star, over a watch of a second;
- *      - the shipped dist/meta.html draws each as the registry says: its stand-in until the owner
- *        approves it at its version, its real factory once approved.
+ * Spec revision 3 (D2, AC-2) removed L0.2 far-starfield and L0.3 nebula-veils: their rows (the
+ * per-shell parallax on the far-starfield's asset page, the shells and veils per tier) are retired with
+ * them (ticket 40), and this check now holds that both are gone. L0.4 shooting-star stays, redrawn by
+ * ticket 33 as the signal packet: one lime voxel gliding a ground-grid line, high tier only, none under
+ * reduced motion ([designed: 33], src/look/assets/l0-shooting-star.ts). In a test-only build that treats
+ * L0.4 as approved (build-meta --approve, copied to dist/meta.approve-05.html), through window.metaPanel:
+ *   - L0.2 and L0.3 are not composed: no asset, nothing drawn for them;
+ *   - L0.4 is drawn for real, present, as a background entry, with no console error;
+ *   - high tier, full motion: a glide started through its probe shows the packet;
+ *   - low tier (#tier=low): a started glide shows nothing;
+ *   - reduced motion: no packet over a watch of a second, and a started glide shows nothing;
+ *   - the shipped dist/meta.html draws L0.4 as the registry says: its stand-in until the owner approves
+ *     it at its version, its real factory once approved.
  *
  * Usage, from the prototype folder: node scripts/check-meta-05.mjs [--no-build]
- * It builds dist/l0-far-starfield.html, dist/meta.html and dist/meta.approve-05.html first, unless --no-build.
+ * It builds dist/meta.html and dist/meta.approve-05.html first, unless --no-build.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync } from 'node:fs';
@@ -22,13 +24,14 @@ import path from 'node:path';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { describe, expectedMode, record } from './expected.mjs';
 
-const IDS = ['l0-far-starfield', 'l0-nebula-veils', 'l0-shooting-star'];
-const CODES = ['L0.2', 'L0.3', 'L0.4'];
+const IDS = ['l0-shooting-star'];
+const CODES = ['L0.4'];
+/** Removed by spec revision 3 (D2): must stay gone. */
+const REMOVED = { 'L0.2': 'l0-far-starfield', 'L0.3': 'l0-nebula-veils' };
 const TEST_PAGE = 'meta.approve-05';
 
 if (!process.argv.includes('--no-build')) {
   const run = (...args) => execFileSync(process.execPath, args, { cwd: prototypeDir, stdio: 'inherit' });
-  run('scripts/build.mjs', 'l0-far-starfield');
   run('scripts/build-meta.mjs');
   run('scripts/build-meta.mjs', '--approve', IDS.join(','));
   // its own copy, so another check rebuilding meta.approve-test.html cannot change what this one reads
@@ -43,37 +46,9 @@ function verdict(ok, what) {
 }
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
-/** The angle (radians) between two [x, y, z, w] quaternions. */
-const angle = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3])));
 
 const browser = await launchBrowser();
 try {
-  // ---------- 1. parallax on the asset page ----------
-  console.log('L0.2 far-starfield: per-shell parallax (asset page)');
-  {
-    const opened = await openAsset(browser, 'l0-far-starfield', { fragment: 'view=panel', reducedMotion: 'reduce' });
-    try {
-      const { page } = opened;
-      const shells = () => page.evaluate(() => window.assetPage.worldRotations().filter((e) => e.name.startsWith('far-starfield:shell-')));
-      const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r(null))))));
-      await frames();
-      const before = await shells();
-      // an orbit: drag across the canvas (orbit controls; no damping under reduced motion)
-      await page.mouse.move(700, 450);
-      await page.mouse.down();
-      for (let x = 700; x >= 300; x -= 20) await page.mouse.move(x, 430);
-      await page.mouse.up();
-      await frames();
-      const after = await shells();
-      const turned = before.map((b, i) => ({ name: b.name.replace('far-starfield:shell-', ''), by: angle(b.quaternion, after[i].quaternion) }));
-      const distinct = turned.every((a, i) => turned.every((b, j) => i === j || Math.abs(a.by - b.by) > 0.02));
-      verdict(clean(opened) && before.length === 3 && distinct && turned.some((t) => t.by > 0.05),
-        `after an orbit each shell turned by its own angle: ${turned.map((t) => `${t.name} ${t.by.toFixed(3)} rad`).join(', ')}${clean(opened) ? '' : `; ${dirt(opened)}`}`);
-    } finally {
-      await opened.context.close();
-    }
-  }
-
   // ---------- 2. the meta prototype ----------
   /** Opens a meta build, waits for ready and rest, and runs `inspect`. */
   const visit = async (id, fragment, reducedMotion, inspect) => {
@@ -88,37 +63,42 @@ try {
   };
   const shown = (page, code) => page.evaluate((c) => window.metaPanel.drawables(c).filter((d) => d.visible).length, code);
 
-  console.log('Meta prototype, test build treating L0.2 to L0.4 as approved');
+  console.log('Meta prototype, test build treating L0.4 as approved');
+  /** Starts a glide half way through (the factory's probe seam, as check-21/33), then reads whether the packet shows. */
+  const glide = async (page) => {
+    await page.evaluate(() => window.metaPanel.probe('L0.4').start());
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+    return shown(page, 'L0.4');
+  };
   let assets = [];
-  let high = { shells: -1, veils: -1, streaks: -1 };
+  let high = -1;
   const full = await visit(TEST_PAGE, '', 'no-preference', async (page) => {
     assets = await page.evaluate(() => window.metaPanel.assets());
-    high = { shells: await shown(page, 'L0.2'), veils: await shown(page, 'L0.3'), streaks: (await page.evaluate(() => window.metaPanel.drawables('L0.4'))).length };
+    high = await glide(page);
   });
+  verdict(Object.entries(REMOVED).every(([code, id]) => !assets.some((a) => a.code === code || a.id === id)),
+    'L0.2 far-starfield and L0.3 nebula-veils are gone (spec revision 3, D2): not composed, nothing drawn for them');
   for (const [i, code] of CODES.entries()) {
     const a = assets.find((each) => each.code === code);
     verdict(clean(full) && !!a && a.mode === 'real' && a.present && a.background && a.group === IDS[i] && a.tag === null && a.objects > 0,
       `${code} is drawn by its real factory, present as a background entry, group "${a?.group}"${clean(full) ? '' : `; ${dirt(full)}`}`);
   }
-  verdict(high.shells === 3 && high.veils >= 2 && high.veils <= 3 && high.streaks === 1,
-    `high tier: ${high.shells} star shells, ${high.veils} nebula veils, ${high.streaks} streak mesh`);
+  verdict(high === 1, `high tier, full motion: a glide shows the packet (${high} drawn)`);
 
-  let low = { shells: -1, veils: -1 };
-  const lowOpened = await visit(TEST_PAGE, 'tier=low', 'no-preference', async (page) => {
-    low = { shells: await shown(page, 'L0.2'), veils: await shown(page, 'L0.3') };
-  });
-  verdict(clean(lowOpened) && low.shells === 1 && low.veils === 0, `low tier: ${low.shells} star shell, ${low.veils} nebula veils${clean(lowOpened) ? '' : `; ${dirt(lowOpened)}`}`);
+  let low = -1;
+  const lowOpened = await visit(TEST_PAGE, 'tier=low', 'no-preference', async (page) => { low = await glide(page); });
+  verdict(clean(lowOpened) && low === 0, `low tier: a glide shows no packet (${low} drawn)${clean(lowOpened) ? '' : `; ${dirt(lowOpened)}`}`);
 
-  let reduced = { streak: -1, shells: -1 };
+  let reduced = { watched: -1, forced: -1 };
   const reducedOpened = await visit(TEST_PAGE, '', 'reduce', async (page) => {
     let most = 0;
     for (let k = 0; k < 10; k += 1) {
       most = Math.max(most, await shown(page, 'L0.4'));
       await page.waitForTimeout(100);
     }
-    reduced = { streak: most, shells: await shown(page, 'L0.2') };
+    reduced = { watched: most, forced: await glide(page) };
   });
-  verdict(clean(reducedOpened) && reduced.streak === 0 && reduced.shells === 3, `reduced motion: no shooting star over 1 s (${reduced.streak} drawn), the stars still there (${reduced.shells} shells)`);
+  verdict(clean(reducedOpened) && reduced.watched === 0 && reduced.forced === 0, `reduced motion: no packet over 1 s (${reduced.watched} drawn), nor when a glide is started (${reduced.forced})`);
 
   let shipped = [];
   await visit('meta', '', 'reduce', async (page) => {

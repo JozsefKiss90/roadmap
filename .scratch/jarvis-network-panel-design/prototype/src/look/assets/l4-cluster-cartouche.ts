@@ -3,7 +3,7 @@
  * numbers, as data. The factory (src/assets/l4-cluster-cartouche/factory.ts) draws with these and
  * hard-codes none of them; L5.3 cluster-icon wraps that factory and so draws with them too.
  *
- * [S0] values are the direction frame's (src/direction-s0/drawings.ts, `crystals`), with D7's ranges
+ * [S0] values are the direction frame's (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40, `crystals`), with D7's ranges
  * (h and w ±15 %, every alpha ±0.1, line widths ±0.25 px). The states the frame does not show
  * (hover, focus, dim, the glint and the focus sweep) are designed in the same language and marked
  * `[designed: 35]` (D0): the owner reviews them.

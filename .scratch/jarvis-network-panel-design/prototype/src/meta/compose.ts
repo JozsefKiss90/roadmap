@@ -120,36 +120,15 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
  * handed the look's scene theme, so the 3D scene is the same in both page themes (spec D11, owner
  * decision O5).
  */
-/**
- * THROWAWAY, test-only (spec revision 2, stage S0): a direction replaces some entries' drawings on the
- * same map, drops removed ones (null), and patches a real factory's look after it is built (re-applied
- * after every setTheme). Only the fragment `#direction=s0` sets it; without it nothing changes.
- */
-export interface Direction {
-  drawings: Readonly<Record<string, ((ctx: MetaContext, look: SharedLook) => AssetHandle) | null>>;
-  patch?: Readonly<Record<string, (group: AssetHandle['group']) => void>>;
-}
-
-export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[]; direction?: Direction }): ComposedPart[] {
+export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   const theme: Theme = look.sceneTheme;
-  const direction = options.direction;
-  return COMPOSITION.flatMap((entry) => {
+  return COMPOSITION.map((entry) => {
     const record = resolveAsset(entry.code);
-    const drawing = direction && entry.code in direction.drawings ? direction.drawings[entry.code] : undefined;
-    if (drawing === null) return [];
-    const mode = drawing ? 'real' : entryMode(entry, options.approve);
-    const handle = drawing
-      ? drawing(ctx, look)
-      : mode === 'real'
-        ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
-        : entry.standIn(ctx, look, theme, record.code);
-    const patch = direction?.patch?.[entry.code];
-    if (patch) {
-      patch(handle.group);
-      const setTheme = handle.setTheme?.bind(handle);
-      handle.setTheme = (next) => { setTheme?.(next); patch(handle.group); };
-    }
+    const mode = entryMode(entry, options.approve);
+    const handle = mode === 'real'
+      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
+      : entry.standIn(ctx, look, theme, record.code);
     handle.group.userData.code = record.code;
-    return [{ entry, record, mode, background: !!entry.background, handle }];
+    return { entry, record, mode, background: !!entry.background, handle };
   });
 }

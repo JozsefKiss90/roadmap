@@ -84,25 +84,29 @@ test('l9-selective-bloom: today\'s values are v1\'s, which the look still hands 
   assert.equal(params.composerMsaa.value, 4);
 });
 
-test('l9-selective-bloom: the proposed values and ranges are D13\'s', () => {
+test('l9-selective-bloom: the ranges are D13\'s, and the retuned values (ticket 40, against the frame) sit inside them', () => {
   const { params } = bloom;
-  const row = (each: (typeof params)['intensity']) => [each.today.value, each.proposed.value, each.proposed.min, each.proposed.max];
-  assert.deepEqual(row(params.intensity), [1.6, 0.9, 0.6, 1.2]);
-  assert.deepEqual(row(params.threshold), [0.5, 0.62, 0.5, 0.75]);
-  assert.deepEqual(row(params.smoothing), [0.15, 0.08, 0.05, 0.15]);
-  assert.deepEqual(row(params.sourceScale), [0.5, 0.5, 0.5, 1.0]);
-  assert.deepEqual(row(params.blurRadius).slice(1), [0.45, 0.3, 0.6]);
+  // Spec revision 3 pins no [P] number: only the ranges an agent may tune in without the owner.
+  const range = (each: (typeof params)['intensity']) => [each.today.value, each.proposed.min, each.proposed.max];
+  assert.deepEqual(range(params.intensity), [1.6, 0.6, 1.2]);
+  assert.deepEqual(range(params.threshold), [0.5, 0.5, 0.75]);
+  assert.deepEqual(range(params.smoothing), [0.15, 0.05, 0.15]);
+  assert.deepEqual(range(params.sourceScale), [0.5, 0.5, 1.0]);
+  assert.deepEqual(range(params.blurRadius).slice(1), [0.3, 0.6]);
   assert.deepEqual(bloom.fixed, { toneMapping: 'none', mipmapBlur: true });
   for (const each of [params.intensity, params.threshold, params.smoothing, params.sourceScale, params.blurRadius]) assert.ok(inRange(each) && valueOf(each) === each.proposed.value);
 });
 
-test('l9-scanline-grade: the effect\'s GRADE is the proposed values, today\'s are v1\'s, and the ranges are D13\'s', () => {
+test('l9-scanline-grade: the effect\'s GRADE is the look\'s values, today\'s are v1\'s, the ranges are D13\'s, and the scanlines are 0 (D5)', () => {
   const { params } = grade;
   assert.deepEqual({ scan: valueOf(params.scan), period: params.period.value, fringe: valueOf(params.fringe), vignette: valueOf(params.vignette) }, { ...GRADE });
   assert.deepEqual([todayOf(params.scan), todayOf(params.fringe), todayOf(params.vignette)], [0.045, 0.0016, 0.16]);
-  assert.deepEqual([params.scan.proposed.value, params.scan.proposed.min, params.scan.proposed.max], [0.03, 0, 0.045]);
-  assert.deepEqual([params.fringe.proposed.value, params.fringe.proposed.min, params.fringe.proposed.max], [0.0004, 0, 0.0008]);
-  assert.deepEqual([params.vignette.proposed.value, params.vignette.proposed.min, params.vignette.proposed.max], [0.14, 0.1, 0.2]);
+  // Spec revision 3, D5: scanlines stay at 0. The other numbers are [P]: only their ranges are pinned.
+  assert.equal(GRADE.scan, 0, 'D5: scanlines stay at 0');
+  assert.deepEqual([params.scan.proposed.min, params.scan.proposed.max], [0, 0.045]);
+  assert.deepEqual([params.fringe.proposed.min, params.fringe.proposed.max], [0, 0.0008]);
+  assert.deepEqual([params.vignette.proposed.min, params.vignette.proposed.max], [0.1, 0.2]);
+  for (const each of [params.scan, params.fringe, params.vignette]) assert.ok(inRange(each));
   assert.equal(params.period.grounded, true, 'the period is fixed');
   assert.deepEqual(grade.fixed, { static: true });
 });

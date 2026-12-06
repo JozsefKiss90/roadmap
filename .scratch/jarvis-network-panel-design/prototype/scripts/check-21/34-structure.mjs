@@ -4,7 +4,7 @@
  * window.metaPanel (assets, assetState, probe, look, drawn, luminance, features, state, screenOf,
  * legend) and the legend's own icon canvas, never pixels of a screenshot.
  *
- *   versions  L2.2 v3, L3.1 v3, L2.3 v3, L1.4 v4, L2.1 v5 and L5.4 v5, each in review, drawn for real
+ *   versions  L2.2 v3, L3.1 v3, L2.3 v4, L1.4 v5 (ticket 40: they ask for frames while the tier light settles), L2.1 v5 and L5.4 v5, each in review, drawn for real
  *   L3.1      bands of 3, 2 and 1 rows at r 160, 280 and 360, their tiles largest inward (the strength
  *             order), and no tile within 0.9 of a pitch of a spoke (read back from the drawn instances)
  *   L2.2      one row of tiles along every wedge boundary, none off a spoke
@@ -16,8 +16,8 @@
  *             every other stack, bar and the static bands and spokes are unchanged
  *   draws     every tile set and block set is one instanced draw call
  *   AC-8      by mean and p99 luminance at the rest camera: the bands rank under the lit dial and the
- *             stacks; over the spoke tiles they do not, as the frame draws them: printed as a WARN (a
- *             known gap for ticket 40's balance), not failed
+ *             stacks; over the spoke tiles they do not, as the frame draws them: printed as a WARN
+ *             (an owner question in issues/40-report.md), not failed
  *   light     the light theme and the low tier draw the same counts and the same D6 roles
  *   L5.4      the legend's Tier icon, at DPR 1 and 2: drawn for real, two marks with a clear gap
  *             between them, outlines at least one device pixel
@@ -28,7 +28,7 @@ import mock from '../../src/data/mock.json' with { type: 'json' };
 
 export const title = 'Ticket 34: structure and tier identity (L2.2, L3.1, L2.3, L1.4, L2.1, L5.4)';
 
-const VERSIONS = { 'L2.2': 'v3', 'L3.1': 'v3', 'L2.3': 'v3', 'L1.4': 'v4', 'L2.1': 'v5', 'L5.4': 'v5' };
+const VERSIONS = { 'L2.2': 'v3', 'L3.1': 'v3', 'L2.3': 'v4', 'L1.4': 'v5', 'L2.1': 'v5', 'L5.4': 'v5' };
 const CODES = Object.keys(VERSIONS);
 const HOVER_TIER = 'T3', FOCUS_TIER = 'T5';
 
@@ -135,7 +135,7 @@ export default async function structure({ visit, verdict, frame, baseline }) {
   if (!tiles || !(bands.mean > tiles.mean)) {
     // the direction frame draws the spoke tiles (tile.base, every fifth tile.hot) brighter than the violet bands: a faithful port
     // keeps them so (D0: the frame wins). Printed as a known gap for the lead and the post balance (ticket 40), not failed here.
-    console.log(`  WARN  AC-8: the bands do not rank over the spoke tiles, as the direction frame draws them too (mean bands ${n(bands?.mean, 4)} against spoke tiles ${n(tiles?.mean, 4)}; p99 ${n(bands?.p99, 4)} against ${n(tiles?.p99, 4)}): a known gap for ticket 40's balance`);
+    console.log(`  WARN  AC-8: the bands do not rank over the spoke tiles, as the direction frame draws them too (mean bands ${n(bands?.mean, 4)} against spoke tiles ${n(tiles?.mean, 4)}; p99 ${n(bands?.p99, 4)} against ${n(tiles?.p99, 4)}): not a post-balance matter (the measure is before bloom); put to the owner in issues/40-report.md`);
   } else verdict(true, `AC-8: the bands rank over the spoke tiles (mean ${n(bands.mean, 4)} > ${n(tiles.mean, 4)})`);
 
   // ───────────── a tier hovered with the real pointer, and a tier focused ─────────────

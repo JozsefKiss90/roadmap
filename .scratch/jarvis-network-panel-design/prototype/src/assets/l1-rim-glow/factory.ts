@@ -138,13 +138,20 @@ export const createRimGlow: AssetFactory<RimGlowProps> = (props, look) => {
     };
   });
 
+  // The tier light eases in full motion: while it settles the asset asks the panel for frames (ticket 40;
+  // a panel with no other animated asset stops drawing at rest, which froze the light mid-ease).
+  let settling = false;
+  group.userData.busy = () => settling;
+
   return {
     group,
     update(dt: number, state: AssetState) {
       count(state.nodes);
+      settling = false;
       for (const s of stacks) {
         const target = tierLight(wedgeLook(s.w.id, state, ids));
         const light = approach(s.light, target, dt, TIER_SETTLE_S, state.reduced);
+        if (light !== target) settling = true;
         if (light === s.light) continue;
         s.light = light;
         paint(s);

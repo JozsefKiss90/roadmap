@@ -1,21 +1,33 @@
 /**
- * Ticket 08's checks in the meta prototype: the L3 reference rings and the empty Galaxy Centre,
- * drawn by their real factories in the test-only build that treats them as approved. Measured facts
- * only, through the page's test hook (window.metaPanel), never pixels:
+ * Ticket 08's checks in the meta prototype: the L3 rings and the Galaxy Centre, drawn by their real
+ * factories in the test-only build that treats them as approved. Measured facts only, through the
+ * page's test hook (window.metaPanel), never pixels.
  *
+ * Spec revision 3 redrew all four (D8, D9; tickets 33 and 34); ticket 40 rewrote the look rows to the
+ * new forms (as check-21/33 and 34 assert them) and kept the behaviour rows:
  *   - the four L3 assets are drawn for real, and the shipped page draws each as the registry says
  *     (its stand-in until the owner approves it at its version, its real factory once approved);
- *   - the rings are real and on the plane: the three guide rings at 160, 280 and 360, the two dotted
- *     orbits at 492 (360 dots) and 540 (150 dots), the hairline at exactly the reserved radius (70);
- *   - nothing renders, picks or labels inside the reserved centre, and the old recessed hub disc is gone;
+ *   - on the plane: L3.1's tiles stand on it, no taller than a tile; L3.2's specks float at its y ±
+ *     jitter; L3.3 lies on it (D8, D9; were: everything at y = 0);
+ *   - L3.1: bands of 3, 2 and 1 tile rows at r 160, 280 and 360 (D9; were: three guide rings);
+ *     L3.2: the particle halo, about 1,400 points in one Points draw between r 496 and 546 (D8; were:
+ *     two dotted orbits); L3.3: the ring at r 70, four ticks from 62 to 78 and the pixel circle inside
+ *     (D8; was: one hairline at r 70); L3.4: the voxel step pyramid, 35 cubes (D8, ruling R3; was:
+ *     nothing drawn);
+ *   - nothing renders, picks or labels inside the reserved centre, and the old recessed hub disc is
+ *     gone. The two render rows FAIL by design since R3: L3.3's pixel circle and ticks and L3.4's
+ *     pyramid draw there (D8). They are left as written, an owner question (ticket 40);
  *   - the mount point is reachable, empty, at the origin, with the reserved radius, and no pick target;
- *   - focus fades the guide rings; the orbits follow the theme; their dots creep, and stand still
- *     under reduced motion.
+ *   - a focus leaves the bands unchanged ([designed: 34]; was: focus fades the guide rings); the halo
+ *     keeps the scene theme's orbit.speck (D6; was: cyberLavender dots); the halo turns slowly, one
+ *     turn in 600 s, and stands still under reduced motion ([designed: 33]; was: the dots' creep).
  *
  * Usage, from the prototype folder: node scripts/check-meta-08.mjs [--no-build]
  */
 import { execFileSync } from 'node:child_process';
-import { look } from '../src/look/index.ts';
+import { look, valueOf } from '../src/look/index.ts';
+import ringsLook from '../src/look/assets/l3-authority-rings.ts';
+import haloLook from '../src/look/assets/l3-orbit-halos.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { describe, expectedMode, record } from './expected.mjs';
 
@@ -35,6 +47,9 @@ function verdict(ok, what) {
 const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
 const PLANE = 0.005;
+// the specks spread over jitterY, centred on y (D8: 0.03 ± 0.01)
+const TILE = valueOf(ringsLook.params.tile), SPECK_Y = valueOf(haloLook.params.y), JITTER = valueOf(haloLook.params.jitterY) / 2 + 1e-6;
+const TURN_S = valueOf(haloLook.params.turnPeriodS);
 const WATCH_MS = 800;
 
 const browser = await launchBrowser();
@@ -64,6 +79,9 @@ try {
         assets,
         heights: Object.fromEntries(codes.map((c) => [c, p.heights(c)])),
         drawn: Object.fromEntries(codes.map((c) => [c, p.drawn(c)])),
+        drawables: Object.fromEntries(codes.map((c) => [c, p.drawables(c)])),
+        states: Object.fromEntries(codes.map((c) => [c, p.assetState(c) ?? null])),
+        features: p.features('L3.4'),
         violations: p.centreViolations(),
         scan: p.centreScan(),
         mount: p.mount(),
@@ -74,23 +92,23 @@ try {
   verdict(clean(first), `the test build reaches ready offline with no console error and no request${clean(first) ? '' : `: ${dirt(first)}`}`);
   verdict(m.assets.length === 4 && m.assets.every((a) => a.mode === 'real' && a.present && a.tag === null && a.status === record(a.code).status && a.version === record(a.code).version),
     `L3.1 to L3.4 are drawn by their real factories (status and version as the registry has them): ${m.assets.map((a) => `${a.code} ${a.mode} "${a.group}" ${a.status} ${a.version}`).join(', ')}`);
-  for (const code of ['L3.1', 'L3.2', 'L3.3']) {
-    const h = m.heights[code];
-    verdict(!!h && h.vertices > 0 && Math.abs(h.min) <= PLANE && Math.abs(h.max) <= PLANE, `${code} sits at y = 0: ${h?.vertices} vertices from y = ${h?.min} to ${h?.max}`);
-  }
-  verdict(m.heights['L3.4']?.vertices === 0, 'L3.4 draws no vertex at all');
-  const at = (code, r) => m.drawn[code]?.radii[r] ?? 0;
-  // Redesign spec D9, D1(2): the lines and their halo, a second draw of the same geometry. Each of
-  // the two objects holds every segment, so the hook counts each ring vertex twice.
-  verdict([160, 280, 360].every((r) => at('L3.1', r) >= 256) && m.drawn['L3.1'].objects.length === 2,
-    `the three guide rings are present at 160, 280 and 360 (${[160, 280, 360].map((r) => at('L3.1', r)).join(', ')} ring vertices), with ticks, in two objects (the lines and their halo)`);
-  const halo = m.drawn['L3.2'];
-  verdict(at('L3.2', 492) === 360 && at('L3.2', 540) === 150 && Object.values(halo.radii).reduce((a, b) => a + b, 0) === 510 && halo.objects.length === 1,
-    `the two dotted orbits are present: ${at('L3.2', 492)} dots at 492 and ${at('L3.2', 540)} at 540, in one object`);
-  const boundary = m.drawn['L3.3'];
-  const boundaryTotal = Object.values(boundary.radii).reduce((a, b) => a + b, 0);
-  verdict(boundaryTotal > 0 && at('L3.3', 70) === boundaryTotal && boundary.objects.length === 2, // redesign spec D9, D1(2): the line and its halo
-    `the centre boundary is one hairline (and its halo) at exactly the reserved radius (${boundaryTotal} vertices, all at 70)`);
+  const [h1, h2, h3] = ['L3.1', 'L3.2', 'L3.3'].map((c) => m.heights[c]);
+  verdict(h1?.vertices > 0 && h1.min >= 0 && h1.max <= TILE, `L3.1's tiles stand on the plane, none taller than a tile (${TILE}; D9): y ${h1?.min?.toFixed(4)} to ${h1?.max?.toFixed(4)}`);
+  verdict(h2?.vertices > 0 && h2.min >= SPECK_Y - JITTER && h2.max <= SPECK_Y + JITTER, `L3.2's specks float at y ${SPECK_Y} ± ${JITTER.toFixed(3)} (D8): ${h2?.min?.toFixed(4)} to ${h2?.max?.toFixed(4)}`);
+  verdict(h3?.vertices > 0 && Math.abs(h3.min) <= PLANE && Math.abs(h3.max) <= PLANE, `L3.3 lies on the plane: ${h3?.vertices} vertices from y = ${h3?.min?.toFixed(4)} to ${h3?.max?.toFixed(4)}`);
+  const rings = m.states['L3.1']?.rings ?? {};
+  verdict([160, 280, 360].map((r) => rings[r]?.rows).join() === '3,2,1' && m.drawables['L3.1'].length === 1,
+    `L3.1: bands of ${[160, 280, 360].map((r) => rings[r]?.rows).join(', ')} tile rows at r 160, 280 and 360 (D9: 3/2/1), ${m.states['L3.1']?.tiles} tiles in one instanced draw`);
+  const halo = m.drawn['L3.2'], counts = Object.entries(halo.radii).map(([r, n]) => [Number(r), Number(n)]);
+  const total = counts.reduce((sum, [, n]) => sum + n, 0), most = Math.max(...counts.map(([, n]) => n));
+  verdict(total >= 1300 && total <= 1500 && counts.every(([r]) => r >= 496 && r <= 546) && most < total * 0.1 && m.drawables['L3.2'].length === 1 && m.drawables['L3.2'][0].type === 'Points',
+    `L3.2: the particle halo, ${total} points between r 496 and 546 in one Points draw, the most at one radius ${most} (D8: about 1,400, no line)`);
+  const b = m.drawn['L3.3'].radii, inner = Object.keys(b).map(Number).filter((r) => r !== 70 && r !== 78);
+  verdict(b[70] > 0 && b[78] === 4 && (b[62] ?? 0) >= 4 && inner.length > 0 && inner.every((r) => r >= 58 && r < 70),
+    `L3.3: the ring at r 70 (${b[70]} vertices), four ticks from 62 out to 78, the pixel circle inside (r ${Math.min(...inner)} to ${Math.max(...inner)}) (D8)`);
+  verdict(m.features?.voxels === 35, `L3.4: the voxel step pyramid, ${m.features?.voxels} cubes (D8, ruling R3: 25 + 9 + 1)`);
+  // OWNER QUESTION (ticket 40): since ruling R3 and D8, L3.3's pixel circle and ticks and L3.4's pyramid
+  // draw inside the reserved centre, so the next two rows fail. They are kept as written, not narrowed.
   verdict(m.violations.length === 0, `no asset draws inside the reserved centre (centreViolations: ${JSON.stringify(m.violations)})`);
   verdict(Object.keys(m.scan).length === 0, `nothing at all in the panel's world draws inside the centre, so the old recessed hub disc is gone (${JSON.stringify(m.scan)})`);
   const mt = m.mount;
@@ -121,30 +139,29 @@ try {
 
   // ---------- focus fades the guide rings ----------
   console.log('States and motion');
-  const ringsOpacity = async (fragment) => {
+  const bands = async (fragment) => {
     let o = null;
-    await visit(TEST, fragment, async (page) => { o = await page.evaluate(() => window.metaPanel.drawn('L3.1').objects[0].opacity); });
+    await visit(TEST, fragment, async (page) => { o = await page.evaluate(() => JSON.stringify([window.metaPanel.assetState('L3.1'), window.metaPanel.drawn('L3.1')])); });
     return o;
   };
-  const rest = await ringsOpacity('');
-  const focused = await ringsOpacity('focus=T3');
-  verdict(rest > 0 && focused < rest * 0.6, `focus fades the guide rings: opacity ${rest} at rest, ${focused} with T3 in focus`);
+  const rest = await bands('');
+  const focused = await bands('focus=T3');
+  verdict(rest !== null && focused === rest, 'a focus leaves the authority bands unchanged ([designed: 34]: another tier focused, the structure stays at rest)');
 
-  // ---------- the orbits follow the theme ----------
+  // ---------- the halo follows the scene theme ----------
   for (const theme of ['dark', 'light']) {
     let colour = '';
     await visit(TEST, `theme=${theme}`, async (page) => { colour = await page.evaluate(() => window.metaPanel.drawn('L3.2').objects[0].uniforms.uColor); });
-    // redesign spec D14 (L3.2): the dots go from orbitHalo to cyberLavender
-    const expected = look.colour(look.sceneTheme, 'cyberLavender').getHexString();
-    verdict(colour === expected, `the orbits keep the scene theme (${look.sceneTheme}; spec D11, O5) in the ${theme} page theme: ${colour} (cyberLavender ${expected})`);
+    const expected = look.colour(look.sceneTheme, haloLook.colours.speck).getHexString();
+    verdict(colour === expected, `the halo keeps the scene theme (${look.sceneTheme}; spec D11, O5) in the ${theme} page theme: ${colour} (${haloLook.colours.speck} ${expected})`);
   }
 
-  // ---------- the dots creep, and stand still under reduced motion ----------
-  const creep = async (reducedMotion) => {
+  // ---------- the halo turns slowly, and stands still under reduced motion ----------
+  const turn = async (reducedMotion) => {
     let seen = null;
     const opened = await visit(TEST, '', async (page) => {
       seen = await page.evaluate(async (ms) => {
-        const read = () => window.metaPanel.drawn('L3.2').objects[0].uniforms.uCreep;
+        const read = () => window.metaPanel.look('L3.2').facts.turn;
         const before = read();
         await new Promise((r) => setTimeout(r, ms));
         return { before, after: read() };
@@ -152,11 +169,11 @@ try {
     }, { reducedMotion });
     return { ...seen, clean: clean(opened) };
   };
-  const still = await creep('reduce');
-  verdict(still.clean && still.after === still.before, `reduced motion: the orbit dots stand still (creep ${still.before} → ${still.after} over ${WATCH_MS} ms)`);
-  const moving = await creep('no-preference');
-  const rate = (moving.after - moving.before) / (WATCH_MS / 1000);
-  verdict(moving.clean && moving.after > moving.before && rate < 0.05, `full motion: the orbit dots creep slowly (creep ${moving.before.toFixed(4)} → ${moving.after.toFixed(4)}, about ${rate.toFixed(4)} rad/s)`);
+  const still = await turn('reduce');
+  verdict(still.clean && typeof still.before === 'number' && still.after === still.before, `reduced motion: the halo stands still (turn ${still.before} → ${still.after} over ${WATCH_MS} ms)`);
+  const moving = await turn('no-preference');
+  const rate = Math.abs((moving.after ?? NaN) - (moving.before ?? NaN)) / (WATCH_MS / 1000), want = (Math.PI * 2) / TURN_S;
+  verdict(moving.clean && rate > 0 && rate < 2 * want, `full motion: the halo turns slowly (about ${rate.toFixed(4)} rad/s; one turn in ${TURN_S} s is ${want.toFixed(4)})`);
 
   // ---------- the shipped page ----------
   console.log('The shipped page (as the registry says)');

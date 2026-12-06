@@ -13,7 +13,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Theme } from '../contract.ts';
 import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
 import { look } from '../look/index.ts';
-import { composeScene, type ComposedPart, type Direction, type MetaState } from './compose.ts';
+import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
 import type { MetaContext, Nodes } from './context.ts';
 import { createEffects, effectApproved, type Effects } from './effects.ts';
 import { REVEAL_MS } from '../effects/l9-reveal-sequence/timeline.ts';
@@ -26,8 +26,6 @@ export interface PanelCallbacks {
   labelHtml(id: string): string;
   theme: Theme;
   approve: readonly string[];
-  /** THROWAWAY, test-only (spec revision 2, S0): the direction frame's drawings. */
-  direction?: Direction;
 }
 
 export interface Panel {
@@ -111,7 +109,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   // ---------- the composition: every 3D asset, real or stand-in ----------
   let theme = cb.theme;
-  const parts = composeScene(ctx, look, { theme, approve: cb.approve, direction: cb.direction });
+  const parts = composeScene(ctx, look, { theme, approve: cb.approve });
   for (const part of parts) (part.background ? scene : world).add(part.handle.group);
   const animated = parts.some((p) => p.mode === 'real' && p.record.animated);
   const pickables = parts.flatMap((p) => p.handle.pick ?? []);
@@ -201,7 +199,11 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   function flyTo(id: string, instant: boolean) {
     const wedge = ctx.wedges.find((w) => w.id === id && !w.notes);
     const p = id && !wedge ? worldOf(id) : null;
-    const yaw = world.rotation.y;
+    // the drift's turn now, not as last drawn: the input that asked for the flight has already stopped
+    // the drift, a frame's turn past the drawn disc, and the disc settles there once the flight ends
+    // (ticket 40: on a slow renderer that frame put the wedge 0.09° off)
+    const yaw = driftLive() ? drift.yaw(performance.now()) : world.rotation.y;
+    world.rotation.y = yaw;
     const off = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
     const from: Orbit = { radius: off.radius, phi: off.phi, theta: off.theta };
     let target = new THREE.Vector3(), to: Orbit = { radius: HOME.dist, phi: HOME.polar, theta: off.theta };

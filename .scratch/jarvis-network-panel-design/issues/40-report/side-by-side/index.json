@@ -1,0 +1,390 @@
+{
+ "size": {
+  "width": 1440,
+  "height": 900,
+  "dpr": 2
+ },
+ "source": "dist/meta.approve-test.html",
+ "shots": [
+  {
+   "name": "dark--high--rest",
+   "fragment": "state=mock&theme=dark&tier=high&tags=off",
+   "composed": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--high--rest--composed@2x.png",
+    "s0": "dark--high--rest--s0@2x.png",
+    "side": "dark--high--rest--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--high--focus-tool",
+   "fragment": "state=mock&theme=dark&tier=high&tags=off&focus=tool:autoresearch",
+   "composed": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--high--focus-tool--composed@2x.png",
+    "s0": "dark--high--focus-tool--s0@2x.png",
+    "side": "dark--high--focus-tool--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--high--hover-gem",
+   "fragment": "state=mock&theme=dark&tier=high&tags=off",
+   "composed": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "",
+    "hover": "7C"
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "",
+    "hover": "7C"
+   },
+   "hoverTook": {
+    "composed": true,
+    "s0": true
+   },
+   "errors": [],
+   "files": {
+    "composed": "dark--high--hover-gem--composed@2x.png",
+    "s0": "dark--high--hover-gem--s0@2x.png",
+    "side": "dark--high--hover-gem--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--high--focus-implemented",
+   "fragment": "state=mock&theme=dark&tier=high&tags=off&focus=tool:gas-town",
+   "composed": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "high",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--high--focus-implemented--composed@2x.png",
+    "s0": "dark--high--focus-implemented--s0@2x.png",
+    "side": "dark--high--focus-implemented--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--low--rest",
+   "fragment": "state=mock&theme=dark&tier=low&tags=off",
+   "composed": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--low--rest--composed@2x.png",
+    "s0": "dark--low--rest--s0@2x.png",
+    "side": "dark--low--rest--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--low--focus-tool",
+   "fragment": "state=mock&theme=dark&tier=low&tags=off&focus=tool:autoresearch",
+   "composed": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--low--focus-tool--composed@2x.png",
+    "s0": "dark--low--focus-tool--s0@2x.png",
+    "side": "dark--low--focus-tool--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--low--hover-gem",
+   "fragment": "state=mock&theme=dark&tier=low&tags=off",
+   "composed": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "",
+    "hover": "7C"
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "",
+    "hover": "7C"
+   },
+   "hoverTook": {
+    "composed": true,
+    "s0": true
+   },
+   "errors": [],
+   "files": {
+    "composed": "dark--low--hover-gem--composed@2x.png",
+    "s0": "dark--low--hover-gem--s0@2x.png",
+    "side": "dark--low--hover-gem--side@2x.png"
+   }
+  },
+  {
+   "name": "dark--low--focus-implemented",
+   "fragment": "state=mock&theme=dark&tier=low&tags=off&focus=tool:gas-town",
+   "composed": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "s0": {
+    "theme": "dark",
+    "tier": "low",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "dark--low--focus-implemented--composed@2x.png",
+    "s0": "dark--low--focus-implemented--s0@2x.png",
+    "side": "dark--low--focus-implemented--side@2x.png"
+   }
+  },
+  {
+   "name": "light--high--rest",
+   "fragment": "state=mock&theme=light&tier=high&tags=off",
+   "composed": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--high--rest--composed@2x.png",
+    "s0": "light--high--rest--s0@2x.png",
+    "side": "light--high--rest--side@2x.png"
+   }
+  },
+  {
+   "name": "light--high--focus-tool",
+   "fragment": "state=mock&theme=light&tier=high&tags=off&focus=tool:autoresearch",
+   "composed": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--high--focus-tool--composed@2x.png",
+    "s0": "light--high--focus-tool--s0@2x.png",
+    "side": "light--high--focus-tool--side@2x.png"
+   }
+  },
+  {
+   "name": "light--high--hover-gem",
+   "fragment": "state=mock&theme=light&tier=high&tags=off",
+   "composed": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "",
+    "hover": "7C"
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "",
+    "hover": "7C"
+   },
+   "hoverTook": {
+    "composed": true,
+    "s0": true
+   },
+   "errors": [],
+   "files": {
+    "composed": "light--high--hover-gem--composed@2x.png",
+    "s0": "light--high--hover-gem--s0@2x.png",
+    "side": "light--high--hover-gem--side@2x.png"
+   }
+  },
+  {
+   "name": "light--high--focus-implemented",
+   "fragment": "state=mock&theme=light&tier=high&tags=off&focus=tool:gas-town",
+   "composed": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "high",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--high--focus-implemented--composed@2x.png",
+    "s0": "light--high--focus-implemented--s0@2x.png",
+    "side": "light--high--focus-implemented--side@2x.png"
+   }
+  },
+  {
+   "name": "light--low--rest",
+   "fragment": "state=mock&theme=light&tier=low&tags=off",
+   "composed": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--low--rest--composed@2x.png",
+    "s0": "light--low--rest--s0@2x.png",
+    "side": "light--low--rest--side@2x.png"
+   }
+  },
+  {
+   "name": "light--low--focus-tool",
+   "fragment": "state=mock&theme=light&tier=low&tags=off&focus=tool:autoresearch",
+   "composed": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "tool:autoresearch",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--low--focus-tool--composed@2x.png",
+    "s0": "light--low--focus-tool--s0@2x.png",
+    "side": "light--low--focus-tool--side@2x.png"
+   }
+  },
+  {
+   "name": "light--low--hover-gem",
+   "fragment": "state=mock&theme=light&tier=low&tags=off",
+   "composed": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "",
+    "hover": "7C"
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "",
+    "hover": "7C"
+   },
+   "hoverTook": {
+    "composed": true,
+    "s0": true
+   },
+   "errors": [],
+   "files": {
+    "composed": "light--low--hover-gem--composed@2x.png",
+    "s0": "light--low--hover-gem--s0@2x.png",
+    "side": "light--low--hover-gem--side@2x.png"
+   }
+  },
+  {
+   "name": "light--low--focus-implemented",
+   "fragment": "state=mock&theme=light&tier=low&tags=off&focus=tool:gas-town",
+   "composed": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "s0": {
+    "theme": "light",
+    "tier": "low",
+    "focus": "tool:gas-town",
+    "hover": null
+   },
+   "hoverTook": null,
+   "errors": [],
+   "files": {
+    "composed": "light--low--focus-implemented--composed@2x.png",
+    "s0": "light--low--focus-implemented--s0@2x.png",
+    "side": "light--low--focus-implemented--side@2x.png"
+   }
+  }
+ ]
+}

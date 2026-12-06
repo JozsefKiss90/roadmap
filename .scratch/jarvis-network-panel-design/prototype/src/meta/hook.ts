@@ -52,8 +52,16 @@ function vertices(object: THREE.Object3D, root: THREE.Object3D, each: (v: THREE.
     const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
     // A fat line (LineSegmentsGeometry): `position` is the quad template; the line's own points are the
     // instanced segment ends, as in src/fingerprint.ts.
+    // A zero-length segment (start = end) rasterises nothing: it is a spare slot of a line set allocated
+    // to its capacity (the kit's tool outlines, stems, retired cubes and free notes park theirs at the
+    // origin, ticket 36 and 37), so it is not a drawn vertex (ticket 40).
     if (attributes.instanceStart && attributes.instanceEnd) {
-      for (const end of [attributes.instanceStart, attributes.instanceEnd]) for (let i = 0; i < end.count; i++) each(v.fromBufferAttribute(end as THREE.BufferAttribute, i).applyMatrix4(local));
+      const a = attributes.instanceStart as THREE.BufferAttribute, b = attributes.instanceEnd as THREE.BufferAttribute, w = new THREE.Vector3();
+      for (let i = 0; i < a.count; i++) {
+        v.fromBufferAttribute(a, i); w.fromBufferAttribute(b, i);
+        if (v.equals(w)) continue;
+        each(v.applyMatrix4(local)); each(w.applyMatrix4(local));
+      }
       return;
     }
     const position = attributes.position;
@@ -77,12 +85,15 @@ function placed(group: THREE.Object3D, root: THREE.Object3D): { id: string; at: 
     const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
     if ((o as THREE.InstancedMesh).isInstancedMesh && ids) {
       const mesh = o as THREE.InstancedMesh;
+      // a mesh of several voxels a mark (the liveness marks: `userData.piecesPerMark`) names one id a
+      // mark, not one an instance; each piece answers for its mark's id (ticket 40)
+      const per = (o.userData.piecesPerMark as number | undefined) ?? 1;
       for (let k = 0; k < mesh.count; k++) {
         mesh.getMatrixAt(k, m);
         // a hidden instance is scaled to zero; decompose() would report scale 1 for it, so read the column
         const scaled = Math.hypot(m.elements[0]!, m.elements[1]!, m.elements[2]!) > 0;
         new THREE.Matrix4().multiplyMatrices(local, m).decompose(p, q, s);
-        out.push({ id: ids[k]!, at: [p.x, p.y, p.z], shown: o.visible && scaled });
+        out.push({ id: ids[Math.floor(k / per)]!, at: [p.x, p.y, p.z], shown: o.visible && scaled });
       }
     } else if (typeof o.userData.id === 'string') {
       const anchor = o.userData.anchor as Vec3 | undefined;
@@ -299,6 +310,35 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
       let min = Infinity, max = -Infinity, n = 0;
       vertices(part.handle.group, rootOf(code)!, (v) => { min = Math.min(min, v.y); max = Math.max(max, v.y); n += 1; });
       return { min, max, vertices: n };
+    },
+
+    /**
+     * The drawn segments of an asset's visible fat lines, in the layout frame, by line object name:
+     * each [start, end], zero-length spare slots left out (as vertices() does). Read-only (ticket 40:
+     * the stems of L6.2 and the hollow cubes of L6.5 carry no per-instance ids to place them by).
+     */
+    segments(code: string): Record<string, [Vec3, Vec3][]> | null {
+      const part = partOf(code);
+      if (!part) return null;
+      const root = rootOf(code)!;
+      root.updateMatrixWorld(true);
+      const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+      const out: Record<string, [Vec3, Vec3][]> = {};
+      const a = new THREE.Vector3(), b = new THREE.Vector3();
+      part.handle.group.traverseVisible((o) => {
+        const at = (o as THREE.Mesh).geometry?.attributes;
+        if (!at?.instanceStart || !at.instanceEnd || o.userData.pass === 'halo') return;
+        const local = new THREE.Matrix4().multiplyMatrices(toRoot, o.matrixWorld);
+        const list = (out[o.name] ??= []);
+        for (let i = 0; i < at.instanceStart.count; i++) {
+          a.fromBufferAttribute(at.instanceStart as THREE.BufferAttribute, i);
+          b.fromBufferAttribute(at.instanceEnd as THREE.BufferAttribute, i);
+          if (a.equals(b)) continue;
+          a.applyMatrix4(local); b.applyMatrix4(local);
+          list.push([[a.x, a.y, a.z], [b.x, b.y, b.z]]);
+        }
+      });
+      return out;
     },
 
     /** Stars, needs and free notes as the layout maths places them, with their constellations' bounds. */

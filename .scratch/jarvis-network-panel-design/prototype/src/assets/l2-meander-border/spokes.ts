@@ -1,6 +1,6 @@
 /**
  * L2.2 spokes (spec revision 3, D9): where the flat tiles of each wedge boundary go. Pure, no
- * three.js; the S0 drawing's placement (`tileSpokes` in src/direction-s0/drawings.ts), as data.
+ * three.js; the S0 drawing's placement (`tileSpokes` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40), as data.
  */
 import { CENTRE_RADIUS, RADII } from '../../layout/index.ts';
 
