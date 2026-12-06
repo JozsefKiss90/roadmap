@@ -56,6 +56,10 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
     theme,
     colours: own.colours,
     peak: { role: 'line', colour: own.colours.core, emission, alpha: params.alpha.value },
+    passes: {
+      [line.core.name]: { lineWidthPx: line.peak.widthPx },
+      [line.halo.name]: { lineWidthPx: line.peak.widthPx * params.haloScale.value },
+    },
     facts: {
       coreWidthPx: params.widthPx.value,
       haloScale: params.haloScale.value,

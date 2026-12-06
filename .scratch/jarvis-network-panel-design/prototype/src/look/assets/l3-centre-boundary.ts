@@ -16,9 +16,13 @@ export default defineAssetLook({
     halo: 'cyberLavender',
   },
   params: {
-    /** D9: 1.0 px, alpha 0.5 in 0.35 to 0.65, halo alpha 0.06. D9 gives the width no range. */
+    /**
+     * D9: 1.0 px, alpha 0.5 in 0.35 to 0.65, halo alpha 0.06; D9 gives the width no range. The alpha is
+     * tuned down to 0.4: the line lies over the dark centre, where at 0.5 it read as strongly as the
+     * r 160 ring beside it.
+     */
     widthPx: p(1.0),
-    alpha: p(0.5, 0.35, 0.65),
+    alpha: p(0.4, 0.35, 0.65),
     haloAlpha: p(0.06),
     /** D9: the halo is drawn this many times the core's width. */
     haloScale: p(3, 2, 4),
@@ -36,6 +40,6 @@ export default defineAssetLook({
   },
   notes: [
     'Drawn by the authority rings\' own line material (src/assets/l3-authority-rings/vector-line.ts): one draw for the core and one for the halo.',
-    'It must stay below the r 160 ring in luminance (D9, D14): the same colour and emission at alpha 0.5 against 0.85.',
+    'It must stay below the r 160 ring in luminance (D9, D14): the same colour and emission at alpha 0.4 against 0.85, and 1.0 px against 1.5.',
   ],
 });

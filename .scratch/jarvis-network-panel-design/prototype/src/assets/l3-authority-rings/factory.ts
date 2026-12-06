@@ -107,6 +107,11 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
       groove: mark('groove', params.groove.alpha.value),
       focused: mark('ring160', params.ring160.alpha.value * FOCUS_SHARE),
     },
+    // a pass's widest line, CSS px: the material is the asset's own, so it states what a LineMaterial would say of itself
+    passes: {
+      [line.core.name]: { lineWidthPx: line.peak.widthPx },
+      [line.halo.name]: { lineWidthPx: line.peak.widthPx * params.haloScale.value },
+    },
     facts: {
       // the three ring lines' core widths, CSS px, inner to outer: strictly decreasing (spec, "Lines (D9)")
       coreWidthPx160: params.ring160.widthPx.value,
