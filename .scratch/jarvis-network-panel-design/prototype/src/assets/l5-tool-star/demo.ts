@@ -63,7 +63,7 @@ export const STATUS_STATES: Record<string, PreviewState<ToolStarProps>> = {
   implemented: { name: 'implemented', label: 'L6.1 implemented: full neon (on the plane)', state: { nodes: all(1) }, props: { raise: false } },
   ignite: { name: 'ignite', label: 'L6.1 implemented: the ignite, replayed every 2.4 s', state: { nodes: all(1) }, props: { raise: false, replayIgnite: 2.4 } },
   raised: { name: 'raised', label: 'L6.2 raised: lifted onto light pillars', state: { nodes: all(1) } },
-  catalogued: { name: 'catalogued', label: 'L6.3 catalogued: unlit crystal, edges at 20%', state: { nodes: all(0) }, props: { catalogued: 'plain' } },
+  catalogued: { name: 'catalogued', label: 'L6.3 catalogued: unlit crystal, edges at 25%', state: { nodes: all(0) }, props: { catalogued: 'plain' } },
   faint: { name: 'faint', label: 'L6.4 faint: catalogued under Dim', state: { nodes: all(0) } },
   hidden: { name: 'hidden', label: 'L6.4 under Hide: only the focused star stays', state: { nodes: all(0, (id) => id !== HIDE_FOCUS), focus: HIDE_FOCUS } },
   retired: { name: 'retired', label: 'L6.5 retired: split facets, struck', state: { nodes: all(2) } },

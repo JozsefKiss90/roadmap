@@ -23,10 +23,10 @@ test('raised: an implemented star is lifted to LIFT and stands on a pillar, unle
   assert.equal(starHeight(0, 0.05), STAR_Y + 0.05);
 });
 
-test('catalogued: the original 1.8 / 3.2 size, edges at 20%, no glow, no pillar', () => {
+test('catalogued: the original 1.8 / 3.2 size, dim edges, no glow, no pillar', () => {
   const f = starForm(0, { catalogued: 'plain' });
   assert.equal(f.scale, 1.8 / 3.2);
-  assert.ok(f.edge <= 0.2);
+  assert.ok(f.edge <= 0.32); // look pin: was 0.2; spec D12 rank 5 puts the catalogued index (= its edge) in 0.18 to 0.32
   assert.equal(f.glow, 0);
   assert.equal(f.pillar, false);
   assert.equal(f.opacity, 1);
