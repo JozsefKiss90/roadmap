@@ -78,15 +78,17 @@ export default async function geometry({ visit, verdict, baseline }) {
   /** @type {string[]} */
   const passes = [], unmatched = [], notAllowed = [];
   for (const code of codes.filter((c) => prints[c])) {
-    // a redrawn entry's vector lines (look.lines) are two draws of one geometry: their 'halo' pass is allowed
-    const rule = ported(code) ? { role: 'halo', most: Infinity } : ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)];
+    // spec D1's own allowance (e.g. the crystal's one 'back' pass, D7) holds for a redrawn entry too;
+    // a redrawn entry's vector lines (look.lines) add 'halo' passes, two draws of one geometry
+    const allowance = ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)];
+    const rules = [...(allowance ? [allowance] : []), ...(ported(code) && allowance?.role !== 'halo' ? [{ role: 'halo', most: Infinity }] : [])];
     const own = prints[code].secondPasses;
     for (const pass of own) {
       passes.push(`${code} ${pass.name} (${pass.role})`);
       if (!pass.matchesHost || pass.inPlace === false) unmatched.push(`${code} ${pass.name} (${pass.role}${pass.matchesHost ? ', not where its host is' : ', no host has its geometry'})`);
-      if (!rule || pass.role !== rule.role) notAllowed.push(`${code} ${pass.name} (${pass.role})`);
+      if (!rules.some((rule) => rule.role === pass.role)) notAllowed.push(`${code} ${pass.name} (${pass.role})`);
     }
-    if (rule && own.filter((/** @type {any} */ pass) => pass.role === rule.role).length > rule.most) notAllowed.push(`${code} has more than ${rule.most} '${rule.role}' pass`);
+    for (const rule of rules) if (own.filter((/** @type {any} */ pass) => pass.role === rule.role).length > rule.most) notAllowed.push(`${code} has more than ${rule.most} '${rule.role}' pass`);
   }
   verdict(unmatched.length === 0, `every second pass redraws a host's own geometry where the host is: ${passes.length ? passes.join(', ') : 'there is none yet'}${unmatched.length ? `; not so: ${unmatched.join('; ')}` : ''}`);
   verdict(notAllowed.length === 0, `no second pass but those spec D1 allows (L4.1 and L5.3: at most one 'back'; L3.1, L3.3 and the redrawn entries' kit inks: 'halo' only; no other asset any)${notAllowed.length ? `; found: ${notAllowed.join('; ')}` : ''}`);
