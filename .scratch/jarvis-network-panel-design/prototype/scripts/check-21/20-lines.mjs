@@ -12,12 +12,8 @@
  *         its alpha in 0.06 to 0.2; lavender; depth test on, depth write off; never on the bloom
  *         layer; the r 160 ring's D12 index in its range and above the other two; under a focus
  *         everything at 0.3 of rest; the radii 160, 280 and 360
- *   L3.3  the same line, 1 px, its alpha in 0.35 to 0.65, its halo alpha in 0.06 to 0.2, at radius
- *         70; below the r 160 ring by its index and by its measured luminance on screen, at rest and
- *         also below the ring faded by a focus, which the boundary does not follow
- *   L3.2  lavender dots at alpha 0.3 to 0.5, 3 % of them sparkling; 360 at 492 and 150 at 540; its
- *         peak, a sparkling dot, below the r 160 ring
- *   L3.4  draws nothing; its mount name and reserved radius
+ *   L3.2, L3.3, L3.4  redrawn from the direction frame by ticket 33 (spec revision 3, D8): held by
+ *         scripts/check-21/33-environment.mjs; here only their bloom and their theme colours
  *   all   the same colours whatever the page's theme (D11); the lines keep their width in CSS px at
  *         DPR 2 and are drawn on the low tier, which has no multisampled buffer
  *
@@ -25,10 +21,7 @@
  * not repeated here beyond what a look value could break.
  */
 import rings from '../../src/look/assets/l3-authority-rings.ts';
-import boundary from '../../src/look/assets/l3-centre-boundary.ts';
-import orbits from '../../src/look/assets/l3-orbit-halos.ts';
-import { hash, RADII } from '../../src/layout/index.ts';
-import { emissionOf, inRange, look, luminanceIndex, luminanceLimits, valueOf, withinLuminance } from '../../src/look/index.ts';
+import { emissionOf, inRange, look, luminanceIndex, luminanceLimits, withinLuminance } from '../../src/look/index.ts';
 
 export const title = 'D9 vector lines: authority rings, centre boundary, orbit halos (L3.1 to L3.4)';
 
@@ -105,7 +98,7 @@ export default async function lines({ visit, verdict, baseline }) {
   verdict(inRange(params.emission.scale) && near(r.peak.emission, emission) && rest.drawn['L3.1'].objects.every((/** @type {any} */ o) => near(o.uniforms.uEmission, emission)),
     `the emission is the glow level times ${params.emission.scale.value}, inside M03's ${params.emission.scale.min} to ${params.emission.scale.max} (D6): ${r.peak.emission}`);
 
-  for (const code of ['L3.1', 'L3.3']) {
+  for (const code of ['L3.1']) {
     const facts = rest.materials[code];
     verdict(facts.length === 2 && facts.every((/** @type {any} */ m) => m.visible && m.transparent && m.depthTest && !m.depthWrite && m.blending === 'normal' && !m.onBloomLayer && !m.hasBloomSource && m.renderOrder === 0),
       `${code}: both draws are transparent, normal blending, depth test on, depth write off, render order 0, and off the bloom layer (D9): ${facts.map((/** @type {any} */ m) => `${m.name} ${m.type}/${m.material} depth ${m.depthTest}/${m.depthWrite} bloom ${m.onBloomLayer}`).join('; ')}`);
@@ -127,55 +120,8 @@ export default async function lines({ visit, verdict, baseline }) {
   verdict([160, 280, 360].every((radius) => ringRadii[radius] === 256 * 2 * 2) && rest.prints['L3.1'].hash === baseline.metaPage.assets['L3.1'].fingerprint.hash,
     `the rings are at 160, 280 and 360 (${[160, 280, 360].map((radius) => ringRadii[radius]).join(', ')} segment ends each, over the two draws), and the geometry fingerprint is the baseline's`);
 
-  // ---------- L3.3 centre-boundary ----------
-  const c = rest.look['L3.3'];
-  if (!c) throw new Error('L3.3 gives no look report');
-  const cHost = c.passes.filter((/** @type {any} */ pass) => pass.role === 'host'), cHalo = c.passes.filter((/** @type {any} */ pass) => pass.role === 'halo');
-  const cSecond = rest.prints['L3.3'].secondPasses;
-  verdict(c.family === 'M03' && c.linePath === 'fat' && c.passes.length === 2 && cHost.length === 1 && cHalo.length === 1 && c.passes[0].role === 'host' && cSecond.length === 1 && cSecond[0].matchesHost && cSecond[0].inPlace,
-    `L3.3 reports family ${c.family}, the line path '${c.linePath}', and two draws of one geometry: ${c.passes.map((/** @type {any} */ pass) => `${pass.name} (${pass.role})`).join(', ')}`);
-  verdict(near(cHost[0].lineWidthPx, 1) && near(c.facts.coreWidthPx, 1) && c.facts.rolesUniform === true && inRange(boundary.params.alpha) && near(c.peak.alpha, boundary.params.alpha.value) && near(cHost[0].opacity, c.peak.alpha)
-    && inRange(boundary.params.haloAlpha) && near(c.facts.haloAlpha, boundary.params.haloAlpha.value) && near(cHalo[0].opacity, c.facts.haloAlpha) && near(cHalo[0].lineWidthPx, boundary.params.haloScale.value) && same(c.colours.core, lavender) && `#${rest.drawn['L3.3'].objects[0].uniforms.uColor}` === lavender,
-  `the centre boundary is a ${cHost[0].lineWidthPx} px cyberLavender line at alpha ${c.peak.alpha} (D9: 0.35 to 0.65), with a halo ${cHalo[0].lineWidthPx} px wide at alpha ${cHalo[0].opacity}`);
-  const cRadii = rest.drawn['L3.3'].radii;
-  verdict(Object.keys(cRadii).length === 1 && cRadii[70] === 256 * 2 * 2 && rest.prints['L3.3'].hash === baseline.metaPage.assets['L3.3'].fingerprint.hash,
-    `it lies at exactly the reserved radius 70 (${cRadii[70]} segment ends over the two draws, none elsewhere), and the geometry fingerprint is the baseline's`);
-  verdict(c.peakIndex < index && cHost[0].lineWidthPx < host[0].lineWidthPx && inRange(boundary.params.emission.scale),
-    `the centre boundary stays below the r 160 ring: index ${fix(c.peakIndex)} against ${fix(index)}, ${cHost[0].lineWidthPx} px against ${host[0].lineWidthPx} px (D9, D14)`);
-  verdict(c.peakIndex < r.states.focused.index,
-    `and below the r 160 ring faded by a focus, which the boundary has no state to follow: index ${fix(c.peakIndex)} against ${fix(r.states.focused.index)}`);
-  const seenRings = rest.measure['L3.1'], seenCentre = rest.measure['L3.3'];
-  verdict(seenRings.coverage > 0 && seenCentre.coverage > 0 && seenCentre.max < seenRings.max && seenCentre.p99 < seenRings.p99,
-    `measured on screen, each drawn alone (${seenRings.path} path): the centre boundary's luminance peaks at ${fix(seenCentre.max)} (p99 ${fix(seenCentre.p99)}), below the rings' ${fix(seenRings.max)} (p99 ${fix(seenRings.p99)})`);
-
-  // ---------- L3.2 orbit-halos ----------
-  const o = rest.look['L3.2'];
-  if (!o) throw new Error('L3.2 gives no look report');
-  const dots = rest.drawn['L3.2'];
-  const u = dots.objects[0].uniforms;
-  const alpha = valueOf(orbits.params.alpha), share = valueOf(orbits.params.sparkleShare);
-  verdict(o.family === 'M03' && same(o.colours.dot, lavender) && `#${u.uColor}` === lavender && o.passes.length === 1 && dots.objects.length === 1,
-    `L3.2 reports family ${o.family}; its dots are cyberLavender ${lavender} (D14), in one draw: drawn #${u.uColor}`);
-  verdict(inRange(orbits.params.alpha) && near(u.uOpacity, alpha) && near(o.states.rest.alpha, alpha) && near(o.passes[0].opacity, alpha),
-    `the dots' alpha is ${u.uOpacity}, inside 0.3 to 0.5 (D14: 0.6 today)`);
-  const total = o.facts.dots;
-  // the dots that sparkle at a share: those whose seeded hash (the factory's, by orbit and index) is at or above 1 - share
-  const sparklingAt = (/** @type {number} */ at) => [360, 150].reduce((sum, n, k) => sum + Array.from({ length: n }, (_, i) => hash(`halo:${k}:${i}`)).filter((h) => h >= 1 - at).length, 0);
-  const expected = sparklingAt(share), v1Count = sparklingAt(0.06);
-  verdict(RADII.halos.length === 2 && near(u.uSparkFrom, 1 - share) && near(share, 0.03) && o.facts.sparkling === expected && expected > 0 && expected < v1Count,
-    `3 % of the dots sparkle (D14: 6 % today): the shader lights a dot whose seeded hash is at or above ${u.uSparkFrom}, which is ${o.facts.sparkling} of the ${total} dots, as the seeded hash gives at 3 % (${expected}; ${v1Count} at v1's 6 %)`);
-  verdict(dots.radii[492] === 360 && dots.radii[540] === 150 && total === 510 && u.uSize === orbits.params.dotPx.value && rest.prints['L3.2'].hash === baseline.metaPage.assets['L3.2'].fingerprint.hash,
-    `the dot counts and radii are unchanged: ${dots.radii[492]} at 492, ${dots.radii[540]} at 540, ${u.uSize} px each, and the geometry fingerprint is the baseline's`);
-  verdict(near(o.peakIndex, o.states.sparkle.index) && o.states.rest.index < o.states.sparkle.index && o.peakIndex < index,
-    `the dots' peak on the high tier is a sparkling dot (index ${fix(o.peakIndex)}; a dot at rest ${fix(o.states.rest.index)}), below the r 160 ring (${fix(index)})`);
-
-  // ---------- L3.4 galaxy-centre: kept ----------
-  const mount = rest.mount;
-  verdict(rest.drawn['L3.4'].objects.length === 0 && Object.keys(rest.drawn['L3.4'].radii).length === 0 && rest.materials['L3.4'].length === 0 && rest.prints['L3.4'].parts.length === 0
-    && rest.prints['L3.4'].hash === baseline.metaPage.assets['L3.4'].fingerprint.hash,
-  'L3.4 draws nothing: no drawable, no vertex, no material, and the baseline\'s (empty) fingerprint');
-  verdict(mount.exists && mount.name === 'galaxy-centre-mount' && mount.code === 'L3.4' && mount.children === 0 && near(mount.reservedRadius, mount.expectedRadius, 1e-12) && near(mount.reservedRadius, 0.7, 1e-12),
-    `its mount is "${mount.name}" of ${mount.code}, empty, with the reserved radius ${mount.reservedRadius} world units (70 layout units)`);
+  // L3.3, L3.2 and L3.4: redrawn by ticket 33 (spec revision 3, D8); see 33-environment.mjs
+  const seenRings = rest.measure['L3.1'];
 
   // ---------- under a focus: everything at 0.3 of rest ----------
   /** @type {any} */
@@ -209,15 +155,13 @@ export default async function lines({ visit, verdict, baseline }) {
   `at DPR 2 the widths are the same CSS px (${t.passes[0].lineWidthPx} px, drawn at pixel ratio ${twice.drawn['L3.1'].objects[0].uniforms.uPixelRatio})`);
   verdict(ratio > 0.7 && ratio < 1.3 && twice.measure['L3.1'].width === 2 * seenRings.width,
     `measured on screen, the rings light the same share of the canvas at DPR 2 as at DPR 1 (${fix(twice.measure['L3.1'].coverage, 4)} against ${fix(seenRings.coverage, 4)}, ratio ${fix(ratio, 2)}): a line keeps its width in CSS px, not in device px`);
-  verdict(twice.measure['L3.3'].max < twice.measure['L3.1'].max, `at DPR 2 the centre boundary still peaks below the rings (${fix(twice.measure['L3.3'].max)} against ${fix(twice.measure['L3.1'].max)})`);
 
   /** @type {any} */
   let low = null;
   const openedLow = await visit('meta.approve-test', `${fragment.replace(/&?tier=\w+/, '')}&tier=low`, async (/** @type {import('playwright').Page} */ page) => { low = await read(page); });
   const lowRatio = low.measure['L3.1'].coverage / seenRings.coverage;
-  verdict(openedLow.clean && low.tier === 'low' && low.look['L3.1'].linePath === 'fat' && low.measure['L3.1'].coverage > 0 && low.measure['L3.3'].coverage > 0 && lowRatio > 0.7 && lowRatio < 1.3
-    && low.measure['L3.3'].max < low.measure['L3.1'].max,
-  `on the ${low.tier} tier (no multisampled buffer; ${low.measure['L3.1'].path} path) the same lines are drawn: the rings light ${fix(low.measure['L3.1'].coverage, 4)} of the canvas (ratio ${fix(lowRatio, 2)} to the high tier), and the centre boundary peaks below them (${fix(low.measure['L3.3'].max)} against ${fix(low.measure['L3.1'].max)})`);
+  verdict(openedLow.clean && low.tier === 'low' && low.look['L3.1'].linePath === 'fat' && low.measure['L3.1'].coverage > 0 && low.measure['L3.3'].coverage > 0 && lowRatio > 0.7 && lowRatio < 1.3,
+  `on the ${low.tier} tier (no multisampled buffer; ${low.measure['L3.1'].path} path) the same lines are drawn: the rings light ${fix(low.measure['L3.1'].coverage, 4)} of the canvas (ratio ${fix(lowRatio, 2)} to the high tier), and the centre boundary ${fix(low.measure['L3.3'].coverage, 4)}`);
   // which alpha the shader writes on each path: the index is at linear-light alpha; the canvas lifts it by the encoded power
   const powers = (/** @type {any} */ seen) => ['L3.1', 'L3.3'].map((code) => seen.look[code].facts.alphaPowerActive);
   verdict(powers(rest).every((each) => each === 1) && powers(low).every((each) => near(each, rings.params.encodedAlphaPower.value)) && rest.look['L3.1'].facts.indexAlpha === 'linear-light',

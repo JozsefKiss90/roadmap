@@ -135,30 +135,14 @@ export default async function substrate({ visit, verdict, frame, baseline }) {
   const COOL = ['cyberSurface', 'cyberViolet', 'cyberLavender'];
   const IDENTITY = ['tierGoldEdge', 'tierGoldNotes', 'tierGoldHot', 'bezelIvory', 'bezelGold', 'sigilNeon'];
   const keyOf = (/** @type {any} */ mark) => mark?.colour;
-  const structure = [keyOf(looks['L1.3'].peak), keyOf(looks['L1.4'].states.rimArchContour), keyOf(looks['L2.2'].peak), keyOf(looks['L2.3'].states.tick), keyOf(looks['L2.3'].states.rim)];
+  const structure = [keyOf(looks['L1.4'].states.rimArchContour), keyOf(looks['L2.2'].peak), keyOf(looks['L2.3'].states.tick), keyOf(looks['L2.3'].states.rim)];
   verdict(structure.every((key) => COOL.includes(key)),
-    `the structure's lines are violet and lavender, never gold, cyan or teal (D3, D5): floor contour, arch line, meander, bezel ticks, bezel rims = ${structure.join(', ')}`);
+    `the structure's lines are violet and lavender, never gold, cyan or teal (D3, D5): arch line, meander, bezel ticks, bezel rims = ${structure.join(', ')}`);
   const identity = [keyOf(looks['L2.1'].states.focused), keyOf(looks['L2.3'].states.rest), keyOf(looks['L2.3'].states.tierGlyphIgnited), keyOf(looks['L5.4'].states.tierIconIgnited), keyOf(looks['L1.4'].states.hovered)];
   verdict(identity.every((key) => IDENTITY.includes(key)),
     `gold stays on the tier-identity marks (D5): plate outline, glyph at rest, glyph ignited (ring, icon), the arch's hover tint = ${identity.join(', ')}`);
 
-  // ───────────── L1.3 the floor ─────────────
-  {
-    const look = looks['L1.3'], floor = uniforms('L1.3', 'ambient-glow:floor'), host = pass('L1.3', 'ambient-glow:floor'), probe = probes['L1.3'];
-    verdict(look.passes.length === 1 && host && host.transparent === false && host.opacity === 1 && host.depthWrite === true && materials['L1.3'][0].material === 'ShaderMaterial',
-      `L1.3: the floor is one opaque ShaderMaterial pass, as today's floor was opaque (D10): transparent ${host?.transparent}, opacity ${host?.opacity}`);
-    verdict(look.facts.floorColour === 'cyberSurface' && hex(look.colours.surface) === floor.uSurface && keyOf(look.peak) === 'cyberViolet' && hex(look.colours.contour) === floor.uContour,
-      `L1.3: the floor draws cyberSurface (${look.colours.surface}) and its contours cyberViolet (${look.colours.contour}), as the uniforms hold them`);
-    verdict(within(look.facts.contourAlpha, RANGE.floorContourAlpha) && floor.uAlpha === look.facts.contourAlpha && look.peak.alpha <= look.facts.contourAlpha + 1e-9,
-      `L1.3: contour alpha ${look.facts.contourAlpha} inside D10's ${RANGE.floorContourAlpha.join(' to ')}, and it is what the shader draws with`);
-    verdict(String(look.facts.contourRadii) === GUIDE_RADII.join(',') && String(probe.floor.radii) === GUIDE_RADII.join(',') && look.facts.wedgeBoundaries === rest.plates && floor.uSpokeCount === rest.plates,
-      `L1.3: contours only at the guide radii ${look.facts.contourRadii} and at the ${look.facts.wedgeBoundaries} wedge boundary angles (the layout has ${rest.plates} wedges)`);
-    verdict(materials['L1.3'].every((/** @type {any} */ m) => !m.onBloomLayer && !m.hasBloomSource) && host.bloom === 'none', 'L1.3: nothing of it on the bloom layer');
-    verdict(probe.lights.hemisphere === 0.85 && probe.lights.key === 1.3 && probe.lights.rim === 1 && probe.breath === 1,
-      `L1.3: light levels unchanged (hemisphere ${probe.lights.hemisphere}, key ${probe.lights.key}, rim ${probe.lights.rim}); the breath holds at ${probe.breath} under reduced motion`);
-    verdict(look.peakIndex < 0.1 * RANGE.archContourIndex[0],
-      `L1.3: the contours' index ${n(look.peakIndex, 4)} is far under the rings' rank (a parallax shadow, not a second set of rings)`);
-  }
+  // L1.3: redrawn as the frame's platform by ticket 33 (spec revision 3, D8); see 33-environment.mjs
 
   // ───────────── L1.4 the rim arch ─────────────
   {
