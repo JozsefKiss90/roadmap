@@ -30,6 +30,8 @@ export interface ClusterIconProps extends AssetProps {
    * width in CSS pixels by it. Not given: the renderer's pixel ratio.
    */
   pixelScale?: number;
+  /** The light a lit face gives off (an intensity), for the legend's small offscreen cell; not given, L4.1's. */
+  faceEmission?: number;
   /** Draws nothing: the clusters are drawn by the named asset (the meta prototype's L4.1). */
   sharedWith?: string;
 }
@@ -42,7 +44,7 @@ export const createClusterIcon: AssetFactory<ClusterIconProps> = (props, look) =
     return { group, update() {}, dispose() {} };
   }
   const c = props.cluster;
-  const tile = createClusterCartouche({ theme: props.theme, cartouches: [c], lit: props.lit === false ? [] : [c.id], pixelScale: props.pixelScale }, look);
+  const tile = createClusterCartouche({ theme: props.theme, cartouches: [c], lit: props.lit === false ? [] : [c.id], pixelScale: props.pixelScale, faceEmission: props.faceEmission }, look);
   // turn the tile's centre direction onto +z, then bring its centre to the origin and scale it
   const turn = new THREE.Group();
   turn.name = 'cluster-icon:turn';

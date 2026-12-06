@@ -29,7 +29,13 @@
  * keeps its facets and its outline under the bloom.
  *
  * On a small gem (the rest camera) the inner crown and pavilion edges are thinned to a share of
- * their line, the outline (the girdle) and the table kept whole, so the faces show between them.
+ * their line, the outline (the girdle) and the table kept whole, so the faces show between them;
+ * on a gem only a few dozen framebuffer px across they fade out, so no sub-pixel line breaks into
+ * specks. A hovered or focused small gem widens its line only a little. The narrow girdle band
+ * draws its own halves of its two long edges at a share, so the girdle is not twice as heavy.
+ *
+ * The inner fire is v2's at the glint's share (D7.3); the heart seen through the table is that
+ * fire's peak times `heart` on the back pass, held on screen to no more than the front's fire.
  *
  * States (unchanged, on both passes): hover brightens the gem and widens its edge lines; focus
  * brightens it further and sweeps a band of light across it (over TRACE_S seconds, instant under
@@ -64,6 +70,11 @@ export interface ClusterCartoucheProps extends AssetProps {
    * legend's icon cell, drawn larger than it is shown). Not given: the renderer's pixel ratio.
    */
   pixelScale?: number;
+  /**
+   * The light a lit face gives off (an intensity), where the gem is drawn without the composer and
+   * small (the legend's icon cell): not given, the look file's emission.faceLit.
+   */
+  faceEmission?: number;
 }
 
 const P = own.params;
@@ -80,13 +91,13 @@ const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : `
 /** The look file's numbers, as the shader's constants. */
 const DEFINES: Readonly<Record<string, string>> = {
   FRONT_ALPHA: f(P.alpha.front.value), BACK_ALPHA: f(P.alpha.back.value), EDGE_ALPHA: f(P.alpha.edge.value),
-  FACE_EMIT_LIT: f(emissionOf(P.emission.faceLit)), FACE_EMIT_UNLIT: f(emissionOf(P.emission.faceUnlit)),
+  FACE_EMIT_UNLIT: f(emissionOf(P.emission.faceUnlit)),
   EDGE_EMIT_LIT: f(emissionOf(P.emission.edgeLit)), EDGE_EMIT_UNLIT: f(emissionOf(P.emission.edgeUnlit)),
   FRESNEL: f(P.fresnel.strength.value), FRESNEL_POWER: f(P.fresnel.power.value),
   BACK_EDGE: f(P.backEdge.value), FACE_MIX: f(P.faceMix.value), FACE_MIX_FRESNEL: f(P.faceMixFresnel.value),
-  EDGE_PX: f(P.edgeWidthPx.value), EDGE_HOT_PX: f(P.edgeWidthHotPx.value), EDGE_FEATHER_PX: f(P.edgeFeatherPx.value),
+  EDGE_PX: f(P.edgeWidthPx.value), EDGE_HOT_PX: f(P.edgeWidthHotPx.value), EDGE_HOT_SMALL_PX: f(P.edgeWidthHotSmallPx.value), EDGE_FEATHER_PX: f(P.edgeFeatherPx.value),
   EDGE_THIN_AT_PX: f(P.edgeThinAtPx.value), EDGE_FULL_AT_PX: f(P.edgeFullAtPx.value),
-  GLINT: f(P.glint.value), HEART: f(P.heart.value),
+  GLINT: f(P.glint.value), HEART: f(P.heart.value), HEART_POWER: f(P.heartPower.value), FIRE_PEAK: f(P.fire.base.value + P.fire.rim.value),
   BODY: f(P.body.front.value), BODY_BACK: f(P.body.back.value),
   FIRE_BASE: f(P.fire.base.value), FIRE_RIM: f(P.fire.rim.value), FIRE_RIM_POWER: f(P.fire.rimPower.value),
   SPARKLE: f(P.fire.sparkle.value), SPARKLE_POWER: f(P.fire.sparklePower.value),
@@ -97,6 +108,7 @@ const DEFINES: Readonly<Record<string, string>> = {
   HOVER_EDGE: f(P.states.hoverEdge.value), FOCUS_EDGE: f(P.states.focusEdge.value), HOVER_ALL: f(P.states.hoverAll.value), FOCUS_ALL: f(P.states.focusAll.value),
   SWEEP: f(P.states.sweep.value), SWEEP_WIDTH: f(P.states.sweepWidth.value), BLOOM_MOST: f(P.states.bloomMost.value),
   INNER_EDGE_SMALL: f(P.innerEdgeSmall.value), OUTLINE_BAND: f(P.outlineBand.value),
+  GIRDLE_EDGE: f(P.girdleEdge.value), INNER_GONE_PX: f(P.innerEdgeFade.gonePx.value), INNER_WHOLE_PX: f(P.innerEdgeFade.wholePx.value),
   // the unit cut's outline (gem.ts): the girdle's octagon, its corners on radius 0.5, and the table's plane
   GIRDLE_R: f(0.5), EIGHTH: f(Math.PI / GEM.sides), TABLE_Y: f(GEM.table.y),
 };
@@ -153,6 +165,7 @@ const fragmentShader = /* glsl */ `
   uniform float uDetail;
   uniform float uBloomOnly;
   uniform float uPixelRatio;
+  uniform float uFaceEmitLit;
   varying vec3 vBary;
   varying vec3 vNormal;
   varying vec3 vWorld;
@@ -178,7 +191,7 @@ const fragmentShader = /* glsl */ `
 
     vec3 interior = mix(uDeepUnlit, uDeep, lit);
     vec3 tint = mix(uFaceUnlit, uFace, lit);
-    float faceEmit = mix(FACE_EMIT_UNLIT, FACE_EMIT_LIT, lit);
+    float faceEmit = mix(FACE_EMIT_UNLIT, uFaceEmitLit, lit);
     float edgeEmit = mix(EDGE_EMIT_UNLIT, EDGE_EMIT_LIT, lit);
 
     // each facet a flat mirror: its own share of the stone's light, of the key light and of the sky
@@ -187,10 +200,15 @@ const fragmentShader = /* glsl */ `
     level = max(level + FACET_SKY * (smoothstep(-0.1, 0.8, R.y) - 0.5), 0.0);
 
     #ifdef BACK_PASS
-      // the interior: dark, tinted, and in a lit gem a heart of fire on the far facets that face the eye
+      // the interior: dark and tinted
       float alpha = BACK_ALPHA;
       vec3 col = mix(interior, tint, FACE_MIX) * (BODY_BACK * level) + tint * faceEmit * level;
-      col += lit * uFire * (GLINT * HEART) * facing * facing * h;
+      // and in a lit gem a heart of fire on the far facets that face the eye, seen through the table:
+      // v2's inner fire at the glint's share, times HEART. It is light the stone gives off, not a
+      // colour its glass filters, so it is not thinned by the back pass's own alpha (premultiplied:
+      // divided by it here, multiplied back below). Its peak on screen, behind the front facet's
+      // glass, is GLINT · FIRE_PEAK · HEART · (1 - FRONT_ALPHA): the report gives it.
+      col += lit * uFire * (GLINT * FIRE_PEAK * HEART / BACK_ALPHA) * pow(facing, HEART_POWER) * (0.5 + 0.5 * h);
     #else
       // dark glass: the interior face-on, the gem's tint toward the rim, which also catches the light
       float alpha = FRONT_ALPHA;
@@ -216,24 +234,42 @@ const fragmentShader = /* glsl */ `
     }
     // on screen a colour keeps its hue at its peak: its channels are held to the cap together, never
     // clipped one by one by the display (which would turn a rose glint magenta, then white)
-    col /= max(1.0, max(col.r, max(col.g, col.b)) / CHANNEL_CAP);
+    #ifdef BACK_PASS
+      // the back pass is held to the cap as it reaches the screen (premultiplied by its alpha)
+      col /= max(1.0, max(col.r, max(col.g, col.b)) * alpha / CHANNEL_CAP);
+    #else
+      col /= max(1.0, max(col.r, max(col.g, col.b)) / CHANNEL_CAP);
+    #endif
     // a focus elsewhere dims the gem, after the cap, so it really shows that share of its colour (D7.6)
     float dimmed = mix(1.0, DIM, dim);
     col *= dimmed;
 
-    // facet edges: a line of constant width on screen, wider when hovered or focused
-    float e = lookFacetEdge(vBary, mix(EDGE_PX, EDGE_HOT_PX, hot) * uPixelRatio, EDGE_FEATHER_PX);
-    // how large the gem is on screen, measured on this facet: 0 where its facets are a few pixels, 1 where they have room
-    float across = inversesqrt(max(length(cross(dFdx(vLocal), dFdy(vLocal))), 1e-12)) / uPixelRatio;
+    // how large the gem is on screen, measured on this facet, in framebuffer px across the unit cut,
+    // and in CSS px: 0 where its facets are a few pixels, 1 where they have room
+    float acrossFb = inversesqrt(max(length(cross(dFdx(vLocal), dFdy(vLocal))), 1e-12));
+    float across = acrossFb / uPixelRatio;
     float roomy = smoothstep(EDGE_THIN_AT_PX, EDGE_FULL_AT_PX, across);
+    // facet edges: a line of constant width on screen; hovered or focused, wider, as far as the gem
+    // has room for it (a small hot gem widens to EDGE_HOT_SMALL_PX, and its inner edges stay thinned,
+    // so its faces stay dark between its lines)
+    float e = lookFacetEdge(vBary, mix(EDGE_PX, mix(EDGE_HOT_SMALL_PX, EDGE_HOT_PX, roomy), hot) * uPixelRatio, EDGE_FEATHER_PX);
     // the outline (the girdle band, and every edge on the girdle's octagon) and the table keep their
-    // full line; the inner crown and pavilion edges thin out on a small gem, so its faces show
+    // full line; the inner crown and pavilion edges thin out on a small gem, so its faces show, and
+    // on a gem a few dozen framebuffer px across they fade out altogether: a sub-pixel inner line
+    // there breaks into specks, and the outline and the table carry the shape
     float ring = GIRDLE_R * cos(EIGHTH) / cos(mod(atan(vLocal.z, vLocal.x), 2.0 * EIGHTH) - EIGHTH);
-    float outline = max(step(abs(vPart - 2.0), 0.5), max(step(ring - OUTLINE_BAND, length(vLocal.xz)), step(TABLE_Y - OUTLINE_BAND, vLocal.y)));
-    float share = mix(mix(INNER_EDGE_SMALL, 1.0, roomy), 1.0, outline);
+    float girdle = step(abs(vPart - 2.0), 0.5);
+    float outline = max(girdle, max(step(ring - OUTLINE_BAND, length(vLocal.xz)), step(TABLE_Y - OUTLINE_BAND, vLocal.y)));
+    float inner = mix(INNER_EDGE_SMALL, 1.0, roomy) * smoothstep(INNER_GONE_PX, INNER_WHOLE_PX, acrossFb);
+    // the girdle band is a narrow strip whose two long edges both are lines: seen from the side they
+    // merge into one line twice as heavy as the others, so the band draws its own halves of them at
+    // a share (the crown's and the pavilion's halves stay whole)
+    float share = mix(mix(inner, 1.0, outline), GIRDLE_EDGE, girdle);
     // the edge's light at rest: the gem's own edge colour at its emission
     vec3 rest = mix(uEdgeUnlit, uEdge, lit) * edgeEmit;
     #ifdef BACK_PASS
+      // the far facets' edges, at a share of the front's; none on the outline, which the front pass
+      // already draws there (two lines on one would draw it twice as heavy as the inner edges)
       rest *= BACK_EDGE;
     #endif
     // and with the state's gains
@@ -286,6 +322,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     uDetail: { value: 1 },
     uBloomOnly: { value: 0 },
     uPixelRatio: { value: props.pixelScale ?? 1 },
+    uFaceEmitLit: { value: props.faceEmission ?? emissionOf(P.emission.faceLit) },
   };
   // translucent, premultiplied (D6 M04): the back faces first, without depth; then the front faces, which write it
   const pass = (name: string, back: boolean) => new THREE.ShaderMaterial({
@@ -413,6 +450,17 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     bloomDimmedEdge: edgeLit * P.dim.value,
     bloomMost,
     innerEdgeSmall: P.innerEdgeSmall.value,
+    innerEdgeGonePx: P.innerEdgeFade.gonePx.value,
+    innerEdgeWholePx: P.innerEdgeFade.wholePx.value,
+  };
+  // D7.3's accounting of the inner fire, as amplitudes of gemFire on screen: v2's fire peak, what
+  // the front facets now show of it (the glint's share), and the heart seen through the table
+  // (behind the front facet's glass), which is held to no more than the front's
+  const v2FirePeak = P.fire.base.value + P.fire.rim.value;
+  const fire = {
+    v2FirePeak,
+    fireOnScreen: P.glint.value * v2FirePeak,
+    heartOnScreen: P.glint.value * v2FirePeak * P.heart.value * (1 - P.alpha.front.value),
   };
   look.report.attach(group, (): LookAuthor => ({
     family: 'M04',
@@ -440,6 +488,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       anyHover: shown.hover,
       anyFocus: shown.focus,
       ...onScreen,
+      ...fire,
     },
     passes: {
       [mesh.name]: { opacity: P.alpha.front.value, lineWidthPx: P.edgeWidthPx.value },

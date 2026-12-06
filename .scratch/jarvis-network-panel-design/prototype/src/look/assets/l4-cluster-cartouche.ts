@@ -55,6 +55,12 @@ export default defineAssetLook({
      */
     edgeWidthPx: p(0.6, 0.6, 1.4),
     edgeWidthHotPx: p(1.0, 0.6, 1.4),
+    /**
+     * The hot width on a small gem (edgeThinAtPx and below), rising to edgeWidthHotPx as the gem
+     * gets room: at the rest camera the full hot width filled a gem's faces with line, and its
+     * inner edges keep their thinned share, so the outline and the table carry the hover.
+     */
+    edgeWidthHotSmallPx: p(0.9, 0.6, 1.4),
     /** The antialiasing feather beyond the edge's core, in framebuffer px. */
     edgeFeatherPx: p(0.5),
     /**
@@ -63,7 +69,21 @@ export default defineAssetLook({
      * (the girdle) and the table keep full strength, and the crown keeps faces between its lines.
      * The bloom source takes the same share, so a small gem puts less into the bloom.
      */
-    innerEdgeSmall: p(0.4),
+    innerEdgeSmall: p(0.25),
+    /**
+     * And on a gem only a few dozen FRAMEBUFFER px across (DPR 1 at the rest camera, the far side of
+     * the ring at the steep polar limit) the inner edges fade out altogether, from all of that share
+     * at `wholePx` to none at `gonePx`: a line that thin breaks into specks of single pixels there,
+     * and the outline and the table carry the cut. Measured on each facet, like edgeThinAtPx.
+     */
+    innerEdgeFade: { gonePx: p(16), wholePx: p(28) },
+    /**
+     * The girdle band's own share of its edge lines. The band is a narrow strip (0.03 of the cut's
+     * 0.68 height) whose two long edges are both lines: from the side they merge into one line about
+     * twice as heavy as an inner edge. Its halves of those lines are drawn at this share; the crown's
+     * and the pavilion's halves stay whole, so the girdle reads as one line of the common weight.
+     */
+    girdleEdge: p(0.35),
     /** How near the girdle's outline or the table's plane (in the unit cut) an edge counts as theirs. */
     outlineBand: p(0.03),
     /**
@@ -75,13 +95,26 @@ export default defineAssetLook({
      */
     edgeThinAtPx: p(18),
     edgeFullAtPx: p(56),
-    /** D7.3: the inner fire's and the sparkle's amplitude over v2's, and the sparkle's period in seconds (kept). */
-    glint: p(0.5, 0.3, 0.8),
+    /**
+     * D7.3: the inner fire's and the sparkle's amplitude over v2's ("capped at 0.5 of today's [P,
+     * 0.3-0.8]"), and the sparkle's period in seconds (kept). Above 0.5 so a small fire can be seen
+     * inside the dark glass; the specular and the channels stay capped, so nothing clips.
+     */
+    glint: p(0.7, 0.3, 0.8),
     glintPeriod: g(9),
     /** v2's inner fire (face-on, and toward the rim) and sparkle, which `glint` scales. */
     fire: { base: g(0.04), rim: g(0.22), rimPower: g(3), sparkle: g(1.2), sparklePower: g(60) },
-    /** The fire seen through the table, on the back pass: the far facets that face the eye. */
-    heart: p(1.6),
+    /**
+     * The fire seen through the table, on the back pass (the far facets that face the eye): v2's fire
+     * peak (fire.base + fire.rim) at the glint's share, times this. It is light given off inside the
+     * stone, so the back pass's alpha does not thin it; the front facet's glass does, so on screen its
+     * peak is glint x v2's fire peak x heart x (1 - front alpha). The range's top, 1 / (1 - 0.62),
+     * is where that peak would equal glint x v2's fire peak: the inner fire never shows brighter than
+     * D7.3 allows. The report gives the on-screen peak (facts heartOnScreen, fireOnScreen).
+     */
+    heart: p(2.6, 1, 2.6),
+    /** How tightly the heart gathers on the far facets that face the eye most squarely (facing to this power), so it reads as a heart, not a lighter body. */
+    heartPower: p(4),
     /** v2's hard specular glints (key, and the fill on the high tier), which `glint` scales after the D7.3 cap; and an unlit gem's share of them. */
     specular: { key: g(2.2), keyPower: g(140), fill: g(0.9), fillPower: g(70), cap: p(1), unlit: p(0.35) },
     /** How far a facet's own shade (gem.ts aShade) and the key light move its level about 1: enough that neighbouring facets differ. */
@@ -103,7 +136,7 @@ export default defineAssetLook({
      * source to this many times the rest edge's: the gains show on screen (the wider line, the
      * brighter faces) but no longer swell the bloom into a blob over the gem.
      */
-    states: { hoverEdge: g(0.5), focusEdge: g(0.6), hoverAll: g(0.35), focusAll: g(0.3), sweep: g(0.7), sweepWidth: g(0.14), bloomMost: p(1.2) },
+    states: { hoverEdge: g(0.5), focusEdge: g(0.6), hoverAll: g(0.35), focusAll: g(0.3), sweep: g(0.7), sweepWidth: g(0.14), bloomMost: p(1.3) },
     /** D7.1, D7.2: back = the gem's order, front = that + 1. */
     renderOrder: { back: p(0), front: p(1) },
   },

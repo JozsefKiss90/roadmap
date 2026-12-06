@@ -11,7 +11,8 @@
  *   colours     with the look's own colour functions (OKLCH): no gem colour role has a chroma below
  *               0.04 (no white on a gem); each edge's hue is within 6 degrees of its face's and its
  *               chroma at least 0.8 times the face's; the old pale edge and near-white glint are no
- *               role of the gem. In the light theme the gem's colours are the dark ones (D11).
+ *               role of the gem. The shader's colour uniforms on both passes are the palette entries
+ *               the roles name. In the light theme the gem's colours are the dark ones (D11).
  *   luminance   the lit edge's D12 index is inside its row's range; the focused edge is inside the
  *               focused mark's; lit to unlit edge (the same product for both) is at least 2.5. Drawn
  *               alone and read back, nothing of the gem is brighter on screen than its own edge
@@ -27,10 +28,14 @@
  *               forced to 1 (an init script on the WebGL context), so the gem draws on screen what it
  *               draws into the bloom source. With no gem lit (state=day1) it draws nothing; with gems
  *               lit (the mock state) it covers well under half of what it covers drawn normally: the
- *               faces and the unlit gems are masked, the lit edges alone remain. A hovered or focused
+ *               faces and the unlit gems are masked, the lit edges alone remain. And with the gem's
+ *               facet-edge term compiled out (its shader source patched on the way to WebGL) and
+ *               gems lit, it draws nothing at all: no face of a lit gem reaches the bloom source
+ *               (the coverage bound alone cannot see that at the rest camera). A hovered or focused
  *               edge puts at most states.bloomMost times the rest edge into the bloom (report facts).
  *   kept        the glint's period (9 s), the focus sweep (0.9 s) and the dim factor (0.3) are
- *               today's; the glint's amplitude is at most half of v2's.
+ *               today's; the glint's amplitude is inside D7.3's 0.3 to 0.8 of v2's, and the heart
+ *               of fire seen through the table shows on screen no brighter than the front's fire.
  *   sorting     D7.7's premise, measured: with the camera dragged to each polar limit (0.18 and
  *               1.2), each gem's screen box is taken over every vertex of its cut, and two gems whose
  *               boxes touch are compared as the convex outlines they are. At 0.18 no two gems
@@ -41,7 +46,9 @@
  *               so this check holds what is measured: no overlap at 0.18, and at 1.2 none deeper
  *               than OVERLAP_MOST_PX, which is inside the opaque facet-edge line on each gem's
  *               outline and its antialiasing (so no translucent face of one gem is seen through
- *               another's). It prints the pairs. The owner decides whether that is accepted.
+ *               another's). It prints the pairs, and beside them the count by the spec's own wording
+ *               (axis-aligned screen boxes, which also meet for gems far apart on a slanted stretch
+ *               of the ring). The owner decides whether that is accepted.
  *   legend      L5.3 in the live legend is drawn for real in two draw calls (both passes) by the
  *               one shared renderer; on its own page the icon reports the gem's two passes and the
  *               gem's colours, and draws two calls.
@@ -111,23 +118,35 @@ function separation(/** @type {number[][]} */ a, /** @type {number[][]} */ b) {
 
 /**
  * The gem drawn alone and read back (measure('L4.1')) on the test build, with every write of its
- * uBloomOnly uniform forced to 1 when `force` is set: what it then draws is its bloom source.
- * @param {import('playwright').Browser} browser @param {string} fragment @param {boolean} force
+ * uBloomOnly uniform forced to 1 when `force` is set: what it then draws is its bloom source. With
+ * `noEdges` the gem's shaders are also compiled with their facet-edge term at zero (its one line,
+ * `float e = lookFacetEdge(`, patched as the source reaches WebGL): what is left in the bloom source is
+ * what the faces put into it, which must be nothing.
+ * @param {import('playwright').Browser} browser @param {string} fragment @param {boolean} force @param {boolean} [noEdges]
  */
-async function measureGem(browser, fragment, force) {
+async function measureGem(browser, fragment, force, noEdges = false) {
   const context = await browser.newContext({ viewport: viewportOf('meta.approve-test', 1440, 900), deviceScaleFactor: 1, offline: true, reducedMotion: 'reduce' });
   try {
-    await context.addInitScript((on) => {
+    await context.addInitScript(([on, zeroEdges]) => {
       const tagged = new WeakSet();
-      let forced = 0;
+      let forced = 0, patched = 0;
       for (const C of [WebGL2RenderingContext, WebGLRenderingContext]) {
+        const source = C.prototype.shaderSource;
+        C.prototype.shaderSource = function (shader, text) {
+          if (zeroEdges && text.includes('SHADER_NAME cluster-gem') && text.includes('float e = lookFacetEdge(')) {
+            patched += 1;
+            return source.call(this, shader, text.replace('float e = lookFacetEdge(', 'float e = 0.0 * lookFacetEdge('));
+          }
+          return source.call(this, shader, text);
+        };
         const get = C.prototype.getUniformLocation;
         C.prototype.getUniformLocation = function (program, name) { const at = get.call(this, program, name); if (at && name === 'uBloomOnly') tagged.add(at); return at; };
         const set = C.prototype.uniform1f;
         C.prototype.uniform1f = function (at, v) { if (on && at && tagged.has(at)) { forced += 1; return set.call(this, at, 1); } return set.call(this, at, v); };
       }
       Object.defineProperty(window, '__gemBloomForced', { value: () => forced });
-    }, force);
+      Object.defineProperty(window, '__gemEdgesPatched', { value: () => patched });
+    }, [force, noEdges]);
     const page = await context.newPage();
     /** @type {string[]} */
     const errors = [];
@@ -139,7 +158,7 @@ async function measureGem(browser, fragment, force) {
     await page.waitForSelector('html[data-ready="true"]', { state: 'attached', timeout: 30_000 });
     await page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 30_000 });
     await page.waitForTimeout(400);
-    const seen = await page.evaluate(() => ({ measure: window.metaPanel.measure('L4.1'), lit: window.metaPanel.lit('L4.1').length, forced: /** @type {any} */ (window).__gemBloomForced() }));
+    const seen = await page.evaluate(() => ({ measure: window.metaPanel.measure('L4.1'), lit: window.metaPanel.lit('L4.1').length, forced: /** @type {any} */ (window).__gemBloomForced(), patched: /** @type {any} */ (window).__gemEdgesPatched() }));
     return { ...seen, errors };
   } finally {
     await context.close();
@@ -217,6 +236,13 @@ export default async function gems({ browser, visit, verdict, frame, baseline })
     verdict(hue <= HUE_WITHIN && share >= CHROMA_SHARE,
       `${edge} ${C[edge]} against ${face} ${C[face]}: hue ${fixed(hue)} degrees apart (at most ${HUE_WITHIN}), chroma ${fixed(share)} times the face's (at least ${CHROMA_SHARE})`);
   }
+  // what the shader draws with, not only what the report declares: each colour uniform of the gem against the palette entry its role names
+  const UNIFORM_OF = { faceLit: 'uFace', faceUnlit: 'uFaceUnlit', interiorLit: 'uDeep', interiorUnlit: 'uDeepUnlit', edgeLit: 'uEdge', edgeUnlit: 'uEdgeUnlit', fire: 'uFire' };
+  const hex = (/** @type {string} */ v) => String(v).replace('#', '').toLowerCase();
+  const uniformMismatch = Object.entries(UNIFORM_OF).flatMap(([role, name]) => drawn.objects.map((/** @type {any} */ o) => [o.name, name, o.uniforms[name], C[role]]))
+    .filter(([, , got, want]) => got === undefined || hex(got) !== hex(want));
+  verdict(Object.keys(UNIFORM_OF).every((role) => role in C) && uniformMismatch.length === 0,
+    `the shader's colour uniforms on both passes are the palette entries their roles name (${Object.entries(UNIFORM_OF).map(([role, name]) => `${name} = ${role} ${C[role]}`).join(', ')})${uniformMismatch.length ? `: mismatched ${uniformMismatch.map(([o, n, got, want]) => `${o}.${n} #${got} against ${want}`).join('; ')}` : ''}`);
   const old = [PALETTE.dark.gemEdge, PALETTE.dark.gemGlint];
   verdict(C.edgeLit === PALETTE.dark.gemEdgeTrue && C.edgeUnlit === PALETTE.dark.gemEdgeTrueUnlit && C.fire === PALETTE.dark.gemFire && !Object.values(C).some((hex) => old.includes(hex)),
     `edges are gemEdgeTrue and gemEdgeTrueUnlit, the glint is gemFire, and the pale gemEdge and near-white gemGlint are no role of the gem`);
@@ -262,17 +288,24 @@ export default async function gems({ browser, visit, verdict, frame, baseline })
   const plain = await measureGem(browser, inState('mock'), false);
   const source = await measureGem(browser, inState('mock'), true);
   const none = await measureGem(browser, inState('day1'), true);
-  const bloomErrors = [...plain.errors, ...source.errors, ...none.errors];
+  const faces = await measureGem(browser, inState('mock'), true, true);
+  const bloomErrors = [...plain.errors, ...source.errors, ...none.errors, ...faces.errors];
   verdict(bloomErrors.length === 0 && source.forced > 0 && none.forced > 0 && none.lit === 0 && none.measure.max === 0 && none.measure.coverage === 0,
     `the bloom source, measured (uBloomOnly forced to 1 on the GPU, ${none.forced} write(s)): with no gem lit (state=day1) the gem draws nothing into it, max ${none.measure.max}, coverage ${none.measure.coverage}: unlit gems and every face are masked${bloomErrors.length ? `: ${bloomErrors.join(' | ').slice(0, 200)}` : ''}`);
   verdict(source.lit > 0 && plain.lit === source.lit && source.measure.coverage > 0 && source.measure.coverage < 0.5 * plain.measure.coverage,
     `with ${source.lit} gems lit (the mock state) the bloom source covers ${fixed(source.measure.coverage * 100, 2)}% of the canvas against ${fixed(plain.measure.coverage * 100, 2)}% for the gem drawn normally (under half): the lit facet edges alone`);
+  // the faces of LIT gems: the coverage bound above cannot see them (at the rest camera a lit gem's
+  // edges already cover nearly all of its pixels), so the edge term itself is taken away
+  verdict(faces.patched > 0 && faces.forced > 0 && faces.lit === source.lit && faces.lit > 0 && faces.measure.max === 0 && faces.measure.coverage === 0,
+    `with the facet-edge term compiled out (${faces.patched} gem shader(s) patched) and ${faces.lit} gems lit, the bloom source holds nothing, max ${faces.measure.max}, coverage ${faces.measure.coverage}: the faces of lit gems are masked too, so what the source takes is the edges alone`);
   verdict(F.bloomLitEdge > 0 && F.bloomHoveredEdge <= F.bloomMost * F.bloomLitEdge + 1e-9 && F.bloomFocusedEdge <= F.bloomMost * F.bloomLitEdge + 1e-9 && Math.abs(F.bloomDimmedEdge - F.dim * F.bloomLitEdge) < 1e-9,
     `what an edge puts into the bloom: lit ${fixed(F.bloomLitEdge)}, hovered ${fixed(F.bloomHoveredEdge)}, focused ${fixed(F.bloomFocusedEdge)} (at most ${F.bloomMost} times the lit one, so a hot gem keeps its facets under the bloom), dimmed ${fixed(F.bloomDimmedEdge)}`);
 
   // ---------- what is kept ----------
-  verdict(look.facts.glintPeriodS === 9 && look.facts.focusTraceS === 0.9 && look.facts.glintShare <= 0.5 && look.facts.glintShare >= 0.3 && look.facts.specularCap <= 1,
-    `the glint keeps its 9 s period at ${look.facts.glintShare} of v2's amplitude, the focus sweep its 0.9 s, and the specular is capped at ${look.facts.specularCap}`);
+  verdict(look.facts.glintPeriodS === 9 && look.facts.focusTraceS === 0.9 && look.facts.glintShare <= 0.8 && look.facts.glintShare >= 0.3 && look.facts.specularCap <= 1,
+    `the glint keeps its 9 s period at ${look.facts.glintShare} of v2's amplitude (D7.3: 0.3 to 0.8), the focus sweep its 0.9 s, and the specular is capped at ${look.facts.specularCap}`);
+  verdict(Math.abs(F.fireOnScreen - F.glintShare * F.v2FirePeak) < 1e-9 && F.heartOnScreen > 0 && F.heartOnScreen <= F.fireOnScreen + 1e-9,
+    `D7.3's accounting of the inner fire, as amplitudes of gemFire on screen: v2's fire peak ${fixed(F.v2FirePeak, 3)}, the front facets' fire ${fixed(F.fireOnScreen, 3)} (the glint's share), the heart seen through the table ${fixed(F.heartOnScreen, 3)}, no more than that`);
   verdict(look.facts.edgeWidthPx >= 0.6 && look.facts.edgeWidthPx <= 1.4 && front.lineWidthPx === look.facts.edgeWidthPx,
     `facet edges are ${look.facts.edgeWidthPx} px wide on screen (0.6 to 1.4), by fwidth; alphaToCoverage ${look.facts.alphaToCoverage}`);
 
@@ -282,7 +315,7 @@ export default async function gems({ browser, visit, verdict, frame, baseline })
     if (!at) { verdict(false, `the camera was not read at the ${name} polar limit`); continue; }
     const boxes = at.screens.map((pts) => ({ x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), y1: Math.max(...pts.map((p) => p[1])) }));
     const hulls = at.screens.map(hull);
-    let boxPairs = 0, worst = Infinity, worstPair = '';
+    let boxPairs = 0, worst = Infinity, worstPair = '', boxWorst = Infinity;
     /** @type {string[]} */
     const overlapping = [];
     for (let i = 0; i < boxes.length; i += 1) {
@@ -292,6 +325,7 @@ export default async function gems({ browser, visit, verdict, frame, baseline })
         // boxes apart: the gems are; boxes touching (two gems on a slanted stretch of the ring): compare the outlines
         const gap = boxGap > 0 ? boxGap : separation(hulls[i], hulls[j]);
         if (boxGap <= 0) boxPairs += 1;
+        boxWorst = Math.min(boxWorst, boxGap);
         if (gap < worst) { worst = gap; worstPair = `${gemsAt[i].id} and ${gemsAt[j].id}`; }
         if (gap <= 0) overlapping.push(`${gemsAt[i].id}/${gemsAt[j].id} (${fixed(gap, 1)} px)`);
       }
@@ -299,8 +333,8 @@ export default async function gems({ browser, visit, verdict, frame, baseline })
     const most = OVERLAP_MOST_PX[name];
     verdict(Math.abs(at.polar - POLAR[name]) < 1e-3 && worst > -most && (most > 0 || overlapping.length === 0),
       overlapping.length === 0
-        ? `at the ${name} polar limit (${fixed(at.polar, 3)}) no two of the ${boxes.length} gems overlap on screen: the nearest pair, ${worstPair}, is ${fixed(worst, 1)} px apart (${boxPairs} pair(s) of screen boxes touch and were compared as outlines)`
-        : `at the ${name} polar limit (${fixed(at.polar, 3)}) D7.7's premise does not hold exactly: ${overlapping.length} pair(s) of the ${boxes.length} gems overlap on screen, ${fixed(-worst, 1)} px at most (held to ${most} px): ${overlapping.slice(0, 10).join(', ')}`);
+        ? `at the ${name} polar limit (${fixed(at.polar, 3)}) no two of the ${boxes.length} gems overlap on screen: the nearest pair, ${worstPair}, is ${fixed(worst, 1)} px apart as outlines. By the spec's wording (screen boxes): ${boxPairs} pair(s) of boxes overlap, ${fixed(Math.max(0, -boxWorst), 1)} px at most`
+        : `at the ${name} polar limit (${fixed(at.polar, 3)}) D7.7's premise does not hold exactly: ${overlapping.length} pair(s) of the ${boxes.length} gems overlap on screen as outlines, ${fixed(-worst, 1)} px at most (held to ${most} px): ${overlapping.slice(0, 10).join(', ')}. By the spec's wording (screen boxes): ${boxPairs} pair(s) of boxes overlap, ${fixed(Math.max(0, -boxWorst), 1)} px at most`);
   }
 
   // ---------- the legend, and the icon's own page ----------

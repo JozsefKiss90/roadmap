@@ -4,7 +4,7 @@
  * src/look/assets/l4-cluster-cartouche.ts; only what is the icon's own is here.
  */
 import { defineAssetLook } from '../materials.ts';
-import { p } from '../param.ts';
+import { emit, p } from '../param.ts';
 import gem from './l4-cluster-cartouche.ts';
 
 export default defineAssetLook({
@@ -19,10 +19,17 @@ export default defineAssetLook({
      * (src/meta/meta.css .g-legend .icon), with a renderer whose own pixel ratio is 1; those two are
      * the legend's, not the icon's, and are not repeated here. The cell's real ratio (2.67) would hold
      * the edge at its full CSS width, which on a gem a dozen CSS px across leaves no face: the icon
-     * turns into a pink blob. At 1 the facet edges are one cell pixel wide, so once the cell is
-     * scaled down the table and the crown's faces stay dark between them.
+     * turns into a pink blob; at 1 the icon is a dark oval in which no facet reads. At 1.3 the outline
+     * and the table read as lines of light and the crown's faces stay dark between them.
      */
-    legendEdgeScale: p(1.0),
+    legendEdgeScale: p(1.4),
+    /**
+     * The light a lit face gives off in the legend (D7.5's faint x 0.6 [P, 0.3-1.0], the spec's own
+     * value): the legend draws the icon without the composer's bloom and some 13 device px across,
+     * where L4.1's dark-glass faint x 0.3 leaves a dark spot. Here the body is tinted, so the icon
+     * reads as an outlined rose stone. Only the legend's offscreen render uses it.
+     */
+    legendFaceEmission: emit('faint', p(1.0, 0.3, 1.0)),
   },
   notes: ['Every other number is L4.1\'s (l4-cluster-cartouche.ts): the icon is that factory given one tile.'],
 });
