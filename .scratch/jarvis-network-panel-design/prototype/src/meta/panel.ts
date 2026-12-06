@@ -199,7 +199,11 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   function flyTo(id: string, instant: boolean) {
     const wedge = ctx.wedges.find((w) => w.id === id && !w.notes);
     const p = id && !wedge ? worldOf(id) : null;
-    const yaw = world.rotation.y;
+    // the drift's turn now, not as last drawn: the input that asked for the flight has already stopped
+    // the drift, a frame's turn past the drawn disc, and the disc settles there once the flight ends
+    // (ticket 40: on a slow renderer that frame put the wedge 0.09° off)
+    const yaw = driftLive() ? drift.yaw(performance.now()) : world.rotation.y;
+    world.rotation.y = yaw;
     const off = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
     const from: Orbit = { radius: off.radius, phi: off.phi, theta: off.theta };
     let target = new THREE.Vector3(), to: Orbit = { radius: HOME.dist, phi: HOME.polar, theta: off.theta };
