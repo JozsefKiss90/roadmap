@@ -7,7 +7,7 @@
  *     cyberLavender hairline, and a scale of cyberLavender hairline ticks, minor every 2 degrees and
  *     major every 10, over a cyberSurface fill inside the no-colour-surface cap. Every line is measured
  *     in screen pixels (the look's line chunk). The arc of a hovered or focused tier takes a sigilNeon
- *     light, tier identity;
+ *     light, tier identity, on its lines only: its face stays the surface;
  *   - the glyphs (family M05, tier identity): one instanced mesh of flat quads sampling the look's
  *     glyph atlas, numerals in ivory, signs in gold. A glyph ignites neon (sigilNeon, scaled to its D12
  *     index, on the bloom layer) when its tier is hovered or focused; under reduced motion the ignite
@@ -68,8 +68,8 @@ const bezelFragment = /* glsl */ `
   uniform vec3 uAlpha;      // rims, ticks, the inner hairline
   uniform vec3 uWidthPx;    // rims, ticks, the feather
   uniform float uEmission;
-  uniform vec2 uFill;       // the fill's alpha at rest, and on a lit arc
-  uniform vec2 uLit;        // a lit arc: the face's neon tint, and the tint added to its lines
+  uniform float uFill;      // the fill's alpha: the same on a lit arc, which lights its lines only
+  uniform vec2 uLit;        // a lit arc's lines: how far they go to the neon, and the neon's level
   varying vec3 vLocal;
   void main() {
     float r = length(vLocal.xz);
@@ -95,11 +95,10 @@ const bezelFragment = /* glsl */ `
     // the lines over the fill, as straight alpha
     float rimA = rims * uAlpha.x, tickA = max(ticks * uAlpha.y, hair * uAlpha.z);
     float lineA = max(rimA, tickA);
-    vec3 lineCol = (uRim * rimA + uTick * tickA) / max(rimA + tickA, 1e-5) * uEmission + uNeon * uLit.y * lit;
-    vec3 fillCol = mix(uSurface, uNeon * uLit.x, lit);
-    float fillA = mix(uFill.x, uFill.y, lit) * (1.0 - lineA);
+    vec3 lineCol = mix((uRim * rimA + uTick * tickA) / max(rimA + tickA, 1e-5) * uEmission, uNeon * uLit.y, lit * uLit.x);
+    float fillA = uFill * (1.0 - lineA);
     float alpha = lineA + fillA;
-    gl_FragColor = vec4((lineCol * lineA + fillCol * fillA) / max(alpha, 1e-5), alpha * uReveal);
+    gl_FragColor = vec4((lineCol * lineA + uSurface * fillA) / max(alpha, 1e-5), alpha * uReveal);
     #include <colorspace_fragment>
   }
 `;
@@ -170,8 +169,8 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     uAlpha: { value: new THREE.Vector3(rimAlpha, tickAlpha, tickAlpha * B.hairlineShare.value) },
     uWidthPx: { value: new THREE.Vector3(valueOf(B.rimWidthPx), valueOf(B.tickWidthPx), valueOf(B.featherPx)) },
     uEmission: { value: emissionOf(B.lineEmission) },
-    uFill: { value: new THREE.Vector2(valueOf(B.fillAlpha), valueOf(B.litFaceAlpha)) },
-    uLit: { value: new THREE.Vector2(valueOf(B.litFaceTint), B.litLineTint.value) },
+    uFill: { value: valueOf(B.fillAlpha) },
+    uLit: { value: new THREE.Vector2(valueOf(B.litLineMix), valueOf(B.litLineLevel)) },
   };
   const bezelMaterial = new THREE.ShaderMaterial({
     name: 'sigil-ring bezel', uniforms: bezelUniforms, vertexShader: bezelVertex, fragmentShader: bezelFragment,
@@ -275,7 +274,8 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         tickAlpha,
         rimAlpha,
         fillAlpha: valueOf(B.fillAlpha),
-        litFaceAlpha: valueOf(B.litFaceAlpha),
+        litFaceAlpha: valueOf(B.fillAlpha),
+        fillHue: own.colours.surface,
         minorTickDegrees: 2,
         majorTickDegrees: 10,
         igniteS: IGNITE_S,

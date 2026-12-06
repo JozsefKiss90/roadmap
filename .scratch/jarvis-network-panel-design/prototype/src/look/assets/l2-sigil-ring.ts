@@ -40,13 +40,13 @@ export default defineAssetLook({
       /** The fill over the whole bezel: ivory at 0.07 today, cyberSurface inside the no-colour-surface cap (M03 face alpha, at most 0.06). */
       fillAlpha: tuned(0.07, 0.05, 0, 0.06),
       /**
-       * A hovered or focused tier's arc keeps its sigilNeon light (tier identity). Today the arc's face
-       * is neon x 0.16 at alpha 0.13; the face stays inside the cap (alpha at most 0.06), so the tint
-       * rises to carry the same light, and the arc's lines take the neon tint added, as today.
+       * A hovered or focused tier's arc keeps its sigilNeon light (tier identity). Until v2 it was a tinted
+       * face (neon x 0.16 at alpha 0.13) with the tint added to the lines; a tinted face is a colour
+       * surface, so the light is now carried by the arc's lines alone: its rims and ticks go this far
+       * toward sigilNeon at this level, and its face stays the surface.
        */
-      litFaceAlpha: tuned(0.13, 0.06, 0, 0.06),
-      litFaceTint: tuned(0.16, 0.35, 0.16, 0.4),
-      litLineTint: g(0.16),
+      litLineMix: p(0.85, 0.5, 1),
+      litLineLevel: p(1, 0.8, 1.25),
     },
     glyph: {
       /** The glyphs at rest: the colour times this, as today. */

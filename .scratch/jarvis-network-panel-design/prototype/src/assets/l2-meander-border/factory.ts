@@ -66,6 +66,7 @@ const fragmentShader = /* glsl */ `
   uniform float uPixelRatio;
   uniform vec3 uFar;
   uniform float uFarBias;
+  uniform float uFarLevel;
   uniform float uReveal;
   varying vec2 vUv;
   varying float vLight;
@@ -81,7 +82,13 @@ const fragmentShader = /* glsl */ `
     // filtered coverage. On a stroke a few pixels wide it is still the stroke's two edges; on a stroke
     // under a pixel it is the stroke's own hairline. It is a smooth function of a mip-filtered sample.
     float texels = max(length(dx * uMapSize), length(dy * uMapSize));
-    float far = (1.0 - abs(2.0 * texture2D(uMap, vUv, uFarBias).a - 1.0)) * uFar.z;
+    float blur = texture2D(uMap, vUv, uFarBias).a;
+    float band = (1.0 - abs(2.0 * blur - 1.0)) * uFar.z;
+    // and the edge of the filtered key itself, a hairline at a low level of its coverage: once the
+    // strokes have merged it is the outline of the whole key, its two long rails
+    vec2 blurSlope = vec2(texture2D(uMap, vUv + 0.5 * dx, uFarBias).a - texture2D(uMap, vUv - 0.5 * dx, uFarBias).a, texture2D(uMap, vUv + 0.5 * dy, uFarBias).a - texture2D(uMap, vUv - 0.5 * dy, uFarBias).a);
+    float rail = lookLinePx(abs(blur - uFarLevel) / max(length(blurSlope), 1e-4), uWidthPx * uPixelRatio, uFeatherPx * uPixelRatio);
+    float far = max(band, rail);
     float shape = mix(contour, far, smoothstep(uFar.x, uFar.y, texels));
 
     float lit = max(vLight, 0.0);
@@ -139,6 +146,7 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
     uPixelRatio: { value: 1 },
     uFar: { value: new THREE.Vector3(valueOf(P.farFrom), valueOf(P.farTo), valueOf(P.farGain)) },
     uFarBias: { value: valueOf(P.farBias) },
+    uFarLevel: { value: valueOf(P.farLevel) },
     uReveal: { value: 1 },
     uLight: { value: light },
   };

@@ -37,7 +37,9 @@ export default defineAssetLook({
      */
     farFrom: p(1.0, 0.5, 3),
     farTo: p(2.0, 1, 6),
-    farGain: p(0.8, 0.3, 1.0),
+    farGain: p(0.3, 0.1, 1.0),
+    /** The far outline: the edge of the filtered key, a hairline at this level of its coverage. Once the strokes have merged it is the key's two long rails. */
+    farLevel: p(0.2, 0.1, 0.4),
     /** The mip bias of the far sample: smoother than the screen needs, so the band cannot sparkle. */
     farBias: p(0.5, 0, 2),
     /** How long a change of focus takes to settle, as today. */
