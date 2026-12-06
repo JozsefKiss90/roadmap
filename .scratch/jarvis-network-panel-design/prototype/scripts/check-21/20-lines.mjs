@@ -27,6 +27,7 @@
 import rings from '../../src/look/assets/l3-authority-rings.ts';
 import boundary from '../../src/look/assets/l3-centre-boundary.ts';
 import orbits from '../../src/look/assets/l3-orbit-halos.ts';
+import { hash, RADII } from '../../src/layout/index.ts';
 import { emissionOf, inRange, look, luminanceIndex, luminanceLimits, valueOf, withinLuminance } from '../../src/look/index.ts';
 
 export const title = 'D9 vector lines: authority rings, centre boundary, orbit halos (L3.1 to L3.4)';
@@ -158,8 +159,11 @@ export default async function lines({ visit, verdict, baseline }) {
   verdict(inRange(orbits.params.alpha) && near(u.uOpacity, alpha) && near(o.states.rest.alpha, alpha) && near(o.passes[0].opacity, alpha),
     `the dots' alpha is ${u.uOpacity}, inside 0.3 to 0.5 (D14: 0.6 today)`);
   const total = o.facts.dots;
-  verdict(near(u.uSparkFrom, 1 - share) && near(share, 0.03) && o.facts.sparkling <= Math.ceil(total * 0.06) && o.facts.sparkling > 0,
-    `3 % of the dots may sparkle (D14: 6 % today): the shader lights a dot whose seeded hash is at or above ${u.uSparkFrom}, which is ${o.facts.sparkling} of the ${total} dots`);
+  // the dots that sparkle at a share: those whose seeded hash (the factory's, by orbit and index) is at or above 1 - share
+  const sparklingAt = (/** @type {number} */ at) => [360, 150].reduce((sum, n, k) => sum + Array.from({ length: n }, (_, i) => hash(`halo:${k}:${i}`)).filter((h) => h >= 1 - at).length, 0);
+  const expected = sparklingAt(share), v1Count = sparklingAt(0.06);
+  verdict(RADII.halos.length === 2 && near(u.uSparkFrom, 1 - share) && near(share, 0.03) && o.facts.sparkling === expected && expected > 0 && expected < v1Count,
+    `3 % of the dots sparkle (D14: 6 % today): the shader lights a dot whose seeded hash is at or above ${u.uSparkFrom}, which is ${o.facts.sparkling} of the ${total} dots, as the seeded hash gives at 3 % (${expected}; ${v1Count} at v1's 6 %)`);
   verdict(dots.radii[492] === 360 && dots.radii[540] === 150 && total === 510 && u.uSize === orbits.params.dotPx.value && rest.prints['L3.2'].hash === baseline.metaPage.assets['L3.2'].fingerprint.hash,
     `the dot counts and radii are unchanged: ${dots.radii[492]} at 492, ${dots.radii[540]} at 540, ${u.uSize} px each, and the geometry fingerprint is the baseline's`);
   verdict(near(o.peakIndex, o.states.sparkle.index) && o.states.rest.index < o.states.sparkle.index && o.peakIndex < index,
@@ -214,4 +218,8 @@ export default async function lines({ visit, verdict, baseline }) {
   verdict(openedLow.clean && low.tier === 'low' && low.look['L3.1'].linePath === 'fat' && low.measure['L3.1'].coverage > 0 && low.measure['L3.3'].coverage > 0 && lowRatio > 0.7 && lowRatio < 1.3
     && low.measure['L3.3'].max < low.measure['L3.1'].max,
   `on the ${low.tier} tier (no multisampled buffer; ${low.measure['L3.1'].path} path) the same lines are drawn: the rings light ${fix(low.measure['L3.1'].coverage, 4)} of the canvas (ratio ${fix(lowRatio, 2)} to the high tier), and the centre boundary peaks below them (${fix(low.measure['L3.3'].max)} against ${fix(low.measure['L3.1'].max)})`);
+  // which alpha the shader writes on each path: the index is at linear-light alpha; the canvas lifts it by the encoded power
+  const powers = (/** @type {any} */ seen) => ['L3.1', 'L3.3'].map((code) => seen.look[code].facts.alphaPowerActive);
+  verdict(powers(rest).every((each) => each === 1) && powers(low).every((each) => near(each, rings.params.encodedAlphaPower.value)) && rest.look['L3.1'].facts.indexAlpha === 'linear-light',
+    `the alpha power active in the last render is ${powers(rest).join(' / ')} in the composer (high tier) and ${powers(low).join(' / ')} on the canvas (low tier), for L3.1 / L3.3; the indices are at linear-light alpha`);
 }

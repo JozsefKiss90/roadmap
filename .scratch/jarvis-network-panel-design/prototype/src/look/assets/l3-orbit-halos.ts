@@ -24,10 +24,10 @@ export default defineAssetLook({
     /**
      * A sparkling dot's peak: its colour is multiplied by up to 1 + this. 1.6 today, which takes
      * cyberLavender past 1 in every channel, so a sparkling dot would clip to white; at 0.6 only blue
-     * clips and the dot stays lavender. An amplitude, which may only come down from today's; the spec
-     * names no value for it.
+     * clips and the dot stays lavender. An amplitude, which may only come down from today's (D2); the
+     * spec names no value and no range for it, so none is invented here: 0.6 is for the lead to confirm.
      */
-    sparkleGlow: tuned(1.6, 0.6, 0, 1.6),
+    sparkleGlow: tuned(1.6, 0.6),
     /** A sparkling dot's alpha is multiplied by up to this: kept. */
     sparkleAlphaCap: g(1.6),
     /** A sparkling dot grows by up to this share at its peak: kept. */

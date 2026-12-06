@@ -173,6 +173,10 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
       antialias: own.fixed.antialias,
       alphaToCoverage: false,
       encodedAlphaPower: params.encodedAlphaPower.value,
+      // the power the shader raised every alpha to in the last render (1 before the first): 1 in the
+      // composer's linear light, encodedAlphaPower on the canvas. The indices above are at linear-light alpha.
+      alphaPowerActive: line.alphaPower(),
+      indexAlpha: 'linear-light',
     },
   }));
 
@@ -181,8 +185,8 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
     update(dt: number, state: AssetState) {
       const target = state.focus ? FOCUS_SHARE : 1;
       const gap = target - line.fade();
-      // snap once the drawn alpha of the brightest line is within 1e-3 of its target
-      if (state.reduced || Math.abs(gap) * line.peak.alpha < 1e-3) line.setFade(target);
+      // snap where v1 did: v1 snapped at an opacity gap under 1e-3 at its dark rest opacity 0.5, a fade gap under 2e-3
+      if (state.reduced || Math.abs(gap) < 2e-3) line.setFade(target);
       else line.setFade(line.fade() + gap * Math.min(1, dt * FADE_RATE));
     },
     setTheme,

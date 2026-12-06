@@ -83,6 +83,8 @@ export interface VectorLine {
   /** Multiplies every alpha (the focus fade): 1 at rest. */
   setFade(share: number): void;
   fade(): number;
+  /** The power the alphas were raised to in the last render: 1 in linear light, the encoded power on an sRGB-encoded target. */
+  alphaPower(): number;
   /** Every segment's style as the geometry holds it, read back from the attribute the shader draws with. */
   drawnStyles(): SegmentStyle[];
   /** The widest core and the strongest alphas among the segments. */
@@ -294,6 +296,7 @@ export function createVectorLine(options: VectorLineOptions): VectorLine {
     },
     setFade,
     fade: () => share,
+    alphaPower: () => core.material.uniforms.uAlphaPower!.value as number,
     drawnStyles() {
       const attribute = geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
       // the attribute holds 32-bit floats: back to the 6 decimals the look's numbers are written in

@@ -47,6 +47,7 @@ export default defineAssetLook({
   },
   notes: [
     'Drawn by the authority rings\' own line material (src/assets/l3-authority-rings/vector-line.ts): one draw for the core and one for the halo.',
-    'It must stay below the r 160 ring in luminance (D9, D14): the same colour at half the emission, alpha 0.35 against 0.85, and 1.0 px against 1.75; below the ring under a focus as well, without a state of its own.',
+    'It must stay below the r 160 ring in luminance (D9, D14): the same colour at half the emission, alpha 0.35 against 0.85, and 1.0 px against 1.25; below the ring under a focus as well, without a state of its own.',
+    'The index is computed at the linear-light alpha; on an sRGB-encoded target (the low tier) the shader writes alpha^encodedAlphaPower as a blend-space compensation, which the index does not take. facts.alphaPowerActive states the power of the last render.',
   ],
 });

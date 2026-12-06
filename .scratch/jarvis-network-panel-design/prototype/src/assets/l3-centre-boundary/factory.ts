@@ -77,6 +77,10 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
       antialias: own.fixed.antialias,
       alphaToCoverage: false,
       encodedAlphaPower: params.encodedAlphaPower.value,
+      // the power the shader raised every alpha to in the last render (1 before the first): 1 in the
+      // composer's linear light, encodedAlphaPower on the canvas. The indices above are at linear-light alpha.
+      alphaPowerActive: line.alphaPower(),
+      indexAlpha: 'linear-light',
     },
   }));
 
