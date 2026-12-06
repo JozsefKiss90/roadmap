@@ -17,6 +17,7 @@
  * high tier.
  */
 import { REMOVED } from '../../src/registry.ts';
+import { ported } from './00-coherence.mjs';
 
 export const title = 'AC-G2 geometry: every fingerprint equals the baseline (less the assets spec revision 3 removed)';
 
@@ -53,14 +54,17 @@ export default async function geometry({ visit, verdict, baseline }) {
     .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])
     .map((/** @type {any} */ part) => part.name).join(', ');
 
-  const moved = read.filter((code) => prints[code].hash !== then[code].fingerprint.hash);
+  // an entry its ticket has redrawn in the new language (spec revision 3, D2) is held by that ticket's section, not by the v1 fingerprint
+  const redrawn = read.filter(ported);
+  if (redrawn.length) console.log(`  NOTE  redrawn in the new language, so not held to the baseline's fingerprint: ${redrawn.join(', ')}`);
+  const moved = read.filter((code) => !ported(code) && prints[code].hash !== then[code].fingerprint.hash);
   verdict(read.length > 0 && moved.length === 0,
     `the geometry hash of ${read.length - moved.length} of ${read.length} assets equals the baseline`
     + (moved.length ? `; changed: ${moved.map((code) => `${code} (${short(then[code].fingerprint.hash)} → ${short(prints[code].hash)}; parts: ${partsOff(code, 'hash') || 'one added or removed'})`).join('; ')}` : ''));
 
   for (const field of ['placement', 'frame']) {
     const free = baseline.varies.filter((/** @type {any} */ v) => v.field === field).map((/** @type {any} */ v) => v.code);
-    const held = read.filter((code) => !free.includes(code));
+    const held = read.filter((code) => !free.includes(code) && !ported(code));
     const off = held.filter((code) => prints[code][field] !== then[code].fingerprint[field]);
     const note = free.map((/** @type {string} */ code) => `${code} ${prints[code]?.[field] === then[code].fingerprint[field] ? 'equals it here too' : 'differs here'}`).join(', ');
     verdict(held.length > 0 && off.length === 0,
@@ -72,7 +76,8 @@ export default async function geometry({ visit, verdict, baseline }) {
   /** @type {string[]} */
   const passes = [], unmatched = [], notAllowed = [];
   for (const code of read) {
-    const rule = ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)];
+    // a redrawn entry's vector lines (look.lines) are two draws of one geometry: their 'halo' pass is allowed
+    const rule = ported(code) ? { role: 'halo', most: Infinity } : ALLOWED[/** @type {keyof typeof ALLOWED} */ (code)];
     const own = prints[code].secondPasses;
     for (const pass of own) {
       passes.push(`${code} ${pass.name} (${pass.role})`);

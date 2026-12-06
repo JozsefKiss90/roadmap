@@ -11,6 +11,7 @@
  *   01-geometry.mjs    AC-G2  the geometry fingerprints, and the second passes spec D1 allows
  *   02-budget.mjs      D18    draw calls, textures and geometries of the composed panel at rest
  *   03-anchors.mjs     AC-1   the map's anchors against captures/redesign-21/anchors.json
+ *   34-structure.mjs   34     structure and tier identity: bands, spokes, the R1 dial, the tier stacks, the tier light, L5.4
  *
  * The runner builds dist/meta.html and the test build that draws every asset for real
  * (dist/meta.approve-test.html, with allIds() of scripts/ids-21.mjs), then imports every

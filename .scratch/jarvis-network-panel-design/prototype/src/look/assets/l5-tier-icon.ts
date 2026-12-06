@@ -1,10 +1,11 @@
 /**
- * L5.4 tier-icon: its numbers from the redesign (spec D12, D14 row L5.4, owner decision O7), as data.
- * The icon is the L2.1 plate (one wedge, shown in its active gold look at rest) with the tier's
- * numeral and sign in L2.3's glyph shader; it inherits both, with uniforms of its own.
+ * L5.4 tier-icon v5 (spec revision 3, D9; ticket 34): the live legend's Tier entry, re-drawn from
+ * the two marks a tier shows in the panel: one lit dial block (L2.3's, with its tile.hot outline)
+ * beside one stack cube (L1.4's, with its voxel.edge outline) [designed: 34]. Not in the frame; the
+ * proportions, colours and outlines are those of the two drawings it quotes.
  */
 import { defineAssetLook } from '../materials.ts';
-import { emit, g, p, tuned } from '../param.ts';
+import { g, p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l5-tier-icon',
@@ -12,34 +13,40 @@ export default defineAssetLook({
   family: 'M03',
   alsoFamily: 'M05',
   colours: {
-    // the plate's gold outline (L2.1's), which the icon shows at rest
-    outline: 'tierGoldEdge',
-    outlineHot: 'tierGoldHot',
-    // the sigil (L2.3's glyphs)
-    numeral: 'bezelIvory',
-    sign: 'bezelGold',
-    ignited: 'sigilNeon',
+    /** D6: the dial block and the stack cube. */
+    lit: 'voxelLit',
+    /** D6: the dial block's outline (L2.3's last lit block). */
+    blockEdge: 'tileHot',
+    /** D6: the stack cube's outline (L1.4's). */
+    cubeEdge: 'voxelEdge',
   },
   params: {
+    /** [designed: 34] The dial block over the stack cube: L2.3's 0.05 against L1.4's 0.075 (2 to 3). */
+    blockShare: p(0.667, 0.55, 0.8),
+    /** [designed: 34] The gap between them, as a share of the cube. */
+    gap: p(0.45, 0.3, 0.7),
+    /** [designed: 34] The block sits raised by this share of its size, as on the dial. */
+    blockRise: p(0.35, 0.3, 0.45),
     /**
-     * O7 (taken provisionally, as the spec recommends): the glyph's side, in the icon's own units, from
-     * 0.5 to 0.6, for legibility in the legend. The one sanctioned geometry change of the redesign: it
-     * resizes the glyph quad and, through the spread between numeral and sign, moves the two instances.
+     * [designed: 34] Outlines, CSS px at the legend renderer's pixel ratio 1 (one icon cell is 48 device
+     * px): a touch over the scene's 1 px so they hold at DPR 1, where the cell is shown at half size.
+     * No halo (a halo in a 24 px icon smears its edges).
      */
-    glyphSize: tuned(0.5, 0.6),
-    /** The glyphs at rest: the colour times this, as on the ring. */
-    restLevel: g(0.95),
-    /** An ignited glyph: as on the ring (l2-sigil-ring.ts), D12 "Tier glyph, ignited" 0.75 in 0.6 to 0.9; index 0.745. */
-    ignited: emit('neon', p(0.8, 0.65, 0.96)),
-    /** The ignite's duration in seconds, as today. */
-    igniteS: g(0.25),
+    blockOutline: { widthPx: p(1.25, 1, 1.5), alpha: p(0.9, 0.7, 1) },
+    cubeOutline: { widthPx: p(1.25, 1, 1.5), alpha: p(0.75, 0.55, 0.9) },
+    /** [designed: 34] A lit icon (its legend entry hovered, or the tier focused): the voxels' colour multiplied up to this, the outlines' alpha too (at most 1). */
+    litGain: p(1.3, 1.1, 1.6),
+    /** [designed: 34] Dimmed (another legend entry hovered or isolated): colours and outlines times this. */
+    dimShare: p(0.45, 0.3, 0.6),
+    /** The ease, seconds (L2.1's settle time). */
+    settleS: g(0.35),
   },
   fixed: {
-    plate: 'the L2.1 factory with rest: "active": its numbers are in l2-tier-plate.ts',
-    bloom: 'the glyph mesh, partial: only an ignited glyph draws into the bloom source; the plate never',
+    kit: 'voxel (one instanced call for both) and two vector lines (one per outline colour, halos never drawn)',
+    bloom: 'none: the legend renderer has no composer',
   },
   notes: [
-    'In the meta prototype the scene\'s tiers are L2.1\'s and L2.3\'s: this asset builds with sharedWith and draws nothing there; the legend draws it.',
-    'Range proposed by the implementer, not by the spec: ignited [0.65, 0.96] x neon (M05 says "per status"; the range is the one that keeps the D12 index of the ignited glyph inside 0.6 to 0.9).',
+    'In the meta prototype the scene\'s tiers are L1.4\'s and L2.3\'s: this asset builds with sharedWith and draws nothing there; the legend draws it.',
+    'v4 was the gold L2.1 plate with the tier\'s numeral and sign glyphs; spec revision 3 removes both (D2, D9).',
   ],
 });

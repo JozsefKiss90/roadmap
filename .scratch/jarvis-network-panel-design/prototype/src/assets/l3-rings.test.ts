@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import type { AssetHandle, AssetState } from '../contract.ts';
 import { look } from '../look/index.ts';
-import ringsLook from '../look/assets/l3-authority-rings.ts';
 import boundaryLook from '../look/assets/l3-centre-boundary.ts';
 import { resolveAsset } from '../registry.ts';
 
@@ -139,35 +138,35 @@ test('L3.2 orbit-halos: the dots creep slowly along their orbits, and stand stil
   handle.dispose();
 });
 
-test('L3.1 authority-rings: the three guide rings at 160, 280 and 360, with astrolabe ticks, on the plane, in two draws of one geometry', () => {
+test('L3.1 authority-rings (spec revision 3, D9): bands of flat violet tiles round 160, 280 and 360, in one instanced draw, on the plane, no lines', () => {
   const handle = build('l3-authority-rings');
-  // redesign spec D9, D1(2): the lines and their halo, the second draw of the lines' own geometry
-  assert.equal(drawn(handle.group).length, 2);
-  assert.equal((drawn(handle.group)[1] as THREE.Mesh).geometry, (drawn(handle.group)[0] as THREE.Mesh).geometry, 'the halo draws the lines\' own geometry');
-  assert.equal(drawn(handle.group)[1]!.userData.pass, 'halo');
-  const at = radii(handle.group);
-  for (const r of [160, 280, 360]) assert.ok((at.get(r) ?? 0) >= 256, `ring at ${r}: ${at.get(r) ?? 0} vertices`);
-  const ticks = [...at.entries()].filter(([r]) => ![160, 280, 360].includes(r)).reduce((n, [, c]) => n + c, 0);
-  assert.ok(ticks >= 3 * 72 * 2, `astrolabe ticks: ${ticks} vertices off the ring lines`);
-  for (const v of vertices(handle.group)) {
-    assert.ok(Math.abs(v.y) <= 0.005, `y = ${v.y}`);
-    assert.ok(Math.hypot(v.x, v.z) > 0.7, 'outside the reserved centre');
+  const meshes = drawn(handle.group);
+  assert.equal(meshes.length, 1, 'one drawable: the tiles');
+  const tiles = meshes[0] as THREE.InstancedMesh;
+  assert.ok(tiles.isInstancedMesh && tiles.count > 1000, `instanced tiles: ${tiles.count}`);
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
+  const colours = new Set<string>();
+  for (let i = 0; i < tiles.count; i++) {
+    tiles.getMatrixAt(i, m);
+    m.decompose(p, q, s);
+    const r = Math.hypot(p.x, p.z) / WORLD;
+    assert.ok([160, 280, 360].some((ring) => Math.abs(r - ring) <= 7 + 1e-6), `tile at r ${r.toFixed(2)} is on a band`);
+    assert.ok(p.y > 0 && p.y < 0.02 && s.y < s.x, `a flat tile just above the floor (y ${p.y})`);
+    tiles.getColorAt(i, c);
+    colours.add(c.getHexString());
   }
-  // redesign spec D5 (owner decision O2): ringIvory goes to cyberLavender
-  const colour = (uniformsOf(handle.group).uColor!.value as THREE.Color).getHexString();
-  assert.equal(colour, look.colour('dark', 'cyberLavender').getHexString());
+  assert.deepEqual([...colours].sort(), [look.colour('dark', 'authorityCore').getHexString(), look.colour('dark', 'authorityEdge').getHexString()].sort());
   handle.dispose();
 });
 
-test('L3.1 authority-rings: focus fades them, at once under reduced motion, and they come back without focus', () => {
+test('L3.1 authority-rings: no state changes the bands [designed: 34]', () => {
   const handle = build('l3-authority-rings');
   handle.update(1 / 60, { reduced: true, tier: 'high' });
   const rest = opacityOf(handle.group);
   handle.update(1 / 60, { reduced: true, tier: 'high', focus: 'T3' });
-  const faded = opacityOf(handle.group);
-  assert.ok(faded < rest * 0.6, `faded ${faded} against ${rest}`);
-  for (let i = 0; i < 120; i++) handle.update(1 / 60, { ...HIGH, focus: null });
-  assert.equal(opacityOf(handle.group), rest, 'eased back to rest');
+  assert.equal(opacityOf(handle.group), rest);
+  handle.update(1 / 60, { ...HIGH, hover: 'T3', focus: 'tool:autoresearch' });
+  assert.equal(opacityOf(handle.group), rest);
   handle.dispose();
 });
 
@@ -200,37 +199,6 @@ function segmentStyles(group: THREE.Object3D) {
     widthPx: near(instanceStyle.getX(i)), alpha: near(instanceStyle.getY(i)), haloAlpha: near(instanceStyle.getZ(i)),
   }));
 }
-
-test('L3.1 authority-rings: each segment is drawn with its D9 row: rings strictly thinner outward with a halo, grooves and ticks without', () => {
-  const handle = build('l3-authority-rings');
-  const segments = segmentStyles(handle.group);
-  const { params } = ringsLook;
-  const rows = { 160: params.ring160, 280: params.ring280, 360: params.ring360 } as const;
-  const one = (list: typeof segments, what: string) => {
-    assert.ok(list.length > 0, `${what}: some segments`);
-    const set = new Set(list.map((each) => `${each.widthPx}/${each.alpha}/${each.haloAlpha}`));
-    assert.equal(set.size, 1, `${what}: one style for all its segments, found ${[...set].join(', ')}`);
-    return list[0]!;
-  };
-  const widths: number[] = [];
-  for (const r of [160, 280, 360] as const) {
-    const row = rows[r];
-    const ring = one(segments.filter((each) => each.r0 === r && each.r1 === r), `ring ${r}`);
-    assert.deepEqual([ring.widthPx, ring.alpha, ring.haloAlpha], [row.widthPx.value, row.alpha.value, row.haloAlpha.value].map((v) => Math.round(v * 1e5) / 1e5), `ring ${r}: its D9 row`);
-    widths.push(ring.widthPx);
-    const groove = one(segments.filter((each) => each.r0 === r - 3 && each.r1 === r - 3), `groove ${r - 3}`);
-    assert.deepEqual([groove.widthPx, groove.alpha, groove.haloAlpha], [params.groove.widthPx.value, params.groove.alpha.value, 0], `groove ${r - 3}: D9's groove row, no halo`);
-    const ticks = one(segments.filter((each) => each.r0 === r - 3 && each.r1 < r - 3), `ticks of ring ${r}`);
-    assert.deepEqual([ticks.widthPx, ticks.alpha, ticks.haloAlpha], [params.ticks.widthPx.value, params.ticks.alpha.value, 0], `ticks of ring ${r}: D9's tick row, no halo`);
-  }
-  assert.ok(widths[0]! > widths[1]! && widths[1]! > widths[2]!, `ring widths strictly decrease outward: ${widths.join(' > ')}`);
-  // and the look report states what is drawn
-  const facts = (handle.group.userData.probe() as { look: { facts: Record<string, number> } }).look.facts;
-  assert.deepEqual([facts.coreWidthPx160, facts.coreWidthPx280, facts.coreWidthPx360], widths);
-  assert.equal(facts.tickHaloAlpha, 0);
-  assert.equal(facts.grooveHaloAlpha, 0);
-  handle.dispose();
-});
 
 test('L3.3 centre-boundary: every segment is drawn 1 px at its look alpha with the D9 halo', () => {
   const handle = build('l3-centre-boundary');

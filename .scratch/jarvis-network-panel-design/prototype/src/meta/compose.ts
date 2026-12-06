@@ -59,11 +59,11 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   // L1 galactic atmosphere
   // L1.2 galaxy-fog: removed (spec revision 3, D2; ticket 32)
   { code: 'L1.3', standIn: I.ambientGlow, props: (ctx) => ({ specimen: false, wedges: ctx.layout.wedges }) }, // the wedges: for the redesign's floor contours (spec D10)
-  { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges }) },
+  { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges, tools: ctx.data.tools, implemented: ctx.data.tools.filter((t) => ctx.status(t.id, 'mock') === 'implemented').map((t) => t.id) }) }, // the stacks count the data (ticket 34)
   // L2 ground
   { code: 'L2.1', standIn: I.tierPlate, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
   { code: 'L2.2', standIn: I.meanderBorder, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
-  { code: 'L2.3', standIn: I.sigilRing, props: (ctx) => ({ sigils: ctx.sigils, wedges: ctx.layout.wedges }) },
+  { code: 'L2.3', standIn: I.sigilRing, props: (ctx) => ({ sigils: ctx.sigils, wedges: ctx.layout.wedges, tools: ctx.data.tools, implemented: ctx.data.tools.filter((t) => ctx.status(t.id, 'mock') === 'implemented').map((t) => t.id) }) }, // the bars count the data (ticket 34)
   // L3 reference rings and the Galaxy Centre
   { code: 'L3.1', standIn: I.authorityRings },
   { code: 'L3.2', standIn: I.orbitHalos },
