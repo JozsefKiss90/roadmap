@@ -89,8 +89,18 @@ export default async function stars({ visit, verdict, baseline }) {
   verdict(inside(width, starPass.lineWidthPx) && starPass.lineWidthPx === valueOf(width) && drawnAt(uniforms.uEdgePx, dark.dpr) && dense.dpr === 2 && drawnAt(uniforms2.uEdgePx, 2),
     `its edge is a line ${starPass.lineWidthPx} CSS px wide on screen (D14: ${width.min} to ${width.max}); the shader draws ${fix(uniforms.uEdgePx, 2)} px at DPR ${dark.dpr} and ${fix(uniforms2.uEdgePx, 2)} px at DPR 2`);
   const face = implementedLook.params.faceAlpha.proposed;
-  verdict(inside(face, star.facts.faceAlpha) && star.facts.faceAlpha < starPass.opacity && starPass.opacity === 1 && star.facts.faceAlphaCatalogued === 1 && star.facts.faceAlphaRetired === 1,
-    `an implemented face has its own alpha ${star.facts.faceAlpha} (D14: ${face.min} to ${face.max}), below its edge's ${starPass.opacity}; the other faces stay at 1`);
+  // read from the material: the uniforms the shader draws with, and the report must say the same
+  verdict(inside(face, uniforms.uFaceAlphaImplemented) && uniforms.uFaceAlphaImplemented === star.facts.faceAlpha && uniforms.uFaceAlphaImplemented < starPass.opacity && starPass.opacity === 1
+    && uniforms.uFaceAlphaCatalogued === 1 && uniforms.uFaceAlphaRetired === 1 && star.facts.faceAlphaCatalogued === 1 && star.facts.faceAlphaRetired === 1,
+    `an implemented face has its own alpha ${uniforms.uFaceAlphaImplemented} in the shader (D14: ${face.min} to ${face.max}), as reported, below its edge's ${starPass.opacity}; the catalogued and retired faces stay at ${uniforms.uFaceAlphaCatalogued} and ${uniforms.uFaceAlphaRetired}`);
+  const boost = starLook.params.focusBoost.proposed;
+  verdict(typeof uniforms.uFocusBoost === 'number' && near(1 + uniforms.uFocusBoost, star.facts.focusBoost, 1e-9) && inside(boost, 1 + uniforms.uFocusBoost) && near(star.states.focusedMark.emission, 3 * (1 + uniforms.uFocusBoost), 1e-9),
+    `a hovered, focused or legend-highlighted edge is x${fix(1 + uniforms.uFocusBoost, 2)} in the shader (D12 rank 1 over the reference: ${boost.min} to ${boost.max}), and the report's focused mark is that edge`);
+  const feather = starLook.params.edgeFeatherPx, reach = starLook.params.edgeReachShare;
+  const scaleOf = (/** @type {any} */ u) => u.uEdgePx / valueOf(width);
+  verdict(near(uniforms.uFeatherPx, valueOf(feather) * scaleOf(uniforms), 1e-3) && near(uniforms2.uFeatherPx, valueOf(feather) * scaleOf(uniforms2), 1e-3) && inside(feather, star.facts.edgeFeatherPx)
+    && inside(reach, uniforms.uReachShare) && uniforms.uReachShare === star.facts.edgeReachShare,
+    `the edge's feather scales with it (${fix(uniforms.uFeatherPx, 2)} px at DPR ${dark.dpr}, ${fix(uniforms2.uFeatherPx, 2)} at DPR 2: ${star.facts.edgeFeatherPx} CSS px), and its reach is held to ${uniforms.uReachShare} of a facet's inradius`);
   const edgeOn = starLook.params.edgeOn;
   verdict(inside(edgeOn, star.facts.edgeOn) && uniforms.uEdgeOn === star.facts.edgeOn, `the edge-on boost is ${star.facts.edgeOn} (D6 M05: ${edgeOn.min} to ${edgeOn.max})`);
   verdict(typeof uniforms.uDetail === 'number' && uniforms.uNeon === 3 && uniforms.uGlow === 1.25, `the shader keeps uDetail, the neon edge level (${uniforms.uNeon}) and the glow core level (${uniforms.uGlow}) (D14 L6.1 "Glow core kept")`);

@@ -16,14 +16,16 @@ export default defineAssetLook({
     edge: emit('neon', g(1)),
     edgeAlpha: g(1),
     /**
-     * The face's own alpha, mixed to the edge's by the edge line (D14 L5.1: 0.55 in 0.4 to 0.75). New:
+     * The face's own alpha, mixed to the edge's by the edge line (D14 L5.1: 0.55 proposed, in 0.4 to 0.75; 0.42 here, for the darker glass the row asks for). New:
      * today the face is as opaque as the edge. The forms table's opacity (below) is the alpha of the
      * whole fragment and stays 1.
      */
-    faceAlpha: tuned(1, 0.55, 0.4, 0.75),
+    faceAlpha: tuned(1, 0.42, 0.4, 0.75),
     /** The glow core, kept (D14 L6.1): the glow level, shaded from `coreFloor` to 1 by the fixed light. */
     core: emit('glow', g(1)),
     coreFloor: g(0.55),
+    /** The ignite flash, toolGreenHot at this share of the neon level at its height (the reveal and a new implemented status): kept. */
+    igniteFlash: g(0.7),
     /** The share of toolGreenHot in the core colour: kept. */
     coreHot: g(0.5),
     /** The forms table's opacity, the alpha of the whole fragment: kept. Sizes and the split are geometry and stay in form.ts. */

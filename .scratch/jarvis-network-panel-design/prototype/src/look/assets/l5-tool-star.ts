@@ -20,11 +20,28 @@ export default defineAssetLook({
      * The facet edge's width in CSS px, constant on screen (D14: 1.0 px by fwidth). Before, the edge
      * was 0.05 of the facet in barycentric units, so it grew with the star and had no width in pixels.
      */
-    edgeWidthPx: p(1.2, 0.75, 1.4),
-    /** The edge's antialiasing falloff beyond its core, in framebuffer px: a shader constant the spec does not name. */
-    edgeFeatherPx: p(1),
-    /** D6 M05 "Fresnel": a facet seen edge-on is this much brighter than one seen face-on. New: the face had no view term. */
-    edgeOn: p(0.4, 0, 0.5),
+    edgeWidthPx: p(1.4, 0.75, 1.4),
+    /**
+     * The edge's antialiasing falloff beyond its core, in CSS px, scaled like the core by the pixel
+     * ratio and the target's share, so the line is the same width in CSS px at every DPR. The spec
+     * does not name it; the range is the builder's (below 0.5 the line stair-steps at DPR 1).
+     * `edgeWidthPx` is the core: the line's half-coverage width is core + feather.
+     */
+    edgeFeatherPx: p(0.6, 0.5, 1),
+    /**
+     * On a star only a few pixels across the edge would cover the whole facet and fill the crystal
+     * in the edge colour. So the line's reach into a facet (half its core plus its feather) is held
+     * to at most this share of the facet's inradius on screen (from the same derivatives the edge
+     * uses). It never binds in the close views. Not named by the spec; the range is the builder's.
+     */
+    edgeReachShare: p(0.5, 0.33, 0.75),
+    /**
+     * D6 M05 "Fresnel": an implemented facet seen edge-on is this much brighter than one seen
+     * face-on. New: the face had no view term. The spec proposes 0.3; 0.5 (its top) keeps a rim
+     * gradient on the darker face. Applied to the implemented face only, so no other status's face
+     * can rise above its edge.
+     */
+    edgeOn: p(0.5, 0, 0.5),
     /** The Fresnel term's power: a shader constant the spec does not name. */
     edgeOnPower: p(2),
     /**
@@ -35,7 +52,11 @@ export default defineAssetLook({
     /** The same star's core lift and its size over the resting one: kept. */
     focusCore: g(1.4),
     focusSize: g(1.25),
-    /** The soft glow inside an implemented star's edges, as a share of the edge (high tier only), and its reach into the facet: kept. */
+    /**
+     * The soft glow inside an implemented star's edges, as a share of the edge (high tier only), and
+     * its reach into the facet: kept. It lifts the reference and the focused mark alike (x1.12 at the
+     * edge on the high tier), so it is left out of the D12 indices; the look report names it.
+     */
     innerGlow: g(0.12),
     innerGlowReach: g(0.3),
     /** An unlit facet's shade runs from this to 1 with the fixed light: kept. */
