@@ -5,8 +5,8 @@ import type { GalaxyFogProps } from './factory.ts';
 
 export const meta = defineAsset<GalaxyFogProps>({
   id: 'l1-galaxy-fog',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createGalaxyFog,
   props: { theme: 'dark' },

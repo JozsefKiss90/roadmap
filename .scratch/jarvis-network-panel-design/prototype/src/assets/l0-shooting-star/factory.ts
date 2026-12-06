@@ -1,5 +1,6 @@
 /**
- * L0.4 shooting-star: an ambient event, a thin laser streak across the far sky, one draw call.
+ * L0.4 shooting-star: an ambient event, a hairline signal trace across the far sky, one draw call
+ * (redesign spec D14 L0.4: a lavender head on a violet tail, where v1 was white on cyan).
  *
  * - Form: one quad stretched in the vertex shader from the streak's tail to its head, turned to face
  *   the camera, its width a fixed share of its depth (so it reads as a hairline at any distance).
@@ -10,10 +11,13 @@
  *   already half way, so a capture always shows a streak. The meta prototype never forces it.
  * - Reduced motion: off. Tier: the same on both.
  *
- * Colours come only from the shared look: shootingStar (cyan) along the tail, starWhite at the head.
+ * Colours come only from the shared look, and its numbers from src/look/assets/l0-shooting-star.ts.
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
+import { attachLook, emissionOf } from '../../look/index.ts';
+import type { LookAuthor } from '../../look/index.ts';
+import own from '../../look/assets/l0-shooting-star.ts';
 
 export interface ShootingStarProps extends AssetProps {
   /** Run flights back to back, starting mid-flight (for the asset prototype and its captures). */
@@ -23,8 +27,8 @@ export interface ShootingStarProps extends AssetProps {
 }
 
 /** Seconds between the starts of two flights, at random in this range (the spec: 20 to 40 s). */
-export const GAP_S = [20, 40] as const;
-const FLIGHT_S = 1.1;
+export const GAP_S = [own.params.gapFromS.value, own.params.gapToS.value] as const;
+const FLIGHT_S = own.params.flightS.value;
 /** How far the head travels in one flight, and the tail's full length, in world units. */
 const TRAVEL = 26;
 const TAIL = 15;
@@ -32,7 +36,7 @@ const TAIL = 15;
 const AMBIENT = { azimuth: 70, elevation: [-44, -12] as const };
 const FORCED = { azimuth: 16, elevation: [-38, -24] as const };
 /** The streak's half width as a share of its depth. */
-const WIDTH = 0.0022;
+const WIDTH = own.params.halfWidth.value;
 
 /** A small seeded random source (mulberry32). */
 function seeded(seed: number): () => number {
@@ -111,7 +115,7 @@ export const createShootingStar: AssetFactory<ShootingStarProps> = (props, look)
     uTrail: { value: new THREE.Color() },
     uHot: { value: new THREE.Color() },
     uFade: { value: 0 },
-    uGlow: { value: look.emissive.glow },
+    uGlow: { value: emissionOf(own.params.emission) },
   };
   const material = new THREE.ShaderMaterial({
     name: 'shooting-star',
@@ -170,11 +174,23 @@ export const createShootingStar: AssetFactory<ShootingStarProps> = (props, look)
   };
   place();
 
-  const setTheme = (theme: Theme) => {
-    uniforms.uTrail.value.copy(look.colour(theme, 'shootingStar'));
-    uniforms.uHot.value.copy(look.colour(theme, 'starWhite'));
+  let theme: Theme = props.theme;
+  const setTheme = (next: Theme) => {
+    theme = next;
+    uniforms.uTrail.value.copy(look.colour(theme, own.colours.tail));
+    uniforms.uHot.value.copy(look.colour(theme, own.colours.head));
   };
   setTheme(props.theme);
+
+  // The brightest point of a flight: the head, on the streak's axis, at the flight's full fade.
+  attachLook(group, (): LookAuthor => ({
+    family: 'M06',
+    theme,
+    colours: own.colours,
+    peak: { role: 'the head of the streak, mid flight', colour: own.colours.head, emission: uniforms.uGlow.value, alpha: 1 },
+    facts: { flying: mesh.visible, flightS: FLIGHT_S, gapFromS: GAP_S[0], gapToS: GAP_S[1], halfWidth: WIDTH },
+    passes: { 'shooting-star:streak': { opacity: 1 } },
+  }));
 
   return {
     group,

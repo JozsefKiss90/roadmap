@@ -5,8 +5,8 @@ import type { FarStarfieldProps } from './factory.ts';
 
 export const meta = defineAsset<FarStarfieldProps>({
   id: 'l0-far-starfield',
-  version: 'v1',
-  status: 'approved',
+  version: 'v2',
+  status: 'in review',
   approvedVersion: 'v1',
   factory: createFarStarfield,
   props: { theme: 'dark', seed: 20261204, radii: [84, 72, 60] },
