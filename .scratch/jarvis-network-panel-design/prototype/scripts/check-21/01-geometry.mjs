@@ -22,6 +22,15 @@ export const title = 'AC-G2 geometry: every fingerprint equals the baseline (les
 
 /** The second passes spec D1 allows, by asset code: the role, and how many at most. */
 const ALLOWED = { 'L4.1': { role: 'back', most: 1 }, 'L5.3': { role: 'back', most: 1 }, 'L3.1': { role: 'halo', most: Infinity }, 'L3.3': { role: 'halo', most: Infinity } };
+// Ticket 37 (spec revision 3, D10, D16): needs and notes are each one `look.lines` line, whose halo is its second draw.
+Object.assign(ALLOWED, { 'L5.2': { role: 'halo', most: 1 }, 'L5.5': { role: 'halo', most: 1 } });
+/**
+ * The assets a landed spec revision 3 ticket redrew in the new language (D0, D1: a drawing may change;
+ * the map it draws from may not, and 03-anchors holds that). Their hash and placement are reported,
+ * not held against the pre-redesign baseline.
+ */
+const REDRAWN = new Set();
+['L5.2', 'L5.5'].forEach((code) => REDRAWN.add(code)); // ticket 37
 const short = (/** @type {string} */ hash) => String(hash).slice(0, 10);
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, baseline: any }} context */
@@ -53,14 +62,16 @@ export default async function geometry({ visit, verdict, baseline }) {
     .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])
     .map((/** @type {any} */ part) => part.name).join(', ');
 
-  const moved = read.filter((code) => prints[code].hash !== then[code].fingerprint.hash);
+  const redrawn = read.filter((code) => REDRAWN.has(code));
+  if (redrawn.length) console.log(`  NOTE  redrawn by a landed revision 3 ticket, so not held to the baseline's hash and placement: ${redrawn.map((code) => `${code} (${prints[code].hash === then[code].fingerprint.hash ? 'unchanged' : 'changed'})`).join(', ')}`);
+  const moved = read.filter((code) => !REDRAWN.has(code) && prints[code].hash !== then[code].fingerprint.hash);
   verdict(read.length > 0 && moved.length === 0,
     `the geometry hash of ${read.length - moved.length} of ${read.length} assets equals the baseline`
     + (moved.length ? `; changed: ${moved.map((code) => `${code} (${short(then[code].fingerprint.hash)} → ${short(prints[code].hash)}; parts: ${partsOff(code, 'hash') || 'one added or removed'})`).join('; ')}` : ''));
 
   for (const field of ['placement', 'frame']) {
     const free = baseline.varies.filter((/** @type {any} */ v) => v.field === field).map((/** @type {any} */ v) => v.code);
-    const held = read.filter((code) => !free.includes(code));
+    const held = read.filter((code) => !free.includes(code) && !REDRAWN.has(code));
     const off = held.filter((code) => prints[code][field] !== then[code].fingerprint[field]);
     const note = free.map((/** @type {string} */ code) => `${code} ${prints[code]?.[field] === then[code].fingerprint[field] ? 'equals it here too' : 'differs here'}`).join(', ');
     verdict(held.length > 0 && off.length === 0,

@@ -38,7 +38,12 @@ import { keepHue } from '../../src/assets/l6-liveness/keep-hue.ts';
 
 export const title = 'Need glyph, free note and the liveness marks: look reports, D12 indices, D14 accepts';
 
-const CODES = ['L5.2', 'L5.5', 'L6.6', 'L6.7', 'L6.8'];
+/**
+ * The entries a landed spec revision 3 ticket redrew: their revision 2 checks here no longer apply,
+ * and the ticket's own section holds them (ticket 37: L5.2 and L5.5 in 37-needs-notes.mjs).
+ */
+const PORTED = new Set(['L5.2', 'L5.5']);
+const CODES = ['L5.2', 'L5.5', 'L6.6', 'L6.7', 'L6.8'].filter((code) => !PORTED.has(code));
 /** What each asset's one drawable is, and how it is drawn today (kept: M05 "as today"). */
 const PASS = {
   'L5.2': { name: 'need-glyph:needs', blending: 'normal', depthWrite: true, renderOrder: 0 },
@@ -127,13 +132,11 @@ export default async function glyphs({ visit, verdict, baseline }) {
   let light = {};
   // the emissions each mark is drawn at through the seam: two that clip nowhere (the shader must draw
   // them in proportion), and the states that differ only in emission (they must stay apart on screen)
-  const att = emissionOf(attention.params.rest), served = emissionOf(need.params.edge);
-  const share = valueOf(need.params.hollowEdge), lift = valueOf(need.params.highlight);
+  const att = emissionOf(attention.params.rest);
   const LOW = [0.5, 0.25];
   const plan = {
     'L6.6': [...LOW, att * valueOf(attention.params.pulseLow), att, att * (valueOf(attention.params.pulseLow) + valueOf(attention.params.pulseGain))],
-    'L6.7': LOW, 'L5.5': LOW,
-    'L5.2': [...LOW, served * share, served, served * (1 + lift)],
+    'L6.7': LOW,
   };
   /** @type {Record<string, { e: number, max: number }[]>} */
   let shown = {};
@@ -197,7 +200,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
     verdict(!!peak && near(peak.index, ceiling) && ceiling < min,
       `D12 idleHalo, a gap held as a number: index ${peak ? fix(peak.index) : 'none'} is the most D14's alpha range allows (${fix(ceiling)}), which is below D12's ${min}; reaching ${min} would take alpha ${fix((alpha.max * min) / ceiling)} or the glow level × ${fix(min / ceiling)}`);
   }
-  {
+  if (!PORTED.has('L5.2')) {
     // D12 rank 1, the focused mark (1.1 to 1.4): the need lifts its edge by its highlight (0.75, fix
     // round 2), which takes a focused served need into the rank; a focused hollow need and a focused
     // note stay below it and are held as numbers. The hollow share and the note's edge are at their
@@ -226,7 +229,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
     verdict(near(dark['L6.7'].look.facts.activeHead, head, 1e-6) && crest <= EMISSIVE.neon * 1.85 + 1e-9 && near(head, 1.771, 0.005),
       `L6.7's running head peaks at neon × ${fix(crest / EMISSIVE.neon)} in motion (today's neon × 1.85), index ${fix(head)}: above D12's highest range (1.4), held as a number`);
   }
-  {
+  if (!PORTED.has('L5.2')) {
     // the shaders draw with what the reports state
     const uniform = (/** @type {string} */ code, /** @type {string} */ name) => dark[code].drawn?.[0]?.uniforms?.[name];
     const states = (/** @type {string} */ code) => dark[code].look?.states ?? {};
@@ -245,7 +248,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
     // each emission uniform is what its shader draws: at an emission that clips nowhere the mark's
     // brightest pixel is its colour times that emission (contour, ring, edge at full coverage), and
     // half the emission draws half the light. A shader that ignored its uniform fails here.
-    const KEY = { 'L6.6': attention.colours.bracket, 'L6.7': active.colours.ring, 'L5.2': need.colours.edge, 'L5.5': note.colours.edge };
+    const KEY = Object.fromEntries(Object.entries({ 'L6.6': attention.colours.bracket, 'L6.7': active.colours.ring, 'L5.2': need.colours.edge, 'L5.5': note.colours.edge }).filter(([code]) => !PORTED.has(code)));
     for (const [code, key] of Object.entries(KEY)) {
       const [a, b] = shown[code] ?? [];
       const want = shownLuminance(key, a?.e ?? NaN);
@@ -257,7 +260,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
   }
 
   // ---------- 3. the ranks, among these marks ----------
-  verdict(Math.min(index.attentionBrackets, index.activeRing) > index.servedNeed && index.servedNeed > Math.max(index.unservedNeed, index.note, index.idleHalo),
+  if (!PORTED.has('L5.2')) verdict(Math.min(index.attentionBrackets, index.activeRing) > index.servedNeed && index.servedNeed > Math.max(index.unservedNeed, index.note, index.idleHalo),
     `rank 2 (brackets ${fix(index.attentionBrackets)}, ring ${fix(index.activeRing)}) > rank 3 (served need ${fix(index.servedNeed)}) > rank 5 (hollow need ${fix(index.unservedNeed)}, note ${fix(index.note)}, idle halo ${fix(index.idleHalo)})`);
   {
     const u = dark['L6.6'].drawn[0].uniforms;
@@ -276,7 +279,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
   }
 
   // ---------- 4. the D14 accepts ----------
-  {
+  if (!PORTED.has('L5.2')) {
     // L5.2: body × 0.08 in [0.05, 0.12]; edge 1.0 px on screen; the served fill unchanged
     const { look, drawn } = dark['L5.2'];
     const body = need.params.body.proposed;
@@ -314,8 +317,17 @@ export default async function glyphs({ visit, verdict, baseline }) {
     verdict(sameHex(drawn[0].uniforms.uCore, 'kindNeedCore') && near(drawn[0].uniforms.uGlow, EMISSIVE.glow) && near(drawn[0].uniforms.uNeon, EMISSIVE.neon) && near(drawn[0].uniforms.uInner, 0.22) && near(drawn[0].uniforms.uFlash, 0.6),
       'L5.2 served fill unchanged: the core is kindNeedCore at the glow level, its inner light 0.22 and its flash 0.6');
     verdict(sameHex(drawn[0].uniforms.uEdge, 'kindNeedEdge') && look.colours.edge === hexOf('kindNeedEdge') && look.colours.core === hexOf('kindNeedCore'), 'L5.2 keeps its semantic colours (D3): kindNeedEdge and kindNeedCore');
+  } else {
+    // the brackets' half of the checks above, once L5.2 is ported (ticket 37)
+    const ub = dark['L6.6'].drawn[0].uniforms;
+    const hueOk = near(ub.uHueLift, valueOf(attention.params.hueLift)) && near(ub.uHueReach, valueOf(attention.params.hueReach))
+      && ub.uHueLift >= attention.params.hueLift.min && ub.uHueLift <= attention.params.hueLift.max && ub.uHueReach >= attention.params.hueReach.min && ub.uHueReach <= attention.params.hueReach.max;
+    verdict(ub.uScreenClamp === undefined && hueOk && dark['L6.6'].afterMeasure?.uKeepHue === 1 && ub.uKeepHue === 0,
+      `L6.6 brackets keep their hue on screen (lift ${ub.uHueLift}, reach ${ub.uHueReach}; uKeepHue ${dark['L6.6'].afterMeasure?.uKeepHue} on screen and ${ub.uKeepHue} in the bloom source)`);
+    verdict(near(ub.uBloomEmit, EMISSIVE.neon) && attention.params.bloom.scale.grounded && ub.uBloomEmit < ub.uEmit,
+      `L6.6's bloom source takes the emission up to today's neon x 1 (${ub.uBloomEmit}), not the rest emission ${fix(ub.uEmit)}: the rise to the D12 index is notional beyond the screen's keep-hue`);
   }
-  {
+  if (!PORTED.has('L5.5')) {
     // L5.5: edge crisper, sheen × 0.6, bob 0.03 over 3.2 s unchanged
     const { look, drawn, bobMax, bobs } = dark['L5.5'];
     verdict(drawn[0].uniforms.uEdgeWidthPx === 1 && look.passes[0].lineWidthPx === drawn[0].uniforms.uEdgeWidthPx && near(drawn[0].uniforms.uSheen, 0.12 * 0.6) && near(look.facts.sheen, 0.072),

@@ -34,7 +34,7 @@ const TICKET_OF = {
   'L7.1': 38, 'L7.2': 38, 'L8.1': 38, 'L8.2': 38,
 };
 /** The tickets not landed yet: their entries' failures are expected. A ticket removes its own number when it lands. */
-const PENDING = new Set([33, 34, 35, 36, 37, 38]);
+const PENDING = new Set([33, 34, 35, 36, 38]);
 
 // ---------- the entries' own sources ----------
 

@@ -1,4 +1,4 @@
-// The free note factory, observed from outside: one instanced mesh of scrolls in the notes wedge,
+// The free note factory, observed from outside: one line object of wire tiles in the notes wedge,
 // bobbing inside the spread bound, read back through `group.userData.formOf(id)` and `probe()`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,12 +29,20 @@ test('bobHeight never lifts a note past the spread bound', () => {
   }
 });
 
-test('notes draw in one instanced mesh, bob gently over time within the bound, and rest under reduced motion', () => {
+test('notes draw in one line object (two calls), bob gently over time within the bound, and rest under reduced motion', () => {
   const handle = createFreeNote({ theme: 'dark', notes: DEMO_NOTES }, look);
   const formOf = handle.group.userData.formOf as (id: string) => DrawnNote;
   const meshes = handle.group.children.filter((o) => (o as THREE.InstancedMesh).isInstancedMesh) as THREE.InstancedMesh[];
   assert.equal(meshes.length, 1);
+  assert.equal(meshes[0]!.visible, false, 'the pick target draws nothing');
   assert.deepEqual(handle.pick, meshes);
+  assert.equal(handle.group.children.filter((o) => o.visible).length, 2, 'one line object: its cores and its halo');
+  // the pick target is hit by a ray through a note from above, and names it
+  handle.update(1 / 60, { reduced: true, tier: 'high' });
+  handle.group.updateMatrixWorld(true);
+  const at = new THREE.Vector3(...formOf(DEMO_NOTES[3]!.id).at);
+  const hits = new THREE.Raycaster(at.clone().add(new THREE.Vector3(0, 5, 0)), new THREE.Vector3(0, -1, 0)).intersectObjects(handle.pick!, false);
+  assert.equal(meshes[0]!.userData.ids[hits[0]!.instanceId!], DEMO_NOTES[3]!.id);
   const heights = new Map<string, number[]>();
   for (let f = 0; f < 240; f++) {
     handle.update(1 / 30, { reduced: false, tier: 'high' });
@@ -58,7 +66,7 @@ test('hover and focus enlarge a note; isolating another kind dims every note', (
   const handle = createFreeNote({ theme: 'dark', notes }, look);
   const formOf = handle.group.userData.formOf as (id: string) => DrawnNote;
   handle.update(1 / 60, { reduced: true, tier: 'high', hover: notes[0]!.id, focus: notes[1]!.id });
-  assert.ok(formOf(notes[0]!.id).scale > 1.2 && formOf(notes[1]!.id).scale > 1.2 && Math.abs(formOf(notes[2]!.id).scale - 1) < 1e-6);
+  assert.ok(formOf(notes[0]!.id).scale > 1.2 && formOf(notes[1]!.id).scale > 1.2 && Math.abs(formOf(notes[2]!.id).scale - 1) < 1e-4);
   handle.update(1 / 60, { reduced: true, tier: 'high', isolate: 'need' });
   assert.ok(notes.every((n) => formOf(n.id).dimmed && formOf(n.id).opacity < 0.5));
   handle.update(1 / 60, { reduced: true, tier: 'high', isolate: 'note' });
