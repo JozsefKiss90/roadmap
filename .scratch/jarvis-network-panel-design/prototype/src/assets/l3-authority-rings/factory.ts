@@ -1,197 +1,101 @@
 /**
- * L3.1 authority-rings: the existing three guide rings (authority falls off outward), as luminous
- * reference lines of an instrument (redesign spec D9). Each ring at RADII.guideRings (160, 280, 360
- * layout units) is a weighted vector line with a faint halo, a finer groove line just inside it,
- * and a degree scale of ticks pointing inward: short ticks, longer ones every 15 degrees and the
- * longest every 30. The ring lines get thinner and fainter from the inner ring outward, and the
- * scale finer. All of it lies on the plane (lifted RING_LIFT so it does not fight the plates' top
- * face), in the structure's lavender (cyberLavender; spec D5).
+ * L3.1 authority-rings v3 (spec revision 3, D9; ticket 34): the three guide rings (authority falls
+ * off outward) as bands of flat violet voxel tiles, the direction frame's `rings` drawing ported:
+ * three rows at r 160, two at r 280, one at r 360, the middle row authority.core and the edge rows
+ * authority.edge, each tile smaller as the band's strength falls. A tile is skipped where a spoke
+ * (a wedge boundary) passes. No markers, no lines, no glow (owner ruling).
  *
- * Focus fades the rings: with a focus they ease down to a fraction of their rest alpha, and back
- * when it clears; under reduced motion the change is instant. No other motion.
- *
- * Two draw calls of one geometry (look.lines, src/look/lines.ts): the cores of every line, and the halo of the
- * three ring lines. Each segment's width and alpha is its own, from src/look/assets/l3-authority-rings.ts;
- * the segments themselves are the ones v1 drew, in the same order.
+ * One instanced draw call (the kit's voxels), translucent (alpha 0.9), no depth write, never on the
+ * bloom layer. No state changes it [designed: 34]: the frame's tool focus shows the bands as at
+ * rest, and a tier's light is its stack and bar (L1.4, L2.3). The placement is tiles.ts; the
+ * numbers are src/look/assets/l3-authority-rings.ts.
  */
 import * as THREE from 'three';
-import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
-import { polar, RADII } from '../../layout/index.ts';
-import own from '../../look/assets/l3-authority-rings.ts';
-import { emissionOf, luminanceIndex } from '../../look/index.ts';
+import type { AssetFactory, AssetProps, Theme } from '../../contract.ts';
+import { polar, type Wedge } from '../../layout/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
-import type { SegmentStyle } from '../../look/index.ts';
+import own from '../../look/assets/l3-authority-rings.ts';
+import { valueOf } from '../../look/param.ts';
+import { voxels, type Voxel } from '../kit/voxel.ts';
+import { fromBoundary, placedTiles } from './measure.ts';
+import { ringTiles } from './tiles.ts';
 
-/** How far above y = 0 the lines are drawn, so they do not fight the plates' top face for depth. */
-export const RING_LIFT = 0.002;
-const SEGMENTS = 256;
-/** Per ring, inner to outer: tick step (degrees) and tick lengths (layout units). */
-const ENGRAVING = [
-  { step: 10, ticks: [4, 7, 11] },
-  { step: 5, ticks: [4, 7, 11] },
-  { step: 2.5, ticks: [3.5, 7, 12] },
-] as const;
-/** The groove line's distance inside its ring (layout units). */
-const GROOVE = { inset: 3 };
-
-const { params } = own;
-/** The look's rows for the three ring lines, inner to outer (spec D9). */
-const RINGS = [params.ring160, params.ring280, params.ring360] as const;
-const FOCUS_SHARE = params.focusShare.value;
-/** The fade's speed: the gap to the target closes by this much per second (exponential). */
-const FADE_RATE = params.fadeRate.value;
-
-/** What a segment is: a ring line, its groove, or one of its ticks, by the ring's radius. */
-type Role = `${'ring' | 'groove' | 'ticks'}${160 | 280 | 360}`;
-
-/**
- * One style per role, read from the styles the geometry holds: the style if every segment of the
- * role has the same, and `uniform: false` if they differ.
- */
-function byRole(roles: readonly Role[], drawn: readonly SegmentStyle[]): Record<string, SegmentStyle & { uniform: boolean; count: number }> {
-  const out: Record<string, SegmentStyle & { uniform: boolean; count: number }> = {};
-  roles.forEach((role, i) => {
-    const style = drawn[i]!;
-    const seen = out[role];
-    if (!seen) out[role] = { ...style, uniform: true, count: 1 };
-    else {
-      seen.count++;
-      if (seen.widthPx !== style.widthPx || seen.alpha !== style.alpha || seen.haloAlpha !== style.haloAlpha) seen.uniform = false;
-    }
-  });
-  return out;
+export interface AuthorityRingsProps extends AssetProps {
+  /** The tier wedges and the notes wedge (galaxyLayout().wedges): the spokes pass along each one's a0. */
+  wedges: readonly Pick<Wedge, 'id' | 'a0'>[];
 }
 
-export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
-  const positions: number[] = [];
-  const styles: SegmentStyle[] = [];
-  const roles: Role[] = [];
-  const segment = (a0: number, r0: number, a1: number, r1: number, style: SegmentStyle, role: Role) => {
-    positions.push(...polar(a0, r0, RING_LIFT), ...polar(a1, r1, RING_LIFT));
-    styles.push(style);
-    roles.push(role);
-  };
-  const groove: SegmentStyle = { widthPx: params.groove.widthPx.value, alpha: params.groove.alpha.value, haloAlpha: 0, capped: false };
-  const tick: SegmentStyle = { widthPx: params.ticks.widthPx.value, alpha: params.ticks.alpha.value, haloAlpha: 0, capped: true };
-  RADII.guideRings.forEach((r, k) => {
-    const { step, ticks } = ENGRAVING[k]!;
-    const row = RINGS[k]!;
-    const radius = r as 160 | 280 | 360;
-    const ring: SegmentStyle = { widthPx: row.widthPx.value, alpha: row.alpha.value, haloAlpha: row.haloAlpha.value, capped: false };
-    for (let i = 0; i < SEGMENTS; i++) {
-      const a0 = (i / SEGMENTS) * Math.PI * 2, a1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
-      segment(a0, r, a1, r, ring, `ring${radius}`);
-      segment(a0, r - GROOVE.inset, a1, r - GROOVE.inset, groove, `groove${radius}`);
-    }
-    const n = Math.round(360 / step);
-    for (let i = 0; i < n; i++) {
-      const degrees = i * step;
-      const length = degrees % 30 === 0 ? ticks[2] : degrees % 15 === 0 ? ticks[1] : ticks[0];
-      const a = (degrees / 180) * Math.PI;
-      segment(a, r - GROOVE.inset, a, r - GROOVE.inset - length, tick, `ticks${radius}`);
-    }
+const P = own.params;
+
+export const createAuthorityRings: AssetFactory<AuthorityRingsProps> = (props, look) => {
+  const tiles = ringTiles(props.wedges.map((w) => w.a0));
+  const yScale = valueOf(P.yScale), rise = valueOf(P.rise), lift = valueOf(P.lift), alpha = valueOf(P.alpha);
+  let theme: Theme = props.theme;
+  const colourOf = (core: boolean) => look.colour(theme, core ? own.colours.core : own.colours.edge);
+  const list: Voxel[] = tiles.map((t) => {
+    const [x, , z] = polar(t.a, t.r * 100, 0);
+    return { at: [x, t.size * rise + lift, z], size: t.size, colour: colourOf(t.core), yaw: -t.a, yScale };
   });
-  const line = look.lines.create({
-    name: 'authority-rings',
-    coreName: 'engraving',
-    haloName: 'halo',
-    positions,
-    styles,
-    haloScale: params.haloScale.value,
-    filterPx: params.filterPx.value,
-    encodedAlphaPower: params.encodedAlphaPower.value,
-    layer: look.layers.base,
-  });
+  const set = voxels('authority-rings:tiles', list, alpha);
+  set.mesh.layers.set(look.layers.base);
   const group = new THREE.Group();
   group.name = 'l3-authority-rings';
-  // the host first, so it stays the first drawable of the group; the halo is its second draw
-  group.add(line.core, line.halo);
+  group.add(set.mesh);
 
-  const emission = emissionOf(params.emission);
-  let theme = props.theme;
   const setTheme = (next: Theme) => {
     theme = next;
-    line.setColour(look.colour(next, own.colours.core), emission);
+    const c = new THREE.Color();
+    tiles.forEach((t, i) => set.mesh.setColorAt(i, c.copy(colourOf(t.core))));
+    if (set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate = true;
   };
-  setTheme(props.theme);
+  setTheme(theme);
 
-  // The look report (spec D12, D9): the brightest mark is the r 160 ring's core, as it is drawn now.
-  // Every width and alpha below is read back from the style attribute the shader draws with, by role,
-  // so the report states what is drawn, not what the look file says should be.
-  const drawn = byRole(roles, line.drawnStyles());
-  const mark = (role: string, alpha: number) => ({ role, colour: own.colours.core, emission, alpha });
-  const ringRole = (radius: 160 | 280 | 360) => drawn[`ring${radius}`]!;
-  // one style for all three rings' ticks (grooves), or NaN where they differ: D9 gives each one row
-  const shared = (kind: 'ticks' | 'groove', key: 'widthPx' | 'alpha' | 'haloAlpha') => {
-    const values = [160, 280, 360].map((radius) => drawn[`${kind}${radius}`]!);
-    return values.every((each) => each.uniform && each[key] === values[0]![key]) ? values[0]![key] : Number.NaN;
+  const rows = (ring: number) => new Set(tiles.filter((t) => t.ring === ring).map((t) => t.r)).size;
+  const mark = (role: 'core' | 'edge') => ({ role, colour: own.colours[role], emission: 1, alpha });
+  group.userData.probe = () => ({ tiles: tiles.length, rows: { 160: rows(160), 280: rows(280), 360: rows(360) } });
+  // the test hook, read back from the drawn instances: rows per ring, each row's strength, and the
+  // nearest tile to a spoke along its arc (layout units), against the pitch
+  const boundaries = props.wedges.map((w) => w.a0);
+  group.userData.state = () => {
+    const drawn = placedTiles(set.mesh);
+    const ring = (r0: number) => {
+      const near = drawn.filter((t) => Math.abs(t.r - r0) < 12);
+      return {
+        tiles: near.length,
+        rows: new Set(near.map((t) => Math.round(t.r))).size,
+        size: near.length ? Math.max(...near.map((t) => t.size)) : 0,
+        nearestSpoke: near.length ? Math.min(...near.map((t) => fromBoundary(t, boundaries))) : null,
+      };
+    };
+    return { tiles: drawn.length, rings: { 160: ring(160), 280: ring(280), 360: ring(360) }, pitch: valueOf(P.pitch) * 100, calls: 1 };
   };
   look.report.attach(group, (): LookAuthor => ({
     family: own.family,
     theme,
     colours: own.colours,
-    peak: mark('ring160', ringRole(160).alpha * line.fade()),
-    states: {
-      // by D12 row id, at rest; then the other lines, and the r 160 ring under focus
-      authorityRing160: mark('ring160', ringRole(160).alpha),
-      ring280: mark('ring280', ringRole(280).alpha),
-      ring360: mark('ring360', ringRole(360).alpha),
-      ticks: mark('ticks', shared('ticks', 'alpha')),
-      groove: mark('groove', shared('groove', 'alpha')),
-      focused: mark('ring160', ringRole(160).alpha * FOCUS_SHARE),
-    },
-    // a pass's widest line, CSS px: the material is the asset's own, so it states what a LineMaterial would say of itself
-    passes: {
-      [line.core.name]: { lineWidthPx: line.peak.widthPx },
-      [line.halo.name]: { lineWidthPx: line.peak.widthPx * params.haloScale.value },
-    },
+    peak: mark('core'),
+    states: { rest: mark('core'), edge: mark('edge') },
     facts: {
-      // the three ring lines' core widths, CSS px, inner to outer: strictly decreasing (spec, "Lines (D9)")
-      coreWidthPx160: ringRole(160).widthPx,
-      coreWidthPx280: ringRole(280).widthPx,
-      coreWidthPx360: ringRole(360).widthPx,
-      tickWidthPx: shared('ticks', 'widthPx'),
-      grooveWidthPx: shared('groove', 'widthPx'),
-      haloScale: params.haloScale.value,
-      haloAlpha160: ringRole(160).haloAlpha,
-      haloAlpha280: ringRole(280).haloAlpha,
-      haloAlpha360: ringRole(360).haloAlpha,
-      // no halo on the ticks and grooves (D9): the strongest halo alpha any of them is drawn with
-      tickHaloAlpha: Math.max(...[160, 280, 360].map((radius) => drawn[`ticks${radius}`]!.haloAlpha)),
-      grooveHaloAlpha: Math.max(...[160, 280, 360].map((radius) => drawn[`groove${radius}`]!.haloAlpha)),
-      // every role draws one style for all its segments
-      rolesUniform: Object.values(drawn).every((each) => each.uniform),
-      index160: luminanceIndex(mark('ring160', ringRole(160).alpha)),
-      index280: luminanceIndex(mark('ring280', ringRole(280).alpha)),
-      index360: luminanceIndex(mark('ring360', ringRole(360).alpha)),
-      focusShare: FOCUS_SHARE,
-      fade: line.fade(),
-      segments: styles.length,
-      lift: RING_LIFT,
-      worldUnits: own.fixed.worldUnits,
-      antialias: own.fixed.antialias,
-      alphaToCoverage: false,
-      encodedAlphaPower: params.encodedAlphaPower.value,
-      // the power the shader raised every alpha to in the last render (1 before the first): 1 in the
-      // composer's linear light, encodedAlphaPower on the canvas. The indices above are at linear-light alpha.
-      alphaPowerActive: line.alphaPower(),
-      indexAlpha: 'linear-light',
+      kit: 'voxel',
+      tiles: tiles.length,
+      rows160: rows(160), rows280: rows(280), rows360: rows(360),
+      size160: tiles.find((t) => t.ring === 160)!.size,
+      size280: tiles.find((t) => t.ring === 280)!.size,
+      size360: tiles.find((t) => t.ring === 360)!.size,
+      spokes: props.wedges.length,
+      alpha,
+      bloom: false,
+      markers: 0,
     },
   }));
 
   return {
     group,
-    update(dt: number, state: AssetState) {
-      const target = state.focus ? FOCUS_SHARE : 1;
-      const gap = target - line.fade();
-      // snap where v1 did: v1 snapped at an opacity gap under 1e-3 at its dark rest opacity 0.5, a fade gap under 2e-3
-      if (state.reduced || Math.abs(gap) < 2e-3) line.setFade(target);
-      else line.setFade(line.fade() + gap * Math.min(1, dt * FADE_RATE));
-    },
+    update() {},
     setTheme,
     dispose() {
-      group.remove(line.core, line.halo);
-      line.dispose();
+      group.remove(set.mesh);
+      set.dispose();
     },
   };
 };

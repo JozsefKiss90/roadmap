@@ -1,64 +1,51 @@
 /**
- * L1.4 rim-glow (the arch): its numbers from the redesign (spec D6 row M03, D12, D14 row L1.4, owner
- * decision O4), as data. The carved body keeps its obsidian tokens, its profile and its height, with
- * half the sheen; its one line goes from steel to a single-hue cyberViolet contour.
+ * L1.4 rim-glow v4, re-roled as the rim tier stacks (spec revision 3, D2, D9 [S0], ruling R2;
+ * ticket 34): at r halos[0] + 10, on each tier's mid angle, one voxel.lit cube per implemented tool,
+ * stacked six high, then a second column; each cube outlined in voxel.edge. The numbers are the
+ * direction frame's (`tierStacks` in src/direction-s0/drawings.ts); a lit tier's stack (hovered or
+ * focused) is designed here [designed: 34].
  */
 import { defineAssetLook } from '../materials.ts';
-import { g, p, tuned } from '../param.ts';
+import { p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l1-rim-glow',
   code: 'L1.4',
   family: 'M03',
   colours: {
-    // the body: kept (D14: "body archBody kept")
-    body: 'archBody',
-    top: 'archTop',
-    side: 'archSide',
-    rim: 'archRim',
-    rimLit: 'archRimLit',
-    sheen: 'archSheen',
-    /** O4 (taken provisionally, as the spec recommends): the edge line, archEdgeLine until v2, a single-hue violet contour. */
-    line: 'cyberViolet',
-    /** A hovered tier's arc: the gold tint of the crest channel and of the line, unchanged. */
-    tint: 'tierGoldEdge',
+    /** D6: a stack cube. */
+    cube: 'voxelLit',
+    /** D6: its outline. */
+    edge: 'voxelEdge',
   },
   params: {
+    /** A cube's edge, world units [S0]. */
+    cube: p(0.075, 0.065, 0.085),
+    /** The tier-stack outline (D4): 1 px at alpha 0.55, halo 0.12; emission 1.1 [S0]. */
+    outline: { widthPx: p(1, 0.75, 1.25), alpha: p(0.55, 0.45, 0.65), haloAlpha: p(0.12, 0, 0.18) },
+    outlineEmission: p(1.1, 0.9, 1.2),
     /**
-     * The line's level: its colour times this, drawn additively at alpha 1, so the level is its emission.
-     * D14: 0.45 today, 0.5 proposed in 0.35 to 0.6 (O4's wording keeps today's level; D14's row gives 0.5).
-     * It is D14's 0.5, as the lead recorded for O4 (fix round 1; v3 first drew 0.6, the top of the range,
-     * which read as a strong violet ring in the panel). D12 asks the contour for an index of 0.25 to 0.45:
-     * 0.5 gives about 0.11 (0.18 at the glint's peak), and even 0.6 gives only 0.135. The gap is the owner's.
+     * [designed: 34] A lit tier (hovered, or focused; ruling R2): its cubes' colour is multiplied up to
+     * this and its outline's alpha up to this (at most 1). Eased over L2.1's
+     * settle time; instant under reduced motion.
      */
-    lineLevel: tuned(0.45, 0.5, 0.35, 0.6),
-    /** D14: sheen x 0.5, on both sheen terms of the body (the studio streak and the hard specular). */
-    sheen: tuned(1, 0.5),
-    /** The streak's and the specular's strengths before that factor, as today. */
-    streak: g(0.16),
-    specular: g(1.4),
-    /** D6, M03: the Fresnel rim term, on this body only. 0.3 today. */
-    rimTerm: tuned(0.3, 0.25, 0, 0.4),
-    /** The rim's Fresnel power, as today. */
-    rimPower: g(4),
-    /** The glint that travels round the line: one turn in this many seconds, adding this share of the level at its peak. Both as today. */
-    glintPeriodS: g(60),
-    glint: g(0.6),
-    /** A hovered tier's arc: the line's gold is the tint times this, and its level rises by this share. As today. */
-    tintLevel: g(1.25),
-    tintBoost: g(0.6),
-    /** The crest channel under a hover: the tint times this, mixed in by this. As today. */
-    channelTint: g(0.75),
-    channelMix: g(0.85),
-    /** How fast the hover tint follows, per second. As today. */
-    tintRate: g(9),
+    litGain: p(1.4, 1.15, 1.7),
+    outlineGain: p(1.6, 1, 1.8),
   },
   fixed: {
-    bloom: 'the line only, as today; the body never',
-    hueTravel: 'none: a brightness glint travels, the hue does not',
+    kit: 'voxel (src/assets/kit/voxel.ts): every cube of every stack in one instanced draw call; the outlines one vector line (two draws)',
+    /**
+     * Off the bloom layer, as the direction frame draws them (crisp cubes, no glow): D0, the frame wins
+     * over D5's bloom list. Composed with bloom the stacks washed out to a pale blur (ticket 34
+     * capture). For the lead and ticket 40 (post balance) to rule.
+     */
+    bloom: false,
+    counts: 'the scene state\'s implemented tools per tier (mock or day 1); day 1 has none, so no stack',
+    dimmed: 'another tier focused: the stack stays at rest [designed: 34]',
+    low: 'the low tier draws the same cubes and outlines; it has no bloom [designed: 34]',
+    light: 'the D6 roles, which are the same in both themes [designed: 34]',
   },
   notes: [
-    'The profile and the height (0.11) are untouched.',
-    'The rim term keeps the body\'s own cool rim colours (archRim, archRimLit): D14 keeps the body.',
+    'The registry keeps the name rim-glow (D2: identities stay): the stacks are its re-role. v3\'s carved obsidian arch is gone; the particle halo the frame draws there is L3.2\'s (ticket 33).',
   ],
 });

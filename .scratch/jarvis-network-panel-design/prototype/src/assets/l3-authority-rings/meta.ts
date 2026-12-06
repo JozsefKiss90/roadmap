@@ -1,27 +1,32 @@
 /** L3.1 authority-rings, as the registry and its asset prototype see it. */
 import { defineAsset } from '../../asset-meta.ts';
-import type { AssetProps } from '../../contract.ts';
+import mock from '../../data/mock.json' with { type: 'json' };
+import { galaxyLayout, type MockData } from '../../layout/index.ts';
 import { createAuthorityRings } from './factory.ts';
+import type { AuthorityRingsProps } from './factory.ts';
 
-export const meta = defineAsset<AssetProps>({
+const { wedges } = galaxyLayout(mock as unknown as MockData);
+
+export const meta = defineAsset<AuthorityRingsProps>({
   id: 'l3-authority-rings',
-  version: 'v2',
+  // v3 (spec revision 3, D9; ticket 34): bands of flat violet voxel tiles, ported from the direction frame
+  version: 'v3',
   status: 'in review',
   approvedVersion: 'v1',
   factory: createAuthorityRings,
-  props: { theme: 'dark' },
-  // The spec's states: at rest, and faded under focus (a tier or a node).
+  props: { theme: 'dark', wedges },
+  // [designed: 34] no state changes the bands: at rest, with a tier or a tool in focus, they are the same
   states: [
     { name: 'rest', label: 'At rest' },
-    { name: 'focus-tier', label: 'Faded: a tier in focus', state: { focus: 'T3' } },
-    { name: 'focus-node', label: 'Faded: a tool in focus', state: { focus: 'tool:autoresearch' } },
+    { name: 'focus-tier', label: 'A tier in focus: unchanged', state: { focus: 'T3' } },
+    { name: 'light', label: 'Light theme: the same D6 roles', theme: 'light' },
   ],
   views: [
     { name: 'panel', position: [0, 10.32, 13.0], target: [0, 0, 0] },
     { name: 'top', position: [0, 16.6, 0.01], target: [0, 0, 0] },
-    { name: 'scale', position: [1.2, 1.3, 4.6], target: [0.6, 0, 2.6] },
+    { name: 'close', position: [1.2, 1.3, 4.6], target: [0.6, 0, 2.6] },
   ],
-  // two draws of one geometry: the line's cores and their halo (redesign spec D9, D18)
-  budget: { calls: 2 },
+  // one instanced draw call for every tile (spec revision 3, D16)
+  budget: { calls: 1 },
   animated: false,
 });
