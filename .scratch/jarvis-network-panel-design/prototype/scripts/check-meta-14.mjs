@@ -3,7 +3,8 @@
  * by their real factories in the test-only build that treats them as approved. Offline, in
  * Playwright, measured facts only, through `window.metaPanel` and each asset's `probe()` (never pixels):
  *
- *   1. both draw for real, one drawable each, at the registry's status and version; nothing shows before any hover or focus;
+ *   1. both draw for real, at the registry's status and version (ticket 38: the reticle one mesh of four
+ *      voxels, the halo one vector line); nothing shows before any hover or focus;
  *   2. the reticle follows the pointer over a star, a need, a cluster cartouche and a tier plate: it
  *      names what the hover names and sits on it on screen; it hides over empty space and off the panel
  *      (free notes: the mock data has none, so the Node test covers them);
@@ -103,7 +104,9 @@ try {
   const mine = [first.a['L8.1'], first.a['L8.2']];
   verdict(clean(p1) && mine.every((x) => x && x.mode === 'real' && x.present && x.tag === null), `L8.1 and L8.2 draw their real factories${clean(p1) ? '' : `: ${dirt(p1)}`}`);
   verdict(mine.every((x) => x.status === record(x.code).status && x.version === record(x.code).version), `both report the registry's status and version (${mine.map((x) => `${x.code} ${x.status} ${x.version}`).join(', ')})`);
-  verdict(first.drawables.r.length === 1 && first.drawables.h.length === 1, 'each is one mesh (one draw call)');
+  // ticket 38 (spec revision 3, D11): the reticle is one instanced mesh of four voxels; the halo one vector line (its cores and its halo)
+  verdict(first.drawables.r.length === 1 && first.drawables.h.length === 2 && first.drawables.h.some((d) => /:halo$/.test(d.name)),
+    'the reticle is one mesh (one draw call); the halo is one line object (cores and halo, two draw calls)');
   verdict(first.r && first.h && !first.r.visible && !first.h.visible, 'with no hover and no focus, neither shows');
 
   // 2. the reticle follows the pointer, kind by kind; hidden over nothing and off the panel

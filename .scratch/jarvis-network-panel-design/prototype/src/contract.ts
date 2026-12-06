@@ -211,6 +211,9 @@ export function motionSignature(group: THREE.Object3D): string {
     parts.push(`${object.uuid}:${object.visible}:${object.matrix.elements.join(',')}`);
     const drawn = object as THREE.Object3D & { material?: THREE.Material | THREE.Material[]; count?: number };
     if (typeof drawn.count === 'number') parts.push(`count=${drawn.count}`);
+    // a vector line (look.lines) animates through its per-segment styles: width, alpha, halo alpha (ticket 38)
+    const styles = (object as THREE.Object3D & { geometry?: THREE.BufferGeometry }).geometry?.getAttribute?.('instanceStyle');
+    if (styles) parts.push(`styles=${Array.from(styles.array as ArrayLike<number>).reduce((sum, v, i) => sum + v * ((i % 97) + 1), 0)}`);
     for (const material of [drawn.material ?? []].flat()) {
       const m = material as THREE.Material & { uniforms?: Record<string, { value: unknown }>; color?: unknown; emissive?: unknown };
       parts.push(`${m.uuid}:${m.opacity}:${m.visible}:${JSON.stringify(value(m.color))}:${JSON.stringify(value(m.emissive))}`);

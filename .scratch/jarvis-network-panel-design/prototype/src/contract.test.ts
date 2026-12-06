@@ -65,9 +65,11 @@ for (const record of builtAssets()) {
   if (record.animated) {
     test(`${record.id}: without reduced motion, it does move (so the reduced check measures something)`, () => {
       const handle = build(record);
-      handle.update(1 / 60, HIGH);
+      // in its first preview state, as its page opens: a relation drawn only under a focus moves only there (ticket 38)
+      const state: AssetState = { ...HIGH, ...record.states[0]!.state };
+      handle.update(1 / 60, state);
       const first = motionSignature(handle.group);
-      for (let frame = 0; frame < 120; frame += 1) handle.update(1 / 60, HIGH);
+      for (let frame = 0; frame < 120; frame += 1) handle.update(1 / 60, state);
       assert.notEqual(motionSignature(handle.group), first);
       handle.dispose();
     });

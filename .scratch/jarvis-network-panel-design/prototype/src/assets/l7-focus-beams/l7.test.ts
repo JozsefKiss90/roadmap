@@ -1,4 +1,4 @@
-// L7.1 to L7.3: the neighbourhood sets against the original prototype's, and the three factories.
+// L7.1 and L7.2: the neighbourhood sets against the original prototype's, and the two factories (v2, ticket 38).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -8,7 +8,7 @@ import { look } from '../../look/index.ts';
 import { metaContext, type MetaData } from '../../meta/context.ts';
 import { createToolStar } from '../l5-tool-star/factory.ts';
 import { MOCK_STARS, mockNodes } from '../l5-tool-star/demo.ts';
-import { createServeArcs, SERVE_ALPHA } from '../l7-serve-arcs/factory.ts';
+import { createServeArcs } from '../l7-serve-arcs/factory.ts';
 import { createFocusBeams } from './factory.ts';
 import { relatedTo } from './hood.ts';
 
@@ -69,48 +69,78 @@ function meshes(group: THREE.Object3D) {
   group.traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh); });
   return out;
 }
+const shown = (group: THREE.Object3D) => meshes(group).filter((m) => m.visible);
+/** Every segment's end points (a line's instanceStart and instanceEnd, its unused slots too) lie outside the reserved centre. */
 const outsideCentre = (mesh: THREE.Mesh) => {
-  const p = mesh.geometry.attributes.position!;
-  for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getZ(i)) < CENTRE_RADIUS_WORLD) return false;
+  const s = mesh.geometry.getAttribute('instanceStart') as THREE.InterleavedBufferAttribute;
+  const e = mesh.geometry.getAttribute('instanceEnd') as THREE.InterleavedBufferAttribute;
+  for (let i = 0; i < s.count; i++) {
+    if (Math.hypot(s.getX(i), s.getZ(i)) < CENTRE_RADIUS_WORLD || Math.hypot(e.getX(i), e.getZ(i)) < CENTRE_RADIUS_WORLD) return false;
+  }
   return true;
 };
-type Probe = Record<string, unknown> & { level: { one: number; near: number }; one: unknown[]; near: unknown[]; pulse: number; time: number };
+type Probe = Record<string, unknown> & {
+  level: { one: number; near: number }; width: { one: number; near: number }; dashed: { one: boolean; near: boolean };
+  one: unknown[]; near: unknown[]; pulse: number; time: number; grow: number; shown: { one: boolean; near: boolean };
+};
+const onRest = (dt: number, more: Record<string, unknown> = {}) => [dt, { reduced: true, tier: 'high' as const, ...more }] as const;
 
-test('focus beams: two meshes, one-hop brighter and wider than two-hop, pulses only with motion, nothing without focus', () => {
+test('focus beams (ticket 38): nothing at rest; under a focus its one-hop and two-hop pairs, apart without colour', () => {
   const h = createFocusBeams({ theme: 'dark', neighbourhood: ctx.neighbourhood, worldOf: ctx.worldOf, nodes }, look);
-  const [near, one] = meshes(h.group);
-  assert.equal(meshes(h.group).length, 2);
-  h.update(0, { reduced: false, tier: 'high' });
-  assert.ok(!one!.visible && !near!.visible);
-  h.update(0.1, { reduced: false, tier: 'high', focus: 'tool:gas-town' });
+  h.update(...onRest(0));
+  assert.deepEqual(shown(h.group), [], 'no relation line at rest');
+  h.update(...onRest(0.1, { focus: 'tool:gas-town' }));
   const p = h.group.userData.probe() as Probe;
   assert.deepEqual(p.one, original('tool:gas-town').one);
   assert.deepEqual(p.near, original('tool:gas-town').near);
-  assert.ok(p.level.one > 2 * p.level.near);
-  assert.ok(one!.visible && near!.visible && outsideCentre(one!) && outsideCentre(near!));
-  assert.ok(p.pulse > 0);
-  h.update(0.5, { reduced: true, tier: 'high', focus: 'tool:gas-town' });
-  const r = h.group.userData.probe() as Probe;
-  assert.equal(r.pulse, 0);
-  assert.equal(r.time, 0);
-  h.update(0, { reduced: true, tier: 'high', focus: 'T2' });
-  assert.ok(!one!.visible && !near!.visible);
+  assert.ok(p.shown.one && p.shown.near);
+  // one hop: cores and halo; two hops: cores only (no halo), dashed, narrower and dimmer
+  assert.equal(shown(h.group).length, 3);
+  assert.ok(p.width.one > p.width.near && p.level.one > 1.5 * p.level.near);
+  assert.ok(!p.dashed.one && p.dashed.near);
+  for (const m of shown(h.group)) assert.ok(outsideCentre(m), m.name);
+  h.update(...onRest(0, { focus: 'T2' }));
+  assert.deepEqual(shown(h.group), [], 'a tier focus draws none');
+  h.update(...onRest(0, { focus: null }));
+  assert.deepEqual(shown(h.group), []);
   h.dispose();
 });
 
-test('serve arcs: one mesh, an arc per serve edge of an implemented tool, dimmed under focus, no flow under reduced motion', () => {
-  const h = createServeArcs({ theme: 'dark', pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes }, look);
-  assert.equal(meshes(h.group).length, 1);
-  h.update(0, { reduced: true, tier: 'high' });
-  const rest = h.group.userData.probe() as { arcs: number; alpha: number; flow: number };
-  assert.equal(rest.arcs, ctx.serveEdges(nodes).length);
-  assert.ok(rest.arcs > 0 && outsideCentre(meshes(h.group)[0]!));
-  assert.equal(rest.alpha, SERVE_ALPHA.rest);
-  assert.equal(rest.flow, 0);
-  h.update(0, { reduced: true, tier: 'high', focus: 'N23' });
-  assert.equal((h.group.userData.probe() as { alpha: number }).alpha, SERVE_ALPHA.focus);
-  h.update(0, { reduced: true, tier: 'high', focus: null });
-  assert.equal((h.group.userData.probe() as { alpha: number }).alpha, SERVE_ALPHA.rest);
+test('focus beams: today\'s timing; pulses and a draw-out with motion, none under reduced motion', () => {
+  const h = createFocusBeams({ theme: 'dark', neighbourhood: ctx.neighbourhood, worldOf: ctx.worldOf, nodes }, look);
+  h.update(0, { reduced: false, tier: 'high' });
+  h.update(0.1, { reduced: false, tier: 'high', focus: 'tool:gas-town' });
+  const p = h.group.userData.probe() as Probe;
+  assert.ok(p.pulse > 0 && p.time > 0 && p.grow > 0 && p.grow < 1, `grow ${p.grow}`);
+  for (let i = 0; i < 40; i++) h.update(1 / 60, { reduced: false, tier: 'high', focus: 'tool:gas-town' });
+  assert.equal((h.group.userData.probe() as Probe).grow, 1, 'drawn out in under 0.7 s');
+  h.update(0.5, { reduced: true, tier: 'high', focus: 'N23' });
+  const r = h.group.userData.probe() as Probe;
+  assert.equal(r.pulse, 0);
+  assert.equal(r.time, 0);
+  assert.equal(r.grow, 1);
+  h.dispose();
+});
+
+test('serve arcs (ticket 38): none at rest; the hovered or focused element\'s own serve arcs, one line object', () => {
+  const clusterOf = (id: string) => data.tools.find((t) => t.id === id)?.cluster ?? null;
+  const h = createServeArcs({ theme: 'dark', pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes, clusterOf }, look);
+  const probe = () => h.group.userData.probe() as { arcs: number; pairs: [string, string][]; shown: boolean; flow: number };
+  const all = ctx.serveEdges(nodes);
+  h.update(...onRest(0));
+  assert.equal(probe().arcs, 0);
+  assert.deepEqual(shown(h.group), [], 'no relation line at rest');
+  h.update(...onRest(0, { hover: 'tool:gas-town' }));
+  assert.deepEqual(probe().pairs, all.filter(([t]) => t === 'tool:gas-town'));
+  assert.ok(probe().arcs > 0 && shown(h.group).length === 2 && shown(h.group).every(outsideCentre));
+  h.update(...onRest(0, { focus: 'N23' }));
+  assert.deepEqual(probe().pairs, all.filter(([, n]) => n === 'N23'));
+  const cluster = clusterOf(all[0]![0])!;
+  h.update(...onRest(0, { focus: cluster }));
+  assert.deepEqual(probe().pairs, all.filter(([t]) => clusterOf(t) === cluster));
+  h.update(...onRest(0, { focus: null, hover: null }));
+  assert.deepEqual(shown(h.group), []);
+  assert.equal(probe().flow, 0);
   h.dispose();
 });
 

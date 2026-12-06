@@ -88,7 +88,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   { code: 'L6.7', standIn: I.active, props: livenessProps('active') },
   { code: 'L6.8', standIn: I.idle, props: livenessProps('idle') },
   // L7 cross-references
-  { code: 'L7.1', standIn: I.serveArcs, props: (ctx) => ({ pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
+  { code: 'L7.1', standIn: I.serveArcs, props: (ctx) => ({ pairs: ctx.serveEdges, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', ''), clusterOf: (id: string) => ctx.data.tools.find((t) => t.id === id)?.cluster ?? null }) },
   { code: 'L7.2', standIn: I.focusBeams, props: (ctx) => ({ neighbourhood: ctx.neighbourhood, worldOf: ctx.worldOf, nodes: ctx.sceneNodes('mock', 'dim', '') }) },
   // L7.3 constellation-ribbons: removed (spec revision 3, D2 and R5; ticket 32)
   // L8 interaction overlays drawn in 3D
