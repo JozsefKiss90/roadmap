@@ -25,11 +25,17 @@
  *
  * Bloom: the front mesh is on the bloom layer as a PARTIAL member (userData.bloomSource): into the
  * bloom source it draws the facet edges of lit gems alone; faces and unlit gems draw black there.
+ * A hovered or focused edge feeds it at most states.bloomMost times the rest edge, so a hot gem
+ * keeps its facets and its outline under the bloom.
+ *
+ * On a small gem (the rest camera) the inner crown and pavilion edges are thinned to a share of
+ * their line, the outline (the girdle) and the table kept whole, so the faces show between them.
  *
  * States (unchanged, on both passes): hover brightens the gem and widens its edge lines; focus
  * brightens it further and sweeps a band of light across it (over TRACE_S seconds, instant under
- * reduced motion); a focus elsewhere dims it. A slow sparkle runs over a lit gem's facets (off under
- * reduced motion and on the low tier, which also drops the fill light).
+ * reduced motion); a focus elsewhere dims it, after the channel cap, so it shows 0.3 of its colour
+ * on screen. A slow sparkle runs over a lit gem's facets (off under reduced motion and on the low
+ * tier, which also drops the fill light).
  *
  * Every number is in src/look/assets/l4-cluster-cartouche.ts. Pick target: the front InstancedMesh,
  * `userData.ids[instanceId]` names the cluster; `userData.lit` lists the clusters drawn lit. Colours
@@ -43,7 +49,7 @@ import own from '../../look/assets/l4-cluster-cartouche.ts';
 import { facetEdgeGlsl, fresnelGlsl } from '../../look/glsl.ts';
 import { emissionOf } from '../../look/param.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
-import { gemGeometry, gemScale } from './gem.ts';
+import { GEM, gemGeometry, gemScale } from './gem.ts';
 import { cartoucheFlags, cartoucheSubject } from './lit.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -89,7 +95,10 @@ const DEFINES: Readonly<Record<string, string>> = {
   FACET_SHADE: f(P.facet.shade.value), FACET_KEY: f(P.facet.key.value), FACET_SKY: f(P.facet.sky.value),
   DIM: f(P.dim.value), CHANNEL_CAP: f(P.channelCap.value),
   HOVER_EDGE: f(P.states.hoverEdge.value), FOCUS_EDGE: f(P.states.focusEdge.value), HOVER_ALL: f(P.states.hoverAll.value), FOCUS_ALL: f(P.states.focusAll.value),
-  SWEEP: f(P.states.sweep.value), SWEEP_WIDTH: f(P.states.sweepWidth.value),
+  SWEEP: f(P.states.sweep.value), SWEEP_WIDTH: f(P.states.sweepWidth.value), BLOOM_MOST: f(P.states.bloomMost.value),
+  INNER_EDGE_SMALL: f(P.innerEdgeSmall.value), OUTLINE_BAND: f(P.outlineBand.value),
+  // the unit cut's outline (gem.ts): the girdle's octagon, its corners on radius 0.5, and the table's plane
+  GIRDLE_R: f(0.5), EIGHTH: f(Math.PI / GEM.sides), TABLE_Y: f(GEM.table.y),
 };
 
 const vertexShader = /* glsl */ `
@@ -205,31 +214,43 @@ const fragmentShader = /* glsl */ `
       float band = 1.0 - smoothstep(0.0, SWEEP_WIDTH, abs(vLocal.x - (uTrace * 1.4 - 0.7)));
       col += uFire * band * SWEEP;
     }
-    float dimmed = mix(1.0, DIM, dim);
-    col *= dimmed;
     // on screen a colour keeps its hue at its peak: its channels are held to the cap together, never
     // clipped one by one by the display (which would turn a rose glint magenta, then white)
     col /= max(1.0, max(col.r, max(col.g, col.b)) / CHANNEL_CAP);
+    // a focus elsewhere dims the gem, after the cap, so it really shows that share of its colour (D7.6)
+    float dimmed = mix(1.0, DIM, dim);
+    col *= dimmed;
 
     // facet edges: a line of constant width on screen, wider when hovered or focused
     float e = lookFacetEdge(vBary, mix(EDGE_PX, EDGE_HOT_PX, hot) * uPixelRatio, EDGE_FEATHER_PX);
     // how large the gem is on screen, measured on this facet: 0 where its facets are a few pixels, 1 where they have room
     float across = inversesqrt(max(length(cross(dFdx(vLocal), dFdy(vLocal))), 1e-12)) / uPixelRatio;
     float roomy = smoothstep(EDGE_THIN_AT_PX, EDGE_FULL_AT_PX, across);
-    // the edge's light: the gem's own edge colour at its emission, with the state's gains
-    vec3 edge = mix(uEdgeUnlit, uEdge, lit) * edgeEmit * (1.0 + HOVER_EDGE * hover + FOCUS_EDGE * focus) * gain * dimmed;
+    // the outline (the girdle band, and every edge on the girdle's octagon) and the table keep their
+    // full line; the inner crown and pavilion edges thin out on a small gem, so its faces show
+    float ring = GIRDLE_R * cos(EIGHTH) / cos(mod(atan(vLocal.z, vLocal.x), 2.0 * EIGHTH) - EIGHTH);
+    float outline = max(step(abs(vPart - 2.0), 0.5), max(step(ring - OUTLINE_BAND, length(vLocal.xz)), step(TABLE_Y - OUTLINE_BAND, vLocal.y)));
+    float share = mix(mix(INNER_EDGE_SMALL, 1.0, roomy), 1.0, outline);
+    // the edge's light at rest: the gem's own edge colour at its emission
+    vec3 rest = mix(uEdgeUnlit, uEdge, lit) * edgeEmit;
     #ifdef BACK_PASS
-      edge *= BACK_EDGE;
+      rest *= BACK_EDGE;
     #endif
-    // on screen the edge is that colour held to the cap, so it keeps its hue; what its emission has
-    // above the cap goes into the bloom and, where the gem is large enough for it, into the line's
-    // weight (its antialiased flanks fill up). A small gem keeps the bare line, and so its dark faces.
+    // and with the state's gains
+    float stateGain = (1.0 + HOVER_EDGE * hover + FOCUS_EDGE * focus) * gain;
+    vec3 edge = rest * stateGain;
+    // on screen the edge is that colour held to the cap, so it keeps its hue, then dimmed. What the
+    // REST emission has above the cap goes into the line's weight (its antialiased flanks fill up)
+    // where the gem is large enough for it; a small gem keeps the bare line, and so its dark faces.
+    // Hover and focus widen the line by its hot width alone, never by their gains as well.
     float over = max(1.0, max(edge.r, max(edge.g, edge.b)) / CHANNEL_CAP);
-    float cover = min(1.0, e * mix(1.0, over, roomy));
-    col = mix(col, edge / over, cover);
+    float overRest = max(1.0, max(rest.r, max(rest.g, rest.b)) / CHANNEL_CAP);
+    float cover = min(1.0, e * share * mix(1.0, overRest, roomy));
+    col = mix(col, edge / over * dimmed, cover);
     alpha = mix(alpha, EDGE_ALPHA, cover);
-    // the bloom source takes the facet edges of a lit gem at their full emission, and nothing else
-    col = mix(col, edge * (e * lit), uBloomOnly);
+    // the bloom source takes the facet edges of a lit gem, and nothing else: at the rest emission,
+    // a hovered or focused one at most BLOOM_MOST times it, dimmed, and thinned with the line
+    col = mix(col, rest * (min(stateGain, BLOOM_MOST) * dimmed * e * share * lit), uBloomOnly);
     gl_FragColor = vec4(col, alpha);
     #include <colorspace_fragment>
     #include <premultiplied_alpha_fragment>
@@ -369,6 +390,30 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     focusedMark: { role: 'edge, lit and focused', colour: own.colours.edgeLit, emission: edgeLit * focusGain, alpha: edgeAlpha },
     dimmedGemEdge: { role: 'edge, lit and dimmed', colour: own.colours.edgeLit, emission: edgeLit * P.dim.value, alpha: edgeAlpha },
   } satisfies Record<string, PeakSpec>;
+  // What the screen shows of each edge, as a multiple of its palette colour, before bloom: the
+  // shader holds an edge's brightest channel to the cap, so every emission above it shows at the
+  // cap (the D12 indices above are nominal, as the reference star's are); the dim factor applies
+  // after the cap. And what each puts into the bloom source.
+  const capped = (key: string, emission: number) => {
+    const c = look.colour(look.sceneTheme, key);
+    return Math.min(emission, P.channelCap.value / Math.max(c.r, c.g, c.b));
+  };
+  const bloomMost = P.states.bloomMost.value;
+  const onScreen = {
+    onScreenEdgeCap: P.channelCap.value,
+    onScreenLitEdge: capped(own.colours.edgeLit, edgeLit),
+    onScreenHoveredEdge: capped(own.colours.edgeLit, edgeLit * hoverGain),
+    onScreenFocusedEdge: capped(own.colours.edgeLit, edgeLit * focusGain),
+    onScreenDimmedEdge: capped(own.colours.edgeLit, edgeLit) * P.dim.value,
+    onScreenUnlitEdge: capped(own.colours.edgeUnlit, edgeUnlit),
+    onScreenDimmedUnlitEdge: capped(own.colours.edgeUnlit, edgeUnlit) * P.dim.value,
+    bloomLitEdge: edgeLit,
+    bloomHoveredEdge: edgeLit * Math.min(hoverGain, bloomMost),
+    bloomFocusedEdge: edgeLit * Math.min(focusGain, bloomMost),
+    bloomDimmedEdge: edgeLit * P.dim.value,
+    bloomMost,
+    innerEdgeSmall: P.innerEdgeSmall.value,
+  };
   look.report.attach(group, (): LookAuthor => ({
     family: 'M04',
     theme: painted,
@@ -394,6 +439,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       anyLit: shown.lit,
       anyHover: shown.hover,
       anyFocus: shown.focus,
+      ...onScreen,
     },
     passes: {
       [mesh.name]: { opacity: P.alpha.front.value, lineWidthPx: P.edgeWidthPx.value },

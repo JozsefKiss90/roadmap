@@ -22,10 +22,10 @@ export default defineAssetLook({
   },
   params: {
     /** D6 M04: the face's alpha in each pass; a facet edge is opaque. */
-    alpha: { front: p(0.62, 0.5, 0.8), back: p(0.4, 0.2, 0.5), edge: p(1) },
+    alpha: { front: p(0.62, 0.5, 0.8), back: p(0.3, 0.2, 0.5), edge: p(1) },
     emission: {
-      /** D7.5: the light a lit face gives off, and an unlit one. Low: the face is dark glass, the edge carries the light. */
-      faceLit: emit('faint', p(0.32, 0.3, 1.0)),
+      /** D7.5: the light a lit face gives off, and an unlit one. At the bottom of the range: the face is dark glass, the edge carries the light. */
+      faceLit: emit('faint', p(0.3, 0.3, 1.0)),
       faceUnlit: emit('faint', p(0.15)),
       /**
        * D7.4, D12 rank 3: the lit edge, near the top of M04's range: its index is 0.58 (D12 asks
@@ -35,7 +35,7 @@ export default defineAssetLook({
       edgeUnlit: emit('glow', p(0.35)),
     },
     /** D6 M04: the rim's Fresnel term. */
-    fresnel: { strength: p(0.6, 0.3, 0.9), power: p(2.5, 1.5, 4) },
+    fresnel: { strength: p(0.6, 0.3, 0.9), power: p(3.0, 1.5, 4) },
     /** D7.1: the back pass draws its facet edges at this share of the front's. */
     backEdge: p(0.3, 0.25, 0.6),
     /** D7.2: face colour is mix(interior, faceTint, faceMix + faceMixFresnel · fresnel). */
@@ -46,16 +46,26 @@ export default defineAssetLook({
      * glass seen against the void, not a lamp: its colour is the stone's own, held well under the
      * palette's, and the emission above is added to it.
      */
-    body: { front: p(0.27), back: p(0.26) },
+    body: { front: p(0.18), back: p(0.26) },
     /**
      * D7.2: the facet edge's width in CSS px, constant on screen; and its width when hovered or
-     * focused. Toward the fine end of the range: at the rest camera a gem is some 35 px across and
-     * its 49 facets a few px each, and a wider line leaves no face between the edges.
+     * focused. At the fine end of the range: at the rest camera a gem is some 30 px across and its
+     * 49 facets a few px each, and a wider line leaves no face between the edges. Hover and focus
+     * show through the wider line and the brighter face; their gains no longer widen it further.
      */
-    edgeWidthPx: p(0.7, 0.6, 1.4),
-    edgeWidthHotPx: p(1.1, 0.6, 1.4),
-    /** The antialiasing feather beyond the edge's core, in px. */
-    edgeFeatherPx: p(0.75),
+    edgeWidthPx: p(0.6, 0.6, 1.4),
+    edgeWidthHotPx: p(1.0, 0.6, 1.4),
+    /** The antialiasing feather beyond the edge's core, in framebuffer px. */
+    edgeFeatherPx: p(0.5),
+    /**
+     * On a small gem the inner facet edges (crown and pavilion) are drawn at this share of their
+     * coverage, rising to all of it as the gem gets room (edgeThinAtPx to edgeFullAtPx): the outline
+     * (the girdle) and the table keep full strength, and the crown keeps faces between its lines.
+     * The bloom source takes the same share, so a small gem puts less into the bloom.
+     */
+    innerEdgeSmall: p(0.4),
+    /** How near the girdle's outline or the table's plane (in the unit cut) an edge counts as theirs. */
+    outlineBand: p(0.03),
     /**
      * The edge's emission above what the screen can show widens the line (its antialiased flanks
      * fill up), which a small gem has no room for: its facets would fill up with edge. So the
@@ -74,19 +84,26 @@ export default defineAssetLook({
     heart: p(1.6),
     /** v2's hard specular glints (key, and the fill on the high tier), which `glint` scales after the D7.3 cap; and an unlit gem's share of them. */
     specular: { key: g(2.2), keyPower: g(140), fill: g(0.9), fillPower: g(70), cap: p(1), unlit: p(0.35) },
-    /** How far a facet's own shade (gem.ts aShade) and the key light move its level about 1. */
-    facet: { shade: p(0.8), key: p(0.35), sky: p(0.2) },
+    /** How far a facet's own shade (gem.ts aShade) and the key light move its level about 1: enough that neighbouring facets differ. */
+    facet: { shade: p(1.0), key: p(0.35), sky: p(0.2) },
     /**
      * No channel of the gem's own image leaves the shader above this: a brighter colour is scaled
-     * down as a whole, so it keeps its hue (D7: a rose gem has rose edges, never white). The edge's
-     * emission above it still feeds the bloom source, and the antialiased line's weight.
+     * down as a whole, so it keeps its hue (D7: a rose gem has rose edges, never white). The rest
+     * edge's emission above it still feeds the bloom source, and the antialiased line's weight on a
+     * gem with room for it. The dim factor applies AFTER this cap, so a dimmed gem really shows 0.3
+     * of its undimmed colour on screen (D7.6).
      */
     channelCap: p(1),
     /** D7.6: the focus sweep's trace in seconds and the dim factor, both kept, on both passes. */
     focusTrace: g(0.9),
     dim: g(0.3),
-    /** v2's state gains, kept: the edge's and the whole gem's, hovered and focused; the sweep's strength and half-width. */
-    states: { hoverEdge: g(0.5), focusEdge: g(0.6), hoverAll: g(0.35), focusAll: g(0.3), sweep: g(0.7), sweepWidth: g(0.14) },
+    /**
+     * v2's state gains, kept: the edge's and the whole gem's, hovered and focused; the sweep's
+     * strength and half-width. `bloomMost` holds what a hovered or focused edge puts into the bloom
+     * source to this many times the rest edge's: the gains show on screen (the wider line, the
+     * brighter faces) but no longer swell the bloom into a blob over the gem.
+     */
+    states: { hoverEdge: g(0.5), focusEdge: g(0.6), hoverAll: g(0.35), focusAll: g(0.3), sweep: g(0.7), sweepWidth: g(0.14), bloomMost: p(1.2) },
     /** D7.1, D7.2: back = the gem's order, front = that + 1. */
     renderOrder: { back: p(0), front: p(1) },
   },

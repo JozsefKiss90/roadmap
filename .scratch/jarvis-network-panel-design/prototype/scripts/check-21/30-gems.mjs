@@ -13,13 +13,22 @@
  *               chroma at least 0.8 times the face's; the old pale edge and near-white glint are no
  *               role of the gem. In the light theme the gem's colours are the dark ones (D11).
  *   luminance   the lit edge's D12 index is inside its row's range; the focused edge is inside the
- *               focused mark's; lit to unlit edge (the same product for both) is at least 2.5; a
- *               dimmed edge is the lit one times 0.3. Drawn alone and read back, nothing of the gem
- *               is brighter on screen than its own edge colour: no channel clips toward white.
+ *               focused mark's; lit to unlit edge (the same product for both) is at least 2.5. Drawn
+ *               alone and read back, nothing of the gem is brighter on screen than its own edge
+ *               colour: no channel clips toward white. The indices are nominal (emission x alpha x
+ *               lightness): the shader holds an edge to its colour's cap on screen, so the report
+ *               also gives what the screen shows of each edge (the onScreen* facts), checked here.
+ *   dim         MEASURED (D7.6: dim x 0.3 on both passes): with a star of an unlit cluster focused,
+ *               every lit gem is dimmed and no gem is focused; the gem drawn alone and read back is
+ *               then 0.3 times its rest peak (the dimmed lit edge), still above an undimmed unlit edge.
  *   bloom       the front pass is a 'partial' member of the bloom layer (its lit edges alone, by
  *               userData.bloomSource), the back pass 'none'; the composer's member list agrees.
- *               What the bloom source then draws is the factory's Node test (cartouche.test.ts):
- *               the hook has no read of the bloom source's pixels.
+ *               MEASURED: the test build is opened with every write of the gem's uBloomOnly uniform
+ *               forced to 1 (an init script on the WebGL context), so the gem draws on screen what it
+ *               draws into the bloom source. With no gem lit (state=day1) it draws nothing; with gems
+ *               lit (the mock state) it covers well under half of what it covers drawn normally: the
+ *               faces and the unlit gems are masked, the lit edges alone remain. A hovered or focused
+ *               edge puts at most states.bloomMost times the rest edge into the bloom (report facts).
  *   kept        the glint's period (9 s), the focus sweep (0.9 s) and the dim factor (0.3) are
  *               today's; the glint's amplitude is at most half of v2's.
  *   sorting     D7.7's premise, measured: with the camera dragged to each polar limit (0.18 and
@@ -45,8 +54,9 @@ import mock from '../../src/data/mock.json' with { type: 'json' };
 import { gemGeometry, gemScale } from '../../src/assets/l4-cluster-cartouche/gem.ts';
 import { clusterCartouches, galaxyLayout } from '../../src/layout/index.ts';
 import { hueDistance, luminance, oklch, PALETTE } from '../../src/look/index.ts';
+import { pathToFileURL } from 'node:url';
 import { luminanceLimits, withinLuminance } from '../../src/look/report.ts';
-import { prototypeDir } from '../page.mjs';
+import { builtPathOf, prototypeDir, viewportOf } from '../page.mjs';
 
 export const title = 'D7 gems: L4.1 holographic obsidian in two passes, and the L5.3 icon that inherits it';
 
@@ -99,8 +109,45 @@ function separation(/** @type {number[][]} */ a, /** @type {number[][]} */ b) {
   return best;
 }
 
-/** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function gems({ visit, verdict, frame, baseline }) {
+/**
+ * The gem drawn alone and read back (measure('L4.1')) on the test build, with every write of its
+ * uBloomOnly uniform forced to 1 when `force` is set: what it then draws is its bloom source.
+ * @param {import('playwright').Browser} browser @param {string} fragment @param {boolean} force
+ */
+async function measureGem(browser, fragment, force) {
+  const context = await browser.newContext({ viewport: viewportOf('meta.approve-test', 1440, 900), deviceScaleFactor: 1, offline: true, reducedMotion: 'reduce' });
+  try {
+    await context.addInitScript((on) => {
+      const tagged = new WeakSet();
+      let forced = 0;
+      for (const C of [WebGL2RenderingContext, WebGLRenderingContext]) {
+        const get = C.prototype.getUniformLocation;
+        C.prototype.getUniformLocation = function (program, name) { const at = get.call(this, program, name); if (at && name === 'uBloomOnly') tagged.add(at); return at; };
+        const set = C.prototype.uniform1f;
+        C.prototype.uniform1f = function (at, v) { if (on && at && tagged.has(at)) { forced += 1; return set.call(this, at, 1); } return set.call(this, at, v); };
+      }
+      Object.defineProperty(window, '__gemBloomForced', { value: () => forced });
+    }, force);
+    const page = await context.newPage();
+    /** @type {string[]} */
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const url = new URL(pathToFileURL(builtPathOf('meta.approve-test')).href);
+    url.hash = fragment;
+    await page.goto(url.href);
+    await page.waitForSelector('html[data-ready="true"]', { state: 'attached', timeout: 30_000 });
+    await page.waitForFunction(() => window.metaPanel.atRest(), null, { timeout: 30_000 });
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => ({ measure: window.metaPanel.measure('L4.1'), lit: window.metaPanel.lit('L4.1').length, forced: /** @type {any} */ (window).__gemBloomForced() }));
+    return { ...seen, errors };
+  } finally {
+    await context.close();
+  }
+}
+
+/** @param {{ browser: import('playwright').Browser, visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
+export default async function gems({ browser, visit, verdict, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   const gemsAt = gemPoints();
 
@@ -182,16 +229,46 @@ export default async function gems({ visit, verdict, frame, baseline }) {
   verdict(ratio >= LIT_TO_UNLIT, `lit to unlit edge: ${fixed(S.litGemEdge.index, 3)} to ${fixed(S.unlitGemEdge.index, 3)}, ${fixed(ratio)} to 1 (at least ${LIT_TO_UNLIT})`);
   verdict(withinLuminance('focusedMark', S.focusedMark.index) && S.hoveredGemEdge.index > S.litGemEdge.index && S.focusedMark.index >= S.hoveredGemEdge.index,
     `rest < hover <= focus: ${fixed(S.litGemEdge.index, 3)}, ${fixed(S.hoveredGemEdge.index, 3)}, ${fixed(S.focusedMark.index, 3)}; the focused edge is inside the focused mark's D12 range`);
-  verdict(Math.abs(S.dimmedGemEdge.index / S.litGemEdge.index - 0.3) < 1e-9 && look.facts.dim === 0.3, `a dimmed gem is the lit one times ${look.facts.dim} (kept)`);
+  const F = look.facts;
+  verdict(F.onScreenEdgeCap === 1 && F.onScreenLitEdge <= F.onScreenEdgeCap && F.onScreenHoveredEdge <= F.onScreenEdgeCap && F.onScreenFocusedEdge <= F.onScreenEdgeCap
+    && Math.abs(F.onScreenDimmedEdge - F.onScreenLitEdge * F.dim) < 1e-9 && F.onScreenUnlitEdge < F.onScreenLitEdge && F.onScreenDimmedEdge > F.onScreenDimmedUnlitEdge,
+  `on screen (before bloom) each edge is a multiple of its colour held to the cap ${F.onScreenEdgeCap}: lit ${fixed(F.onScreenLitEdge)}, hovered ${fixed(F.onScreenHoveredEdge)}, focused ${fixed(F.onScreenFocusedEdge)}, dimmed ${fixed(F.onScreenDimmedEdge)} (the lit one times ${F.dim}, after the cap), unlit ${fixed(F.onScreenUnlitEdge)}, dimmed unlit ${fixed(F.onScreenDimmedUnlitEdge, 3)}`);
   const edgeLuminance = luminance(C.edgeLit);
   verdict(measure.path === 'composer' && measure.max > 0 && measure.max <= edgeLuminance * 1.02,
     `drawn alone and read back, the gem's brightest pixel has luminance ${fixed(measure.max, 3)}: at most its own edge colour's ${fixed(edgeLuminance, 3)}, so nothing clips toward white`);
+
+  // ---------- dim, measured: every lit gem dimmed, no gem focused ----------
+  const data = /** @type {any} */ (mock);
+  const awayTool = data.tools.find((/** @type {any} */ t) => !seen.lit.includes(t.cluster));
+  /** @type {any} */
+  let dimmed = null;
+  const dimVisit = await visit('meta.approve-test', `${fragment}${fragment ? '&' : ''}focus=${encodeURIComponent(awayTool.id)}`, async (/** @type {import('playwright').Page} */ page) => {
+    await frame(page);
+    dimmed = await page.evaluate(() => ({ measure: window.metaPanel.measure('L4.1'), lit: window.metaPanel.lit('L4.1').length }));
+  });
+  const dimShare = dimmed ? dimmed.measure.max / measure.max : NaN;
+  const unlitOnScreen = luminance(C.edgeUnlit) * F.onScreenUnlitEdge;
+  verdict(dimVisit.clean && !!dimmed && dimmed.lit === seen.lit.length && Math.abs(dimShare - F.dim) <= 0.03 && dimmed.measure.max > unlitOnScreen,
+    `dim, measured: with ${awayTool?.id} focused (a star of the unlit cluster ${awayTool?.cluster}, so all ${dimmed?.lit} lit gems are dimmed and none is focused) the gem's brightest pixel is ${fixed(dimmed?.measure?.max, 4)}, ${fixed(dimShare, 3)} times its rest peak ${fixed(measure.max, 4)} (D7.6: ${F.dim}, within 0.03), still above an undimmed unlit edge (${fixed(unlitOnScreen, 4)})${dimVisit.clean ? '' : `: ${dimVisit.dirt}`}`);
 
   // ---------- bloom ----------
   verdict(front.bloom === 'partial' && back.bloom === 'none' && frontMat.onBloomLayer && frontMat.hasBloomSource && !backMat.onBloomLayer && !backMat.hasBloomSource,
     `bloom: the front pass is '${front.bloom}' (on the bloom layer with a bloomSource switch), the back pass '${back.bloom}'`);
   verdict(members.length === 1 && members[0].code === 'L4.1' && members[0].partial === true && members[0].pass !== 'back',
     `the composer's bloom layer holds one object of the gems, a partial member: ${members.map((/** @type {any} */ m) => `${m.code} ${m.name} partial ${m.partial}`).join('; ')}`);
+
+  const darkFragment = /theme=/.test(fragment) ? fragment.replace(/theme=\w+/, 'theme=dark') : `${fragment}${fragment ? '&' : ''}theme=dark`;
+  const inState = (/** @type {string} */ name) => (/state=/.test(darkFragment) ? darkFragment.replace(/state=\w+/, `state=${name}`) : `${darkFragment}&state=${name}`);
+  const plain = await measureGem(browser, inState('mock'), false);
+  const source = await measureGem(browser, inState('mock'), true);
+  const none = await measureGem(browser, inState('day1'), true);
+  const bloomErrors = [...plain.errors, ...source.errors, ...none.errors];
+  verdict(bloomErrors.length === 0 && source.forced > 0 && none.forced > 0 && none.lit === 0 && none.measure.max === 0 && none.measure.coverage === 0,
+    `the bloom source, measured (uBloomOnly forced to 1 on the GPU, ${none.forced} write(s)): with no gem lit (state=day1) the gem draws nothing into it, max ${none.measure.max}, coverage ${none.measure.coverage}: unlit gems and every face are masked${bloomErrors.length ? `: ${bloomErrors.join(' | ').slice(0, 200)}` : ''}`);
+  verdict(source.lit > 0 && plain.lit === source.lit && source.measure.coverage > 0 && source.measure.coverage < 0.5 * plain.measure.coverage,
+    `with ${source.lit} gems lit (the mock state) the bloom source covers ${fixed(source.measure.coverage * 100, 2)}% of the canvas against ${fixed(plain.measure.coverage * 100, 2)}% for the gem drawn normally (under half): the lit facet edges alone`);
+  verdict(F.bloomLitEdge > 0 && F.bloomHoveredEdge <= F.bloomMost * F.bloomLitEdge + 1e-9 && F.bloomFocusedEdge <= F.bloomMost * F.bloomLitEdge + 1e-9 && Math.abs(F.bloomDimmedEdge - F.dim * F.bloomLitEdge) < 1e-9,
+    `what an edge puts into the bloom: lit ${fixed(F.bloomLitEdge)}, hovered ${fixed(F.bloomHoveredEdge)}, focused ${fixed(F.bloomFocusedEdge)} (at most ${F.bloomMost} times the lit one, so a hot gem keeps its facets under the bloom), dimmed ${fixed(F.bloomDimmedEdge)}`);
 
   // ---------- what is kept ----------
   verdict(look.facts.glintPeriodS === 9 && look.facts.focusTraceS === 0.9 && look.facts.glintShare <= 0.5 && look.facts.glintShare >= 0.3 && look.facts.specularCap <= 1,
