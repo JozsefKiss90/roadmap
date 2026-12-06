@@ -3,9 +3,10 @@
  * factory (src/assets/l6-liveness/factory.ts) draws the ring with these.
  *
  * What the redesign moves: the ring's emission at rest rises to the D12 index (rank 2), the running
- * head's gain comes down so the head peaks near where today's does, and the tube falls off toward its
- * silhouette so it reads as a line with a core. The tilt, the tube, the precession and its 2 s
- * period are what they were.
+ * head's gain comes down so the head peaks no higher than today's does. The tube is flat, as today
+ * (no Fresnel term: D6 gives M05 only an edge-on boost of 0 to 0.5, and a boost would lift the ring
+ * above its D12 range at the silhouette). The tilt, the tube, the precession and its 2 s period are
+ * what they were.
  */
 import { defineAssetLook } from '../materials.ts';
 import { emit, g, p, tuned } from '../param.ts';
@@ -21,13 +22,14 @@ export default defineAssetLook({
      * an index of 0.72. D12 "Active ring" 0.95 to 1.2: a scale of 0.992 to 1.252; 1.1 gives 1.05.
      */
     rest: emit('neon', p(1.1, 0.992, 1.252)),
-    /** The running head adds this times its trail (0 to 1) to the scale: 1.1 today (a head of neon × 1.85). Amplitude only. */
-    head: tuned(1.1, 0.75, 0.5, 1.1),
+    /**
+     * The running head multiplies the rest scale by 1 + this × its trail (0 to 1). Today the head is
+     * neon × (0.75 + 1.1) = 1.85. 0.68 keeps the crest at neon × 1.1 × 1.68 = 1.848, no higher than
+     * today's (index 1.77, above every D12 range: a motion peak, reported for the panel balance). Amplitude only.
+     */
+    head: tuned(1.1, 0.68, 0.5, 1.1),
     /** How fast the trail falls behind the head: the exponent. Today's. */
     trail: g(6),
-    /** How far the tube's alpha falls toward its silhouette away from the head (0 is today's flat tube; the head keeps the whole tube), and the falloff's exponent. This piece's own. */
-    rimFade: tuned(0, 0.7, 0, 0.8),
-    rimPower: p(1.5, 1, 3),
     /** The precession's period in seconds (LIVE_FORM). Today's. */
     period: g(2),
     /** The ring's lean from the vertical, in radians, and its tube's radius over the ring's. The geometry: today's. */
@@ -40,6 +42,6 @@ export default defineAssetLook({
     bloom: 'all',
   },
   notes: [
-    'D12 index at rest: 1.05 (range 0.95 to 1.2). In motion the head peaks at neon × 1.93 (rest × 1.75); today\'s head is neon × 1.85.',
+    'D12 index at rest: 1.05 (range 0.95 to 1.2). In motion the head peaks at neon × 1.848 (rest × 1.68), index 1.77; today\'s head is neon × 1.85.',
   ],
 });

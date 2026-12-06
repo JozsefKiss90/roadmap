@@ -23,7 +23,7 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import { polar, STAR_Y, type Vec3 } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import { ignition, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { emissionOf, facetEdgeGlsl } from '../../look/index.ts';
+import { emissionOf, facetEdgeGlsl, valueOf } from '../../look/index.ts';
 import type { LookAuthor, PeakSpec } from '../../look/index.ts';
 import own from '../../look/assets/l5-free-note.ts';
 import { billboardGlsl, facetedGeometry } from '../l5-need-glyph/facets.ts';
@@ -67,9 +67,13 @@ const fragment = /* glsl */ `
   uniform float uEdgeEmit;   // the edge's emission
   uniform float uHighlight;  // the edge's lift when hovered, focused or legend-lit
   uniform float uSheen;      // the sheen's amplitude
-  uniform vec3 uSheet;       // the papyrus: base, shaded share, lift when highlighted
+  uniform float uSheetBase;  // the papyrus: base, shaded share, lift when highlighted
+  uniform float uSheetShade;
+  uniform float uSheetHighlight;
   uniform float uRoller;
-  uniform vec2 uEdgePx;      // the facet edge: core width and feather, in framebuffer pixels
+  uniform float uEdgeWidthPx;   // the facet edge: core width and feather, in CSS pixels
+  uniform float uEdgeFeatherPx;
+  uniform float uPixelRatio;    // framebuffer pixels per CSS pixel
   uniform float uTime;
   uniform float uDetail;
   varying vec3 vBary;
@@ -82,9 +86,9 @@ const fragment = /* glsl */ `
     float level = vForm.x * (1.0 + uHighlight * vForm.z);
     // a slow sheen along the edges, as if the papyrus caught the light as it bobs
     float sheen = 1.0 + uSheen * sin(uTime * 1.3 + vBary.x * 3.0) * uDetail;
-    vec3 body = vPart > 0.5 ? uEdge * uRoller * shade : uPapyrus * (uSheet.x + uSheet.y * shade) * (1.0 + uSheet.z * vForm.z);
+    vec3 body = vPart > 0.5 ? uEdge * uRoller * shade : uPapyrus * (uSheetBase + uSheetShade * shade) * (1.0 + uSheetHighlight * vForm.z);
     level *= sheen;
-    vec3 col = mix(body, uEdge * uEdgeEmit * level, lookFacetEdge(vBary, uEdgePx.x, uEdgePx.y));
+    vec3 col = mix(body, uEdge * uEdgeEmit * level, lookFacetEdge(vBary, uEdgeWidthPx * uPixelRatio, uEdgeFeatherPx * uPixelRatio));
     gl_FragColor = vec4(col, vForm.y);
     #include <colorspace_fragment>
   }
@@ -114,8 +118,8 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   const uniforms = {
     uPapyrus: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() },
     uEdgeEmit: { value: emissionOf(L.edge) }, uHighlight: { value: L.highlight.value }, uSheen: { value: L.sheen.value * L.sheenScale.value },
-    uSheet: { value: new THREE.Vector3(L.sheetBase.value, L.sheetShade.value, L.sheetHighlight.value) }, uRoller: { value: L.roller.value },
-    uEdgePx: { value: new THREE.Vector2(L.edgeWidthPx.value, L.edgeFeatherPx.value) },
+    uSheetBase: { value: L.sheetBase.value }, uSheetShade: { value: L.sheetShade.value }, uSheetHighlight: { value: L.sheetHighlight.value }, uRoller: { value: L.roller.value },
+    uEdgeWidthPx: { value: valueOf(L.edgeWidthPx) }, uEdgeFeatherPx: { value: valueOf(L.edgeFeatherPx) }, uPixelRatio: { value: 1 },
     uTime: { value: 0 }, uDetail: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
@@ -131,7 +135,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   mesh.layers.enable(look.layers.bloom);
   // the edge keeps its width in CSS pixels: the shader measures in framebuffer pixels
   mesh.onBeforeRender = (renderer) => {
-    uniforms.uEdgePx.value.set(L.edgeWidthPx.value, L.edgeFeatherPx.value).multiplyScalar(renderer.getPixelRatio());
+    uniforms.uPixelRatio.value = renderer.getPixelRatio();
   };
   group.add(mesh);
 
@@ -193,7 +197,7 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
   });
 
   // The look report (spec D12): the facet edge is the scroll's brightest mark.
-  const edgePeak = (lift = 0): PeakSpec => ({ role: 'edge', colour: own.colours.edge, emission: emissionOf(L.edge) * (1 + lift), alpha: 1 });
+  const edgePeak = (lift = 0): PeakSpec => ({ role: 'edge', colour: own.colours.edge, emission: uniforms.uEdgeEmit.value * (1 + lift), alpha: 1 });
   look.report.attach(group, (): LookAuthor => ({
     family: 'M05',
     theme: painted,
@@ -201,13 +205,13 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
     peak: edgePeak(),
     states: { note: edgePeak() },
     facts: {
-      edgeWidthPx: L.edgeWidthPx.value,
-      sheen: L.sheen.value * L.sheenScale.value,
-      highlighted: look.index(edgePeak(L.highlight.value)),
+      edgeWidthPx: uniforms.uEdgeWidthPx.value,
+      sheen: uniforms.uSheen.value,
+      highlighted: look.index(edgePeak(uniforms.uHighlight.value)),
       // the sheet at its brightest (lit face-on), as a share of the reference
       sheet: look.index({ colour: own.colours.sheet, emission: L.sheetBase.value + L.sheetShade.value, alpha: 1 }),
     },
-    passes: { 'free-note:notes': { lineWidthPx: L.edgeWidthPx.value } },
+    passes: { 'free-note:notes': { lineWidthPx: uniforms.uEdgeWidthPx.value } },
   }));
 
   return {

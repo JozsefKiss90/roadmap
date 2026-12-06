@@ -5,7 +5,9 @@
  * What the redesign moves: the brackets' emission at rest rises to the D12 index (rank 2, above the
  * implemented star), the pulse's amplitude narrows so its peak stays where today's is, and the edge
  * is sharpened: a crisp contour of a fixed width on screen round each bracket, over a fill that is
- * part see-through. Arm, width, the outward spring and the 1.2 s period are what they were.
+ * part see-through. On screen the colour is scaled so its largest channel is 1 (it stays the
+ * attention pink-red instead of clipping toward magenta); the bloom source takes the whole emission.
+ * Arm, width, the outward spring and the 1.2 s period are what they were.
  */
 import { defineAssetLook } from '../materials.ts';
 import { emit, g, p, tuned } from '../param.ts';
@@ -28,8 +30,11 @@ export default defineAssetLook({
     /** The crisp contour round each bracket: its core width from the bracket's edge inward, and its falloff, in CSS px. This piece's own. */
     contourPx: p(1.0, 1.0, 2.0),
     contourFeatherPx: p(0.75, 0.5, 1.5),
-    /** The alpha of the bracket's face inside its contour (1 today: a flat slab). This piece's own. */
-    fill: tuned(1, 0.42, 0.25, 1),
+    /**
+     * The alpha of the bracket's face inside its contour (1 today: a flat slab). This piece's own.
+     * 0.65: at 0.42 a bracket lying over a neighbouring star let the star through and read near-white.
+     */
+    fill: tuned(1, 0.65, 0.25, 1),
     /** The outward spring on each beat, as a share of the size. Today's. */
     grow: g(0.16),
     /** The pulse's period in seconds (LIVE_FORM). Today's. */

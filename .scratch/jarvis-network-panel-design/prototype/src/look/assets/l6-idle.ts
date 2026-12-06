@@ -4,8 +4,8 @@
  *
  * What the redesign may move: the halo's alpha only (D14: 0.7 k → 0.55 k, in 0.4 to 0.7). It is kept
  * at 0.7, the top of that range: D12 asks the halo for more light than 0.7 gives, and at the panel's
- * scale the halo is already hard to see behind its star. It stays a
- * soft additive disc at the glow level, breathing over 6 s.
+ * scale the halo is already hard to see behind its star. Its falloff is softened so more of its light
+ * lies outside the star. It stays a soft additive disc at the glow level, breathing over 6 s.
  */
 import { defineAssetLook } from '../materials.ts';
 import { emit, g, tuned } from '../param.ts';
@@ -25,8 +25,13 @@ export default defineAssetLook({
     /** k in motion: low + gain × beat, beat 0 to 1 (0.55 to 1). Today's. */
     breathLow: g(0.55),
     breathGain: g(0.45),
-    /** The disc's falloff from its centre: (1 − d) to this power. Today's. */
-    falloff: g(1.6),
+    /**
+     * The disc's falloff from its centre: (1 − d) to this power. 1.6 today. 0.9 puts more of the light
+     * in the outer half of the disc, outside the star's silhouette and its bloom core, so the halo is
+     * seen round its star at the panel's scale; the centre (the D12 peak) and the size are unchanged.
+     * This piece's own range (the spec gives none): 0.8 to 1.6.
+     */
+    falloff: tuned(1.6, 0.9, 0.8, 1.6),
     /** The swell with the breath, as a share of the size. Today's. */
     grow: g(0.12),
     /** The breath's period in seconds (LIVE_FORM). Today's. */
