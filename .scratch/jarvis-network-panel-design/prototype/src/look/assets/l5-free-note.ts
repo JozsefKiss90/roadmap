@@ -38,6 +38,8 @@ export default defineAssetLook({
     sheetHighlight: g(0.3),
     /** The rollers: the edge colour times this. Today's. */
     roller: g(0.3),
+    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the scroll is lit as today; a boost would lift its rim above the note's D12 range. */
+    edgeOnBoost: p(0, 0, 0.5),
     /** The bob (form.ts BOB, BOB_PERIOD): unchanged, D14. */
     bob: g(0.03),
     bobPeriod: g(3.2),

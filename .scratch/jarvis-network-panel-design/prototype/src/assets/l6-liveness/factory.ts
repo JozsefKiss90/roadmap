@@ -26,10 +26,10 @@
  * entry draws every mark as it is. `probe().legend` reports the last frame's reading.
  *
  * The cyberspace redesign (v2, spec D12 and D14, family M05): each mark's emission and alpha at its
- * D12 index, the brackets with a crisp contour of a fixed width on screen over a part see-through
- * face and scaled on screen so their largest channel is 1 (they keep the attention hue; the bloom
- * source takes their whole emission, screen-clamp.ts), the ring a flat tube as today, the halo's
- * light spread further out from its centre. Forms, sizes, periods and the gate are as they were.
+ * D12 index, the brackets with a crisp contour of a fixed width on screen over a nearly solid face,
+ * their colour kept to the attention hue above 1 on screen (keep-hue.ts: the excess lifts it toward a
+ * lighter tint, so the pulse still shows) while the bloom source takes no more than today's emission, the
+ * ring a flat tube as today, the halo's light spread further out from its centre with no rim. Forms, sizes, periods and the gate are as they were.
  * Every number of the look is in src/look/assets/l6-in-attention.ts, l6-active.ts and l6-idle.ts, and
  * each is a scalar uniform of its overlay; `probe().look` reports the marks from those uniforms.
  */
@@ -43,7 +43,7 @@ import type { LookAuthor, PaletteName, PassOverride, PeakSpec } from '../../look
 import attentionLook from '../../look/assets/l6-in-attention.ts';
 import activeLook from '../../look/assets/l6-active.ts';
 import idleLook from '../../look/assets/l6-idle.ts';
-import { screenClampFor, screenClampGlsl } from './screen-clamp.ts';
+import { keepHueFor, keepHueGlsl } from './keep-hue.ts';
 import { createToolStar, DIM_S, ease, UNRELATED } from '../l5-tool-star/factory.ts';
 import { STAR_RADIUS, starHeight, type StarStatus } from '../l5-tool-star/form.ts';
 
@@ -192,10 +192,13 @@ const bracketFragment = /* glsl */ `
   uniform float uContourFeatherPx;
   uniform float uPixelRatio;       // framebuffer pixels per CSS pixel
   uniform float uFill;             // the face's alpha inside the contour
-  uniform float uScreenClamp;      // 1 on screen, 0 in the bloom source
+  uniform float uHueLift;          // above emission 1 the colour keeps its hue, lifting toward white by at most this
+  uniform float uHueReach;         // as fast as this
+  uniform float uKeepHue;          // 1 on screen, 0 in the bloom source
+  uniform float uBloomEmit;        // the bloom source takes the emission up to this: today's
   varying vec2 vUv;
   varying float vBeat;
-  ${screenClampGlsl}
+  ${keepHueGlsl}
   void main() {
     float k = mix(1.0, uPulseLow + uPulseGain * vBeat, uMotion);
     vec2 a = abs(vUv * 2.0 - 1.0);
@@ -206,7 +209,10 @@ const bracketFragment = /* glsl */ `
     float px = max(d, 0.0) / max(unitPerPx, 1e-7);
     float core = uContourPx * uPixelRatio;
     float contour = 1.0 - smoothstep(core, core + uContourFeatherPx * uPixelRatio, px);
-    gl_FragColor = vec4(screenClamp(uColour * uEmit * k, uScreenClamp), max(contour, uFill));
+    // on screen the colour keeps its hue above 1; the bloom source takes no more than today's emission,
+    // so its halo stands to the stroke as today's did
+    vec3 colour = uColour * mix(min(uEmit, uBloomEmit), uEmit, uKeepHue) * k;
+    gl_FragColor = vec4(mix(colour, keepHue(colour, uHueLift, uHueReach), uKeepHue), max(contour, uFill));
     #include <colorspace_fragment>
   }
 `;
@@ -224,7 +230,8 @@ const haloFragment = /* glsl */ `
   varying float vBeat;
   void main() {
     float d = length(vUv - 0.5) * 2.0;
-    float soft = pow(max(1.0 - d, 0.0), uFalloff);  // max: a NaN would smear through the bloom
+    // (1 − d²)^falloff: the centre at 1, a zero slope at the rim, so the disc has no edge
+    float soft = pow(max(1.0 - d * d, 0.0), uFalloff);  // max: a NaN would smear through the bloom
     float k = mix(uHaloRestK, uBreathLow + uBreathGain * vBeat, uMotion);
     float a = soft * uHaloAlpha * k;        // additive (src alpha, one): the colour is scaled by a once
     gl_FragColor = vec4(uColour * uEmit, a);
@@ -300,7 +307,7 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
         uPulseLow: { value: valueOf(A.pulseLow) }, uPulseGain: { value: valueOf(A.pulseGain) },
         uArm: { value: A.arm.value }, uWidth: { value: A.width.value },
         uContourPx: { value: valueOf(A.contourPx) }, uContourFeatherPx: { value: valueOf(A.contourFeatherPx) },
-        uPixelRatio: { value: 1 }, uFill: { value: valueOf(A.fill) }, uScreenClamp: { value: 1 },
+        uPixelRatio: { value: 1 }, uFill: { value: valueOf(A.fill) }, uHueLift: { value: valueOf(A.hueLift) }, uHueReach: { value: valueOf(A.hueReach) }, uKeepHue: { value: 1 }, uBloomEmit: { value: emissionOf(A.bloom) },
       });
     } else if (kind === 'active') {
       Object.assign(uniforms, { uHeadGain: { value: valueOf(R.head) }, uTrail: { value: R.trail.value } });
@@ -334,10 +341,10 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
     mesh.renderOrder = kind === 'idle' ? -1 : 1; // the halo sits behind its star, the brackets and ring over it
     mesh.layers.enable(look.layers.bloom);
     // the contour keeps its width in CSS pixels (the shader measures in framebuffer pixels), and the
-    // brackets keep their hue on screen while the bloom source takes their whole emission
+    // brackets keep their hue on screen while the bloom source takes today's emission
     if (kind === 'attention') mesh.onBeforeRender = (renderer, _scene, camera) => {
       uniforms.uPixelRatio!.value = renderer.getPixelRatio();
-      uniforms.uScreenClamp!.value = screenClampFor(camera, look.layers.bloom);
+      uniforms.uKeepHue!.value = keepHueFor(camera, look.layers.bloom);
     };
     const ids: string[] = [];
     mesh.userData.ids = ids;
@@ -408,10 +415,17 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
     });
   }
 
+  // A test seam for the redesign's check (scripts/check-21/45-glyphs.mjs), so the reported emission
+  // is tied to what the shaders draw: `emissionTest(e)` draws every overlay at emission e (times its
+  // own factors) until `emissionTest(null)` puts each back. The page's own frame is not run in
+  // between; nothing else changes. A function: JSON and Playwright drop it, so the probe's data reads as before.
+  const keptEmit = overlays.map((o) => o.uniforms.uEmit!.value as number);
+  const emissionTest = (e: number | null) => overlays.forEach((o, i) => { o.uniforms.uEmit!.value = e ?? keptEmit[i]!; });
   group.userData.probe = () => ({
     kinds: overlays.map((o) => ({ kind: o.kind, code: LIVE_FORM[o.kind].code, period: LIVE_FORM[o.kind].period, mesh: o.mesh.name, count: o.ids.length, motion: o.uniforms.uMotion!.value })),
     marks: marks.map((x) => ({ ...x, at: [...x.at] })),
     legend: legend.report(),
+    emissionTest,
   });
 
   // The look report (spec D12): each mark at rest, by its D12 row, read from the uniforms the shaders
@@ -434,7 +448,8 @@ export const createLiveness: AssetFactory<LivenessProps> = (props, look) => {
     return {
       family: 'M05',
       theme: painted,
-      colours: Object.fromEntries(overlays.map((o) => [o.kind, LIVE_FORM[o.kind].colour])),
+      // by the look files' own role names: bracket, ring, halo
+      colours: Object.assign({}, ...overlays.map((o) => ({ attention: attentionLook, active: activeLook, idle: idleLook })[o.kind].colours)),
       peak: brightest.peak,
       states: Object.fromEntries(peaks.map((each) => [each.row, each.peak])),
       facts: {

@@ -4,8 +4,9 @@
  *
  * What the redesign moves: the glass body goes darker (the edge colour × 0.12 → × 0.08), the facet
  * edges become a line of a fixed width on screen (1.0 CSS px, by the look's lookFacetEdge chunk) where
- * they were a width in barycentric units, and a hollow need's edge is dimmed to its D12 index. The
- * served fill (the core, its glow, its breath and its flash) is what it was.
+ * they were a width in barycentric units, a hollow need's edge is dimmed to its D12 index, and a
+ * focused need's edge lifts to D12 rank 1. Above emission 1 the edge keeps its blue (keep-hue.ts).
+ * The served fill (the core, its glow, its breath and its flash) is what it was.
  */
 import { defineAssetLook } from '../materials.ts';
 import { emit, g, p, tuned } from '../param.ts';
@@ -33,8 +34,22 @@ export default defineAssetLook({
      * 0.6: with the served edge at neon that is a share of 0.49 to 0.84; 0.63 gives the target, 0.45.
      */
     hollowEdge: tuned(0.75, 0.63, 0.49, 0.84),
-    /** The edge's lift on a hovered, focused or legend-lit need: level × (1 + this). Today's. */
-    highlight: g(0.5),
+    /**
+     * The edge's lift on a hovered, focused or legend-lit need: level × (1 + this). 0.5 today, which
+     * leaves a focused served need at 1.07, below D12 rank 1 ("Focused mark" 1.1 to 1.4). This piece's
+     * own range, from that row: with the served edge at 0.714, 0.54 to 0.96 puts a focused served
+     * need inside it (0.5, today's, is the floor). 0.75: 1.25, the middle; a focused hollow need
+     * rises with it to 0.79 (fix round 2: under the focus beams the ankh lost its form).
+     */
+    highlight: tuned(0.5, 0.75, 0.5, 0.96),
+    /** The lift in the bloom source: today's (the glow of a focused need stays as today's; the extra lift reaches the screen alone). */
+    bloomHighlight: g(0.5),
+    /** Above emission 1 the edge keeps its hue and lifts toward white by at most this (l6-liveness/keep-hue.ts). This piece's own range. */
+    hueLift: p(0.3, 0.1, 0.5),
+    /** How fast that lift grows with the excess emission. This piece's own range. */
+    hueReach: p(4, 2, 8),
+    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the ankh turns to face the camera and is lit by its facets, as today. */
+    edgeOnBoost: p(0, 0, 0.5),
     /** How far the filling core lights the glass from inside: the edge colour times this, times the fill. Today's. */
     innerLight: g(0.22),
     /** The served core: the glow level. Today's (D14: "served fill unchanged"). */
@@ -54,6 +69,6 @@ export default defineAssetLook({
   },
   notes: [
     'D12 indices at rest: served edge 0.71 (range 0.65 to 0.95), hollow edge 0.45 (range 0.35 to 0.6).',
-    'A hovered or focused need lifts its edge by half, as today: served 1.07, hollow 0.67. D12 rank 1 (the focused mark, 1.1 to 1.4) is not reached; reaching it would take kindNeedEdge past neon × 1.5, where it draws as cyan.',
+    'A hovered or focused need lifts its edge by 0.75: served 1.25 (D12 rank 1, 1.1 to 1.4), hollow 0.79 (below the rank; reaching 1.1 would put a focused served need at 1.75).',
   ],
 });

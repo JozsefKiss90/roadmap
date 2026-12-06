@@ -28,6 +28,8 @@ export default defineAssetLook({
      * today's (index 1.77, above every D12 range: a motion peak, reported for the panel balance). Amplitude only.
      */
     head: tuned(1.1, 0.68, 0.5, 1.1),
+    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the ring is a flat tube, as today; a boost would lift its silhouette above its D12 range. */
+    edgeOnBoost: p(0, 0, 0.5),
     /** How fast the trail falls behind the head: the exponent. Today's. */
     trail: g(6),
     /** The precession's period in seconds (LIVE_FORM). Today's. */

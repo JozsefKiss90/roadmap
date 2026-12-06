@@ -11,24 +11,30 @@
  *      read back through drawn(code)), and the index lies in its D12 range. The marks that cannot
  *      reach their range inside what D6 and D14 permit are held as numbers: the idle halo (the top of
  *      D14's alpha range is the nearest it may come, and its drawn alpha is also measured on screen),
- *      the focused need and note (D12 rank 1), and the active ring's running head in motion;
+ *      the focused hollow need and the focused note (D12 rank 1), and the active ring's running head
+ *      in motion. Each emission uniform is tied to what its shader draws: through the probe's
+ *      emissionTest seam the mark is drawn at a low emission that clips nowhere, and measure(code)
+ *      must see that emission's luminance, in proportion;
  *   3. the ranks keep their order among these marks, by index and by what the page measures on
  *      screen where the two can be compared;
  *   4. the D14 "Accept" cells no numbered check holds: the need's body and edge, the note's sheen
  *      and bob, the marks' periods, forms and stillness at rest; and the brackets and the need's edge
- *      keep their hue on screen (measured: no channel clipped past the semantic colour);
+ *      keep their hue above emission 1 (keep-hue.ts, in every pass alike) while what is drawn still
+ *      rises with emission: measured, the brackets' pulse and the need's hollow, served and focused
+ *      edges stay apart on screen;
  *   5. D11: in the page's light theme the five assets resolve the very same colours.
  *
  * The geometry (the ankh's hole, the scroll, the brackets, the ring, the disc) is section 01's
  * fingerprint and the silhouette test's; the gate, the counts and the placement are check-meta-11's
  * and check-meta-12's.
  */
-import { EMISSIVE, luminanceIndex, luminanceLimits, luminanceRowsFor, PALETTE, withinLuminance } from '../../src/look/index.ts';
+import { emissionOf, EMISSIVE, luminanceIndex, valueOf, luminanceLimits, luminanceRowsFor, PALETTE, withinLuminance } from '../../src/look/index.ts';
 import need from '../../src/look/assets/l5-need-glyph.ts';
 import note from '../../src/look/assets/l5-free-note.ts';
 import attention from '../../src/look/assets/l6-in-attention.ts';
 import active from '../../src/look/assets/l6-active.ts';
 import idle from '../../src/look/assets/l6-idle.ts';
+import { keepHue } from '../../src/assets/l6-liveness/keep-hue.ts';
 
 export const title = 'Need glyph, free note and the liveness marks: look reports, D12 indices, D14 accepts';
 
@@ -64,6 +70,38 @@ function scaledHex(/** @type {string} */ uniform, /** @type {string} */ key, /**
   return channels(uniform).every((c, i) => Math.abs(c - want[i]) <= 1.5 / 255);
 }
 
+const toLinear = (/** @type {number} */ c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+/** A palette colour in linear light. */
+const linearOf = (/** @type {string} */ key) => /** @type {[number, number, number]} */ ([0, 2, 4].map((i) => toLinear(parseInt(hexOf(key).replace('#', '').slice(i, i + 2), 16) / 255)));
+/** The display luminance of a linear colour, each channel shown at most at 1. */
+const lumOf = (/** @type {number[]} */ c) => 0.2126 * Math.min(1, c[0]) + 0.7152 * Math.min(1, c[1]) + 0.0722 * Math.min(1, c[2]);
+/** What keepHue draws for a palette colour at an emission, as display luminance. */
+const keptLuminance = (/** @type {string} */ key, /** @type {number} */ e, /** @type {number} */ lift, /** @type {number} */ reach) => lumOf(keepHue(/** @type {[number, number, number]} */ (linearOf(key).map((c) => c * e)), lift, reach));
+/** The hue angle (degrees, HSV) of a linear colour once shown. */
+function hueOf(/** @type {number[]} */ c) {
+  const [r, g, b] = c.map((x) => Math.min(1, x));
+  const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+  if (d === 0) return 0;
+  const h = hi === r ? ((g - b) / d) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+/**
+ * Draws each mark at the emissions given, through its probe's emissionTest seam, and measures it
+ * alone on screen each time; the seam puts the uniforms back after each. Nothing runs the page's
+ * frame in between.
+ */
+const tied = (/** @type {Record<string, number[]>} */ plan) => (/** @type {import('playwright').Page} */ page) => page.evaluate((list) => {
+  const h = window.metaPanel;
+  return Object.fromEntries(Object.entries(list).map(([code, emissions]) => {
+    const probe = h.probe(code);
+    return [code, emissions.map((e) => {
+      probe.emissionTest(e);
+      try { return { e, max: h.measure(code).max }; } finally { probe.emissionTest(null); }
+    })];
+  }));
+}, plan);
+
 const read = (/** @type {string[]} */ codes) => (/** @type {import('playwright').Page} */ page) => page.evaluate((list) => {
   const h = window.metaPanel;
   return Object.fromEntries(list.map((code) => {
@@ -87,7 +125,25 @@ export default async function glyphs({ visit, verdict, baseline }) {
   let dark = {};
   /** @type {Record<string, any>} */
   let light = {};
-  const p1 = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => { dark = await read(CODES)(page); });
+  // the emissions each mark is drawn at through the seam: two that clip nowhere (the shader must draw
+  // them in proportion), and the states that differ only in emission (they must stay apart on screen)
+  const att = emissionOf(attention.params.rest), served = emissionOf(need.params.edge);
+  const share = valueOf(need.params.hollowEdge), lift = valueOf(need.params.highlight);
+  const LOW = [0.5, 0.25];
+  const plan = {
+    'L6.6': [...LOW, att * valueOf(attention.params.pulseLow), att, att * (valueOf(attention.params.pulseLow) + valueOf(attention.params.pulseGain))],
+    'L6.7': LOW, 'L5.5': LOW,
+    'L5.2': [...LOW, served * share, served, served * (1 + lift)],
+  };
+  /** @type {Record<string, { e: number, max: number }[]>} */
+  let shown = {};
+  /** @type {Record<string, any>} */
+  let restored = {};
+  const p1 = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
+    dark = await read(CODES)(page);
+    shown = await tied(plan)(page);
+    restored = await page.evaluate((codes) => Object.fromEntries(codes.map((code) => [code, window.metaPanel.drawn(code).objects[0]?.uniforms ?? null])), CODES);
+  });
   const p2 = await visit('meta.approve-test', fragment.replace('theme=dark', 'theme=light'), async (/** @type {import('playwright').Page} */ page) => { light = await read(CODES)(page); });
   verdict(p1.clean && p2.clean && fragment.includes('theme=dark'), `the test build opens clean in both themes${p1.clean && p2.clean ? '' : `: ${p1.dirt} ${p2.dirt}`}`);
 
@@ -142,18 +198,21 @@ export default async function glyphs({ visit, verdict, baseline }) {
       `D12 idleHalo, a gap held as a number: index ${peak ? fix(peak.index) : 'none'} is the most D14's alpha range allows (${fix(ceiling)}), which is below D12's ${min}; reaching ${min} would take alpha ${fix((alpha.max * min) / ceiling)} or the glow level × ${fix(min / ceiling)}`);
   }
   {
-    // D12 rank 1, the focused mark (1.1 to 1.4): the need and the note lift their edge by today's
-    // highlight factor when hovered or focused, and stay below the rank. Held as numbers: the note's
-    // edge is at its D12 index at rest, and the need's served edge at neon; the lift would have to take
-    // kindNeedEdge past neon × 1.5 (it reads cyan there) and the note past neon × 0.75.
+    // D12 rank 1, the focused mark (1.1 to 1.4): the need lifts its edge by its highlight (0.75, fix
+    // round 2), which takes a focused served need into the rank; a focused hollow need and a focused
+    // note stay below it and are held as numbers. The hollow share and the note's edge are at their
+    // own D12 indices at rest; lifting them into rank 1 would put a focused served need at 1.75 and
+    // the pale note past neon x 1.2, where it draws white.
     const { min, max } = luminanceLimits('focusedMark');
     const need2 = dark['L5.2'], note2 = dark['L5.5'];
-    const servedHi = luminanceIndex({ colour: need.colours.edge, emission: need2.drawn[0].uniforms.uEdgeEmit * (1 + need2.drawn[0].uniforms.uHighlight), alpha: 1 });
-    const hollowHi = luminanceIndex({ colour: need.colours.edge, emission: need2.drawn[0].uniforms.uEdgeEmit * need.params.hollowEdge.proposed.value * (1 + need2.drawn[0].uniforms.uHighlight), alpha: 1 });
+    const h = need2.drawn[0].uniforms.uHighlight;
+    const servedHi = luminanceIndex({ colour: need.colours.edge, emission: need2.drawn[0].uniforms.uEdgeEmit * (1 + h), alpha: 1 });
+    const hollowHi = luminanceIndex({ colour: need.colours.edge, emission: need2.drawn[0].uniforms.uEdgeEmit * need.params.hollowEdge.proposed.value * (1 + h), alpha: 1 });
     const noteHi = luminanceIndex({ colour: note.colours.edge, emission: note2.drawn[0].uniforms.uEdgeEmit * (1 + note2.drawn[0].uniforms.uHighlight), alpha: 1 });
-    verdict(near(need2.look.facts.servedHighlighted, servedHi, 1e-6) && near(servedHi, 1.070, 0.005) && servedHi < min,
-      `D12 focusedMark, a gap held as a number: a focused served need's edge is ${fix(servedHi)}, below ${min} to ${max}`);
-    verdict(near(need2.look.facts.unservedHighlighted, hollowHi, 1e-6) && near(hollowHi, 0.674, 0.005) && hollowHi < min,
+    const range = need.params.highlight.proposed;
+    verdict(near(h, range.value) && h >= range.min && h <= range.max && near(need2.look.facts.servedHighlighted, servedHi, 1e-6) && servedHi >= min && servedHi <= max,
+      `D12 focusedMark: a focused served need's edge, lifted by ${h} (inside ${range.min} to ${range.max}), is ${fix(servedHi)}, in ${min} to ${max}`);
+    verdict(near(need2.look.facts.unservedHighlighted, hollowHi, 1e-6) && near(hollowHi, 0.787, 0.005) && hollowHi < min,
       `D12 focusedMark, a gap held as a number: a focused hollow need's edge is ${fix(hollowHi)}, below ${min} to ${max}`);
     verdict(near(note2.look.facts.highlighted, noteHi, 1e-6) && near(noteHi, 0.683, 0.005) && noteHi < min,
       `D12 focusedMark, a gap held as a number: a focused note's edge is ${fix(noteHi)}, below ${min} to ${max}`);
@@ -182,6 +241,21 @@ export default async function glyphs({ visit, verdict, baseline }) {
     `L5.2 draws ${served.length} served needs at the whole edge and ${hollow.length} hollow ones at ${share} of it, as the two peaks state`);
   }
 
+  {
+    // each emission uniform is what its shader draws: at an emission that clips nowhere the mark's
+    // brightest pixel is its colour times that emission (contour, ring, edge at full coverage), and
+    // half the emission draws half the light. A shader that ignored its uniform fails here.
+    const KEY = { 'L6.6': attention.colours.bracket, 'L6.7': active.colours.ring, 'L5.2': need.colours.edge, 'L5.5': note.colours.edge };
+    for (const [code, key] of Object.entries(KEY)) {
+      const [a, b] = shown[code] ?? [];
+      const want = shownLuminance(key, a?.e ?? NaN);
+      verdict(!!a && !!b && Math.abs(a.max - want) <= 0.08 * want && Math.abs(a.max / b.max - a.e / b.e) <= 0.1 * (a.e / b.e),
+        `${code}'s emission uniform is what its shader draws: at ${a?.e} it measures ${fix(a?.max ?? NaN)} (${key} x ${a?.e} is ${fix(want)}), at ${b?.e} ${fix(b?.max ?? NaN)} (ratio ${fix((a?.max ?? NaN) / (b?.max ?? NaN))}, want ${fix((a?.e ?? NaN) / (b?.e ?? NaN))})`);
+    }
+    const back = CODES.every((code) => ['uEmit', 'uEdgeEmit', 'uGlow', 'uNeon', 'uInner', 'uSheetBase', 'uSheetShade', 'uRoller'].every((name) => restored[code]?.[name] === dark[code].drawn[0].uniforms[name]));
+    verdict(back, 'the emissionTest seam puts every uniform back as it was');
+  }
+
   // ---------- 3. the ranks, among these marks ----------
   verdict(Math.min(index.attentionBrackets, index.activeRing) > index.servedNeed && index.servedNeed > Math.max(index.unservedNeed, index.note, index.idleHalo),
     `rank 2 (brackets ${fix(index.attentionBrackets)}, ring ${fix(index.activeRing)}) > rank 3 (served need ${fix(index.servedNeed)}) > rank 5 (hollow need ${fix(index.unservedNeed)}, note ${fix(index.note)}, idle halo ${fix(index.idleHalo)})`);
@@ -197,9 +271,7 @@ export default async function glyphs({ visit, verdict, baseline }) {
     // on screen, each asset drawn alone (display luminance, 0 to 1): the halo is the dimmest of the five, and nothing of these is absent
     const seen = Object.fromEntries(CODES.map((code) => [code, dark[code].measure]));
     verdict(CODES.every((code) => seen[code] && seen[code].coverage > 0 && seen[code].max > 0), `each of the five draws something at rest: ${CODES.map((code) => `${code} max ${fix(seen[code]?.max ?? 0)}`).join(', ')}`);
-    // by the mean over its lit pixels: the halo's centre is about as bright as the brackets' hue-kept
-    // contour (both near statusAttention's own 0.25), but the halo is a soft disc, quiet over its area
-    verdict(CODES.filter((code) => code !== 'L6.8').every((code) => seen[code].mean > seen['L6.8'].mean), `measured on screen, the idle halo (mean ${fix(seen['L6.8'].mean)}, max ${fix(seen['L6.8'].max)}) is the dimmest of the five marks over its area: ${CODES.map((code) => `${code} ${fix(seen[code].mean)}`).join(', ')}`);
+    verdict(CODES.filter((code) => code !== 'L6.8').every((code) => seen[code].max > seen['L6.8'].max), `measured on screen, the idle halo (max ${fix(seen['L6.8'].max)}) is the dimmest of the five marks at its brightest: ${CODES.map((code) => `${code} ${fix(seen[code].max)}`).join(', ')}`);
     verdict(seen['L6.7'].max > seen['L6.8'].max * 2, `measured on screen, the active ring (${fix(seen['L6.7'].max)}) is over twice the idle halo (${fix(seen['L6.8'].max)}): active and idle differ by light as well as form`);
   }
 
@@ -212,14 +284,33 @@ export default async function glyphs({ visit, verdict, baseline }) {
       `L5.2 body: the edge colour × ${body.value}, inside 0.05 to 0.12, and the shader's body colour is that (${drawn[0].uniforms.uBody})`);
     verdict(drawn[0].uniforms.uEdgeWidthPx === 1 && look.passes[0].lineWidthPx === drawn[0].uniforms.uEdgeWidthPx && near(look.facts.edgeWidthPx, 1) && drawn[0].uniforms.uPixelRatio > 0,
       `L5.2 edge: drawn ${drawn[0].uniforms.uEdgeWidthPx} CSS px wide on screen (× pixel ratio ${drawn[0].uniforms.uPixelRatio} in the shader), feather ${drawn[0].uniforms.uEdgeFeatherPx} px: a width in pixels, not in barycentric units`);
-    // on screen the edge keeps kindNeedEdge's hue (no channel past 1, not clipped toward cyan): the
-    // served core is brighter than the edge, so the page's measure cannot isolate the edge; the plain
-    // render it makes leaves the edge's clamp on (uScreenClamp 1), and the brackets' measure below
-    // shows the same clamp at work
-    // the panel's frame draws the bloom source last, so before measure() the uniform is as the bloom
-    // source left it: 0, the whole emission
-    verdict(dark['L5.2'].afterMeasure?.uScreenClamp === 1 && dark['L6.6'].afterMeasure?.uScreenClamp === 1 && drawn[0].uniforms.uScreenClamp === 0 && dark['L6.6'].drawn[0].uniforms.uScreenClamp === 0,
-      `L5.2 edge and L6.6 brackets are clamped to their hue in an on-screen render (uScreenClamp ${dark['L5.2'].afterMeasure?.uScreenClamp}, ${dark['L6.6'].afterMeasure?.uScreenClamp}) and drawn whole into the bloom source (${drawn[0].uniforms.uScreenClamp}, ${dark['L6.6'].drawn[0].uniforms.uScreenClamp})`);
+    // above emission 1 the edge and the brackets keep their hue on screen (keep-hue.ts); the bloom
+    // source takes the need's whole emission (its glow as today's) and the brackets' up to today's
+    // neon x 1 (their halo stands to the stroke as today's). The panel's frame draws the bloom source
+    // last, so before measure() each switch is as the bloom source left it (0); the plain on-screen
+    // render measure() makes leaves it at 1
+    const hueOk = (/** @type {Record<string, any>} */ u, /** @type {any} */ params) => u.uScreenClamp === undefined && near(u.uHueLift, valueOf(params.hueLift)) && near(u.uHueReach, valueOf(params.hueReach))
+      && u.uHueLift >= params.hueLift.min && u.uHueLift <= params.hueLift.max && u.uHueReach >= params.hueReach.min && u.uHueReach <= params.hueReach.max;
+    const ub = dark['L6.6'].drawn[0].uniforms;
+    verdict(hueOk(drawn[0].uniforms, need.params) && hueOk(ub, attention.params)
+      && dark['L5.2'].afterMeasure?.uKeepHue === 1 && dark['L6.6'].afterMeasure?.uKeepHue === 1 && drawn[0].uniforms.uKeepHue === 0 && ub.uKeepHue === 0,
+      `L5.2 edge and L6.6 brackets keep their hue on screen (lift ${drawn[0].uniforms.uHueLift} and ${ub.uHueLift}, reach ${drawn[0].uniforms.uHueReach} and ${ub.uHueReach}; uKeepHue ${dark['L5.2'].afterMeasure?.uKeepHue}, ${dark['L6.6'].afterMeasure?.uKeepHue} on screen and ${drawn[0].uniforms.uKeepHue}, ${ub.uKeepHue} in the bloom source)`);
+    verdict(drawn[0].uniforms.uBloomHighlight === need.params.bloomHighlight.value && need.params.bloomHighlight.grounded && drawn[0].uniforms.uBloomHighlight < drawn[0].uniforms.uHighlight,
+      `L5.2's bloom source lifts a highlighted edge by today's ${drawn[0].uniforms.uBloomHighlight}; the screen by ${drawn[0].uniforms.uHighlight} (D12 rank 1), so a focused need's glow does not grow over its form`);
+    verdict(near(ub.uBloomEmit, EMISSIVE.neon) && attention.params.bloom.scale.grounded && ub.uBloomEmit < ub.uEmit,
+      `L6.6's bloom source takes the emission up to today's neon x 1 (${ub.uBloomEmit}), not the rest emission ${fix(ub.uEmit)}: the rise to the D12 index is notional beyond the screen's keep-hue`);
+    {
+      // measured: the served, hollow and focused edges stay apart on screen, and each is what keepHue draws
+      const u = drawn[0].uniforms;
+      const [, , hollowSeen, servedSeen, focusSeen] = shown['L5.2'] ?? [];
+      const want = (/** @type {number} */ e) => keptLuminance(need.colours.edge, e, u.uHueLift, u.uHueReach);
+      const ok = [hollowSeen, servedSeen, focusSeen].every((each) => each && Math.abs(each.max - want(each.e)) <= 0.08 * want(each.e));
+      verdict(ok && hollowSeen.max < servedSeen.max * 0.95 && servedSeen.max < focusSeen.max * 0.95,
+        `L5.2 measured on screen: hollow edge ${fix(hollowSeen?.max ?? NaN)} < served ${fix(servedSeen?.max ?? NaN)} < focused ${fix(focusSeen?.max ?? NaN)} (keepHue predicts ${[hollowSeen, servedSeen, focusSeen].map((each) => fix(want(each?.e ?? NaN))).join(', ')})`);
+      const hues = [hollowSeen, servedSeen, focusSeen].map((each) => hueOf(keepHue(/** @type {[number, number, number]} */ (linearOf(need.colours.edge).map((c) => c * (each?.e ?? 0))), u.uHueLift, u.uHueReach)));
+      const own = hueOf(linearOf(need.colours.edge));
+      verdict(hues.every((each) => Math.abs(each - own) <= 8), `L5.2 stays blue above 1: hues ${hues.map((each) => each.toFixed(0)).join(', ')} deg against kindNeedEdge's ${own.toFixed(0)} (clipped per channel the served edge would be ${hueOf(linearOf(need.colours.edge).map((c) => c * served)).toFixed(0)}, toward cyan)`);
+    }
     verdict(sameHex(drawn[0].uniforms.uCore, 'kindNeedCore') && near(drawn[0].uniforms.uGlow, EMISSIVE.glow) && near(drawn[0].uniforms.uNeon, EMISSIVE.neon) && near(drawn[0].uniforms.uInner, 0.22) && near(drawn[0].uniforms.uFlash, 0.6),
       'L5.2 served fill unchanged: the core is kindNeedCore at the glow level, its inner light 0.22 and its flash 0.6');
     verdict(sameHex(drawn[0].uniforms.uEdge, 'kindNeedEdge') && look.colours.edge === hexOf('kindNeedEdge') && look.colours.core === hexOf('kindNeedCore'), 'L5.2 keeps its semantic colours (D3): kindNeedEdge and kindNeedCore');
@@ -253,10 +344,18 @@ export default async function glyphs({ visit, verdict, baseline }) {
       && ua.uContourPx >= contour.min && ua.uContourPx <= contour.max && forms[0].lineWidthPx === ua.uContourPx
       && ua.uFill >= fill.min && ua.uFill <= fill.max && near(dark['L6.6'].look.facts.attentionFill, ua.uFill),
       `L6.6: arm ${ua.uArm} and width ${ua.uWidth} unchanged; the sharpened edge is a ${ua.uContourPx} CSS px contour (feather ${ua.uContourFeatherPx} px) over a face at alpha ${ua.uFill}, as drawn`);
-    // on screen the brackets keep the attention hue: scaled so no channel passes 1, not clipped toward magenta
-    const cap = shownLuminance('statusAttention');
-    verdict(dark['L6.6'].measure.max <= cap * 1.02 + 1 / 255,
-      `L6.6 keeps its pink-red on screen at emission ${fix(ua.uEmit)}: brightest pixel ${fix(dark['L6.6'].measure.max)}, statusAttention itself ${fix(cap)} (clipped per channel it would be about 0.35)`);
+    // the brackets keep the attention hue above 1 and the pulse still shows on screen: measured at the
+    // pulse's trough, at rest and at its crest, each what keepHue draws and each brighter than the last
+    {
+      const [, , trough, rest, crest] = shown['L6.6'] ?? [];
+      const want = (/** @type {number} */ e) => keptLuminance('statusAttention', e, ua.uHueLift, ua.uHueReach);
+      const ok = [trough, rest, crest].every((each) => each && Math.abs(each.max - want(each.e)) <= 0.08 * want(each.e));
+      verdict(ok && trough.max < rest.max * 0.95 && rest.max < crest.max && near(rest.e, ua.uEmit) && Math.abs(dark['L6.6'].measure.max - rest.max) <= 0.02 * rest.max,
+        `L6.6's pulse shows on screen: trough ${fix(trough?.max ?? NaN)}, rest ${fix(rest?.max ?? NaN)}, crest ${fix(crest?.max ?? NaN)} (keepHue predicts ${[trough, rest, crest].map((each) => fix(want(each?.e ?? NaN))).join(', ')})`);
+      const hues = [trough, rest, crest].map((each) => hueOf(keepHue(/** @type {[number, number, number]} */ (linearOf('statusAttention').map((c) => c * (each?.e ?? 0))), ua.uHueLift, ua.uHueReach)));
+      const own = hueOf(linearOf('statusAttention'));
+      verdict(hues.every((each) => Math.abs(each - own) <= 10), `L6.6 stays pink-red, not magenta: hues ${hues.map((each) => each.toFixed(0)).join(', ')} deg against statusAttention's ${own.toFixed(0)} (clipped per channel at rest: ${hueOf(linearOf('statusAttention').map((c) => c * ua.uEmit)).toFixed(0)})`);
+    }
     // D6 M05: its one Fresnel term is an edge-on boost of 0 to 0.5; the ring carries none (a flat tube, as today)
     verdict(!Object.keys(uniforms[1]).some((name) => /rim|fresnel/i.test(name)),
       `L6.7 is a flat tube as today, with no Fresnel term outside M05's edge-on range 0 to 0.5: uniforms ${Object.keys(uniforms[1]).join(', ')}`);

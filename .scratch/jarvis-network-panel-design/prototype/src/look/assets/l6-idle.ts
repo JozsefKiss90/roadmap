@@ -4,11 +4,11 @@
  *
  * What the redesign may move: the halo's alpha only (D14: 0.7 k → 0.55 k, in 0.4 to 0.7). It is kept
  * at 0.7, the top of that range: D12 asks the halo for more light than 0.7 gives, and at the panel's
- * scale the halo is already hard to see behind its star. Its falloff is softened so more of its light
- * lies outside the star. It stays a soft additive disc at the glow level, breathing over 6 s.
+ * scale the halo is already hard to see behind its star. Its profile keeps more of its light outside
+ * the star and fades to nothing at the rim without an edge. It stays a soft additive disc at the glow level, breathing over 6 s.
  */
 import { defineAssetLook } from '../materials.ts';
-import { emit, g, tuned } from '../param.ts';
+import { emit, g, p, tuned } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l6-idle',
@@ -26,12 +26,18 @@ export default defineAssetLook({
     breathLow: g(0.55),
     breathGain: g(0.45),
     /**
-     * The disc's falloff from its centre: (1 − d) to this power. 1.6 today. 0.9 puts more of the light
-     * in the outer half of the disc, outside the star's silhouette and its bloom core, so the halo is
-     * seen round its star at the panel's scale; the centre (the D12 peak) and the size are unchanged.
-     * This piece's own range (the spec gives none): 0.8 to 1.6.
+     * The disc's falloff from its centre. Today (1 − d) to the power 1.6: a peak at the centre and
+     * little light outside the star. Now (1 − d²) to this power: the same centre value (the D12
+     * peak), more light in the outer half, round the star where it can be seen at the panel's scale,
+     * and a zero slope at the rim, so the disc has no edge and two overlapping halos show no circle
+     * (fix round 2: (1 − d) to 0.9 read as a hard-rimmed coin). This piece's own range: 1.5 (flatter)
+     * to 3 (as concentrated as today's at mid radius).
      */
-    falloff: tuned(1.6, 0.9, 0.8, 1.6),
+    falloff: p(2, 1.5, 3),
+    /** What today's profile is: (1 − d) to this power. */
+    falloffToday: g(1.6),
+    /** D6 M05's Fresnel: an edge-on boost of 0.3 [0, 0.5]. 0: the halo is a flat billboard facing the camera; it has no edge-on. */
+    edgeOnBoost: p(0, 0, 0.5),
     /** The swell with the breath, as a share of the size. Today's. */
     grow: g(0.12),
     /** The breath's period in seconds (LIVE_FORM). Today's. */

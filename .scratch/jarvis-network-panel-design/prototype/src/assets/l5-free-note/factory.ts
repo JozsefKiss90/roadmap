@@ -190,10 +190,23 @@ export const createFreeNote: AssetFactory<FreeNoteProps> = (props, look) => {
     return { id, at: [p.x, p.y, p.z], bob: bob[i]!, scale, edge: aForm.getX(i), opacity: aForm.getY(i), dimmed: dimmed[i] === 1 };
   }
   group.userData.formOf = noteOf;
+  // A test seam for the redesign's check (scripts/check-21/45-glyphs.mjs), so the reported emission
+  // is tied to what the shader draws: `emissionTest(e)` draws every edge at emission e with the
+  // papyrus and the rollers dark, until `emissionTest(null)` puts them back. The page's own frame is
+  // not run in between; nothing else changes. A function: JSON and Playwright drop it, so the probe's data reads as before.
+  const kept = { edge: uniforms.uEdgeEmit.value, base: uniforms.uSheetBase.value, shade: uniforms.uSheetShade.value, roller: uniforms.uRoller.value };
+  const emissionTest = (e: number | null) => {
+    const off = e !== null;
+    uniforms.uEdgeEmit.value = off ? e : kept.edge;
+    uniforms.uSheetBase.value = off ? 0 : kept.base;
+    uniforms.uSheetShade.value = off ? 0 : kept.shade;
+    uniforms.uRoller.value = off ? 0 : kept.roller;
+  };
   group.userData.probe = () => ({
     kind: 'note', count: n, calls: 1, size: NOTE_SIZE, base: STAR_Y, bobMax: BOB,
     notes: ids.map((id) => noteOf(id)!),
     legend: legend.report(),
+    emissionTest,
   });
 
   // The look report (spec D12): the facet edge is the scroll's brightest mark.

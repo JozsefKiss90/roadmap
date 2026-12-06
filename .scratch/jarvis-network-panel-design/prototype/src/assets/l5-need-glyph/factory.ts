@@ -9,8 +9,10 @@
  *
  * The cyberspace redesign (v2, spec D12 and D14, family M05): a darker glass body, facet edges of a
  * fixed width on screen (the look's lookFacetEdge chunk), and a hollow need's edge at its D12 index.
- * On screen the edge is scaled so its largest channel is 1 (it stays blue, not clipped toward cyan);
- * the bloom source takes its whole emission (l6-liveness/screen-clamp.ts).
+ * Above emission 1 the edge keeps its blue (l6-liveness/keep-hue.ts): scaled so its largest channel
+ * is 1, not clipped toward cyan, the excess lifting it toward a lighter blue, so served, hollow and
+ * focused edges still differ on screen; the bloom source takes the whole emission, so the glow is
+ * today's. A focused or hovered need's edge lifts to D12 rank 1.
  * Every number of the look is in src/look/assets/l5-need-glyph.ts; the served core is as it was.
  *
  * States: hollow, filling, filled, hover, focused, dimmed. A need's status comes from the frame's
@@ -32,7 +34,7 @@ import { emissionOf, facetEdgeGlsl, valueOf } from '../../look/index.ts';
 import type { LookAuthor, PeakSpec } from '../../look/index.ts';
 import own from '../../look/assets/l5-need-glyph.ts';
 import { billboardGlsl, edgeGlsl, facetedGeometry } from './facets.ts';
-import { screenClampFor, screenClampGlsl } from '../l6-liveness/screen-clamp.ts';
+import { keepHueFor, keepHueGlsl } from '../l6-liveness/keep-hue.ts';
 import { ankhFacets, CORE_CENTRE, FILL_S, NEED_SIZE } from './form.ts';
 
 /** One need on the disc: its layout angle and radius and its y-spread; `served` when no scene state says. */
@@ -98,6 +100,7 @@ const fragment = /* glsl */ `
   uniform float uGlow;
   uniform float uEdgeEmit;    // the served edge's emission
   uniform float uHighlight;   // the edge's lift when hovered, focused or legend-lit
+  uniform float uBloomHighlight; // the same lift in the bloom source: today's
   uniform float uInner;       // how far the filling core lights the glass
   uniform float uCoreEdgeWidth; // the core's facet lines: width (barycentric)
   uniform float uCoreEdgeMix;   // and share of neon
@@ -105,7 +108,9 @@ const fragment = /* glsl */ `
   uniform float uEdgeWidthPx;   // the facet edge: core width and feather, in CSS pixels
   uniform float uEdgeFeatherPx;
   uniform float uPixelRatio;    // framebuffer pixels per CSS pixel
-  uniform float uScreenClamp;   // 1 on screen, 0 in the bloom source
+  uniform float uHueLift;       // above emission 1 the edge keeps its hue, lifting toward white by at most this
+  uniform float uHueReach;      // as fast as this
+  uniform float uKeepHue;       // 1 on screen, 0 in the bloom source (which takes the whole emission)
   uniform float uTime;
   uniform float uDetail;
   varying vec3 vBary;
@@ -115,11 +120,13 @@ const fragment = /* glsl */ `
   varying vec2 vLife;
   ${edgeGlsl}
   ${facetEdgeGlsl}
-  ${screenClampGlsl}
+  ${keepHueGlsl}
   void main() {
     float shade = 0.4 + 0.6 * max(dot(normalize(vNormal), normalize(vec3(0.3, 0.8, 0.5))), 0.0);
     float fill = vForm.x;
-    float level = vForm.y * (1.0 + uHighlight * vLife.y);
+    // on screen a highlighted edge lifts to D12 rank 1; the bloom source lifts it as today, so a
+    // focused need's glow does not grow over its own form
+    float level = vForm.y * (1.0 + mix(uBloomHighlight, uHighlight, uKeepHue) * vLife.y);
     // both edge lines are taken before the branch: a derivative inside one is undefined
     float coreLine = edgeLine(vBary, uCoreEdgeWidth);
     float line = lookFacetEdge(vBary, uEdgeWidthPx * uPixelRatio, uEdgeFeatherPx * uPixelRatio);
@@ -131,9 +138,10 @@ const fragment = /* glsl */ `
     } else {
       // dark glass, lit from inside as the core fills; a crisp line of the edge colour on the facet edges
       vec3 body = uBody * shade + uEdge * uInner * fill * shade;
-      // on screen the edge keeps kindNeedEdge's hue (its largest channel at most 1, not clipped toward
-      // cyan); the bloom source takes its whole emission
-      col = mix(body, screenClamp(uEdge * uEdgeEmit * level, uScreenClamp), line);
+      // on screen the edge keeps kindNeedEdge's hue above 1 (not clipped toward cyan); the bloom
+      // source takes its whole emission, so the glow is today's
+      vec3 edge = uEdge * uEdgeEmit * level;
+      col = mix(body, mix(edge, keepHue(edge, uHueLift, uHueReach), uKeepHue), line);
     }
     col += uCore * vForm.w * uNeon * uFlash;
     gl_FragColor = vec4(col, vForm.z);
@@ -167,10 +175,10 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   const uniforms = {
     uBody: { value: new THREE.Color() }, uEdge: { value: new THREE.Color() }, uCore: { value: new THREE.Color() },
     uNeon: { value: look.emissive.neon }, uGlow: { value: emissionOf(L.core) }, uTime: { value: 0 }, uDetail: { value: 1 },
-    uEdgeEmit: { value: emissionOf(L.edge) }, uHighlight: { value: L.highlight.value }, uInner: { value: L.innerLight.value },
+    uEdgeEmit: { value: emissionOf(L.edge) }, uHighlight: { value: valueOf(L.highlight) }, uBloomHighlight: { value: L.bloomHighlight.value }, uInner: { value: L.innerLight.value },
     uCoreEdgeWidth: { value: L.coreEdgeWidth.value }, uCoreEdgeMix: { value: L.coreEdgeMix.value }, uFlash: { value: L.flash.value },
     uEdgeWidthPx: { value: valueOf(L.edgeWidthPx) }, uEdgeFeatherPx: { value: valueOf(L.edgeFeatherPx) },
-    uPixelRatio: { value: 1 }, uScreenClamp: { value: 1 },
+    uPixelRatio: { value: 1 }, uHueLift: { value: valueOf(L.hueLift) }, uHueReach: { value: valueOf(L.hueReach) }, uKeepHue: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     name: 'need-glyph:ankh', uniforms, vertexShader: vertex, fragmentShader: fragment,
@@ -187,7 +195,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   // on screen while the bloom source takes its whole emission
   mesh.onBeforeRender = (renderer, _scene, camera) => {
     uniforms.uPixelRatio.value = renderer.getPixelRatio();
-    uniforms.uScreenClamp.value = screenClampFor(camera, look.layers.bloom);
+    uniforms.uKeepHue.value = keepHueFor(camera, look.layers.bloom);
   };
   group.add(mesh);
 
@@ -268,10 +276,24 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
     };
   }
   group.userData.formOf = needOf;
+  // A test seam for the redesign's check (scripts/check-21/45-glyphs.mjs), so the reported emission
+  // is tied to what the shader draws: `emissionTest(e)` draws every edge at emission e (times its own
+  // level) with the core and the inner light off, until `emissionTest(null)` puts them back. The
+  // page's own frame is not run in between; nothing else changes. A function: JSON and Playwright
+  // drop it, so the probe's data reads as before.
+  const kept = { edge: uniforms.uEdgeEmit.value, glow: uniforms.uGlow.value, neon: uniforms.uNeon.value, inner: uniforms.uInner.value };
+  const emissionTest = (e: number | null) => {
+    const off = e !== null;
+    uniforms.uEdgeEmit.value = off ? e : kept.edge;
+    uniforms.uGlow.value = off ? 0 : kept.glow;
+    uniforms.uNeon.value = off ? 0 : kept.neon;
+    uniforms.uInner.value = off ? 0 : kept.inner;
+  };
   group.userData.probe = () => ({
     kind: 'need', count: n, calls: 1, size: NEED_SIZE, base: NEED_Y,
     needs: ids.map((id) => needOf(id)!),
     legend: legend.report(),
+    emissionTest,
   });
 
   // The look report (spec D12): the facet edge is the glyph's brightest mark, served or hollow. The
