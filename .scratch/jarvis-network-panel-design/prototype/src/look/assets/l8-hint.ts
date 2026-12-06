@@ -1,6 +1,7 @@
 /**
- * L8.7 hint: the hint line's numbers (spec D14 row L8.7), as data, written to CSS by src/meta/theme.ts:
- * cyberTextMute mono, uppercase, in both page themes; gone after the first interaction, as before.
+ * L8.7 hint: the hint line's numbers (spec revision 3 D12, D6 hud.* roles), as data, written to CSS by
+ * src/meta/theme.ts: hud.mute mono, uppercase, in both page themes; gone after the first interaction,
+ * as before.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -9,10 +10,10 @@ export default defineAssetLook({
   id: 'l8-hint',
   code: 'L8.7',
   family: 'M07',
-  colours: { text: 'cyberTextMute', knockout: 'cyberGlass' },
+  colours: { text: 'hudIceMute', knockout: 'hudIceGlass' },
   params: {
     textPx: g(11),
-    /** Letter spacing in em, kept. */
+    /** Letter spacing in em, kept (the frame's). */
     tracking: g(0.12),
     /** The fade after the first interaction, in ms, kept. */
     fadeMs: g(600),

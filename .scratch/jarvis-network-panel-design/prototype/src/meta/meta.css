@@ -25,10 +25,12 @@ h2, p { margin: 0; }
 .region { position: relative; width: 808px; height: 640px; flex: none; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden;
   transition: background-color 250ms var(--ease), border-color 250ms var(--ease); }
 .region::before { content: ""; position: absolute; left: -1px; top: -1px; width: 2px; height: 20px; background: var(--mark); z-index: 4; }
-.rh { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px 8px 14px; flex: none; min-width: 0; }
+/* L8.8 header (ruling R4, colours only): the HUD's ice glass and edge in the dark page theme, the page's roles in the light one (theme.ts HEADER_ROLES) */
+.rh { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px 8px 14px; flex: none; min-width: 0;
+  background: var(--rh-glass); color: var(--rh-ink); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--rh-edge) var(--chip-rim-alpha), transparent); }
 .rh h2 { display: flex; align-items: center; gap: 8px; font: 600 11px/16px var(--mono); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
-.rh h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mark); flex: none; box-shadow: 0 0 6px color-mix(in srgb, var(--hud-glow) 70%, transparent); }
-.rh .meta { margin-left: auto; color: var(--mute); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rh h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--rh-dot); flex: none; box-shadow: 0 0 6px color-mix(in srgb, var(--hud-glow) 70%, transparent); }
+.rh .meta { margin-left: auto; color: var(--rh-mute); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rb.stagebody { flex: 1; min-height: 0; padding: 0; overflow: hidden; position: relative;
   background: radial-gradient(56% 50% at 50% 54%, var(--glow), transparent 72%), repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 4px); }
 
@@ -51,8 +53,9 @@ h2, p { margin: 0; }
 /*
   ---------- HUD: instruments on dark glass (redesign spec D11, family M07) ----------
   Every overlay over the scene takes the dark roles in both page themes (theme.ts): it is, or sits in, a
-  .hud element or the chip layer .g-labels. One mono face, 1 px rims, 2 px corner brackets, a 45 degree
-  clipped corner on chips and keys, no radius, no glow. Every number is a custom property written by
+  .hud element or the chip layer .g-labels. One mono face, 1 px rims, a 45 degree clipped corner, no
+  radius, no glow. Since ticket 39 (spec revision 3, D12) the roles are the direction frame's ice
+  hud.* roles, the brackets' arms are 0 except the notes chip's, and the card and legend share the frame. Every number is a custom property written by
   theme.ts from the overlays' look files (src/look/assets/): --chip-*, --notes-*, --card-*, --legend-*,
   --ctl-*, --word-*, --hint-*.
 
@@ -65,8 +68,8 @@ h2, p { margin: 0; }
 */
 /* the two layers set the HUD's ink themselves, so nothing in them inherits the page's (the dark rule holds for currentColor too) */
 .g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--hud-text); }
-.g-label, .g-ctl .lbl, .g-ctl .seg, .g-ctl .btn { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
-.g-label::before, .g-label::after, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after {
+.g-label, .g-ctl .lbl, .g-ctl .seg, .g-ctl .btn, .g-hover, .g-legend { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
+.g-label::before, .g-label::after, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-hover::before, .g-legend::before {
   content: ""; position: absolute; inset: calc(-1 * var(--f-rim-w)); z-index: -1; pointer-events: none;
   border: var(--f-rim-w) solid var(--f-rim); background-color: var(--f-fill);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--f-cut)), calc(100% - var(--f-cut)) 100%, 0 100%);
@@ -78,7 +81,8 @@ h2, p { margin: 0; }
   transition: border-color var(--hud-t) var(--ease), background-color var(--hud-t) var(--ease), opacity var(--hud-t) var(--ease); }
 .g-label::after, .g-ctl .btn::after { --f-rim: var(--f-hot); --f-bk: var(--hud-neon); --f-fill: transparent; --f-ul-w: 0px; opacity: 0; }
 
-/* L2.4 tier chip: numeral, code, short name. Idle it sits back; with its tier hovered it brightens and lifts. */
+/* L2.4 tier chip: digit, then the short name (the code is for assistive tech only). Idle it sits back; with its tier hovered it brightens and lifts.
+   Ticket 39: the direction frame's chip, a 2 px inset left edge in hud.edge drawn by the frame (D12). */
 .g-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; gap: 6px; align-items: center; padding: 2px 8px 2px 0;
   color: var(--hud-mute); font: 500 var(--chip-text)/16px var(--mono); white-space: nowrap; will-change: transform;
   --f-fill: color-mix(in srgb, var(--hud-glass) var(--chip-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--chip-rim-alpha), transparent);
@@ -86,8 +90,10 @@ h2, p { margin: 0; }
   --f-cut: var(--chip-corner-clip); --f-arm: var(--chip-bracket-arm); --f-bk-w: var(--chip-bracket); --f-rim-w: var(--chip-rim); --f-ul-w: 0px;
   transition: color var(--hud-t) var(--ease), translate var(--hud-t) var(--ease); }
 .g-label .num { align-self: stretch; display: grid; place-items: center; min-width: 28px; padding: 0 3px; margin: -2px 0; border-right: var(--f-rim-w) solid var(--f-rim);
-  font: 600 var(--chip-numeral)/16px var(--mono); color: var(--hud-numeral); font-style: normal; transition: border-color var(--hud-t) var(--ease); }
+  font: 700 var(--chip-numeral)/16px var(--mono); color: var(--hud-numeral); font-style: normal; transition: border-color var(--hud-t) var(--ease); }
+.g-label[data-focus]::before { box-shadow: inset var(--chip-edge-inset) 0 0 var(--hud-edge); }
 .g-label b { color: var(--hud-code); font-weight: 700; letter-spacing: .04em; }
+.g-label b.code { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .g-label .nm { color: inherit; }
 .g-labels:has(.g-label.hot) .g-label:not(.hot):not(.on):not([data-wedge="notes"]) { color: color-mix(in srgb, var(--hud-mute) var(--chip-recede-text), var(--hud-glass));
   --f-rim: color-mix(in srgb, var(--hud-edge) var(--chip-recede-rim-alpha), transparent); }
@@ -112,27 +118,22 @@ h2, p { margin: 0; }
   border: var(--chip-rim) solid color-mix(in srgb, var(--hud-neon) var(--chip-hot-rim-alpha), transparent); font: 600 12px/17px var(--mono); white-space: nowrap; opacity: 0; transition: opacity 220ms var(--ease); }
 .g-focus.show { opacity: 1; }
 
-/* L8.3 hover card and L8.4 legend: glass panels with two corner brackets; the card alone blurs what is behind it */
-.g-hover { position: absolute; left: 0; top: 0; pointer-events: none; background: color-mix(in srgb, var(--hud-glass) var(--card-glass-alpha), transparent); color: var(--hud-text);
-  border: var(--card-rim) solid color-mix(in srgb, var(--hud-edge) var(--card-rim-alpha), transparent);
+/* L8.3 hover card and L8.4 legend: ice-glass panels in the chips' frame (::before: glass, rim, clipped corner; ticket 39, no brackets); the card alone blurs what is behind it */
+.g-hover { position: absolute; left: 0; top: 0; pointer-events: none; color: var(--hud-text);
+  --f-fill: color-mix(in srgb, var(--hud-glass) var(--card-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--card-rim-alpha), transparent); --f-bk: var(--hud-edge);
+  --f-cut: var(--card-corner-clip); --f-arm: var(--card-bracket-arm); --f-bk-w: var(--card-bracket); --f-rim-w: var(--card-rim); --f-ul-w: 0px;
   padding: 9px 12px 10px; max-width: var(--card-max-width); opacity: 0; translate: 0 4px; z-index: 3; -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
   transition: opacity 140ms var(--ease), translate 140ms var(--ease); }
 .g-hover.show { opacity: 1; translate: none; }
-/* the card only exists while something is targeted, so its brackets are the hot colour; the legend's rest in the rim's lavender, as a chip's and a key's do */
-.g-hover::before, .g-hover::after, .g-legend::before, .g-legend::after { content: ""; position: absolute; border: 0 solid var(--hud-neon); pointer-events: none; }
-.g-legend::before, .g-legend::after { border-color: var(--hud-edge); }
-.g-hover::before, .g-hover::after { width: var(--card-bracket-arm); height: var(--card-bracket-arm); --bk: var(--card-bracket); --off: calc(-1 * var(--card-rim)); }
-.g-legend::before, .g-legend::after { width: var(--legend-bracket-arm); height: var(--legend-bracket-arm); --bk: var(--legend-bracket); --off: calc(-1 * var(--legend-rim)); }
-.g-hover::before, .g-legend::before { left: var(--off); top: var(--off); border-top-width: var(--bk); border-left-width: var(--bk); }
-.g-hover::after, .g-legend::after { right: var(--off); bottom: var(--off); border-bottom-width: var(--bk); border-right-width: var(--bk); }
 .g-hover .t { font-weight: 600; font-size: var(--card-title); line-height: 18px; }
 /* a row is its swatch and its text: the swatch stays beside the first line when a long id wraps (it used to be left alone on a line of its own) */
 .g-hover .s { color: var(--hud-mute); font-size: var(--card-text); line-height: 16px; display: flex; gap: 6px; align-items: flex-start; margin-top: 3px; }
 .g-hover .s .glyph { margin-top: 3px; }
 .g-hover .s span { min-width: 0; overflow-wrap: anywhere; }
 .g-hover .s:first-of-type { margin-top: 5px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--hud-edge) var(--card-rule-alpha), transparent); }
-.g-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 22px; padding: 10px 14px 11px 13px; background: color-mix(in srgb, var(--hud-glass) var(--legend-glass-alpha), transparent); color: var(--hud-text);
-  border: var(--legend-rim) solid color-mix(in srgb, var(--hud-edge) var(--legend-rim-alpha), transparent); font-size: var(--legend-text); line-height: 16px; z-index: 2; }
+.g-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 22px; padding: 10px 14px 11px 13px; color: var(--hud-text);
+  --f-fill: color-mix(in srgb, var(--hud-glass) var(--legend-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--legend-rim-alpha), transparent); --f-bk: var(--hud-edge);
+  --f-cut: var(--legend-corner-clip); --f-arm: var(--legend-bracket-arm); --f-bk-w: var(--legend-bracket); --f-rim-w: var(--legend-rim); --f-ul-w: 0px; font-size: var(--legend-text); line-height: 16px; z-index: 2; }
 .g-legend[hidden] { display: none; }
 .g-legend .col { display: flex; flex-direction: column; gap: 5px; }
 .g-legend .h { color: var(--hud-mute); font-size: var(--legend-head); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; }
@@ -182,7 +183,7 @@ h2, p { margin: 0; }
 .g-ctl .btn:hover::after { opacity: 1; }
 .g-ctl :focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 2px; z-index: 1; }
 
-/* L8.6 galaxy word: the display word (Unbounded) with a trace of glow, dark in both page themes; crossfades on a focus change (overlays.ts paintChrome) */
+/* L8.6 galaxy word: the direction frame's pale word in bold mono, tracked, no glow (ticket 39), dark in both page themes; crossfades on a focus change (overlays.ts paintChrome) */
 .g-word { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; max-width: calc(100% - 32px); color: var(--hud-text); }
 .g-word.enter { animation: word-in var(--word-enter) var(--ease) both; }
 .g-word.leave { animation: word-out var(--word-leave) var(--ease) forwards; }
@@ -190,8 +191,7 @@ h2, p { margin: 0; }
 .g-word .cap b { color: var(--hud-value); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .g-word .cap span { background: color-mix(in srgb, var(--hud-glass) var(--word-caption-glass-alpha), transparent); padding: 1px 7px;
   border: 1px solid color-mix(in srgb, var(--hud-edge) var(--word-caption-rim-alpha), transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g-word .w { font: 800 clamp(var(--word-min), 3.4vw, var(--word-max))/.9 var(--display); letter-spacing: .01em; text-transform: uppercase; color: var(--hud-word);
-  text-shadow: 0 0 1px color-mix(in srgb, var(--hud-glow) var(--word-glow-tight), transparent), 0 0 var(--word-glow-radius) color-mix(in srgb, var(--hud-glow) var(--word-glow-wide), transparent); }
+.g-word .w { font: 800 clamp(var(--word-min), 3.4vw, var(--word-max))/.9 var(--mono); letter-spacing: var(--word-tracking); text-transform: uppercase; color: var(--hud-word); text-shadow: none; }
 
 /* L8.7 hint: muted mono, and gone after the first interaction */
 .g-hint { position: absolute; right: 14px; bottom: 14px; z-index: 2; pointer-events: none; color: var(--hud-mute); font-size: var(--hint-text); letter-spacing: var(--hint-tracking); text-transform: uppercase; text-align: right; line-height: 16px;
@@ -222,6 +222,6 @@ h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .g-late, .g-word.enter, .g-word.leave { animation: none !important; }
   body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint, .g-legend .li { transition: none !important; }
-  .g-label::before, .g-label::after, .g-label .num, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after { transition: none !important; }
+  .g-label::before, .g-label::after, .g-label .num, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after, .g-hover::before, .g-legend::before { transition: none !important; }
   .g-word.leave { display: none; }
 }

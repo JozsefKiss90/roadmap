@@ -4,7 +4,7 @@
  *
  *   1. every overlay is present in both themes: tier chips (L2.4), notes chip (L2.5), hover card (L8.3),
  *      controls (L8.5), galaxy word (L8.6), hint (L8.7), header and counts (L8.8);
- *   2. each tier chip carries its Roman numeral (T0 is N, T1 to T7 are I to VII) before its code;
+ *   2. each tier chip carries its digit (T0 is 0, T7 is 7; a Roman numeral before ticket 39) before its code;
  *   3. a tier chip fades up and lifts with tier hover, from its own label and from the plate on the canvas,
  *      and the other chips fade back;
  *   4. the hover card, labels, controls, legend, word and hint stay inside the panel, in both themes,
@@ -25,7 +25,8 @@ if (!process.argv.includes('--no-build')) {
 }
 const W = 1440, H = 900;
 const MIN_TEXT = 11;
-const NUMERALS = ['N', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+// ticket 39 (spec revision 3, D12): the tier chip leads with the dial's digit, no longer a Roman numeral
+const NUMERALS = ['0', '1', '2', '3', '4', '5', '6', '7'];
 let failed = 0;
 function verdict(ok, what) {
   if (!ok) failed += 1;

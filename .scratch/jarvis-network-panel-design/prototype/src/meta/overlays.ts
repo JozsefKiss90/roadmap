@@ -2,8 +2,8 @@
  * The network panel's HTML overlays, carried over from the Jarvis prototype's app.js in its current
  * look: the glyphs, the hover card, the controls, the two-column legend, the galaxy word, the hint,
  * the header counts and the SVG fallback. They return HTML strings; colours are CSS roles only.
- * Ticket 15 restyled them to the HUD (meta.css): tier chips carry their Roman numeral, the galaxy word
- * crossfades on a focus change and the hint fades after the first interaction (paintChrome).
+ * Ticket 15 restyled them to the HUD (meta.css); since ticket 39 a tier chip leads with its digit
+ * (spec D12). The galaxy word crossfades on a focus change and the hint fades after the first interaction (paintChrome).
  * The cyberspace redesign (spec D11) restyles them again, in meta.css alone, as instruments on dark
  * glass: here only the galaxy word and the hint join the `.hud` elements, which take the dark roles in
  * both page themes (theme.ts), and the swatches take the scene's colours.
@@ -33,24 +33,25 @@ const liveName = (lv: string) => (lv === 'attention' ? 'in attention' : lv);
  */
 const KC = {
   tier: 'var(--k-tier)', cluster: 'var(--k-cluster)', need: 'var(--k-need)', tool: 'var(--k-tool)', note: 'var(--k-note)',
-  attention: 'var(--k-attention)', active: 'var(--k-active)', idle: 'var(--k-idle)', retired: 'var(--k-retired)', strike: 'var(--k-strike)',
+  attention: 'var(--k-attention)', active: 'var(--k-active)', idle: 'var(--k-idle)', retired: 'var(--k-retired)',
 };
 export function glyph(name: string, size = 12): string {
   const v = (body: string) => `<svg class="glyph" width="${size}" height="${size}" viewBox="-7 -7 14 14" aria-hidden="true">${body}</svg>`;
   const icon = (d: string) => `<svg class="glyph" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
   switch (name) {
     case 'tier': return v(`<path d="M-5,4.5 L-2,-5.5 A6,6 0 0 1 2,-5.5 L5,4.5 Z" fill="${KC.tier}"/>`);
-    case 'cluster': return v(`<rect x="-3.6" y="-3.6" width="7.2" height="7.2" fill="${KC.cluster}"/>`);
+    // [designed: 39] the 2D swatches (hover card, and the legend without WebGL) quote the new forms: a crystal, a wire octahedron, a voxel, a folded tile
+    case 'cluster': return v(`<path d="M0,-5.6L3,-1.6L2,4.6L-2,4.6L-3,-1.6Z" fill="${KC.cluster}"/>`);
     case 'need': return v(`<path d="M0,-4.6L4.6,0L0,4.6L-4.6,0Z" fill="${KC.need}"/>`);
     case 'need-open': return v(`<path d="M0,-4.2L4.2,0L0,4.2L-4.2,0Z" fill="none" stroke="${KC.need}" stroke-width="1.5"/>`);
-    case 'tool': return v(`<circle r="3.4" fill="${KC.tool}"/>`);
-    case 'note': return v(`<path d="M0,-4.4L4.4,3.4L-4.4,3.4Z" fill="${KC.note}"/>`);
-    case 'catalogued': return v(`<circle r="2" fill="${KC.tool}" opacity=".45"/>`);
-    case 'implemented': return v(`<circle r="2.8" fill="${KC.tool}"/><circle r="5.2" fill="none" stroke="${KC.tool}" stroke-width="1.4"/>`);
-    case 'retired': return v(`<circle r="2.2" fill="${KC.retired}"/><path d="M-3.4,-3.4L3.4,3.4M-3.4,3.4L3.4,-3.4" stroke="${KC.strike}" stroke-width="1.4"/>`);
-    case 'attention': return v(`<path d="M0,-4.4L4.6,3.6L-4.6,3.6Z" fill="${KC.attention}"/>`);
-    case 'active': return v(`<circle r="2.6" fill="${KC.active}"/>`);
-    case 'idle': return v(`<circle r="2.4" fill="none" stroke="${KC.idle}" stroke-width="1.3"/>`);
+    case 'tool': return v(`<rect x="-3.4" y="-3.4" width="6.8" height="6.8" fill="${KC.tool}"/>`);
+    case 'note': return v(`<path d="M-4,-4L1.6,-4L4,-1.6L4,4L-4,4Z" fill="none" stroke="${KC.note}" stroke-width="1.3"/>`);
+    case 'catalogued': return v(`<rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="${KC.tool}" opacity=".45"/>`);
+    case 'implemented': return v(`<rect x="-2.8" y="-2.8" width="5.6" height="5.6" fill="${KC.tool}"/><rect x="-5.2" y="-5.2" width="10.4" height="10.4" fill="none" stroke="${KC.tool}" stroke-width="1.2"/>`);
+    case 'retired': return v(`<rect x="-3" y="-3" width="6" height="6" fill="none" stroke="${KC.retired}" stroke-width="1.3"/>`);
+    case 'attention': return v(`<path d="M-4.6,-4.6h2.6v2.6h-2.6ZM2,-4.6h2.6v2.6h-2.6ZM-4.6,2h2.6v2.6h-2.6ZM2,2h2.6v2.6h-2.6Z" fill="${KC.attention}"/>`);
+    case 'active': return v(`<circle r="4.4" fill="none" stroke="${KC.active}" stroke-width="1.6" stroke-dasharray="2 1.45"/>`);
+    case 'idle': return v(`<rect x="-2.4" y="-1" width="4.8" height="2" fill="${KC.idle}"/>`);
     case 'reset': return icon('M2.5 6a3.5 3.5 0 1 0 1-2.5M2.5 1.8v2h2');
   }
   return '';
@@ -103,7 +104,7 @@ export function galaxyWord(ctx: MetaContext, m: Model, view: PanelView): string 
 
 /** The legend's entries and the registry assets that draw each one in the scene. */
 export const LEGEND = {
-  kinds: [['tool', 'Tool, a star', 'L5.1'], ['need', 'Need, filled when served', 'L5.2'], ['cluster', 'Cluster, at the rim', 'L5.3 L4.1'], ['tier', 'Tier, its wedge', 'L5.4 L2.1'], ['note', 'Free note', 'L5.5']],
+  kinds: [['tool', 'Tool, a voxel', 'L5.1'], ['need', 'Need, filled when served', 'L5.2'], ['cluster', 'Cluster, at the rim', 'L5.3 L4.1'], ['tier', 'Tier, its wedge', 'L5.4 L2.1'], ['note', 'Free note', 'L5.5']],
   status: [['implemented', 'Implemented, raised', 'L6.1 L6.2'], ['catalogued', 'Catalogued, faint', 'L6.3 L6.4'], ['retired', 'Retired', 'L6.5'], ['attention', 'In attention', 'L6.6'], ['active', 'Active', 'L6.7'], ['idle', 'Idle', 'L6.8']],
 } as const;
 
@@ -132,21 +133,20 @@ export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolea
 /** The region header's meta: the counts. */
 export const headerMeta = (ctx: MetaContext, m: Model) => `${m.all.implemented} implemented of ${fmt(ctx.data.tools.length)} tools`;
 
-/** A tier's Roman numeral, as the sigil ring engraves it: T0 is N, T1 to T7 are I to VII. */
-export function tierNumeral(id: string): string {
-  const n = Number(id.replace(/^T/, ''));
-  if (!Number.isInteger(n) || n < 0) return '';
-  if (n === 0) return 'N';
-  const R: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
-  let out = '', k = n;
-  for (const [v, r] of R) while (k >= v) { out += r; k -= v; }
-  return out;
+/** A tier's digit, as the dial and the direction frame write it (spec D12): T0 is 0, T7 is 7. */
+export function tierDigit(id: string): string {
+  const m = /^T(\d+)$/.exec(id);
+  return m ? String(Number(m[1])) : '';
 }
 
-/** A tier or notes label's HTML (app.js ensureGalaxy): the tier chip leads with its numeral. */
+/**
+ * A tier or notes label's HTML (app.js ensureGalaxy). The tier chip leads with its digit (hidden from
+ * assistive tech), then the code-free short name, as in the direction frame (ticket 39). The code
+ * stays in the accessible name as visually hidden text, so the chip is still announced "T7 …".
+ */
 export const wedgeLabel = (ctx: MetaContext, id: string) =>
   id === 'notes' ? `notes <b>${ctx.notes.length}</b>`
-    : `<i class="num" aria-hidden="true">${tierNumeral(id)}</i><b>${id}</b><span class="nm">${esc(short(ctx.data.tiers.find((t) => t.id === id)!.label, 24))}</span>`;
+    : `<i class="num" aria-hidden="true">${tierDigit(id)}</i><b class="code">${id}</b><span class="nm">${esc(short(ctx.data.tiers.find((t) => t.id === id)!.label, 24))}</span>`;
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

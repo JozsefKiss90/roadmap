@@ -6,13 +6,14 @@
  * dark. The page roles are the Jarvis prototype's (template.html): light is the lavender sheet, dark
  * the night console. The in-panel overlays (L2.4, L2.5, L8.3 to L8.7) sit over the scene, which is
  * dark in both themes, so they take the dark block whatever the page's theme: each is, or sits in, a
- * `.hud` element or the chip layer `.g-labels`. Only the panel header (L8.8) follows the page.
+ * `.hud` element or the chip layer `.g-labels`. Only the panel header (L8.8) follows the page
+ * (HEADER_ROLES: since ticket 39 its dark theme is the HUD's ice glass).
  *
- * The HUD's colour roles come from the M07 family and the overlays' own look files
+ * The HUD's colour roles come from the D6 hud.* roles (ticket 39) and the overlays' own look files
  * (src/look/assets/<overlay id>.ts), and so do its numbers: `--<overlay>-<name>`, in the same dark
  * block, so they resolve wherever the HUD is drawn.
  */
-import { MATERIALS, PALETTE, valueOf } from '../look/index.ts';
+import { PALETTE, valueOf } from '../look/index.ts';
 import type { AssetLook, PaletteName, Param, Tuned } from '../look/index.ts';
 import type { Theme } from '../contract.ts';
 import chip from '../look/assets/l2-tier-label.ts';
@@ -23,17 +24,18 @@ import controls from '../look/assets/l8-controls.ts';
 import word from '../look/assets/l8-galaxy-word.ts';
 import hint from '../look/assets/l8-hint.ts';
 
-const M07 = MATERIALS.M07.colours as Record<'glass' | 'edge' | 'hot' | 'text' | 'textMute', PaletteName>;
-
 /** The legend and hover-card swatches (D11): the scene's own colours, as the legend's look file names them. */
 export const SWATCH_ROLES = {
   'k-tool': legend.colours.tool, 'k-need': legend.colours.need, 'k-cluster': legend.colours.cluster, 'k-tier': legend.colours.tier, 'k-note': legend.colours.note,
-  'k-attention': legend.colours.attention, 'k-active': legend.colours.active, 'k-idle': legend.colours.idle, 'k-retired': legend.colours.retired, 'k-strike': legend.colours.strike,
+  'k-attention': legend.colours.attention, 'k-active': legend.colours.active, 'k-idle': legend.colours.idle, 'k-retired': legend.colours.retired,
 } as const satisfies Record<string, PaletteName>;
 
-/** The HUD's colour roles (M07): what every in-panel overlay draws with. */
+/**
+ * The HUD's colour roles: what every in-panel overlay draws with. Since ticket 39 (spec revision 3,
+ * D6 and D12) they are the direction frame's hud.* roles, as the tier chip's look file names them.
+ */
 export const HUD_ROLES = {
-  'hud-glass': M07.glass, 'hud-edge': M07.edge, 'hud-neon': M07.hot, 'hud-text': M07.text, 'hud-mute': M07.textMute,
+  'hud-glass': chip.colours.glass, 'hud-edge': chip.colours.rim, 'hud-neon': chip.colours.hot, 'hud-text': chip.colours.text, 'hud-mute': chip.colours.textMute,
   'hud-code': chip.colours.code, 'hud-numeral': chip.colours.numeral,
   'hud-papyrus': notes.colours.text, 'hud-papyrus-glass': notes.colours.glass,
   'hud-word': word.colours.word, 'hud-glow': word.colours.glow, 'hud-value': word.colours.value,
@@ -50,6 +52,17 @@ const PAGE_ROLES: Record<string, PaletteName> = {
 };
 
 const ROLES: Record<string, PaletteName> = { ...PAGE_ROLES, ...HUD_ROLES };
+
+/**
+ * L8.8, the panel header (ruling R4: colours only, structure unchanged). In the dark page theme, the
+ * direction frame's, it is the HUD's ice glass with a hud.edge line under it and the HUD's text.
+ * [designed: 39] In the light page theme it keeps the page's roles, as before: the glass is the
+ * region's own panel colour and the line is drawn in it, so nothing there changes.
+ */
+export const HEADER_ROLES = {
+  dark: { 'rh-glass': chip.colours.glass, 'rh-edge': chip.colours.rim, 'rh-ink': chip.colours.text, 'rh-mute': chip.colours.textMute, 'rh-dot': chip.colours.hot },
+  light: { 'rh-glass': 'metaPanel', 'rh-edge': 'metaPanel', 'rh-ink': 'metaInk', 'rh-mute': 'metaMute', 'rh-dot': 'metaMark' },
+} as const satisfies Record<Theme, Record<string, PaletteName>>;
 
 /** The overlays' look files, by the prefix of their CSS numbers. */
 export const HUD_LOOKS = { chip, notes, card, legend, ctl: controls, word, hint } as const satisfies Record<string, AssetLook>;
@@ -85,7 +98,7 @@ export function hudNumbers(): Record<string, string> {
   return out;
 }
 
-const block = (theme: Theme) => Object.entries(ROLES).map(([role, key]) => `--${role}:${PALETTE[theme][key]};`).join('');
+const block = (theme: Theme) => Object.entries({ ...ROLES, ...HEADER_ROLES[theme] }).map(([role, key]) => `--${role}:${PALETTE[theme][key]};`).join('');
 const numbers = () => Object.entries(hudNumbers()).map(([name, value]) => `--${name}:${value};`).join('');
 
 /**

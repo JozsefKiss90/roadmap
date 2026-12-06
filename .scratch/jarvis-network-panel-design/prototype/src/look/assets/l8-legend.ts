@@ -1,33 +1,38 @@
 /**
- * L8.4 legend: the legend's DOM numbers (spec D11, D14 row L8.4), as data, written to CSS by
- * src/meta/theme.ts. The 3D icons are src/meta/legend-icons.ts and are not described here; the 2D
- * swatches (shown where there is no WebGL) take the scene's colours.
+ * L8.4 legend: the legend's DOM numbers (spec revision 3 D12, D6 hud.* roles), as data, written to CSS
+ * by src/meta/theme.ts. The 3D icons are src/meta/legend-icons.ts, drawn by the new factories
+ * (tickets 34 to 37); the 2D swatches (shown where there is no WebGL) take the new scene's colours.
+ * [designed: 39] The frame does not show the legend open: it takes the chips' ice glass and clipped
+ * corner, no brackets.
  */
 import { defineAssetLook } from '../materials.ts';
-import { g, tuned } from '../param.ts';
+import { g, p, tuned } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l8-legend',
   code: 'L8.4',
   family: 'M07',
   colours: {
-    glass: 'cyberGlass', rim: 'hudEdge', hot: 'hudNeon', bracket: 'hudEdge', text: 'cyberText', textMute: 'cyberTextMute',
-    /** D11 swatches: the scene's colours. */
-    tool: 'toolGreenEdge', tier: 'tierGoldEdge', cluster: 'gemRose', need: 'kindNeedEdge', note: 'kindNoteEdge',
-    attention: 'statusAttention', active: 'statusActive', idle: 'statusIdle', retired: 'statusRetired', strike: 'statusRetiredStrike',
+    glass: 'hudIceGlass', rim: 'hudIceEdge', hot: 'hudIceNeon', bracket: 'hudIceEdge', text: 'hudIceText', textMute: 'hudIceMute',
+    /** D6 swatches: the colours the new scene draws each mark in (tickets 34 to 37). */
+    tool: 'voxelLit', tier: 'tierGoldEdge', cluster: 'crystalEdge', need: 'needWire', note: 'hudIceText',
+    attention: 'tierGoldEdge', active: 'tileHot', idle: 'tileBase', retired: 'structureDim',
   },
   params: {
-    /** D11 gives 86 %; the legend has no blur behind it and holds two columns of text over the scene, so it sits at the top of the range. */
+    /** The legend has no blur behind it and holds two columns of text over the scene, so it sits at the top of the range. */
     glassAlpha: tuned(0.9, 0.92, 0.78, 0.92),
-    rimAlpha: tuned(0.42, 0.5),
+    /** D12: the 1 px rim, hud.edge at 45 %. */
+    rimAlpha: tuned(0.42, 0.45, 0.4, 0.5),
     rimPx: g(1),
-    /** The two corner brackets, kept in size. At rest they take the rim's lavender (hudEdge), as a chip's and a key's bracket does: cyan is the hot state's. */
+    /** [designed: 39] the chips' clipped corner, bottom right. */
+    cornerClipPx: p(6, 0, 8),
+    /** [designed: 39] no brackets (arm 0), as the frame's chips and keys. */
     bracketPx: g(2),
-    bracketArmPx: g(10),
+    bracketArmPx: p(0, 0, 10),
     headPx: g(11),
     textPx: g(12),
     iconPx: g(18),
-    /** The hovered entry's tint and the isolated entry's, neon in the glass; the underline of the isolated one. Kept. */
+    /** [designed: 39] the hovered entry's tint and the isolated entry's, the ice neon in the glass; the underline of the isolated one. */
     hotTint: g(0.08),
     pressedTint: g(0.18),
     underlinePx: g(2),
