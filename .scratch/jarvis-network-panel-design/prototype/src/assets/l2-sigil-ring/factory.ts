@@ -169,14 +169,21 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     };
   });
 
+  // The tier light eases in full motion: while it settles the asset asks the panel for frames (ticket 40;
+  // a panel with no other animated asset stops drawing at rest, which froze the light mid-ease).
+  let settling = false;
+  group.userData.busy = () => settling;
+
   return {
     group,
     pick: [pick],
     update(dt: number, state: AssetState) {
       count(state.nodes);
+      settling = false;
       for (const bar of bars) {
         const target = tierLight(wedgeLook(bar.w.id, state, ids));
         const next = approach(bar.light, target, dt, TIER_SETTLE_S, state.reduced);
+        if (next !== target) settling = true;
         if (next === bar.light) continue;
         bar.light = next;
         paint(bar);

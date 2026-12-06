@@ -4,7 +4,7 @@
  * window.metaPanel (assets, assetState, probe, look, drawn, luminance, features, state, screenOf,
  * legend) and the legend's own icon canvas, never pixels of a screenshot.
  *
- *   versions  L2.2 v3, L3.1 v3, L2.3 v3, L1.4 v4, L2.1 v5 and L5.4 v5, each in review, drawn for real
+ *   versions  L2.2 v3, L3.1 v3, L2.3 v4, L1.4 v5 (ticket 40: they ask for frames while the tier light settles), L2.1 v5 and L5.4 v5, each in review, drawn for real
  *   L3.1      bands of 3, 2 and 1 rows at r 160, 280 and 360, their tiles largest inward (the strength
  *             order), and no tile within 0.9 of a pitch of a spoke (read back from the drawn instances)
  *   L2.2      one row of tiles along every wedge boundary, none off a spoke
@@ -28,7 +28,7 @@ import mock from '../../src/data/mock.json' with { type: 'json' };
 
 export const title = 'Ticket 34: structure and tier identity (L2.2, L3.1, L2.3, L1.4, L2.1, L5.4)';
 
-const VERSIONS = { 'L2.2': 'v3', 'L3.1': 'v3', 'L2.3': 'v3', 'L1.4': 'v4', 'L2.1': 'v5', 'L5.4': 'v5' };
+const VERSIONS = { 'L2.2': 'v3', 'L3.1': 'v3', 'L2.3': 'v4', 'L1.4': 'v5', 'L2.1': 'v5', 'L5.4': 'v5' };
 const CODES = Object.keys(VERSIONS);
 const HOVER_TIER = 'T3', FOCUS_TIER = 'T5';
 

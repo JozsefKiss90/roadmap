@@ -1,4 +1,4 @@
-/** L1.4 rim-glow v4, re-roled as the rim tier stacks (spec revision 3, D2, D9, ruling R2; ticket 34), as the registry and its asset prototype see it. */
+/** L1.4 rim-glow v5, re-roled as the rim tier stacks (spec revision 3, D2, D9, ruling R2; ticket 34; v5, ticket 40: asks for frames while the tier light settles), as the registry and its asset prototype see it. */
 import { defineAsset } from '../../asset-meta.ts';
 import mock from '../../data/mock.json' with { type: 'json' };
 import { galaxyLayout, type MockData } from '../../layout/index.ts';
@@ -10,7 +10,7 @@ const { wedges } = galaxyLayout(mock as unknown as MockData);
 
 export const meta = defineAsset<RimGlowProps>({
   id: 'l1-rim-glow',
-  version: 'v4',
+  version: 'v5',
   status: 'in review',
   approvedVersion: 'v2',
   factory: createRimGlow,
