@@ -36,6 +36,7 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
     styles: points.map(() => style),
     haloScale: params.haloScale.value,
     filterPx: params.filterPx.value,
+    encodedAlphaPower: params.encodedAlphaPower.value,
     layer: look.layers.base,
   });
   const group = new THREE.Group();
@@ -51,24 +52,31 @@ export const createCentreBoundary: AssetFactory<AssetProps> = (props, look) => {
   };
   setTheme(props.theme);
 
+  // what the shader draws with, read back from the geometry's style attribute: one style for the loop
+  const drawn = line.drawnStyles();
+  const first = drawn[0]!;
+  const uniform = drawn.every((each) => each.widthPx === first.widthPx && each.alpha === first.alpha && each.haloAlpha === first.haloAlpha);
   look.report.attach(group, (): LookAuthor => ({
     family: own.family,
     theme,
     colours: own.colours,
-    peak: { role: 'line', colour: own.colours.core, emission, alpha: params.alpha.value },
+    peak: { role: 'line', colour: own.colours.core, emission, alpha: first.alpha },
     passes: {
       [line.core.name]: { lineWidthPx: line.peak.widthPx },
       [line.halo.name]: { lineWidthPx: line.peak.widthPx * params.haloScale.value },
     },
     facts: {
-      coreWidthPx: params.widthPx.value,
+      coreWidthPx: first.widthPx,
+      coreAlpha: first.alpha,
       haloScale: params.haloScale.value,
-      haloAlpha: params.haloAlpha.value,
+      haloAlpha: first.haloAlpha,
+      rolesUniform: uniform,
       segments: SEGMENTS,
       lift: RING_LIFT,
       worldUnits: own.fixed.worldUnits,
       antialias: own.fixed.antialias,
       alphaToCoverage: false,
+      encodedAlphaPower: params.encodedAlphaPower.value,
     },
   }));
 

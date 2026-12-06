@@ -22,13 +22,20 @@ export default defineAssetLook({
     halo: 'cyberLavender',
   },
   params: {
-    /** D9's table, inner ring outward: core width in CSS px, core alpha, halo alpha. */
-    ring160: { widthPx: p(1.5, 1.25, 2.0), alpha: p(0.85), haloAlpha: halo(0.14) },
+    /**
+     * D9's table, inner ring outward: core width in CSS px, core alpha, halo alpha. The alphas and
+     * halo alphas are D9's values. The widths are tuned inside D9's ranges to spread the ladder (1.75 /
+     * 1.25 / 0.85 px in place of 1.5 / 1.25 / 1.0): in the composed panel at DPR 1 the composer's
+     * linear-light blend brings the three alphas close on screen, so the width has to carry the
+     * order. The groove goes to the bottom of its range (0.5 px), so that where it runs into its
+     * ring at DPR 1 the two do not fuse into one heavier band.
+     */
+    ring160: { widthPx: p(1.75, 1.25, 2.0), alpha: p(0.85), haloAlpha: halo(0.14) },
     ring280: { widthPx: p(1.25, 1.0, 1.6), alpha: p(0.7), haloAlpha: halo(0.11) },
-    ring360: { widthPx: p(1.0, 0.75, 1.25), alpha: p(0.55), haloAlpha: halo(0.08) },
+    ring360: { widthPx: p(0.85, 0.75, 1.25), alpha: p(0.55), haloAlpha: halo(0.08) },
     /** The degree scale's ticks, and the groove line inside each ring: no halo. */
     ticks: { widthPx: p(1.0, 0.75, 1.25), alpha: p(0.45) },
-    groove: { widthPx: p(0.75, 0.5, 1.0), alpha: p(0.3) },
+    groove: { widthPx: p(0.5, 0.5, 1.0), alpha: p(0.3) },
     /** The halo is drawn this many times the core's width. */
     haloScale: p(3, 2, 4),
     /**
@@ -45,6 +52,14 @@ export default defineAssetLook({
      * exact area a line covers of a pixel. Not a spec number; it has no range to tune in.
      */
     filterPx: p(1),
+    /**
+     * Where a line is drawn straight to an sRGB-encoded target (the canvas: the low tier), every alpha
+     * it writes is raised to this power, so that the line, its edge pixels and its halo land on screen
+     * where the composer's linear-light blend puts them on the high tier. 1 / 2.2 (0.45) is exact over
+     * black and overshoots over the lit plate; 1 is no lift. Chosen by measuring both tiers in the
+     * composed panel. Not a spec number: it has no range to tune in.
+     */
+    encodedAlphaPower: p(0.7),
   },
   fixed: {
     /** D9: on the plane at the rings' existing lift, depth test on, depth write off, never on the bloom layer. */

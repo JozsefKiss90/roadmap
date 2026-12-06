@@ -24,6 +24,14 @@
  * they meet within a fiftieth of a pixel, so no joint doubles or gaps. A capped segment (a tick)
  * is drawn one filter width past each end, fading over it, so its ends are antialiased too.
  *
+ * The two tiers draw the same line on screen. The composer (high tier) blends in linear light; the
+ * canvas (low tier, and any target three.js encodes as it does the canvas) blends sRGB-encoded
+ * values. Over black a linear-light alpha a lands where an encoded alpha a^(1/2.2) does; over the
+ * lit violet plate the two agree with a smaller lift. So on an encoded target every alpha the
+ * fragment writes (coverage, halo falloff, the style's alpha and the focus fade together) is raised
+ * to a power between 1 and 1/2.2, given by the asset's look file. Which path it is, is read from the
+ * renderer as each object is drawn.
+ *
  * The halo is the second draw: `haloScale` times each segment's core width, at its halo alpha
  * across the core, falling smoothly to nothing at the halo's edge. A segment with no halo alpha is
  * not rasterised there at all.
@@ -58,6 +66,8 @@ export interface VectorLineOptions {
   haloScale: number;
   /** The coverage filter's width, device px. */
   filterPx: number;
+  /** The power every alpha is raised to where the target blends sRGB-encoded values (see above). */
+  encodedAlphaPower: number;
   /** The layer both draws are on. */
   layer: number;
 }
@@ -73,6 +83,8 @@ export interface VectorLine {
   /** Multiplies every alpha (the focus fade): 1 at rest. */
   setFade(share: number): void;
   fade(): number;
+  /** Every segment's style as the geometry holds it, read back from the attribute the shader draws with. */
+  drawnStyles(): SegmentStyle[];
   /** The widest core and the strongest alphas among the segments. */
   peak: { widthPx: number; alpha: number; haloAlpha: number };
   dispose(): void;
@@ -158,6 +170,7 @@ const fragmentShader = /* glsl */ `
   uniform float uOpacity;
   uniform float uHalo;
   uniform float uFilter;
+  uniform float uAlphaPower; // 1 when blended in linear light; below 1 when blended sRGB-encoded
 
   varying float vAcross;
   varying float vAlong;
@@ -175,12 +188,24 @@ const fragmentShader = /* glsl */ `
     float alpha = vAlpha * uOpacity * mix(cover, cover * glow, uHalo);
     alpha *= 1.0 - smoothstep(0.0, max(uFilter, 1e-4), vAlong);
     if (alpha <= 0.0005) discard;
+    alpha = pow(alpha, uAlphaPower);
     gl_FragColor = vec4(uColor * uEmission, alpha);
     #include <colorspace_fragment>
   }
 `;
 
 const viewport = new THREE.Vector4();
+
+/**
+ * True when what the renderer draws to now is blended as sRGB-encoded values: the canvas, or a
+ * target three.js treats as the canvas (isXRRenderTarget), with an sRGB output. Any other target
+ * holds linear light. This is the rule three.js 0.187 uses to pick a program's output encoding.
+ */
+function blendsEncoded(renderer: THREE.WebGLRenderer): boolean {
+  const target = renderer.getRenderTarget() as (THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }) | null;
+  const space = target === null ? renderer.outputColorSpace : target.isXRRenderTarget === true ? target.texture.colorSpace : THREE.LinearSRGBColorSpace;
+  return THREE.ColorManagement.getTransfer(space) === THREE.SRGBTransfer;
+}
 
 /** The two draws of one set of weighted segments. Add `core` to the group first, then `halo`. */
 export function createVectorLine(options: VectorLineOptions): VectorLine {
@@ -210,6 +235,7 @@ export function createVectorLine(options: VectorLineOptions): VectorLine {
         uFilter: { value: options.filterPx },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uPixelRatio: { value: 1 },
+        uAlphaPower: { value: 1 },
       },
       vertexShader,
       fragmentShader,
@@ -234,6 +260,7 @@ export function createVectorLine(options: VectorLineOptions): VectorLine {
       renderer.getCurrentViewport(viewport);
       made.uniforms.uResolution!.value.set(viewport.z, viewport.w);
       made.uniforms.uPixelRatio!.value = renderer.getPixelRatio();
+      made.uniforms.uAlphaPower!.value = blendsEncoded(renderer) ? options.encodedAlphaPower : 1;
     };
     return object;
   };
@@ -267,6 +294,16 @@ export function createVectorLine(options: VectorLineOptions): VectorLine {
     },
     setFade,
     fade: () => share,
+    drawnStyles() {
+      const attribute = geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
+      // the attribute holds 32-bit floats: back to the 6 decimals the look's numbers are written in
+      const read = (value: number) => Number(value.toFixed(6));
+      const out: SegmentStyle[] = [];
+      for (let i = 0; i < attribute.count; i++) {
+        out.push({ widthPx: read(attribute.getX(i)), alpha: read(attribute.getY(i)), haloAlpha: read(attribute.getZ(i)), capped: attribute.getW(i) === 1 });
+      }
+      return out;
+    },
     dispose() {
       geometry.dispose();
       core.material.dispose();

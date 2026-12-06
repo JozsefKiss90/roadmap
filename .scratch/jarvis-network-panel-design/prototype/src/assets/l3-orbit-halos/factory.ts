@@ -127,15 +127,18 @@ export const createOrbitHalos: AssetFactory<AssetProps> = (props, look) => {
   // what three.js and the hooks read of the material: the dots' alpha (the shader draws with uOpacity)
   material.opacity = OPACITY;
 
-  // The look report: the brightest steady mark is a dot at rest; a sparkling dot peaks above it for a moment.
+  // The look report. The brightest mark is a sparkling dot at its peak wherever the sparkle is drawn
+  // (the high tier): under reduced motion the sparkle holds still where it stands, and some of the
+  // sparkling dots stand at or near their peak, so it is not a passing moment. On the low tier there is
+  // no sparkle and the brightest mark is a dot at rest.
+  const rest = { role: 'dot', colour: own.colours.dot, emission: 1, alpha: OPACITY };
+  const sparkle = { role: 'sparkling dot', colour: own.colours.dot, emission: 1 + valueOf(params.sparkleGlow), alpha: Math.min(1, OPACITY * params.sparkleAlphaCap.value) };
   look.report.attach(group, (): LookAuthor => ({
     family: own.family,
     theme,
     colours: own.colours,
-    peak: { role: 'dot', colour: own.colours.dot, emission: 1, alpha: OPACITY },
-    states: {
-      sparkle: { role: 'sparkling dot', colour: own.colours.dot, emission: 1 + valueOf(params.sparkleGlow), alpha: Math.min(1, OPACITY * params.sparkleAlphaCap.value) },
-    },
+    peak: uniforms.uDetail.value > 0 ? sparkle : rest,
+    states: { rest, sparkle },
     facts: {
       dots: positions.length / 3,
       dotPx: DOT_PX,

@@ -42,30 +42,54 @@ const FOCUS_SHARE = params.focusShare.value;
 /** The fade's speed: the gap to the target closes by this much per second (exponential). */
 const FADE_RATE = params.fadeRate.value;
 
+/** What a segment is: a ring line, its groove, or one of its ticks, by the ring's radius. */
+type Role = `${'ring' | 'groove' | 'ticks'}${160 | 280 | 360}`;
+
+/**
+ * One style per role, read from the styles the geometry holds: the style if every segment of the
+ * role has the same, and `uniform: false` if they differ.
+ */
+function byRole(roles: readonly Role[], drawn: readonly SegmentStyle[]): Record<string, SegmentStyle & { uniform: boolean; count: number }> {
+  const out: Record<string, SegmentStyle & { uniform: boolean; count: number }> = {};
+  roles.forEach((role, i) => {
+    const style = drawn[i]!;
+    const seen = out[role];
+    if (!seen) out[role] = { ...style, uniform: true, count: 1 };
+    else {
+      seen.count++;
+      if (seen.widthPx !== style.widthPx || seen.alpha !== style.alpha || seen.haloAlpha !== style.haloAlpha) seen.uniform = false;
+    }
+  });
+  return out;
+}
+
 export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
   const positions: number[] = [];
   const styles: SegmentStyle[] = [];
-  const segment = (a0: number, r0: number, a1: number, r1: number, style: SegmentStyle) => {
+  const roles: Role[] = [];
+  const segment = (a0: number, r0: number, a1: number, r1: number, style: SegmentStyle, role: Role) => {
     positions.push(...polar(a0, r0, RING_LIFT), ...polar(a1, r1, RING_LIFT));
     styles.push(style);
+    roles.push(role);
   };
   const groove: SegmentStyle = { widthPx: params.groove.widthPx.value, alpha: params.groove.alpha.value, haloAlpha: 0, capped: false };
   const tick: SegmentStyle = { widthPx: params.ticks.widthPx.value, alpha: params.ticks.alpha.value, haloAlpha: 0, capped: true };
   RADII.guideRings.forEach((r, k) => {
     const { step, ticks } = ENGRAVING[k]!;
     const row = RINGS[k]!;
+    const radius = r as 160 | 280 | 360;
     const ring: SegmentStyle = { widthPx: row.widthPx.value, alpha: row.alpha.value, haloAlpha: row.haloAlpha.value, capped: false };
     for (let i = 0; i < SEGMENTS; i++) {
       const a0 = (i / SEGMENTS) * Math.PI * 2, a1 = ((i + 1) / SEGMENTS) * Math.PI * 2;
-      segment(a0, r, a1, r, ring);
-      segment(a0, r - GROOVE.inset, a1, r - GROOVE.inset, groove);
+      segment(a0, r, a1, r, ring, `ring${radius}`);
+      segment(a0, r - GROOVE.inset, a1, r - GROOVE.inset, groove, `groove${radius}`);
     }
     const n = Math.round(360 / step);
     for (let i = 0; i < n; i++) {
       const degrees = i * step;
       const length = degrees % 30 === 0 ? ticks[2] : degrees % 15 === 0 ? ticks[1] : ticks[0];
       const a = (degrees / 180) * Math.PI;
-      segment(a, r - GROOVE.inset, a, r - GROOVE.inset - length, tick);
+      segment(a, r - GROOVE.inset, a, r - GROOVE.inset - length, tick, `ticks${radius}`);
     }
   });
   const line = createVectorLine({
@@ -76,6 +100,7 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
     styles,
     haloScale: params.haloScale.value,
     filterPx: params.filterPx.value,
+    encodedAlphaPower: params.encodedAlphaPower.value,
     layer: look.layers.base,
   });
   const group = new THREE.Group();
@@ -92,20 +117,29 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
   setTheme(props.theme);
 
   // The look report (spec D12, D9): the brightest mark is the r 160 ring's core, as it is drawn now.
+  // Every width and alpha below is read back from the style attribute the shader draws with, by role,
+  // so the report states what is drawn, not what the look file says should be.
+  const drawn = byRole(roles, line.drawnStyles());
   const mark = (role: string, alpha: number) => ({ role, colour: own.colours.core, emission, alpha });
+  const ringRole = (radius: 160 | 280 | 360) => drawn[`ring${radius}`]!;
+  // one style for all three rings' ticks (grooves), or NaN where they differ: D9 gives each one row
+  const shared = (kind: 'ticks' | 'groove', key: 'widthPx' | 'alpha' | 'haloAlpha') => {
+    const values = [160, 280, 360].map((radius) => drawn[`${kind}${radius}`]!);
+    return values.every((each) => each.uniform && each[key] === values[0]![key]) ? values[0]![key] : Number.NaN;
+  };
   look.report.attach(group, (): LookAuthor => ({
     family: own.family,
     theme,
     colours: own.colours,
-    peak: mark('ring160', params.ring160.alpha.value * line.fade()),
+    peak: mark('ring160', ringRole(160).alpha * line.fade()),
     states: {
       // by D12 row id, at rest; then the other lines, and the r 160 ring under focus
-      authorityRing160: mark('ring160', params.ring160.alpha.value),
-      ring280: mark('ring280', params.ring280.alpha.value),
-      ring360: mark('ring360', params.ring360.alpha.value),
-      ticks: mark('ticks', params.ticks.alpha.value),
-      groove: mark('groove', params.groove.alpha.value),
-      focused: mark('ring160', params.ring160.alpha.value * FOCUS_SHARE),
+      authorityRing160: mark('ring160', ringRole(160).alpha),
+      ring280: mark('ring280', ringRole(280).alpha),
+      ring360: mark('ring360', ringRole(360).alpha),
+      ticks: mark('ticks', shared('ticks', 'alpha')),
+      groove: mark('groove', shared('groove', 'alpha')),
+      focused: mark('ring160', ringRole(160).alpha * FOCUS_SHARE),
     },
     // a pass's widest line, CSS px: the material is the asset's own, so it states what a LineMaterial would say of itself
     passes: {
@@ -114,18 +148,23 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
     },
     facts: {
       // the three ring lines' core widths, CSS px, inner to outer: strictly decreasing (spec, "Lines (D9)")
-      coreWidthPx160: params.ring160.widthPx.value,
-      coreWidthPx280: params.ring280.widthPx.value,
-      coreWidthPx360: params.ring360.widthPx.value,
-      tickWidthPx: params.ticks.widthPx.value,
-      grooveWidthPx: params.groove.widthPx.value,
+      coreWidthPx160: ringRole(160).widthPx,
+      coreWidthPx280: ringRole(280).widthPx,
+      coreWidthPx360: ringRole(360).widthPx,
+      tickWidthPx: shared('ticks', 'widthPx'),
+      grooveWidthPx: shared('groove', 'widthPx'),
       haloScale: params.haloScale.value,
-      haloAlpha160: params.ring160.haloAlpha.value,
-      haloAlpha280: params.ring280.haloAlpha.value,
-      haloAlpha360: params.ring360.haloAlpha.value,
-      index160: luminanceIndex(mark('ring160', params.ring160.alpha.value)),
-      index280: luminanceIndex(mark('ring280', params.ring280.alpha.value)),
-      index360: luminanceIndex(mark('ring360', params.ring360.alpha.value)),
+      haloAlpha160: ringRole(160).haloAlpha,
+      haloAlpha280: ringRole(280).haloAlpha,
+      haloAlpha360: ringRole(360).haloAlpha,
+      // no halo on the ticks and grooves (D9): the strongest halo alpha any of them is drawn with
+      tickHaloAlpha: Math.max(...[160, 280, 360].map((radius) => drawn[`ticks${radius}`]!.haloAlpha)),
+      grooveHaloAlpha: Math.max(...[160, 280, 360].map((radius) => drawn[`groove${radius}`]!.haloAlpha)),
+      // every role draws one style for all its segments
+      rolesUniform: Object.values(drawn).every((each) => each.uniform),
+      index160: luminanceIndex(mark('ring160', ringRole(160).alpha)),
+      index280: luminanceIndex(mark('ring280', ringRole(280).alpha)),
+      index360: luminanceIndex(mark('ring360', ringRole(360).alpha)),
       focusShare: FOCUS_SHARE,
       fade: line.fade(),
       segments: styles.length,
@@ -133,6 +172,7 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
       worldUnits: own.fixed.worldUnits,
       antialias: own.fixed.antialias,
       alphaToCoverage: false,
+      encodedAlphaPower: params.encodedAlphaPower.value,
     },
   }));
 
@@ -141,7 +181,8 @@ export const createAuthorityRings: AssetFactory<AssetProps> = (props, look) => {
     update(dt: number, state: AssetState) {
       const target = state.focus ? FOCUS_SHARE : 1;
       const gap = target - line.fade();
-      if (state.reduced || Math.abs(gap) < 1e-3) line.setFade(target);
+      // snap once the drawn alpha of the brightest line is within 1e-3 of its target
+      if (state.reduced || Math.abs(gap) * line.peak.alpha < 1e-3) line.setFade(target);
       else line.setFade(line.fade() + gap * Math.min(1, dt * FADE_RATE));
     },
     setTheme,
