@@ -1,63 +1,65 @@
-// The tool star's standing statuses must differ by form alone (ticket 10): size, lift, edge
-// strength, opacity, split facets, pillar and strike. Expected values come from the spec's table
-// (L6.1 to L6.5) and the original prototype's star radii (galaxy.js: 3.2, 2.4 and 1.8 px).
+// The tool voxel's form per standing status (spec revision 3, D10; ticket 36). Each status must
+// differ from every other by form alone, with colour removed (AC-3): size, fill, outline and stem.
+// Expected values come from the direction frame's S0 drawing `toolVoxels` (implemented 0.075 with
+// an outline, catalogued under Dim at alpha 0.85, 0.036 for AC-7) and the spec's D10 rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIFT, STAR_Y } from '../../layout/index.ts';
-import { starForm, starHeight } from './form.ts';
+import { starForm, starHeight, type StarForm } from './form.ts';
 
-test('implemented: full size, full neon edges, opaque, whole', () => {
-  const f = starForm(1);
-  assert.equal(f.scale, 1);
-  assert.equal(f.edge, 1);
-  assert.equal(f.opacity, 1);
-  assert.equal(f.split, 0);
-  assert.equal(f.strike, false);
+test('implemented: the S0 lit cube, 0.075, opaque, with the voxel.edge outline, blooming', () => {
+  const f = starForm(1, { raise: false });
+  assert.equal(f.size, 0.075);
+  assert.equal(f.fill, 'lit');
+  assert.equal(f.fillAlpha, 1);
+  assert.equal(f.outline, 'edge');
+  assert.equal(f.stem, false);
+  assert.equal(f.bloom, true);
 });
 
-test('raised: an implemented star is lifted to LIFT and stands on a pillar, unless lift is off', () => {
-  assert.equal(starForm(1).pillar, true);
+test('raised: an implemented tool is lifted to LIFT on its stem, unless lift is off', () => {
+  assert.equal(starForm(1).stem, true);
   assert.equal(starHeight(1, 0.05), LIFT + 0.05);
-  assert.equal(starForm(1, { raise: false }).pillar, false);
   assert.equal(starHeight(1, 0.05, { raise: false }), STAR_Y + 0.05);
   assert.equal(starHeight(0, 0.05), STAR_Y + 0.05);
 });
 
-test('catalogued: the original 1.8 / 3.2 size, dim edges, no glow, no pillar', () => {
-  const f = starForm(0, { catalogued: 'plain' });
-  assert.equal(f.scale, 1.8 / 3.2);
-  assert.ok(f.edge <= 0.32); // look pin: was 0.2; spec D12 rank 5 puts the catalogued index (= its edge) in 0.18 to 0.32
-  assert.equal(f.glow, 0);
-  assert.equal(f.pillar, false);
-  assert.equal(f.opacity, 1);
+test('faint (catalogued under Dim, the panel at rest): the S0 catalogued cube at alpha 0.85, raised to 0.036 for the 2 px floor (AC-7), no outline, never blooms', () => {
+  const f = starForm(0);
+  assert.equal(f.size, 0.036);
+  assert.equal(f.fill, 'catalogued');
+  assert.equal(f.fillAlpha, 0.85);
+  assert.equal(f.outline, null);
+  assert.equal(f.bloom, false);
 });
 
-test('faint: catalogued under Dim is smaller and see-through (0.4, the original faint)', () => {
-  const plain = starForm(0, { catalogued: 'plain' });
-  const faint = starForm(0);
-  assert.ok(faint.scale < plain.scale && faint.scale > 0);
-  assert.equal(faint.opacity, 0.4);
+test('catalogued (plain, the bare status): larger and solid, still under the implemented cube', () => {
+  const plain = starForm(0, { catalogued: 'plain' }), faint = starForm(0);
+  assert.equal(plain.fill, 'catalogued');
+  assert.ok(plain.size > faint.size && plain.size < starForm(1).size);
+  assert.ok(plain.fillAlpha > faint.fillAlpha);
+  assert.equal(plain.bloom, false);
 });
 
-test('hidden: under Hide a star has no size and no overlays', () => {
-  const f = starForm(0, { hidden: true });
-  assert.equal(f.scale, 0);
-  assert.equal(f.pillar, false);
-  assert.equal(f.strike, false);
-});
-
-test('retired: the original 2.4 / 3.2 size, split facets, a strike, desaturated', () => {
+test('retired: a hollow outline, no fill, between catalogued and implemented in size, never blooms', () => {
   const f = starForm(2);
-  assert.equal(f.scale, 2.4 / 3.2);
-  assert.ok(f.split > 0);
-  assert.equal(f.strike, true);
-  assert.equal(f.pillar, false);
-  assert.ok(f.saturation < 0.5);
+  assert.equal(f.fill, 'none');
+  assert.equal(f.fillAlpha, 0);
+  assert.equal(f.outline, 'retired');
+  assert.equal(f.stem, false);
+  assert.equal(f.bloom, false);
+  assert.ok(f.size > starForm(0, { catalogued: 'plain' }).size && f.size < starForm(1).size);
 });
 
-test('the five forms are pairwise distinct without colour', () => {
+test('hidden: under Hide a tool has no size, no stem and no outline', () => {
+  const f = starForm(0, { hidden: true });
+  assert.equal(f.size, 0);
+  assert.equal(f.stem, false);
+  assert.equal(f.outline, null);
+});
+
+test('the five forms are pairwise distinct with colour removed', () => {
   const forms = [starForm(1, { raise: false }), starForm(1), starForm(0, { catalogued: 'plain' }), starForm(0), starForm(2)];
-  const key = (f: ReturnType<typeof starForm>) => [f.scale, f.edge, f.opacity, f.split, f.pillar, f.strike].join('|');
+  const key = (f: StarForm) => [f.size, f.fill === 'none' ? 'hollow' : 'filled', f.fillAlpha, f.outline !== null, f.stem].join('|');
   assert.equal(new Set(forms.map(key)).size, 5);
-  assert.notEqual(starHeight(1, 0), starHeight(1, 0, { raise: false }));
 });

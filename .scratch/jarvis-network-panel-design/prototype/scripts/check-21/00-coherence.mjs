@@ -25,7 +25,7 @@ import { prototypeDir } from '../page.mjs';
 export const title = 'Coherence (spec revision 3): the Absent list and AC-6, per entry; entries not yet ported are expected to fail';
 
 /** D14: the ticket that ports each three.js entry to the new language. */
-const TICKET_OF = {
+export const TICKET_OF = {
   'L0.1': 33, 'L0.4': 33, 'L1.3': 33, 'L3.2': 33, 'L3.3': 33, 'L3.4': 33,
   'L2.2': 34, 'L3.1': 34, 'L2.3': 34, 'L1.4': 34, 'L2.1': 34, 'L5.4': 34,
   'L4.1': 35, 'L5.3': 35, 'L4.2': 35,
@@ -34,7 +34,7 @@ const TICKET_OF = {
   'L7.1': 38, 'L7.2': 38, 'L8.1': 38, 'L8.2': 38,
 };
 /** The tickets not landed yet: their entries' failures are expected. A ticket removes its own number when it lands. */
-const PENDING = new Set([33, 34, 35, 36, 37, 38]);
+export const PENDING = new Set([33, 34, 35, 37, 38]);
 
 // ---------- the entries' own sources ----------
 

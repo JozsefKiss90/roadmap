@@ -1,26 +1,22 @@
 /**
- * L6.3 catalogued: the unlit crystal (spec D12 rank 5, D14 row L6.3). Its D12 index equals its edge
- * strength, because its edge is the reference colour at the neon level times that strength.
+ * L6.3 catalogued, the bare status (spec revision 3, D10; ticket 36). The panel never draws it (its
+ * Catalogued control is Dim or Hide); the asset pages and the legend do. A solid voxel.catalogued
+ * cube, larger than the faint one under Dim and well under the implemented cube, with no outline
+ * [designed: 36]. The frame's own catalogued drawing is the panel's Dim, so it is L6.4 faint's form.
  */
 import { defineAssetLook } from '../materials.ts';
-import { g, tuned } from '../param.ts';
+import { p } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l6-catalogued',
   code: 'L6.3',
   family: 'M05',
-  colours: { face: 'toolGreenCatalogued', edge: 'toolGreenEdge' },
+  colours: { fill: 'voxelCatalogued' },
   params: {
-    /**
-     * The edge strength over full neon, which is its D12 index. Today 0.2; 0.25 is D12's target (in
-     * 0.18 to 0.32): it gives the catalogued mass presence at rest and keeps catalogued above
-     * retired (0.218) inside rank 5, as today. The forms test, the factory test and check-meta-10
-     * hold it to D12's top, 0.32.
-     */
-    edge: tuned(0.2, 0.25, 0.18, 0.32),
-    /** The face: opaque, unlit, as today. */
-    faceAlpha: g(1),
-    /** The forms table's opacity: kept. Its size (1.8 / 3.2 of an implemented star's) is geometry and stays in form.ts. */
-    opacity: g(1),
+    /** The cube's edge, world units [designed: 36]. */
+    size: p(0.046, 0.042, 0.052),
+    /** Its alpha [designed: 36]. */
+    fillAlpha: p(1, 0.9, 1),
   },
+  fixed: { bloom: 'none' },
 });

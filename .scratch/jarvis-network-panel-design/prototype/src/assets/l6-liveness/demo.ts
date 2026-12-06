@@ -37,9 +37,9 @@ const GATE: readonly { status: StarStatus; standing: boolean }[] = [
 const gateOf = (i: number) => GATE[Math.floor(i / 3) % GATE.length]!;
 
 const LABEL: Record<LiveKind, string> = {
-  attention: 'L6.6 in attention: four corner brackets pulsing, 1.2 s',
-  active: 'L6.7 active: a tilted laser ring orbiting, 2 s',
-  idle: 'L6.8 idle: a soft halo breathing, 6 s',
+  attention: 'L6.6 in attention: four corner voxels pulsing, 1.2 s',
+  active: 'L6.7 active: a ring of flat tiles orbiting, 2 s',
+  idle: 'L6.8 idle: one dim tile breathing, 6 s',
 };
 
 /** A liveness page's states: its own overlay on the demo constellation first, then the line-up, the gate and the mock data. */
@@ -47,7 +47,7 @@ export function liveStates(kind: LiveKind): PreviewState<LivenessProps>[] {
   return [
     { name: kind, label: LABEL[kind], state: { nodes: nodesOf(() => ({ status: 1, live: LIVE_CODE[kind] })) } },
     {
-      name: 'line-up', label: 'All three side by side: brackets (in attention), ring (active), halo (idle)',
+      name: 'line-up', label: 'All three side by side: corner voxels (in attention), tile ring (active), one tile (idle)',
       state: { nodes: nodesOf((i) => ({ status: 1, live: LIVE_CODE[ALL[i % 3]!] })) }, props: { kinds: ALL },
     },
     {

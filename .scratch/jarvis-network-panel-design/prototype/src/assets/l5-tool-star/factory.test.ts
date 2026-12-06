@@ -1,6 +1,6 @@
-// The tool star factory, observed from outside: what its group draws for a scene state. Read
-// through `group.userData.formOf(id)`, which reports the uploaded instance buffers (matrix and
-// per-instance form), and through the instanced meshes' counts and ids.
+// The tool voxel factory (spec revision 3, D10; ticket 36), observed from outside: what its group
+// draws for a scene state. Read through `group.userData.formOf(id)` (the instance buffers), the
+// instanced mesh's ids and the lines' drawn segment counts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -23,90 +23,107 @@ const NODES: Record<string, NodeState> = {
 };
 const STATE: AssetState = { reduced: true, tier: 'high', nodes: NODES };
 
-function drawn(parts?: ('stars' | 'pillars' | 'strikes')[]) {
+function drawn(parts?: ('stars' | 'pillars' | 'strikes')[], state: AssetState = STATE) {
   const handle = createToolStar({ theme: 'dark', stars: STARS, parts }, look);
-  handle.update(1 / 60, STATE);
+  handle.update(1 / 60, state);
   const formOf = handle.group.userData.formOf as (id: string) => DrawnForm | null;
-  const meshes = (name: string) => handle.group.children.filter((o) => o.name.endsWith(name)) as THREE.InstancedMesh[];
-  return { handle, formOf, meshes };
+  const lines = (handle.group.userData.probe() as { lines: Record<string, number> }).lines;
+  return { handle, formOf, lines };
 }
 
-test('all stars draw in one instanced mesh, at the layout position plus spread, raised when implemented', () => {
-  const { handle, formOf, meshes } = drawn();
-  const [stars] = meshes(':stars');
-  assert.ok(stars?.isInstancedMesh);
-  assert.equal(stars!.count, 4);
-  assert.deepEqual(stars!.userData.ids, STARS.map((s) => s.id));
+test('every tool is one instance of one instanced shaded cube, the pick target, at its layout place, raised when implemented, yawed to the centre', () => {
+  const { handle, formOf } = drawn();
+  const voxels = handle.group.children.filter((o) => (o as THREE.InstancedMesh).isInstancedMesh) as THREE.InstancedMesh[];
+  assert.equal(voxels.length, 1);
+  const [mesh] = voxels as [THREE.InstancedMesh];
+  assert.equal(mesh.name, 'tool-star:stars');
+  assert.equal(mesh.count, 4);
+  assert.deepEqual(mesh.userData.ids, STARS.map((s) => s.id));
+  assert.equal(mesh.geometry.type, 'BoxGeometry');
+  assert.ok(mesh.geometry.getAttribute('color'), 'the kit\'s face shades');
+  assert.deepEqual(handle.pick, [mesh]);
   const a = formOf('tool:a')!;
-  const want = polar(0.5, 200, LIFT + 0.03);
-  a.at.forEach((v, i) => assert.ok(Math.abs(v - want[i]!) < 1e-6));
+  polar(0.5, 200, LIFT + 0.03).forEach((v, i) => assert.ok(Math.abs(a.at[i]! - v) < 1e-6));
   assert.ok(Math.abs(formOf('tool:b')!.at[1] - STAR_Y) < 1e-9);
-  assert.deepEqual(handle.pick, [stars]);
+  assert.ok(Math.abs(a.yaw - Math.atan2(a.at[0], a.at[2])) < 1e-5);
   handle.dispose();
 });
 
-test('each status reads its own form from the drawn buffers', () => {
+test('each status reads its own form from the drawn buffers; a hidden tool is drawn at no size', () => {
   const { handle, formOf } = drawn();
   const a = formOf('tool:a')!, b = formOf('tool:b')!, c = formOf('tool:c')!, d = formOf('tool:d')!;
-  assert.equal(a.edge, 1);
-  assert.ok(b.edge <= 0.4 + 1e-6 && b.opacity < 0.5); // float32 buffers; look pin: was 0.2; spec D12 rank 5 puts faint (edge x 0.4) in 0.08 to 0.16
-  assert.ok(c.split > 0 && c.strike);
-  assert.ok(a.pillar && !b.pillar && !c.pillar);
-  assert.equal(d.scale, 0);
-  assert.ok(a.scale > c.scale && c.scale > b.scale);
+  assert.deepEqual([a.fill, a.outline, a.stem], ['lit', 'edge', true]);
+  assert.deepEqual([b.fill, b.outline, b.stem], ['catalogued', null, false]);
+  assert.deepEqual([c.fill, c.outline, c.opacity], ['none', 'retired', 0]);
+  assert.ok(Math.abs(a.size - 0.075) < 1e-6 && Math.abs(b.size - 0.036) < 1e-6);
+  assert.ok(a.size > c.size && c.size > b.size);
+  assert.equal(d.size, 0);
   handle.dispose();
 });
 
-test('pillars stand under raised stars only, from the plane to the star; strikes cross retired ones', () => {
-  const { handle, meshes } = drawn();
-  const [pillars] = meshes(':pillars');
-  const [strikes] = meshes(':strikes');
-  assert.equal(pillars!.count, 1);
-  assert.deepEqual(pillars!.userData.ids.slice(0, 1), ['tool:a']);
-  const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-  pillars!.getMatrixAt(0, m);
-  m.decompose(p, q, s);
-  pillars!.geometry.computeBoundingBox();
-  const box = pillars!.geometry.boundingBox!;
-  assert.ok(Math.abs(p.y - (LIFT + 0.03)) < 1e-6, 'the pillar is anchored at the star');
-  assert.ok(Math.abs(p.y + box.min.y * s.y) < 1e-6, 'and reaches down to y = 0');
-  assert.equal(strikes!.count, 1);
-  assert.equal(strikes!.userData.ids[0], 'tool:c');
+test('the lines: 12 outline edges per implemented tool, 12 grey edges per retired one, one stem per raised one', () => {
+  const { handle, lines } = drawn();
+  assert.deepEqual(lines, { 'tool-star:outline:core': 12, 'tool-star:stems:core': 1, 'tool-star:retired:core': 12 });
   handle.dispose();
+});
+
+test('the stem runs from the cube\'s foot down to the disc', () => {
+  const handle = createToolStar({ theme: 'dark', stars: STARS, parts: ['pillars'] }, look);
+  handle.update(1 / 60, STATE);
+  const core = handle.group.children.find((o) => o.name === 'tool-star:stems:core') as THREE.Mesh;
+  const g = core.geometry as THREE.InstancedBufferGeometry;
+  const start = g.getAttribute('instanceStart') as THREE.InterleavedBufferAttribute, end = g.getAttribute('instanceEnd') as THREE.InterleavedBufferAttribute;
+  assert.equal(g.instanceCount, 1);
+  assert.ok(Math.abs(start.getY(0) - (LIFT + 0.03 - 0.075 / 2)) < 1e-6);
+  assert.equal(end.getY(0), 0);
+  handle.dispose();
+});
+
+test('hover grows a tool and widens its outline; Hide removes its lines', () => {
+  const rest = drawn().formOf('tool:a')!;
+  const hovered = drawn(undefined, { ...STATE, hover: 'tool:a' }).formOf('tool:a')!;
+  assert.ok(hovered.size > rest.size);
+  const hidden = drawn(undefined, { ...STATE, nodes: { ...NODES, 'tool:a': { status: 1, live: 0, hidden: true } } });
+  assert.equal(hidden.formOf('tool:a')!.size, 0);
+  assert.equal(hidden.lines['tool-star:outline:core'], 0);
+  assert.equal(hidden.lines['tool-star:stems:core'], 0);
 });
 
 test('parts split the drawing across composition lines; sharedWith draws nothing', () => {
-  assert.deepEqual(drawn(['pillars']).meshes(':stars'), []);
-  assert.equal(drawn(['pillars']).meshes(':pillars').length, 1);
+  const stems = drawn(['pillars']).handle;
+  assert.equal(stems.group.children.some((o) => o.name === 'tool-star:stars'), false);
+  assert.equal(stems.pick, undefined);
   const shared = createToolStar({ theme: 'dark', stars: STARS, sharedWith: 'L5.1' }, look);
   assert.equal(shared.group.children.length, 0);
   assert.equal(shared.group.userData.sharedWith, 'L5.1');
   shared.dispose();
 });
 
-test('v2 (ticket 19): the star draws in the green tool colours, the pillars in the green beam; retired stays grey', () => {
-  const handle = createToolStar({ theme: 'dark', stars: STARS }, look);
-  const hex = (theme: 'dark' | 'light', name: string) => look.colour(theme, name).getHexString();
+test('colours are D6 roles in the scene theme, the same whatever the page theme', () => {
   for (const theme of ['dark', 'light'] as const) {
+    const handle = createToolStar({ theme, stars: STARS }, look);
     handle.setTheme?.(theme);
-    const uniforms: Record<string, { value: unknown }>[] = [];
-    handle.group.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined; if (m?.uniforms) uniforms.push(m.uniforms); });
-    const crystal = uniforms.find((u) => u.uEdge)!;
-    const pillar = uniforms.find((u) => u.uBeam)!;
-    const of = (u: Record<string, { value: unknown }>, k: string) => (u[k]!.value as THREE.Color).getHexString();
-    assert.equal(of(crystal, 'uCore'), hex(theme, 'toolGreenCore'));
-    assert.equal(of(crystal, 'uHot'), hex(theme, 'toolGreenHot'));
-    assert.equal(of(crystal, 'uEdge'), hex(theme, 'toolGreenEdge'));
-    assert.equal(of(crystal, 'uCatalogued'), hex(theme, 'toolGreenCatalogued'));
-    assert.equal(of(crystal, 'uFaint'), hex(theme, 'toolGreenFaint'));
-    assert.equal(of(crystal, 'uRetired'), hex(theme, 'statusRetired'));
-    assert.equal(of(pillar, 'uBeam'), hex(theme, 'toolGreenBeam'));
+    const voxel = (handle.group.children.find((o) => o.name === 'tool-star:stars') as THREE.Mesh).material as THREE.ShaderMaterial;
+    const hex = (name: string) => look.colour('dark', name).getHexString();
+    assert.equal((voxel.uniforms.uLit!.value as THREE.Color).getHexString(), hex('voxelLit'));
+    assert.equal((voxel.uniforms.uCatalogued!.value as THREE.Color).getHexString(), hex('voxelCatalogued'));
+    const lineColour = (name: string) => ((handle.group.children.find((o) => o.name === name) as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uColor!.value.getHexString();
+    assert.equal(lineColour('tool-star:outline:core'), hex('voxelEdge'));
+    assert.equal(lineColour('tool-star:stems:core'), hex('voxelLit'));
+    assert.equal(lineColour('tool-star:retired:core'), hex('structureDim'));
+    handle.dispose();
   }
+});
+
+test('only implemented voxels and their outline are on the bloom layer path; stems and retired outlines are not', () => {
+  const { handle } = drawn();
+  const on = (name: string) => handle.group.children.find((o) => o.name === name)!.layers.isEnabled(look.layers.bloom);
+  assert.deepEqual([on('tool-star:stars'), on('tool-star:outline:core'), on('tool-star:stems:core'), on('tool-star:retired:core')], [true, true, false, false]);
   handle.dispose();
 });
 
-test('redesign (spec D12): the look report states each status as the forms table draws it, and the reference is untouched', () => {
-  type Look = { family: string; alsoFamily?: string; peakIndex: number; passes: { name: string; bloom: string; opacity: number; lineWidthPx?: number }[]; states: Record<string, { index: number; emission: number; alpha: number; colour: string }>; facts: Record<string, unknown> };
+test('the look report: family M05, an entry\'s own mark as the peak, the parts naming the entry when nothing else does', () => {
+  type Look = { family: string; alsoFamily?: string; peak: { colour: string }; facts: Record<string, unknown> };
   const lookOf = (props: Partial<Parameters<typeof createToolStar>[0]>) => {
     const handle = createToolStar({ theme: 'dark', stars: STARS, ...props }, look);
     handle.update(1 / 60, STATE);
@@ -116,20 +133,8 @@ test('redesign (spec D12): the look report states each status as the forms table
   };
   const all = lookOf({});
   assert.equal(all.family, 'M05');
-  assert.deepEqual(all.passes.map((pass) => [pass.name, pass.bloom]), [['tool-star:stars', 'all'], ['tool-star:pillars', 'all'], ['tool-star:strikes', 'none']]);
-  // the reference of the whole panel: toolGreenEdge at the neon level, alpha 1
-  const reference = all.states.implementedStar!;
-  assert.deepEqual([reference.colour, reference.emission, reference.alpha, reference.index], ['toolGreenEdge', look.emissive.neon, 1, 1]);
-  assert.equal(all.peakIndex, 1);
-  for (const row of ['cataloguedStar', 'faintStar', 'retiredStar', 'focusedMark']) assert.ok(look.luminance.within(row, all.states[row]!.index), `${row}: ${all.states[row]!.index}`);
-  // an entry reports its own D12 mark as the peak, and the parts name the entry when nothing else does
-  assert.equal(lookOf({ entry: 'L6.3' }).peakIndex, all.states.cataloguedStar!.index);
-  assert.equal(lookOf({ entry: 'L6.4', sharedWith: 'L5.1' }).peakIndex, all.states.faintStar!.index);
+  assert.equal(all.peak.colour, 'voxelLit');
+  assert.equal(lookOf({ entry: 'L6.3' }).peak.colour, 'voxelCatalogued');
+  assert.equal(lookOf({ parts: ['strikes'] }).peak.colour, 'structureDim');
   assert.deepEqual([lookOf({ parts: ['pillars'] }).facts.entry, lookOf({ parts: ['pillars'] }).alsoFamily], ['L6.2', 'M06']);
-  assert.equal(lookOf({ parts: ['strikes'] }).facts.entry, 'L6.5');
-  // the probe keeps what it returned before
-  const handle = createToolStar({ theme: 'dark', stars: STARS }, look);
-  handle.update(1 / 60, STATE);
-  assert.ok('legend' in (handle.group.userData.probe() as object));
-  handle.dispose();
 });

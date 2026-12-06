@@ -8,7 +8,7 @@ import { relatedOf } from '../l7-focus-beams/hood.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l5-tool-star',
-  version: 'v3',
+  version: 'v4',
   status: 'in review',
   approvedVersion: 'v2',
   factory: createToolStar,
@@ -20,7 +20,8 @@ export const meta = defineAsset<ToolStarProps>({
     { name: 'neighbourhood', label: `${SAMPLE_TOOL} focused: stars outside its neighbourhood dim and sink`, state: { nodes: mockNodes('dim'), focus: SAMPLE_TOOL }, props: { related: relatedOf(DEMO) } },
   ],
   views: STAR_VIEWS,
-  // One instanced call for every star (edges in its shader), one for the pillars, one for the strikes.
-  budget: { calls: 3 },
-  animated: true,
+  // One instanced call for every voxel, two for the implemented outline (cores, halo), one for the stems, one for the retired outlines.
+  budget: { calls: 5 },
+  // still at rest: the frame's cubes do not turn (v1's spin is gone); the reveal and ignite are events
+  animated: false,
 });

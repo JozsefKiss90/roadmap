@@ -17,6 +17,7 @@
  * high tier.
  */
 import { REMOVED } from '../../src/registry.ts';
+import { PENDING, TICKET_OF } from './00-coherence.mjs';
 
 export const title = 'AC-G2 geometry: every fingerprint equals the baseline (less the assets spec revision 3 removed)';
 
@@ -47,7 +48,10 @@ export default async function geometry({ visit, verdict, baseline }) {
     `the test build draws all ${codes.length} three.js assets of the baseline for real${notReal.length ? `; stand-ins: ${notReal.join(', ')}` : ''}${opened.clean ? '' : `: ${opened.dirt}`}`);
   const missing = codes.filter((code) => !prints[code]);
   verdict(missing.length === 0, `fingerprint(code) answers for each of them${missing.length ? `; null for ${missing.join(', ')}` : ''}`);
-  const read = codes.filter((code) => prints[code]);
+  // an entry whose porting ticket has landed (00-coherence's PENDING) redraws its geometry by design: its own section holds it
+  const ported = codes.filter((code) => { const t = TICKET_OF[/** @type {keyof typeof TICKET_OF} */ (code)]; return t !== undefined && !PENDING.has(t); });
+  if (ported.length) console.log(`  NOTE  not held to the baseline geometry, ported by a landed ticket: ${ported.join(', ')}`);
+  const read = codes.filter((code) => prints[code] && !ported.includes(code));
   /** The parts of an asset whose `field` differs from the baseline's part at the same place in the list. */
   const partsOff = (/** @type {string} */ code, /** @type {string} */ field) => prints[code].parts
     .filter((/** @type {any} */ part, /** @type {number} */ i) => part[field] !== then[code].fingerprint.parts[i]?.[field])

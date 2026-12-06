@@ -44,7 +44,7 @@ test('the composition builds every part in the scene theme, in the light page th
 test('it is the look\'s one rule that decides: a look whose scene theme is light builds a light scene on a dark page', () => {
   const seen = recording('light');
   const parts = composeScene(ctx, seen.look, { theme: 'dark', approve: ALL });
-  assert.ok(seen.asked.light > 100, `${seen.asked.light} colours read in the light theme`);
+  assert.ok(seen.asked.light > 50, `${seen.asked.light} colours read in the light theme`);
   assert.equal(seen.asked.dark, 0);
   for (const part of parts) part.handle.dispose();
 });
@@ -53,7 +53,7 @@ test('the same holds with every asset drawn by its real factory (the test-only a
   const seen = recording(look.sceneTheme);
   const parts = composeScene(ctx, seen.look, { theme: 'light', approve: ALL });
   assert.ok(parts.every((part) => part.mode === 'real'));
-  assert.ok(seen.asked.dark > 100, `${seen.asked.dark} colours read in the dark theme`);
+  assert.ok(seen.asked.dark > 50, `${seen.asked.dark} colours read in the dark theme`);
   assert.equal(seen.asked.light, 0);
   for (const part of parts) part.handle.dispose();
 });

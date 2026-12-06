@@ -80,53 +80,52 @@ test('one InstancedMesh, one draw call, per overlay', () => {
   }
 });
 
-/** The unit shape of each overlay's geometry: its extent per axis and whether it covers its centre. */
-function shape(kind: LiveKind) {
-  const h = createLiveness({ theme: 'dark', stars: [], kinds: [kind] }, look);
-  const g = meshes(h.group)[0]!.geometry;
-  g.computeBoundingBox();
-  const size = g.boundingBox!.getSize(new THREE.Vector3());
-  const pos = g.getAttribute('position');
-  let near = Infinity;
-  for (let i = 0; i < pos.count; i++) near = Math.min(near, Math.hypot(pos.getX(i), pos.getY(i), pos.getZ(i)));
-  const out = { size: size.toArray(), near, vertices: pos.count, uniforms: (meshes(h.group)[0]!.material as THREE.ShaderMaterial).uniforms };
+/** The pieces one tool's mark draws, from the instance matrices: their offsets from the tool, sizes and flatness. */
+function pieces(kind: LiveKind, reduced = true, dt = 0) {
+  const star: LiveStar = { id: 'tool:x', a: 0.4, r: 250, spread: 0, standing: true };
+  const h = createLiveness({ theme: 'dark', stars: [star], kinds: [kind] }, look);
+  const nodes = { 'tool:x': { status: 1, live: LIVE_CODE[kind] } as NodeState };
+  h.update(dt, { reduced, tier: 'high', nodes });
+  const mesh = meshes(h.group)[0]!;
+  const centre = (probe(h.group).marks[0] as unknown as { at: number[] }).at;
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  const out = [];
+  for (let k = 0; k < mesh.count; k++) {
+    mesh.getMatrixAt(k, m);
+    m.decompose(p, q, s);
+    const emission = (mesh.geometry.getAttribute('aEmit') as THREE.InstancedBufferAttribute).getX(k);
+    out.push({ dx: p.x - centre[0]!, dy: p.y - centre[1]!, dz: p.z - centre[2]!, size: s.x, flat: s.y < s.x * 0.99, emission });
+  }
+  const box = mesh.geometry.type;
   h.dispose();
-  return out;
+  return { out, box };
 }
 
-test('the three read apart by form: corner brackets, a tilted ring, a filled halo', () => {
-  const brackets = shape('attention'), ring = shape('active'), halo = shape('idle');
-  // brackets: flat, four corners only (nothing near the centre, nothing mid-edge)
-  assert.equal(brackets.size[2], 0);
-  assert.equal(brackets.vertices, 4 * 2 * 6, 'four L-shaped corners of two quads each');
-  assert.ok(brackets.near > 0.8, 'the brackets leave the star clear');
-  // ring: a closed loop that leans out of every axis plane
-  assert.ok(ring.size.every((s) => s > 0.5), `the ring is tilted: ${ring.size.map((s) => s.toFixed(2))}`);
-  assert.ok(ring.near > 0.9);
-  // halo: a filled disc covering the star
-  assert.equal(halo.size[2], 0);
-  assert.equal(halo.near, Math.SQRT2, 'a quad whose shader fills it from the centre out');
+test('the three read apart by form, as voxels: four corner cubes above, a ring of flat tiles, one flat tile', () => {
+  const corners = pieces('attention'), ring = pieces('active'), tile = pieces('idle');
+  for (const each of [corners, ring, tile]) assert.equal(each.box, 'BoxGeometry', 'kit voxels');
+  assert.equal(corners.out.length, 4);
+  assert.ok(corners.out.every((p) => !p.flat && p.dy > 0.0375), 'whole cubes above the top face');
+  assert.ok(ring.out.length >= 6 && ring.out.every((p) => p.flat && Math.abs(p.dy) < 1e-6), 'flat tiles level with the middle');
+  const radii = ring.out.map((p) => Math.hypot(p.dx, p.dz));
+  assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-5, 'all at one radius');
+  assert.equal(tile.out.length, 1);
+  assert.ok(tile.out[0]!.flat && tile.out[0]!.dy < 0, 'one flat tile at the foot');
   assert.deepEqual(KINDS.map((k) => LIVE_FORM[k].period), [1.2, 2, 6]);
 });
 
-test('reduced motion holds every overlay still; otherwise they move', () => {
-  for (const reduced of [true, false]) {
-    const h = createLiveness({ theme: 'dark', stars: MOCK_LIVE_STARS, kinds: KINDS }, look);
-    const nodes = Object.fromEntries(MOCK_LIVE_STARS.map((s) => [s.id, { status: s.status!, live: s.live! } as NodeState]));
-    const time = () => meshes(h.group).map((m) => (m.material as THREE.ShaderMaterial).uniforms.uTime!.value as number);
-    h.update(0.5, { reduced, tier: 'high', nodes });
-    const t0 = time();
-    h.update(0.5, { reduced, tier: 'high', nodes });
-    if (reduced) {
-      assert.deepEqual(time(), [0, 0, 0]);
-      assert.deepEqual(t0, [0, 0, 0]);
-      assert.ok(probe(h.group).kinds.every((k) => k.motion === 0));
-    } else {
-      assert.ok(time().every((t, i) => t > t0[i]!));
-      assert.ok(probe(h.group).kinds.every((k) => k.motion === 1));
-    }
-    h.dispose();
+test('reduced motion holds every mark still; otherwise they move', () => {
+  for (const kind of KINDS) {
+    assert.deepEqual(pieces(kind, true, 0.3).out, pieces(kind, true, 0.9).out, `${kind} still when reduced`);
+    assert.notDeepEqual(pieces(kind, false, 0.3 * LIVE_FORM[kind].period).out, pieces(kind, false, 0.6 * LIVE_FORM[kind].period).out, `${kind} moves`);
   }
+  const h = createLiveness({ theme: 'dark', stars: MOCK_LIVE_STARS, kinds: KINDS }, look);
+  const nodes = Object.fromEntries(MOCK_LIVE_STARS.map((s) => [s.id, { status: s.status!, live: s.live! } as NodeState]));
+  h.update(0.5, { reduced: true, tier: 'high', nodes });
+  assert.ok(probe(h.group).kinds.every((k) => k.motion === 0));
+  h.update(0.5, { reduced: false, tier: 'high', nodes });
+  assert.ok(probe(h.group).kinds.every((k) => k.motion === 1));
+  h.dispose();
 });
 
 test('the meta prototype draws each overlay from its own line, one kind each, not through the star shader', () => {
