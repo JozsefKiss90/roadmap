@@ -8,7 +8,7 @@
  * alpha. No teal: the environment keeps clear of the idle status colour (D3).
  */
 import { defineAssetLook } from '../materials.ts';
-import { g, tuned } from '../param.ts';
+import { g, p, tuned } from '../param.ts';
 
 export default defineAssetLook({
   id: 'l0-nebula-veils',
@@ -17,10 +17,17 @@ export default defineAssetLook({
   colours: {
     /** The two veils that were magenta (the near one and the far-side one). */
     veil: 'cyberWire',
-    /** The veil that was teal. */
+    /** The veil that was teal: cyberVoidViolet, mixed toward `toward` by `deepMix` (cyberVoidViolet whole drew nothing visible). */
     deep: 'cyberVoidViolet',
+    toward: 'cyberWire',
   },
   params: {
+    /**
+     * How far the deep veil's colour goes from cyberVoidViolet toward cyberWire, in linear light:
+     * whole cyberVoidViolet changed the page by at most one 8-bit step, where the cyberWire veils
+     * give two or three. The builder's choice (D14 names the two colours, not a mix): one value, no range.
+     */
+    deepMix: p(0.7),
     /** D13 and D14: peak alpha 0.12 -> 0.035, in 0.02 to 0.05. */
     alpha: tuned(0.12, 0.05, 0.02, 0.05),
     /** The colour is drawn at 0.8 to 1.4 times its own strength, by the noise: today's. */

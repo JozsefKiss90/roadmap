@@ -18,8 +18,8 @@ export default defineAssetLook({
     tail: 'cyberWire',
   },
   params: {
-    /** D14: emission glow x 0.8, in 0.5 to 1.0. Today glow x 1. */
-    emission: emit('glow', p(0.8, 0.5, 1.0)),
+    /** D14: emission glow x 0.8, in 0.5 to 1.0. Today glow x 1. Set to 0.6 so the head's index (about 0.22) stays under the catalogued star's target 0.25 during a flight. */
+    emission: emit('glow', p(0.6, 0.5, 1.0)),
     /** The streak's half width as a share of its depth: today's (D14 "half-width unchanged"). */
     halfWidth: g(0.0022),
     /** Seconds between two flights, and one flight's length: today's (D14). */

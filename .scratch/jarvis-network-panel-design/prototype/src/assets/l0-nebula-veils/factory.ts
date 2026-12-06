@@ -136,7 +136,11 @@ export const createNebulaVeils: AssetFactory<NebulaVeilsProps> = (props, look) =
   let theme: Theme = props.theme;
   const setTheme = (next: Theme) => {
     theme = next;
-    for (const part of parts) part.material.uniforms.uColour!.value.copy(look.colour(theme, own.colours[part.spec.colour]));
+    for (const part of parts) {
+      const colour = part.material.uniforms.uColour!.value.copy(look.colour(theme, own.colours[part.spec.colour]));
+      // the deep veil leans toward the wireframe's violet, or it draws nothing visible
+      if (part.spec.colour === 'deep') colour.lerp(look.colour(theme, own.colours.toward), P.deepMix.value);
+    }
   };
   setTheme(props.theme);
 

@@ -41,6 +41,8 @@ interface ShellSpec {
 
 /** Far to near. The low tier keeps the first. */
 const P = own.params;
+/** A number as a GLSL float literal. */
+const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : value.toFixed(7));
 const shell = (name: 'far' | 'mid' | 'near', follow: number): ShellSpec =>
   ({ name, count: P.shellCount[name].value, follow, size: P.shellSizePx[name].value, brightness: P.shellBrightness[name].value });
 const SHELLS: readonly ShellSpec[] = [shell('far', 0.4), shell('mid', 0.2), shell('near', 0)];
@@ -130,7 +132,9 @@ const fragmentShader = /* glsl */ `
   varying vec3 vColour;
   varying float vAlpha;
   void main() {
-    float a = texture2D(uSprite, gl_PointCoord).a * vAlpha;
+    // a round core: the sprite's four-point spikes are masked off (the look file's roundCore)
+    float round = 1.0 - smoothstep(${f(P.roundCore.from.value)}, ${f(P.roundCore.to.value)}, 2.0 * length(gl_PointCoord - 0.5));
+    float a = texture2D(uSprite, gl_PointCoord).a * round * vAlpha;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vColour, a);
     #include <colorspace_fragment>

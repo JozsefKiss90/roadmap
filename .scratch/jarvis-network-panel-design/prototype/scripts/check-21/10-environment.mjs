@@ -13,17 +13,25 @@
  *             whole, where the shader goes only part of the way to it), each against 0.4 times the
  *             faint star's D12 TARGET index (0.12), which is 0.048: luminanceLimits('backgroundWireframe').
  *
- *   measured  D8 "Luminance cap", read literally. metaPanel.measure('L0.1').max, which is the
- *             linear relative luminance (Rec. 709) of the brightest pixel of one plain render of the
- *             void alone, wireframe and void glow included, at the panel's rest camera, before
- *             bloom and the grade, against
+ *   measured  D8 "Luminance cap", read literally: the WHOLE pixel, void included. metaPanel.measure
+ *             ('L0.1').max, which is the linear relative luminance (Rec. 709) of the brightest pixel
+ *             of one plain render of the void alone, wireframe and void glow included, before bloom
+ *             and the grade, against
  *                 share x capAlpha x Y(toolGreenFaint)
  *             where Y is the linear relative luminance of the palette colour D8 names for the faint
  *             catalogued star, capAlpha is D8's 0.4 (that colour over black at alpha 0.4), and share
- *             is the asset's luminanceCap (0.4 in D8's range 0.25 to 0.5). So the brightest
- *             wireframe pixel, over the void it is mixed into, is held under 40% of a flat patch of
- *             the faint star's colour at alpha 0.4. It is read at rest only: nearer the horizon the
- *             void under a line is itself lighter (see the report of the piece for those numbers).
+ *             is the asset's luminanceCap (D8's range 0.25 to 0.5). It is read at five cameras: the
+ *             rest camera, the controls' two polar limits (1.2 rad, the shallowest, where the void
+ *             under a line is lightest, and 0.18 rad, top-down), each reached by dragging the panel
+ *             as a person does, and the rest camera and the 1.2 limit again at DPR 2.
+ *
+ *   lift      What the lines themselves add. The same render with the wireframe switched off
+ *             through the asset's test seam (probe().showWire(false)): the void alone. At rest the
+ *             wireframe must lift the brightest pixel by a documented margin (LIFT_FLOOR), so an
+ *             invisible wireframe fails. The lift (max with lines minus max without) is printed at
+ *             every camera beside 0.4 x capAlpha x Y(toolGreenFaint), D12's own share, as an
+ *             estimate of the lines' own light against the faint star's (the two maxima need not
+ *             be the same pixel, so it is printed, not asserted).
  *
  * WHAT IS REPORTED AND NOT FAILED. D12 rank 7 asks the starfield for an index of 0.04 or less, and
  * D14 holds its brightness gain in 0.4 to 0.7, which puts its brightest star several times above
@@ -49,7 +57,60 @@ const NEBULA_MAX = 0.03;
 /** D3: the environment keeps this far (CIE76) from the idle teal, and from the active and attention colours. */
 const RESERVED = ['statusIdle', 'statusActive', 'statusAttention'];
 const RESERVED_DE = 15;
+/**
+ * At rest the wireframe must lift the brightest pixel of the void by at least this much linear
+ * luminance: about a third of what it adds in this build (0.0048 at rest), and well above what the
+ * readback's rounding can make (one 8-bit step of the void's colour is under 0.0003 there).
+ */
+const LIFT_FLOOR = 0.0015;
+/** The cameras the measured cap is read at: the rest camera and the controls' polar limits (rad), and the DPR. */
+const CAMERAS = [
+  { name: 'rest', polar: null, azimuth: 0, scale: 1 },
+  { name: 'polar 1.2 (shallow limit)', polar: 1.2, azimuth: 0, scale: 1 },
+  { name: 'polar 0.18 (top-down limit)', polar: 0.18, azimuth: 0, scale: 1 },
+  { name: 'rest at DPR 2', polar: null, azimuth: 0, scale: 2 },
+  { name: 'polar 1.2 at DPR 2', polar: 1.2, azimuth: 0, scale: 2 },
+];
 const fixed = (/** @type {number} */ value, digits = 4) => Number(value).toFixed(digits);
+
+/**
+ * Turns the panel's camera to a polar angle and an azimuth by dragging on the canvas, as a person
+ * does (OrbitControls: a drag of dx px turns the azimuth by 2 pi x rotateSpeed x dx / height), and
+ * returns the camera it reached.
+ * @param {import('playwright').Page} page
+ */
+async function orbitTo(page, polar, azimuth) {
+  const box = await page.evaluate(() => { const r = document.querySelector('[data-region=centre] canvas, canvas').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const perRad = box.h / (2 * Math.PI * 0.55);
+  for (let i = 0; i < 6; i += 1) {
+    const c = await page.evaluate(() => window.metaPanel.state().camera);
+    let da = azimuth - c.azimuth;
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    const dp = polar - c.polar;
+    if (Math.abs(da) < 0.01 && Math.abs(dp) < 0.01) break;
+    const dx = Math.max(-box.w * 0.45, Math.min(box.w * 0.45, -da * perRad));
+    const dy = Math.max(-box.h * 0.45, Math.min(box.h * 0.45, -dp * perRad));
+    const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let s = 1; s <= 20; s += 1) await page.mouse.move(cx + (dx * s) / 20, cy + (dy * s) / 20);
+    await page.mouse.up();
+    await page.waitForTimeout(900);
+  }
+  return page.evaluate(() => window.metaPanel.state().camera);
+}
+
+/** measure('L0.1') with the wireframe, and the same render without it (the asset's test seam). */
+const measureWire = (/** @type {import('playwright').Page} */ page) => page.evaluate(() => {
+  const withLines = window.metaPanel.measure('L0.1');
+  const seam = window.metaPanel.probe('L0.1');
+  seam.showWire(false);
+  try {
+    return { withLines, voidOnly: window.metaPanel.measure('L0.1') };
+  } finally {
+    seam.showWire(true);
+  }
+});
 const hexOf = (/** @type {string} */ key) => PALETTE[SCENE_THEME][key];
 
 /** Everything this section reads of the five assets, in one evaluate. */
@@ -120,10 +181,28 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     verdict(glow.index <= glowMax && inRange(voidLook.params.void.glow, glow.alpha), `D12 rank 7: the void glow's index ${fixed(glow.index)} is at most ${glowMax} (voidGlow, emission ${glow.emission}, share ${glow.alpha} in 0.08 to 0.25)`);
 
     const share = W.luminanceCap.value, faint = MATERIALS.M02.references.cap;
-    const shown = share * W.capAlpha.value * luminance(hexOf(faint));
-    const m = measured['L0.1'];
-    verdict(inRange(W.luminanceCap) && m.max <= shown && m.max > 0,
-      `D8's cap, measured: the brightest pixel of the void drawn alone at rest has luminance ${fixed(m.max, 5)} (p99 of the lit pixels ${fixed(m.p99, 5)}, ${m.path} path), at most ${share} x ${W.capAlpha.value} x Y(${faint}) = ${fixed(shown, 5)}`);
+    const yFaint = luminance(hexOf(faint));
+    const shown = share * W.capAlpha.value * yFaint;
+    const ownShare = 0.4 * W.capAlpha.value * yFaint;
+    for (const camera of CAMERAS) {
+      /** @type {any} */ let got = null;
+      /** @type {any} */ let at = null;
+      const opened2 = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
+        at = camera.polar === null ? await page.evaluate(() => window.metaPanel.state().camera) : await orbitTo(page, camera.polar, camera.azimuth);
+        await frame(page);
+        got = await measureWire(page);
+      }, { scale: camera.scale });
+      if (!got || !at) { verdict(false, `D8's cap at ${camera.name}: not measured${opened2.clean ? '' : `: ${opened2.dirt}`}`); continue; }
+      const m = got.withLines, lift = got.withLines.max - got.voidOnly.max;
+      const reached = camera.polar === null || Math.abs(at.polar - camera.polar) < 0.02;
+      verdict(opened2.clean && reached && inRange(W.luminanceCap) && m.max <= shown && m.max > 0,
+        `D8's cap, measured at ${camera.name} (polar ${fixed(at.polar, 3)}, azimuth ${fixed(at.azimuth, 3)}, ${m.width} x ${m.height} device px, ${m.path} path): the brightest pixel of the void drawn alone, lines included, has luminance ${fixed(m.max, 5)}, at most ${share} x ${W.capAlpha.value} x Y(${faint}) = ${fixed(shown, 5)}${opened2.clean ? '' : `: ${opened2.dirt}`}`);
+      console.log(`  NOTE  at ${camera.name} the void alone peaks at ${fixed(got.voidOnly.max, 5)}; the lines lift the peak by ${fixed(lift, 5)} (D12's own share, 0.4 x ${W.capAlpha.value} x Y(${faint}), is ${fixed(ownShare, 5)})`);
+      if (camera.name === 'rest') {
+        verdict(lift >= LIFT_FLOOR,
+          `the wireframe is there: at rest it lifts the void's brightest pixel by ${fixed(lift, 5)} (from ${fixed(got.voidOnly.max, 5)} with the lines switched off to ${fixed(m.max, 5)}), at least ${LIFT_FLOOR}`);
+      }
+    }
 
     const u = drawn.objects[0].uniforms, after = later['L0.1'].drawn.objects[0].uniforms;
     verdict(drawn.objects[0].name === 'void-backdrop:sphere' && u.uReveal === 1 && u.uDetail === 1 && look.facts.reveal === u.uReveal,
@@ -185,6 +264,23 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     verdict(materials.length === P.cardsHigh.value && look.facts.cards === P.cardsHigh.value && inRange(P.opacity) && look.facts.opacity === valueOf(P.opacity) && look.facts.liftShare === 0.3 && one.index <= max && stacked.index <= max,
       `D12 rank 7: the fog's index is at most ${fixed(one.index)} for one card and ${fixed(stacked.index)} where its ${look.facts.cards} cards overlap (both bounds: cyberViolet whole, where the fog is ${look.facts.mixed}, ${look.facts.liftShare} of the way to it), under ${max}; uOpacity ${look.facts.opacity} in ${P.opacity.proposed.min} to ${P.opacity.proposed.max}`);
     verdict(measured['L1.2'].max > 0 && measured['L1.2'].coverage > 0.05, `the fog still draws over the disc: drawn alone it lights ${fixed(100 * measured['L1.2'].coverage, 1)}% of the panel, its brightest pixel at luminance ${fixed(measured['L1.2'].max, 5)} (the depth cue is not lost)`);
+  }
+
+  // ---------- D12: rank 6 above rank 7? reported, not failed (the lead balances the panel) ----------
+  {
+    const wire = rest['L0.1'].look.states;
+    const six = { line: wire.backgroundWireframe.index, crossing: wire.wireframeCrossing.index };
+    const seven = {
+      'fog, one card': rest['L1.2'].look.states.fog.index,
+      'fog, two cards': rest['L1.2'].look.states.fogStacked.index,
+      'void glow': wire.voidGlow.index,
+      nebula: rest['L0.3'].look.peakIndex,
+      starfield: rest['L0.2'].look.peakIndex,
+    };
+    const above = Object.entries(seven).filter(([, index]) => index > six.line);
+    console.log(above.length === 0
+      ? `  PASS  D12 order: every rank 7 index is under the wireframe line's ${fixed(six.line)} (rank 6)`
+      : `  ORDER D12 asks rank 6 (the wireframe: a line ${fixed(six.line)}, a crossing at most ${fixed(six.crossing)}) to sit above rank 7, but ${above.map(([name, index]) => `${name} ${fixed(index)}`).join(', ')} ${above.length > 1 ? 'are' : 'is'} above the line. The fog's two figures are upper bounds (cyberViolet whole, where it draws a mix 0.3 of the way from cyberVoidViolet); the starfield's is its GAP above. Reported, not failed: every value is inside its own range, and the lead balances ranks 6 and 7 at integration.`);
   }
 
   // ---------- D13: the full-view transparent layers have not grown ----------

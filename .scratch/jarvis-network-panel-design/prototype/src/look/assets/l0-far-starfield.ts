@@ -40,6 +40,13 @@ export default defineAssetLook({
     shellSizePx: { far: g(2.4), mid: g(3.0), near: g(3.8) },
     /** Each shell's point count, far to near: today's (the low tier draws the first shell alone). */
     shellCount: { far: g(3000), mid: g(1900), near: g(1100) },
+    /**
+     * Pinpoints, not glints: the shared sprite's alpha is masked to a round core in the shader, whole
+     * inside `from` and gone beyond `to` (fractions of the sprite's radius), which takes off the
+     * four-point spikes; the texture and the point size are unchanged, and the centre, where the peak
+     * is read, is untouched. The builder's choice (D14 asks for "pinpoints"): single values, no range.
+     */
+    roundCore: { from: p(0.2), to: p(0.55) },
   },
   fixed: {
     /** The tint is per-point data drawn from the same seeded stream as today: one draw per star, so no position moves. */

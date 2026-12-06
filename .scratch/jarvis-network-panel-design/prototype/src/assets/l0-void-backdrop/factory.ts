@@ -4,17 +4,17 @@
  *
  * - The void (M01): near-black at the poles, a deep violet toward the horizon, a faint glow toward
  *   the galaxy's far side (dropped on the low tier), and a vignette away from the view axis. Its hue
- *   drifts imperceptibly (a few hundredths of a radian over ninety seconds). A still grain of under
- *   one 8-bit step, fixed to the pixel, keeps its shallow gradients from banding.
+ *   drifts imperceptibly (a few hundredths of a radian over ninety seconds). No grain (D13).
  * - The wireframe (M02): a few long curved lines, fixed in world space, computed per fragment from
  *   the direction of the sphere point the fragment shows. Family A is a handful of latitude-like
  *   arcs about a tilted pole, unevenly spaced by a seeded hash; family B a few meridian-like curves
- *   converging on a point below and behind the disc. At most ten curves, written out one by one when
- *   the shader is built: no loop, no texture, no second object. Each is a line of constant width in
- *   CSS pixels (its distance measured in framebuffer pixels from the field's own gradient), drawn as
- *   one union, so a crossing is never brighter than its lift toward the hot colour allows. The lines
- *   fade toward the nadir, where the disc covers them, and at the zenith, and they fade in with the
- *   void's own reveal. They turn a hair with the hue-drift clock and have no other motion.
+ *   converging toward a point below the horizon (the look file says in which convention), which
+ *   fade out near both of their ends so they never meet in a burst of rays. At most ten curves,
+ *   written out one by one when the shader is built: no loop, no texture, no second object. Each is
+ *   a line of constant width in CSS pixels (its distance measured in framebuffer pixels from the
+ *   field's own gradient), drawn as one union per family, so a crossing is never brighter than its
+ *   lift toward the hot colour allows. The lines fade toward the nadir, where the disc covers them,
+ *   and at the zenith, and they fade in with the void's own reveal. They turn a hair with the hue-drift clock and have no other motion.
  *
  * Under reduced motion the hue and the curves hold still. Under the extended reveal (L9.3) the void
  * fades in first. Every number comes from src/look/assets/l0-void-backdrop.ts; colours come only
@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { voidFade, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { attachLook, curveGlsl, emissionOf, hashGlsl, hashOf, lineGlsl, valueOf } from '../../look/index.ts';
+import { attachLook, curveGlsl, emissionOf, hashOf, lineGlsl, valueOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l0-void-backdrop.ts';
 
@@ -34,6 +34,8 @@ export interface VoidBackdropProps extends AssetProps {
 
 const V = own.params.void;
 const W = own.params.wire;
+const PL = own.params.placement;
+const DV = own.params.deviation;
 const rad = THREE.MathUtils.degToRad;
 /** A number as a GLSL float literal. */
 const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : value.toFixed(7));
@@ -44,7 +46,7 @@ const direction = (azimuth: number, elevation: number): THREE.Vector3 => {
   return new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a));
 };
 /** Family A's pole: the world up axis leaned by the tilt toward the pole's azimuth. */
-const POLE = direction(W.poleAzimuthDegrees.value, 90 - W.poleTiltDegrees.value);
+const POLE = direction(PL.poleAzimuthDegrees.value, 90 - W.poleTiltDegrees.value);
 /** Family B's convergence point. */
 const POINT = direction(W.convergeAzimuthDegrees.value, W.convergeElevationDegrees.value);
 const vec3 = (v: THREE.Vector3): string => `vec3(${f(v.x)}, ${f(v.y)}, ${f(v.z)})`;
@@ -63,11 +65,11 @@ export function wireCurves(): WireCurve[] {
   const arcs = Math.round(W.arcs.value), meridians = Math.round(W.meridians.value);
   const curves: WireCurve[] = [];
   for (let i = 0; i < arcs; i += 1) {
-    curves.push({ family: 'arc', offset: W.arcFrom.value + ((W.arcTo.value - W.arcFrom.value) * (i + hashOf(i, seed))) / arcs });
+    curves.push({ family: 'arc', offset: PL.arcFrom.value + ((PL.arcTo.value - PL.arcFrom.value) * (i + hashOf(i, seed))) / arcs });
   }
   for (let j = 0; j < meridians; j += 1) {
-    const turn = W.fanFromDegrees.value + ((W.fanToDegrees.value - W.fanFromDegrees.value) * (j + hashOf(100 + j, seed))) / meridians;
-    curves.push({ family: 'meridian', angle: rad(turn), bend: W.bend.value * (2 * hashOf(200 + j, seed) - 1) });
+    const turn = PL.fanFromDegrees.value + ((PL.fanToDegrees.value - PL.fanFromDegrees.value) * (j + hashOf(100 + j, seed))) / meridians;
+    curves.push({ family: 'meridian', angle: rad(turn), bend: PL.bend.value * (2 * hashOf(200 + j, seed) - 1) });
   }
   if (curves.length > W.maxCurves.value) throw new Error(`The background wireframe has ${curves.length} curves; the spec allows ${W.maxCurves.value} (D8).`);
   return curves;
@@ -84,12 +86,11 @@ const vertexShader = /* glsl */ `
 
 /** The fragment shader, with the curves written out one after another. */
 function fragmentShader(curves: readonly WireCurve[]): string {
-  const each = curves.map((curve) => {
-    const px = curve.family === 'arc'
-      ? `lookArcPx(w, WIRE_POLE, ${f(curve.offset)})`
-      : `lookMeridianPx(w, WIRE_POINT, ${f(curve.angle)}, ${f(curve.bend)})`;
-    return `    px = ${px}; second = min(second, max(nearest, px)); nearest = min(nearest, px);`;
-  }).join('\n');
+  // two unions, one per family: the meridians carry a fade of their own near their ends
+  const each = curves.map((curve) => (curve.family === 'arc'
+    ? `    px = lookArcPx(w, WIRE_POLE, ${f(curve.offset)}); arcSecond = min(arcSecond, max(arcNearest, px)); arcNearest = min(arcNearest, px);`
+    : `    px = lookMeridianPx(w, WIRE_POINT, ${f(curve.angle)}, ${f(curve.bend)}); merSecond = min(merSecond, max(merNearest, px)); merNearest = min(merNearest, px);`)).join('\n');
+  const cosNear = Math.cos(rad(PL.convergeFadeNearDegrees.value)), cosFar = Math.cos(rad(PL.convergeFadeFarDegrees.value));
   return /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uHorizon;
@@ -109,7 +110,6 @@ function fragmentShader(curves: readonly WireCurve[]): string {
   varying vec3 vWorld;
   ${lineGlsl}
   ${curveGlsl}
-  ${hashGlsl}
 
   const vec3 WIRE_POLE = ${vec3(POLE)};
   const vec3 WIRE_POINT = ${vec3(POINT)};
@@ -139,22 +139,22 @@ function fragmentShader(curves: readonly WireCurve[]): string {
     // M02: the wireframe. w is dir turned about the world up axis by the drift.
     float ct = cos(uTurn), st = sin(uTurn);
     vec3 w = vec3(ct * dir.x + st * dir.z, dir.y, ct * dir.z - st * dir.x);
-    float nearest = 1e6, second = 1e6, px;
+    float arcNearest = 1e6, arcSecond = 1e6, merNearest = 1e6, merSecond = 1e6, px;
 ${each}
-    float line = lookLinePx(nearest, ${f(W.widthPx.value)} * uPixel, ${f(W.featherPx.value)} * uPixel);
-    float crossing = 1.0 - smoothstep(uPixel, ${f(W.crossingPx.value)} * uPixel, second);
-    float fade = smoothstep(${f(W.horizonFrom.value)}, ${f(W.horizonTo.value)}, dir.y)
-      * (1.0 - ${f(W.discFade.value)} * smoothstep(${f(W.discFrom.value)}, ${f(W.discTo.value)}, dot(view, normalize(-from))))
+    // the meridians fade out near both ends, so they converge toward the point and never meet
+    float ends = 1.0 - smoothstep(${f(cosFar)}, ${f(cosNear)}, abs(dot(w, WIRE_POINT)));
+    float core = ${f(W.widthPx.value)} * uPixel, soft = ${f(W.featherPx.value)} * uPixel;
+    float line = max(lookLinePx(arcNearest, core, soft), lookLinePx(merNearest, core, soft) * ends);
+    // two curves of either family within the crossing distance (a faded meridian counts as far as it shows)
+    float near2 = ${f(W.crossingPx.value)} * uPixel;
+    float crossing = max(1.0 - smoothstep(uPixel, near2, arcSecond),
+      max(1.0 - smoothstep(uPixel, near2, max(arcNearest, merNearest)), 1.0 - smoothstep(uPixel, near2, merSecond)) * ends);
+    float fade = smoothstep(${f(DV.horizonFrom.value)}, ${f(DV.horizonTo.value)}, dir.y)
+      * (1.0 - ${f(DV.discFade.value)} * smoothstep(${f(DV.discFrom.value)}, ${f(DV.discTo.value)}, dot(view, normalize(-from))))
       * (1.0 - smoothstep(${f(W.zenithFrom.value)}, ${f(W.zenithTo.value)}, dir.y));
     col = mix(col, mix(uWire, uWireHot, crossing * uHotShare), line * fade * uWireAlpha * uReveal);
 
     gl_FragColor = vec4(max(hueTurn(col, uHue), 0.0), 1.0);
-    // A still grain of under one 8-bit step, fixed to the pixel: the void's gradients are a few steps
-    // deep, and without it they show as bands. It is added to the display-encoded colour, whatever
-    // space this draw writes in (the composer's buffer is linear), and it has no clock.
-    highp uvec2 cell = uvec2(gl_FragCoord.xy);
-    float grain = (lookHash(cell.x + 7919u * cell.y, ${Math.round(W.seed.value)}u) - 0.5) * ${f(V.grainSteps.value)} / 255.0;
-    gl_FragColor = sRGBTransferEOTF(vec4(max(sRGBTransferOETF(gl_FragColor).rgb + grain, 0.0), 1.0));
     #include <colorspace_fragment>
     // the reveal's fade-in (L9.3): premultiplied, so the page shows through the canvas until it is opaque
     gl_FragColor *= uReveal;
@@ -229,6 +229,13 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
   };
   setTheme(props.theme);
 
+  // A test seam, for the measured floor of scripts/check-21/10-environment.mjs: showWire(false) draws
+  // the void with no wireframe until showWire(true), so a check can measure what the lines add over
+  // the void under them. A function, so it never reaches a serialized probe; nothing else calls it.
+  group.userData.probe = () => ({
+    wireAlpha: uniforms.uWireAlpha.value,
+    showWire(on: boolean) { uniforms.uWireAlpha.value = on ? W.alpha.value : 0; },
+  });
   attachLook(group, (): LookAuthor => {
     const emission = emissionOf(W.emission), alpha = W.alpha.value;
     return {
@@ -254,6 +261,8 @@ export const createVoidBackdrop: AssetFactory<VoidBackdropProps> = (props, look)
         crossingHotShare: uniforms.uHotShare.value,
         crossingLift: W.crossingLift.value,
         lineFeatherPx: W.featherPx.value,
+        meridianEndFadeNearDegrees: PL.convergeFadeNearDegrees.value,
+        meridianEndFadeFarDegrees: PL.convergeFadeFarDegrees.value,
         turn: uniforms.uTurn.value,
         reveal: uniforms.uReveal.value,
       },
