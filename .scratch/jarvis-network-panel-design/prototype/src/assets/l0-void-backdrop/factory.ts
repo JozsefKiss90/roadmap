@@ -4,7 +4,8 @@
  *
  * - The void (M01): near-black at the poles, a deep violet toward the horizon, a faint glow toward
  *   the galaxy's far side (dropped on the low tier), and a vignette away from the view axis. Its hue
- *   drifts imperceptibly (a few hundredths of a radian over ninety seconds).
+ *   drifts imperceptibly (a few hundredths of a radian over ninety seconds). A still grain of under
+ *   one 8-bit step, fixed to the pixel, keeps its shallow gradients from banding.
  * - The wireframe (M02): a few long curved lines, fixed in world space, computed per fragment from
  *   the direction of the sphere point the fragment shows. Family A is a handful of latitude-like
  *   arcs about a tilted pole, unevenly spaced by a seeded hash; family B a few meridian-like curves
@@ -22,7 +23,7 @@
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { voidFade, type RevealState } from '../../effects/l9-reveal-sequence/timeline.ts';
-import { attachLook, curveGlsl, emissionOf, hashOf, lineGlsl, valueOf } from '../../look/index.ts';
+import { attachLook, curveGlsl, emissionOf, hashGlsl, hashOf, lineGlsl, valueOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l0-void-backdrop.ts';
 
@@ -108,6 +109,7 @@ function fragmentShader(curves: readonly WireCurve[]): string {
   varying vec3 vWorld;
   ${lineGlsl}
   ${curveGlsl}
+  ${hashGlsl}
 
   const vec3 WIRE_POLE = ${vec3(POLE)};
   const vec3 WIRE_POINT = ${vec3(POINT)};
@@ -147,6 +149,12 @@ ${each}
     col = mix(col, mix(uWire, uWireHot, crossing * uHotShare), line * fade * uWireAlpha * uReveal);
 
     gl_FragColor = vec4(max(hueTurn(col, uHue), 0.0), 1.0);
+    // A still grain of under one 8-bit step, fixed to the pixel: the void's gradients are a few steps
+    // deep, and without it they show as bands. It is added to the display-encoded colour, whatever
+    // space this draw writes in (the composer's buffer is linear), and it has no clock.
+    highp uvec2 cell = uvec2(gl_FragCoord.xy);
+    float grain = (lookHash(cell.x + 7919u * cell.y, ${Math.round(W.seed.value)}u) - 0.5) * ${f(V.grainSteps.value)} / 255.0;
+    gl_FragColor = sRGBTransferEOTF(vec4(max(sRGBTransferOETF(gl_FragColor).rgb + grain, 0.0), 1.0));
     #include <colorspace_fragment>
     // the reveal's fade-in (L9.3): premultiplied, so the page shows through the canvas until it is opaque
     gl_FragColor *= uReveal;

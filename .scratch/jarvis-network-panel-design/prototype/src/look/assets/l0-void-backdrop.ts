@@ -52,6 +52,12 @@ export default defineAssetLook({
       /** The hue drift, in radians, and its period in seconds: kept (D6 M01). */
       hueDrift: g(0.05),
       hueDriftPeriod: g(90),
+      /**
+       * A still per-pixel grain, in 8-bit steps peak to peak, added after the colour is encoded: the
+       * void's gradients span only a few steps and band without it (M01 "restrained procedural
+       * variation"). It has no clock, so it is not motion.
+       */
+      grainSteps: p(1, 0, 1),
     },
     wire: {
       /** D6 M02: line alpha 0.18 in 0.08 to 0.28. */
