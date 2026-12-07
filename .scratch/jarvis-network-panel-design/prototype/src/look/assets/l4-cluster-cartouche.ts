@@ -15,6 +15,11 @@
  * (crystal.interiorUnlit) and a less washed-out glass tint (crystal.tintUnlit, still times
  * `tintUnlit`). The lit crystal is unchanged, and the unlit stays far quieter than it (its edge a
  * third of the lit edge's luminance at most, off the bloom layer, at the smaller size).
+ *
+ * Still v5, recolour 3 (the owner's third request, 2026-12-07: "Remove the small white dots from the
+ * active obsidian cluster gems."): the lit crystal's vertex nodes and interior specks are gone, with
+ * their numbers (`node`, `speck`, the points' render order) and the crystal.speck role. crystal.node
+ * stays, as the glint's colour.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -29,7 +34,8 @@ export default defineAssetLook({
     interiorUnlit: 'crystalInteriorUnlit', tintUnlit: 'crystalTintUnlit',
     /** Recolour 2: the unlit crystal's edge, crystal.edgeUnlitVivid (crystal.edgeUnlit before). */
     edge: 'crystalEdge', edgeUnlit: 'crystalEdgeUnlitVivid',
-    node: 'crystalNode', speck: 'crystalSpeck',
+    /** The glint's colour (also the lit crystal's vertex nodes' before recolour 3). */
+    node: 'crystalNode',
   },
   params: {
     /** [S0] D7: height and width in world units, lit and unlit (±15 %); the foot stands this high on the gem slot. */
@@ -45,20 +51,17 @@ export default defineAssetLook({
     front: { alpha: p(0.4, 0.3, 0.5), fresnelAlpha: p(0.45, 0.35, 0.55) },
     /** [S0] D6: an unlit crystal's tint is its tint role (crystal.tintUnlit since recolour 2) times this. */
     tintUnlit: p(0.55, 0.45, 0.65),
-    /** [S0] D7: render orders of the back pass, the front pass and the points (nodes and specks). */
-    renderOrder: { back: p(5), front: p(6), points: p(7) },
+    /** [S0] D7: render orders of the back pass and the front pass. */
+    renderOrder: { back: p(5), front: p(6) },
     /** [S0] D4: the hull edges, lit and unlit: width (CSS px), alpha, halo alpha and the line's emission. */
     edge: {
       lit: { widthPx: p(1.25, 1, 1.5), alpha: p(0.75, 0.65, 0.85), haloAlpha: p(0.06, 0, 0.18), emission: p(0.9) },
       unlit: { widthPx: p(1, 0.75, 1.25), alpha: p(0.6, 0.5, 0.7), haloAlpha: p(0.03, 0, 0.18), emission: p(1) },
     },
-    /** [S0] D7: a lit crystal's vertex nodes and interior specks, in CSS px. */
-    node: { sizePx: p(2, 1.75, 2.25), alpha: p(0.85, 0.75, 0.95) },
-    speck: { count: p(9), sizePx: p(1.5, 1.25, 1.75), alpha: p(0.7, 0.6, 0.8) },
     /** [S0] D7, D4: the projector pad under a lit crystal: two rings on the floor (world units), their alphas. */
     pad: { inner: p(0.085), outer: p(0.12), y: p(0.004), widthPx: p(1, 0.75, 1.25), innerAlpha: p(0.6, 0.5, 0.7), outerAlpha: p(0.3, 0.2, 0.4), segments: p(32) },
     /**
-     * [designed: 35] The lit edges and the nodes are bloom members (D5), but the frame's crystals
+     * [designed: 35] The lit edges are bloom members (D5), but the frame's crystals
      * were drawn with none and keep crisp edges: into the bloom source they put this share of their
      * light. The glint puts in all of its own.
      */
@@ -68,7 +71,7 @@ export default defineAssetLook({
      * `hoverWidthPx` and raises their alpha by `hoverAlpha` (held to 1), and lifts its glass by
      * `hoverFace`; focus does the same, further. A focus elsewhere dims every mark of a crystal to
      * `dim` of itself ([G] v1's 0.3): the glass's colour (its alpha is kept, so it stays dark glass),
-     * edges, nodes, specks and pad.
+     * edges and pad.
      */
     states: {
       hoverWidthPx: p(0.5, 0, 1), focusWidthPx: p(0.75, 0, 1),
@@ -98,8 +101,8 @@ export default defineAssetLook({
   },
   fixed: {
     blending: 'normal',
-    /** D5, D7: the lit hull edges, the glint and the nodes are on the bloom layer; the glass, the specks, the pad and the unlit edges never are. */
-    bloom: 'lit edges and nodes only',
+    /** D5, D7: the lit hull edges and the glint are on the bloom layer; the glass, the pad and the unlit edges never are. */
+    bloom: 'lit edges and glint only',
   },
   notes: [
     'v4 replaces the v3 rose gem completely: no gem* palette key is read.',

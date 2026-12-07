@@ -95,7 +95,7 @@ test('a lit crystal is drawn at the lit size and an unlit one at the unlit size,
   handle.dispose();
 });
 
-test('two passes, neither writing depth, the front translucent; the glass never blooms, the lit edges and the nodes do', () => {
+test('two passes, neither writing depth, the front translucent; the glass never blooms, the lit edges and the glint do; no points (recolour 3)', () => {
   const handle = createClusterCartouche({ theme: 'dark', cartouches: tiles, lit: LIT }, look);
   const back = named(handle, 'crystals:back'), front = named(handle, 'crystals:front');
   const mb = back.material as THREE.ShaderMaterial, mf = front.material as THREE.ShaderMaterial;
@@ -106,8 +106,12 @@ test('two passes, neither writing depth, the front translucent; the glass never 
   for (const o of [back, front]) assert.equal(o.layers.isEnabled(look.layers.bloom), false, `${o.name}: glass never blooms`);
   const bloomed: string[] = [];
   handle.group.traverse((o) => { if (o.layers.isEnabled(look.layers.bloom)) bloomed.push(o.name); });
-  assert.deepEqual(bloomed.sort(), ['crystals:edges:core', 'crystals:edges:halo', 'crystals:glint:core', 'crystals:glint:halo', 'crystals:nodes'].sort());
-  assert.equal(named(handle, 'crystals:nodes').renderOrder, 7);
+  assert.deepEqual(bloomed.sort(), ['crystals:edges:core', 'crystals:edges:halo', 'crystals:glint:core', 'crystals:glint:halo'].sort());
+  // recolour 3 (the owner, 2026-12-07: "Remove the small white dots"): a lit crystal draws no vertex nodes and no specks
+  const points: string[] = [];
+  handle.group.traverse((o) => { if ((o as THREE.Points).isPoints) points.push(o.name); });
+  assert.deepEqual(points, [], 'no point sets');
+  for (const name of ['crystals:nodes', 'crystals:specks']) assert.equal(handle.group.getObjectByName(name), undefined, `${name} is gone`);
   handle.dispose();
 });
 

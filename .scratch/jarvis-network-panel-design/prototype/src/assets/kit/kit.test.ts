@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { CRYSTAL_POINT_COUNT, crystalHull, crystalPointList, crystalPoints, crystalSpecks } from './crystal.ts';
+import { CRYSTAL_POINT_COUNT, crystalHull, crystalPointList, crystalPoints } from './crystal.ts';
 import { pixelCircleEdges } from './pixel.ts';
 import { ringParticles, SIZE_CLASS_THRESHOLDS, sizeClassOf } from './particles.ts';
 import { cubeEdgePoints, FACE_SHADES, faceShades, shadedCube, voxelMatrix, voxels } from './voxel.ts';
@@ -30,13 +30,6 @@ test('the hull of the 13 points is a closed convex solid', () => {
   const p = g.getAttribute('position');
   assert.ok(p.count >= 3 * 12 && p.count % 3 === 0, `${p.count} vertices`);
   g.dispose();
-});
-
-test('a lit crystal\'s specks are seeded and lie inside its height', () => {
-  const s = crystalSpecks('cluster:2E', 0.52, 0.095);
-  assert.equal(s.length, 9);
-  assert.deepEqual(crystalSpecks('cluster:2E', 0.52, 0.095), s);
-  assert.ok(s.every(([x, y, z]) => y > 0 && y < 0.52 && Math.hypot(x, z) <= 0.095 * 0.55));
 });
 
 // ---------- pixel circle ----------

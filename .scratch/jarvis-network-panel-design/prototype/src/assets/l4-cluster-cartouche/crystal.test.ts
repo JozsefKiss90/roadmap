@@ -50,12 +50,15 @@ test('the hull edges join the crystal\'s own points, and the glint travels up on
   }
 });
 
-test('the look keeps D7\'s passes: neither writes depth (by the factory), front alpha below 1, render orders 5, 6 and 7', () => {
+test('the look keeps D7\'s passes: neither writes depth (by the factory), front alpha below 1, render orders 5 and 6', () => {
   const P = own.params;
   assert.ok(P.front.alpha.value + P.front.fresnelAlpha.value < 1, 'front alpha < 1 at the rim too');
   assert.ok(P.back.alpha.value + P.back.fresnelAlpha.value < 1);
-  assert.deepEqual([P.renderOrder.back.value, P.renderOrder.front.value, P.renderOrder.points.value], [5, 6, 7]);
-  assert.deepEqual(Object.values(own.colours).sort(), ['crystalEdge', 'crystalEdgeUnlitVivid', 'crystalInterior', 'crystalInteriorUnlit', 'crystalNode', 'crystalSpeck', 'crystalTint', 'crystalTintUnlit']);
+  assert.deepEqual(P.renderOrder, { back: P.renderOrder.back, front: P.renderOrder.front }, 'no points render order: recolour 3 removed the points');
+  assert.deepEqual([P.renderOrder.back.value, P.renderOrder.front.value], [5, 6]);
+  // recolour 3: no speck role and no node or speck numbers; crystal.node stays as the glint's colour
+  assert.deepEqual(Object.values(own.colours).sort(), ['crystalEdge', 'crystalEdgeUnlitVivid', 'crystalInterior', 'crystalInteriorUnlit', 'crystalNode', 'crystalTint', 'crystalTintUnlit']);
+  assert.ok(!('node' in P) && !('speck' in P), 'no vertex-node or speck params');
   // the kept periods, re-expressed: the glint (one travelling bright edge) and the focus sweep (a pad-ring pulse)
   assert.deepEqual([P.glint.period.value, P.glint.period.grounded, P.pulse.trace.value, P.pulse.trace.grounded], [9, true, 0.9, true]);
   assert.equal(P.states.dim.value, 0.3);

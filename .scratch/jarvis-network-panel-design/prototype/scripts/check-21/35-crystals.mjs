@@ -137,8 +137,8 @@ export default async function crystals({ visit, verdict, frame, baseline }) {
     `gem: two glass passes, back faces then front faces, neither writing depth (back ${back?.side}/${back?.depthWrite}, front ${front?.side}/${front?.depthWrite})`);
   verdict(!!front && front.opacity < 1 && back.opacity < 1, `gem: the front pass's alpha is below 1 even at the rim (${fixed(front?.opacity)}; back ${fixed(back?.opacity)})`);
   const bloomNames = seen.members.filter((/** @type {any} */ m) => m.code === 'L4.1').map((/** @type {any} */ m) => m.name).sort();
-  const edgesOnly = bloomNames.length > 0 && bloomNames.every((/** @type {string} */ n) => /^crystals:(edges|glint):(core|halo)$|^crystals:nodes$/.test(n));
-  verdict(edgesOnly && !bloomNames.some((/** @type {string} */ n) => /back|front|unlit|specks|pulse/.test(n)), `gem: edges-only bloom, L4.1's bloom members are ${bloomNames.join(', ')}`);
+  const edgesOnly = bloomNames.length > 0 && bloomNames.every((/** @type {string} */ n) => /^crystals:(edges|glint):(core|halo)$/.test(n));
+  verdict(edgesOnly && !bloomNames.some((/** @type {string} */ n) => /back|front|unlit|nodes|specks|pulse/.test(n)), `gem: edges-only bloom (edges and glint, no nodes since recolour 3), L4.1's bloom members are ${bloomNames.join(', ')}`);
   verdict(!!seen.forms.lit && !!seen.forms.unlit && seen.forms.lit.lit && !seen.forms.unlit.lit && seen.forms.lit.h > seen.forms.unlit.h && seen.forms.lit.w > seen.forms.unlit.w,
     `gem: a lit crystal is drawn taller and wider than an unlit one (7C ${seen.forms.lit?.h} x ${seen.forms.lit?.w}, 0A ${seen.forms.unlit?.h} x ${seen.forms.unlit?.w})`);
   const facts = seen.look.facts ?? {};

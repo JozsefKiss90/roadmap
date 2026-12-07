@@ -4,11 +4,11 @@
  *
  * - `crystalPoints`: a seeded convex point set of 13 points (a foot, six lower, five upper, a tip),
  *   whose hull is the crystal. The same seed always gives the same crystal. Pure maths, Node tests it.
- * - `crystalSpecks`: the seeded specks inside a lit crystal, relative to its foot.
  * - `crystalPasses`: the two translucent passes over one hull geometry, back then front, neither
  *   writing depth, shaded by `look`'s crystal GLSL (src/look/glsl.ts, CRYSTAL_GLSL: flat facets from
  *   screen derivatives, with Fresnel). Colours are passed in.
- * The hull's edges are drawn as vector lines (an ink), and its nodes and specks as points (particles.ts).
+ * The hull's edges are drawn as vector lines (an ink). (Its nodes and specks, drawn as points until
+ * recolour 3, 2026-12-07, are gone: the owner asked for no white dots on the lit crystals.)
  */
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
@@ -44,17 +44,6 @@ export function crystalPoints(seed: string, h: number, w: number): THREE.Vector3
 /** The convex hull of the points: the crystal's solid. */
 export function crystalHull(points: readonly THREE.Vector3[]): ConvexGeometry {
   return new ConvexGeometry(points as THREE.Vector3[]);
-}
-
-/** `count` specks inside a crystal of height h and width w, relative to its foot; seeded by `<seed>:specks`. */
-export function crystalSpecks(seed: string, h: number, w: number, count = 9): [number, number, number][] {
-  const r = rng(`${seed}:specks`);
-  const out: [number, number, number][] = [];
-  for (let k = 0; k < count; k += 1) {
-    const t = 0.15 + r() * 0.7, a = r() * Math.PI * 2, rr = w * 0.55 * Math.sin(Math.PI * t) * r();
-    out.push([Math.cos(a) * rr, h * t, Math.sin(a) * rr]);
-  }
-  return out;
 }
 
 export interface CrystalPassOptions {

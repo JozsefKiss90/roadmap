@@ -1,7 +1,7 @@
 /**
  * The kit's particles (spec revision 3, D3; promoted from the S0 drawings by ticket 32): fixed
- * screen-size point sets in size classes, seeded. The S0 orbit halo is a ring of them, and the lit
- * crystals' nodes and specks are two more sets.
+ * screen-size point sets in size classes, seeded. The S0 orbit halo is a ring of them. (The lit
+ * crystals' nodes and specks were two more sets until recolour 3, 2026-12-07.)
  *
  * `ringParticles` is the pure maths (Node tests it): positions in a ring, about normally spread across
  * it, each sorted into a size class by a uniform draw against the class thresholds. `pointSet` draws

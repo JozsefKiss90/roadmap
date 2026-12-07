@@ -16,7 +16,7 @@ export default defineAssetLook({
     /**
      * [designed: 35] The legend draws each icon into a cell of 48 device px with a renderer whose
      * pixel ratio is 1 (src/meta/legend-icons.ts) and shows it at 24 CSS px, so a line keeps its
-     * device width at DPR 2. The crystal's edges, nodes and specks are drawn this many times their
+     * device width at DPR 2. The crystal's edges and glint are drawn this many times their
      * scene width there, so a crystal some 30 device px tall still reads as lines of light.
      */
     legendEdgeScale: p(1.2, 1, 1.6),

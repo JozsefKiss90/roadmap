@@ -16,10 +16,12 @@
  *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlitVivid
  *           for the unlit ones' (crystal.edgeUnlit before recolour 2). The lit object is on the bloom layer as a partial member: in the
  *           bloom source pass it draws its edges alone, not the pads (userData.bloomSource).
- *   points  a lit crystal's vertex nodes (crystal.node, on the bloom layer) and interior specks
- *           (crystal.speck), render order 7.
  *   glint   [designed: 35] one bright edge, travelling: each lit crystal in turn, every 9 s.
  *   pulse   [designed: 35] the focus sweep as one ring growing out of the focused crystal's pad over 0.9 s.
+ *
+ * Recolour 3 (the owner's request, 2026-12-07: "Remove the small white dots from the active obsidian
+ * cluster gems."): a lit crystal no longer draws its vertex nodes or its interior specks; it draws no
+ * points at all.
  *
  * Pick target: an instanced proxy (one prism per cluster, at the slot, as tall as its crystal) that
  * draws nothing; `userData.ids[instanceId]` names the cluster and `userData.lit` lists the lit ones.
@@ -36,8 +38,7 @@ import { LINES, type SegmentStyle, type VectorLine } from '../../look/lines.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
 import { crystalPasses } from '../kit/crystal.ts';
 import { Ink } from '../kit/ink.ts';
-import { pointSet } from '../kit/particles.ts';
-import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge, specksOf } from './crystal.ts';
+import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } from './crystal.ts';
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -229,24 +230,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const pulseAt = (i: number, r: number) => { const t = tiles[i]; if (t) pulsePivot.position.set(t.world[0], PAD.y.value, t.world[2]); pulsePivot.scale.setScalar(r); };
   pulseAt(0, PAD.outer.value);
 
-  // ---------- the points: nodes and specks, each point's alpha its own ----------
-  const nodePositions: number[] = [], speckPositions: number[] = [], nodeOf: number[] = [], speckOf: number[] = [];
-  tiles.forEach((t, i) => {
-    for (const p of shapes[i]!.lit.points) { nodePositions.push(...add(p, t.world[0], CRYSTAL_BASE, t.world[2])); nodeOf.push(i); }
-    for (const p of specksOf(t.id)) { speckPositions.push(...add(p, t.world[0], CRYSTAL_BASE, t.world[2])); speckOf.push(i); }
-  });
-  const points = (name: string, positions: number[], sizePx: number) => {
-    const set = pointSet(positions, { colour: BLANK, sizePx: sizePx * widthScale, opacity: 1, renderOrder: P.renderOrder.points.value, name });
-    const colours = new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 4).fill(1), 4);
-    set.points.geometry.setAttribute('color', colours);
-    (set.points.material as THREE.PointsMaterial).vertexColors = true;
-    return { ...set, colours };
-  };
-  const nodes = points('crystals:nodes', nodePositions, P.node.sizePx.value);
-  const specks = points('crystals:specks', speckPositions, P.speck.sizePx.value);
-  nodes.points.layers.enable(look.layers.bloom);
-  nodes.points.userData.bloomSource = (on: boolean) => { (nodes.points.material as THREE.PointsMaterial).opacity = on ? P.bloomShare.value : 1; };
-
   // ---------- the pick target: a prism per cluster that draws nothing ----------
   const proxyGeometry = new THREE.CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0);
   const proxyMaterial = new THREE.MeshBasicMaterial({ visible: false });
@@ -266,7 +249,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
 
   const group = new THREE.Group();
   group.name = 'l4-cluster-cartouche';
-  group.add(back, front, edgesUnlit.halo, edgesUnlit.core, edgesLit.halo, edgesLit.core, specks.points, nodes.points, glintPivot, pulsePivot, proxy);
+  group.add(back, front, edgesUnlit.halo, edgesUnlit.core, edgesLit.halo, edgesLit.core, glintPivot, pulsePivot, proxy);
 
   // ---------- theme: the scene is painted in the scene theme whatever the page's (D6) ----------
   let painted: Theme = look.sceneTheme;
@@ -282,8 +265,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     edgesUnlit.setColour(colour(C.edgeUnlit), E.unlit.emission.value);
     pulse.setColour(colour(C.edge), 1);
     glint.setColour(colour(C.node), 1);
-    (nodes.points.material as THREE.PointsMaterial).color.copy(colour(C.node));
-    (specks.points.material as THREE.PointsMaterial).color.copy(colour(C.speck));
   };
   setTheme(props.theme);
 
@@ -309,13 +290,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     });
     attribute.needsUpdate = true;
   };
-  const realpha = (set: typeof nodes, owner: readonly number[], alpha: number) => {
-    owner.forEach((i, k) => {
-      const f = flagsOf[i]!;
-      set.colours.setW(k, f.lit ? Math.min(1, alpha * (f.hover || f.focus ? S.hoverAlpha.value : 1)) * (f.dim ? S.dim.value : 1) : 0);
-    });
-    set.colours.needsUpdate = true;
-  };
 
   const paint = (frame: AssetState) => {
     legend.begin();
@@ -334,8 +308,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     restyle(edgesLit, restLit, litEdges, (f) => f.lit, true);
     restyle(edgesLit, restLit, pads, (f) => f.lit, false);
     restyle(edgesUnlit, restUnlit, unlitEdges, (f) => !f.lit, true);
-    realpha(nodes, nodeOf, P.node.alpha.value);
-    realpha(specks, speckOf, P.speck.alpha.value);
     proxy.userData.lit = litIds;
     legend.end();
   };
@@ -384,7 +356,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     hoveredCrystalEdge: { role: 'edge, lit and hovered', colour: C.edge, emission: E.lit.emission.value, alpha: Math.min(1, E.lit.alpha.value * S.hoverAlpha.value) },
     focusedMark: { role: 'edge, lit and focused', colour: C.edge, emission: E.lit.emission.value, alpha: Math.min(1, E.lit.alpha.value * S.focusAlpha.value) },
     dimmedCrystalEdge: { role: 'edge, lit and dimmed', colour: C.edge, emission: E.lit.emission.value, alpha: E.lit.alpha.value * S.dim.value },
-    node: { role: 'vertex node', colour: C.node, emission: 1, alpha: P.node.alpha.value },
   } satisfies Record<string, PeakSpec>;
   look.report.attach(group, (): LookAuthor => ({
     family: 'M04',
@@ -403,7 +374,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       focusTraceS: TRACE_S,
       dim: S.dim.value,
       anyLit: litList.length > 0,
-      bloom: 'lit edges, glint and nodes',
+      bloom: 'lit edges and glint',
     },
   }));
 
@@ -439,8 +410,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       geometry.dispose();
       glass.materials.forEach((mat) => mat.dispose());
       for (const l of [edgesLit, edgesUnlit, glint, pulse]) l.dispose();
-      nodes.dispose();
-      specks.dispose();
       proxyGeometry.dispose();
       proxyMaterial.dispose();
       proxy.dispose();

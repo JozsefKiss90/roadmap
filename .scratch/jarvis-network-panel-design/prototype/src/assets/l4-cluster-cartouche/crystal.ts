@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import own from '../../look/assets/l4-cluster-cartouche.ts';
-import { crystalHull, crystalPointList, crystalSpecks } from '../kit/crystal.ts';
+import { crystalHull, crystalPointList } from '../kit/crystal.ts';
 
 type P3 = [number, number, number];
 const P = own.params;
@@ -50,12 +50,6 @@ export function crystalGeometry(id: string, lit: boolean): THREE.BufferGeometry 
   hull.deleteAttribute('normal');
   hull.deleteAttribute('uv');
   return hull;
-}
-
-/** A lit crystal's interior specks, relative to its foot (the kit's, seeded by the id). */
-export function specksOf(id: string): P3[] {
-  const { h, w } = crystalSize(true);
-  return crystalSpecks(id, h, w, P.speck.count.value);
 }
 
 /** The edge a crystal's glint slides up: the hull edge that rises most, from its low end to its high end. */

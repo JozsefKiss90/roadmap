@@ -4,7 +4,7 @@
  * three.js, no React, no DOM.
  *
  * It is the L4.1 factory itself, given one tile, so the look (the glass in two passes, the hull
- * edges, a lit crystal's nodes, specks and projector pad), the states (unlit, lit, hover, focused,
+ * edges, a lit crystal's projector pad; since recolour 3 no nodes or specks), the states (unlit, lit, hover, focused,
  * dimmed) and the motion (the glint, the focus pulse) are L4.1's. The slot is turned to face +z,
  * centred on the origin and scaled so its long side is `size` world units, the crystal rising above it.
  *
