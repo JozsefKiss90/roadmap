@@ -17,8 +17,8 @@ export const meta = defineAsset<SigilRingProps>({
   id: 'l2-sigil-ring',
   // v5 (the owner's recolour, 2026-12-07): dial.lit on the bloom layer, dial.off, dial.edge, dial.lift
   version: 'v5',
-  status: 'in review',
-  approvedVersion: 'v4',
+  status: 'approved',
+  approvedVersion: 'v5',
   factory: createSigilRing,
   props: { theme: 'dark', sigils: sigilRing(layout), wedges: layout.wedges, ...TIER_DATA },
   states: [

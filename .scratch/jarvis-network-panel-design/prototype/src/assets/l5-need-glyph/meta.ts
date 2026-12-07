@@ -8,8 +8,8 @@ export const meta = defineAsset<NeedGlyphProps>({
   id: 'l5-need-glyph',
   // v4 (the owner's recolour, 2026-12-07): need.vivid, about 1.5× larger, brighter, the wire on the bloom layer
   version: 'v4',
-  status: 'in review',
-  approvedVersion: 'v3',
+  status: 'approved',
+  approvedVersion: 'v4',
   factory: createNeedGlyph,
   props: { theme: 'dark', needs: MOCK_NEEDS },
   states: [

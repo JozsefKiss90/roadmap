@@ -22,8 +22,8 @@ export const meta = defineAsset<ClusterIconProps>({
   // v5 (recolour 2, 2026-12-07): L4.1's renderer, so the unlit icon follows its new roles;
   // recolour 3 (folded into the same unreviewed v5): the lit icon follows L4.1, no vertex nodes or specks
   version: 'v5',
-  status: 'in review',
-  approvedVersion: 'v4',
+  status: 'approved',
+  approvedVersion: 'v5',
   factory: createClusterIcon,
   props: { theme: 'dark', cluster: ICON_CLUSTER, lit: true },
   states: [

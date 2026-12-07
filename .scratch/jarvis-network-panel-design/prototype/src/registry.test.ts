@@ -72,21 +72,25 @@ test('the void backdrop is built and approved by the owner', () => {
  * crystal (L4.1, and L5.3, which draws through it). Each entry is one version up, in review, its approval
  * still at the 2026-12-07 version until the owner approves the new one.
  */
-const RECOLOUR_IN_REVIEW: Record<string, string> = {
+/**
+ * The owner's recolours of 2026-12-07 (spokes, dial, brackets, needs; fewer violet brackets, the unlit
+ * dial's glow, vivid unlit crystals; no white dots on the lit crystals), approved by the owner the same
+ * day: each of these entries is approved one version above its layout v2 version.
+ */
+const RECOLOUR_APPROVED: Record<string, string> = {
   'L2.2': 'v4', 'L2.3': 'v5', 'L4.2': 'v3', 'L5.2': 'v4', 'L5.4': 'v6', 'L8.3': 'v4', 'L8.4': 'v4',
   'L4.1': 'v5', 'L5.3': 'v5',
 };
 
-test('the owner approved the redesign as it stands and promoted it to layout v2 (2026-12-07): each entry at its version, or in review one version up for the recolour', () => {
+test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
   for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
     const record = resolveAsset(code);
-    const next = RECOLOUR_IN_REVIEW[code];
-    if (next) {
-      assert.equal(versionNumber(next), versionNumber(version) + 1, `${code}: the recolour is one version up`);
-      assert.deepEqual([record.status, record.version, record.approvedVersion], ['in review', next, version], code);
-    } else assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', version, version], code);
+    const next = RECOLOUR_APPROVED[code];
+    if (next) assert.equal(versionNumber(next), versionNumber(version) + 1, `${code}: the recolour is one version up`);
+    const expected = next ?? version;
+    assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', expected, expected], code);
   }
-  for (const code of Object.keys(RECOLOUR_IN_REVIEW)) assert.ok(code in APPROVED_2026_12_07, code);
+  for (const code of Object.keys(RECOLOUR_APPROVED)) assert.ok(code in APPROVED_2026_12_07, code);
 });
 
 /** v1 → 1. */

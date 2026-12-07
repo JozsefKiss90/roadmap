@@ -21,8 +21,8 @@ export const meta = defineAsset<ClusterCartoucheProps>({
   // v5 (recolour 2, the owner's second request, 2026-12-07): the unlit crystal in roles of its own, deeper and more saturated;
   // recolour 3 (the third, the same day, folded into the same unreviewed v5): the lit crystal draws no vertex nodes or specks
   version: 'v5',
-  status: 'in review',
-  approvedVersion: 'v4',
+  status: 'approved',
+  approvedVersion: 'v5',
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },
   states: [

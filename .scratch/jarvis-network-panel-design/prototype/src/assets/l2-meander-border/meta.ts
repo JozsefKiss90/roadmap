@@ -11,8 +11,8 @@ export const meta = defineAsset<MeanderBorderProps>({
   id: 'l2-meander-border',
   // v4 (the owner's recolour, 2026-12-07): spoke.base and spoke.hot, apart from the catalogued cubes
   version: 'v4',
-  status: 'in review',
-  approvedVersion: 'v3',
+  status: 'approved',
+  approvedVersion: 'v4',
   factory: createMeanderBorder,
   props: { theme: 'dark', wedges: layout.wedges },
   // [designed: 34] no state changes the spokes: at rest and with a tier in focus they are the same
