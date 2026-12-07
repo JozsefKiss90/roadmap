@@ -10,9 +10,10 @@ import { DEMO_STARS, DEMO_VIEWS, statusStates } from '../l5-tool-star/demo.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l6-faint',
-  version: 'v4',
+  // v5 (the owner's request, 2026-12-07, approved in advance): the faint cube rests as bright as a highlighted one
+  version: 'v5',
   status: 'approved',
-  approvedVersion: 'v4',
+  approvedVersion: 'v5',
   factory: createToolStar,
   // `entry` names this registry entry for the look report (its family, its D12 mark); it changes nothing drawn.
   props: { theme: 'dark', stars: DEMO_STARS, entry: 'L6.4' },

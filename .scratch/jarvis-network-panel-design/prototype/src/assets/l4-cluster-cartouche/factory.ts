@@ -85,7 +85,7 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uInterior, uTint, uInteriorOff, uTintOff;
-  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit, uShineUnlit;
+  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit, uShineUnlit, uUnlitFace;
   uniform vec4 uShine;
   uniform vec3 uSpec;
   varying vec3 vView;
@@ -98,7 +98,8 @@ const fragmentShader = /* glsl */ `
     // v6: polished obsidian, a quieter shine on an unlit crystal
     vec4 shine = vec4(uShine.x * mix(uShineUnlit, 1.0, vLit), uShine.yz, uShine.w * mix(uShineUnlit, 1.0, vLit));
     vec4 c = lookCrystalShine(vView, interior, tint, uAlpha, uFresnelAlpha, uBack, shine, uSpec);
-    float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit;
+    // v7: an unlit crystal rests as bright as a hovered one was; a hover or focus lifts it again
+    float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit * mix(uUnlitFace, 1.0, vLit);
     float dim = mix(1.0, uDim, vState.z);
     // a dimmed crystal darkens but keeps its glass: it recedes as dark obsidian, not as a ghost
     gl_FragColor = vec4(c.rgb * gain * dim, c.a);
@@ -148,6 +149,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     uEmit: { value: props.faceEmission ?? 1 },
     uShine: { value: new THREE.Vector4(P.shine.strength.value, P.shine.power.value, P.shine.facetContrast.value, P.shine.sky.value) },
     uShineUnlit: { value: P.shine.unlit.value },
+    uUnlitFace: { value: P.states.unlitRest.face.value },
     uSpec: { value: new THREE.Color() },
   };
   glass.materials.forEach((m) => {
@@ -198,7 +200,10 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
   });
   const edgesLit = line('crystals:edges', litInk), edgesUnlit = line('crystals:edges-unlit', unlitInk);
-  const restLit = litInk.styles.map((s) => ({ ...s })), restUnlit = unlitInk.styles.map((s) => ({ ...s }));
+  // v7: the unlit edges rest at a hovered edge's alpha (held to 1); a hover or focus multiplies it again in restyle
+  const unlitLift = P.states.unlitRest;
+  const restLit = litInk.styles.map((s) => ({ ...s }));
+  const restUnlit = unlitInk.styles.map((s) => ({ ...s, widthPx: s.widthPx + unlitLift.widthPx.value, alpha: Math.min(1, s.alpha * unlitLift.alpha.value) }));
   // v6, sharp edges: each segment's share of its alpha by the side of its crystal it is on (1 near, E.back far);
   // the pads, after the lit edges, are never faded
   const fadeLit = new Float32Array(litInk.count).fill(1), fadeUnlit = new Float32Array(unlitInk.count).fill(1);

@@ -373,7 +373,9 @@ export const createToolStar: AssetFactory<ToolStarProps> = (props, look) => {
       if (voxelMesh) {
         if (visible) voxelMesh.setMatrixAt(i, m.compose(p.set(at[0], at[1], at[2]), q.setFromAxisAngle(UP, yaw), s.setScalar(size)));
         else voxelMesh.setMatrixAt(i, ZERO);
-        aFill!.setXYZW(i, FILL_CODE[form.fill], alpha, valueOf(P.emission) * (on ? valueOf(P.focusEmission) : 1), flash);
+        // v5 (owner 2026-12-07): a faint (catalogued under Dim) cube rests as bright as a highlighted one, and a highlight lifts it further
+        const rest = status === 0 && catalogued === 'dim' ? valueOf(faintLook.params.restEmission) : 1;
+        aFill!.setXYZW(i, FILL_CODE[form.fill], alpha, valueOf(P.emission) * rest * (on ? valueOf(P.focusEmission) : 1), flash);
       }
       if (!visible) continue;
       const voxel = { at, size, colour: 0, yaw };

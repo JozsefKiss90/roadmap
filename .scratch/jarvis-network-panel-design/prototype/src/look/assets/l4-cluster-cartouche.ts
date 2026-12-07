@@ -30,6 +30,12 @@
  * Sharper edges: the lit edge's alpha to the top of its range, and the edges on a crystal's far side
  * faded (`edge.back`). A slight glow: the lit edges' halo
  * and their share of the bloom raised. Colours and sizes are v5's.
+ *
+ * v7 (the owner's request, 2026-12-07, approved in advance: the inactive cluster obsidians "as bright
+ * as they are when selected in the legend and, when selected, ... even brighter"): an unlit crystal
+ * rests with its edges `states.unlitRest.widthPx` wider and their alpha times `states.unlitRest.alpha`,
+ * and its glass times `states.unlitRest.face`: what a legend highlight gave it; a hover, focus or legend
+ * highlight adds the same gains again.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -102,6 +108,8 @@ export default defineAssetLook({
       hoverAlpha: p(1.25, 1, 1.5), focusAlpha: p(1.35, 1, 1.5),
       hoverFace: p(1.3, 1, 1.6), focusFace: p(1.45, 1, 1.6),
       dim: g(0.3),
+      /** v7 [designed: owner 2026-12-07]: an unlit crystal at rest as bright as a hovered one was (hoverAlpha, hoverFace). */
+      unlitRest: { alpha: p(1.4, 1, 1.5), face: p(1.3, 1, 1.6), widthPx: p(0.5, 0, 1) },
     },
     /**
      * [designed: 35] The glint, re-expressed (D7): ONE travelling bright edge. Each lit crystal glints

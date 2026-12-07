@@ -8,9 +8,10 @@ import { relatedOf } from '../l7-focus-beams/hood.ts';
 
 export const meta = defineAsset<ToolStarProps>({
   id: 'l5-tool-star',
-  version: 'v4',
+  // v5 (the owner's request, 2026-12-07, approved in advance): its faint (catalogued under Dim) cubes rest as bright as a highlighted one
+  version: 'v5',
   status: 'approved',
-  approvedVersion: 'v4',
+  approvedVersion: 'v5',
   factory: createToolStar,
   props: { theme: 'dark', stars: MOCK_STARS },
   states: [

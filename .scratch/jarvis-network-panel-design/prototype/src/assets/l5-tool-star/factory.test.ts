@@ -55,7 +55,7 @@ test('each status reads its own form from the drawn buffers; a hidden tool is dr
   assert.deepEqual([a.fill, a.outline, a.stem], ['lit', 'edge', true]);
   assert.deepEqual([b.fill, b.outline, b.stem], ['catalogued', null, false]);
   assert.deepEqual([c.fill, c.outline, c.opacity], ['none', 'retired', 0]);
-  assert.ok(Math.abs(a.size - 0.075) < 1e-6 && Math.abs(b.size - 0.036) < 1e-6);
+  assert.ok(Math.abs(a.size - 0.075) < 1e-6 && Math.abs(b.size - 0.037) < 1e-6); // faint 0.037 since L6.4 v5 (owner 2026-12-07)
   assert.ok(a.size > c.size && c.size > b.size);
   assert.equal(d.size, 0);
   handle.dispose();

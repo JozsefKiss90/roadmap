@@ -24,9 +24,9 @@ test('raised: an implemented tool is lifted to LIFT on its stem, unless lift is 
   assert.equal(starHeight(0, 0.05), STAR_Y + 0.05);
 });
 
-test('faint (catalogued under Dim, the panel at rest): the S0 catalogued cube at alpha 0.85, raised to 0.036 for the 2 px floor (AC-7), no outline, never blooms', () => {
+test('faint (catalogued under Dim, the panel at rest): the S0 catalogued cube at alpha 0.85, raised to 0.036 for the 2 px floor (AC-7) and to 0.037 by the owner (2026-12-07, L6.4 v5), no outline, never blooms', () => {
   const f = starForm(0);
-  assert.equal(f.size, 0.036);
+  assert.equal(f.size, 0.037);
   assert.equal(f.fill, 'catalogued');
   assert.equal(f.fillAlpha, 0.85);
   assert.equal(f.outline, null);

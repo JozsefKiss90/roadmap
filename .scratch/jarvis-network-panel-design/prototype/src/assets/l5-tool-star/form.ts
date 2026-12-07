@@ -7,7 +7,7 @@
  *   implemented (L6.1)  the frame's lit cube, 0.075, opaque, voxel.edge outline [S0]
  *   raised (L6.2)       the same cube lifted to LIFT on a 1 px voxel.lit stem [designed: 36]
  *   catalogued (L6.3)   the bare status: a solid voxel.catalogued cube, 0.046 [designed: 36]
- *   faint (L6.4)        catalogued under Dim, the panel at rest: the S0 cube at alpha 0.85 [S0], 0.036 for the 2 px floor (AC-7)
+ *   faint (L6.4)        catalogued under Dim, the panel at rest: the S0 cube at alpha 0.85 [S0], 0.036 for the 2 px floor (AC-7), 0.037 and brighter since v5 (owner 2026-12-07)
  *   retired (L6.5)      a grey hollow cube outline, no fill, 0.056 [designed: 36]
  *
  * The sizes, alphas and outline weights are read from each status's look file
