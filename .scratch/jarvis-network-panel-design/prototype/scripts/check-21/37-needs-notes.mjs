@@ -22,7 +22,7 @@ const CODES = ['L5.2', 'L5.5'];
 const SERVED = servedNeeds(/** @type {any} */ (mock), (id) => /** @type {any} */ (mock).mock.status[id] === 'implemented');
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function needsNotes({ visit, verdict, frame, baseline }) {
+export default async function needsNotes({ visit, verdict, d11, frame, baseline }) {
   const fragment = `${baseline.metaPage.fragment}&notes=demo`;
 
   /** @type {any} */ let seen = null;
@@ -122,7 +122,7 @@ export default async function needsNotes({ visit, verdict, frame, baseline }) {
       verdict(!!g && g.features?.lineMinPx >= 1 && g.features?.lines > 0 && g.shown === 2,
         `${what}: ${code}'s thinnest line is ${g?.features?.lineMinPx} device px (floor 1), in one line object (${g?.shown} drawn)`);
       if (firstColours[code] === undefined) firstColours[code] = JSON.stringify(g?.colours);
-      else verdict(JSON.stringify(g?.colours) === firstColours[code], `${what}: ${code} draws the same colours (${firstColours[code]})`);
+      else (/theme=light/.test(f) ? d11 : verdict)(JSON.stringify(g?.colours) === firstColours[code], `${what}: ${code} draws the same colours (${firstColours[code]})`);
     }
   }
   // the owner's recolour (2026-12-07): the needs are need.vivid (need.wire before)

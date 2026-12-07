@@ -60,7 +60,7 @@ const readRest = (/** @type {string[]} */ draws) => {
 };
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function voxelTools({ visit, verdict, frame, baseline }) {
+export default async function voxelTools({ visit, verdict, d11, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   /** @type {any} */ let rest = null;
   const opened = await visit('meta.approve-test', fragment, async (/** @type {import('playwright').Page} */ page) => {
@@ -193,5 +193,5 @@ export default async function voxelTools({ visit, verdict, frame, baseline }) {
   });
   const hexes = (/** @type {any} */ look) => JSON.stringify(look?.colours ?? null);
   const same = ['L5.1', 'L6.2', 'L6.5', 'L6.6', 'L6.7', 'L6.8'].every((code, i) => hexes(rest.looks[code]) === hexes(light[i]));
-  verdict(same && hexes(rest.looks['L5.1']) !== 'null', `D11: ${OURS.length} entries resolve the same colours with the page in the light theme`);
+  d11(same && hexes(rest.looks['L5.1']) !== 'null', `D11: ${OURS.length} entries resolve the same colours with the page in the light theme`);
 }

@@ -8,6 +8,7 @@ import { defineEffect } from '../define.ts';
  * (src/look/palette.ts) instead of keeping the dark scene theme (spec D11, O5). The void and the surfaces
  * that sat next to it are mirrored to paper; every lit colour keeps its hue, deeper. What added light on the
  * void (the additive sprites and the bloom) darkens toward its colour on paper instead (src/look/blend.ts).
- * The dark page theme is unchanged. In review until the owner approves.
+ * The dark page theme is unchanged. Approved by the owner with layout v3 (2026-12-07).
  */
-export const meta = defineEffect({ id: 'l9-light-scene', version: 'v1', status: 'in review', approvedVersion: null });
+// v1 approved by the owner, 2026-12-07, released in layout v3
+export const meta = defineEffect({ id: 'l9-light-scene', version: 'v1', status: 'approved', approvedVersion: 'v1' });

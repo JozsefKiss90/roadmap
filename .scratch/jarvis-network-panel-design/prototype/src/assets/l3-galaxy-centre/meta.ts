@@ -1,7 +1,7 @@
 /**
  * L3.4 galaxy-centre, as the registry and its asset prototype see it. v3 (the owner's request of
- * 2026-12-07, brief rez-luminous-sphere-r3f-spec.md): the luminous particle sphere, in review; the
- * owner's approval stays at v2 (the voxel step pyramid) until the owner approves v3.
+ * 2026-12-07, brief rez-luminous-sphere-r3f-spec.md): the luminous particle sphere, approved by the
+ * owner with layout v3 (2026-12-07); v2 was the voxel step pyramid.
  */
 import { defineAsset } from '../../asset-meta.ts';
 import { createGalaxyCentre, type GalaxyCentreProps } from './factory.ts';
@@ -9,8 +9,8 @@ import { createGalaxyCentre, type GalaxyCentreProps } from './factory.ts';
 export const meta = defineAsset<GalaxyCentreProps>({
   id: 'l3-galaxy-centre',
   version: 'v3',
-  status: 'in review',
-  approvedVersion: 'v2',
+  status: 'approved', // v3 approved by the owner, 2026-12-07 (layout v3)
+  approvedVersion: 'v3',
   factory: createGalaxyCentre,
   props: { theme: 'dark' },
   // The scene is painted the same in both themes (D11); the brief's pulse and its two switches.

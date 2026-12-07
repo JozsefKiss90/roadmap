@@ -143,7 +143,7 @@ try {
     const sample = dim.sample;
     await page.evaluate((x) => { location.hash = `focus=${encodeURIComponent(x)}`; }, sample);
     await page.waitForFunction((x) => window.metaPanel.state().focus === x, sample);
-    await page.getByRole('button', { name: 'Hide' }).click();
+    await page.locator('.g-ctl [data-key="cat"]').click();
     await frame(page);
     const hidden = await page.evaluate(() => window.metaPanel.catalogued());
     const other = await page.evaluate((x) => {

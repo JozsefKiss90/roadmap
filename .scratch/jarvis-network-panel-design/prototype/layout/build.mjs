@@ -194,7 +194,8 @@ export async function buildLayout({ approve = [], version = 'next' } = {}) {
   template = seam(template, '<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!--
   Jarvis layout ${version}: the original Jarvis layout prototype with the meta prototype's network panel in the
   centre region. Built by .scratch/jarvis-network-panel-design/prototype/layout/build.mjs; see layout/VERSIONS.md.
-  The original (jarvis-layout.prototype.html) is unchanged. State is in the fragment (#focus=T2&theme=dark ...).
+  The Jarvis prototype ships the newest version as its jarvis-layout.prototype.html; the page before the panel is
+  jarvis-layout.pre-panel.html. State is in the fragment (#focus=T2&theme=dark&titles=on ...).
 -->\n`, 'version banner');
 
   let app = readFileSync(path.join(orig, 'src/app.js'), 'utf8');

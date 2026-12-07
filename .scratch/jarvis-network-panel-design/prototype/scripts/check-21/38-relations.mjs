@@ -35,7 +35,7 @@ const D6_HEX = new Set(Object.values(D6_ROLES).map((k) => PALETTE.dark[k].toUppe
 const V1_HEX = new Set(V1_RELATION_KEYS.map((k) => /** @type {any} */ (PALETTE.dark)[k].toUpperCase()));
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function relations({ visit, verdict, frame, baseline }) {
+export default async function relations({ visit, verdict, d11, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   const read = (/** @type {import('playwright').Page} */ page) => page.evaluate((codes) => Object.fromEntries(codes.map((code) => [code, {
     mode: window.metaPanel.assets().find((a) => a.code === code)?.mode,
@@ -167,6 +167,6 @@ export default async function relations({ visit, verdict, frame, baseline }) {
     verdict(!!rv && rv.voxels === 4 && rv.voxelMinPx >= 2, `${what}: the reticle's voxels are ${rv?.voxelMinPx?.toFixed(2)} device px (floor 2)`);
     const now = JSON.stringify(CODES.map((c) => got?.[c]?.look?.colours));
     if (first.colours === undefined) first.colours = now;
-    else verdict(now === first.colours, `${what}: the same colours`);
+    else (/theme=light/.test(f) ? d11 : verdict)(now === first.colours, `${what}: the same colours`);
   }
 }

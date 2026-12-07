@@ -8,7 +8,7 @@
  *     data-scene=light, the void reads as the light palette's paper, and the HUD resolves the light roles;
  *   - every HUD text holds WCAG AA (4.5:1) against its glass over the paper;
  *   - the theme switch goes both ways live, with no console error;
- *   - the shipped dist/meta.html keeps the dark scene in the light page theme until the owner approves L9.7.
+ *   - the shipped dist/meta.html draws the light scene in the light page theme: the owner approved L9.7 with layout v3 (2026-12-07).
  *
  * Usage, from the prototype folder: node scripts/check-meta-22.mjs [--no-build]
  * It builds dist/meta.html and dist/meta.approve-22.html first, unless --no-build.
@@ -163,8 +163,8 @@ try {
 
   /** @type {any} */ let shipped = null;
   await visit('meta', 'state=mock&theme=light', async (page) => { shipped = await page.evaluate(read); });
-  verdict(!shipped.scene.approved && shipped.scene.theme === 'dark' && shipped.stage === 'dark',
-    `the shipped dist/meta.html keeps the dark scene in the light page theme until the owner approves L9.7 (approved ${shipped.scene.approved}, scene ${shipped.scene.theme})`);
+  verdict(shipped.scene.approved && shipped.scene.theme === 'light' && shipped.stage === 'light',
+    `the shipped dist/meta.html draws the light scene in the light page theme: L9.7 approved with layout v3 (approved ${shipped.scene.approved}, scene ${shipped.scene.theme})`);
 } finally {
   await browser.close();
 }

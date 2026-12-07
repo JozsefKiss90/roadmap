@@ -98,19 +98,17 @@ const GEM_MASTER_APPROVED: Record<string, string> = { 'L4.1': 'v6', 'L5.3': 'v6'
 const BRIGHTER_REST_APPROVED: Record<string, string> = { 'L4.1': 'v7', 'L5.3': 'v7', 'L5.1': 'v5', 'L6.4': 'v5' };
 
 /**
- * In review, not yet approved: the owner's request of 2026-12-07 for the centre shape (brief
- * rez-luminous-sphere-r3f-spec.md), L3.4 as a luminous particle sphere, one version above its layout v2
- * approval, which stays where it was until the owner approves the new one.
+ * The owner's requests of 2026-12-07 after the recolours: L3.4 as a luminous particle sphere (brief
+ * rez-luminous-sphere-r3f-spec.md); glass-like, slightly transparent authority-ring blocks and spokes with
+ * a slight glow (L3.1, L2.2); Dim and Hide as one toggle, the Catalogued label gone, a Titles toggle
+ * (L8.5); the galaxy caption reading "tools implemented" (L8.6). Each one version above the one before,
+ * approved by the owner the same day with the whole panel ("I approve of the Galaxy Network panel that we
+ * have worked on so far"), and released as layout v3.
  */
-const IN_REVIEW: Record<string, string> = {
-  'L3.4': 'v3',
-  // the owner's request of 2026-12-07: glass-like, slightly transparent authority-ring blocks and spokes, with a slight glow
-  'L3.1': 'v4', 'L2.2': 'v5',
-  // the owner's request of 2026-12-07: Dim and Hide as one toggle, the Catalogued label gone, a Titles toggle
-  'L8.5': 'v4',
-  // the owner's request of 2026-12-07: the galaxy caption reads "tools implemented"
-  'L8.6': 'v4',
-};
+const LAYOUT_V3_APPROVED: Record<string, string> = { 'L3.4': 'v3', 'L3.1': 'v4', 'L2.2': 'v5', 'L8.5': 'v4', 'L8.6': 'v4' };
+
+/** In review, not yet approved: none since layout v3. */
+const IN_REVIEW: Record<string, string> = {};
 
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
   for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
@@ -120,7 +118,7 @@ test('the owner approved the redesign as layout v2, then the recolours (2026-12-
     const expected = next ?? version;
     // each later change the owner approved is one version above the one before it
     let last = expected;
-    for (const [label, later] of [['the master crystal', GEM_MASTER_APPROVED], ['the brighter rest', BRIGHTER_REST_APPROVED]] as const) {
+    for (const [label, later] of [['the master crystal', GEM_MASTER_APPROVED], ['the brighter rest', BRIGHTER_REST_APPROVED], ['layout v3', LAYOUT_V3_APPROVED]] as const) {
       const v = later[code];
       if (!v) continue;
       assert.equal(versionNumber(v), versionNumber(last) + 1, `${code}: ${label} is one version above ${last}`);
@@ -147,13 +145,13 @@ const versionNumber = (version: string | null | undefined) => Number(/^v(\d+)$/.
  * approves the new one. Nothing else is allowed: no entry without an approval, none approved at a
  * version it is not at.
  */
-/** New entries the owner asked for and has not yet reviewed: in review at v1, never approved. */
-const NEW_IN_REVIEW = ['L9.6', 'L9.7'];
+/** New entries the owner asked for and approved at v1 with layout v3 (2026-12-07): L9.6 legend-float, L9.7 light-scene. */
+const NEW_APPROVED = ['L9.6', 'L9.7'];
 
 function approvedOrRestyled(record: (typeof REGISTRY)[number]) {
   assert.ok(record.status === 'approved' || record.status === 'in review', `${record.id}: ${record.status}`);
-  if (NEW_IN_REVIEW.includes(record.code)) {
-    assert.deepEqual([record.status, record.version, record.approvedVersion], ['in review', 'v1', null], record.id);
+  if (NEW_APPROVED.includes(record.code)) {
+    assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', 'v1', 'v1'], record.id);
     return;
   }
   assert.ok(versionNumber(record.approvedVersion) >= 1, `${record.id} has no approved version`);

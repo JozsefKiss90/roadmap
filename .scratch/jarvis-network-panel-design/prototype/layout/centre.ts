@@ -12,7 +12,7 @@
  *   - `chrome(el, view)`: paints the meta prototype's chrome (controls, live legend, galaxy word, hint)
  *     where app.js painted its own;
  *   - `url(q)`: writes the app's state to the fragment, as the meta prototype does, keeping the
- *     fragment keys only the panel reads (`tier`, `notes`, `tags`).
+ *     fragment keys only the panel reads (`tier`, `notes`, `tags`, `titles`).
  *
  * The app's data argument is not used: the panel builds its own layout (src/layout/) from the same
  * mock dataset, which the page carries once in `<script id="mock">`. Clicks, Escape and R stay with
@@ -33,7 +33,7 @@ declare const __LAYOUT_APPROVE__: string;
 const APPROVE: string[] = __LAYOUT_APPROVE__.split(',').map((s) => s.trim()).filter(Boolean);
 
 /** Fragment keys that only the panel reads; app.js's setS keeps them when it rewrites the fragment. */
-const PANEL_KEYS = ['tier', 'notes', 'tags'];
+const PANEL_KEYS = ['tier', 'notes', 'tags', 'titles'];
 
 /** The URL's state: the fragment first, then the query string the original layout used. */
 const params = () => new URLSearchParams(`${location.hash.slice(1)}&${location.search.slice(1)}`);
@@ -89,6 +89,33 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
   const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, setTheme() {}, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
   host.classList.toggle('no-tags', view.tags === 'off');
   let painted = false;
+  // L9.7: the HUD over the scene follows the scene's theme (theme.ts's [data-scene=light] rule), as on the
+  // meta page. app.js rebuilds the stage body on a section change and moves the host into it, so the
+  // attribute is set again on every paint and theme change.
+  const syncScene = () => {
+    const scene = panel?.sceneTheme() ?? 'dark';
+    const stage = host.closest<HTMLElement>('.stagebody');
+    if (stage) stage.dataset.scene = scene;
+    legendIcons.setTheme(scene);
+  };
+
+  // L8.5 v4's Titles key is the panel's own state: app.js's setS keeps only its own keys, so the panel
+  // handles the click before it reaches app.js's document listener, and keeps `titles=on` in the fragment.
+  const setTitles = (titles: PanelView['titles']) => {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (titles === 'on') q.set('titles', 'on'); else q.delete('titles');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '#' + q : ''));
+    adapter.chrome(chromeEl, view);
+  };
+  chromeEl.addEventListener('click', (ev) => {
+    if (!(ev.target as Element).closest('[data-key="titles"]')) return;
+    ev.stopPropagation();
+    setTitles(view.titles === 'on' ? 'off' : 'on');
+  });
+  window.addEventListener('hashchange', () => {
+    const titles = params().get('titles') === 'on' ? 'on' : 'off';
+    if (titles !== view.titles) adapter.chrome(chromeEl, view);
+  });
 
   const adapter: Adapter = {
     chrome(el, next) {
@@ -105,6 +132,7 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
       if (key) chromeEl.querySelector<HTMLElement>(key)?.focus();
       host.classList.toggle('no-tags', view.tags === 'off');
       host.classList.toggle('no-titles', view.titles === 'off');
+      syncScene();
       painted = true;
     },
     update() {
@@ -114,6 +142,7 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
     setTheme(theme) {
       view = { ...view, theme };
       panel?.setTheme(theme);
+      syncScene();
     },
     reset() {
       panel?.reset();

@@ -62,7 +62,7 @@ const read = (/** @type {string[]} */ codes) => {
 };
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function structure({ visit, verdict, frame, baseline }) {
+export default async function structure({ visit, verdict, d11, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   const n = (/** @type {number} */ v, d = 3) => (typeof v === 'number' ? Number(v.toFixed(d)) : v);
 
@@ -204,7 +204,7 @@ export default async function structure({ visit, verdict, frame, baseline }) {
       seen = await p.evaluate(read, CODES);
     });
     const same = seen && CODES.every((code) => JSON.stringify(seen.probes[code]) === JSON.stringify(probes[code]) && JSON.stringify(seen.looks[code]?.colours) === JSON.stringify(looks[code]?.colours));
-    verdict(page.clean && frag !== fragment && !!same && CODES.every((code) => seen.modes[code]?.mode === 'real'),
+    (name === 'light theme' ? d11 : verdict)(page.clean && frag !== fragment && !!same && CODES.every((code) => seen.modes[code]?.mode === 'real'),
       `${name}: the same tiles, blocks, stacks and D6 roles as dark on the high tier (${seen?.tier} tier)${page.clean ? '' : `: ${page.dirt}`}`);
   }
 

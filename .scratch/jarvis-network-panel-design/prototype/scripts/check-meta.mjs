@@ -330,9 +330,10 @@ try {
     });
   });
   // spec revision 3, D8 and ruling R3 (approved 2026-12-07): the centre held L3.4 and the L3.3 pixel circle; since the
-  // owner removed L3.3 (2026-12-07, "keep only the sphere") it holds L3.4 alone, nothing else. L3.4 draws there when it is drawn for real: v2's step pyramid was; v3's particle sphere (the owner's request of
-  // 2026-12-07) is in review, so the shipped page draws its stand-in, the mount point alone, until the owner approves it.
-  const CENTRE_DRAWN = ['L3.4'];
+  // owner removed L3.3 (2026-12-07, "keep only the sphere") it holds L3.4 alone, nothing else. L3.4 draws there when it is drawn for real: v2's step pyramid was, and so is v3's particle sphere (the owner's
+  // request of 2026-12-07). L2.2 v5's spokes run in to just outside the sphere (the owner's request of 2026-12-07,
+  // "closer to the centre sphere"), so their ends cross the reserved centre's rim. Both approved with layout v3.
+  const CENTRE_DRAWN = ['L3.4', ...(expectedMode('L2.2') === 'real' ? ['L2.2'] : [])];
   const intruders = centre.violations.filter((v) => !CENTRE_DRAWN.includes(v.code));
   const centreReal = expectedMode('L3.4') === 'real';
   verdict(clean(cen) && intruders.length === 0 && centre.violations.some((v) => v.code === 'L3.4') === centreReal,
@@ -410,7 +411,8 @@ try {
     await noGl.close();
   }
 
-  // ---------- 9. the original Jarvis layout prototype is unchanged ----------
+  // ---------- 9. the original Jarvis layout prototype's sources and pre-panel page are unchanged ----------
+  // (since layout v3 its jarvis-layout.prototype.html is the newest released version, and its build.mjs copies it)
   console.log('The original');
   const sums = path.resolve(prototypeDir, '..', 'original-prototype.sha256');
   let originalDir = path.resolve(prototypeDir, '..', '..', 'agentic-os-observability', 'prototype');
@@ -420,7 +422,7 @@ try {
     const [hash, file] = line.split(/\s+\*?/);
     try { return createHash('sha256').update(readFileSync(path.join(originalDir, file))).digest('hex') !== hash; } catch { return true; }
   });
-  verdict(changed.length === 0, `the original Jarvis layout prototype is byte-identical (${lines.length} files)${changed.length ? `: ${changed.join(', ')}` : ''}`);
+  verdict(changed.length === 0, `the original Jarvis layout prototype's sources and pre-panel page are byte-identical (${lines.length} files)${changed.length ? `: ${changed.join(', ')}` : ''}`);
 } finally {
   await browser.close();
 }

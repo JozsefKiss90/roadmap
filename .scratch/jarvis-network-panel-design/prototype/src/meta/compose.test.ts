@@ -9,7 +9,8 @@ import type { AssetRecord } from '../registry.ts';
 import * as THREE from 'three';
 import { checkHandle } from '../contract.ts';
 import mock from '../data/mock.json' with { type: 'json' };
-import { CENTRE_RADIUS_WORLD } from '../layout/index.ts';
+import { CENTRE_RADIUS, CENTRE_RADIUS_WORLD } from '../layout/index.ts';
+import { SPOKE_FROM } from '../assets/l2-meander-border/spokes.ts';
 import { look } from '../look/index.ts';
 import { COMPOSITION, composeScene, entryMode, resolveMode } from './compose.ts';
 import { metaContext, MOUNT_NAME } from './context.ts';
@@ -122,16 +123,23 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   return out;
 }
 
-// L3.4 v3, the particle sphere (the owner's request of 2026-12-07), is in review: the shipped composition
-// draws its stand-in (the mount point alone) and the test build draws it for real. Both are checked.
-for (const approve of [['L3.4'], []]) test(`nothing but the Galaxy Centre (L3.4 ${approve.length ? 'drawn for real, the particle sphere' : 'as shipped, its stand-in'}) is drawn inside the reserved centre, and its mount point stays empty`, () => {
-  const parts = composeScene(ctx, look, { theme: 'dark', approve });
+// L3.4 v3, the particle sphere, and L2.2 v5, whose spokes run in to just outside it (the owner's requests
+// of 2026-12-07), were approved with layout v3. Nothing else reaches inside the reserved centre, and the
+// spokes stop at SPOKE_FROM, outside the sphere.
+test('nothing but the Galaxy Centre (L3.4, the particle sphere) and the ends of the spokes (L2.2, from SPOKE_FROM) is drawn inside the reserved centre, and its mount point stays empty', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark' });
+  const spokeFloor = (CENTRE_RADIUS_WORLD * SPOKE_FROM) / CENTRE_RADIUS;
   const nodes = ctx.sceneNodes('mock', 'dim', '');
   for (const part of parts) {
     part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes, focus: 'tool:autoresearch', hover: 'T3' });
     if (part.background) continue;
     const inside = vertices(part.handle.group).filter((v) => Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4);
-    if (part.record.code === 'L3.4') { assert.ok(approve.length ? inside.length > 0 : inside.length === 0, `L3.4 draws ${inside.length} vertices in the centre`); continue; }
+    if (part.record.code === 'L3.4') { assert.ok(inside.length > 0, `L3.4 draws ${inside.length} vertices in the centre`); continue; }
+    if (part.record.code === 'L2.2') {
+      const nearest = Math.min(...inside.map((v) => Math.hypot(v.x, v.z)));
+      assert.ok(inside.length === 0 || nearest >= spokeFloor * 0.97, `L2.2 reaches r ${nearest.toFixed(3)}, inside the spokes' start ${spokeFloor.toFixed(3)}`);
+      continue;
+    }
     assert.equal(inside.length, 0, `${part.record.code} draws ${inside.length} vertices inside the centre`);
   }
   const centre = parts.find((part) => part.record.code === 'L3.4')!;

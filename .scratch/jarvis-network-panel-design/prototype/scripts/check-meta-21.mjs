@@ -27,11 +27,16 @@
  * the order), and export:
  *
  *   export const title = 'What the section checks';        // optional, printed as the heading
- *   export default async function ({ browser, visit, verdict, frame, baseline, ids }) { ... }
+ *   export default async function ({ browser, visit, verdict, d11, lightScene, frame, baseline, ids }) { ... }
  *
  * The context:
  *
  *   browser    the Playwright browser every section shares (launchBrowser of scripts/page.mjs).
+ *   lightScene true once the owner approved L9.7 light-scene (layout v3, 2026-12-07): the light page
+ *              theme then paints the light scene and the light HUD, which check-meta-22 holds.
+ *   d11        (ok, what) => void. A row that holds D11, the same scene and HUD in both page themes:
+ *              a verdict while lightScene is false; once L9.7 is approved, a NOTE that does not count,
+ *              because the light theme no longer paints the dark colours by design.
  *   visit      async (id, fragment, inspect, options?) => { errors, requests, clean, dirt }
  *              Opens a built page ONLY through openAsset of scripts/page.mjs, so layout mode works
  *              (META_LAYOUT=1440 or 1024: 'meta' is then the newest released Jarvis layout, built
@@ -62,6 +67,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isApproved } from './expected.mjs';
 import { allIds } from './ids-21.mjs';
 import { frame, launchBrowser, LAYOUT_WIDTH, openAsset, prototypeDir } from './page.mjs';
 
@@ -76,6 +82,10 @@ if (!existsSync(BASELINE)) {
 }
 const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
 const ids = allIds();
+/** L9.7 light-scene approved (layout v3): D11's light-theme rows give way to check-meta-22. */
+const lightScene = isApproved('L9.7');
+/** @param {boolean} ok @param {string} what */
+const d11 = (ok, what) => { if (lightScene) console.log(`  NOTE  ${what} [D11, superseded in the light theme by L9.7 light-scene; check-meta-22 holds it]`); else verdict(ok, what); };
 if (!argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build-meta.mjs'], { cwd: prototypeDir, stdio: 'inherit' });
   execFileSync(process.execPath, ['scripts/build-meta.mjs', '--approve', ids.join(',')], { cwd: prototypeDir, stdio: 'inherit' });
@@ -119,7 +129,7 @@ try {
       const section = await import(pathToFileURL(path.join(SECTIONS, file)).href);
       console.log(`${file.replace(/\.mjs$/, '')}: ${section.title ?? ''}`);
       if (typeof section.default !== 'function') throw new Error('it has no default export to call');
-      await section.default({ browser, visit, verdict, frame, baseline, ids });
+      await section.default({ browser, visit, verdict, d11, lightScene, frame, baseline, ids });
     } catch (error) {
       verdict(false, `section ${file} stopped: ${error instanceof Error ? error.message.split(/\r?\n/)[0] : error}`);
     }

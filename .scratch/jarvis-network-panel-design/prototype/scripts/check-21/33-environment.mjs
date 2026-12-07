@@ -53,7 +53,7 @@ const read = () => {
 };
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function environment({ visit, verdict, frame, baseline }) {
+export default async function environment({ visit, verdict, d11, frame, baseline }) {
   const base = baseline.metaPage.fragment; // state=mock&theme=dark&tier=high
   /** @type {any} */ let rest = null;
   const opened = await visit('meta.approve-test', base, async (/** @type {import('playwright').Page} */ page) => { rest = await page.evaluate(read); });
@@ -138,5 +138,5 @@ export default async function environment({ visit, verdict, frame, baseline }) {
     light = await page.evaluate((codes) => Object.fromEntries(codes.map((c) => [c, window.metaPanel.look(c)?.colours])), CODES);
   });
   const differ = CODES.filter((c) => JSON.stringify(light[c]) !== JSON.stringify(rest.look[c].colours));
-  verdict(differ.length === 0, `in the light page theme these entries paint the same colours as in the dark (D6)${differ.length ? `; differ: ${differ.join(', ')}` : ''}`);
+  d11(differ.length === 0, `in the light page theme these entries paint the same colours as in the dark (D6)${differ.length ? `; differ: ${differ.join(', ')}` : ''}`);
 }

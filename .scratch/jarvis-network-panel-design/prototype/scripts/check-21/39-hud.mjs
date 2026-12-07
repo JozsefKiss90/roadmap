@@ -73,7 +73,7 @@ function survey() {
 }
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function }} context */
-export default async function hud39({ visit, verdict, frame }) {
+export default async function hud39({ visit, verdict, d11, lightScene, frame }) {
   const hexOf = (/** @type {string} */ h) => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 });
   const near = (/** @type {any} */ c, /** @type {string} */ hex) => { const h = hexOf(hex); return !!c && Math.abs(c.r - h.r) < 0.006 && Math.abs(c.g - h.g) < 0.006 && Math.abs(c.b - h.b) < 0.006; };
   const role = (/** @type {string} */ dotted) => dark[/** @type {keyof typeof dark} */ (D6_ROLES[dotted])];
@@ -151,13 +151,14 @@ export default async function hud39({ visit, verdict, frame }) {
 
     // ---------- 7. swatches (legend) ----------
     const SHAPES = { tool: ['k-tool'], need: ['k-need'], cluster: ['k-cluster'], tier: ['k-tier'], note: ['k-note'], implemented: ['k-tool', 'k-tool'], catalogued: ['k-tool'], retired: ['k-retired'], attention: ['k-attention'], active: ['k-active'], idle: ['k-idle'] };
-    const off = Object.entries(SHAPES).filter(([key, roles]) => [d, l].some((s) => { const shapes = s.swatches[key] ?? []; return shapes.length !== roles.length || roles.some((r, i) => !near(shapes[i], dark[/** @type {keyof typeof dark} */ (SWATCH_ROLES[/** @type {keyof typeof SWATCH_ROLES} */ (r)])])); })).map(([k]) => k);
-    verdict(off.length === 0, `${label}: the legend's 11 swatches are the new scene's colours (voxel ${role('voxel.lit')}, wire ${role('need.vivid')}, crystal ${role('crystal.edge')}, amber ${role('tier.amber')}), in both themes${off.length ? `: not ${off.join(', ')}` : ''}`);
+    // once L9.7 is approved the light page theme's swatches are the light scene's colours (PALETTE.light)
+    const off = Object.entries(SHAPES).filter(([key, roles]) => [[d, dark], [l, lightScene ? light : dark]].some(([s, pal]) => { const shapes = s.swatches[key] ?? []; return shapes.length !== roles.length || roles.some((r, i) => !near(shapes[i], pal[/** @type {keyof typeof dark} */ (SWATCH_ROLES[/** @type {keyof typeof SWATCH_ROLES} */ (r)])])); })).map(([k]) => k);
+    verdict(off.length === 0, `${label}: the legend's 11 swatches are the new scene's colours (voxel ${role('voxel.lit')}, wire ${role('need.vivid')}, crystal ${role('crystal.edge')}, amber ${role('tier.amber')}), in both themes${lightScene ? ' (the light scene\'s in the light theme, L9.7)' : ''}${off.length ? `: not ${off.join(', ')}` : ''}`);
     verdict(d.legendText[0] === 'Tool, a voxel', `${label}: the legend names the new forms ("${d.legendText.join('", "')}")`);
 
     // ---------- 8. themes ----------
     const strip = (/** @type {any} */ s) => JSON.stringify({ ...s, header: null });
-    verdict(strip(d) === strip(l), `${label}: every HUD chip, frame, word and swatch is identical in the light page theme`);
+    d11(strip(d) === strip(l), `${label}: every HUD chip, frame, word and swatch is identical in the light page theme`);
 
     // ---------- 5. focus ring, by real Tab presses ----------
     /** @type {any[]} */
@@ -194,9 +195,11 @@ export default async function hud39({ visit, verdict, frame }) {
     await frame(page);
     cards.cluster = await read();
   });
-  verdict(opened.clean && cards.tool?.fill === cssRgb(role('voxel.lit')) && cards.tool?.tag === 'rect' && /^Tool/.test(cards.tool.text),
+  // the card opens in the light page theme: once L9.7 is approved its swatches are the light scene's roles
+  const cardRole = (/** @type {string} */ dotted) => (lightScene ? light : dark)[/** @type {keyof typeof dark} */ (D6_ROLES[dotted])];
+  verdict(opened.clean && cards.tool?.fill === cssRgb(cardRole('voxel.lit')) && cards.tool?.tag === 'rect' && /^Tool/.test(cards.tool.text),
     `the hover card of a tool draws a voxel swatch in voxel.lit (${cards.tool?.fill}, ${cards.tool?.tag}), in the light page theme too${opened.clean ? '' : `: ${opened.dirt}`}`);
-  verdict(cards.cluster?.fill === cssRgb(role('crystal.edge')) && /^Cluster/.test(cards.cluster?.text ?? ''),
+  verdict(cards.cluster?.fill === cssRgb(cardRole('crystal.edge')) && /^Cluster/.test(cards.cluster?.text ?? ''),
     `the hover card of a cluster draws its swatch in the crystal's edge, crystal.edge (${cards.cluster?.fill}), no longer the old rose`);
 }
 

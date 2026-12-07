@@ -1,6 +1,6 @@
 # Jarvis layout versions
 
-New versions of the Jarvis layout prototype, each with the meta prototype's network panel in the centre region (ticket 20). The original, `.scratch/agentic-os-observability/prototype/jarvis-layout.prototype.html`, is never changed. Its checksums are in `../../original-prototype.sha256`.
+New versions of the Jarvis layout prototype, each with the meta prototype's network panel in the centre region (ticket 20). Since v3 the newest version is the authoritative Jarvis page: `.scratch/agentic-os-observability/prototype/build.mjs` copies it there as `jarvis-layout.prototype.html` (the owner, 2026-12-07). The page before the panel is kept there as `jarvis-layout.pre-panel.html`; it and the sources this build reads (`src/`, `vendor/`) are never changed, and their checksums are in `../../original-prototype.sha256`.
 
 Every version is one offline HTML file in `versions/`. A version is never overwritten: each later pass is the next number.
 
@@ -9,8 +9,10 @@ Every version is one offline HTML file in `versions/`. A version is never overwr
 | Version | File | What it holds |
 |---|---|---|
 | v1 | `versions/jarvis-layout.v1.html` | The original layout with the meta prototype in the centre region. The meta prototype is as ticket 19 closed it (commit `c795b26` on `jarvis-panel-11-20`): every registry entry is approved at its version, which is 34 3D assets, 5 effects and 8 DOM overlays, and nothing is drawn by a stand-in. The only change to the built sources since then is ticket 20's scoping of the test hook's DOM queries to the centre region (`src/meta/hook.ts`); ticket 20 also changed check and build scripts (`scripts/page.mjs`, `build-meta.mjs`, `check-meta.mjs`, `-14`, `-15`, `-17`), `tsconfig.json` and `look.test.ts`, which are not in the file. At 1024 to 1279 px the panel's controls wrap to two rows. Every other region is the original's. |
+| v2 | `versions/jarvis-layout.v2.html` | The retro-futuristic cyberspace redesign (spec revision 3, tickets 32 to 40), approved by the owner as it stands (2026-12-07). |
+| v3 | `versions/jarvis-layout.v3.html` | The Galaxy Network panel as the owner approved it on 2026-12-07 ("I approve of the Galaxy Network panel that we have worked on so far"), and the first version the Jarvis prototype ships as its own page. Since v2: the recolours, the master crystal and the brighter rest (approved earlier the same day); L3.4 v3, the luminous particle sphere, with the L3.3 pixel circle gone; L3.1 v4 and L2.2 v5, glass authority-ring blocks and spokes with a slight glow, the spokes running in to the sphere with glowing tiles on the band crossings; L9.6 v1, the legend's floating symbols; L9.7 v1, the light scene in the light page theme (paper, grid and HUD inverted, the galaxy in deeper hues); L8.5 v4, Dim and Hide as one toggle, the Catalogued label gone, and a Titles toggle, off by default (`#titles=on` shows the tier titles); L8.6 v4, the caption "N / M tools implemented". The layout adapter (`layout/centre.ts`) handles the Titles key itself, since app.js keeps only its own state keys, and sets `data-scene` on the stage body so the HUD follows the light scene. D11's light-theme rows in check-meta-21 give way to check-meta-22. Check rows that still fail, for the owner to rule on: check-meta-21's seven (D5 bloom membership, AC-7 voxel size and AC-8 brightness of the sphere, the low tier's 34 draw calls against 32); check-meta-07 and -08's centre rows (the sphere and the spokes' ends inside the reserved centre; -08 keeps them unnarrowed as an owner question), -07's spoke-tile and reveal heights, -13's two retired stars (no fill, so they dim by edge only), -15's hint-fade timing, -14, -17 and -18, which fail at the release's base commit too. |
 
-Open v1 by double-click. The state is in the fragment, for example `#theme=dark`, `#focus=T2`, `#state=day1&cat=hide`, `#legend=on` or `#tier=low`. The original's query string (`?focus=T2`) is read too.
+Open a version by double-click. The state is in the fragment, for example `#theme=dark`, `#focus=T2`, `#state=day1&cat=hide`, `#legend=on` or `#tier=low`. The original's query string (`?focus=T2`) is read too.
 
 ## How a version is built
 
@@ -44,12 +46,12 @@ Run these from the prototype folder (`..`), after `npm install`.
 - `META_LAYOUT=1440 node scripts/check-meta-15.mjs` runs one meta check inside the newest version (or `META_LAYOUT=1024`). See `scripts/page.mjs`. `META_LAYOUT_FILE=<file>` points the checks at another build, such as `dist/jarvis-layout.next.html`.
 - `node layout/capture-layout.mjs` captures the newest version into `captures/layout-v<N>/`: the page and the centre region, at 1440 and 1024 px, dark and light.
 
-## How to produce v2
+## How to produce the next version
 
 1. Make the pass in the sources: the meta prototype (`src/`), `layout/centre.ts` or `layout/build.mjs`. Approvals still go through the registry. Never edit a file in `versions/`.
 2. Run `node layout/build.mjs`, then `META_LAYOUT_FILE=dist/jarvis-layout.next.html node layout/check-layout.mjs --meta`, until it passes.
-3. Run `node layout/build.mjs --release`. It writes `versions/jarvis-layout.v2.html`, one past the newest version, and refuses to overwrite an existing file.
+3. Run `node layout/build.mjs --release`. It writes `versions/jarvis-layout.v<N>.html`, one past the newest version, and refuses to overwrite an existing file.
 4. Run `node layout/check-layout.mjs --meta`, which checks the newest version, and `node layout/capture-layout.mjs`.
-5. Add a v2 row to the table above, saying what changed since v1. Commit the version, its captures and this note together.
+5. Add a row to the table above, saying what changed since the version before. Then run `node .scratch/agentic-os-observability/prototype/build.mjs` (from the repo root), which copies the new version into the Jarvis prototype. Commit the version, its captures, the Jarvis page and this note together.
 
 Once the sources move on, `--verify v1` rebuilds v1 from its release commit instead of from the sources: v1 stays as it was built and stays reproducible.

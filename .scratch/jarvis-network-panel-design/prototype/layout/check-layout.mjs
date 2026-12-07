@@ -6,8 +6,10 @@
  *   2. The other regions are unchanged. At both widths and in several states, every region but the centre
  *      (strip, tabs, focus, findings, usage, skills, brain, tiers) and the prototype bar has the same box,
  *      the same DOM text and markup, and the same box for every element inside it, as in the original
- *      jarvis-layout.prototype.html. The centre region's own box is the same too.
- *   3. The original Jarvis layout prototype is byte-identical (../original-prototype.sha256).
+ *      jarvis-layout.pre-panel.html (the page before the panel, which was jarvis-layout.prototype.html until
+ *      layout v3 took its place). The centre region's own box is the same too.
+ *   3. The original Jarvis layout prototype's sources and pre-panel page are byte-identical
+ *      (../original-prototype.sha256).
  *   4. The version file is what the sources build now (layout/build.mjs --verify), unless --no-verify.
  *   5. With --meta: the meta prototype's checks (scripts/check-meta.mjs and every scripts/check-meta-*.mjs),
  *      one at a time, inside this layout (META_LAYOUT, scripts/page.mjs) at 1440 and at 1024 px.
@@ -32,7 +34,7 @@ const version = process.env.META_LAYOUT_FILE ? { n: 'ext', file: path.resolve(pr
 if (!version) throw new Error(wanted ? `no layout/versions/jarvis-layout.${wanted}.html` : 'no released version in layout/versions/');
 const name = `v${version.n}`;
 if (version.n === 'ext') process.argv.push('--no-verify');
-const original = path.join(originalDir(), 'jarvis-layout.prototype.html');
+const original = path.join(originalDir(), 'jarvis-layout.pre-panel.html');
 const WIDTHS = [1440, 1024];
 const OTHERS = ['strip', 'tabs', 'focus', 'findings', 'usage', 'skills', 'brain', 'tiers'];
 
@@ -86,7 +88,7 @@ try {
   }
 
   // ---------- 2. the other regions are unchanged ----------
-  console.log('The other regions, against the original jarvis-layout.prototype.html');
+  console.log('The other regions, against the original jarvis-layout.pre-panel.html');
   // the same query string opens both: the original reads it, the version reads it after its fragment
   const states = ['', '?theme=dark', '?focus=T2', '?focus=tool:autoresearch', '?state=day1&cat=hide', '?legend=on&theme=dark'];
   for (const width of WIDTHS) for (const query of states) {
@@ -115,7 +117,7 @@ const changed = lines.filter((line) => {
   const [hash, file] = line.split(/\s+\*?/);
   try { return createHash('sha256').update(readFileSync(path.join(originalDir(), file))).digest('hex') !== hash; } catch { return true; }
 });
-verdict(changed.length === 0, `the original Jarvis layout prototype is byte-identical (${lines.length} files)${changed.length ? `: ${changed.join(', ')}` : ''}`);
+verdict(changed.length === 0, `the original Jarvis layout prototype's sources and pre-panel page are byte-identical (${lines.length} files)${changed.length ? `: ${changed.join(', ')}` : ''}`);
 
 // ---------- 4. the version is what the sources build ----------
 if (!process.argv.includes('--no-verify')) {

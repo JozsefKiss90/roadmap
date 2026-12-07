@@ -24,7 +24,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { NEED_Y, SPREAD_MAX, STAR_Y } from '../src/layout/index.ts';
 import { frame, launchBrowser, openAsset, prototypeDir } from './page.mjs';
-import { record } from './expected.mjs';
+import { isApproved, record } from './expected.mjs';
+import { FLOAT } from '../src/meta/motion.ts';
 
 const IDS =['l5-need-glyph', 'l5-free-note', 'l5-tool-star', 'l6-implemented', 'l6-catalogued', 'l6-faint', 'l6-retired'];
 if (!process.argv.includes('--no-build')) {
@@ -56,12 +57,12 @@ const clean = (o) => o.errors.length === 0 && o.requests.length === 0;
 const dirt = (o) => [...o.errors, ...o.requests].join(' | ').slice(0, 300);
 
 /** Everything measured on one load, in the page. */
-const measure = ({ needY, starY }) => {
+const measure = ({ needY, starY, float = { need: 0, note: 0 } }) => {
   const h = window.metaPanel;
   const assets = Object.fromEntries(h.assets().filter((a) => a.code === 'L5.2' || a.code === 'L5.5').map((a) => [a.code, a]));
   const f = h.free();
   const norm = (a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-  const placement = (kind, code, base) => {
+  const placement = (kind, code, base, pad = 0) => {
     const placed = f.elements.filter((e) => e.kind === kind);
     const drawn = new Map(h.elements(code).map((e) => [e.id, e]));
     const off = [], bad = [];
@@ -71,7 +72,7 @@ const measure = ({ needY, starY }) => {
       const c = f.constellations[e.constellation];
       const a = norm(e.a), a0 = norm(c.a0), a1 = a0 + (c.a1 - c.a0);
       const lift = d ? d.at[1] - base : -1;
-      if (lift < -1e-5 || lift > f.spreadMax + 1e-5 || a < a0 - 1e-9 || a > a1 + 1e-9 || e.r < c.r0 - 1e-9 || e.r > c.r1 + 1e-9) bad.push(e.id);
+      if (lift < -pad - 1e-5 || lift > f.spreadMax + pad + 1e-5 || a < a0 - 1e-9 || a > a1 + 1e-9 || e.r < c.r0 - 1e-9 || e.r > c.r1 + 1e-9) bad.push(e.id);
     }
     return { count: placed.length, drawn: drawn.size, off, bad, wedge: [...new Set(placed.map((e) => e.constellation))], at: JSON.stringify(h.elements(code)) };
   };
@@ -79,14 +80,16 @@ const measure = ({ needY, starY }) => {
     assets,
     pick: h.pickTargets().filter((t) => t.code === 'L5.2' || t.code === 'L5.5'),
     drawables: Object.fromEntries(['L5.2', 'L5.5'].map((c) => [c, h.drawables(c)])),
-    needs: placement('need', 'L5.2', needY),
-    notes: placement('note', 'L5.5', starY),
+    needs: placement('need', 'L5.2', needY, float.need),
+    notes: placement('note', 'L5.5', starY, float.note),
     probe: { need: h.probe('L5.2'), note: h.probe('L5.5') },
     centre: h.centreViolations().filter((v) => v.code === 'L5.2' || v.code === 'L5.5'),
     notesLabel: document.querySelector('.g-label[data-wedge="notes"]')?.textContent ?? null,
   };
 };
 const args = { needY: NEED_Y, starY: STAR_Y };
+/** Under full motion L9.6 legend-float (approved with layout v3) lifts needs and notes by up to ±amplitude about their rest. */
+const floatArgs = { ...args, float: isApproved('L9.6') ? { need: FLOAT.need.amplitude, note: FLOAT.note.amplitude } : { need: 0, note: 0 } };
 
 try {
   console.log('Ticket 12: the need glyph and the free note, in the meta prototype (test-only approval)');
@@ -141,13 +144,13 @@ try {
   const pm = await visit('notes=demo', async (page) => {
     for (let k = 0; k < 8; k++) {
       await page.waitForTimeout(250);
-      samples.push(await page.evaluate(measure, args));
+      samples.push(await page.evaluate(measure, floatArgs));
     }
   }, 'no-preference');
   const lifts = samples.map((s) => JSON.parse(s.notes.at).map((e) => e.at[1]));
   const moved = lifts[0].some((_, i) => Math.max(...lifts.map((l) => l[i])) - Math.min(...lifts.map((l) => l[i])) > 1e-3);
   const strays = samples.flatMap((s) => [...s.notes.off, ...s.notes.bad, ...s.needs.bad]);
-  verdict(clean(pm) && moved && strays.length === 0, `full motion: the notes bob (over 2 s) and every need and note stays inside its bound and band${strays.length ? `: ${strays.slice(0, 5).join(', ')}` : ''}`);
+  verdict(clean(pm) && moved && strays.length === 0, `full motion: the notes bob (over 2 s) and every need and note stays inside its bound and band (plus L9.6's float, ±${floatArgs.float.note})${strays.length ? `: ${strays.slice(0, 5).join(', ')}` : ''}`);
 
   // 4. the reserved centre
   verdict(m1.centre.length === 0, `neither draws inside the reserved centre${m1.centre.length ? `: ${JSON.stringify(m1.centre)}` : ''}`);

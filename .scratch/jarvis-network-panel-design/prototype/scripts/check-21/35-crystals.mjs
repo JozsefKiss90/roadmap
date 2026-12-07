@@ -70,7 +70,7 @@ function separation(/** @type {number[][]} */ a, /** @type {number[][]} */ b) {
 }
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function, baseline: any }} context */
-export default async function crystals({ visit, verdict, frame, baseline }) {
+export default async function crystals({ visit, verdict, d11, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   const with_ = (/** @type {string} */ extra) => [fragment, extra].filter(Boolean).join('&');
 
@@ -216,6 +216,6 @@ export default async function crystals({ visit, verdict, frame, baseline }) {
     light = await page.evaluate(() => ({ ...window.metaPanel.look('L4.1'), page: document.documentElement.dataset.theme }));
   });
   const same = !!light && light.page === 'light' && JSON.stringify(light.colours) === JSON.stringify(seen.look.colours);
-  verdict(same && Object.values(seen.look.colours).every((hex) => Object.values(PALETTE.dark).some((v) => v.toLowerCase() === String(hex).toLowerCase())),
+  d11(same && Object.values(seen.look.colours).every((hex) => Object.values(PALETTE.dark).some((v) => v.toLowerCase() === String(hex).toLowerCase())),
     `in the light page theme the crystal keeps the scene theme's D6 colours (${Object.values(light?.colours ?? {}).join(' ')})`);
 }

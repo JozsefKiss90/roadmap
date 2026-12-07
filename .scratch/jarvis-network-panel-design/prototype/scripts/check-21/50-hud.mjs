@@ -158,7 +158,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
 }
 
 /** @param {{ visit: Function, verdict: (ok: boolean, what: string) => void, frame: Function }} context */
-export default async function hud({ visit, verdict, frame }) {
+export default async function hud({ visit, verdict, d11, lightScene, frame }) {
   // Since ticket 39 (spec revision 3, D12) 39-hud.mjs asserts the direction frame's HUD look (versions, roles, rims,
   // brackets, the word, the numeral, the hot rim and focus ring, the swatches); ticket 40 removed this section's old-look
   // rows, which only ran while 39 was pending. What must not change (themes, type floor, radius, clip, blur, motion,
@@ -191,11 +191,11 @@ export default async function hud({ visit, verdict, frame }) {
       if (!roles) { wrong.push(`${theme} ${code} missing`); continue; }
       for (const [role, key] of Object.entries(HUD_ROLES)) if (!sameHex(roles[role], dark[key])) wrong.push(`${theme} ${code} --${role} ${roles[role]} (dark ${key} ${dark[key]})`);
     }
-    verdict(wrong.length === 0, `${label}: L2.4, L2.5 and L8.3 to L8.7 resolve the dark roles in both page themes (${roleNames.length} roles each)${wrong.length ? `: ${wrong.slice(0, 4).join('; ')}` : ''}`);
+    d11(wrong.length === 0, `${label}: L2.4, L2.5 and L8.3 to L8.7 resolve the dark roles in both page themes (${roleNames.length} roles each)${wrong.length ? `: ${wrong.slice(0, 4).join('; ')}` : ''}`);
     const inks = (/** @type {any} */ s) => s.text.map((/** @type {any} */ t) => `${t.what}|${t.colour}|${t.ratio}`).join('\n');
-    verdict(inks(d) === inks(l) && d.text.length > 30, `${label}: every HUD text has the same colour and the same glass under it in the light page theme as in the dark (${d.text.length} texts)`);
+    d11(inks(d) === inks(l) && d.text.length > 30, `${label}: every HUD text has the same colour and the same glass under it in the light page theme as in the dark (${d.text.length} texts)`);
     const inherited = Object.entries({ ...d.ink, ...d.layers }).filter(([k, c]) => !c || c !== ({ ...l.ink, ...l.layers })[k]).map(([k, c]) => `${k} ${c} / ${({ ...l.ink, ...l.layers })[k]}`);
-    verdict(inherited.length === 0, `${label}: every overlay root and HUD layer hands down the same ink in the light page theme as in the dark (.g-labels ${d.layers['.g-labels']}, .g-ctl ${d.layers['.g-ctl']}), so nothing inherits the page's${inherited.length ? `: ${inherited.join('; ')}` : ''}`);
+    d11(inherited.length === 0, `${label}: every overlay root and HUD layer hands down the same ink in the light page theme as in the dark (.g-labels ${d.layers['.g-labels']}, .g-ctl ${d.layers['.g-ctl']}), so nothing inherits the page's${inherited.length ? `: ${inherited.join('; ')}` : ''}`);
     verdict(d.header.ink !== l.header.ink && d.header.panel !== l.header.panel, `${label}: the panel header (L8.8) follows the page theme (ink ${d.header.ink} dark, ${l.header.ink} light)`);
 
     // ---------- 3. swatch roles ----------
@@ -219,10 +219,11 @@ export default async function hud({ visit, verdict, frame }) {
 
     // ---------- 6. contrast ----------
     const worst = (/** @type {any} */ s) => [...s.text].sort((a, b) => a.ratio - b.ratio)[0];
-    const low = [...d.text, ...l.text].filter((t) => t.ratio < AA).map((t) => `${t.what} "${t.sample}" ${t.ratio}`);
+    // the survey measures against the dark void; once L9.7 is approved the light theme's HUD sits on paper, which check-meta-22 measures
+    const low = [...d.text, ...(lightScene ? [] : l.text)].filter((t) => t.ratio < AA).map((t) => `${t.what} "${t.sample}" ${t.ratio}`);
     const byRole = new Map();
     for (const t of d.text) { const k = `${t.what}|${t.colour}`; if (!byRole.has(k) || byRole.get(k).ratio > t.ratio) byRole.set(k, t); }
-    verdict(low.length === 0, `${label}: every HUD text holds WCAG AA (${AA}:1) against its glass over the void, in both themes: lowest ${worst(d).ratio}:1 dark (${worst(d).what}), ${worst(l).ratio}:1 light${low.length ? `; below: ${[...new Set(low)].slice(0, 6).join('; ')}` : ''}`);
+    verdict(low.length === 0, `${label}: every HUD text holds WCAG AA (${AA}:1) against its glass over the void, ${lightScene ? 'in the dark theme (the light theme: check-meta-22)' : 'in both themes'}: lowest ${worst(d).ratio}:1 dark (${worst(d).what})${lightScene ? '' : `, ${worst(l).ratio}:1 light`}${low.length ? `; below: ${[...new Set(low)].slice(0, 6).join('; ')}` : ''}`);
     if (id === 'meta.approve-test') console.log(`        contrast by role: ${[...byRole.values()].map((t) => `${t.what} ${t.ratio}`).join(', ')}`);
 
     // ---------- 7. unchanged: anchors, aria, tab order, focus ring, keys ----------

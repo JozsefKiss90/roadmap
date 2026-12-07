@@ -1,7 +1,10 @@
 # Galaxy Centre and Network Panel prototype
 
-The code for the [spec](../spec.md). It never touches the original Jarvis layout prototype in
-`.scratch/agentic-os-observability/prototype/`; its checksums are in `../original-prototype.sha256`.
+The code for the [spec](../spec.md). The Jarvis layout prototype in
+`.scratch/agentic-os-observability/prototype/` ships the newest released layout version (see
+`layout/VERSIONS.md`) as its `jarvis-layout.prototype.html`, since layout v3 (the owner, 2026-12-07). Its
+sources and the page before the panel (`jarvis-layout.pre-panel.html`) stay frozen; their checksums are
+in `../original-prototype.sha256`.
 
 ## Commands
 

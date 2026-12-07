@@ -10,10 +10,10 @@ const { wedges } = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<AuthorityRingsProps>({
   id: 'l3-authority-rings',
   // v3 (spec revision 3, D9; ticket 34): bands of flat violet voxel tiles, ported from the direction frame
-  // v4 (the owner's request, 2026-12-07): the kit's glass finish and a slight glow; in review, approval stays at v3
+  // v4 (the owner's request, 2026-12-07): the kit's glass finish and a slight glow; approved with layout v3
   version: 'v4',
-  status: 'in review',
-  approvedVersion: 'v3',
+  status: 'approved', // v4 approved by the owner, 2026-12-07 (layout v3)
+  approvedVersion: 'v4',
   factory: createAuthorityRings,
   props: { theme: 'dark', wedges },
   // [designed: 34] no state changes the bands: at rest, with a tier or a tool in focus, they are the same
