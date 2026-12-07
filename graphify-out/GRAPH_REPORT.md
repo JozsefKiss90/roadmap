@@ -1,7 +1,7 @@
 # Graph Report - roadmap  (2026-12-07)
 
 ## Corpus Check
-- 1196 files · ~2,554,690 words
+- 1196 files · ~2,554,756 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: .csv 38, .woff2 17, (none) 8)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bdd5b0de`
+- Built from commit: `61b1b1d6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -715,10 +715,10 @@
   .scratch/framework-map/issues/06-stack-at-rest.md → framework-map/src/data.ts
 - `Pitfalls` --references--> `Layout`  [INFERRED]
   .claude/skills/impeccable/reference/document.md → .scratch/jarvis-network-panel-design/prototype/src/layout/existing.ts
-- `After code review` --references--> `scrubbedPhaseOf()`  [INFERRED]
-  .scratch/framework-map/issues/13-phase-scrub.md → framework-map/src/state.ts
 - `Pointer Events` --references--> `onClick()`  [INFERRED]
   .claude/skills/threejs-react-three-fiber/SKILL.md → framework-map/prototypes/obelisk-r3f/src/Scene.tsx
+- `Layout Adaptation Techniques` --references--> `clamp()`  [INFERRED]
+  .claude/skills/impeccable/reference/adapt.md → .scratch/ai-roadmap-redesign/infographics/scripts/draw-sustainable-zone.ts
 
 ## Import Cycles
 - None detected.
@@ -2543,7 +2543,7 @@ Nodes (3): 02: Promotion conventions in the reference templates, Answer, Questio
 
 ### Community 542 - "registry.test.ts"
 Cohesion: 0.32
-Nodes (7): APPROVAL_STATUSES, APPROVED_2026_12_07, approvedOrRestyled(), RECOLOUR_IN_REVIEW, specAssets(), specRows(), versionNumber()
+Nodes (7): APPROVAL_STATUSES, APPROVED_2026_12_07, approvedOrRestyled(), RECOLOUR_APPROVED, specAssets(), specRows(), versionNumber()
 
 ### Community 543 - "effects.ts"
 Cohesion: 0.16
@@ -2878,7 +2878,7 @@ Cohesion: 0.22
 Nodes (7): 18: L9 motion: extended reveal, camera flights, idle drift, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, effectNote()
 
 ## Knowledge Gaps
-- **15 isolated node(s):** `ADR-0005`, `ADR-0005`, `ADR-0003`, `ADR-0003`, `ADR-0002` (+10 more)
+- **15 isolated node(s):** `ADR-0005`, `ADR-0003`, `ADR-0005`, `ADR-0003`, `ADR-0002` (+10 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5539 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **158 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2886,16 +2886,16 @@ Nodes (7): 18: L9 motion: extended reveal, camera flights, idle drift, Commands,
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `15: Tool notes generated from the snapshot` connect `spec-jarvis.md` to `generate_graph.py`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `createStage()` (e.g. with `.tool()` and `placeHover()`) actually correct?**
   _`createStage()` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ADR-0005`, `ADR-0005`, `ADR-0003` to the rest of the system?**
+- **What connects `ADR-0005`, `ADR-0003`, `ADR-0005` to the rest of the system?**
   _15 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.02696443341604632 - nodes in this community are weakly interconnected._
 - **Why does `Comments` connect `generate_graph.py` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `Cubes.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06938775510204082 - nodes in this community are weakly interconnected._
 - **Why does `Comments` connect `readGraph` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._

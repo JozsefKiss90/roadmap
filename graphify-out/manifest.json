@@ -6366,9 +6366,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-meander-border/meta.ts": {
-    "mtime": 1796603162.7672253,
-    "seen": 1796604001.782226,
-    "ast_hash": "63b23328392a398f03c9a58838a75df0",
+    "mtime": 1796609893.2653809,
+    "seen": 1796610249.5277252,
+    "ast_hash": "6abf11b4f42a8b438b104916e099e203",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/factory.ts": {
@@ -6378,9 +6378,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/meta.ts": {
-    "mtime": 1796603317.4204004,
-    "seen": 1796604001.782232,
-    "ast_hash": "4d68cb58be9aa4c52735a3d394b20456",
+    "mtime": 1796609893.2654197,
+    "seen": 1796610249.5277305,
+    "ast_hash": "8ab4122ecb4831b6d14328e8bb6cb8d8",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/factory.ts": {
@@ -6486,9 +6486,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/meta.ts": {
-    "mtime": 1796609248.1632643,
-    "seen": 1796609847.806344,
-    "ast_hash": "54bdc26057f2b9bf4dc9dd1d903907c1",
+    "mtime": 1796609893.2654881,
+    "seen": 1796610249.5277555,
+    "ast_hash": "a0ce9f9f48284c54194c5fe542a6b4e2",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-constellation-arc/arc.test.ts": {
@@ -6510,9 +6510,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-constellation-arc/meta.ts": {
-    "mtime": 1796608142.4795368,
-    "seen": 1796608813.0872228,
-    "ast_hash": "0da50dcc8a429304d9d9b7d92b4e6680",
+    "mtime": 1796609893.2654552,
+    "seen": 1796610249.527758,
+    "ast_hash": "20b4baf247caac75b1619aed5c732564",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/demo.ts": {
@@ -6786,9 +6786,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/registry.test.ts": {
-    "mtime": 1796608242.177691,
-    "seen": 1796608813.0873623,
-    "ast_hash": "f3b0979c09d5d558111675a95ad4793f",
+    "mtime": 1796609893.2658966,
+    "seen": 1796610249.527887,
+    "ast_hash": "0d336d984fe8abb15f1e7617119ead21",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/registry.ts": {
@@ -9924,9 +9924,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-cluster-icon/meta.ts": {
-    "mtime": 1796609248.1632934,
-    "seen": 1796609847.8063486,
-    "ast_hash": "4db6847a3ce674eea97fcafb30009ed4",
+    "mtime": 1796609893.2655327,
+    "seen": 1796610249.5277596,
+    "ast_hash": "e32bc7b50ddb20968bebe9b664bf617b",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-free-note/demo.ts": {
@@ -9996,9 +9996,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-need-glyph/meta.ts": {
-    "mtime": 1796603237.0127873,
-    "seen": 1796604001.7822704,
-    "ast_hash": "f361a57d667acdad8d20ed85f0e5080a",
+    "mtime": 1796609893.2655697,
+    "seen": 1796610249.5277681,
+    "ast_hash": "c7c6996f285c7ea4e25896b1e24ec001",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tier-icon/factory.ts": {
@@ -10008,9 +10008,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tier-icon/meta.ts": {
-    "mtime": 1796603341.15099,
-    "seen": 1796604001.7822728,
-    "ast_hash": "0c50525f51bc63b142f92dd24bb4ca74",
+    "mtime": 1796609893.2656085,
+    "seen": 1796610249.5277703,
+    "ast_hash": "9eaad20b9b3d47b1fb151e85c7f12f73",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-active/meta.ts": {
@@ -12426,9 +12426,9 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/scripts/expected.mjs": {
-    "mtime": 1796608274.24887,
-    "seen": 1796608813.0871441,
-    "ast_hash": "d5da53ac3820cb48458a1d91db38ab6d",
+    "mtime": 1796609909.5755916,
+    "seen": 1796610249.5276837,
+    "ast_hash": "32d54868664800a65ee0a1a9ab76eeef",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/factory.test.ts": {
@@ -12474,15 +12474,15 @@
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/overlays/l8-hover-card/meta.ts": {
-    "mtime": 1796603272.962976,
-    "seen": 1796604001.7823884,
-    "ast_hash": "9b0c0fbe0f0b6491dd6a9ffe9318c068",
+    "mtime": 1796609893.2653348,
+    "seen": 1796610249.5278852,
+    "ast_hash": "d31a6aa11abfc0aac38488c9508ef2bd",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/overlays/l8-legend/meta.ts": {
-    "mtime": 1796603272.9547086,
-    "seen": 1796604001.7823892,
-    "ast_hash": "1eb40626c5678b341e18a03465882780",
+    "mtime": 1796609893.2652512,
+    "seen": 1796610249.5278862,
+    "ast_hash": "67f309c4ba196701218d6dcf92f7a8dc",
     "semantic_hash": ""
   },
   ".scratch/jarvis-network-panel-design/prototype/src/overlays/l8-panel-header/meta.ts": {
