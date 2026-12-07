@@ -1,4 +1,4 @@
-/** L2.3 sigil-ring, as the registry and its asset prototype see it. v3: the block dial, one lit-share bar per tier (spec revision 3, D9, ruling R1; ticket 34). v4 (ticket 40): asks for frames while the tier light settles. */
+/** L2.3 sigil-ring, as the registry and its asset prototype see it. v3: the block dial, one lit-share bar per tier (spec revision 3, D9, ruling R1; ticket 34). v4 (ticket 40): asks for frames while the tier light settles. v5: the owner's recolour (2026-12-07), violet-magenta lit blocks that glow. */
 import { defineAsset } from '../../asset-meta.ts';
 import mock from '../../data/mock.json' with { type: 'json' };
 import { galaxyLayout, sigilRing, type MockData } from '../../layout/index.ts';
@@ -15,8 +15,9 @@ export const TIER_DATA = {
 
 export const meta = defineAsset<SigilRingProps>({
   id: 'l2-sigil-ring',
-  version: 'v4',
-  status: 'approved',
+  // v5 (the owner's recolour, 2026-12-07): dial.lit on the bloom layer, dial.off, dial.edge, dial.lift
+  version: 'v5',
+  status: 'in review',
   approvedVersion: 'v4',
   factory: createSigilRing,
   props: { theme: 'dark', sigils: sigilRing(layout), wedges: layout.wedges, ...TIER_DATA },

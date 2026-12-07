@@ -13,8 +13,9 @@ export const ICON_TIER = { wedge: layout.wedges.find((w) => w.id === 'T3')!, sig
 export const meta = defineAsset<TierIconProps>({
   id: 'l5-tier-icon',
   // v5 (spec revision 3, D9; ticket 34): a lit dial block beside a stack cube [designed: 34]
-  version: 'v5',
-  status: 'approved',
+  // v6 (the owner's recolour, 2026-12-07): the dial block in dial.lit with its dial.edge outline, as L2.3 v5
+  version: 'v6',
+  status: 'in review',
   approvedVersion: 'v5',
   factory: createTierIcon,
   props: { theme: 'dark', ...ICON_TIER },

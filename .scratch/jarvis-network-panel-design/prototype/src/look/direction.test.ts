@@ -282,6 +282,9 @@ const D6_VALUES: Record<string, string> = {
   'crystal.node': '#F0EAFF', 'crystal.speck': '#9A84FF', 'orbit.speck': '#D8CCFF',
   'voxel.lit': '#A4FF3E', 'voxel.edge': '#7FF6FF', 'voxel.catalogued': '#2C7F66', 'bar.off': '#16323A', 'need.wire': '#5FA8FF',
   'hud.glass': '#04070B', 'hud.edge': '#A9BACB', 'hud.neon': '#DCE6EF', 'hud.text': '#D6E0EA', 'hud.mute': '#8494A4',
+  // the owner's recolour (2026-12-07): spokes, dial and needs in the authority ring's violets and an electric blue, brackets amber
+  'spoke.base': '#4636A8', 'spoke.hot': '#9C86FF', 'dial.lit': '#C455FF', 'dial.off': '#251A5E', 'dial.edge': '#EBB8FF', 'dial.lift': '#4A34B0',
+  'bracket.amber': '#F2B544', 'need.vivid': '#3DB4FF',
 };
 
 test('every D6 role exists in both themes with the direction frame\'s value, the same in both themes', () => {
@@ -305,4 +308,22 @@ test('the retired structure keys stay in the palette (no factory reads them: che
   assert.deepEqual(RETIRED_STRUCTURE_KEYS.slice(0, 5), ['meanderGold', 'bezelIvory', 'bezelGold', 'ringIvory', 'archEdgeLine']);
   assert.ok(RETIRED_STRUCTURE_KEYS.filter((k) => k.startsWith('cyber')).length === 10);
   for (const key of RETIRED_STRUCTURE_KEYS) assert.ok(key in PALETTE.dark && key in PALETTE.light, key);
+});
+
+test('the recolour (owner request 2026-12-07): spokes and dial read apart from the catalogued cubes, the plain spoke tile stays under the authority band, the brackets apart from both', () => {
+  const P = PALETTE.dark;
+  for (const key of ['spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'bracketAmber'] as const) {
+    const d = deltaE(P[key], P.voxelCatalogued);
+    assert.ok(d >= MIN_DELTA_E, `${key} is ΔE ${d.toFixed(1)} from voxel.catalogued (at least ${MIN_DELTA_E})`);
+  }
+  // the bands stay the dominant violet: a plain spoke tile is darker than authority.core
+  assert.ok(luminance(P.spokeBase) < luminance(P.authorityCore), `spoke.base ${luminance(P.spokeBase).toFixed(4)} under authority.core ${luminance(P.authorityCore).toFixed(4)}`);
+  for (const key of ['spokeBase', 'spokeHot', 'authorityCore'] as const) {
+    const d = deltaE(P.bracketAmber, P[key]);
+    assert.ok(d >= MIN_DELTA_E, `bracket.amber is ΔE ${d.toFixed(1)} from ${key}`);
+  }
+  // the lit dial is as vivid as the lime it replaces: an OKLCH chroma at least voxel.lit's
+  assert.ok(oklch(P.dialLit).C >= oklch(P.voxelLit).C, `dial.lit chroma ${oklch(P.dialLit).C.toFixed(4)} against voxel.lit ${oklch(P.voxelLit).C.toFixed(4)}`);
+  // the brighter need is more saturated than the frame's need.wire
+  assert.ok(oklch(P.needVivid).C > oklch(P.needWire).C, `need.vivid chroma ${oklch(P.needVivid).C.toFixed(4)} over need.wire ${oklch(P.needWire).C.toFixed(4)}`);
 });

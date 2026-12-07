@@ -19,7 +19,7 @@
  *               holds no more than OVERLAP_MOST_PX there: what was measured when the ticket landed (11 pairs,
  *               11.6 px at most, all in the T2 and T5 wedges at 1440 x 900); the owner rules on it.
  *   legend      L5.3 drawn for real by the legend's shared renderer, at least 22 device px tall at DPR 2.
- *   brackets    L4.2 is one vector line in tile.hot, off the bloom layer.
+ *   brackets    L4.2 is one vector line in bracket.amber (tile.hot until the owner's recolour, 2026-12-07), off the bloom layer.
  *   themes      the crystal's colours are the same in the light page theme (the scene theme).
  */
 import mock from '../../src/data/mock.json' with { type: 'json' };
@@ -202,7 +202,7 @@ export default async function crystals({ visit, verdict, frame, baseline }) {
   verdict(opened.clean && legend?.icon?.mode === 'real' && legend.renderers === 1 && deviceTall >= LEGEND_MIN_DEVICE_PX,
     `the legend draws L5.3 for real (${legend?.icon?.mode}, ${legend?.icon?.calls} calls, ${legend?.renderers} shared renderer), the crystal ${fixed(deviceTall, 1)} device px tall at DPR 2 (at least ${LEGEND_MIN_DEVICE_PX})`);
 
-  // ---------- L4.2: one line in tile.hot, off the bloom layer ----------
+  // ---------- L4.2: one line in bracket.amber, off the bloom layer ----------
   const arcCore = seen.arcMaterials.find((/** @type {any} */ m) => m.name === 'constellation-arcs:core');
   verdict(!!arcCore && seen.members.every((/** @type {any} */ m) => m.code !== 'L4.2') && seen.arcMaterials.length === 2,
     `L4.2's brackets are one vector line (${seen.arcMaterials.map((/** @type {any} */ m) => m.name).join(', ')}), never on the bloom layer`);

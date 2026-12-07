@@ -1,9 +1,13 @@
 /**
  * L2.2 meander-border v3, the wedge spokes (spec revision 3, D9 [S0]; ticket 34): along each wedge
- * boundary, the notes wedge's too, a run of flat cyan voxel tiles, one every 0.13 world units from
- * r 84 to r 432; every fifth tile is tile.hot and larger, the rest tile.base. The numbers are the
+ * boundary, the notes wedge's too, a run of flat voxel tiles, one every 0.13 world units from
+ * r 84 to r 432; every fifth tile is hot and larger, the rest base. The numbers are the
  * direction frame's (`tileSpokes` in src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40); the placement is
  * src/assets/l2-meander-border/spokes.ts and the factory reads its sizes from here.
+ *
+ * v4 (the owner's recolour, 2026-12-07): the tiles were tile.base and tile.hot, a cyan close to the
+ * catalogued tool cubes (voxel.catalogued); they are now spoke.base, an indigo-violet darker and bluer
+ * than authority.core, and spoke.hot, a periwinkle-violet: the authority family, under the bands.
  */
 import { defineAssetLook } from '../materials.ts';
 import { p } from '../param.ts';
@@ -13,10 +17,10 @@ export default defineAssetLook({
   code: 'L2.2',
   family: 'M03',
   colours: {
-    /** D6: the run's tiles. */
-    base: 'tileBase',
-    /** D6: every fifth tile. */
-    hot: 'tileHot',
+    /** D6 spoke.base: the run's tiles (the owner's recolour). */
+    base: 'spokeBase',
+    /** D6 spoke.hot: every fifth tile (the owner's recolour). */
+    hot: 'spokeHot',
   },
   params: {
     /** A base tile's edge, world units [S0]. */

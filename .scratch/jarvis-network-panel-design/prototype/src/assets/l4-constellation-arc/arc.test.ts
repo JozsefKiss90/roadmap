@@ -46,13 +46,13 @@ const bandAt = (s: { a: number[]; b: number[] }) => {
   return bands.findIndex((b) => { const t = signed(a - b.a0); return t >= -1e-6 && t <= b.a1 - b.a0 + 1e-6; });
 };
 
-test('v2 draws each band as the frame\'s brackets: two arcs and four end ticks, one line object in tile.hot, on the plane, clear of the centre', () => {
+test('v2 draws each band as the frame\'s brackets: two arcs and four end ticks, one line object in bracket.amber (the owner\'s recolour, 2026-12-07), on the plane, clear of the centre', () => {
   const handle = createConstellationArc({ theme: 'dark', bands }, look);
   const core = handle.group.getObjectByName('constellation-arcs:core') as THREE.Mesh;
   const halo = handle.group.getObjectByName('constellation-arcs:halo') as THREE.Mesh;
   assert.ok(core && halo, 'one vector line: its cores and its halo');
   const colour = (core.material as THREE.ShaderMaterial).uniforms.uColor!.value as THREE.Color;
-  assert.equal(colour.getHexString(), look.colour('dark', 'tileHot').getHexString());
+  assert.equal(colour.getHexString(), look.colour('dark', 'bracketAmber').getHexString());
   const all = segments(handle);
   const ticks = all.filter((s) => s.capped), arcs = all.filter((s) => !s.capped);
   assert.equal(ticks.length, 4 * bands.length, 'four end ticks a band');

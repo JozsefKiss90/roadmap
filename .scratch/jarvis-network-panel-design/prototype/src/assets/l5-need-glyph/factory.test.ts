@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import type { AssetState, NodeState } from '../../contract.ts';
 import { NEED_Y, SPREAD_MAX, polar } from '../../layout/index.ts';
-import { look } from '../../look/index.ts';
+import { look, PALETTE } from '../../look/index.ts';
 import { createNeedGlyph, type DrawnNeed, type NeedPlace } from './factory.ts';
 import { FILL_S } from './form.ts';
 
@@ -76,5 +76,28 @@ test('under reduced motion the fill is instant; hover and focus enlarge; isolati
   const probe = (handle.group.userData.probe as () => { count: number; needs: DrawnNeed[] })();
   assert.equal(probe.count, 3);
   assert.deepEqual(probe.needs.map((x) => x.served), [false, true, false]);
+  handle.dispose();
+});
+
+test('the owner\'s recolour (2026-12-07): bigger, in need.vivid, the wire on the bloom layer; served and unserved still differ without colour', () => {
+  const { handle, formOf } = make();
+  handle.update(1 / 60, { reduced: true, tier: 'high', nodes: nodes(1, 0, 0) });
+  const probe = (handle.group.userData.probe as () => { size: number })();
+  // larger than the frame's 0.035, and its footprint (a diamond, 2·h²) still under a lit tool voxel's (0.075²)
+  assert.ok(probe.size >= 0.05, `half-size ${probe.size}`);
+  assert.ok(2 * probe.size ** 2 < 0.075 ** 2 && 2 * probe.size < 0.075 * Math.SQRT2, `footprint ${2 * probe.size ** 2} against the voxel's ${0.075 ** 2}`);
+  const [core, halo] = handle.group.children.filter((o) => o.visible) as THREE.Mesh[];
+  const colour = (core!.material as THREE.ShaderMaterial).uniforms.uColor!.value as THREE.Color;
+  assert.equal(`#${colour.getHexString().toUpperCase()}`, PALETTE.dark.needVivid);
+  assert.ok(core!.layers.isEnabled(look.layers.bloom) && halo!.layers.isEnabled(look.layers.bloom), 'the wire glows (bloom member)');
+  // the bloom source takes a higher emission than the screen, and hands the screen's back
+  const emission = () => (core!.material as THREE.ShaderMaterial).uniforms.uEmission!.value as number;
+  const screen = emission();
+  (core!.userData.bloomSource as (on: boolean) => void)(true);
+  assert.ok(emission() > screen, `source emission ${emission()} over the screen's ${screen}`);
+  (core!.userData.bloomSource as (on: boolean) => void)(false);
+  assert.equal(emission(), screen);
+  const served = formOf('need:a')!, hollow = formOf('need:b')!;
+  assert.ok(served.alpha > hollow.alpha && served.coreAlpha > 0 && hollow.coreAlpha === 0, 'brightness and a core, not colour, tell them apart');
   handle.dispose();
 });

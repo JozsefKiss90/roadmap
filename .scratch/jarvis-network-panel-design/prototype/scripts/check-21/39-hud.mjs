@@ -149,7 +149,7 @@ export default async function hud39({ visit, verdict, frame }) {
     // ---------- 7. swatches (legend) ----------
     const SHAPES = { tool: ['k-tool'], need: ['k-need'], cluster: ['k-cluster'], tier: ['k-tier'], note: ['k-note'], implemented: ['k-tool', 'k-tool'], catalogued: ['k-tool'], retired: ['k-retired'], attention: ['k-attention'], active: ['k-active'], idle: ['k-idle'] };
     const off = Object.entries(SHAPES).filter(([key, roles]) => [d, l].some((s) => { const shapes = s.swatches[key] ?? []; return shapes.length !== roles.length || roles.some((r, i) => !near(shapes[i], dark[/** @type {keyof typeof dark} */ (SWATCH_ROLES[/** @type {keyof typeof SWATCH_ROLES} */ (r)])])); })).map(([k]) => k);
-    verdict(off.length === 0, `${label}: the legend's 11 swatches are the new scene's colours (voxel ${role('voxel.lit')}, wire ${role('need.wire')}, crystal ${role('crystal.edge')}, amber ${role('tier.amber')}), in both themes${off.length ? `: not ${off.join(', ')}` : ''}`);
+    verdict(off.length === 0, `${label}: the legend's 11 swatches are the new scene's colours (voxel ${role('voxel.lit')}, wire ${role('need.vivid')}, crystal ${role('crystal.edge')}, amber ${role('tier.amber')}), in both themes${off.length ? `: not ${off.join(', ')}` : ''}`);
     verdict(d.legendText[0] === 'Tool, a voxel', `${label}: the legend names the new forms ("${d.legendText.join('", "')}")`);
 
     // ---------- 8. themes ----------

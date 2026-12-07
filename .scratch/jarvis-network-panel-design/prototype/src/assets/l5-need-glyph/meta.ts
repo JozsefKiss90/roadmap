@@ -6,8 +6,9 @@ import { MOCK_NEEDS, NEED_VIEWS, SAMPLE, needNodes } from './demo.ts';
 
 export const meta = defineAsset<NeedGlyphProps>({
   id: 'l5-need-glyph',
-  version: 'v3',
-  status: 'approved',
+  // v4 (the owner's recolour, 2026-12-07): need.vivid, about 1.5× larger, brighter, the wire on the bloom layer
+  version: 'v4',
+  status: 'in review',
   approvedVersion: 'v3',
   factory: createNeedGlyph,
   props: { theme: 'dark', needs: MOCK_NEEDS },

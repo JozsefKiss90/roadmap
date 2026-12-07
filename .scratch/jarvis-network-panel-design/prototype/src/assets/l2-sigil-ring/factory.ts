@@ -3,15 +3,22 @@
  * frame's `blockDial` drawing ported. At r 462 (sigilRing) one bar per tier wedge, none for the
  * notes wedge: voxel blocks 0.05 apart by 1.35 × their size along the arc. A tier's implemented share
  * lights the first `litCount` blocks (R1's log scale, at least one when any tool is implemented):
- * voxel.lit, full size, raised to 0.35 of their size; the rest bar.off at 0.8 size. The last lit
- * block of each bar is outlined in tile.hot.
+ * dial.lit, full size, raised to 0.35 of their size; the rest dial.off at 0.8 size. The last lit
+ * block of each bar is outlined in dial.edge. (voxel.lit, bar.off and tile.hot until the owner's
+ * recolour of 2026-12-07, v5.)
+ *
+ * Bloom (v5): the blocks' mesh is on the bloom layer as a partial member. Its
+ * `userData.bloomSource(on)` swaps the instance colours for the source pass: each lit block dial.lit
+ * times `bloomEmission` (the tier light's gain too), each unlit block black, so only lit blocks glow;
+ * after the pass the screen's colours are back. The swap exchanges two instance colour attributes,
+ * each uploaded once when it changes.
  *
  * The counts follow the scene state: the panel's nodes (mock or day 1) when it passes them, else the
  * mock data's implemented tools (`implemented`). A change of counts rebuilds the bars in place.
  *
  * [designed: 34] A hovered or focused tier (states.ts: the same four looks as v2, and the legend's
  * Tier entry) lights its bar: its lit blocks brighten, its unlit blocks lift
- * toward tile.base and its outline brightens, eased over L2.1's settle time, instant under reduced
+ * toward dial.lift and its outline brightens, eased over L2.1's settle time, instant under reduced
  * motion. A dimmed tier stays at rest. No motion of its own.
  *
  * Draws: every block in one instanced call (the kit's voxels), the outlines in one vector line (two).
@@ -59,6 +66,12 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   const blocks: { bar: (typeof bars)[number]; k: number; a: number }[] = bars.flatMap((bar) => bar.angles.map((a, k) => ({ bar, k, a })));
   const set = voxels('sigil-ring:dial-blocks', blocks.map((b) => ({ at: polar(b.a, r, 0), size, colour: 0, yaw: -b.a })));
   set.mesh.layers.set(look.layers.base);
+  // the lit blocks glow (the owner's recolour): a partial bloom member, whose source colours are their own attribute
+  const bloomEmission = valueOf(P.bloomEmission);
+  const screenColours = set.mesh.instanceColor!;
+  const sourceColours = new THREE.InstancedBufferAttribute(new Float32Array(screenColours.array.length), 3);
+  set.mesh.layers.enable(look.layers.bloom);
+  set.mesh.userData.bloomSource = (on: boolean) => { set.mesh.instanceColor = on ? sourceColours : screenColours; };
   const outline = new GroupOutline(look, 'sigil-ring:outline', { widthPx: valueOf(P.outline.widthPx), alpha: valueOf(P.outline.alpha), haloAlpha: valueOf(P.outline.haloAlpha),
     haloScale: valueOf(P.haloScale), filterPx: valueOf(P.filterPx), encodedAlphaPower: valueOf(P.encodedAlphaPower) }, false);
   group.add(set.mesh, outline.holder);
@@ -81,11 +94,15 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
     blocks.forEach((b, i) => {
       if (only && b.bar !== only) return;
       const light = b.bar.light;
-      if (b.k < b.bar.lit) c.copy(lit).multiplyScalar(1 + light * (litGain - 1));
+      const on = b.k < b.bar.lit;
+      if (on) c.copy(lit).multiplyScalar(1 + light * (litGain - 1));
       else c.copy(off).lerp(offLit, light * offLift);
-      set.mesh.setColorAt(i, c);
+      c.toArray(screenColours.array, i * 3);
+      if (on) c.multiplyScalar(bloomEmission).toArray(sourceColours.array, i * 3);
+      else sourceColours.array.fill(0, i * 3, i * 3 + 3);
     });
-    if (set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate = true;
+    screenColours.needsUpdate = true;
+    sourceColours.needsUpdate = true;
   };
 
   // ---- the counts: R1, from the frame's nodes or the mock data ----
@@ -165,6 +182,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         litScale: 'R1 log',
         outlined: outline.segments / 12,
         bloom: set.mesh.layers.isEnabled(look.layers.bloom),
+        bloomEmission,
         lightMost: most,
       },
     };

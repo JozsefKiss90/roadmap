@@ -5,6 +5,10 @@
  *
  * [S0] values are the direction frame's (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40, `brackets`), with D4's ranges
  * (±0.25 px, ±0.1 alpha). The focused band, which the frame does not show, is `[designed: 35]`.
+ *
+ * v3 (the owner's recolour, 2026-12-07): the brackets were tile.hot, the dotted spokes' cyan, close to
+ * the catalogued tool cubes; they are now bracket.amber, a warm amber kin to tier.amber, apart from
+ * both the violet structure and the green tools. Every number is as before.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -13,9 +17,9 @@ export default defineAssetLook({
   id: 'l4-constellation-arc',
   code: 'L4.2',
   family: 'M03',
-  colours: { bracket: 'tileHot' },
+  colours: { bracket: 'bracketAmber' },
   params: {
-    /** [S0] D6: tile.hot at 0.8 emission. */
+    /** [S0] D6: the bracket colour (bracket.amber since the recolour) at 0.8 emission. */
     emission: p(0.8),
     /** [S0] D4: the band's inner and outer arcs, and the end ticks at both ends of each. */
     arc: { widthPx: p(1, 0.75, 1.25), alpha: p(0.26, 0.16, 0.36) },

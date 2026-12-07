@@ -300,6 +300,21 @@ const dark = {
   hudIceNeon: '#DCE6EF',
   hudIceText: '#D6E0EA',
   hudIceMute: '#8494A4',
+  // ── The owner's recolour (2026-12-07), D6 roles of the same heading, the same in both themes ──
+  // L2.2 spokes: an indigo-violet variant of the authority rows, darker and bluer than authority.core,
+  // and a periwinkle-violet hot step; apart from voxel.catalogued, under the bands.
+  spokeBase: '#4636A8',
+  spokeHot: '#9C86FF',
+  // L2.3 dial (and L5.4's dial block): an electric ultraviolet-magenta lit block on the bloom layer, a
+  // deep violet unlit block, a pale magenta outline on the last lit block, and the lift of a lit tier's unlit blocks.
+  dialLit: '#C455FF',
+  dialOff: '#251A5E',
+  dialEdge: '#EBB8FF',
+  dialLift: '#4A34B0',
+  // L4.2 brackets: a warm amber, kin to tier.amber, apart from the violet structure and the green tools.
+  bracketAmber: '#F2B544',
+  // L5.2 needs: a more saturated electric blue than need.wire, on the bloom layer.
+  needVivid: '#3DB4FF',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -504,6 +519,21 @@ const light: Record<keyof typeof dark, string> = {
   hudIceNeon: '#DCE6EF',
   hudIceText: '#D6E0EA',
   hudIceMute: '#8494A4',
+  // ── The owner's recolour (2026-12-07), D6 roles of the same heading, the same in both themes ──
+  // L2.2 spokes: an indigo-violet variant of the authority rows, darker and bluer than authority.core,
+  // and a periwinkle-violet hot step; apart from voxel.catalogued, under the bands.
+  spokeBase: '#4636A8',
+  spokeHot: '#9C86FF',
+  // L2.3 dial (and L5.4's dial block): an electric ultraviolet-magenta lit block on the bloom layer, a
+  // deep violet unlit block, a pale magenta outline on the last lit block, and the lift of a lit tier's unlit blocks.
+  dialLit: '#C455FF',
+  dialOff: '#251A5E',
+  dialEdge: '#EBB8FF',
+  dialLift: '#4A34B0',
+  // L4.2 brackets: a warm amber, kin to tier.amber, apart from the violet structure and the green tools.
+  bracketAmber: '#F2B544',
+  // L5.2 needs: a more saturated electric blue than need.wire, on the bloom layer.
+  needVivid: '#3DB4FF',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -524,6 +554,7 @@ export const DIRECTION_NAMES = [
   'spaceVoid', 'spaceGridFar', 'spaceGridNear', 'platformFace', 'structureDim', 'tileBase', 'tileHot', 'pixelLine', 'authorityCore', 'authorityEdge',
   'crystalInterior', 'crystalTint', 'crystalEdge', 'crystalEdgeUnlit', 'crystalNode', 'crystalSpeck', 'orbitSpeck', 'voxelLit', 'voxelEdge', 'voxelCatalogued',
   'barOff', 'needWire', 'hudIceGlass', 'hudIceEdge', 'hudIceNeon', 'hudIceText', 'hudIceMute',
+  'spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'dialEdge', 'dialLift', 'bracketAmber', 'needVivid',
 ] as const satisfies readonly PaletteName[];
 
 /** Every D6 role by its dotted name, and the palette key that holds it. */
@@ -536,6 +567,8 @@ export const D6_ROLES: Readonly<Record<string, PaletteName>> = Object.freeze({
   'crystal.node': 'crystalNode', 'crystal.speck': 'crystalSpeck', 'orbit.speck': 'orbitSpeck',
   'voxel.lit': 'voxelLit', 'voxel.edge': 'voxelEdge', 'voxel.catalogued': 'voxelCatalogued', 'bar.off': 'barOff', 'need.wire': 'needWire',
   'hud.glass': 'hudIceGlass', 'hud.edge': 'hudIceEdge', 'hud.neon': 'hudIceNeon', 'hud.text': 'hudIceText', 'hud.mute': 'hudIceMute',
+  'spoke.base': 'spokeBase', 'spoke.hot': 'spokeHot', 'dial.lit': 'dialLit', 'dial.off': 'dialOff', 'dial.edge': 'dialEdge', 'dial.lift': 'dialLift',
+  'bracket.amber': 'bracketAmber', 'need.vivid': 'needVivid',
   'tier.amber': 'tierGoldEdge',
 });
 

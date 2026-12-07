@@ -2,7 +2,8 @@
  * L5.2 need-glyph. Pure three.js, no React.
  *
  * Spec revision 3 (ticket 37) ports the direction frame's `needWires` (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40):
- * every need is a wire octahedron in `need.wire` (form.ts), and every need's wire is ONE line object
+ * every need is a wire octahedron (form.ts), in `need.vivid` since the owner's recolour (2026-12-07,
+ * v4; `need.wire` before), and every need's wire is ONE line object
  * of `look.lines` (one colour group: two draw calls, the cores and the halo). The segments' places
  * and styles are written into that one geometry as the state changes.
  *
@@ -21,6 +22,10 @@
  * octahedron per need that is never drawn (`visible` false; the raycaster does not read it), whose
  * `userData.ids` names the instances. `group.userData.probe()` reports what is drawn, read back from
  * the line's own buffers.
+ *
+ * Bloom (v4, the owner's recolour): the wire's cores and halo are on the bloom layer. Their
+ * `userData.bloomSource(on)` raises the emission to `bloomEmission` for the bloom source pass only
+ * (src/effects/l9-selective-bloom/effect.ts) and hands the screen's `emission` back after it.
  */
 import * as THREE from 'three';
 import type { InterleavedBufferAttribute } from 'three';
@@ -91,6 +96,11 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   });
   line.core.frustumCulled = false;
   line.halo.frustumCulled = false;
+  const EMISSION = valueOf(L.emission), BLOOM_EMISSION = valueOf(L.bloomEmission);
+  let wire = look.colour(props.theme, own.colours.wire);
+  // the wire glows (the owner's recolour): on the bloom layer, drawn brighter into the bloom source alone
+  const bloomSource = (on: boolean) => line.setColour(wire, on ? BLOOM_EMISSION : EMISSION);
+  for (const o of [line.core, line.halo]) { o.layers.enable(look.layers.bloom); o.userData.bloomSource = bloomSource; }
   group.add(line.core, line.halo);
   const start = line.geometry.getAttribute('instanceStart') as InterleavedBufferAttribute;
   const positions = start.data.array as Float32Array;
@@ -111,7 +121,8 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   let painted: Theme = props.theme;
   const setTheme = (theme: Theme) => {
     painted = theme;
-    line.setColour(look.colour(theme, own.colours.wire), 1);
+    wire = look.colour(theme, own.colours.wire);
+    line.setColour(wire, EMISSION);
   };
   setTheme(props.theme);
 
@@ -196,7 +207,7 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
   });
 
   // The look report: the wire is the need's brightest mark; a served one's once any need is served.
-  const peakAt = (alpha: number): PeakSpec => ({ role: 'wire', colour: own.colours.wire, emission: 1, alpha });
+  const peakAt = (alpha: number): PeakSpec => ({ role: 'wire', colour: own.colours.wire, emission: EMISSION, alpha });
   const served = peakAt(valueOf(L.servedAlpha)), unserved = peakAt(valueOf(L.unservedAlpha));
   look.report.attach(group, (): LookAuthor => ({
     family: 'M05',
@@ -211,6 +222,8 @@ export const createNeedGlyph: AssetFactory<NeedGlyphProps> = (props, look) => {
       servedAlpha: valueOf(L.servedAlpha),
       unservedAlpha: valueOf(L.unservedAlpha),
       coreAlpha: valueOf(L.coreAlpha),
+      bloom: line.core.layers.isEnabled(look.layers.bloom),
+      bloomEmission: BLOOM_EMISSION,
       servedHighlighted: look.index(peakAt(valueOf(L.onAlpha))),
     },
   }));

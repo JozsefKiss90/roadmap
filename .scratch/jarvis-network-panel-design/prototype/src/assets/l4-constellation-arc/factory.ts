@@ -2,7 +2,7 @@
  * L4.2 constellation-arc v2 (ticket 35, spec revision 3 D4, D6): each cluster's band (bandSectors,
  * unchanged since v1) drawn as the direction frame's bracket arcs (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40,
  * `brackets`): the band's inner and outer arcs, faint, and a short radial tick at both ends of each,
- * brighter; all in tile.hot, as ONE vector line (look.lines: two draws, the cores and the halo).
+ * brighter; all in bracket.amber (tile.hot until the owner's recolour of 2026-12-07, v3), as ONE vector line (look.lines: two draws, the cores and the halo).
  * When a cluster, or one of its stars or needs, is focused, that cluster's brackets brighten
  * ([designed: 35], as v1's band did). No motion; never on the bloom layer. Every number is in
  * src/look/assets/l4-constellation-arc.ts; the colour is the D6 role.

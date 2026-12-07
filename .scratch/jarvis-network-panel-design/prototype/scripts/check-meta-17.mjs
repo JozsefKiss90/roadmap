@@ -8,9 +8,9 @@
  *   2. the test build (every built asset and L9.1, L9.2 treated as approved), high tier: the composer
  *      runs bloom and the grade; the bloom source pass sees only the bloom layer (its camera layer
  *      mask); every object on that layer belongs to exactly D5's members: implemented voxels and their
- *      outlines (L5.1, L6.1), lit crystal edges and nodes (L4.1) and the semantic liveness marks (L6.6 to
- *      L6.8). L1.4's stacks and L2.3's lit dial blocks, which D5's text also names, are left out: they are
- *      off the bloom as built from the frame, the D5 correction put to the owner (report Q3). L0.4's packet
+ *      outlines (L5.1, L6.1), lit crystal edges and nodes (L4.1), lit dial blocks (L2.3) and need wires (L5.2) since the owner's recolour (2026-12-07), and the
+ *      semantic liveness marks (L6.6 to L6.8).
+ *      L1.4's stacks, which D5's text also names, are left out: off the bloom as built from the frame. L0.4's packet
  *      and L7 are not D5 members and are not allowed (ticket 40 review; were: L1's glows, L2.3's ignited
  *      glyphs, then all of L5, L6 and L7, L0.4, L1.4 and L2.3); no structure, ring, tile or label is on it;
  *      at rest no dial bar is lit (were: the sigil glyphs unlit);
@@ -50,8 +50,9 @@ const W = 1440, H = 900;
 // Exactly D5's members (spec revision 3): implemented voxels and their outlines (L5.1, L6.1), lit crystal
 // edges and nodes (L4.1), the semantic liveness marks (L6.6, L6.7, L6.8). D5 also names the lit dial blocks
 // (L2.3) and tier stacks (L1.4); ticket 34 built them off the bloom from the frame, and that D5 correction is
-// owner question Q3, so they are not allowed here.
-const BLOOM_CODES = /^(L4\.1|L5\.1|L6\.[1678])$/;
+// owner question Q3, so they were not allowed here. The owner's recolour (2026-12-07) puts L2.3's lit dial
+// blocks (a partial member: only the lit blocks feed the source) and L5.2's need wire on the bloom layer.
+const BLOOM_CODES = /^(L2\.3|L4\.1|L5\.[12]|L6\.[1678])$/;
 // Redesign (spec D13, "Emissive isolation"): the gem (L4.1) may join the bloom layer, with its edges alone
 // (a partial member, never its back pass). These never bloom: the rest of the structure, the environment
 // but L0.4's streak, the fog and the floor, the targeting marks.
@@ -136,7 +137,7 @@ try {
   for (const m of fx.bloom.members) (byCode[m.code ?? '?'] ??= []).push(m.name);
   const codes = Object.keys(byCode).sort();
   verdict(codes.length > 0 && codes.every((c) => BLOOM_CODES.test(c)),
-    `every object on the bloom layer is a D5 member (L5.1 and L6.1 implemented voxels and outlines, L4.1's lit edges and nodes, L6.6 to L6.8 liveness marks): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
+    `every object on the bloom layer is a D5 member (L5.1 and L6.1 implemented voxels and outlines, L4.1's lit edges and nodes, L2.3's lit dial blocks, L5.2's need wires, L6.6 to L6.8 liveness marks): ${codes.map((c) => `${c} [${byCode[c].join(', ')}]`).join('; ')}`);
   const structure = high.three.filter((c) => STRUCTURE.test(c));
   verdict(structure.every((c) => !byCode[c]), `no structure is on the bloom layer: ${structure.join(', ')} have no object there`);
   const never = high.three.filter((c) => NEVER.test(c));

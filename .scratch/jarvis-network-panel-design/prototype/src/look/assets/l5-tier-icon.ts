@@ -3,6 +3,9 @@
  * the two marks a tier shows in the panel: one lit dial block (L2.3's, with its tile.hot outline)
  * beside one stack cube (L1.4's, with its voxel.edge outline) [designed: 34]. Not in the frame; the
  * proportions, colours and outlines are those of the two drawings it quotes.
+ *
+ * v6 (the owner's recolour, 2026-12-07): the dial block follows L2.3 v5, dial.lit outlined in
+ * dial.edge; the stack cube keeps L1.4's voxel.lit and voxel.edge.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -13,10 +16,12 @@ export default defineAssetLook({
   family: 'M03',
   alsoFamily: 'M05',
   colours: {
-    /** D6: the dial block and the stack cube. */
+    /** D6 dial.lit: the dial block (L2.3's lit block, since the recolour). */
+    blockLit: 'dialLit',
+    /** D6 voxel.lit: the stack cube (L1.4's). */
     lit: 'voxelLit',
-    /** D6: the dial block's outline (L2.3's last lit block). */
-    blockEdge: 'tileHot',
+    /** D6 dial.edge: the dial block's outline (L2.3's last lit block, since the recolour). */
+    blockEdge: 'dialEdge',
     /** D6: the stack cube's outline (L1.4's). */
     cubeEdge: 'voxelEdge',
   },

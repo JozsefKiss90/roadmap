@@ -2,7 +2,8 @@
  * L2.2 meander-border v3, the wedge spokes (spec revision 3, D9; ticket 34): the direction frame's
  * `tileSpokes` drawing ported. Along each wedge boundary (`wedges[].a0`, the notes wedge's too), a
  * run of flat voxel tiles every 0.13 world units from r 84 to r 432 (spokes.ts); every fifth tile,
- * from the first, is tile.hot at 0.04, the rest tile.base at 0.028. The tiles sit at y 0.006, are
+ * from the first, is spoke.hot at 0.04, the rest spoke.base at 0.028 (tile.hot and tile.base until
+ * the owner's recolour of 2026-12-07, v4). The tiles sit at y 0.006, are
  * 0.3 as tall as wide and face along the spoke.
  *
  * One instanced draw call (the kit's voxels), opaque, never on the bloom layer (D5). No state changes

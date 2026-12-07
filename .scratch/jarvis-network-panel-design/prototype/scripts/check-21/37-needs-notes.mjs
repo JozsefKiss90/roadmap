@@ -125,6 +125,7 @@ export default async function needsNotes({ visit, verdict, frame, baseline }) {
       else verdict(JSON.stringify(g?.colours) === firstColours[code], `${what}: ${code} draws the same colours (${firstColours[code]})`);
     }
   }
-  verdict(JSON.parse(firstColours['L5.2']).wire === PALETTE.dark.needWire && JSON.parse(firstColours['L5.5']).wire === PALETTE.dark.hudIceText,
-    `the colours are the D6 roles: need.wire ${PALETTE.dark.needWire}, hud.text ${PALETTE.dark.hudIceText}`);
+  // the owner's recolour (2026-12-07): the needs are need.vivid (need.wire before)
+  verdict(JSON.parse(firstColours['L5.2']).wire === PALETTE.dark.needVivid && JSON.parse(firstColours['L5.5']).wire === PALETTE.dark.hudIceText,
+    `the colours are the D6 roles: need.vivid ${PALETTE.dark.needVivid}, hud.text ${PALETTE.dark.hudIceText}`);
 }

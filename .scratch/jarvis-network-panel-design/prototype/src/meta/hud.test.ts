@@ -41,7 +41,7 @@ test('the HUD roles are the D6 hud.* roles, the tier digit is tier.amber and the
 
 test('the swatches are the new scene\'s colours: voxel tool, wire need, crystal cluster, amber tier, ice note (D6, tickets 34 to 37)', () => {
   assert.equal(SWATCH_ROLES['k-tool'], D6_ROLES['voxel.lit']);
-  assert.equal(SWATCH_ROLES['k-need'], D6_ROLES['need.wire']);
+  assert.equal(SWATCH_ROLES['k-need'], D6_ROLES['need.vivid']);
   assert.equal(SWATCH_ROLES['k-cluster'], D6_ROLES['crystal.edge']);
   assert.equal(SWATCH_ROLES['k-tier'], D6_ROLES['tier.amber']);
   assert.equal(SWATCH_ROLES['k-note'], D6_ROLES['hud.text']);

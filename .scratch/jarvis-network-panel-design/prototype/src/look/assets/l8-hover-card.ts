@@ -13,8 +13,8 @@ export default defineAssetLook({
   family: 'M07',
   colours: {
     glass: 'hudIceGlass', rim: 'hudIceEdge', bracket: 'hudIceEdge', text: 'hudIceText', textMute: 'hudIceMute',
-    /** D6 swatches: the colours the new scene draws each mark in (tickets 34 to 37), in the scene theme. */
-    tool: 'voxelLit', tier: 'tierGoldEdge', cluster: 'crystalEdge', need: 'needWire', note: 'hudIceText',
+    /** D6 swatches: the colours the new scene draws each mark in (tickets 34 to 37), in the scene theme. The need swatch is need.vivid since the owner's recolour (2026-12-07), as L5.2 v4 draws. */
+    tool: 'voxelLit', tier: 'tierGoldEdge', cluster: 'crystalEdge', need: 'needVivid', note: 'hudIceText',
     attention: 'tierGoldEdge', active: 'tileHot', idle: 'tileBase', retired: 'structureDim',
   },
   params: {

@@ -91,9 +91,9 @@ test('served-state mapping [designed: 37]: served is brighter, has a halo and a 
   assert.ok(served.alpha > hollow.alpha, `wire ${served.alpha} > ${hollow.alpha}`);
   assert.ok(served.haloAlpha > 0 && hollow.haloAlpha === 0, 'only the served wire glows');
   assert.ok(served.coreAlpha > 0 && hollow.coreAlpha === 0, 'only the served need has a core: distinct without colour');
-  // the frame's need wire: 1 px at 0.9 (D4)
-  assert.equal(served.widthPx, 1);
-  assert.equal(served.alpha, 0.9);
+  // the frame's need wire was 1 px at 0.9 (D4); the owner's recolour (2026-12-07) draws it at 1.2 px and 0.97, inside D4's ranges
+  assert.equal(served.widthPx, 1.2);
+  assert.equal(served.alpha, 0.97);
   // halfway through filling it is between the two
   const mid = needStyle(0.5, false, 0, P);
   assert.ok(mid.alpha > hollow.alpha && mid.alpha < served.alpha);

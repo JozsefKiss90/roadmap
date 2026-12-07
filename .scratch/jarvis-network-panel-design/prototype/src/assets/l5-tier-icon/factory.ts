@@ -1,7 +1,8 @@
 /**
  * L5.4 tier-icon v5 (spec revision 3, D9; ticket 34): a tier as the live legend's icon, drawn from the
- * two marks a tier shows in the panel [designed: 34]: one lit dial block (L2.3's block, voxel.lit,
- * raised to 0.35 of its size, with its tile.hot outline) beside one stack cube (L1.4's cube,
+ * two marks a tier shows in the panel [designed: 34]: one lit dial block (L2.3's block, dial.lit,
+ * raised to 0.35 of its size, with its dial.edge outline; voxel.lit and tile.hot until the owner's
+ * recolour of 2026-12-07, v6) beside one stack cube (L1.4's cube,
  * voxel.lit, with its voxel.edge outline), the block two thirds of the cube, as 0.05 is of 0.075.
  * Pure three.js, no React, no DOM.
  *
@@ -44,7 +45,7 @@ export const createTierIcon: AssetFactory<TierIconProps> = (props, look) => {
   group.name = 'l5-tier-icon';
   let theme: Theme = props.theme;
   const litGain = valueOf(P.litGain), dimShare = valueOf(P.dimShare);
-  const mark = (level: number) => ({ role: 'dial block and stack cube', colour: own.colours.lit, emission: level, alpha: 1 });
+  const mark = (level: number) => ({ role: 'stack cube', colour: own.colours.lit, emission: level, alpha: 1 });
   if (props.sharedWith) {
     group.userData.sharedWith = props.sharedWith;
     // nothing is drawn here (the report has no pass); it still states what the icon draws where it is drawn
@@ -82,9 +83,8 @@ export const createTierIcon: AssetFactory<TierIconProps> = (props, look) => {
   const c = new THREE.Color();
   const paint = () => {
     const k = level >= 0 ? 1 + level * (litGain - 1) : 1 + level * (1 - dimShare);
-    c.copy(look.colour(theme, own.colours.lit)).multiplyScalar(k);
-    set.mesh.setColorAt(0, c);
-    set.mesh.setColorAt(1, c);
+    set.mesh.setColorAt(0, c.copy(look.colour(theme, own.colours.blockLit)).multiplyScalar(k));
+    set.mesh.setColorAt(1, c.copy(look.colour(theme, own.colours.lit)).multiplyScalar(k));
     if (set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate = true;
     blockLine.setColour(look.colour(theme, own.colours.blockEdge), 1);
     cubeLine.setColour(look.colour(theme, own.colours.cubeEdge), 1);
