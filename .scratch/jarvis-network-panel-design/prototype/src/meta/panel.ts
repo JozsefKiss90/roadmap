@@ -10,14 +10,14 @@
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Theme } from '../contract.ts';
+import type { SharedLook, Theme } from '../contract.ts';
 import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
 import { look } from '../look/index.ts';
 import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
 import type { MetaContext, Nodes } from './context.ts';
 import { createEffects, effectApproved, type Effects } from './effects.ts';
 import { REVEAL_MS } from '../effects/l9-reveal-sequence/timeline.ts';
-import { createDrift, DRIFT_DEG_PER_S, FLIGHT_MS, IDLE_MS, flightProgress, orbitAt, type Orbit } from './motion.ts';
+import { createDrift, DRIFT_DEG_PER_S, FLIGHT_MS, IDLE_MS, flightProgress, floatGroupOf, floatLift, orbitAt, type Orbit } from './motion.ts';
 
 export interface PanelCallbacks {
   onFocus(id: string): void;
@@ -31,6 +31,8 @@ export interface PanelCallbacks {
 export interface Panel {
   update(next: { nodes: Nodes; focus: string }): void;
   setTheme(theme: Theme): void;
+  /** L9.7: the theme the scene is painted in now: the page's light theme once L9.7 is on, else the look's scene theme. */
+  sceneTheme(): Theme;
   reset(): void;
   /** Ticket 16: the live legend's hovered and isolated entries (legend-match.ts keys), passed to every asset as hover and isolate. */
   setLegend(selection: { hover: string | null; isolate: string | null }): void;
@@ -65,6 +67,10 @@ export interface MotionReport {
   reveal: { sequence: boolean; ms: number; startedAt: number | null; restAt: number | null; revealing: boolean };
   flight: { approved: boolean; ms: number; tweening: boolean; flights: number };
   drift: { approved: boolean; on: boolean; idleMs: number; testDelay: boolean; degPerS: number; drifting: boolean; yaw: number; startsAt: number | null };
+  /** L9.6: whether the legend's kinds float, and each floating part's lift from rest now (world units). */
+  float: { approved: boolean; on: boolean; lifts: { code: string; group: string; lift: number }[] };
+  /** L9.7: whether the scene may follow a light page theme, the theme it is painted in now, and the page's. */
+  scene: { approved: boolean; theme: Theme; page: Theme };
 }
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +115,13 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   // ---------- the composition: every 3D asset, real or stand-in ----------
   let theme = cb.theme;
-  const parts = composeScene(ctx, look, { theme, approve: cb.approve });
+  // L9.7 light-scene: once approved (or named by the override) the scene follows a light page theme and
+  // paints the light palette; otherwise it keeps the look's scene theme in both (spec D11, owner decision O5).
+  // The parts and the effects are handed this look, so what reads look.sceneTheme later reads the live one.
+  const lightScene = effectApproved('L9.7', cb.approve);
+  const sceneThemeOf = (page: Theme): Theme => (lightScene ? page : look.sceneTheme);
+  const sceneLook: SharedLook = { ...look, sceneTheme: sceneThemeOf(theme) };
+  const parts = composeScene(ctx, sceneLook, { theme, approve: cb.approve });
   for (const part of parts) (part.background ? scene : world).add(part.handle.group);
   const animated = parts.some((p) => p.mode === 'real' && p.record.animated);
   const pickables = parts.flatMap((p) => p.handle.pick ?? []);
@@ -160,7 +172,9 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   // ticket 18: L9.3 extends the reveal and L9.5 adds the idle drift once approved (or named by a test
   // build's override); until then the carried-over reveal runs and the disc never drifts. L9.4's
   // flights are the carried-over orbit tween either way.
-  const motionOn = { reveal: effectApproved('L9.3', cb.approve), flight: effectApproved('L9.4', cb.approve), drift: effectApproved('L9.5', cb.approve) };
+  const motionOn = { reveal: effectApproved('L9.3', cb.approve), flight: effectApproved('L9.4', cb.approve), drift: effectApproved('L9.5', cb.approve), float: effectApproved('L9.6', cb.approve) };
+  // L9.6: the legend's kinds float, each kind's parts together (motion.ts); every other part holds still
+  const floaters = parts.flatMap((part) => { const group = floatGroupOf(part.record.code); return group ? [{ part, group, rest: part.handle.group.position.y }] : []; });
   // TEST ONLY: a test build (one with an approval override) takes `#idle-ms=<ms>` to shorten the drift's
   // 20 s wait, so a check need not sit through it; the shipped page never reads it.
   const testIdle = cb.approve.length ? Number(new URLSearchParams(location.hash.slice(1)).get('idle-ms')) : NaN;
@@ -174,7 +188,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   const invalidate = () => { if (!frame) frame = requestAnimationFrame(tick); };
   const worldOf = (id: string) => ctx.worldOf(id, nodes);
   // the effects tier and the composer (ticket 17: effects.ts)
-  const fx = createEffects({ renderer, scene, camera, look, approve: cb.approve });
+  const fx = createEffects({ renderer, scene, camera, look: sceneLook, approve: cb.approve });
   fx.onChange(invalidate);
   let asked = false; // the last frame asked for this one: the frame interval is measured only then
   let legend: { hover: string | null; isolate: string | null } = { hover: null, isolate: null }; // ticket 16
@@ -279,6 +293,11 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       world.rotation.y = drift.yaw(at);
       if (drift.drifting(at)) busy = true;
       else if (!driftWake) driftWake = window.setTimeout(() => { driftWake = 0; invalidate(); }, Math.max(0, drift.startsAt() - at) + 5);
+    }
+    if (motionOn.float && floaters.length) {
+      const still = reduced(), at = performance.now() / 1000;
+      for (const f of floaters) f.part.handle.group.position.y = f.rest + (still ? 0 : floatLift(f.group, at));
+      if (!still) busy = true;
     }
     if (!reduced()) {
       lean.x += (lean.tx - lean.x) * 0.08;
@@ -416,10 +435,13 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     setTheme(next: Theme) {
       if (next === theme) return;
       theme = next;
-      // the page changed theme; the scene keeps the look's scene theme (spec D11, owner decision O5)
-      parts.forEach((p) => p.handle.setTheme?.(look.sceneTheme));
+      // the page changed theme; the scene keeps the look's scene theme (spec D11, owner decision O5), unless L9.7 is on
+      sceneLook.sceneTheme = sceneThemeOf(next);
+      parts.forEach((p) => p.handle.setTheme?.(sceneLook.sceneTheme));
+      fx.setSceneTheme(sceneLook.sceneTheme);
       invalidate();
     },
+    sceneTheme: () => sceneLook.sceneTheme,
     reset() { flyTo('', false); invalidate(); },
     setLegend(selection) { legend = { ...selection }; invalidate(); },
     whenAtRest(done: () => void) { if (restAt !== null) done(); else atRest.push(done); },
@@ -438,6 +460,11 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
           drift: {
             approved: motionOn.drift, on: driftLive(), idleMs: drift.idleMs, testDelay: drift.idleMs !== IDLE_MS, degPerS: DRIFT_DEG_PER_S,
             drifting: driftLive() && !tween && drift.drifting(now), yaw: world.rotation.y, startsAt: driftLive() ? drift.startsAt() : null,
+          },
+          scene: { approved: lightScene, theme: sceneLook.sceneTheme, page: theme },
+          float: {
+            approved: motionOn.float, on: motionOn.float && !reduced() && floaters.length > 0,
+            lifts: floaters.map((f) => ({ code: f.part.record.code, group: f.group, lift: f.part.handle.group.position.y - f.rest })),
           },
         };
       },

@@ -69,12 +69,14 @@ test('L3.3: a stepped pixel circle of radius 0.66 on a 0.06 grid, in pixel.line 
   handle.dispose();
 });
 
-test('L3.3: nothing on the bloom layer, no states, the same in the light page theme', () => {
+test('L3.3: nothing on the bloom layer, no states; the light scene theme (L9.7) changes no alpha, and dark comes back whole', () => {
   const handle = createCentreBoundary({ theme: 'dark' }, look);
   const before = segments(handle.group).map((s) => [s.colour, s.alpha]);
   handle.group.traverse((o) => assert.equal(o.layers.isEnabled(look.layers.bloom), false, o.name));
   handle.update(1, { reduced: false, tier: 'high', focus: 'tool:x', hover: 'tool:y' });
   handle.setTheme!('light');
+  assert.deepEqual(segments(handle.group).map((s) => s.alpha), before.map(([, alpha]) => alpha));
+  handle.setTheme!('dark');
   assert.deepEqual(segments(handle.group).map((s) => [s.colour, s.alpha]), before);
   handle.dispose();
 });

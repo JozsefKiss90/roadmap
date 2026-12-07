@@ -68,8 +68,8 @@ h2, p { margin: 0; }
 */
 /* the two layers set the HUD's ink themselves, so nothing in them inherits the page's (the dark rule holds for currentColor too) */
 .g-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: var(--hud-text); }
-.g-label, .g-ctl .lbl, .g-ctl .seg, .g-ctl .btn, .g-hover, .g-legend { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
-.g-label::before, .g-label::after, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-hover::before, .g-legend::before {
+.g-label, .g-ctl .seg, .g-ctl .btn, .g-hover, .g-legend { isolation: isolate; border: var(--f-rim-w) solid transparent; background: none; }
+.g-label::before, .g-label::after, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-hover::before, .g-legend::before {
   content: ""; position: absolute; inset: calc(-1 * var(--f-rim-w)); z-index: -1; pointer-events: none;
   border: var(--f-rim-w) solid var(--f-rim); background-color: var(--f-fill);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--f-cut)), calc(100% - var(--f-cut)) 100%, 0 100%);
@@ -159,11 +159,7 @@ h2, p { margin: 0; }
   --f-fill: color-mix(in srgb, var(--hud-glass) var(--ctl-glass-alpha), transparent); --f-rim: color-mix(in srgb, var(--hud-edge) var(--ctl-rim-alpha), transparent);
   --f-hot: color-mix(in srgb, var(--hud-neon) var(--ctl-hot-rim-alpha), transparent); --f-bk: var(--hud-edge);
   --f-cut: var(--ctl-corner-clip); --f-arm: var(--ctl-bracket-arm); --f-bk-w: var(--ctl-bracket); --f-rim-w: var(--ctl-rim); --f-ul-w: 0px; }
-.g-ctl .lbl, .g-ctl .seg, .g-ctl .btn { position: relative; }
-.g-ctl .lbl { display: inline-flex; align-items: center; height: 28px; padding: 0 9px; margin-right: -7px; border-right-width: 0; --f-cut: 0px;
-  color: var(--hud-mute); font-size: var(--ctl-text); letter-spacing: .12em; text-transform: uppercase; }
-.g-ctl .lbl::before { right: 0; border-right-width: 0; }
-.g-ctl .lbl + .seg { --f-arm: 0px; }
+.g-ctl .seg, .g-ctl .btn { position: relative; }
 .g-ctl .btn, .g-ctl .seg button { position: relative; isolation: isolate; height: var(--ctl-key-height); font: 500 var(--ctl-text)/1 var(--mono); letter-spacing: .1em; color: var(--hud-mute); background: none;
   transition: color var(--hud-t) var(--ease); }
 .g-ctl .seg button { --key-cut: 0px; }
@@ -206,6 +202,8 @@ h2, p { margin: 0; }
 /* ---------- stand-in tags: which asset each grey shape stands in for ---------- */
 .si-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .galaxy.no-tags .si-tags { display: none; }
+/* L8.5 v4: the Titles toggle hides the tier titles (L2.4, L2.5); the focus label stays */
+.galaxy.no-titles .g-label { visibility: hidden; opacity: 0; pointer-events: none; }
 .si-tag { position: absolute; left: 0; top: 0; padding: 0 4px; border: 1px dashed var(--si-line); color: var(--si-tag); background: color-mix(in srgb, var(--panel) 70%, transparent);
   font: 500 9px/13px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; will-change: transform; }
 
@@ -222,6 +220,6 @@ h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .g-late, .g-word.enter, .g-word.leave { animation: none !important; }
   body, .region, .g-label, .g-hover, .g-focus, .g-ctl .btn, .g-ctl .seg button, .g-hint, .g-legend .li { transition: none !important; }
-  .g-label::before, .g-label::after, .g-label .num, .g-ctl .lbl::before, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after, .g-hover::before, .g-legend::before { transition: none !important; }
+  .g-label::before, .g-label::after, .g-label .num, .g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::before, .g-ctl .seg button::after, .g-hover::before, .g-legend::before { transition: none !important; }
   .g-word.leave { display: none; }
 }

@@ -61,6 +61,7 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
     legend: p.get('legend') === 'on' ? 'on' : 'off',
     theme: cb.theme ?? (p.get('theme') === 'dark' ? 'dark' : 'light'),
     tags: p.get('tags') === 'off' ? 'off' : 'on',
+    titles: p.get('titles') === 'on' ? 'on' : 'off',
   };
   let M = model(ctx, view.state);
 
@@ -85,13 +86,13 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
   const chromeEl = document.createElement('div');
   chromeEl.className = 'chrome';
   const legendIcons = createLegendIcons({ look, approve: APPROVE, reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches, tier: () => panel?.inner.effects.tier ?? 'high' });
-  const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
+  const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, setTheme() {}, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
   host.classList.toggle('no-tags', view.tags === 'off');
   let painted = false;
 
   const adapter: Adapter = {
     chrome(el, next) {
-      view = { ...view, ...next, focus: ctx.kindOf(next.focus) ? next.focus : '', tags: params().get('tags') === 'off' ? 'off' : 'on' };
+      view = { ...view, ...next, focus: ctx.kindOf(next.focus) ? next.focus : '', tags: params().get('tags') === 'off' ? 'off' : 'on', titles: params().get('titles') === 'on' ? 'on' : 'off' };
       M = model(ctx, view.state);
       if (el !== chromeEl) el.replaceWith(chromeEl);
       // keep keyboard focus on the control that was pressed across the re-render (as src/meta/main.ts)
@@ -103,6 +104,7 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
       legend.afterRender();
       if (key) chromeEl.querySelector<HTMLElement>(key)?.focus();
       host.classList.toggle('no-tags', view.tags === 'off');
+      host.classList.toggle('no-titles', view.titles === 'off');
       painted = true;
     },
     update() {

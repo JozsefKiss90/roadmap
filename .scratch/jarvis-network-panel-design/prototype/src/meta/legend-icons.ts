@@ -14,7 +14,9 @@
  *   while the legend is open. Under reduced motion they stand still: one frame is drawn and nothing
  *   is scheduled.
  *
- * The icons are drawn in the dark theme in both page themes: the legend is dark HUD glass in both.
+ * The icons are drawn in the dark theme in both page themes: the legend is dark HUD glass in both. Once
+ * L9.7 light-scene is on, the legend is light glass over a light scene and the real icons are repainted in
+ * the light theme with it (setTheme); the grey stand-ins keep their greys.
  */
 import * as THREE from 'three';
 import type { AssetHandle, AssetState, NodeState, SharedLook, Theme } from '../contract.ts';
@@ -166,6 +168,8 @@ export interface LegendIcons {
   /** Finds the legend's icon canvases under `root` and draws into them; starts or stops the turn. */
   attach(root: HTMLElement): void;
   info(): LegendIconsInfo;
+  /** L9.7: repaints the real icons in the scene's theme. */
+  setTheme(theme: Theme): void;
   dispose(): void;
 }
 
@@ -176,6 +180,7 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
   const icons: Icon[] = [];
   let targets: { code: string; ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement }[] = [];
   let raf = 0, last = 0, angle = 0, frames = 0;
+  let theme: Theme = THEME;
 
   const isReal = (code: string) => resolveMode(resolveAsset(code), approve) === 'real';
 
@@ -196,7 +201,7 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
       const recipe = RECIPES[code]!;
       const real = recipe.draws.every(isReal);
       const record = resolveAsset(recipe.factory);
-      const handle = real ? record.factory!({ ...record.props, ...recipe.props, theme: THEME }, look) : standInIcon(code, look);
+      const handle = real ? record.factory!({ ...record.props, ...recipe.props, theme }, look) : standInIcon(code, look);
       const scene = new THREE.Scene();
       const hemi = new THREE.HemisphereLight(look.colour(THEME, 'metaStandInLight'), look.colour(THEME, 'metaStandInGround'), 1.2);
       const key = new THREE.DirectionalLight(look.colour(THEME, 'metaStandInLight'), 1.4);
@@ -291,6 +296,12 @@ export function createLegendIcons(options: { look: SharedLook; approve: readonly
       frames,
       icons: icons.map((i) => ({ code: i.code, mode: i.mode, calls: i.calls, targets: targets.filter((t) => t.code === i.code).length })),
     }),
+    setTheme(next) {
+      if (next === theme) return;
+      theme = next;
+      icons.forEach((i) => { if (i.mode === 'real') i.handle.setTheme?.(next); });
+      if (renderer) draw(0);
+    },
     dispose() {
       stop();
       icons.forEach((i) => i.handle.dispose());

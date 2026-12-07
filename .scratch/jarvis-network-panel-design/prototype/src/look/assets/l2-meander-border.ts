@@ -28,7 +28,7 @@ export default defineAssetLook({
   params: {
     /** A base tile's edge, world units [S0]. */
     baseSize: p(0.028, 0.024, 0.034),
-    /** A hot tile's edge, world units [S0]. */
+    /** A hot tile's edge, world units [S0]; since v5 the hot tiles cross the authority bands in the band's own tile size, so only a hot tile off a band would take it. */
     hotSize: p(0.04, 0.034, 0.046),
     /** A tile's height over its edge: a flat tile [S0]. */
     yScale: p(0.3, 0.2, 0.4),

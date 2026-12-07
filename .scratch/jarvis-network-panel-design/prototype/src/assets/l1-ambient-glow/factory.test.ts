@@ -57,7 +57,7 @@ test('L1.3: the three guide rings at 160, 280 and 360, y −0.235, 1 px α 0.1 i
   handle.dispose();
 });
 
-test('L1.3: unlit and still: no light object, nothing on the bloom layer, nothing moves, the same in the light page theme', () => {
+test('L1.3: unlit and still: no light object, nothing on the bloom layer, nothing moves; the light scene theme (L9.7) changes only its colour', () => {
   const handle = build();
   const face = faceOf(handle.group);
   handle.group.traverse((o) => {
@@ -66,7 +66,10 @@ test('L1.3: unlit and still: no light object, nothing on the bloom layer, nothin
   });
   const before = JSON.stringify([(face.material as THREE.MeshBasicMaterial).opacity, (face.material as THREE.MeshBasicMaterial).color.getHex()]);
   handle.update(7, { reduced: false, tier: 'high' });
+  assert.equal(JSON.stringify([(face.material as THREE.MeshBasicMaterial).opacity, (face.material as THREE.MeshBasicMaterial).color.getHex()]), before);
   handle.setTheme!('light');
+  assert.equal((face.material as THREE.MeshBasicMaterial).color.getHex(), look.colour('light', 'platformFace').getHex());
+  handle.setTheme!('dark');
   assert.equal(JSON.stringify([(face.material as THREE.MeshBasicMaterial).opacity, (face.material as THREE.MeshBasicMaterial).color.getHex()]), before);
   handle.dispose();
 });

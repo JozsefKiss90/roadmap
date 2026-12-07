@@ -70,10 +70,10 @@ test('L3.2: one draw of three size classes, 1.5 px α 0.45 (80 %), 2.5 px α 0.7
   handle.dispose();
 });
 
-test('L3.2: seeded, the same halo every time; the light page theme paints the same', () => {
+test('L3.2: seeded, the same halo every time; the light scene theme (L9.7) paints the same halo in orbit.speck\'s light value', () => {
   const dark = build(), light = build('light');
   assert.deepEqual(particles(dark.group), particles(light.group));
-  assert.equal(colourOf(dark.group), colourOf(light.group));
+  assert.equal(colourOf(light.group), PALETTE.light.orbitSpeck);
 });
 
 test('L3.2: the halo turns slowly about the centre, and holds still under reduced motion and on both tiers alike', () => {

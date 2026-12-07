@@ -62,9 +62,14 @@ export async function launchBrowser() {
  * page no WebGL; the page is then opened again, up to three more times.
  * @param {import('playwright').Browser} browser
  * @param {string} id
- * @param {{ fragment?: string, width?: number, height?: number, scale?: number, reducedMotion?: 'reduce' | 'no-preference' }} [options]
+ *
+ * The meta pages show no tier titles by default (L8.5 v4, the owner's request of 2026-12-07). The checks
+ * measure, hover and click the titles, so a meta page is opened with `titles=on` unless the fragment says
+ * otherwise or `titles: 'default'` asks for the page as it ships.
+ * @param {{ fragment?: string, width?: number, height?: number, scale?: number, reducedMotion?: 'reduce' | 'no-preference', titles?: 'on' | 'default' }} [options]
  */
-export async function openAsset(browser, id, { fragment = '', width = 1280, height = 800, scale = 1, reducedMotion = 'no-preference' } = {}) {
+export async function openAsset(browser, id, { fragment = '', width = 1280, height = 800, scale = 1, reducedMotion = 'no-preference', titles = 'on' } = {}) {
+  if (titles === 'on' && /^(meta|jarvis-layout)/.test(id) && !new URLSearchParams(fragment).has('titles')) fragment = fragment ? `${fragment}&titles=on` : 'titles=on';
   const built = builtPathOf(id);
   if (!existsSync(built)) throw new Error(`${path.relative(prototypeDir, built)} is not built; run npm run build:asset ${id}`);
   /** @type {string[]} */

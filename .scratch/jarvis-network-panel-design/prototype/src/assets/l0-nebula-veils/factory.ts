@@ -14,6 +14,7 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import { attachLook, valueOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l0-nebula-veils.ts';
+import { sceneBlend } from '../../look/blend.ts';
 
 export interface NebulaVeilsProps extends AssetProps {
   /** How far out the veils hang; inside the void backdrop (radius 90). */
@@ -140,6 +141,7 @@ export const createNebulaVeils: AssetFactory<NebulaVeilsProps> = (props, look) =
       const colour = part.material.uniforms.uColour!.value.copy(look.colour(theme, own.colours[part.spec.colour]));
       // the deep veil leans toward the wireframe's violet, or it draws nothing visible
       if (part.spec.colour === 'deep') colour.lerp(look.colour(theme, own.colours.toward), P.deepMix.value);
+      sceneBlend(part.material, theme); // L9.7: additive on the void, multiply on paper
     }
   };
   setTheme(props.theme);

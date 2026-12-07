@@ -29,7 +29,7 @@ const DOM_ASSETS: Record<string, string> = {
 /** What the shell does for each effect while none is approved. */
 const EFFECTS: Record<string, string> = {
   'L9.1': 'off (not approved)', 'L9.2': 'off (not approved); the page keeps its scan lines', 'L9.3': 'carried over (plates settle, stars sweep in)',
-  'L9.4': 'carried over (orbit tween flights)', 'L9.5': 'off (not approved)',
+  'L9.4': 'carried over (orbit tween flights)', 'L9.5': 'off (not approved)', 'L9.6': 'off (not approved)', 'L9.7': 'off (not approved)',
 };
 
 /** The network panel's region: the page's only region on the meta prototype, the centre region in the Jarvis layout (ticket 20). */
@@ -253,6 +253,7 @@ export function installHook(options: { ctx: MetaContext; panel: Panel | null; vi
     if (motion && code === 'L9.3' && motion.reveal.sequence) return 'on (void fades in, plates settle, stars ignite from the centre outward)';
     if (motion && code === 'L9.4' && motion.flight.approved) return 'on (orbit tween flights, ease-out)';
     if (motion && code === 'L9.5' && motion.drift.approved) return `on (after ${motion.drift.idleMs / 1000} s untouched)`;
+    if (motion && code === 'L9.6' && motion.float.approved) return 'on (each legend kind floats on its own beat)';
     const fx = inner?.effects.probe(inner.parts);
     if (!fx || (code !== 'L9.1' && code !== 'L9.2')) return EFFECTS[code]!;
     const e = code === 'L9.1' ? fx.bloom : fx.grade;

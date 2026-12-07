@@ -263,8 +263,8 @@ Every kind icon is a synthwave-arcade 3D form. Each is a faceted crystal or soli
 | L8.2 focus-halo | F | **Existing** focus ring, restyled | Rotating segmented ring with Greek-key ticks | Ivory with neon accents | shown on focus | Slow turn | none | follows the target | 1 call |
 | L8.3 hover-card | F | **Existing** hover card, kept | HTML HUD card | Neon-edged, panel background | as now | Fade | as now | screen | DOM |
 | L8.4 legend | F | **Existing** two-column legend, kept (Kinds; Status) | HTML panel; each glyph replaced by a small live render of its L5 or L6 asset | as now, plus neon icon renders | open or closed (Legend toggle) | Icons turn slowly | Hover highlights matches; click isolates | screen | 1 shared offscreen render |
-| L8.5 controls | F | **Existing** Catalogued Dim or Hide, Legend, Reset, kept | HTML | Restyled to the HUD | as now | none | as now | screen | DOM |
-| L8.6 galaxy-word | F | **Existing** big word and caption at the lower left, kept | HTML | Unbounded display word with a faint neon glow | as now | Crossfade on focus change | none | screen | DOM |
+| L8.5 controls | F | **Existing** Catalogued Dim or Hide as one toggle, Titles (the tier titles on or off; the owner, 2026-12-07), Legend, Reset | HTML | Restyled to the HUD | as now | none | as now | screen | DOM |
+| L8.6 galaxy-word | F | **Existing** big word and caption at the lower left, kept; the galaxy view's caption reads "N / M tools implemented" (the owner, 2026-12-07) | HTML | Unbounded display word with a faint neon glow | as now | Crossfade on focus change | none | screen | DOM |
 | L8.7 hint | F | **Existing** drag and click hint, kept | HTML | as now | as now | Fades after the first interaction | none | screen | DOM |
 | L8.8 panel-header | F | **Existing** region header and counts meta, kept | HTML | as now | as now | none | as now | screen | DOM |
 
@@ -277,6 +277,8 @@ Every kind icon is a synthwave-arcade 3D form. Each is a faceted crystal or soli
 | L9.3 reveal-sequence | F | **Existing** reveal, extended | Void fades in, the plates settle, stars ignite from the centre outward | 1.5 to 2.5 seconds | Reduced: instant |
 | L9.4 camera-flight | F | **Existing** orbit-tween flights, kept | Spherical orbit tweens, as now | ease-out | Reduced: jump cut |
 | L9.5 idle-drift | D | Ambient turn when untouched | Disc yaw about 0.5 degrees a second after 20 seconds idle | | Stops on any input; reduced: off |
+| L9.6 legend-float | D | The legend's kinds, alive (the owner's request, 2026-12-07) | Tools with their marks, needs, clusters with their brackets and notes each float a few pixels up and down, each kind together on its own period and phase | Slight: about 3 px | Rings, spokes, plates and the centre hold still; reduced: off |
+| L9.7 light-scene | D | A light mode (the owner's request, 2026-12-07) | In the light page theme the void, its grid and the HUD invert to paper; the galaxy keeps its form, every lit colour its hue a step deeper; what added light on the void darkens toward its colour on paper | Slightly higher contrast than the dark theme's | Dark page theme unchanged; reduced: no motion of its own |
 
 ### Existing elements to preserve
 

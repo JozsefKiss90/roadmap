@@ -13,6 +13,7 @@
 import { AdditiveBlending, BackSide, DoubleSide, FrontSide, NoBlending, NormalBlending } from 'three';
 import type { Material, Object3D } from 'three';
 import type { Theme } from '../contract.ts';
+import { isSceneMultiply } from './blend.ts';
 import { EMISSIVE, LAYERS, SCENE_THEME } from './levels.ts';
 import { oklabLightness } from './oklab.ts';
 import { PALETTE } from './palette.ts';
@@ -281,7 +282,8 @@ export function measurePasses(root: Object3D, overrides: Readonly<Record<string,
     const role = (object.userData.pass ?? 'host') as LookPass['role'];
     if (!ROLES.includes(role)) throw new Error(`"${name}" carries userData.pass = ${JSON.stringify(object.userData.pass)}; a second draw is 'back' or 'halo' (spec D1), anything else leaves it unset.`);
     const side = SIDES.get(material.side);
-    const blending = BLENDINGS.get(material.blending);
+    // L9.7: the light scene's multiply is additive's counterpart on paper (blend.ts), so it reads as additive
+    const blending = isSceneMultiply(material) ? 'additive' : BLENDINGS.get(material.blending);
     if (!side) throw new Error(`"${name}" has a material side three.js does not name: ${material.side}.`);
     if (!blending) throw new Error(`"${name}" uses blending ${material.blending}; the material families draw with normal or additive blending only (spec D6).`);
     const override = overrides[name];

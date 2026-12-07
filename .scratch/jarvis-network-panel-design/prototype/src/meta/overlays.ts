@@ -19,6 +19,8 @@ export interface PanelView {
   legend: 'on' | 'off';
   theme: 'light' | 'dark';
   tags: 'on' | 'off';
+  /** L8.5 v4: the tier titles (L2.4, L2.5) shown in the galaxy, or hidden (the default: the owner, 2026-12-07). */
+  titles: 'on' | 'off';
 }
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -96,7 +98,7 @@ export function hoverHtml(ctx: MetaContext, m: Model, id: string): string {
 /** The big word at the lower left (app.js galaxyWord). */
 export function galaxyWord(ctx: MetaContext, m: Model, view: PanelView): string {
   const kind = ctx.kindOf(view.focus);
-  if (!kind) return `<div class="cap"><b>${m.all.implemented} / ${fmt(ctx.data.tools.length)}</b><span>implemented, nearer the centre is more authority</span></div><div class="w">Galaxy</div>`;
+  if (!kind) return `<div class="cap"><b>${m.all.implemented} / ${fmt(ctx.data.tools.length)}</b><span>tools implemented</span></div><div class="w">Galaxy</div>`;
   const tiers = [...ctx.data.tiers].sort((a, b) => a.id.localeCompare(b.id));
   const code = kind === 'tier' ? `${view.focus} / ${tiers[tiers.length - 1]!.id}` : kind === 'tool' ? m.status(view.focus) : view.focus;
   return `<div class="cap"><b>${esc(code)}</b><span>${esc(short(m.label(view.focus), 44))}</span></div><div class="w">${KIND_NAME[kind]}</div>`;
@@ -117,8 +119,8 @@ export function chrome(ctx: MetaContext, m: Model, view: PanelView, late: boolea
   const li = ([name, text, assets]: readonly [string, string, string]) =>
     `<div class="li" data-asset="${assets}" data-legend="${name}" role="button" tabindex="0" aria-pressed="false">${glyph(name, 13)}${icons(name)}<span>${name === 'catalogued' ? `Catalogued, ${view.cat === 'hide' ? 'hidden' : 'faint'}` : text}</span></div>`;
   return `<div class="g-ctl hud${g}">
-      <span class="lbl" id="cat-lbl">Catalogued</span>
-      <div class="seg" role="group" aria-labelledby="cat-lbl"><button type="button" aria-pressed="${view.cat === 'dim'}" data-set="cat=dim">Dim</button><button type="button" aria-pressed="${view.cat === 'hide'}" data-set="cat=hide">Hide</button></div>
+      <div class="seg"><button type="button" aria-pressed="${view.cat === 'hide'}" data-set="cat=${view.cat === 'hide' ? 'dim' : 'hide'}" data-key="cat" title="Catalogued tools ${view.cat === 'hide' ? 'hidden: show them dimmed' : 'dimmed: hide them'}">${view.cat === 'hide' ? 'Hide' : 'Dim'}</button></div>
+      <div class="seg"><button type="button" aria-pressed="${view.titles === 'on'}" data-set="titles=${view.titles === 'on' ? 'off' : 'on'}" data-key="titles" title="Tier titles in the galaxy">Titles</button></div>
       <div class="seg"><button type="button" aria-pressed="${view.legend === 'on'}" data-set="legend=${view.legend === 'on' ? 'off' : 'on'}" data-key="legend">Legend</button></div>
       <button type="button" class="btn" data-reset>${glyph('reset')}Reset</button>
     </div>

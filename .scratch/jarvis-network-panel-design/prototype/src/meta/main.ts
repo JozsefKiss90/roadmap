@@ -3,7 +3,7 @@
  * region has in the Jarvis layout (the centre column at a 1440 px viewport: 808 × 640). Vanilla
  * three.js, no React. Every state is in the fragment:
  *
- *   #state=mock|day1&cat=dim|hide&focus=<id>&legend=on&theme=light|dark&tags=off
+ *   #state=mock|day1&cat=dim|hide&focus=<id>&legend=on&theme=light|dark&tags=off&titles=on
  *
  * The page carries over the Jarvis prototype's network panel behaviour (app.js and galaxy.js) and
  * composes the registry's assets (compose.ts). Test hook: window.metaPanel (hook.ts); ready signal:
@@ -40,6 +40,7 @@ function readView(): PanelView {
     legend: p.get('legend') === 'on' ? 'on' : 'off',
     theme: p.get('theme') === 'light' ? 'light' : 'dark',
     tags: p.get('tags') === 'off' ? 'off' : 'on',
+    titles: p.get('titles') === 'on' ? 'on' : 'off', // off unless asked for (the owner, 2026-12-07)
   };
 }
 let S = readView();
@@ -52,6 +53,7 @@ function setS(patch: Partial<PanelView>) {
   if (S.legend === 'on') q.set('legend', 'on');
   if (S.theme !== 'dark') q.set('theme', S.theme);
   if (S.tags === 'off') q.set('tags', 'off');
+  if (S.titles === 'on') q.set('titles', 'on');
   if (DEMO_NOTES) q.set('notes', 'demo');
   const tier = new URLSearchParams(location.hash.slice(1)).get('tier'); // the effects tier (ticket 17) stays in the fragment
   if (tier) q.set('tier', tier);
@@ -94,8 +96,9 @@ const panel = createPanel(host, ctx, {
 if (!panel) host.innerHTML = fallbackNetwork(ctx, M, S);
 // ticket 16: the live legend, its icons from one shared offscreen render (never without WebGL)
 const legendIcons = createLegendIcons({ look, approve: APPROVE, reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches, tier: () => panel?.inner.effects.tier ?? 'high' }); // follows the scene's tier, live and after the auto fallback
-const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
+const legend = installLegend(chromeEl, { icons: panel ? legendIcons : { attach() {}, info: legendIcons.info, setTheme() {}, dispose() {} }, apply: (selection) => panel?.setLegend(selection) });
 host.classList.toggle('no-tags', S.tags === 'off');
+host.classList.toggle('no-titles', S.titles === 'off');
 
 let rendered = false;
 function render() {
@@ -111,8 +114,11 @@ function render() {
   legend.afterRender();
   if (key) chromeEl.querySelector<HTMLElement>(key)?.focus();
   host.classList.toggle('no-tags', S.tags === 'off');
+  host.classList.toggle('no-titles', S.titles === 'off'); // L8.5 v4: the Titles toggle
   if (panel) {
     panel.setTheme(S.theme);
+    stage.dataset.scene = panel.sceneTheme(); // L9.7: the HUD over the scene follows the scene's theme (theme.ts)
+    legendIcons.setTheme(panel.sceneTheme());
     panel.update({ nodes: ctx.sceneNodes(S.state, S.cat, S.focus), focus: S.focus });
   } else if (rendered) host.querySelector('.g-fallback')!.outerHTML = fallbackNetwork(ctx, M, S);
   renderBar();

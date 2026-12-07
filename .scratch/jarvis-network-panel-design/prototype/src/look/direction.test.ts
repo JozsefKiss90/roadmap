@@ -171,8 +171,12 @@ test('the cyber group is the palette\'s heading before the direction frame\'s (s
   assert.equal(PALETTE_GROUPS.filter((each) => each.names.some((name) => name.startsWith('cyber'))).length, 1, 'one group holds them all');
 });
 
-test('every cyber key holds the same value in both themes (D11), and the D4 values are the spec\'s', () => {
-  for (const name of CYBER_NAMES) assert.equal(PALETTE.light[name], PALETTE.dark[name], name);
+/** The cyber keys the light scene paints (L9.7, the owner's request of 2026-12-07): the fog, the veils and the starfield's tint. */
+const LIGHT_SCENE_CYBER = ['cyberVoidViolet', 'cyberWire', 'cyberViolet', 'cyberLavender'];
+
+test('every cyber key holds the same value in both themes (D11), but the four the light scene paints (L9.7), and the D4 values are the spec\'s', () => {
+  for (const name of CYBER_NAMES) if (!LIGHT_SCENE_CYBER.includes(name)) assert.equal(PALETTE.light[name], PALETTE.dark[name], name);
+  for (const name of LIGHT_SCENE_CYBER) assert.notEqual(PALETTE.light[name as keyof typeof PALETTE.light], PALETTE.dark[name as keyof typeof PALETTE.dark], name);
   for (const [name, hex] of Object.entries(D4_VALUES)) assert.equal(PALETTE.dark[name as keyof typeof D4_VALUES], hex, name);
 });
 
@@ -291,13 +295,27 @@ const D6_VALUES: Record<string, string> = {
   'sphere.teal': '#1CE8B5', 'sphere.aqua': '#00F0FF', 'sphere.hot': '#FFFFFF',
 };
 
-test('every D6 role exists in both themes with the direction frame\'s value, the same in both themes', () => {
+test('every D6 role exists in both themes; the dark theme holds the direction frame\'s value', () => {
   assert.deepEqual(Object.keys(D6_ROLES).sort(), [...Object.keys(D6_VALUES), 'tier.amber'].sort());
   for (const [role, hex] of Object.entries(D6_VALUES)) {
     const key = D6_ROLES[role]!;
-    for (const theme of ['dark', 'light'] as const) assert.equal(PALETTE[theme][key], hex, `${role} (${key}), ${theme}`);
+    assert.equal(PALETTE.dark[key], hex, `${role} (${key})`);
+    assert.match(PALETTE.light[key], /^#[0-9A-F]{6}$/, `${role} (${key}), light`);
   }
   assert.equal(D6_ROLES['tier.amber'], 'tierGoldEdge');
+});
+
+test('L9.7 light scene: the void and what sat next to it turn to paper; every lit role keeps its hue, deeper, so it stands off the paper', () => {
+  const L = (hex: string) => oklch(hex).L;
+  assert.ok(L(PALETTE.light.spaceVoid) > 0.9, `the paper: ${PALETTE.light.spaceVoid}`);
+  for (const key of DIRECTION_NAMES) {
+    const dark = oklch(PALETTE.dark[key]), light = oklch(PALETTE.light[key]);
+    // the void's neighbours (darker than L 0.32 on the void) are mirrored across it: pale on the paper (the crystal's body a violet tint of it)
+    if (dark.L < 0.32) assert.ok(light.L >= 0.75, `${key}: ${PALETTE.light[key]} is a surface, mirrored to paper (L ${light.L.toFixed(2)})`);
+    // what was lit on the void is deeper on paper, and never as pale as it
+    if (dark.L >= 0.6) assert.ok(light.L < dark.L && light.L <= 0.55, `${key}: ${PALETTE.light[key]} is lit, deeper on paper (L ${dark.L.toFixed(2)} to ${light.L.toFixed(2)})`);
+    if (dark.C > 0.04 && light.C > 0.04) assert.ok(hueDistance(dark.h, light.h) <= 15, `${key}: keeps its hue (${dark.h.toFixed(0)} to ${light.h.toFixed(0)})`);
+  }
 });
 
 test('the direction frame\'s roles are the palette\'s last heading, in the spec\'s order, one group', () => {

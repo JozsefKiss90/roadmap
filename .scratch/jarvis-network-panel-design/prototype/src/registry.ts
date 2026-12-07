@@ -1,5 +1,5 @@
 /**
- * The asset registry: every asset of the spec's full list, L0.1 to L9.5, with its id, layer,
+ * The asset registry: every asset of the spec's full list, L0.1 to L9.7, with its id, layer,
  * version, approval status, approved version and factory. The meta prototype and the asset pages
  * resolve assets only through here.
  *
@@ -62,6 +62,8 @@ import { meta as l9ScanlineGrade } from './effects/l9-scanline-grade/meta.ts';
 import { meta as l9RevealSequence } from './effects/l9-reveal-sequence/meta.ts';
 import { meta as l9CameraFlight } from './effects/l9-camera-flight/meta.ts';
 import { meta as l9IdleDrift } from './effects/l9-idle-drift/meta.ts';
+import { meta as l9LegendFloat } from './effects/l9-legend-float/meta.ts';
+import { meta as l9LightScene } from './effects/l9-light-scene/meta.ts';
 
 // DOM overlays
 import type { OverlayMeta } from './overlays/define.ts';
@@ -78,7 +80,7 @@ import { meta as l8PanelHeader } from './overlays/l8-panel-header/meta.ts';
 const OVERLAYS: readonly OverlayMeta[] = [l2TierLabel, l2NotesWedgeLabel, l8HoverCard, l8Legend, l8Controls, l8GalaxyWord, l8Hint, l8PanelHeader];
 
 /** Built L9 effects (no factory: drawn by the meta prototype's composer and loop). One name per effect. */
-const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade, l9RevealSequence, l9CameraFlight, l9IdleDrift];
+const EFFECTS: readonly EffectMeta[] = [l9SelectiveBloom, l9ScanlineGrade, l9RevealSequence, l9CameraFlight, l9IdleDrift, l9LegendFloat, l9LightScene];
 
 // Any asset's meta; each one is typed against its own props where it is defined (defineAsset).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -166,7 +168,8 @@ const ASSETS: readonly (readonly [string, string, DrawnBy])[] = [
   // L7.3 constellation-ribbons: removed by the owner, 2026-12-06 (spec revision 3, D2 and R5; ticket 32)
   ['L8.1', 'hover-reticle', 'three'], ['L8.2', 'focus-halo', 'three'], ['L8.3', 'hover-card', 'dom'], ['L8.4', 'legend', 'dom'],
   ['L8.5', 'controls', 'dom'], ['L8.6', 'galaxy-word', 'dom'], ['L8.7', 'hint', 'dom'], ['L8.8', 'panel-header', 'dom'],
-  ['L9.1', 'selective-bloom', 'effect'], ['L9.2', 'scanline-grade', 'effect'], ['L9.3', 'reveal-sequence', 'effect'], ['L9.4', 'camera-flight', 'effect'], ['L9.5', 'idle-drift', 'effect'],
+  ['L9.1', 'selective-bloom', 'effect'], ['L9.2', 'scanline-grade', 'effect'], ['L9.3', 'reveal-sequence', 'effect'], ['L9.4', 'camera-flight', 'effect'], ['L9.5', 'idle-drift', 'effect'], ['L9.6', 'legend-float', 'effect'],
+  ['L9.7', 'light-scene', 'effect'],
 ];
 
 export interface AssetRecord {

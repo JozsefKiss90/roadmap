@@ -4,8 +4,8 @@
  * screenshots/jarvis/UI/sphere.jpeg): a luminous particle sphere at the centre, replacing v2's voxel
  * step pyramid. A dense shell of cyan-teal and aqua particles, brightest and densest along the
  * silhouette (Fresnel) so the inside reads hollow; a sparse halo of drifting dust; faint specks inside;
- * broken rings of faint blocks on three tilted orbits; a crisp white octagonal reticle facing the
- * camera. No radial streams (the brief excludes them).
+ * broken rings of faint blocks on three tilted orbits. No radial streams (the brief excludes them), and
+ * no reticle: the brief's white octagon and × were removed by the owner (2026-12-07).
  *
  * The brief is written for a sphere of radius 2 in its own scene; here every length is a share of
  * `radius`, which keeps the sphere, its halo and its blocks inside the reserved centre (0.7 world).
@@ -25,7 +25,7 @@ export default defineAssetLook({
     teal: 'sphereTeal',
     /** sphere.aqua: the brief's secondary electric aqua #00F0FF. */
     aqua: 'sphereAqua',
-    /** sphere.hot: what crowded particles shift toward, and the reticle: white. */
+    /** sphere.hot: what crowded particles shift toward: white. */
     hot: 'sphereHot',
   },
   params: {
@@ -96,22 +96,6 @@ export default defineAssetLook({
       b: { tiltX: p(-24, -35, -15), tiltZ: p(10, 4, 16), rate: p(-0.14, -0.2, -0.08) },
       c: { tiltX: p(4, 0, 8), tiltZ: p(28, 20, 35), rate: p(0.1, 0.05, 0.15) },
     },
-    reticle: {
-      /** The chamfered octagon, a share of the radius (the brief's 0.72 at radius 2, a little larger to read at the panel). */
-      size: p(0.5, 0.36, 0.6),
-      /** Its corner bevel, a share of its size (the brief's 0.12 of 0.72). */
-      bevel: p(0.17, 0.12, 0.25),
-      /** The centre ×, a share of its size (the brief's 0.06 of 0.72). */
-      tick: p(0.1, 0.06, 0.14),
-      /** It stands this far in front of the sphere's centre, toward the camera, a share of the radius. */
-      forward: p(1.1, 1, 1.3),
-      widthPx: p(1.25, 1, 1.5),
-      /** The brief's opacity 0.85, a faint halo. */
-      alpha: p(0.85, 0.7, 0.95),
-      haloAlpha: p(0.1, 0, 0.18),
-      /** The damping of its turn toward the camera, per second (the brief's micro-lag). */
-      follow: p(8, 4, 14),
-    },
     motion: {
       /** The brief's 0.12 rad/s about y, and 0.05 rad of precession at 0.2 rad/s. */
       spin: p(0.12, 0.06, 0.18),
@@ -124,20 +108,25 @@ export default defineAssetLook({
     },
     /** The brief's pulse: size × 1.08 and rim brightness, damped. */
     pulse: { size: p(0.08, 0.04, 0.12), rim: p(0.35, 0.2, 0.5), damping: p(4, 2, 8) },
+    /**
+     * L9.7 light-scene: on paper the particles and blocks multiply toward their colour (src/look/blend.ts);
+     * their alpha is scaled by these so the sphere holds the weight it has on the void.
+     */
+    light: { particleDensity: p(3, 1.5, 4.5), blockDensity: p(2.5, 1, 3.5) },
   },
   fixed: {
     seed: 'galaxy-centre-sphere',
     /** Particles and blocks add up; nothing translucent writes depth. */
     blending: 'additive',
     depthWrite: false,
-    /** The particles bloom on the high tier; the blocks and the reticle stay crisp. */
+    /** The particles bloom on the high tier; the blocks stay crisp. */
     bloom: true,
     pick: false,
   },
   notes: [
     'Family: none in D14 (ASSET_FAMILIES); its look report states M03, the family of the L3.2 particles, for the report\'s sake. v3 leaves the crystal roles of v2 for three D6 roles of its own: sphere.teal, sphere.aqua and sphere.hot.',
-    'Draws: one Points object for the shell, the halo and the inner specks together (an attribute tells them apart), one instanced mesh for the blocks, and one kit ink for the reticle (two draws): 4. The brief\'s inner core mesh is replaced by the inner specks, so the centre costs one draw more than v2\'s pyramid on the high tier (D16). The low tier hides the halo particles (drawn at size 0 in the same call) and the reticle\'s halo: 3 draws, as v2.',
-    'Motion: the shell spins and precesses, the halo turns slower and drifts in noise, the three orbits turn at their own rates, the reticle turns toward the camera with a little lag. Under reduced motion nothing moves and the reticle faces the camera at once.',
+    'Draws: one Points object for the shell, the halo and the inner specks together (an attribute tells them apart) and one instanced mesh for the blocks: 2 on both tiers (v2\'s pyramid drew 3). The brief\'s inner core mesh is replaced by the inner specks, and its reticle was removed by the owner (2026-12-07). The low tier hides the halo particles (drawn at size 0 in the same call).',
+    'Motion: the shell spins and precesses, the halo turns slower and drifts in noise, the three orbits turn at their own rates. Under reduced motion nothing moves.',
     'The mount point stays: an empty, named group at the origin with the reserved radius, beside the sphere, never its parent. No pick target.',
     'Light page theme: unchanged (the scene is painted in the scene theme, D11; the three colours are the same in both themes).',
   ],

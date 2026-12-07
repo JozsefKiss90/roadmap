@@ -29,6 +29,14 @@ export interface RingTile {
   core: boolean;
 }
 
+/** Each band row's radius (world units) and its tiles' edge, inner ring outward: where a spoke crosses a band. */
+export function bandRows(): { ring: number; r: number; size: number }[] {
+  return RADII.guideRings.flatMap((ring, i) => {
+    const band = BANDS[i]!, rows = band.rows.value, size = TILE * (0.7 + 0.3 * valueOf(band.strength));
+    return Array.from({ length: rows }, (_, row) => ({ ring, r: ring * 0.01 + (row - (rows - 1) / 2) * PITCH, size }));
+  });
+}
+
 /** Every tile of the three bands, less those a spoke at one of `boundaries` (radians) passes through. */
 export function ringTiles(boundaries: readonly number[]): RingTile[] {
   const out: RingTile[] = [];

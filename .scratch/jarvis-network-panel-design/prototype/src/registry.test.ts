@@ -14,14 +14,14 @@ function specAssets(): { code: string; name: string }[] {
   return specRows().filter((row) => !row.removed);
 }
 
-test('the spec lists 48 assets, L0.1 to L9.5; the owner removed six (L1.1; L0.2, L0.3, L1.2 and L7.3 in spec revision 3, D2; L3.3 on 2026-12-07), leaving 42', () => {
+test('the spec lists 50 assets, L0.1 to L9.7 (L9.6 and L9.7 the owner\'s requests of 2026-12-07); the owner removed six (L1.1; L0.2, L0.3, L1.2 and L7.3 in spec revision 3, D2; L3.3 on 2026-12-07), leaving 44', () => {
   const rows = specRows();
-  assert.equal(rows.length, 48);
+  assert.equal(rows.length, 50);
   assert.equal(rows[0]!.code, 'L0.1');
-  assert.equal(rows.at(-1)!.code, 'L9.5');
+  assert.equal(rows.at(-1)!.code, 'L9.7');
   assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L0.2', 'L0.3', 'L1.1', 'L1.2', 'L3.3', 'L7.3']);
-  assert.equal(specAssets().length, 42);
-  assert.equal(REGISTRY.length, 42);
+  assert.equal(specAssets().length, 44);
+  assert.equal(REGISTRY.length, 44);
 });
 
 test('a removed asset does not resolve, and REMOVED lists exactly the rows the spec marks removed', () => {
@@ -106,6 +106,10 @@ const IN_REVIEW: Record<string, string> = {
   'L3.4': 'v3',
   // the owner's request of 2026-12-07: glass-like, slightly transparent authority-ring blocks and spokes, with a slight glow
   'L3.1': 'v4', 'L2.2': 'v5',
+  // the owner's request of 2026-12-07: Dim and Hide as one toggle, the Catalogued label gone, a Titles toggle
+  'L8.5': 'v4',
+  // the owner's request of 2026-12-07: the galaxy caption reads "tools implemented"
+  'L8.6': 'v4',
 };
 
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
@@ -143,8 +147,15 @@ const versionNumber = (version: string | null | undefined) => Number(/^v(\d+)$/.
  * approves the new one. Nothing else is allowed: no entry without an approval, none approved at a
  * version it is not at.
  */
+/** New entries the owner asked for and has not yet reviewed: in review at v1, never approved. */
+const NEW_IN_REVIEW = ['L9.6', 'L9.7'];
+
 function approvedOrRestyled(record: (typeof REGISTRY)[number]) {
   assert.ok(record.status === 'approved' || record.status === 'in review', `${record.id}: ${record.status}`);
+  if (NEW_IN_REVIEW.includes(record.code)) {
+    assert.deepEqual([record.status, record.version, record.approvedVersion], ['in review', 'v1', null], record.id);
+    return;
+  }
   assert.ok(versionNumber(record.approvedVersion) >= 1, `${record.id} has no approved version`);
   if (record.status === 'approved') assert.equal(record.approvedVersion, record.version, record.id);
   else assert.ok(versionNumber(record.version) > versionNumber(record.approvedVersion), `${record.id} is in review at ${record.version}, which is not later than the approved ${record.approvedVersion}`);

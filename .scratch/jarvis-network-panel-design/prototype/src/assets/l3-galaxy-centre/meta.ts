@@ -18,15 +18,14 @@ export const meta = defineAsset<GalaxyCentreProps>({
     { name: 'dark', label: 'Dark theme', theme: 'dark' },
     { name: 'light', label: 'Light theme', theme: 'light' },
     { name: 'pulse', label: 'Pulse (the brief\'s beat or hover driver at 1)', theme: 'dark', props: { pulse: 1 } },
-    { name: 'bare', label: 'No reticle, no blocks', theme: 'dark', props: { showReticle: false, showBlocks: false } },
+    { name: 'bare', label: 'No blocks', theme: 'dark', props: { showBlocks: false } },
   ],
   views: [
     { name: 'panel', position: [0, 10.32, 13.0], target: [0, 0, 0] },
     { name: 'centre', position: [0, 2.3, 2.9], target: [0, 0.24, 0] },
     { name: 'close', position: [0, 0.75, 1.55], target: [0, 0.24, 0] },
   ],
-  // high tier: one points object (shell, halo, inner specks), the instanced blocks, the reticle's ink (core and
-  // halo); the low tier hides the ink's halo (3)
-  budget: { calls: 4 },
+  // one points object (shell, halo, inner specks) and the instanced blocks, on both tiers (the reticle was removed)
+  budget: { calls: 2 },
   animated: true,
 });

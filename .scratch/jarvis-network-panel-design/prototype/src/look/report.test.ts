@@ -301,13 +301,14 @@ test('the optional fields appear only when they say something: a second family, 
 });
 
 test('colours resolve in the theme the asset is painted in, so a scene handed the page\'s theme shows in its report', () => {
-  const colours = { stage: 'stage', ring: 'ringIvory', wire: 'cyberWire' } as const;
+  const colours = { stage: 'stage', ring: 'ringIvory', wire: 'cyberWire', glass: 'cyberGlass' } as const;
   const dark = lookReport(new THREE.Group(), author({ colours, theme: 'dark' }));
   const light = lookReport(new THREE.Group(), author({ colours, theme: 'light' }));
-  assert.deepEqual(dark.colours, { stage: PALETTE.dark.stage, ring: PALETTE.dark.ringIvory, wire: PALETTE.dark.cyberWire });
-  assert.deepEqual(light.colours, { stage: PALETTE.light.stage, ring: PALETTE.light.ringIvory, wire: PALETTE.light.cyberWire });
+  assert.deepEqual(dark.colours, { stage: PALETTE.dark.stage, ring: PALETTE.dark.ringIvory, wire: PALETTE.dark.cyberWire, glass: PALETTE.dark.cyberGlass });
+  assert.deepEqual(light.colours, { stage: PALETTE.light.stage, ring: PALETTE.light.ringIvory, wire: PALETTE.light.cyberWire, glass: PALETTE.light.cyberGlass });
   assert.notEqual(dark.colours.stage, light.colours.stage, 'an existing key keeps both values');
-  assert.equal(dark.colours.wire, light.colours.wire, 'a cyber key is the same in both themes');
+  assert.notEqual(dark.colours.wire, light.colours.wire, 'a cyber key the light scene paints (L9.7) has its own light value');
+  assert.equal(dark.colours.glass, light.colours.glass, 'any other cyber key is the same in both themes');
   assert.equal(light.peak.hex, PALETTE.light.gemEdgeTrue);
 });
 

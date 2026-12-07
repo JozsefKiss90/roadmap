@@ -99,12 +99,12 @@ test('parts split the drawing across composition lines; sharedWith draws nothing
   shared.dispose();
 });
 
-test('colours are D6 roles in the scene theme, the same whatever the page theme', () => {
+test('colours are D6 roles in the theme the star is painted in: the scene theme, or the light one once L9.7 hands it the page\'s', () => {
   for (const theme of ['dark', 'light'] as const) {
     const handle = createToolStar({ theme, stars: STARS }, look);
     handle.setTheme?.(theme);
     const voxel = (handle.group.children.find((o) => o.name === 'tool-star:stars') as THREE.Mesh).material as THREE.ShaderMaterial;
-    const hex = (name: string) => look.colour('dark', name).getHexString();
+    const hex = (name: string) => look.colour(theme, name).getHexString();
     assert.equal((voxel.uniforms.uLit!.value as THREE.Color).getHexString(), hex('voxelLit'));
     assert.equal((voxel.uniforms.uCatalogued!.value as THREE.Color).getHexString(), hex('voxelCatalogued'));
     const lineColour = (name: string) => ((handle.group.children.find((o) => o.name === name) as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uColor!.value.getHexString();

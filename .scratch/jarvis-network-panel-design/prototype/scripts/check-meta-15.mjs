@@ -11,7 +11,7 @@
  *      including a hover card at the right edge;
  *   5. every button keeps its label and takes keyboard focus visibly; text is at least 11 px
  *      (the prototype's smallest was 10 px);
- *   6. the controls keep working (Dim and Hide, Legend, Reset);
+ *   6. the controls keep working (the Dim/Hide toggle, Titles, Legend, Reset; L8.5 v4);
  *   7. the hint stays until the first interaction, then fades; the galaxy word crossfades on a focus
  *      change; under reduced motion both are instant.
  *
@@ -101,7 +101,7 @@ try {
     let s = {};
     const o = await visit(theme === 'light' ? 'theme=light' : '', async (page) => { s = await page.evaluate(survey); });
     const labelsOk = s.labels.length === 8 && s.labels.every((l, i) => l.id === `T${i}` && l.code === `T${i}`);
-    verdict(clean(o) && labelsOk && /^notes \d+$/.test(s.notes?.text ?? '') && s.hover && ['Dim', 'Hide', 'Legend', 'Reset'].every((n) => s.controls.includes(n))
+    verdict(clean(o) && labelsOk && /^notes \d+$/.test(s.notes?.text ?? '') && s.hover && ['Dim', 'Titles', 'Legend', 'Reset'].every((n) => s.controls.includes(n))
       && s.word === 'Galaxy' && /drag to turn/.test(s.hint ?? '') && s.header === 'Network' && /implemented of 850 tools/.test(s.meta ?? ''),
       `every overlay is present: 8 tier chips, notes chip, hover card, controls (${s.controls?.join(', ')}), word, hint, header and counts${clean(o) ? '' : `: ${dirt(o)}`}`);
     verdict(s.labels.every((l, i) => l.num === NUMERALS[i] && l.first), `each tier chip leads with its numeral: ${s.labels.map((l) => `${l.code} ${l.num}`).join(', ')}`);
@@ -188,13 +188,13 @@ try {
         focused.push(r);
       }
       // keyboard focus ring through real Tab presses
-      await page.locator('.g-ctl [data-set="cat=hide"]').focus();
+      await page.locator('.g-ctl [data-key="cat"]').focus();
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
       const tabRing = await page.evaluate(() => { const a = document.activeElement; return { name: a.textContent.trim(), ring: getComputedStyle(a).outlineStyle }; });
-      await page.getByRole('button', { name: 'Hide' }).click();
+      await page.locator('.g-ctl [data-key="cat"]').click();
       await frame(page);
-      const hide = await page.evaluate(() => ({ cat: window.metaPanel.state().cat, pressed: document.querySelector('[data-set="cat=hide"]').getAttribute('aria-pressed') }));
+      const hide = await page.evaluate(() => ({ cat: window.metaPanel.state().cat, pressed: document.querySelector('.g-ctl [data-key="cat"]').getAttribute('aria-pressed') }));
       await page.getByRole('button', { name: 'Legend' }).click();
       await frame(page);
       const legend = await page.evaluate(() => !document.querySelector('.g-legend').hasAttribute('hidden'));

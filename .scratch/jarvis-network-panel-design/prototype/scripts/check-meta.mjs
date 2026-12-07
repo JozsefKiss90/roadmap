@@ -41,8 +41,8 @@ const contains = (b, p) => !!b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y &
 
 const browser = await launchBrowser();
 /** Opens the meta page, waits for ready and rest, runs `inspect`, closes it, and returns its console. */
-async function visit(fragment, inspect, { id = 'meta', reducedMotion = 'reduce' } = {}) {
-  const opened = await openAsset(browser, id, { fragment, width: W, height: H, reducedMotion });
+async function visit(fragment, inspect, { id = 'meta', reducedMotion = 'reduce', titles = 'on' } = {}) {
+  const opened = await openAsset(browser, id, { fragment, width: W, height: H, reducedMotion, titles });
   try {
     await opened.page.waitForFunction(() => window.metaPanel?.ready && window.metaPanel.atRest(), null, { timeout: 15_000 });
     await inspect?.(opened.page);
@@ -120,7 +120,8 @@ try {
   verdict(el.stars === 850 && el.needs === 33, `stars ${el.stars} and needs ${el.needs}`);
   verdict(el.arcs === 0 && el.beams === 0, 'no relation drawn at rest: no serve arcs, no beams without a focus (spec revision 3, D11, approved 2026-12-07)');
   verdict(el.header === 'Network' && el.meta === '39 implemented of 850 tools', `header and meta counts: "${el.header}", "${el.meta}"`);
-  verdict(['Dim', 'Hide', 'Legend', 'Reset'].every((n) => el.controls.includes(n)), `controls: ${el.controls.join(', ')}`);
+  // L8.5 v4 (the owner, 2026-12-07): Dim and Hide are one toggle, reading Dim until pressed; Titles shows or hides the tier titles
+  verdict(el.controls.join() === 'Dim,Titles,Legend,Reset', `controls: ${el.controls.join(', ')}`);
   verdict(el.word === 'Galaxy' && /drag to turn/.test(el.hint ?? ''), 'galaxy word and hint');
   let day1 = '';
   await visit('state=day1', async (page) => { day1 = await page.locator('[data-region=centre] .rh .meta').textContent(); });
@@ -257,7 +258,7 @@ try {
       const t = await page.evaluate(() => document.activeElement?.closest('.stagebody') ? document.activeElement.textContent.trim() : null);
       if (t) reached.add(t);
     }
-    await page.getByRole('button', { name: 'Hide' }).focus();
+    await page.locator('.g-ctl [data-key="cat"]').focus();
     await page.keyboard.press('Enter');
     const afterEnter = await page.evaluate(() => ({ cat: window.metaPanel.state().cat, active: document.activeElement?.textContent.trim() }));
     await page.locator('.g-label[data-focus="T4"]').focus();
@@ -268,7 +269,7 @@ try {
     tab = { wanted, reached: [...reached], afterEnter, hoverOnFocus, tierFocus, visibleRing };
   });
   verdict(clean(kbd) && tab.wanted.every((w) => tab.reached.includes(w)), `Tab reaches every control in the panel (${tab.wanted.length}: controls and tier labels)`);
-  verdict(tab.afterEnter.cat === 'hide' && tab.afterEnter.active === 'Hide', 'Enter on Hide sets it, and keyboard focus stays on Hide');
+  verdict(tab.afterEnter.cat === 'hide' && tab.afterEnter.active === 'Hide', 'Enter on the Dim toggle sets Hide, and keyboard focus stays on it, now reading Hide');
   verdict(tab.hoverOnFocus === 'T4' && tab.tierFocus === 'T4' && tab.visibleRing !== 'none', 'a tier label takes keyboard focus visibly, hovers its tier, and Enter focuses it');
 
   // ---------- 4. Catalogued Hide hides catalogued stars except the focused one ----------
@@ -279,11 +280,11 @@ try {
     const sample = dim.sample;
     await page.evaluate((x) => { location.hash = `focus=${encodeURIComponent(x)}`; }, sample);
     await page.waitForFunction((x) => window.metaPanel.state().focus === x, sample);
-    await page.getByRole('button', { name: 'Hide' }).click();
+    await page.locator('.g-ctl [data-key="cat"]').click();
     await frame(page);
     const hidden = await page.evaluate(() => window.metaPanel.catalogued());
     const legendText = await page.evaluate(() => [...document.querySelectorAll('.g-legend .li')].map((x) => x.textContent).join('|'));
-    await page.getByRole('button', { name: 'Dim' }).click();
+    await page.locator('.g-ctl [data-key="cat"]').click();
     await frame(page);
     const back = await page.evaluate(() => window.metaPanel.catalogued());
     cat = { dim, hidden, back, legendText, focus: sample };
@@ -291,6 +292,25 @@ try {
   verdict(clean(hide) && cat.dim.total > 0 && cat.dim.shown === cat.dim.total, `Dim: all ${cat.dim.total} catalogued stars drawn faint`);
   verdict(cat.hidden.shown === 1 && cat.hidden.focusShown, `Hide: only the focused catalogued star stays (${cat.hidden.shown} of ${cat.hidden.total} shown)`);
   verdict(cat.back.shown === cat.back.total && /Catalogued, hidden/.test(cat.legendText), 'back to Dim shows them again; the legend reads "Catalogued, hidden" under Hide');
+
+  // ---------- 4b. Titles (L8.5 v4): the tier titles on and off ----------
+  console.log('Titles');
+  /** @type {any} */ let titles = {};
+  const titled = await visit('', async (page) => {
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.g-label')].filter((l) => getComputedStyle(l).visibility === 'visible').length);
+    const pressed = () => page.evaluate(() => document.querySelector('.g-ctl [data-key="titles"]').getAttribute('aria-pressed'));
+    const on = { shown: await shown(), pressed: await pressed() };
+    await page.locator('.g-ctl [data-key="titles"]').click();
+    await frame(page);
+    const off = { shown: await shown(), pressed: await pressed(), hash: await page.evaluate(() => location.hash) };
+    await page.locator('.g-ctl [data-key="titles"]').click();
+    await frame(page);
+    titles = { on, off, back: { shown: await shown(), pressed: await pressed() } };
+  }, { titles: 'default' });
+  // the owner, 2026-12-07: titles off by default; pressing Titles shows them (titles=on in the fragment), pressing again hides them
+  verdict(clean(titled) && titles.on.shown === 0 && titles.on.pressed === 'false', `Titles off by default: ${titles.on.shown} tier titles shown`);
+  verdict(titles.off.shown >= 8 && titles.off.pressed === 'true' && /titles=on/.test(titles.off.hash), `Titles on shows the tier titles (${titles.off.shown} shown) and keeps titles=on in the fragment`);
+  verdict(titles.back.shown === 0 && titles.back.pressed === 'false', 'Titles off again hides them all');
 
   // ---------- 5. the reserved centre ----------
   console.log('The Galaxy Centre');

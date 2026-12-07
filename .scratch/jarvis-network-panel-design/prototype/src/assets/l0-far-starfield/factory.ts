@@ -23,6 +23,7 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import { attachLook, valueOf } from '../../look/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l0-far-starfield.ts';
+import { sceneBlend } from '../../look/blend.ts';
 
 export interface FarStarfieldProps extends AssetProps {
   /** Shell radii, far to near; they must sit inside the void backdrop (radius 90). */
@@ -203,6 +204,7 @@ export const createFarStarfield: AssetFactory<FarStarfieldProps> = (props, look)
     theme = next;
     colours.uWhite.value.copy(look.colour(theme, own.colours.star));
     colours.uTint.value.copy(look.colour(theme, own.colours.tint));
+    for (const part of parts) sceneBlend(part.material, theme); // L9.7: additive on the void, multiply on paper
   };
   setTheme(props.theme);
 

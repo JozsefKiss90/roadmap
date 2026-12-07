@@ -24,6 +24,16 @@
  * Spec revision 3 (ticket 32) adds the very last heading: the direction frame's roles (D6), again
  * the same in both themes. DIRECTION_NAMES lists them and D6_ROLES maps the spec's dotted role
  * names to these camelCase keys.
+ *
+ * L9.7 light-scene (the owner's request of 2026-12-07) gives the light theme a scene of its own: the
+ * light values of every D6 role, and of the four cyber keys the fog, veils and starfield read
+ * (cyberVoidViolet, cyberWire, cyberViolet, cyberLavender), and of starWhite, ribbon, tierGoldEdge and
+ * the papyrus HUD keys, are the light scene's. The void and the surfaces that sat next to it (darker
+ * than OKLCH L 0.32) are mirrored to paper (L 0.75 or more; the crystal's body a violet tint); every lit
+ * colour keeps its hue (within 15°), deeper, at L 0.55 or below (the owner's second pass, 2026-12-07: "deepen
+ * the hues a little bit more and further increase the contrast"), so it stands off the paper more than it
+ * stood off the void (direction.test.ts).
+ * The scene reads them only once L9.7 is on and the page is light; otherwise it keeps the dark values.
  */
 const dark = {
   // ── The asset prototype page and the direction sheet: stage and HUD ──
@@ -349,7 +359,7 @@ const light: Record<keyof typeof dark, string> = {
   voidHorizon: '#33276E',
   voidGlow: '#6A4FC8',
   voidVignette: '#07051A',
-  starWhite: '#F4F6FF',
+  starWhite: '#454E64',
   starCyan: '#B6EEFF',
   starMagenta: '#F7BDFF',
   nebulaMagenta: '#C43C9F',
@@ -406,7 +416,7 @@ const light: Record<keyof typeof dark, string> = {
   serveArc: '#7B55F5',
   beamOne: '#22E4F2',
   beamNear: '#F23BC8',
-  ribbon: '#6A4AF0',
+  ribbon: '#3C019E',
 
   reticle: '#F0FFFF',
   focusHalo: '#F4EDD8',
@@ -457,8 +467,8 @@ const light: Record<keyof typeof dark, string> = {
   hudEdge: '#7A62F5',
   hudNeon: '#22E4F2',
   hudNumeral: '#D8AE50',
-  hudPapyrus: '#EADBB8',
-  hudPapyrusGlass: '#1C1610',
+  hudPapyrus: '#5A4520',
+  hudPapyrusGlass: '#F5F0E6',
   hudGlow: '#6A4FF5',
 
   // ── Composition pass (ticket 19) ──
@@ -468,7 +478,7 @@ const light: Record<keyof typeof dark, string> = {
   toolGreenCatalogued: '#6B8462',
   toolGreenFaint: '#55664F',
   toolGreenBeam: '#8BEB5C',
-  tierGoldEdge: '#F0B533',
+  tierGoldEdge: '#5E4401',
   tierGoldHot: '#FFD56B',
   tierGoldNotes: '#E6CC86',
 
@@ -488,74 +498,74 @@ const light: Record<keyof typeof dark, string> = {
   archSheen: '#D3DBEA',
   archEdgeLine: '#9AA6BF',
 
-  // ── Retro-futuristic cyberspace redesign (spec D4): the dark theme's values, unchanged (D11) ──
+  // ── Retro-futuristic cyberspace redesign (spec D4): the dark theme's values (D11), but the four the light scene paints (L9.7) ──
   cyberVoid: '#030307',
-  cyberVoidViolet: '#0B0618',
+  cyberVoidViolet: '#E8E4F8',
   cyberSurface: '#141024',
-  cyberWire: '#514080',
+  cyberWire: '#7865B6',
   cyberWireHot: '#7A63C2',
-  cyberViolet: '#905CFF',
-  cyberLavender: '#C2A8FF',
+  cyberViolet: '#49029A',
+  cyberLavender: '#5E369D',
   cyberText: '#DCD7F4',
   cyberTextMute: '#8F88B3',
   cyberGlass: '#07050F',
   gemEdgeTrue: '#FF47B6',
   gemEdgeTrueUnlit: '#B24A8C',
 
-  // ── Direction frame (spec revision 3, D6): the dark theme's values, unchanged ──
-  spaceVoid: '#030307',
-  spaceGridFar: '#1B2633',
-  spaceGridNear: '#2C3B4B',
-  platformFace: '#06090D',
-  structureDim: '#55687A',
-  tileBase: '#1A6F80',
-  tileHot: '#3FE0F0',
-  pixelLine: '#2FB8D0',
-  authorityCore: '#6E52D8',
-  authorityEdge: '#3E2C8C',
-  crystalInterior: '#0E0820',
-  crystalTint: '#3B2380',
-  crystalEdge: '#C9B6FF',
-  crystalEdgeUnlit: '#5E4E98',
-  crystalNode: '#F0EAFF',
-  crystalSpeck: '#9A84FF',
-  orbitSpeck: '#D8CCFF',
-  voxelLit: '#A4FF3E',
-  voxelEdge: '#7FF6FF',
-  voxelCatalogued: '#2C7F66',
-  barOff: '#16323A',
-  needWire: '#5FA8FF',
-  hudIceGlass: '#04070B',
-  hudIceEdge: '#A9BACB',
-  hudIceNeon: '#DCE6EF',
-  hudIceText: '#D6E0EA',
-  hudIceMute: '#8494A4',
+  // ── Direction frame (spec revision 3, D6): the light scene's values (L9.7): surfaces mirrored to paper, lit roles deeper ──
+  spaceVoid: '#F5F5FC',
+  spaceGridFar: '#CCD3DF',
+  spaceGridNear: '#AEB9C8',
+  platformFace: '#E6EAF1',
+  structureDim: '#1D3348',
+  tileBase: '#03424E',
+  tileHot: '#076E79',
+  pixelLine: '#055A69',
+  authorityCore: '#39018D',
+  authorityEdge: '#240068',
+  crystalInterior: '#B9A8EC',
+  crystalTint: '#4302AE',
+  crystalEdge: '#4800BF',
+  crystalEdgeUnlit: '#644DA7',
+  crystalNode: '#2C007A',
+  crystalSpeck: '#4D01B2',
+  orbitSpeck: '#4A2C99',
+  voxelLit: '#3E7002',
+  voxelEdge: '#016F76',
+  voxelCatalogued: '#04634F',
+  barOff: '#A8C2CB',
+  needWire: '#00498E',
+  hudIceGlass: '#F4F6F9',
+  hudIceEdge: '#56687A',
+  hudIceNeon: '#0E1824',
+  hudIceText: '#18222D',
+  hudIceMute: '#4B5967',
   // ── The owner's recolour (2026-12-07), D6 roles of the same heading, the same in both themes ──
   // L2.2 spokes: an indigo-violet variant of the authority rows, darker and bluer than authority.core,
   // and a periwinkle-violet hot step; apart from voxel.catalogued, under the bands.
-  spokeBase: '#4636A8',
-  spokeHot: '#9C86FF',
+  spokeBase: '#250074',
+  spokeHot: '#4E03B3',
   // L2.3 dial (and L5.4's dial block): an electric ultraviolet-magenta lit block on the bloom layer, a
   // deep violet unlit block, a pale magenta outline on the last lit block, and the lift of a lit tier's unlit blocks.
-  dialLit: '#C455FF',
-  dialOff: '#251A5E',
-  dialEdge: '#EBB8FF',
-  dialLift: '#4A34B0',
+  dialLit: '#6C0198',
+  dialOff: '#BFBBEE',
+  dialEdge: '#8100AD',
+  dialLift: '#7463C8',
   // L4.2 brackets (recolour 2): the lit dial's ultraviolet-magenta, the owner's #C455FF, as a role of its own
   // (bracket.amber #F2B544 until recolour 2, retired).
-  bracketViolet: '#C455FF',
+  bracketViolet: '#6C0198',
   // L5.2 needs: a more saturated electric blue than need.wire, on the bloom layer.
-  needVivid: '#3DB4FF',
+  needVivid: '#005184',
   // ── Recolour 2 (the owner's second request, 2026-12-07): the unlit crystal (L4.1, L5.3) ──
   // A deeper, more saturated violet edge; a darker, more tinted interior; a less washed-out glass tint.
-  crystalEdgeUnlitVivid: '#6234E6',
-  crystalInteriorUnlit: '#0A0318',
-  crystalTintUnlit: '#3C14A8',
+  crystalEdgeUnlitVivid: '#5917D5',
+  crystalInteriorUnlit: '#C7BAF0',
+  crystalTintUnlit: '#5302C4',
   // ── The centre sphere (L3.4 v3, the owner's request of 2026-12-07), D6 roles of the same heading ──
   // Cyan-teal and electric aqua particles that add up to white where they crowd (the rim).
-  sphereTeal: '#1CE8B5',
-  sphereAqua: '#00F0FF',
-  sphereHot: '#FFFFFF',
+  sphereTeal: '#046F55',
+  sphereAqua: '#016770',
+  sphereHot: '#023940',
 };
 
 export type PaletteName = keyof typeof dark;

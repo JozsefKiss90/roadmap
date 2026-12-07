@@ -29,5 +29,7 @@ export const BLOOM = { threshold: 0.5, smoothing: 0.15, intensity: 1.6 } as cons
  * around the scene still follows the page theme. Applied in exactly three places: where the meta
  * prototype composes its parts (src/meta/compose.ts), where it passes a theme change on to them
  * (src/meta/panel.ts), and the asset page's stage (src/asset-pages/AssetPage.tsx).
+ * L9.7 light-scene (in review) lets the meta panel's scene follow a light page theme instead
+ * (panel.ts hands its parts a look whose sceneTheme follows the page); the asset pages keep this.
  */
 export const SCENE_THEME: Theme = 'dark';

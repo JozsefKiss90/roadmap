@@ -34,7 +34,7 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
   const colourOf = (hot: boolean) => look.colour(theme, hot ? own.colours.hot : own.colours.base);
   const list: Voxel[] = tiles.map((t) => {
     const [x, , z] = polar(t.a, t.r, 0);
-    return { at: [x, y, z], size: t.hot ? hotSize : baseSize, colour: colourOf(t.hot), yaw: -t.a, yScale };
+    return { at: [x, y, z], size: t.size ?? (t.hot ? hotSize : baseSize), colour: colourOf(t.hot), yaw: -t.a, yScale };
   });
   // v5 (the owner's request of 2026-12-07): glass-like, slightly transparent, a slight glow like the lit dial's
   const glass = glassOf(P.glass);

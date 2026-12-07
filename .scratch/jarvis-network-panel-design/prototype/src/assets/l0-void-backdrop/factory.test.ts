@@ -25,13 +25,15 @@ test('L0.1: one inverted sphere of radius 90, no depth test or write, drawn firs
   handle.dispose();
 });
 
-test('L0.1: paints space.void, with the grid lines from space.gridFar to space.gridNear; the light page theme the same', () => {
+test('L0.1: paints space.void, with the grid lines from space.gridFar to space.gridNear; in the light scene theme (L9.7) the light palette\'s paper and grid', () => {
   const handle = createVoidBackdrop({ theme: 'dark' }, look);
   const u = (meshes(handle.group)[0]!.material as THREE.ShaderMaterial).uniforms;
   const hex = (name: string) => `#${(u[name]!.value as THREE.Color).getHexString().toUpperCase()}`;
   const before = [hex('uVoid'), hex('uFar'), hex('uNear')];
   assert.deepEqual(before, [PALETTE.dark.spaceVoid, PALETTE.dark.spaceGridFar, PALETTE.dark.spaceGridNear]);
   handle.setTheme!('light');
+  assert.deepEqual([hex('uVoid'), hex('uFar'), hex('uNear')], [PALETTE.light.spaceVoid, PALETTE.light.spaceGridFar, PALETTE.light.spaceGridNear]);
+  handle.setTheme!('dark');
   assert.deepEqual([hex('uVoid'), hex('uFar'), hex('uNear')], before);
   handle.dispose();
 });

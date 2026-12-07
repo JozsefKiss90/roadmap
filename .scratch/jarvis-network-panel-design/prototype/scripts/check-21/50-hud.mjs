@@ -31,7 +31,7 @@ export const title = 'HUD (D11, M07): dark roles in both themes, type floor, fra
 
 const OVERLAYS = { 'L2.4': '.g-label[data-focus]', 'L2.5': '.g-label[data-wedge="notes"]', 'L8.3': '.g-hover', 'L8.4': '.g-legend', 'L8.5': '.g-ctl', 'L8.6': '.g-word', 'L8.7': '.g-hint' };
 const AA = 4.5;
-const TAB_ORDER = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'Dim', 'Hide', 'Legend', 'Reset',
+const TAB_ORDER = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'Dim', 'Titles', 'Legend', 'Reset',
   'li:tool', 'li:need', 'li:cluster', 'li:tier', 'li:note', 'li:implemented', 'li:catalogued', 'li:retired', 'li:attention', 'li:active', 'li:idle'];
 
 const dark = PALETTE.dark;
@@ -120,7 +120,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
   };
   const corner = (el) => { const b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after'), own = getComputedStyle(el); return { top: parseFloat(b.borderTopWidth), left: parseFloat(b.borderLeftWidth), bottom: parseFloat(a.borderBottomWidth), right: parseFloat(a.borderRightWidth), arm: parseFloat(b.width), colour: parse(b.borderTopColor), rim: parse(own.borderTopColor), rimPx: parseFloat(own.borderTopWidth), fill: parse(own.backgroundColor) }; };
   const q = (s) => panel.querySelector(s);
-  out.frames = { chip: frame(q('.g-label[data-focus]')), notes: frame(q('.g-label[data-wedge="notes"]')), lbl: frame(q('.g-ctl .lbl')), seg: frame(q('.g-ctl .lbl + .seg')), legendKey: frame(q('.g-ctl .seg:not(.lbl + .seg)')), reset: frame(q('.g-ctl .btn')) };
+  out.frames = { chip: frame(q('.g-label[data-focus]')), notes: frame(q('.g-label[data-wedge="notes"]')), seg: frame(q('.g-ctl [data-key="cat"]').parentElement), titlesKey: frame(q('.g-ctl [data-key="titles"]').parentElement), legendKey: frame(q('.g-ctl [data-key="legend"]').parentElement), reset: frame(q('.g-ctl .btn')) };
   out.panels = { card: corner(q('.g-hover')), legend: corner(q('.g-legend')) };
   const caption = getComputedStyle(q('.g-word .cap span'));
   out.caption = { fill: parse(caption.backgroundColor), rim: parse(caption.borderTopColor) };
@@ -145,7 +145,7 @@ function survey({ overlays, roles, anchors, backdrop }) {
     chips: chips.map((b) => ({ id: b.dataset.wedge, tag: b.tagName, type: b.type, disabled: b.disabled, tab: b.tabIndex, focus: b.dataset.focus ?? null, numHidden: b.querySelector('.num')?.getAttribute('aria-hidden') ?? null })),
     card: q('.g-hover').getAttribute('role'),
     legend: { label: q('.g-legend').getAttribute('aria-label'), entries: [...panel.querySelectorAll('.g-legend .li')].map((li) => `${li.dataset.legend}|${li.getAttribute('role')}|${li.tabIndex}|${li.getAttribute('aria-pressed')}`) },
-    controls: { lbl: q('.g-ctl .lbl').id, group: `${q('.g-ctl .seg').getAttribute('role')}|${q('.g-ctl .seg').getAttribute('aria-labelledby')}`, buttons: [...panel.querySelectorAll('.g-ctl button')].map((b) => `${b.textContent.trim()}|${b.type}|${b.getAttribute('aria-pressed')}|${b.tabIndex}`) },
+    controls: { buttons: [...panel.querySelectorAll('.g-ctl button')].map((b) => `${b.textContent.trim()}|${b.type}|${b.getAttribute('aria-pressed')}|${b.tabIndex}`) },
     icons: [...panel.querySelectorAll('.g-legend canvas.icon')].every((c) => c.getAttribute('aria-hidden') === 'true'),
     positive: [...panel.querySelectorAll('[tabindex]')].filter((el) => el.tabIndex > 0).length,
   };
@@ -208,8 +208,9 @@ export default async function hud({ visit, verdict, frame }) {
     // ---------- 5. frames ----------
     verdict(d.radius.length === 0 && l.radius.length === 0, `${label}: no rounded corner on any overlay element or pseudo-element${d.radius.length ? `: ${d.radius.slice(0, 5).join(', ')}` : ''}`);
     const f = d.frames, clipRange = M07.params.cornerClipPx;
-    const framed = [f.chip, f.notes, f.seg, f.legendKey, f.reset];
-    verdict(framed.every((x) => x.cut > 0 && inRange(clipRange, x.cut) && /^polygon/.test(x.clip)) && f.lbl.cut === 0 && d.clipped.length === 0 && l.clipped.length === 0,
+    // L8.5 v4 (the owner, 2026-12-07): the Catalogued label is gone; the Dim/Hide toggle and Titles are keys like Legend
+    const framed = [f.chip, f.notes, f.seg, f.titlesKey, f.legendKey, f.reset];
+    verdict(framed.every((x) => x.cut > 0 && inRange(clipRange, x.cut) && /^polygon/.test(x.clip)) && d.clipped.length === 0 && l.clipped.length === 0,
       `${label}: chips and keys have a clipped corner of ${f.chip.cut} px (range ${clipRange.min} to ${clipRange.max}), drawn by ::before; no overlay element is clipped itself, so hit areas and focus rings are whole${d.clipped.length ? `: clipped ${d.clipped.join(', ')}` : ''}`);
     verdict(f.chip.ownBorder === 0 && f.chip.ownFill === 0 && f.reset.ownBorder === 0 && f.chip.ownClip === 'none', `${label}: a framed element keeps a transparent border and no fill of its own, so its box is what it was`);
     verdict(d.blur.length === 1 && /^L8\.3 /.test(d.blur[0]) && d.blur[0].includes(`blur(${valueOf(M07.params.blurPx)}px)`), `${label}: backdrop blur on the hover card only (${d.blur.join('; ') || 'none'})`);
@@ -233,9 +234,9 @@ export default async function hud({ visit, verdict, frame }) {
     const a = d.aria;
     verdict(a.chips.length === 9 && a.chips.every((c) => c.tag === 'BUTTON' && c.type === 'button' && (c.id === 'notes' ? c.disabled && c.focus === null : !c.disabled && c.tab === 0 && c.focus === c.id && c.numHidden === 'true'))
       && a.card === 'tooltip' && a.legend.label === 'Legend' && a.legend.entries.length === 11 && a.legend.entries.every((e) => /\|button\|0\|false$/.test(e)) && a.icons
-      && a.controls.lbl === 'cat-lbl' && a.controls.group === 'group|cat-lbl' && a.controls.buttons.join() === 'Dim|button|true|0,Hide|button|false|0,Legend|button|true|0,Reset|button|null|0' && a.positive === 0
+      && a.controls.buttons.join() === 'Dim|button|false|0,Titles|button|true|0,Legend|button|true|0,Reset|button|null|0' && a.positive === 0
       && JSON.stringify(a) === JSON.stringify(l.aria),
-      `${label}: roles and aria are as they were: 8 tier buttons and the disabled notes chip, numerals hidden from assistive tech, the card a tooltip, the legend labelled with 11 pressed-state buttons, the Catalogued group labelled, no positive tabindex`);
+      `${label}: roles and aria are as they were: 8 tier buttons and the disabled notes chip, numerals hidden from assistive tech, the card a tooltip, the legend labelled with 11 pressed-state buttons, the controls four pressed-state keys (Dim/Hide, Titles, Legend) and Reset, no positive tabindex`);
 
     /** @type {any} */
     let keys = {};

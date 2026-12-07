@@ -121,12 +121,3 @@ export function orbitalBlocks(o: BlockOptions): Block[] {
   }
   return out;
 }
-
-/** The chamfered octagon (closed, eight corners) and the centre × as segments in the xy plane. */
-export function reticleSegments(size: number, bevel: number, tick: number): [number, number, number, number][] {
-  const h = size / 2, b = bevel, t = tick / 2;
-  const corners: [number, number][] = [[-h + b, h], [h - b, h], [h, h - b], [h, -h + b], [h - b, -h], [-h + b, -h], [-h, -h + b], [-h, h - b]];
-  const segs: [number, number, number, number][] = corners.map((c, i) => { const d = corners[(i + 1) % corners.length]!; return [c[0], c[1], d[0], d[1]]; });
-  segs.push([-t, -t, t, t], [-t, t, t, -t]);
-  return segs;
-}

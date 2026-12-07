@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RADII } from '../layout/index.ts';
 import { ignition, PHASES, plateSettle, REVEAL_MS, voidFade } from '../effects/l9-reveal-sequence/timeline.ts';
-import { createDrift, DRIFT_DEG_PER_S, FLIGHT_MS, flightProgress, IDLE_MS, orbitAt } from './motion.ts';
+import { createDrift, DRIFT_DEG_PER_S, FLIGHT_MS, FLOAT, FLOAT_GROUPS, flightProgress, floatGroupOf, floatLift, IDLE_MS, orbitAt } from './motion.ts';
 
 const seq = (reveal: number) => ({ reduced: false, reveal, revealSequence: true });
 /** The first progress (in steps of 0.001) at which f reaches `level`. */
@@ -80,4 +80,30 @@ test('the idle drift starts after 20 s, turns 0.5°/s and stops on input', () =>
   d.touch(31_000);
   assert.ok(Math.abs(deg(d.yaw(40_000)) - 5) < 1e-9, 'held where it stopped');
   assert.ok(Math.abs(deg(d.yaw(53_000)) - 6) < 1e-9, 'and resumes 20 s later');
+});
+
+// ---- L9.6 legend-float (the owner's request of 2026-12-07) ----
+
+test('L9.6: the legend kinds float, each with its marks; the structure and the centre hold still', () => {
+  assert.equal(floatGroupOf('L5.1'), 'tool');
+  for (const code of ['L6.1', 'L6.2', 'L6.3', 'L6.4', 'L6.5', 'L6.6', 'L6.7', 'L6.8']) assert.equal(floatGroupOf(code), 'tool', `${code} rides with its tool`);
+  assert.equal(floatGroupOf('L5.2'), 'need');
+  assert.equal(floatGroupOf('L4.1'), 'cluster');
+  assert.equal(floatGroupOf('L4.2'), 'cluster');
+  assert.equal(floatGroupOf('L5.5'), 'note');
+  for (const code of ['L0.1', 'L0.4', 'L1.3', 'L1.4', 'L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.2', 'L3.4', 'L7.1', 'L7.2', 'L8.1', 'L8.2']) assert.equal(floatGroupOf(code), null, code);
+  assert.equal(new Set(Object.values(FLOAT_GROUPS).flat()).size, Object.values(FLOAT_GROUPS).flat().length, 'no code in two groups');
+});
+
+test('L9.6: each group floats slightly (at most 0.04 world, about 3 px) on its own period and phase', () => {
+  const groups = Object.keys(FLOAT) as (keyof typeof FLOAT)[];
+  assert.equal(new Set(groups.map((g) => FLOAT[g].period)).size, groups.length, 'distinct periods');
+  assert.equal(new Set(groups.map((g) => FLOAT[g].phase)).size, groups.length, 'distinct phases');
+  for (const g of groups) {
+    let lo = Infinity, hi = -Infinity;
+    for (let t = 0; t < 20; t += 0.01) { const y = floatLift(g, t); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    assert.ok(hi <= FLOAT[g].amplitude + 1e-12 && lo >= -FLOAT[g].amplitude - 1e-12 && FLOAT[g].amplitude <= 0.04, g);
+    assert.ok(hi - lo > FLOAT[g].amplitude, `${g} moves`);
+  }
+  assert.notEqual(floatLift('tool', 1).toFixed(6), floatLift('need', 1).toFixed(6), 'the groups move differently');
 });

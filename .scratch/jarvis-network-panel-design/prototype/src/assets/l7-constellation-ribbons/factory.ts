@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
+import { sceneBlend } from '../../look/blend.ts';
 import { approach, arcPath, ribbonMaterial, ribbonMesh, type Rise } from '../l7-serve-arcs/ribbon.ts';
 import { relatesTo, ribbonWidth, type Ribbon } from './ribbons.ts';
 
@@ -40,7 +41,10 @@ export const createConstellationRibbons: AssetFactory<ConstellationRibbonsProps>
     seed: (k * 0.618034) % 1,
   })));
 
-  const setTheme = (theme: Theme) => u.uColour.value.copy(look.colour(theme, 'ribbon'));
+  const setTheme = (theme: Theme) => {
+    u.uColour.value.copy(look.colour(theme, 'ribbon'));
+    sceneBlend(material, theme); // L9.7: additive on the void, multiply on paper
+  };
   setTheme(props.theme);
 
   let lastFocus: string | null = null, lit: boolean[] = [], fade = 1, clock = 0, reduced = false;

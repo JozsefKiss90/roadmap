@@ -10,11 +10,12 @@
  *                    moves each along its normal (the halo drifts further and turns slower); faint
  *                    specks inside stand for the brief's inner core mesh, in the same draw
  *   orbital blocks   one instanced mesh of thin plates on three tilted, broken orbits
- *   reticle          a chamfered octagon and a centre × in one kit ink, white, crisp, turned toward
- *                    the camera with a little lag
  *
- * The particles are on the bloom layer; the blocks and the reticle are not, so they stay crisp. The
- * low tier hides the halo particles and the reticle's halo. Under reduced motion nothing moves.
+ * The brief's white reticle (a chamfered octagon and a centre ×) was drawn until the owner removed it
+ * (2026-12-07: "Remove the white icon and its box from the sphere").
+ *
+ * The particles are on the bloom layer; the blocks are not, so they stay crisp. The low tier hides the
+ * halo particles. Under reduced motion nothing moves.
  *
  * The mount point stays: an empty, named group at the origin with the reserved radius
  * (`userData.reservedRadius`), beside the sphere, never its parent. The meta prototype's stand-in
@@ -25,9 +26,9 @@ import * as THREE from 'three';
 import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract.ts';
 import { CENTRE_RADIUS_WORLD } from '../../layout/index.ts';
 import own from '../../look/assets/l3-galaxy-centre.ts';
+import { sceneBlend } from '../../look/blend.ts';
 import type { LookAuthor } from '../../look/index.ts';
-import { drawInks, Ink } from '../kit/ink.ts';
-import { orbitalBlocks, reticleSegments, sphereParticles } from './sphere.ts';
+import { orbitalBlocks, sphereParticles } from './sphere.ts';
 
 /** The name of the empty group at the Galaxy Centre: the mount point. */
 export const MOUNT_NAME = 'galaxy-centre-mount';
@@ -44,7 +45,6 @@ export function createMountPoint(): THREE.Group {
 export interface GalaxyCentreProps extends AssetProps {
   /** 0 to 1: the brief's reactive pulse (size, rim brightness), damped toward. */
   pulse?: number;
-  showReticle?: boolean;
   showBlocks?: boolean;
 }
 
@@ -178,7 +178,7 @@ const particleFragment = /* glsl */ `
 `;
 
 export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look) => {
-  const showReticle = props.showReticle ?? true, showBlocks = props.showBlocks ?? true;
+  const showBlocks = props.showBlocks ?? true;
   const targetPulse = Math.max(0, Math.min(1, props.pulse ?? 0));
 
   // ---- the sphere's frame: floating over the centre ----
@@ -260,49 +260,12 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
   };
   placeBlocks();
 
-  // ---- reticle: one kit ink, turned toward the camera ----
-  const reticle = new THREE.Group();
-  reticle.name = 'galaxy-centre:reticle';
-  reticle.visible = showReticle;
-  const ink = new Ink(look.colour(props.theme, own.colours.hot), 1);
-  const size = R * P.reticle.size.value;
-  for (const [x0, y0, x1, y1] of reticleSegments(size, size * P.reticle.bevel.value, size * P.reticle.tick.value)) {
-    ink.seg([x0, y0, 0], [x1, y1, 0], P.reticle.widthPx.value, P.reticle.alpha.value, P.reticle.haloAlpha.value);
-  }
-  const [line] = drawInks('galaxy-centre:reticle', [ink], { layer: look.layers.base });
-  line!.core.renderOrder = 10;
-  line!.halo.renderOrder = 9;
-  reticle.add(line!.core, line!.halo);
-  centre.add(reticle);
-
-  // The reticle follows the camera: the sphere's points hand over the camera as they are drawn (first
-  // of the sphere's objects), and update() turns the reticle toward it (at once the first time and
-  // under reduced motion, damped otherwise).
-  const wantAt = new THREE.Vector3(), wantQ = new THREE.Quaternion(), camAt = new THREE.Vector3(), parentQ = new THREE.Quaternion();
   const size2 = new THREE.Vector2();
-  let seen = false, reducedNow = true;
-  const aim = (camera: THREE.Camera) => {
-    centre.updateWorldMatrix(true, false);
-    camera.getWorldPosition(camAt);
-    centre.worldToLocal(camAt);
-    wantAt.copy(camAt).normalize().multiplyScalar(R * P.reticle.forward.value);
-    centre.getWorldQuaternion(parentQ).invert();
-    camera.getWorldQuaternion(wantQ);
-    wantQ.premultiply(parentQ);
-  };
-  const snap = () => {
-    reticle.position.copy(wantAt);
-    reticle.quaternion.copy(wantQ);
-    reticle.updateMatrixWorld(true);
-  };
   points.onBeforeRender = (renderer, _scene, camera) => {
     pu.uPixelRatio.value = renderer.getPixelRatio();
     renderer.getSize(size2);
     // CSS px per world unit at distance 1: half the viewport's height over tan(fov / 2)
     pu.uPxPerUnit.value = (camera.projectionMatrix.elements[5] ?? 1) * size2.y * 0.5;
-    aim(camera);
-    if (!seen || reducedNow) snap();
-    seen = true;
   };
 
   const group = new THREE.Group();
@@ -316,7 +279,9 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
     pu.uAqua.value.copy(look.colour(next, own.colours.aqua));
     pu.uHot.value.copy(look.colour(next, own.colours.hot));
     blockMaterial.color.copy(look.colour(next, own.colours.teal));
-    line!.setColour(look.colour(next, own.colours.hot), 1);
+    // L9.7: additive on the void, multiply on paper (src/look/blend.ts)
+    sceneBlend(pointsMaterial, next, P.light.particleDensity.value);
+    sceneBlend(blockMaterial, next, P.light.blockDensity.value);
   };
   setTheme(props.theme);
 
@@ -331,11 +296,10 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
       shellFace: { role: 'shell facing the camera', colour: own.colours.teal, emission: P.shell.emission.value, alpha: P.shell.alphaFace.value },
       halo: { role: 'halo dust', colour: own.colours.aqua, emission: P.shell.emission.value, alpha: P.halo.alpha.value },
       blocks: { role: 'orbital block', colour: own.colours.teal, emission: 1, alpha: P.blocks.alpha.value },
-      reticle: { role: 'reticle', colour: own.colours.hot, emission: 1, alpha: P.reticle.alpha.value },
     },
     facts: {
       shape: 'particle sphere', radius: R, centreY: centre.position.y, shell: sets.shell, halo: sets.haloCount, blocks: blocks.length,
-      inner: sets.innerCount, orbits: ORBITS.length, reticle: showReticle, tier, haloShown: pu.uHaloOn.value > 0.5,
+      inner: sets.innerCount, orbits: ORBITS.length, reticle: false, tier, haloShown: pu.uHaloOn.value > 0.5,
       reservedRadius: CENTRE_RADIUS_WORLD, pick: false, streams: false,
     },
   }));
@@ -345,13 +309,10 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
   return {
     group,
     update(dt: number, state: AssetState) {
-      reducedNow = state.reduced;
       tier = state.tier;
       pu.uHaloOn.value = state.tier === 'high' ? 1 : 0;
-      line!.halo.visible = state.tier === 'high';
       if (state.reduced) {
         pu.uPulse.value = targetPulse;
-        if (seen) snap();
         return; // nothing moves
       }
       elapsed += dt;
@@ -362,11 +323,6 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
       pu.uPulse.value = THREE.MathUtils.lerp(pu.uPulse.value, targetPulse, 1 - Math.exp(-dt * P.pulse.damping.value));
       ORBITS.forEach((o, i) => { turns[i] = (turns[i]! + dt * o.rate.value) % (Math.PI * 2); });
       if (showBlocks) placeBlocks();
-      if (seen) {
-        const k = 1 - Math.exp(-dt * P.reticle.follow.value);
-        reticle.position.lerp(wantAt, k);
-        reticle.quaternion.slerp(wantQ, k);
-      }
     },
     setTheme,
     dispose() {
@@ -376,7 +332,6 @@ export const createGalaxyCentre: AssetFactory<GalaxyCentreProps> = (props, look)
       blockGeometry.dispose();
       blockMaterial.dispose();
       blockMesh.dispose();
-      line!.dispose();
     },
   };
 };

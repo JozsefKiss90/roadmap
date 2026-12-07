@@ -18,7 +18,7 @@
  */
 import { EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import * as THREE from 'three';
-import type { EffectsTier, SharedLook } from '../contract.ts';
+import type { EffectsTier, SharedLook, Theme } from '../contract.ts';
 import { LayerBloomEffect } from '../effects/l9-selective-bloom/effect.ts';
 import { ScanlineGradeEffect } from '../effects/l9-scanline-grade/effect.ts';
 import { resolveAsset } from '../registry.ts';
@@ -58,6 +58,7 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
     composer.addPass(new RenderPass(scene, camera));
     const list = [];
     if (approved.bloom) list.push((bloom = new LayerBloomEffect(scene, camera, look)));
+    bloom?.setSceneTheme(look.sceneTheme);
     if (approved.grade) list.push((grade = new ScanlineGradeEffect()));
     composer.addPass(new EffectPass(camera, ...list));
     renderer.getSize(size);
@@ -103,6 +104,9 @@ export function createEffects(options: { renderer: THREE.WebGLRenderer; scene: T
         composer!.render(dt);
       } else renderer.render(scene, camera);
     },
+
+    /** L9.7: the scene's theme changed; the bloom lights the void, or tints the paper toward its colour. */
+    setSceneTheme(theme: Theme) { bloom?.setSceneTheme(theme); },
 
     setSize(w: number, h: number) {
       size.set(w, h);

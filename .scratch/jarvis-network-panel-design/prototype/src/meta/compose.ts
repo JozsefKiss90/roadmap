@@ -118,7 +118,7 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
  * Builds every entry of the composition, each real or stand-in as the registry (and the override) says.
  * `options.theme` is the page's theme. The scene is not built in it: every factory and stand-in is
  * handed the look's scene theme, so the 3D scene is the same in both page themes (spec D11, owner
- * decision O5).
+ * decision O5). With L9.7 on, the panel hands in a look whose scene theme follows the page (panel.ts).
  */
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   const theme: Theme = look.sceneTheme;

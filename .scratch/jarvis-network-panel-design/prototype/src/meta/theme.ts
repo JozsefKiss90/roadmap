@@ -51,8 +51,6 @@ const PAGE_ROLES: Record<string, PaletteName> = {
   'fb-plate': 'metaFallbackPlate', 'fb-plate-alt': 'metaFallbackPlateAlt', 'fb-line': 'metaFallbackLine', 'fb-tool': 'metaFallbackTool', 'fb-need': 'metaFallbackNeed',
 };
 
-const ROLES: Record<string, PaletteName> = { ...PAGE_ROLES, ...HUD_ROLES };
-
 /**
  * L8.8, the panel header (ruling R4: colours only, structure unchanged). In the dark page theme, the
  * direction frame's, it is the HUD's ice glass with a hud.edge line under it and the HUD's text.
@@ -109,7 +107,15 @@ export function hudNumbers(): Record<string, string> {
   return out;
 }
 
-const block = (theme: Theme) => Object.entries({ ...ROLES, ...HEADER_ROLES[theme] }).map(([role, key]) => `--${role}:${PALETTE[theme][key]};`).join('');
+/**
+ * One theme's roles as custom properties. The HUD's roles are painted from `hud`: at the page's root they
+ * keep the dark values whatever the page theme (the HUD over the scene was only ever dark, and the page
+ * reads one of them, the header dot's glow); the light HUD values apply over a light scene only (L9.7).
+ */
+const block = (theme: Theme, hud: Theme = theme) => [
+  ...Object.entries({ ...PAGE_ROLES, ...HEADER_ROLES[theme] }).map(([role, key]) => `--${role}:${PALETTE[theme][key]};`),
+  ...Object.entries(HUD_ROLES).map(([role, key]) => `--${role}:${PALETTE[hud][key]};`),
+].join('');
 const numbers = () => Object.entries(hudNumbers()).map(([name, value]) => `--${name}:${value};`).join('');
 
 /** L8.8's numbers in a page theme, as custom properties: `--rh-rim-alpha:45%` in the dark one. */
@@ -124,10 +130,13 @@ export function headerNumbers(theme: Theme): Record<string, string> {
 const header = (theme: Theme) => Object.entries(headerNumbers(theme)).map(([name, value]) => `--${name}:${value};`).join('');
 
 /**
- * The style sheet text: one block per page theme, and the HUD (`.hud`, `.g-labels`) in the dark one.
+ * The style sheet text: one block per page theme, and the HUD (`.hud`, `.g-labels`) in the dark one,
+ * unless the scene under it is light (L9.7, `[data-scene=light]` on the stage): then in the light one.
  * layout/build.mjs scopes the two blocks to the centre region by their exact selectors (scopePalette).
  */
 export function paletteCss(): string {
-  return `[data-theme=light]{color-scheme:light;${block('light')}${header('light')}--glow-k:11%;--scan-k:3.5%}\n`
-    + `[data-theme=dark],.hud,.g-labels{color-scheme:dark;${block('dark')}${header('dark')}--glow-k:17%;--scan-k:2.5%;${numbers()}}`;
+  return `[data-theme=light]{color-scheme:light;${block('light', 'dark')}${header('light')}--glow-k:11%;--scan-k:3.5%}\n`
+    + `[data-theme=dark],.hud,.g-labels{color-scheme:dark;${block('dark')}${header('dark')}--glow-k:17%;--scan-k:2.5%;${numbers()}}\n`
+    // L9.7 light-scene: over a light scene the HUD is light glass too (the panel's stage carries data-scene)
+    + `[data-scene=light] .hud,[data-scene=light] .g-labels{color-scheme:light;${block('light')}${header('light')}--glow-k:11%;--scan-k:3.5%;${numbers()}}`;
 }

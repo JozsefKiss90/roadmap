@@ -16,11 +16,12 @@
  * Used by the meta prototype's composer (src/meta/effects.ts) and the asset preview page
  * (src/asset-pages/AssetPage.tsx). No React, no DOM.
  */
-import { BloomEffect } from 'postprocessing';
+import { BlendFunction, BloomEffect } from 'postprocessing';
 import bloomLook from '../../look/assets/l9-selective-bloom.ts';
 import { valueOf } from '../../look/param.ts';
 import * as THREE from 'three';
-import type { SharedLook } from '../../contract.ts';
+import type { SharedLook, Theme } from '../../contract.ts';
+import { isSceneMultiply } from '../../look/blend.ts';
 
 /** What the last bloom source pass drew: measured, for the test hooks. */
 export interface BloomSourceReport {
@@ -32,6 +33,29 @@ export interface BloomSourceReport {
   passes: number;
 }
 
+/**
+ * L9.7 light-scene: paper cannot be lit further, so on it the bloom tints instead of adding light. The
+ * blurred glow keeps its hue (scaled by its largest channel) and multiplies the image toward it, by a
+ * share that grows with the glow's strength and stops at LIGHT_MAX: a glow reads as its colour bleeding
+ * into the paper around the lit part. The light palette's lit colours are deeper, so the threshold drops
+ * to LIGHT_THRESHOLD; a sprite that multiplies the paper would leave nothing on the source's black, so
+ * in the source pass it is drawn additively, as on the void.
+ */
+const LIGHT_STRENGTH = 0.32, LIGHT_MAX = 0.5, LIGHT_THRESHOLD = 0.12;
+const LIGHT_SHADER = `#ifdef FRAMEBUFFER_PRECISION_HIGH
+uniform mediump sampler2D map;
+#else
+uniform lowp sampler2D map;
+#endif
+uniform float intensity;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 glow = texture2D(map, uv).rgb * intensity;
+  float peak = max(glow.r, max(glow.g, glow.b));
+  vec3 hue = glow / max(peak, 1e-4);
+  float share = clamp(peak * ${LIGHT_STRENGTH.toFixed(3)}, 0.0, ${LIGHT_MAX.toFixed(3)});
+  outputColor = vec4(mix(vec3(1.0), hue, share), 1.0);
+}`;
+
 export class LayerBloomEffect extends BloomEffect {
   readonly layer: number;
   readonly source: THREE.WebGLRenderTarget;
@@ -40,6 +64,10 @@ export class LayerBloomEffect extends BloomEffect {
   private readonly camera: THREE.Camera;
   private readonly clear = new THREE.Color();
   private readonly scale: number;
+  private darkShader: string | null = null;
+  private darkThreshold = 0;
+  /** The scene theme the bloom is drawn for (L9.7). */
+  theme: Theme = 'dark';
 
   /** The bloom's numbers are the redesign's (spec D13), from src/look/assets/l9-selective-bloom.ts. look.bloom keeps v1's. */
   constructor(scene: THREE.Scene, camera: THREE.Camera, look: SharedLook, { scale = valueOf(bloomLook.params.sourceScale) }: { scale?: number } = {}) {
@@ -58,6 +86,17 @@ export class LayerBloomEffect extends BloomEffect {
     this.scale = scale;
     this.source = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, type: THREE.HalfFloatType });
     this.source.texture.name = 'Bloom.Layer';
+  }
+
+  /** L9.7: screen the glow onto the void, or multiply the paper toward it. */
+  setSceneTheme(theme: Theme): void {
+    if (theme === this.theme) return;
+    this.darkShader ??= this.getFragmentShader();
+    if (this.theme === 'dark') this.darkThreshold = this.luminanceMaterial.threshold;
+    this.luminanceMaterial.threshold = theme === 'light' ? LIGHT_THRESHOLD : this.darkThreshold;
+    this.theme = theme;
+    this.setFragmentShader(theme === 'light' ? LIGHT_SHADER : this.darkShader);
+    this.blendMode.blendFunction = theme === 'light' ? BlendFunction.MULTIPLY : BlendFunction.SCREEN;
   }
 
   /** The bloom's settings as drawn now (numbers only), for the test hook. */
@@ -86,9 +125,16 @@ export class LayerBloomEffect extends BloomEffect {
     renderer.setRenderTarget(this.source);
     renderer.setClearColor(0, 0);
     renderer.clear(true, true, false);
-    const partial = this.members().map((o) => o.userData.bloomSource).filter((f): f is (on: boolean) => void => typeof f === 'function');
+    const members = this.members();
+    const partial = members.map((o) => o.userData.bloomSource).filter((f): f is (on: boolean) => void => typeof f === 'function');
+    // L9.7: a multiply sprite draws additively into the source (its glow), multiplied in the main image
+    const multiplied = this.theme === 'light'
+      ? members.flatMap((o) => [(o as THREE.Mesh).material].flat()).filter((m): m is THREE.Material => !!m && isSceneMultiply(m))
+      : [];
     partial.forEach((f) => f(true));
+    multiplied.forEach((m) => (m.blending = THREE.AdditiveBlending));
     renderer.render(scene, camera);
+    multiplied.forEach((m) => (m.blending = THREE.CustomBlending));
     partial.forEach((f) => f(false));
     this.report.mask = camera.layers.mask;
     this.report.calls = renderer.info.render.calls;

@@ -11,7 +11,7 @@ import { look } from '../../look/index.ts';
 import own from '../../look/assets/l3-galaxy-centre.ts';
 import { PALETTE } from '../../look/palette.ts';
 import { createGalaxyCentre, MOUNT_NAME } from './factory.ts';
-import { orbitalBlocks, orbitArcs, reticleSegments, sphereParticles } from './sphere.ts';
+import { orbitalBlocks, orbitArcs, sphereParticles } from './sphere.ts';
 
 const P = own.params;
 const R = P.radius.value;
@@ -64,20 +64,7 @@ test('L3.4 sphere maths: the blocks share three broken orbits, inside their band
   assert.ok(Math.abs(covered / (Math.PI * 2) - 0.6) < 1e-9, 'the arcs cover 1 − gap of the turn');
 });
 
-test('L3.4 sphere maths: the reticle is a closed chamfered octagon and a centre ×', () => {
-  const segs = reticleSegments(1, 0.17, 0.1);
-  assert.equal(segs.length, 10);
-  for (let i = 0; i < 8; i += 1) {
-    const s = segs[i]!, next = segs[(i + 1) % 8]!;
-    assert.deepEqual([s[2], s[3]], [next[0], next[1]], `edge ${i} meets edge ${(i + 1) % 8}`);
-    for (const v of s) assert.ok(Math.abs(v) <= 0.5 + 1e-12);
-  }
-  const bevels = segs.slice(0, 8).filter((s) => Math.abs(s[2] - s[0]) > 1e-9 && Math.abs(s[3] - s[1]) > 1e-9);
-  assert.equal(bevels.length, 4, 'four bevelled corners');
-  assert.deepEqual(segs[8], [-0.05, -0.05, 0.05, 0.05]);
-});
-
-test('L3.4: four draws: one points object (shell, halo, inner specks), one instanced mesh of blocks and one reticle ink (core and halo), in the brief\'s colours, additive, writing no depth', () => {
+test('L3.4: two draws: one points object (shell, halo, inner specks) and one instanced mesh of blocks, in the brief\'s colours, additive, writing no depth; no reticle (removed by the owner, 2026-12-07)', () => {
   const handle = build();
   const points = byName(handle.group, 'galaxy-centre:particles') as THREE.Points;
   const blocks = byName(handle.group, 'galaxy-centre:blocks') as THREE.InstancedMesh;
@@ -85,7 +72,7 @@ test('L3.4: four draws: one points object (shell, halo, inner specks), one insta
   assert.equal(points.geometry.getAttribute('position').count, P.shell.count.value + P.halo.count.value + P.inner.count.value);
   const drawables: THREE.Object3D[] = [];
   handle.group.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints) drawables.push(o); });
-  assert.equal(drawables.length, 4, drawables.map((o) => o.name).join(', '));
+  assert.equal(drawables.length, 2, drawables.map((o) => o.name).join(', '));
   assert.equal(blocks.count, P.blocks.count.value);
   for (const o of [points, blocks]) {
     const m = o.material as THREE.Material;
@@ -97,19 +84,15 @@ test('L3.4: four draws: one points object (shell, halo, inner specks), one insta
   assert.equal(hex(u.uHot!.value), PALETTE.dark.sphereHot);
   assert.deepEqual([PALETTE.dark.sphereTeal, PALETTE.dark.sphereAqua], ['#1CE8B5', '#00F0FF'], 'the brief\'s two colours');
   assert.equal(hex((blocks.material as THREE.MeshBasicMaterial).color), PALETTE.dark.sphereTeal);
-  const reticle = byName(handle.group, 'galaxy-centre:reticle');
-  const lines: THREE.Object3D[] = [];
-  reticle.traverse((o) => { if ((o as THREE.Mesh).isMesh) lines.push(o); });
-  assert.equal(lines.length, 2, 'the ink\'s core and halo');
+  assert.equal(handle.group.getObjectByName('galaxy-centre:reticle'), undefined);
   handle.dispose();
 });
 
-test('L3.4: the particles bloom; the blocks and the reticle stay crisp', () => {
+test('L3.4: the particles bloom; the blocks stay crisp', () => {
   const handle = build();
   const blooms = (name: string) => byName(handle.group, name).layers.isEnabled(look.layers.bloom);
   assert.ok(blooms('galaxy-centre:particles'));
   assert.ok(!blooms('galaxy-centre:blocks'));
-  byName(handle.group, 'galaxy-centre:reticle').traverse((o) => assert.equal(o.layers.isEnabled(look.layers.bloom), false, o.name));
   handle.dispose();
 });
 
@@ -146,17 +129,15 @@ test('L3.4: under reduced motion nothing moves; with motion the shell spins, the
   handle.dispose();
 });
 
-test('L3.4: the low tier hides the halo particles and the reticle\'s halo (three draws, as v2); the pulse and the switches are the brief\'s props', () => {
+test('L3.4: the low tier hides the halo particles; the pulse and the blocks switch are the brief\'s props', () => {
   const handle = build();
-  const halo = byName(handle.group, 'galaxy-centre:reticle:0:halo') ?? byName(handle.group, 'galaxy-centre:reticle').children.find((o) => o.userData.pass === 'halo')!;
   const u = ((byName(handle.group, 'galaxy-centre:particles') as THREE.Points).material as THREE.ShaderMaterial).uniforms;
   handle.update(1 / 60, { reduced: true, tier: 'low' });
-  assert.deepEqual([halo.visible, u.uHaloOn!.value], [false, 0]);
+  assert.equal(u.uHaloOn!.value, 0);
   handle.update(1 / 60, { reduced: true, tier: 'high' });
-  assert.deepEqual([halo.visible, u.uHaloOn!.value], [true, 1]);
+  assert.equal(u.uHaloOn!.value, 1);
   handle.dispose();
-  const bare = build({ showReticle: false, showBlocks: false, pulse: 1 });
-  assert.equal(byName(bare.group, 'galaxy-centre:reticle').visible, false);
+  const bare = build({ showBlocks: false, pulse: 1 });
   assert.equal(byName(bare.group, 'galaxy-centre:blocks').visible, false);
   const pu = ((byName(bare.group, 'galaxy-centre:particles') as THREE.Points).material as THREE.ShaderMaterial).uniforms;
   assert.equal(pu.uPulse!.value, 1);

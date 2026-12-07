@@ -58,8 +58,8 @@ function survey() {
   const header = q('.rh'), hcs = getComputedStyle(header);
   return {
     chips,
-    frames: { chip: before(q('.g-label[data-focus]')), notes: before(q('.g-label[data-wedge="notes"]')), lbl: before(q('.g-ctl .lbl')), seg: before(q('.g-ctl .lbl + .seg')),
-      legendKey: before(q('.g-ctl .seg:not(.lbl + .seg)')), reset: before(q('.g-ctl .btn')), card: before(q('.g-hover')), legend: before(q('.g-legend')) },
+    frames: { chip: before(q('.g-label[data-focus]')), notes: before(q('.g-label[data-wedge="notes"]')), seg: before(q('.g-ctl [data-key="cat"]').parentElement),
+      titlesKey: before(q('.g-ctl [data-key="titles"]').parentElement), legendKey: before(q('.g-ctl [data-key="legend"]').parentElement), reset: before(q('.g-ctl .btn')), card: before(q('.g-hover')), legend: before(q('.g-legend')) },
     hot: { chip: parse(getComputedStyle(q('.g-label[data-focus]'), '::after').borderTopColor), reset: parse(getComputedStyle(q('.g-ctl .btn'), '::after').borderTopColor) },
     caption: { fill: parse(getComputedStyle(q('.g-word .cap span')).backgroundColor), rim: parse(getComputedStyle(q('.g-word .cap span')).borderTopColor) },
     word: { face: wcs.fontFamily, shadow: wcs.textShadow, spacing: parseFloat(wcs.letterSpacing), size: parseFloat(wcs.fontSize), weight: Number(wcs.fontWeight), colour: parse(wcs.color), text: word.textContent },
@@ -113,15 +113,16 @@ export default async function hud39({ visit, verdict, frame }) {
 
     // ---------- 3. frames ----------
     const f = d.frames;
-    const ice = { chip: f.chip, 'controls label': f.lbl, 'controls group': f.seg, 'Legend key': f.legendKey, Reset: f.reset, card: f.card, legend: f.legend };
+    // L8.5 v4 (the owner, 2026-12-07): no Catalogued label; the Dim/Hide toggle and Titles are keys like Legend
+    const ice = { chip: f.chip, 'Dim/Hide key': f.seg, 'Titles key': f.titlesKey, 'Legend key': f.legendKey, Reset: f.reset, card: f.card, legend: f.legend };
     const badRim = Object.entries(ice).filter(([, x]) => !(near(x.rim, role('hud.edge')) && Math.abs(x.rim.a - RIM) < 0.011 && x.rimPx === 1)).map(([k, x]) => `${k} ${JSON.stringify(x.rim)}`);
     verdict(badRim.length === 0 && near(d.caption.rim, role('hud.edge')) && Math.abs(d.caption.rim.a - RIM) < 0.011,
       `${label}: chips, keys, card, legend and caption have a 1 px hud.edge rim at ${RIM * 100} %${badRim.length ? `: ${badRim.join('; ')}` : ''}`);
     const badGlass = Object.entries(ice).filter(([, x]) => !(near(x.fill, role('hud.glass')) && x.fill.a >= 0.78 - 1e-3 && x.fill.a <= 0.92 + 1e-3 && x.ownFill === 0 && x.ownClip === 'none')).map(([k, x]) => `${k} ${JSON.stringify(x.fill)}`);
     verdict(badGlass.length === 0 && near(d.caption.fill, role('hud.glass')),
       `${label}: every frame's glass is hud.glass inside 0.78 to 0.92 (chip ${f.chip.fill.a.toFixed(2)}, keys ${f.seg.fill.a.toFixed(2)}, card ${f.card.fill.a.toFixed(2)}, legend ${f.legend.fill.a.toFixed(2)}), drawn by ::before, no element clipped itself${badGlass.length ? `: ${badGlass.join('; ')}` : ''}`);
-    const cut = [f.chip, f.seg, f.legendKey, f.reset, f.card, f.legend];
-    verdict(cut.every((x) => x.cut === 6 && /^polygon/.test(x.clip)) && [f.chip, f.lbl, f.seg, f.legendKey, f.reset, f.card, f.legend].every((x) => x.arm === 0),
+    const cut = [f.chip, f.seg, f.titlesKey, f.legendKey, f.reset, f.card, f.legend];
+    verdict(cut.every((x) => x.cut === 6 && /^polygon/.test(x.clip)) && cut.every((x) => x.arm === 0),
       `${label}: chips, keys, card and legend are chamfered (a ${f.chip.cut} px clipped corner) with no bracket arm`);
     verdict(/inset/.test(f.chip.shadow) && / 2px 0px 0px/.test(` ${f.chip.shadow.replace(/^.*?\)\s*/, '')}`) && near(parse(f.chip.shadow), role('hud.edge')),
       `${label}: a tier chip has the 2 px inset left edge in hud.edge (${f.chip.shadow})`);

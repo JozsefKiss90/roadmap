@@ -232,9 +232,9 @@ test('no family but the semantic ones draws with a status colour: cyan, the atte
 
 // ───────────────────────────── which family each entry is filed under ─────────────────────────────
 
-test('ASSET_FAMILIES lists the registry\'s 42 entries exactly, and every code a family names is one of them', () => {
+test('ASSET_FAMILIES lists the registry\'s 43 entries exactly, and every code a family names is one of them', () => {
   const codes = REGISTRY.map((record) => record.code);
-  assert.equal(codes.length, 42); // 47 less L0.2, L0.3, L1.2 and L7.3 (spec revision 3, D2) and L3.3 (the owner, 2026-12-07)
+  assert.equal(codes.length, 44); // 49 (L9.6 and L9.7 added by the owner's request, 2026-12-07) less L0.2, L0.3, L1.2 and L7.3 (spec revision 3, D2) and L3.3 (the owner, 2026-12-07)
   assert.deepEqual(Object.keys(ASSET_FAMILIES).sort(), [...codes].sort());
   for (const family of families) for (const code of family.assets) assert.ok(codes.includes(code), `${family.id} names ${code}`);
   for (const [code, { family, also }] of Object.entries(ASSET_FAMILIES)) {

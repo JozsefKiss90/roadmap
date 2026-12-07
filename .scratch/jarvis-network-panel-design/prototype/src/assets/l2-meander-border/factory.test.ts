@@ -1,6 +1,6 @@
 /**
  * L2.2 spokes, the drawn colours (the owner's recolour, 2026-12-07): read back from the instanced
- * tiles. Plain tiles are spoke.base, every fifth spoke.hot, in both page themes. v5 (the owner's request
+ * tiles. Plain tiles are spoke.base, the band crossings spoke.hot (v5), in both page themes. v5 (the owner's request
  * of 2026-12-07): glass-like and slightly transparent, with a slight glow like the lit dial's.
  */
 import { test } from 'node:test';
@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { look, PALETTE } from '../../look/index.ts';
 import own from '../../look/assets/l2-meander-border.ts';
 import { createMeanderBorder } from './factory.ts';
+import { spokeTiles } from './spokes.ts';
 
 const hexAt = (mesh: THREE.InstancedMesh, i: number) => {
   const c = new THREE.Color();
@@ -16,13 +17,15 @@ const hexAt = (mesh: THREE.InstancedMesh, i: number) => {
   return `#${c.getHexString().toUpperCase()}`;
 };
 
-test('the spoke tiles are spoke.base, every fifth spoke.hot, in both themes', () => {
+test('the spoke tiles are spoke.base, the band crossings spoke.hot, in both themes', () => {
+  const tiles = spokeTiles([0.4]);
+  const firstHot = tiles.findIndex((t) => t.hot);
   for (const theme of ['dark', 'light'] as const) {
     const handle = createMeanderBorder({ theme, wedges: [{ id: 'T0', a0: 0.4 }] }, look);
     const mesh = handle.group.children[0] as THREE.InstancedMesh;
-    assert.equal(hexAt(mesh, 0), PALETTE.dark.spokeHot, `${theme}: the first tile is hot`);
-    assert.equal(hexAt(mesh, 1), PALETTE.dark.spokeBase, `${theme}: the second is plain`);
-    assert.equal(hexAt(mesh, 5), PALETTE[theme].spokeHot.toUpperCase());
+    assert.equal(mesh.count, tiles.length);
+    assert.equal(hexAt(mesh, 0), PALETTE[theme].spokeBase.toUpperCase(), `${theme}: the first tile, by the sphere, is plain`);
+    assert.equal(hexAt(mesh, firstHot), PALETTE[theme].spokeHot.toUpperCase(), `${theme}: the first band crossing is hot`);
     handle.dispose();
   }
 });

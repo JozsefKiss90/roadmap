@@ -28,13 +28,13 @@ const litIndices = (group: THREE.Group) => {
   return { lit, off };
 };
 
-test('lit blocks are dial.lit, unlit dial.off, in both themes', () => {
+test('lit blocks are dial.lit, unlit dial.off, in each theme\'s palette (the light one for L9.7)', () => {
   for (const theme of ['dark', 'light'] as const) {
     const handle = make(theme);
     const mesh = blocksOf(handle.group), { lit, off } = litIndices(handle.group);
     assert.ok(lit.length > 0 && off.length > 0);
-    assert.equal(hexAt(mesh, lit[0]!), PALETTE.dark.dialLit, theme);
-    assert.equal(hexAt(mesh, off[0]!), PALETTE.dark.dialOff, theme);
+    assert.equal(hexAt(mesh, lit[0]!), PALETTE[theme].dialLit, theme);
+    assert.equal(hexAt(mesh, off[0]!), PALETTE[theme].dialOff, theme);
     handle.dispose();
   }
 });
