@@ -309,11 +309,14 @@ try {
       return { violations: h.centreViolations(), misses, mount: h.mount(), covering, centreTargets: h.pickTargets().filter((t) => t.code === 'L3.4').length };
     });
   });
-  // spec revision 3, D8 and ruling R3 (approved 2026-12-07): the centre holds the L3.4 step pyramid and the L3.3 pixel circle, nothing else
-  const CENTRE_DRAWN = ['L3.3', 'L3.4'];
+  // spec revision 3, D8 and ruling R3 (approved 2026-12-07): the centre held L3.4 and the L3.3 pixel circle; since the
+  // owner removed L3.3 (2026-12-07, "keep only the sphere") it holds L3.4 alone, nothing else. L3.4 draws there when it is drawn for real: v2's step pyramid was; v3's particle sphere (the owner's request of
+  // 2026-12-07) is in review, so the shipped page draws its stand-in, the mount point alone, until the owner approves it.
+  const CENTRE_DRAWN = ['L3.4'];
   const intruders = centre.violations.filter((v) => !CENTRE_DRAWN.includes(v.code));
-  verdict(clean(cen) && intruders.length === 0 && centre.violations.some((v) => v.code === 'L3.4'),
-    `only the centre's own pyramid and pixel circle draw inside the reserved centre (${centre.violations.map((v) => `${v.code} ${v.vertices}`).join(', ') || 'none'})${intruders.length ? `; intruders: ${JSON.stringify(intruders)}` : ''}`);
+  const centreReal = expectedMode('L3.4') === 'real';
+  verdict(clean(cen) && intruders.length === 0 && centre.violations.some((v) => v.code === 'L3.4') === centreReal,
+    `only the centre's own L3.4 (${centreReal ? 'drawn for real' : 'its stand-in, drawing nothing'}) draws inside the reserved centre, nothing else (${centre.violations.map((v) => `${v.code} ${v.vertices}`).join(', ') || 'none'})${intruders.length ? `; intruders: ${JSON.stringify(intruders)}` : ''}`);
   verdict(centre.misses.length === 0 && centre.centreTargets === 0, `nothing picks inside the reserved centre${centre.misses.length ? `: ${centre.misses.join(', ')}` : ''}`);
   verdict(centre.covering.length === 0, `no label or tag covers the centre${centre.covering.length ? `: ${centre.covering.join(', ')}` : ''}`);
   verdict(centre.mount.exists && centre.mount.children === 0 && Math.abs(centre.mount.reservedRadius - 0.7) < 1e-9 && centre.mount.world.every((v) => Math.abs(v) < 1e-9) && centre.mount.code === 'L3.4',
@@ -323,8 +326,8 @@ try {
   console.log('Placement');
   const measure = () => window.metaPanel && (() => {
     const h = window.metaPanel;
-    const plane = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1'].map((c) => [c, h.heights(c).max]));
-    const floor = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3'].map((c) => [c, h.heights(c).min]));
+    const plane = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L4.1'].map((c) => [c, h.heights(c).max]));
+    const floor = Object.fromEntries(['L2.1', 'L2.2', 'L2.3', 'L3.1'].map((c) => [c, h.heights(c).min]));
     const gemFloor = h.heights('L4.1').min;
     const tiles = [...h.elements('L4.1'), ...h.elements('L2.3')].map((e) => e.at[1]);
     const f = h.free();

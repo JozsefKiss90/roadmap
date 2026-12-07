@@ -287,6 +287,8 @@ const D6_VALUES: Record<string, string> = {
   'bracket.violet': '#C455FF', 'need.vivid': '#3DB4FF',
   // recolour 2 (the owner's second request, 2026-12-07): the brackets in the lit dial's violet; the unlit crystals deeper and more saturated
   'crystal.edgeUnlitVivid': '#6234E6', 'crystal.interiorUnlit': '#0A0318', 'crystal.tintUnlit': '#3C14A8',
+  // the centre sphere (L3.4 v3, the owner's request of 2026-12-07): the brief's cyan-teal and electric aqua, and white
+  'sphere.teal': '#1CE8B5', 'sphere.aqua': '#00F0FF', 'sphere.hot': '#FFFFFF',
 };
 
 test('every D6 role exists in both themes with the direction frame\'s value, the same in both themes', () => {

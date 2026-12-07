@@ -1,17 +1,17 @@
 /**
  * AC-G1, inventory (redesign spec D1), with AC-2 of spec revision 3 (D2): the registry has the
  * baseline's codes, ids, names, layers and drawnBy, in the same order, less exactly the four the
- * owner removed (L0.2, L0.3, L1.2, L7.3): 43 entries. Both built pages' assets() agree with it.
+ * owner removed (L0.2, L0.3, L1.2, L7.3 in spec revision 3; L3.3 on 2026-12-07): 42 entries. Both built pages' assets() agree with it.
  * Versions and statuses are free to change: every restyled asset gets a new version and goes to 'in review'.
  */
 import { REGISTRY, REMOVED } from '../../src/registry.ts';
 
-export const title = 'AC-G1 / AC-2 inventory: the registry keeps its identities, less the four removed (43)';
+export const title = 'AC-G1 / AC-2 inventory: the registry keeps its identities, less the five removed (42)';
 
-const COUNT = 43;
+const COUNT = 42;
 const BASELINE_COUNT = 47;
-/** The removals of spec revision 3 (D2), held here as the spec names them. */
-const REMOVED_NOW = ['L0.2', 'L0.3', 'L1.2', 'L7.3'];
+/** The removals of spec revision 3 (D2), and L3.3 centre-boundary (the owner, 2026-12-07: "keep only the sphere"). */
+const REMOVED_NOW = ['L0.2', 'L0.3', 'L1.2', 'L3.3', 'L7.3'];
 const FIELDS = ['code', 'id', 'name', 'layer', 'drawnBy'];
 const identity = (/** @type {unknown[]} */ row) => row.slice(0, FIELDS.length).join(' | ');
 

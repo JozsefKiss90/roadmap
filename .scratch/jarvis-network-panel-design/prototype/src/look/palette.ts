@@ -321,6 +321,11 @@ const dark = {
   crystalEdgeUnlitVivid: '#6234E6',
   crystalInteriorUnlit: '#0A0318',
   crystalTintUnlit: '#3C14A8',
+  // ── The centre sphere (L3.4 v3, the owner's request of 2026-12-07), D6 roles of the same heading ──
+  // Cyan-teal and electric aqua particles that add up to white where they crowd (the rim).
+  sphereTeal: '#1CE8B5',
+  sphereAqua: '#00F0FF',
+  sphereHot: '#FFFFFF',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -546,6 +551,11 @@ const light: Record<keyof typeof dark, string> = {
   crystalEdgeUnlitVivid: '#6234E6',
   crystalInteriorUnlit: '#0A0318',
   crystalTintUnlit: '#3C14A8',
+  // ── The centre sphere (L3.4 v3, the owner's request of 2026-12-07), D6 roles of the same heading ──
+  // Cyan-teal and electric aqua particles that add up to white where they crowd (the rim).
+  sphereTeal: '#1CE8B5',
+  sphereAqua: '#00F0FF',
+  sphereHot: '#FFFFFF',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -568,6 +578,7 @@ export const DIRECTION_NAMES = [
   'barOff', 'needWire', 'hudIceGlass', 'hudIceEdge', 'hudIceNeon', 'hudIceText', 'hudIceMute',
   'spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'dialEdge', 'dialLift', 'bracketViolet', 'needVivid',
   'crystalEdgeUnlitVivid', 'crystalInteriorUnlit', 'crystalTintUnlit',
+  'sphereTeal', 'sphereAqua', 'sphereHot',
 ] as const satisfies readonly PaletteName[];
 
 /** Every D6 role by its dotted name, and the palette key that holds it. */
@@ -583,6 +594,7 @@ export const D6_ROLES: Readonly<Record<string, PaletteName>> = Object.freeze({
   'spoke.base': 'spokeBase', 'spoke.hot': 'spokeHot', 'dial.lit': 'dialLit', 'dial.off': 'dialOff', 'dial.edge': 'dialEdge', 'dial.lift': 'dialLift',
   'bracket.violet': 'bracketViolet', 'need.vivid': 'needVivid',
   'crystal.edgeUnlitVivid': 'crystalEdgeUnlitVivid', 'crystal.interiorUnlit': 'crystalInteriorUnlit', 'crystal.tintUnlit': 'crystalTintUnlit',
+  'sphere.teal': 'sphereTeal', 'sphere.aqua': 'sphereAqua', 'sphere.hot': 'sphereHot',
   'tier.amber': 'tierGoldEdge',
 });
 

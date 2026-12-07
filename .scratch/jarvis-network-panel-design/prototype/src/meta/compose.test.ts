@@ -57,7 +57,7 @@ test('the composition list names every 3D asset of the spec exactly once, and no
   const listed = COMPOSITION.map((entry) => entry.code);
   assert.equal(new Set(listed).size, listed.length, 'no code twice');
   assert.deepEqual([...listed].sort(), REGISTRY.filter((r) => r.drawnBy === 'three').map((r) => r.code).sort());
-  assert.equal(listed.length, 30); // 35 less L1.1 disc-dust (2026-12-04) and L0.2, L0.3, L1.2, L7.3 (2026-12-06, spec revision 3 D2), removed by the owner
+  assert.equal(listed.length, 29); // 35 less L1.1 disc-dust (2026-12-04), L0.2, L0.3, L1.2, L7.3 (2026-12-06, spec revision 3 D2) and L3.3 (2026-12-07), removed by the owner
 });
 
 const ctx = metaContext(mock as unknown as MetaData);
@@ -68,7 +68,7 @@ const expectedMode = (entry: (typeof COMPOSITION)[number]) =>
 
 test('composed as the registry says, each 3D asset honours the contract: a labelled grey stand-in until approved, its real factory once approved', () => {
   const parts = composeScene(ctx, look, { theme: 'dark' });
-  assert.equal(parts.length, 30);
+  assert.equal(parts.length, 29); // L3.3 removed by the owner, 2026-12-07
   assert.ok(parts.some((p) => p.mode === 'stand-in') || parts.every((p) => p.mode === 'real'));
   for (const part of parts) {
     assert.deepEqual(checkHandle(part.handle), [], part.record.code);
@@ -122,14 +122,16 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   return out;
 }
 
-test('nothing but the Galaxy Centre\'s step pyramid is drawn inside the reserved centre (spec rev. 3 D8, ruling R3, approved 2026-12-07), and its mount point stays empty', () => {
-  const parts = composeScene(ctx, look, { theme: 'dark' });
+// L3.4 v3, the particle sphere (the owner's request of 2026-12-07), is in review: the shipped composition
+// draws its stand-in (the mount point alone) and the test build draws it for real. Both are checked.
+for (const approve of [['L3.4'], []]) test(`nothing but the Galaxy Centre (L3.4 ${approve.length ? 'drawn for real, the particle sphere' : 'as shipped, its stand-in'}) is drawn inside the reserved centre, and its mount point stays empty`, () => {
+  const parts = composeScene(ctx, look, { theme: 'dark', approve });
   const nodes = ctx.sceneNodes('mock', 'dim', '');
   for (const part of parts) {
     part.handle.update(1 / 60, { reduced: true, tier: 'high', nodes, focus: 'tool:autoresearch', hover: 'T3' });
     if (part.background) continue;
     const inside = vertices(part.handle.group).filter((v) => Math.hypot(v.x, v.z) < CENTRE_RADIUS_WORLD - 1e-4);
-    if (part.record.code === 'L3.4') { assert.ok(inside.length > 0, 'the step pyramid sits in the centre'); continue; }
+    if (part.record.code === 'L3.4') { assert.ok(approve.length ? inside.length > 0 : inside.length === 0, `L3.4 draws ${inside.length} vertices in the centre`); continue; }
     assert.equal(inside.length, 0, `${part.record.code} draws ${inside.length} vertices inside the centre`);
   }
   const centre = parts.find((part) => part.record.code === 'L3.4')!;
@@ -143,7 +145,7 @@ test('nothing but the Galaxy Centre\'s step pyramid is drawn inside the reserved
 
 test('plane-policy stand-ins (plates, borders, sigils, rings, cartouches) sit on y = 0', () => {
   // every asset is approved now, so the stand-ins are built directly from the composition list
-  for (const code of ['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L3.3', 'L4.1']) {
+  for (const code of ['L2.1', 'L2.2', 'L2.3', 'L3.1', 'L4.1']) {
     const entry = COMPOSITION.find((e) => e.code === code)!;
     const handle = entry.standIn(ctx, look, 'dark', code);
     handle.update(1 / 60, { reduced: true, tier: 'high', nodes: ctx.sceneNodes('mock', 'dim', '') });

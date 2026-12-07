@@ -14,14 +14,14 @@ function specAssets(): { code: string; name: string }[] {
   return specRows().filter((row) => !row.removed);
 }
 
-test('the spec lists 48 assets, L0.1 to L9.5; the owner removed five (L1.1; L0.2, L0.3, L1.2 and L7.3 in spec revision 3, D2), leaving 43', () => {
+test('the spec lists 48 assets, L0.1 to L9.5; the owner removed six (L1.1; L0.2, L0.3, L1.2 and L7.3 in spec revision 3, D2; L3.3 on 2026-12-07), leaving 42', () => {
   const rows = specRows();
   assert.equal(rows.length, 48);
   assert.equal(rows[0]!.code, 'L0.1');
   assert.equal(rows.at(-1)!.code, 'L9.5');
-  assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L0.2', 'L0.3', 'L1.1', 'L1.2', 'L7.3']);
-  assert.equal(specAssets().length, 43);
-  assert.equal(REGISTRY.length, 43);
+  assert.deepEqual(rows.filter((row) => row.removed).map((row) => row.code), ['L0.2', 'L0.3', 'L1.1', 'L1.2', 'L3.3', 'L7.3']);
+  assert.equal(specAssets().length, 42);
+  assert.equal(REGISTRY.length, 42);
 });
 
 test('a removed asset does not resolve, and REMOVED lists exactly the rows the spec marks removed', () => {
@@ -50,7 +50,8 @@ test('an unknown asset id does not resolve', () => {
  */
 const APPROVED_2026_12_07: Record<string, string> = {
   'L0.1': 'v3', 'L0.4': 'v3', 'L1.3': 'v3', 'L1.4': 'v5', 'L2.1': 'v5', 'L2.2': 'v3', 'L2.3': 'v4', 'L2.4': 'v3', 'L2.5': 'v2',
-  'L3.1': 'v3', 'L3.2': 'v3', 'L3.3': 'v3', 'L3.4': 'v2', 'L4.1': 'v4', 'L4.2': 'v2', 'L5.1': 'v4', 'L5.2': 'v3', 'L5.3': 'v4',
+  'L3.1': 'v3', 'L3.2': 'v3', 'L3.4': 'v2', // L3.3 (v3) removed by the owner, 2026-12-07
+  'L4.1': 'v4', 'L4.2': 'v2', 'L5.1': 'v4', 'L5.2': 'v3', 'L5.3': 'v4',
   'L5.4': 'v5', 'L5.5': 'v3', 'L6.1': 'v4', 'L6.2': 'v4', 'L6.3': 'v4', 'L6.4': 'v4', 'L6.5': 'v3', 'L6.6': 'v3', 'L6.7': 'v3',
   'L6.8': 'v3', 'L7.1': 'v2', 'L7.2': 'v2', 'L8.1': 'v2', 'L8.2': 'v2', 'L8.3': 'v3', 'L8.4': 'v3', 'L8.5': 'v3', 'L8.6': 'v3',
   'L8.7': 'v3', 'L8.8': 'v2', 'L9.1': 'v3', 'L9.2': 'v3',
@@ -96,6 +97,13 @@ const GEM_MASTER_APPROVED: Record<string, string> = { 'L4.1': 'v6', 'L5.3': 'v6'
  */
 const BRIGHTER_REST_APPROVED: Record<string, string> = { 'L4.1': 'v7', 'L5.3': 'v7', 'L5.1': 'v5', 'L6.4': 'v5' };
 
+/**
+ * In review, not yet approved: the owner's request of 2026-12-07 for the centre shape (brief
+ * rez-luminous-sphere-r3f-spec.md), L3.4 as a luminous particle sphere, one version above its layout v2
+ * approval, which stays where it was until the owner approves the new one.
+ */
+const IN_REVIEW: Record<string, string> = { 'L3.4': 'v3' };
+
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
   for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
     const record = resolveAsset(code);
@@ -109,6 +117,12 @@ test('the owner approved the redesign as layout v2, then the recolours (2026-12-
       if (!v) continue;
       assert.equal(versionNumber(v), versionNumber(last) + 1, `${code}: ${label} is one version above ${last}`);
       last = v;
+    }
+    const review = IN_REVIEW[code];
+    if (review) {
+      assert.equal(versionNumber(review), versionNumber(last) + 1, `${code}: in review one version above ${last}`);
+      assert.deepEqual([record.status, record.version, record.approvedVersion], ['in review', review, last], code);
+      continue;
     }
     assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', last, last], code);
   }

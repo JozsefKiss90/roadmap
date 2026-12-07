@@ -5,7 +5,8 @@
  *
  * The list of assets (ASSETS) is fixed by the spec and never changes, except where the owner removes
  * an asset (L1.1 disc-dust, 2026-12-04; L0.2 far-starfield, L0.3 nebula-veils, L1.2 galaxy-fog and
- * L7.3 constellation-ribbons, 2026-12-06, spec revision 3 D2: the spec keeps each row, marked removed).
+ * L7.3 constellation-ribbons, 2026-12-06, spec revision 3 D2; L3.3 centre-boundary, 2026-12-07: the spec
+ * keeps each row, marked removed).
  * A removed asset's folder may stay on disk, unregistered and undrawn, until a later ticket deletes it. What an asset says about
  * itself lives in its own folder, `src/assets/<id>/meta.ts`. To register a built asset, add two lines,
  * each under its layer's heading below: its meta import and its name in BUILT. Nothing else here
@@ -29,7 +30,6 @@ import { meta as l2SigilRing } from './assets/l2-sigil-ring/meta.ts';
 // L3
 import { meta as l3AuthorityRings } from './assets/l3-authority-rings/meta.ts';
 import { meta as l3OrbitHalos } from './assets/l3-orbit-halos/meta.ts';
-import { meta as l3CentreBoundary } from './assets/l3-centre-boundary/meta.ts';
 import { meta as l3GalaxyCentre } from './assets/l3-galaxy-centre/meta.ts';
 // L4
 import { meta as l4ClusterCartouche } from './assets/l4-cluster-cartouche/meta.ts';
@@ -98,7 +98,6 @@ const BUILT: readonly AnyAssetMeta[] = [
   // L3
   l3AuthorityRings,
   l3OrbitHalos,
-  l3CentreBoundary,
   l3GalaxyCentre,
   // L4
   l4ClusterCartouche,
@@ -139,6 +138,7 @@ export const REMOVED: readonly { code: string; id: string; when: string }[] = [
   { code: 'L0.3', id: 'l0-nebula-veils', when: '2026-12-06, spec revision 3 D2 (ticket 32)' },
   { code: 'L1.1', id: 'l1-disc-dust', when: '2026-12-04 (ticket 19)' },
   { code: 'L1.2', id: 'l1-galaxy-fog', when: '2026-12-06, spec revision 3 D2 (ticket 32)' },
+  { code: 'L3.3', id: 'l3-centre-boundary', when: '2026-12-07, the owner: the centre keeps only the L3.4 sphere' },
   { code: 'L7.3', id: 'l7-constellation-ribbons', when: '2026-12-06, spec revision 3 D2 and R5 (ticket 32)' },
 ];
 export type { ApprovalStatus };
@@ -155,7 +155,9 @@ const ASSETS: readonly (readonly [string, string, DrawnBy])[] = [
   // L1.2 galaxy-fog: removed by the owner, 2026-12-06 (spec revision 3, D2; ticket 32)
   ['L1.3', 'ambient-glow', 'three'], ['L1.4', 'rim-glow', 'three'],
   ['L2.1', 'tier-plate', 'three'], ['L2.2', 'meander-border', 'three'], ['L2.3', 'sigil-ring', 'three'], ['L2.4', 'tier-label', 'dom'], ['L2.5', 'notes-wedge-label', 'dom'],
-  ['L3.1', 'authority-rings', 'three'], ['L3.2', 'orbit-halos', 'three'], ['L3.3', 'centre-boundary', 'three'], ['L3.4', 'galaxy-centre', 'three'],
+  ['L3.1', 'authority-rings', 'three'], ['L3.2', 'orbit-halos', 'three'],
+  // L3.3 centre-boundary: removed by the owner, 2026-12-07 (the centre keeps only the L3.4 sphere)
+  ['L3.4', 'galaxy-centre', 'three'],
   ['L4.1', 'cluster-cartouche', 'three'], ['L4.2', 'constellation-arc', 'three'],
   ['L5.1', 'tool-star', 'three'], ['L5.2', 'need-glyph', 'three'], ['L5.3', 'cluster-icon', 'three'], ['L5.4', 'tier-icon', 'three'], ['L5.5', 'free-note', 'three'],
   ['L6.1', 'implemented', 'three'], ['L6.2', 'raised', 'three'], ['L6.3', 'catalogued', 'three'], ['L6.4', 'faint', 'three'],

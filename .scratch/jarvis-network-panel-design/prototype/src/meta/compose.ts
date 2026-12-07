@@ -67,7 +67,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   // L3 reference rings and the Galaxy Centre
   { code: 'L3.1', standIn: I.authorityRings },
   { code: 'L3.2', standIn: I.orbitHalos },
-  { code: 'L3.3', standIn: I.centreBoundary },
+  // L3.3 centre-boundary: removed by the owner, 2026-12-07 (the centre keeps only the L3.4 sphere)
   { code: 'L3.4', standIn: I.galaxyCentre },
   // L4 constellations at the rim
   { code: 'L4.1', standIn: I.clusterCartouche, props: cartoucheProps },

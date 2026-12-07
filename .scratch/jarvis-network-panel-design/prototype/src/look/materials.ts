@@ -407,7 +407,7 @@ export interface AssetFamily {
 const under = (family: FamilyId | null, also?: FamilyId, note?: string): AssetFamily =>
   Object.freeze({ family, ...(also === undefined ? {} : { also }), ...(note === undefined ? {} : { note }) });
 
-/** D14's "Family" column for all 43 registry entries, by code (L0.2, L0.3, L1.2 and L7.3 removed in spec revision 3, D2). Null where D14 names none. */
+/** D14's "Family" column for all 42 registry entries, by code (L0.2, L0.3, L1.2 and L7.3 removed in spec revision 3, D2; L3.3 by the owner, 2026-12-07). Null where D14 names none. */
 export const ASSET_FAMILIES: Readonly<Record<string, AssetFamily>> = Object.freeze({
   'L0.1': under('M01', 'M02', 'M01 + M02'),
   'L0.4': under('M06'),
@@ -420,7 +420,7 @@ export const ASSET_FAMILIES: Readonly<Record<string, AssetFamily>> = Object.free
   'L2.5': under('M07'),
   'L3.1': under('M03'),
   'L3.2': under('M03'),
-  'L3.3': under('M03'),
+  // L3.3 centre-boundary: removed by the owner, 2026-12-07
   'L3.4': under(null),
   'L4.1': under('M04'),
   'L4.2': under('M03'),

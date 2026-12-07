@@ -1,7 +1,7 @@
 /**
  * Ticket 33 (spec revision 3, D8, D4, D5, D16; AC-7, AC-8): the environment, the platform and the
  * centre, ported from the direction frame: L0.1 void and ground grid, L0.4 signal packet, L1.3
- * platform, L3.2 particle halo, L3.3 centre boundary, L3.4 voxel step pyramid. On the test build,
+ * platform, L3.2 particle halo, L3.4 particle sphere (v3; the voxel step pyramid until v2). On the test build,
  * which draws every asset for real. Measured facts only, through window.metaPanel (drawables,
  * materials, drawn, look, luminance, features, mount, pickTargets, probe), never screenshot pixels.
  *
@@ -17,17 +17,17 @@
  *          the only full-view transparent layer of these entries.
  *   L3.2   about 1,400 points in the band halos[0] + 4 to halos[1] + 6, no radius holding 10 % of
  *          them (no line, no dash), one Points draw, never on the bloom layer.
- *   L3.3   the ring at r 70, ticks from 62 to 78, the pixel circle inside, in structure.dim and
- *          pixel.line.
- *   L3.4   35 instanced voxels, the mount point empty at the origin, no pick target.
+ *   L3.3   removed by the owner, 2026-12-07 (was: the ring at r 70, its ticks and the pixel circle).
+ *   L3.4   v3 (in review): the particle sphere, its orbital blocks the only instanced boxes, the mount point
+ *          empty at the origin, no pick target.
  *   all    AC-7 (lines at least 1 device px, voxels at least 2) at 1440 and 1024, both tiers; the light
  *          page theme reports the same colours.
  */
 import { luminance, PALETTE, SCENE_THEME } from '../../src/look/index.ts';
 
-export const title = 'Ticket 33: environment, platform and centre (L0.1, L0.4, L1.3, L3.2, L3.3, L3.4; D8, D4, D5, D16, AC-7, AC-8)';
+export const title = 'Ticket 33: environment, platform and centre (L0.1, L0.4, L1.3, L3.2, L3.4; L3.3 removed 2026-12-07; D8, D4, D5, D16, AC-7, AC-8)';
 
-const CODES = ['L0.1', 'L0.4', 'L1.3', 'L3.2', 'L3.3', 'L3.4'];
+const CODES = ['L0.1', 'L0.4', 'L1.3', 'L3.2', 'L3.4'];
 const C = PALETTE[SCENE_THEME];
 const Y = (/** @type {string} */ hex) => luminance(hex);
 const fix = (/** @type {number} */ x, d = 4) => Number(x).toFixed(d);
@@ -35,7 +35,7 @@ const fix = (/** @type {number} */ x, d = 4) => Number(x).toFixed(d);
 /** Everything the section reads on one page, in one evaluate. */
 const read = () => {
   const p = window.metaPanel;
-  const codes = ['L0.1', 'L0.4', 'L1.3', 'L3.2', 'L3.3', 'L3.4'];
+  const codes = ['L0.1', 'L0.4', 'L1.3', 'L3.2', 'L3.4'];
   const all = p.assets().filter((a) => a.drawnBy === 'three');
   return {
     tier: p.effects().tier,
@@ -112,17 +112,14 @@ export default async function environment({ visit, verdict, frame, baseline }) {
   verdict(rest.drawables['L3.2'].length === 1 && rest.drawables['L3.2'][0].type === 'Points' && rest.look['L3.2'].facts.line === false && rest.look['L3.2'].facts.seed === 'orbit-halo',
     `L3.2 is one Points draw of the seeded "orbit-halo" particles (${rest.look['L3.2'].facts.small} small, ${rest.look['L3.2'].facts.mid} mid, ${rest.look['L3.2'].facts.big} big), no satellite`);
 
-  // ---------- L3.3 ----------
-  const b = rest.drawn['L3.3'].radii, col = rest.look['L3.3'].colours;
-  // the pixel circle (radius 0.66, steps of 0.06) lies between r 60 and 69, inside the ring; the ticks end at 62 and 78
-  const inside = Object.keys(b).map(Number).filter((r) => r !== 70 && r !== 78);
-  verdict(b[70] > 0 && b[78] === 4 && (b[62] ?? 0) >= 4 && inside.length > 0 && inside.every((r) => r >= 58 && r < 70) && col.ring === C.structureDim && col.pixel === C.pixelLine,
-    `L3.3: the ring at r 70 (${b[70]} vertices), four ticks out to 78, the pixel circle inside (r ${Math.min(...inside)} to ${Math.max(...inside)}), in structure.dim ${col.ring} and pixel.line ${col.pixel}`);
+  // L3.3 centre-boundary: removed by the owner, 2026-12-07 (the centre keeps only the L3.4 sphere)
 
   // ---------- L3.4 ----------
   const m = rest.mount, f = rest.features['L3.4'];
-  verdict(f.voxels === 35 && m.exists && m.code === 'L3.4' && m.children === 0 && m.world.every((/** @type {number} */ x) => Math.abs(x) < 1e-9) && rest.picks.length === 0,
-    `L3.4: ${f.voxels} instanced voxels; the mount point "${m.name}" stays empty at the origin; no pick target in these entries (${rest.picks.length})`);
+  // v3 (the owner's request of 2026-12-07, in review): the luminous particle sphere, its blocks the only instanced boxes
+  const sf = rest.look['L3.4']?.facts ?? {};
+  verdict(sf.shape === 'particle sphere' && f.voxels === sf.blocks && m.exists && m.code === 'L3.4' && m.children === 0 && m.world.every((/** @type {number} */ x) => Math.abs(x) < 1e-9) && rest.picks.length === 0,
+    `L3.4: the particle sphere (${sf.shell} + ${sf.halo} particles), ${f.voxels} orbital blocks; the mount point "${m.name}" stays empty at the origin; no pick target in these entries (${rest.picks.length})`);
 
   // ---------- AC-7 at both viewports and tiers ----------
   for (const [name, fragment, width, height] of [['1440, high', base, 1440, 900], ['1440, low', base.replace('tier=high', 'tier=low'), 1440, 900], ['1024, high', base, 1024, 768], ['1024, low', base.replace('tier=high', 'tier=low'), 1024, 768]]) {

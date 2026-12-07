@@ -212,7 +212,7 @@ Layers are listed from back to front. Each asset has an id, a role (F for functi
 |---|---|---|---|---|---|---|---|---|---|
 | L3.1 authority-rings | F | **Existing** three guide rings (authority falls off outward) | Engraved concentric rings with astrolabe tick marks | Thin ivory lines, faint | focus fades them | none | none | P | 1 call |
 | L3.2 orbit-halos | D | **Existing** two dotted orbits beyond the disc | Dotted rings | Follow theme (HALO); laser-dot sparkle | theme | Dots creep slowly along the orbit | none | P | 1 call |
-| L3.3 centre-boundary | F | The edge of the reserved centre | One hairline ring at the reserved radius, nothing inside | Faint ivory | none | none | none | P | 1 call |
+| L3.3 centre-boundary | F | **Removed by the owner, 2026-12-07** ("keep only the sphere"): no longer drawn or registered; the centre holds only the L3.4 particle sphere. Was: the edge of the reserved centre | One hairline ring at the reserved radius, nothing inside | Faint ivory | none | none | none | P | 1 call |
 | L3.4 galaxy-centre | F | **Empty slot** for the future centrepiece | No geometry: a named, empty group as the mount point, with the reserved radius exposed | none | none | none | none (no pick target) | P | 0 |
 
 **L4. Constellations at the rim**

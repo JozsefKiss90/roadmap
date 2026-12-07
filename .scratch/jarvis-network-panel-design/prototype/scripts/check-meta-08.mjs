@@ -1,5 +1,6 @@
 /**
- * Ticket 08's checks in the meta prototype: the L3 rings and the Galaxy Centre, drawn by their real
+ * Ticket 08's checks in the meta prototype: the L3 rings and the Galaxy Centre (L3.3 centre-boundary was
+ * removed by the owner on 2026-12-07; its rows are gone), drawn by their real
  * factories in the test-only build that treats them as approved. Measured facts only, through the
  * page's test hook (window.metaPanel), never pixels.
  *
@@ -31,8 +32,9 @@ import haloLook from '../src/look/assets/l3-orbit-halos.ts';
 import { launchBrowser, openAsset, prototypeDir } from './page.mjs';
 import { describe, expectedMode, record } from './expected.mjs';
 
-const IDS = ['l3-authority-rings', 'l3-orbit-halos', 'l3-centre-boundary', 'l3-galaxy-centre'];
-const CODES = ['L3.1', 'L3.2', 'L3.3', 'L3.4'];
+// L3.3 centre-boundary was removed by the owner on 2026-12-07 ("keep only the sphere"): three L3 assets remain
+const IDS = ['l3-authority-rings', 'l3-orbit-halos', 'l3-galaxy-centre'];
+const CODES = ['L3.1', 'L3.2', 'L3.4'];
 if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, ['scripts/build-meta.mjs'], { cwd: prototypeDir, stdio: 'inherit' });
   execFileSync(process.execPath, ['scripts/build-meta.mjs', '--approve', IDS.join(',')], { cwd: prototypeDir, stdio: 'inherit' });
@@ -86,6 +88,7 @@ try {
         drawables: Object.fromEntries(codes.map((c) => [c, p.drawables(c)])),
         states: Object.fromEntries(codes.map((c) => [c, p.assetState(c) ?? null])),
         features: p.features('L3.4'),
+        sphere: p.look('L3.4')?.facts ?? null,
         violations: p.centreViolations(),
         scan: p.centreScan(),
         mount: p.mount(),
@@ -94,12 +97,12 @@ try {
     }, CODES);
   });
   verdict(clean(first), `the test build reaches ready offline with no console error and no request${clean(first) ? '' : `: ${dirt(first)}`}`);
-  verdict(m.assets.length === 4 && m.assets.every((a) => a.mode === 'real' && a.present && a.tag === null && a.status === record(a.code).status && a.version === record(a.code).version),
-    `L3.1 to L3.4 are drawn by their real factories (status and version as the registry has them): ${m.assets.map((a) => `${a.code} ${a.mode} "${a.group}" ${a.status} ${a.version}`).join(', ')}`);
-  const [h1, h2, h3] = ['L3.1', 'L3.2', 'L3.3'].map((c) => m.heights[c]);
+  verdict(m.assets.length === 3 && m.assets.every((a) => a.mode === 'real' && a.present && a.tag === null && a.status === record(a.code).status && a.version === record(a.code).version),
+    `L3.1, L3.2 and L3.4 are drawn by their real factories (status and version as the registry has them): ${m.assets.map((a) => `${a.code} ${a.mode} "${a.group}" ${a.status} ${a.version}`).join(', ')}`);
+  const [h1, h2] = ['L3.1', 'L3.2'].map((c) => m.heights[c]);
   verdict(h1?.vertices > 0 && h1.min >= 0 && h1.max <= TILE, `L3.1's tiles stand on the plane, none taller than a tile (${TILE}; D9): y ${h1?.min?.toFixed(4)} to ${h1?.max?.toFixed(4)}`);
   verdict(h2?.vertices > 0 && h2.min >= SPECK_Y - JITTER && h2.max <= SPECK_Y + JITTER, `L3.2's specks float at y ${SPECK_Y} ± ${JITTER.toFixed(3)} (D8): ${h2?.min?.toFixed(4)} to ${h2?.max?.toFixed(4)}`);
-  verdict(h3?.vertices > 0 && Math.abs(h3.min) <= PLANE && Math.abs(h3.max) <= PLANE, `L3.3 lies on the plane: ${h3?.vertices} vertices from y = ${h3?.min?.toFixed(4)} to ${h3?.max?.toFixed(4)}`);
+  // L3.3 lay on the plane; removed by the owner, 2026-12-07
   const rings = m.states['L3.1']?.rings ?? {};
   verdict([160, 280, 360].map((r) => rings[r]?.rows).join() === '3,2,1' && m.drawables['L3.1'].length === 1,
     `L3.1: bands of ${[160, 280, 360].map((r) => rings[r]?.rows).join(', ')} tile rows at r 160, 280 and 360 (D9: 3/2/1), ${m.states['L3.1']?.tiles} tiles in one instanced draw`);
@@ -107,11 +110,13 @@ try {
   const total = counts.reduce((sum, [, n]) => sum + n, 0), most = Math.max(...counts.map(([, n]) => n));
   verdict(total >= 1300 && total <= 1500 && counts.every(([r]) => r >= 496 && r <= 546) && most < total * 0.1 && m.drawables['L3.2'].length === 1 && m.drawables['L3.2'][0].type === 'Points',
     `L3.2: the particle halo, ${total} points between r 496 and 546 in one Points draw, the most at one radius ${most} (D8: about 1,400, no line)`);
-  const b = m.drawn['L3.3'].radii, inner = Object.keys(b).map(Number).filter((r) => r !== 70 && r !== 78);
-  verdict(b[70] > 0 && b[78] === 4 && (b[62] ?? 0) >= 4 && inner.length > 0 && inner.every((r) => r >= 58 && r < 70),
-    `L3.3: the ring at r 70 (${b[70]} vertices), four ticks from 62 out to 78, the pixel circle inside (r ${Math.min(...inner)} to ${Math.max(...inner)}) (D8)`);
-  verdict(m.features?.voxels === 35, `L3.4: the voxel step pyramid, ${m.features?.voxels} cubes (D8, ruling R3: 25 + 9 + 1)`);
-  // OWNER QUESTION (ticket 40): since ruling R3 and D8, L3.3's pixel circle and ticks and L3.4's pyramid
+  // L3.3's ring at r 70, ticks and pixel circle: removed by the owner, 2026-12-07 (the centre keeps only the L3.4 sphere)
+  // L3.4 v3 (the owner's request of 2026-12-07, in review): the luminous particle sphere replaces v2's step pyramid
+  const sf = m.sphere ?? {};
+  verdict(sf.shape === 'particle sphere' && sf.streams === false && sf.shell > 0 && sf.halo > 0 && m.features?.voxels === sf.blocks && sf.radius * 1.3 < 0.7,
+    `L3.4: the particle sphere, ${sf.shell} shell and ${sf.halo} halo particles, ${m.features?.voxels} orbital blocks, radius ${sf.radius} inside the centre, no radial streams (v3, in review)`);
+  // OWNER QUESTION (ticket 40): since ruling R3 and D8, L3.4 (the pyramid, the sphere since v3) and, until its removal on
+  // 2026-12-07, L3.3's pixel circle and ticks
   // draw inside the reserved centre, so the next two rows fail. They are kept as written, not narrowed.
   verdict(m.violations.length === 0, `no asset draws inside the reserved centre (centreViolations: ${JSON.stringify(m.violations)})`);
   verdict(Object.keys(m.scan).length === 0, `nothing at all in the panel's world draws inside the centre, so the old recessed hub disc is gone (${JSON.stringify(m.scan)})`);
@@ -200,7 +205,7 @@ try {
       violations: window.metaPanel.centreViolations(),
     }), CODES);
   });
-  verdict(clean(ship) && shipped.assets.length === 4 && shipped.assets.every((a) => a.mode === expectedMode(a.code)),
+  verdict(clean(ship) && shipped.assets.length === CODES.length && shipped.assets.every((a) => a.mode === expectedMode(a.code)),
     `the shipped page draws each L3 asset as the registry says (${CODES.map((c) => `${describe(c)}: ${shipped.assets.find((a) => a.code === c)?.mode}`).join(', ')})`);
   verdict(shipped.mount.exists && shipped.mount.code === 'L3.4' && shipped.mount.children === 0 && shipped.violations.length === 0,
     `its L3.4 (${expectedMode('L3.4')}) mounts the L3.4 asset's own mount point, and nothing draws inside the centre`);

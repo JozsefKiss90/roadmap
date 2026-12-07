@@ -27,7 +27,7 @@ export const title = 'Coherence (spec revision 3): the Absent list and AC-6, per
 
 /** D14: the ticket that ports each three.js entry to the new language. */
 export const TICKET_OF = {
-  'L0.1': 33, 'L0.4': 33, 'L1.3': 33, 'L3.2': 33, 'L3.3': 33, 'L3.4': 33,
+  'L0.1': 33, 'L0.4': 33, 'L1.3': 33, 'L3.2': 33, 'L3.4': 33, // L3.3 (33) removed by the owner, 2026-12-07
   'L2.2': 34, 'L3.1': 34, 'L2.3': 34, 'L1.4': 34, 'L2.1': 34, 'L5.4': 34,
   'L4.1': 35, 'L5.3': 35, 'L4.2': 35,
   'L5.1': 36, 'L6.1': 36, 'L6.2': 36, 'L6.3': 36, 'L6.4': 36, 'L6.5': 36, 'L6.6': 36, 'L6.7': 36, 'L6.8': 36,
@@ -98,10 +98,10 @@ export default async function coherence({ visit, verdict, baseline }) {
   verdict(opened.clean && seen.every((/** @type {any} */ a) => a.mode === 'real'), `the test build draws every three.js entry for real (${seen.length})${opened.clean ? '' : `: ${opened.dirt}`}`);
 
   // ---------- the whole panel: the removed entries and their objects are gone ----------
-  const removedCodes = ['L0.2', 'L0.3', 'L1.2', 'L7.3'];
+  const removedCodes = ['L0.2', 'L0.3', 'L1.2', 'L3.3', 'L7.3'];
   const stillThere = removedCodes.filter((code) => REGISTRY.some((r) => r.code === code) || seen.some((/** @type {any} */ a) => a.code === code));
   verdict(stillThere.length === 0 && removedCodes.every((code) => REMOVED.some((r) => r.code === code)),
-    `Absent: L0.2 far-starfield, L0.3 nebula-veils, L1.2 galaxy-fog and L7.3 constellation-ribbons are out of the registry and the scene${stillThere.length ? `; still there: ${stillThere.join(', ')}` : ''}`);
+    `Absent: L0.2 far-starfield, L0.3 nebula-veils, L1.2 galaxy-fog, L3.3 centre-boundary and L7.3 constellation-ribbons are out of the registry and the scene${stillThere.length ? `; still there: ${stillThere.join(', ')}` : ''}`);
   const named = seen.flatMap((/** @type {any} */ a) => a.drawables.filter((/** @type {any} */ d) => /starfield|nebula|fog|ribbon/i.test(d.name)).map((/** @type {any} */ d) => `${a.code} ${d.name}`));
   verdict(named.length === 0, `Absent: no drawable of the panel is a starfield, nebula, fog or ribbon object${named.length ? `; found: ${named.join(', ')}` : ''}`);
 

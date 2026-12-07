@@ -7,11 +7,11 @@
  * This file is a RUNNER. The checks themselves are the sections in scripts/check-21/, one file each:
  *
  *   00-coherence.mjs   rev 3  the Absent list and AC-6, per entry (entries not yet ported are expected to fail)
- *   00-inventory.mjs   AC-G1  the registry's identities, less the four spec revision 3 removed (43)
+ *   00-inventory.mjs   AC-G1  the registry's identities, less the four spec revision 3 removed and L3.3 (42)
  *   01-geometry.mjs    AC-G2  the geometry fingerprints, and the second passes spec D1 allows
  *   02-budget.mjs      D16    draw calls on both tiers (at most the v1 baseline), textures and geometries at rest
  *   03-anchors.mjs     AC-1   the map's anchors against captures/redesign-21/anchors.json
- *   33-environment.mjs t33    L0.1, L0.4, L1.3, L3.2, L3.3, L3.4 as ported from the direction frame (D8)
+ *   33-environment.mjs t33    L0.1, L0.4, L1.3, L3.2, L3.4 as ported (L3.3 removed 2026-12-07) from the direction frame (D8)
  *   34-structure.mjs   t34    structure and tier identity: bands, spokes, the R1 dial, the tier stacks, the tier light, L5.4
  *   35-crystals.mjs    t35    L4.1 crystals (two passes, one master crystal, edges-only bloom), L5.3 in the legend, L4.2 brackets
  *   36-voxel-tools.mjs t36    the voxel tools, statuses and liveness (L5.1, L6.1 to L6.8), AC-7, AC-8
