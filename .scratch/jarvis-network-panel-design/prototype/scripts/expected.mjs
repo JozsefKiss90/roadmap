@@ -39,3 +39,19 @@ export function effectExpected(code, approve = []) {
 
 /** "L2.1 in review v2" for a verdict's message. @param {string} code */
 export const describe = (code) => { const r = resolveAsset(code); return `${code} ${r.status} ${r.version}`; };
+
+/** v3 → 3. @param {string | null | undefined} version */
+const versionNumber = (version) => Number(/^v(\d+)$/.exec(version ?? '')?.[1] ?? Number.NaN);
+
+/**
+ * The rule src/registry.test.ts holds since the owner's approval of 2026-12-07: an entry is approved at
+ * the version the owner approved, or in review one version later with that approval kept (a restyle the
+ * owner has not yet reviewed). Nothing else: no agent approves.
+ * @param {{ status: string, version: string | null, approvedVersion: string | null } | undefined} r
+ * @param {string} approvedAt
+ */
+export function approvedOrRestyled(r, approvedAt) {
+  if (!r || r.approvedVersion !== approvedAt) return false;
+  if (r.status === 'approved') return r.version === approvedAt;
+  return r.status === 'in review' && versionNumber(r.version) === versionNumber(approvedAt) + 1;
+}

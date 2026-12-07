@@ -9,7 +9,8 @@
  *
  * Bloom (v5): the blocks' mesh is on the bloom layer as a partial member. Its
  * `userData.bloomSource(on)` swaps the instance colours for the source pass: each lit block dial.lit
- * times `bloomEmission` (the tier light's gain too), each unlit block black, so only lit blocks glow;
+ * times `bloomEmission` (the tier light's gain too), each unlit block (recolour 2, black before) its rest
+ * dial.off times `offBloomEmission`, so it glows softly, clearly dimmer than the lit blocks;
  * after the pass the screen's colours are back. The swap exchanges two instance colour attributes,
  * each uploaded once when it changes.
  *
@@ -67,7 +68,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
   const set = voxels('sigil-ring:dial-blocks', blocks.map((b) => ({ at: polar(b.a, r, 0), size, colour: 0, yaw: -b.a })));
   set.mesh.layers.set(look.layers.base);
   // the lit blocks glow (the owner's recolour): a partial bloom member, whose source colours are their own attribute
-  const bloomEmission = valueOf(P.bloomEmission);
+  const bloomEmission = valueOf(P.bloomEmission), offBloomEmission = valueOf(P.offBloomEmission);
   const screenColours = set.mesh.instanceColor!;
   const sourceColours = new THREE.InstancedBufferAttribute(new Float32Array(screenColours.array.length), 3);
   set.mesh.layers.enable(look.layers.bloom);
@@ -98,8 +99,9 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
       if (on) c.copy(lit).multiplyScalar(1 + light * (litGain - 1));
       else c.copy(off).lerp(offLit, light * offLift);
       c.toArray(screenColours.array, i * 3);
+      // recolour 2: an unlit block glows too, from its rest colour at its own (dimmer) emission
       if (on) c.multiplyScalar(bloomEmission).toArray(sourceColours.array, i * 3);
-      else sourceColours.array.fill(0, i * 3, i * 3 + 3);
+      else c.copy(off).multiplyScalar(offBloomEmission).toArray(sourceColours.array, i * 3);
     });
     screenColours.needsUpdate = true;
     sourceColours.needsUpdate = true;
@@ -183,6 +185,7 @@ export const createSigilRing: AssetFactory<SigilRingProps> = (props, look) => {
         outlined: outline.segments / 12,
         bloom: set.mesh.layers.isEnabled(look.layers.bloom),
         bloomEmission,
+        offBloomEmission,
         lightMost: most,
       },
     };

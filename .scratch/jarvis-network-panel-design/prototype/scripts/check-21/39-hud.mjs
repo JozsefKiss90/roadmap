@@ -4,7 +4,8 @@
  * screen boxes and the hook, never pixels. It takes over the look rows of 50-hud.mjs (which still
  * holds what must not change: themes, contrast, anchors, aria, tab order, keys).
  *
- *   1. registry   L2.4 and L8.3 to L8.7 are v3, L8.8 v2, all in review, approved at v1; L2.5 is as it was
+ *   1. registry   L2.4 and L8.3 to L8.7 approved at v3, L8.8 and L2.5 at v2 (the owner, 2026-12-07): each
+ *                 approved there, or in review one version up with the approval kept (a recolour)
  *   2. chips      each tier chip leads with its digit in tier.amber mono bold, then the code-free short
  *                 name; the code is visually hidden but stays in the accessible name; no Roman numeral
  *   3. frames     chips, keys, card and legend: hud.glass inside its range, a 1 px hud.edge rim at 45 %,
@@ -21,6 +22,7 @@
 import { cssRgb, D6_ROLES, PALETTE } from '../../src/look/index.ts';
 import { HEADER_ROLES, SWATCH_ROLES, hudNumbers } from '../../src/meta/theme.ts';
 import { REGISTRY } from '../../src/registry.ts';
+import { approvedOrRestyled } from '../expected.mjs';
 import { LAYOUT_WIDTH } from '../page.mjs';
 
 export const title = 'HUD (ticket 39, D12): the direction frame\'s digits, ice glass, mono word and header, and the new swatches';
@@ -81,11 +83,11 @@ export default async function hud39({ visit, verdict, frame }) {
 
   // ---------- 1. registry ----------
   const rec = (/** @type {string} */ code) => REGISTRY.find((r) => r.code === code);
-  const v3 = ['L2.4', 'L8.3', 'L8.4', 'L8.5', 'L8.6', 'L8.7'].map(rec);
-  verdict(v3.every((r) => r && r.drawnBy === 'dom' && r.version === 'v3' && r.status === 'in review' && r.approvedVersion === 'v1')
-    && rec('L8.8')?.version === 'v2' && rec('L8.8')?.status === 'in review' && rec('L8.8')?.approvedVersion === 'v1'
-    && rec('L2.5')?.version === 'v2' && rec('L2.5')?.status === 'in review',
-    `the restyled overlays are one version up and in review, approved at v1 (${[...v3, rec('L8.8'), rec('L2.5')].map((r) => `${r?.code} ${r?.version} ${r?.status}`).join(', ')}); nothing is approved by an agent`);
+  /** The overlays' versions the owner approved on 2026-12-07 (src/registry.test.ts, APPROVED_2026_12_07). */
+  const APPROVED = { 'L2.4': 'v3', 'L8.3': 'v3', 'L8.4': 'v3', 'L8.5': 'v3', 'L8.6': 'v3', 'L8.7': 'v3', 'L8.8': 'v2', 'L2.5': 'v2' };
+  const overlays = Object.keys(APPROVED).map(rec);
+  verdict(overlays.every((r) => r && r.drawnBy === 'dom' && approvedOrRestyled(r, APPROVED[/** @type {keyof typeof APPROVED} */ (r.code)])),
+    `the overlays are approved at their 2026-12-07 version, or in review one version up with that approval kept (${overlays.map((r) => `${r?.code} ${r?.version} ${r?.status}, approved ${r?.approvedVersion}`).join('; ')}); nothing is approved by an agent`);
   const n = hudNumbers();
   verdict(['chip', 'ctl', 'card', 'legend'].every((p) => n[`${p}-rim-alpha`] === `${RIM * 100}%` && n[`${p}-bracket-arm`] === '0px' && n[`${p}-corner-clip`] === '6px') && n['chip-glass-alpha'] === '88%' && n['ctl-glass-alpha'] === '88%' && n['chip-edge-inset'] === '2px',
     `the frame's numbers come from the look files (D12): rims ${n['chip-rim-alpha']}, glass ${n['chip-glass-alpha']}, bracket arm ${n['chip-bracket-arm']}, corner ${n['chip-corner-clip']}, inset edge ${n['chip-edge-inset']}`);

@@ -11,6 +11,9 @@
  * dial blocks), where only the lit blocks feed the bloom source, at `bloomEmission`, so the glow is
  * crisp; unlit blocks dial.off, a deep violet; the last lit block's outline dial.edge, a pale magenta;
  * a lit tier's unlit blocks lift toward dial.lift. Sizes and the tier light are as before.
+ *
+ * Recolour 2 (the owner's second request, 2026-12-07, still v5 in review): the unlit blocks glow too,
+ * at their own bloom emission (`offBloomEmission`), clearly dimmer than the lit ones.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -53,9 +56,17 @@ export default defineAssetLook({
      * The owner's recolour: a lit block's colour in the bloom source pass is dial.lit times this (the
      * screen draws it at 1). dial.lit's luminance is 0.25, so its top face clears the bloom threshold
      * (0.75, smoothing 0.08) only above about 3.3; the sides (0.72, 0.5 shades) stay under it, so the
-     * glow comes off the top faces alone and stays tight. Unlit blocks never feed the source.
+     * glow comes off the top faces alone and stays tight. (Unlit blocks: offBloomEmission, below.)
      */
     bloomEmission: p(3.4, 3.2, 4.5),
+    /**
+     * Recolour 2 (the owner's second request, 2026-12-07: "Make the deep violet (#251A5E) blocks in the
+     * dial glow"): an unlit block's colour in the bloom source is dial.off times this (its rest colour,
+     * whatever the tier light). dial.off's luminance is 0.0194, so its top face lands at 0.78 to 0.80,
+     * inside the threshold's smoothing band (0.75 to 0.83): it glows at about a third of a lit block's
+     * strength, softly, and the sides stay under the threshold, so the glow stays as tight as the lit one.
+     */
+    offBloomEmission: p(40.5, 40, 41),
     /** [designed: 34] The pick band round each half bar (two pick targets a tier, as v2's glyphs), world units across the ring. */
     pickDepth: g(0.24),
     /** The kit ink's vector-line settings (the S0 values): halo width, coverage filter, encoded alpha lift. */
@@ -69,9 +80,10 @@ export default defineAssetLook({
     /**
      * On the bloom layer since the owner's recolour (2026-12-07), as D5 lists the lit dial blocks: a
      * partial member (userData.bloomSource), whose source pass draws the lit blocks alone at
-     * bloomEmission and the unlit ones black. Before, off the bloom (the lime washed out composed with it).
+     * bloomEmission and, since recolour 2, the unlit ones at offBloomEmission (black before). Before the
+     * recolour, off the bloom (the lime washed out composed with it).
      */
-    bloom: 'the lit blocks, a partial member',
+    bloom: 'every block, a partial member: lit at bloomEmission, unlit dimmer at offBloomEmission',
     dimmed: 'another tier focused: the bar stays at rest [designed: 34]',
     low: 'the low tier draws the same blocks and outline; it has no bloom [designed: 34]',
     light: 'the D6 roles, which are the same in both themes [designed: 34]',

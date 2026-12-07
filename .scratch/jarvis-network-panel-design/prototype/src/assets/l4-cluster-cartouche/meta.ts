@@ -18,8 +18,9 @@ const at = cartouches.find((c) => c.id === SHOWN)!.world;
 
 export const meta = defineAsset<ClusterCartoucheProps>({
   id: 'l4-cluster-cartouche',
-  version: 'v4',
-  status: 'approved',
+  // v5 (recolour 2, the owner's second request, 2026-12-07): the unlit crystal in roles of its own, deeper and more saturated
+  version: 'v5',
+  status: 'in review',
   approvedVersion: 'v4',
   factory: createClusterCartouche,
   props: { theme: 'dark', cartouches, lit, clusterOf },

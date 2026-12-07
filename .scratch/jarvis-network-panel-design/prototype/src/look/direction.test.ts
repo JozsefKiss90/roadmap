@@ -284,7 +284,9 @@ const D6_VALUES: Record<string, string> = {
   'hud.glass': '#04070B', 'hud.edge': '#A9BACB', 'hud.neon': '#DCE6EF', 'hud.text': '#D6E0EA', 'hud.mute': '#8494A4',
   // the owner's recolour (2026-12-07): spokes, dial and needs in the authority ring's violets and an electric blue, brackets amber
   'spoke.base': '#4636A8', 'spoke.hot': '#9C86FF', 'dial.lit': '#C455FF', 'dial.off': '#251A5E', 'dial.edge': '#EBB8FF', 'dial.lift': '#4A34B0',
-  'bracket.amber': '#F2B544', 'need.vivid': '#3DB4FF',
+  'bracket.violet': '#C455FF', 'need.vivid': '#3DB4FF',
+  // recolour 2 (the owner's second request, 2026-12-07): the brackets in the lit dial's violet; the unlit crystals deeper and more saturated
+  'crystal.edgeUnlitVivid': '#6234E6', 'crystal.interiorUnlit': '#0A0318', 'crystal.tintUnlit': '#3C14A8',
 };
 
 test('every D6 role exists in both themes with the direction frame\'s value, the same in both themes', () => {
@@ -310,20 +312,42 @@ test('the retired structure keys stay in the palette (no factory reads them: che
   for (const key of RETIRED_STRUCTURE_KEYS) assert.ok(key in PALETTE.dark && key in PALETTE.light, key);
 });
 
-test('the recolour (owner request 2026-12-07): spokes and dial read apart from the catalogued cubes, the plain spoke tile stays under the authority band, the brackets apart from both', () => {
+test('the recolour (owner request 2026-12-07): spokes and dial read apart from the catalogued cubes, the plain spoke tile stays under the authority band', () => {
   const P = PALETTE.dark;
-  for (const key of ['spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'bracketAmber'] as const) {
+  for (const key of ['spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'bracketViolet'] as const) {
     const d = deltaE(P[key], P.voxelCatalogued);
     assert.ok(d >= MIN_DELTA_E, `${key} is ΔE ${d.toFixed(1)} from voxel.catalogued (at least ${MIN_DELTA_E})`);
   }
   // the bands stay the dominant violet: a plain spoke tile is darker than authority.core
   assert.ok(luminance(P.spokeBase) < luminance(P.authorityCore), `spoke.base ${luminance(P.spokeBase).toFixed(4)} under authority.core ${luminance(P.authorityCore).toFixed(4)}`);
-  for (const key of ['spokeBase', 'spokeHot', 'authorityCore'] as const) {
-    const d = deltaE(P.bracketAmber, P[key]);
-    assert.ok(d >= MIN_DELTA_E, `bracket.amber is ΔE ${d.toFixed(1)} from ${key}`);
-  }
   // the lit dial is as vivid as the lime it replaces: an OKLCH chroma at least voxel.lit's
   assert.ok(oklch(P.dialLit).C >= oklch(P.voxelLit).C, `dial.lit chroma ${oklch(P.dialLit).C.toFixed(4)} against voxel.lit ${oklch(P.voxelLit).C.toFixed(4)}`);
   // the brighter need is more saturated than the frame's need.wire
   assert.ok(oklch(P.needVivid).C > oklch(P.needWire).C, `need.vivid chroma ${oklch(P.needVivid).C.toFixed(4)} over need.wire ${oklch(P.needWire).C.toFixed(4)}`);
+});
+
+test('recolour 2 (owner request 2026-12-07): the brackets are the lit dial\'s violet, kept apart from the catalogued cubes and the spokes they cross', () => {
+  const P = PALETTE.dark;
+  assert.equal(P.bracketViolet, '#C455FF', 'the owner\'s #C455FF');
+  assert.equal(P.bracketViolet, P.dialLit, 'a role of its own, at the lit dial\'s value');
+  for (const key of ['voxelCatalogued', 'spokeBase', 'authorityCore'] as const) {
+    const d = deltaE(P.bracketViolet, P[key]);
+    assert.ok(d >= MIN_DELTA_E, `bracket.violet is ΔE ${d.toFixed(1)} from ${key} (at least ${MIN_DELTA_E})`);
+  }
+});
+
+test('recolour 2 (owner request 2026-12-07): the unlit crystal is more saturated and stands out more, and stays quieter than the lit one', () => {
+  const P = PALETTE.dark;
+  const ratio = (a: string, b: string) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi! + 0.05) / (lo! + 0.05); };
+  // the unlit edge: a more saturated violet, at no more lightness than the frame's
+  assert.ok(oklch(P.crystalEdgeUnlitVivid).C >= 1.8 * oklch(P.crystalEdgeUnlit).C, `edge chroma ${oklch(P.crystalEdgeUnlitVivid).C.toFixed(3)} against ${oklch(P.crystalEdgeUnlit).C.toFixed(3)}`);
+  assert.ok(oklch(P.crystalEdgeUnlitVivid).L <= oklch(P.crystalEdgeUnlit).L + 0.03, 'deeper, not paler');
+  assert.ok(hueDistance(oklch(P.crystalEdgeUnlitVivid).h, oklch(P.crystalEdge).h) < 20, 'still the crystal\'s violet');
+  // the interior darker and the glass's tint more saturated, so the edges stand out
+  assert.ok(luminance(P.crystalInteriorUnlit) < luminance(P.crystalInterior), 'a darker interior');
+  assert.ok(oklch(P.crystalInteriorUnlit).C / oklch(P.crystalInteriorUnlit).L > oklch(P.crystalInterior).C / oklch(P.crystalInterior).L, 'a more tinted interior');
+  assert.ok(oklch(P.crystalTintUnlit).C > oklch(P.crystalTint).C, 'a less washed-out glass');
+  assert.ok(ratio(P.crystalEdgeUnlitVivid, P.crystalInteriorUnlit) > ratio(P.crystalEdgeUnlit, P.crystalInterior), 'the edge stands out more against its interior');
+  // quieter than lit: the lit edge stays far brighter
+  assert.ok(luminance(P.crystalEdge) > 3 * luminance(P.crystalEdgeUnlitVivid), `lit edge ${luminance(P.crystalEdge).toFixed(3)} over 3 x unlit ${luminance(P.crystalEdgeUnlitVivid).toFixed(3)}`);
 });

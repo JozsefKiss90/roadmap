@@ -7,6 +7,14 @@
  * (h and w ±15 %, every alpha ±0.1, line widths ±0.25 px). The states the frame does not show
  * (hover, focus, dim, the glint and the focus sweep) are designed in the same language and marked
  * `[designed: 35]` (D0): the owner reviews them.
+ *
+ * v5, recolour 2 (the owner's second request, 2026-12-07: "The Inactive cluster obsidians are very
+ * pale. Increase their contrast and hue."): the unlit crystal draws in roles of its own, leaving the
+ * frame-pinned crystal.edgeUnlit, crystal.interior and crystal.tint to the history: a deeper, more
+ * saturated violet edge (crystal.edgeUnlitVivid), a darker, more tinted interior
+ * (crystal.interiorUnlit) and a less washed-out glass tint (crystal.tintUnlit, still times
+ * `tintUnlit`). The lit crystal is unchanged, and the unlit stays far quieter than it (its edge a
+ * third of the lit edge's luminance at most, off the bloom layer, at the smaller size).
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -17,7 +25,10 @@ export default defineAssetLook({
   family: 'M04',
   colours: {
     interior: 'crystalInterior', tint: 'crystalTint',
-    edge: 'crystalEdge', edgeUnlit: 'crystalEdgeUnlit',
+    /** Recolour 2: the unlit crystal's glass (crystal.interior and crystal.tint before). */
+    interiorUnlit: 'crystalInteriorUnlit', tintUnlit: 'crystalTintUnlit',
+    /** Recolour 2: the unlit crystal's edge, crystal.edgeUnlitVivid (crystal.edgeUnlit before). */
+    edge: 'crystalEdge', edgeUnlit: 'crystalEdgeUnlitVivid',
     node: 'crystalNode', speck: 'crystalSpeck',
   },
   params: {
@@ -32,7 +43,7 @@ export default defineAssetLook({
     /** [S0] D7: the back pass's alpha plus its Fresnel share, then the front's. Neither writes depth. */
     back: { alpha: p(0.7, 0.6, 0.8), fresnelAlpha: p(0.1, 0, 0.2) },
     front: { alpha: p(0.4, 0.3, 0.5), fresnelAlpha: p(0.45, 0.35, 0.55) },
-    /** [S0] D6: an unlit crystal's tint is crystal.tint times this. */
+    /** [S0] D6: an unlit crystal's tint is its tint role (crystal.tintUnlit since recolour 2) times this. */
     tintUnlit: p(0.55, 0.45, 0.65),
     /** [S0] D7: render orders of the back pass, the front pass and the points (nodes and specks). */
     renderOrder: { back: p(5), front: p(6), points: p(7) },

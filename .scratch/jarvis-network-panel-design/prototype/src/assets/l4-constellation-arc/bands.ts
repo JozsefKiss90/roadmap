@@ -4,6 +4,7 @@
  * padded a little, kept clear of the reserved centre and of the cartouche ring at the rim.
  */
 import { CENTRE_RADIUS, RADII, type Arc, type Constellation } from '../../layout/index.ts';
+import { rng } from '../../look/rng.ts';
 
 export interface Band { id: string; a0: number; a1: number; r0: number; r1: number }
 
@@ -23,4 +24,16 @@ export function bandSectors(arcs: readonly Arc[], cons: Readonly<Record<string, 
     const r0 = Math.max(c.r0 - BAND_PAD, inner), r1 = Math.min(c.r1 + BAND_PAD, outer);
     return r1 > r0 ? [{ id: arc.id, a0: arc.a0 + gap, a1: arc.a1 - gap, r0, r1 }] : [];
   });
+}
+
+/**
+ * The owner's second recolour (2026-12-07): which bands draw no brackets. Of n bands in angular order,
+ * n - round(n × keep) are dropped, one every n / drops bands by index (so the drops are spread round
+ * the disc, never bunched in one wedge), from a phase the seed fixes. Sorted indices.
+ */
+export function bracketDrops(n: number, keep: number, seed: number): number[] {
+  const drops = n - Math.round(n * keep);
+  if (n <= 0 || drops <= 0) return [];
+  const phase = rng(`l4-constellation-arc:drop:${seed}`)();
+  return Array.from({ length: drops }, (_, j) => Math.floor(((j + phase) * n) / drops)).sort((a, b) => a - b);
 }

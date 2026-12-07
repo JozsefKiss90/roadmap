@@ -311,10 +311,16 @@ const dark = {
   dialOff: '#251A5E',
   dialEdge: '#EBB8FF',
   dialLift: '#4A34B0',
-  // L4.2 brackets: a warm amber, kin to tier.amber, apart from the violet structure and the green tools.
-  bracketAmber: '#F2B544',
+  // L4.2 brackets (recolour 2): the lit dial's ultraviolet-magenta, the owner's #C455FF, as a role of its own
+  // (bracket.amber #F2B544 until recolour 2, retired).
+  bracketViolet: '#C455FF',
   // L5.2 needs: a more saturated electric blue than need.wire, on the bloom layer.
   needVivid: '#3DB4FF',
+  // ── Recolour 2 (the owner's second request, 2026-12-07): the unlit crystal (L4.1, L5.3) ──
+  // A deeper, more saturated violet edge; a darker, more tinted interior; a less washed-out glass tint.
+  crystalEdgeUnlitVivid: '#6234E6',
+  crystalInteriorUnlit: '#0A0318',
+  crystalTintUnlit: '#3C14A8',
 } as const;
 
 const light: Record<keyof typeof dark, string> = {
@@ -530,10 +536,16 @@ const light: Record<keyof typeof dark, string> = {
   dialOff: '#251A5E',
   dialEdge: '#EBB8FF',
   dialLift: '#4A34B0',
-  // L4.2 brackets: a warm amber, kin to tier.amber, apart from the violet structure and the green tools.
-  bracketAmber: '#F2B544',
+  // L4.2 brackets (recolour 2): the lit dial's ultraviolet-magenta, the owner's #C455FF, as a role of its own
+  // (bracket.amber #F2B544 until recolour 2, retired).
+  bracketViolet: '#C455FF',
   // L5.2 needs: a more saturated electric blue than need.wire, on the bloom layer.
   needVivid: '#3DB4FF',
+  // ── Recolour 2 (the owner's second request, 2026-12-07): the unlit crystal (L4.1, L5.3) ──
+  // A deeper, more saturated violet edge; a darker, more tinted interior; a less washed-out glass tint.
+  crystalEdgeUnlitVivid: '#6234E6',
+  crystalInteriorUnlit: '#0A0318',
+  crystalTintUnlit: '#3C14A8',
 };
 
 export type PaletteName = keyof typeof dark;
@@ -554,7 +566,8 @@ export const DIRECTION_NAMES = [
   'spaceVoid', 'spaceGridFar', 'spaceGridNear', 'platformFace', 'structureDim', 'tileBase', 'tileHot', 'pixelLine', 'authorityCore', 'authorityEdge',
   'crystalInterior', 'crystalTint', 'crystalEdge', 'crystalEdgeUnlit', 'crystalNode', 'crystalSpeck', 'orbitSpeck', 'voxelLit', 'voxelEdge', 'voxelCatalogued',
   'barOff', 'needWire', 'hudIceGlass', 'hudIceEdge', 'hudIceNeon', 'hudIceText', 'hudIceMute',
-  'spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'dialEdge', 'dialLift', 'bracketAmber', 'needVivid',
+  'spokeBase', 'spokeHot', 'dialLit', 'dialOff', 'dialEdge', 'dialLift', 'bracketViolet', 'needVivid',
+  'crystalEdgeUnlitVivid', 'crystalInteriorUnlit', 'crystalTintUnlit',
 ] as const satisfies readonly PaletteName[];
 
 /** Every D6 role by its dotted name, and the palette key that holds it. */
@@ -568,7 +581,8 @@ export const D6_ROLES: Readonly<Record<string, PaletteName>> = Object.freeze({
   'voxel.lit': 'voxelLit', 'voxel.edge': 'voxelEdge', 'voxel.catalogued': 'voxelCatalogued', 'bar.off': 'barOff', 'need.wire': 'needWire',
   'hud.glass': 'hudIceGlass', 'hud.edge': 'hudIceEdge', 'hud.neon': 'hudIceNeon', 'hud.text': 'hudIceText', 'hud.mute': 'hudIceMute',
   'spoke.base': 'spokeBase', 'spoke.hot': 'spokeHot', 'dial.lit': 'dialLit', 'dial.off': 'dialOff', 'dial.edge': 'dialEdge', 'dial.lift': 'dialLift',
-  'bracket.amber': 'bracketAmber', 'need.vivid': 'needVivid',
+  'bracket.violet': 'bracketViolet', 'need.vivid': 'needVivid',
+  'crystal.edgeUnlitVivid': 'crystalEdgeUnlitVivid', 'crystal.interiorUnlit': 'crystalInteriorUnlit', 'crystal.tintUnlit': 'crystalTintUnlit',
   'tier.amber': 'tierGoldEdge',
 });
 

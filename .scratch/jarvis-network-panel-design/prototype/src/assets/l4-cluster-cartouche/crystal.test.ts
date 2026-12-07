@@ -55,7 +55,7 @@ test('the look keeps D7\'s passes: neither writes depth (by the factory), front 
   assert.ok(P.front.alpha.value + P.front.fresnelAlpha.value < 1, 'front alpha < 1 at the rim too');
   assert.ok(P.back.alpha.value + P.back.fresnelAlpha.value < 1);
   assert.deepEqual([P.renderOrder.back.value, P.renderOrder.front.value, P.renderOrder.points.value], [5, 6, 7]);
-  assert.deepEqual(Object.values(own.colours).sort(), ['crystalEdge', 'crystalEdgeUnlit', 'crystalInterior', 'crystalNode', 'crystalSpeck', 'crystalTint']);
+  assert.deepEqual(Object.values(own.colours).sort(), ['crystalEdge', 'crystalEdgeUnlitVivid', 'crystalInterior', 'crystalInteriorUnlit', 'crystalNode', 'crystalSpeck', 'crystalTint', 'crystalTintUnlit']);
   // the kept periods, re-expressed: the glint (one travelling bright edge) and the focus sweep (a pad-ring pulse)
   assert.deepEqual([P.glint.period.value, P.glint.period.grounded, P.pulse.trace.value, P.pulse.trace.grounded], [9, true, 0.9, true]);
   assert.equal(P.states.dim.value, 0.3);

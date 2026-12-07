@@ -2,7 +2,10 @@
  * L4.2 constellation-arc v2 (ticket 35, spec revision 3 D4, D6): each cluster's band (bandSectors,
  * unchanged since v1) drawn as the direction frame's bracket arcs (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40,
  * `brackets`): the band's inner and outer arcs, faint, and a short radial tick at both ends of each,
- * brighter; all in bracket.amber (tile.hot until the owner's recolour of 2026-12-07, v3), as ONE vector line (look.lines: two draws, the cores and the halo).
+ * brighter; all in bracket.violet (bracket.amber in v3, tile.hot before), as ONE vector line (look.lines: two draws, the cores and the halo).
+ * Recolour 2 (the owner's second request, 2026-12-07): a fifth of the bands draw no brackets at rest
+ * (bracketDrops: the look's keep share, spread round the disc by a seeded phase); their segments stay in
+ * the line at alpha 0. [designed] A dropped band's brackets appear when its cluster is focused.
  * When a cluster, or one of its stars or needs, is focused, that cluster's brackets brighten
  * ([designed: 35], as v1's band did). No motion; never on the bloom layer. Every number is in
  * src/look/assets/l4-constellation-arc.ts; the colour is the D6 role.
@@ -12,7 +15,7 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import own from '../../look/assets/l4-constellation-arc.ts';
 import { LINES } from '../../look/lines.ts';
 import { Ink } from '../kit/ink.ts';
-import type { Band } from './bands.ts';
+import { bracketDrops, type Band } from './bands.ts';
 
 export interface ConstellationArcProps extends AssetProps {
   /** The bands, from bandSectors(layout.arcs, constellations(data, layout)). */
@@ -37,6 +40,12 @@ export const createConstellationArc: AssetFactory<ConstellationArcProps> = (prop
       ink.radial(a, Math.max(b.r1 - tick, b.r0), b.r1, y, P.tick.widthPx.value, P.tick.alpha.value);
     }
     ranges.push([start, ink.count - start]);
+  }
+  // recolour 2: the dropped bands' segments rest at alpha 0 (the same line, the same draws)
+  const dropped = new Set(bracketDrops(props.bands.length, P.drop.keep.value, P.drop.seed.value));
+  for (const k of dropped) {
+    const [from, count] = ranges[k]!;
+    for (let i = from; i < from + count; i += 1) ink.styles[i]!.alpha = 0;
   }
   const line = LINES.create({
     name: 'constellation-arcs', coreName: 'core', haloName: 'halo',
@@ -69,6 +78,7 @@ export const createConstellationArc: AssetFactory<ConstellationArcProps> = (prop
     lit = k;
   };
   group.userData.focusedBand = () => props.bands[lit]?.id ?? null;
+  group.userData.droppedBands = () => [...dropped].sort((a, b) => a - b).map((k) => props.bands[k]!.id);
   return {
     group,
     update(_dt: number, state: AssetState) {

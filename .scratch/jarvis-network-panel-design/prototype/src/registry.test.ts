@@ -65,12 +65,16 @@ test('the void backdrop is built and approved by the owner', () => {
 });
 
 /**
- * The owner's recolour request of 2026-12-07 (spokes, dial, brackets and needs, and what quotes them:
- * the tier icon and the legend's and hover card's need swatch): each entry is one version up, in review,
- * its approval still at the 2026-12-07 version until the owner approves the new one.
+ * The owner's recolour requests of 2026-12-07. The first: spokes, dial, brackets and needs, and what
+ * quotes them (the tier icon and the legend's and hover card's need swatch). The second (recolour 2):
+ * fewer brackets in #C455FF and a glowing unlit dial (L4.2 and L2.3, already in review, stay at the one
+ * version up: a version is what the owner reviews, and neither has been reviewed since), and the unlit
+ * crystal (L4.1, and L5.3, which draws through it). Each entry is one version up, in review, its approval
+ * still at the 2026-12-07 version until the owner approves the new one.
  */
 const RECOLOUR_IN_REVIEW: Record<string, string> = {
   'L2.2': 'v4', 'L2.3': 'v5', 'L4.2': 'v3', 'L5.2': 'v4', 'L5.4': 'v6', 'L8.3': 'v4', 'L8.4': 'v4',
+  'L4.1': 'v5', 'L5.3': 'v5',
 };
 
 test('the owner approved the redesign as it stands and promoted it to layout v2 (2026-12-07): each entry at its version, or in review one version up for the recolour', () => {

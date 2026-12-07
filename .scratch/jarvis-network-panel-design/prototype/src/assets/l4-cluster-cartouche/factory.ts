@@ -10,10 +10,11 @@
  *
  *   glass   the kit's two passes over that one geometry (crystalPasses): the back faces, then the
  *           front faces, neither writing depth (render orders 5 and 6), shaded by look's crystal GLSL
- *           (dark violet interior, tint toward the rim). Never on the bloom layer.
+ *           (dark violet interior, tint toward the rim; the unlit form in its own roles since recolour 2,
+ *           crystal.interiorUnlit and crystal.tintUnlit). Never on the bloom layer.
  *   edges   the hull edges as vector lines (look.lines), one line object per colour group (D16):
- *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlit
- *           for the unlit ones'. The lit object is on the bloom layer as a partial member: in the
+ *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlitVivid
+ *           for the unlit ones' (crystal.edgeUnlit before recolour 2). The lit object is on the bloom layer as a partial member: in the
  *           bloom source pass it draws its edges alone, not the pads (userData.bloomSource).
  *   points  a lit crystal's vertex nodes (crystal.node, on the bloom layer) and interior specks
  *           (crystal.speck), render order 7.
@@ -80,14 +81,16 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uInterior, uTint;
+  uniform vec3 uInterior, uTint, uInteriorOff, uTintOff;
   uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit;
   varying vec3 vView;
   varying vec3 vState;
   varying float vLit;
   ${crystalGlsl}
   void main() {
-    vec4 c = lookCrystal(vView, uInterior, uTint * mix(uTintUnlit, 1.0, vLit), uAlpha, uFresnelAlpha, uBack);
+    // recolour 2: the unlit form's glass in its own roles (a darker, more tinted interior, a more saturated tint)
+    vec3 interior = mix(uInteriorOff, uInterior, vLit), tint = mix(uTintOff * uTintUnlit, uTint, vLit);
+    vec4 c = lookCrystal(vView, interior, tint, uAlpha, uFresnelAlpha, uBack);
     float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit;
     float dim = mix(1.0, uDim, vState.z);
     // a dimmed crystal darkens but keeps its glass: it recedes as dark obsidian, not as a ghost
@@ -130,6 +133,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const shared = {
     uState: { value: state },
     uTintUnlit: { value: P.tintUnlit.value },
+    uInteriorOff: { value: new THREE.Color() },
+    uTintOff: { value: new THREE.Color() },
     uHoverFace: { value: P.states.hoverFace.value },
     uFocusFace: { value: P.states.focusFace.value },
     uDim: { value: P.states.dim.value },
@@ -271,6 +276,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     painted = theme;
     const colour = (key: string) => look.colour(theme, key);
     glass.materials.forEach((mat) => { mat.uniforms.uInterior!.value.copy(colour(C.interior)); mat.uniforms.uTint!.value.copy(colour(C.tint)); });
+    shared.uInteriorOff.value.copy(colour(C.interiorUnlit));
+    shared.uTintOff.value.copy(colour(C.tintUnlit));
     edgesLit.setColour(colour(C.edge), E.lit.emission.value);
     edgesUnlit.setColour(colour(C.edgeUnlit), E.unlit.emission.value);
     pulse.setColour(colour(C.edge), 1);

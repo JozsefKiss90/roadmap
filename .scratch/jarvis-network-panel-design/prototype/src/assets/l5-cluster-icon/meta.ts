@@ -19,8 +19,9 @@ export const ICON_VIEWS: readonly CameraView[] = [
 
 export const meta = defineAsset<ClusterIconProps>({
   id: 'l5-cluster-icon',
-  version: 'v4',
-  status: 'approved',
+  // v5 (recolour 2, 2026-12-07): L4.1's renderer, so the unlit icon follows its new roles
+  version: 'v5',
+  status: 'in review',
   approvedVersion: 'v4',
   factory: createClusterIcon,
   props: { theme: 'dark', cluster: ICON_CLUSTER, lit: true },

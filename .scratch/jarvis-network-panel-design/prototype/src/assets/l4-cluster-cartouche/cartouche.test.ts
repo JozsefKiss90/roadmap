@@ -177,3 +177,17 @@ test('the meta prototype builds the tiles lit where its scene state marks the cl
   assert.deepEqual(cartoucheProps(ctx).lit, expected);
   assert.equal(expected.length, 19);
 });
+
+test('recolour 2 (owner request 2026-12-07): an unlit crystal draws in its own roles, a saturated edge on a darker, more tinted glass; a lit one is unchanged', () => {
+  const handle = createClusterCartouche({ theme: 'light', cartouches: tiles, lit: LIT }, look);
+  const hex = (c: THREE.Color) => `#${c.getHexString().toUpperCase()}`;
+  const lineColour = (name: string) => hex((named(handle, name).material as THREE.ShaderMaterial).uniforms.uColor!.value as THREE.Color);
+  assert.equal(lineColour('crystals:edges-unlit:core'), '#6234E6', 'crystal.edgeUnlitVivid');
+  assert.equal(lineColour('crystals:edges:core'), '#C9B6FF', 'the lit edge stays crystal.edge');
+  for (const name of ['crystals:back', 'crystals:front']) {
+    const u = (named(handle, name).material as THREE.ShaderMaterial).uniforms;
+    assert.deepEqual([hex(u.uInterior!.value), hex(u.uTint!.value)], ['#0E0820', '#3B2380'], `${name}: the lit glass is as it was`);
+    assert.deepEqual([hex(u.uInteriorOff!.value), hex(u.uTintOff!.value)], ['#0A0318', '#3C14A8'], `${name}: the unlit glass, crystal.interiorUnlit and crystal.tintUnlit`);
+  }
+  handle.dispose();
+});

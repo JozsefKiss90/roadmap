@@ -4,7 +4,8 @@
  * window.metaPanel (assets, assetState, probe, look, drawn, luminance, features, state, screenOf,
  * legend) and the legend's own icon canvas, never pixels of a screenshot.
  *
- *   versions  L2.2 v3, L3.1 v3, L2.3 v4, L1.4 v5 (ticket 40: they ask for frames while the tier light settles), L2.1 v5 and L5.4 v5, each in review, drawn for real
+ *   versions  L2.2 v3, L3.1 v3, L2.3 v4, L1.4 v5, L2.1 v5 and L5.4 v5, as the owner approved them on 2026-12-07:
+ *             each approved there, or in review one version up with the approval kept (a recolour), drawn for real
  *   L3.1      bands of 3, 2 and 1 rows at r 160, 280 and 360, their tiles largest inward (the strength
  *             order), and no tile within 0.9 of a pitch of a spoke (read back from the drawn instances)
  *   L2.2      one row of tiles along every wedge boundary, none off a spoke
@@ -25,9 +26,11 @@
  * The anchors (AC-1) are held by 03-anchors, the budget by 02-budget.
  */
 import mock from '../../src/data/mock.json' with { type: 'json' };
+import { approvedOrRestyled, record } from '../expected.mjs';
 
 export const title = 'Ticket 34: structure and tier identity (L2.2, L3.1, L2.3, L1.4, L2.1, L5.4)';
 
+/** The versions the owner approved on 2026-12-07 (src/registry.test.ts, APPROVED_2026_12_07). */
 const VERSIONS = { 'L2.2': 'v3', 'L3.1': 'v3', 'L2.3': 'v4', 'L1.4': 'v5', 'L2.1': 'v5', 'L5.4': 'v5' };
 const CODES = Object.keys(VERSIONS);
 const HOVER_TIER = 'T3', FOCUS_TIER = 'T5';
@@ -76,9 +79,10 @@ export default async function structure({ visit, verdict, frame, baseline }) {
   if (!rest) throw new Error('the test build was not read');
   const { states, probes, looks, prints } = rest;
 
-  const wrong = CODES.filter((code) => rest.modes[code]?.mode !== 'real' || rest.modes[code]?.status !== 'in review' || rest.modes[code]?.version !== VERSIONS[/** @type {keyof typeof VERSIONS} */ (code)]);
+  const wrong = CODES.filter((code) => rest.modes[code]?.mode !== 'real'
+    || !approvedOrRestyled({ ...rest.modes[code], approvedVersion: record(code).approvedVersion }, VERSIONS[/** @type {keyof typeof VERSIONS} */ (code)]));
   verdict(opened.clean && rest.tier === 'high' && wrong.length === 0,
-    `each entry one version up, in review and drawn for real: ${CODES.map((code) => `${code} ${rest.modes[code]?.version} ${rest.modes[code]?.status}`).join(', ')}${opened.clean ? '' : `: ${opened.dirt}`}`);
+    `each entry approved at its 2026-12-07 version, or in review one version up with that approval kept, and drawn for real: ${CODES.map((code) => `${code} ${rest.modes[code]?.version} ${rest.modes[code]?.status} (approved ${record(code).approvedVersion})`).join(', ')}${opened.clean ? '' : `: ${opened.dirt}`}`);
 
   // ---- L3.1 the bands ----
   const rings = states['L3.1'].rings, pitch = states['L3.1'].pitch;
