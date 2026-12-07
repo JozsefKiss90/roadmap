@@ -72,11 +72,74 @@ function seam(text, from, to, what) {
   return text.slice(0, at) + (typeof to === 'function' ? to(from) : to) + text.slice(at + from.length);
 }
 
+/**
+ * Layout v4 (the owner, 2026-12-07): under 1024 px the page is one column and the galaxy takes the
+ * touch drag and the wheel, so the page could not be scrolled past it. Two arrow keys, fixed at the
+ * lower right above the prototype bar, scroll the page while held (faster the longer they are held),
+ * and by most of a screen on a keyboard press. Hidden from 1024 px up.
+ */
+const SCROLL_KEYS_JS = `// layout v4: the scroll keys (narrow screens only, see the CSS)
+(() => {
+  const nav = document.createElement('nav');
+  nav.className = 'scroll-keys';
+  nav.setAttribute('aria-label', 'Scroll the page');
+  nav.innerHTML = '<button type="button" data-dir="-1" aria-label="Scroll up">\u2191</button><button type="button" data-dir="1" aria-label="Scroll down">\u2193</button>';
+  document.body.appendChild(nav);
+  const [up, down] = nav.children;
+  let dir = 0, held = 0, last = 0, raf = 0;
+  const atEnd = (d) => d < 0 ? scrollY <= 1 : scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+  const sync = () => { up.setAttribute('aria-disabled', String(atEnd(-1))); down.setAttribute('aria-disabled', String(atEnd(1))); };
+  const stop = () => { dir = 0; cancelAnimationFrame(raf); up.classList.remove('on'); down.classList.remove('on'); sync(); };
+  const step = (t) => {
+    if (!dir) return;
+    const dt = last ? Math.min(120, t - last) : 16;
+    last = t; held += dt;
+    window.scrollBy(0, dir * dt * Math.min(2.2, 0.6 + held / 900)); // px per ms: 0.6, rising to 2.2 over 1.4 s
+    if (atEnd(dir)) { stop(); return; }
+    raf = requestAnimationFrame(step);
+  };
+  nav.addEventListener('pointerdown', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || atEnd(+b.dataset.dir)) return;
+    ev.preventDefault();
+    b.setPointerCapture?.(ev.pointerId);
+    stop(); dir = +b.dataset.dir; held = 0; last = 0; b.classList.add('on');
+    raf = requestAnimationFrame(step);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) nav.addEventListener(type, stop);
+  nav.addEventListener('contextmenu', (ev) => ev.preventDefault());
+  nav.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b && ev.detail === 0) window.scrollBy({ top: +b.dataset.dir * innerHeight * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync);
+  sync();
+})();
+`;
+const SCROLL_KEYS_CSS = `/* layout v4: the scroll keys, styled as the page's own keys (.seg), under 1024 px only */
+.scroll-keys { display:none; }
+@media (max-width:1023px) {
+  .scroll-keys { position:fixed; right:12px; bottom:76px; z-index:98; display:flex; flex-direction:column; border:1px solid var(--line); background:var(--panel); }
+  .scroll-keys button { width:44px; height:44px; padding:0; border:0; background:none; color:var(--ink); font:500 18px/1 var(--mono); cursor:pointer;
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:background-color 160ms var(--ease), color 160ms var(--ease); }
+  .scroll-keys button + button { border-top:1px solid var(--line); }
+  .scroll-keys button.on { background:var(--mark); color:var(--mark-ink); }
+  .scroll-keys button[aria-disabled=true] { color:var(--faint); cursor:default; }
+}
+`;
+
 /** The app.js seams (see the header). */
 export const SEAMS = [
   ['state from the fragment',
     "const P = new URLSearchParams(location.search);",
     "const P = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1)); // layout v1+: the fragment first"],
+  ['dark by default',
+    "  theme: P.get('theme') === 'dark' ? 'dark' : 'light',",
+    "  theme: P.get('theme') === 'light' ? 'light' : 'dark', // layout v4: dark by default (the owner, 2026-12-07)"],
+  ['dark by default, in the fragment',
+    "  if (S.theme === 'dark') q.set('theme', 'dark');",
+    "  if (S.theme === 'light') q.set('theme', 'light'); // layout v4: dark is the default, so light is the one written"],
   ['state to the fragment',
     "  history.replaceState(null, '', q.toString() ? '?' + q : location.pathname);",
     "  window.JarvisGalaxy.url(q); // layout v1+: the fragment, as the meta prototype keeps it"],
@@ -90,10 +153,10 @@ window.addEventListener('hashchange', () => {
   const p = new URLSearchParams(location.hash.slice(1));
   const next = { state: p.get('state') === 'day1' ? 'day1' : 'mock', cat: p.get('cat') === 'hide' ? 'hide' : 'dim',
     section: SECTIONS.some(([k]) => k === p.get('section')) ? p.get('section') : 'network', focus: p.get('focus') || '', note: p.get('note') || '',
-    legend: p.get('legend') === 'on' ? 'on' : 'off', theme: p.get('theme') === 'dark' ? 'dark' : 'light' };
+    legend: p.get('legend') === 'on' ? 'on' : 'off', theme: p.get('theme') === 'light' ? 'light' : 'dark' };
   if (Object.keys(next).some((k) => next[k] !== S[k])) setS(next);
 });
-`],
+${SCROLL_KEYS_JS}`],
 ];
 
 // ---------- the meta prototype's CSS, scoped to the centre region ----------
@@ -183,7 +246,8 @@ export async function buildLayout({ approve = [], version = 'next' } = {}) {
     + `/* layout glue: in the two-column grid (1024 to 1279 px) the panel is 730 px wide, too narrow for the open legend\n`
     + `   beside the one-row controls (check-meta-16: "clear of the controls"). The controls wrap to two rows, right-aligned,\n`
     + `   so the legend keeps its place and covers no more tier labels than at 808 px (check-meta-15 clicks T6 with it open) */\n`
-    + `@media (max-width:1279px) { ${SCOPE} .g-ctl { flex-wrap:wrap; justify-content:flex-end; row-gap:6px; max-width:280px; } }\n`;
+    + `@media (max-width:1279px) { ${SCOPE} .g-ctl { flex-wrap:wrap; justify-content:flex-end; row-gap:6px; max-width:280px; } }\n`
+    + SCROLL_KEYS_CSS;
 
   let template = readFileSync(path.join(orig, 'src/template.html'), 'utf8');
   // the original's galaxy CSS (the centre's network section) gives way to the meta prototype's; `.enter` is shared, so it stays
@@ -191,6 +255,7 @@ export async function buildLayout({ approve = [], version = 'next' } = {}) {
   if (!galaxyCss || !galaxyCss[0].includes('\n.enter {')) throw new Error('seam "galaxy CSS": the template\'s galaxy section was not found as expected');
   const enter = galaxyCss[0].split('\n').find((line) => line.startsWith('.enter {'));
   template = seam(template, galaxyCss[0], `${enter}\n${metaCss}`, 'galaxy CSS');
+  template = seam(template, '<html lang="en" data-theme="light">', '<html lang="en" data-theme="dark">', 'dark by default');
   template = seam(template, '<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!--
   Jarvis layout ${version}: the original Jarvis layout prototype with the meta prototype's network panel in the
   centre region. Built by .scratch/jarvis-network-panel-design/prototype/layout/build.mjs; see layout/VERSIONS.md.

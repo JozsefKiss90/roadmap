@@ -107,7 +107,10 @@ const BRIGHTER_REST_APPROVED: Record<string, string> = { 'L4.1': 'v7', 'L5.3': '
  */
 const LAYOUT_V3_APPROVED: Record<string, string> = { 'L3.4': 'v3', 'L3.1': 'v4', 'L2.2': 'v5', 'L8.5': 'v4', 'L8.6': 'v4' };
 
-/** In review, not yet approved: none since layout v3. */
+/** The owner's request of 2026-12-07, the HUD keys styled as on the Jarvis page before the panel, approved with layout v4. */
+const LAYOUT_V4_APPROVED: Record<string, string> = { 'L8.5': 'v5' };
+
+/** In review, not yet approved: none since layout v4. */
 const IN_REVIEW: Record<string, string> = {};
 
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
@@ -118,7 +121,7 @@ test('the owner approved the redesign as layout v2, then the recolours (2026-12-
     const expected = next ?? version;
     // each later change the owner approved is one version above the one before it
     let last = expected;
-    for (const [label, later] of [['the master crystal', GEM_MASTER_APPROVED], ['the brighter rest', BRIGHTER_REST_APPROVED], ['layout v3', LAYOUT_V3_APPROVED]] as const) {
+    for (const [label, later] of [['the master crystal', GEM_MASTER_APPROVED], ['the brighter rest', BRIGHTER_REST_APPROVED], ['layout v3', LAYOUT_V3_APPROVED], ['layout v4', LAYOUT_V4_APPROVED]] as const) {
       const v = later[code];
       if (!v) continue;
       assert.equal(versionNumber(v), versionNumber(last) + 1, `${code}: ${label} is one version above ${last}`);

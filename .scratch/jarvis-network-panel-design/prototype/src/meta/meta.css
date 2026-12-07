@@ -179,6 +179,21 @@ h2, p { margin: 0; }
 .g-ctl .btn:hover::after { opacity: 1; }
 .g-ctl :focus-visible { outline: 2px solid var(--hud-neon); outline-offset: 2px; z-index: 1; }
 
+/* L8.5 v5 (the owner, 2026-12-07): the keys as on the Jarvis page before the panel (jarvis-layout.pre-panel.html,
+   its .seg and .btn): square, a 1 px line, the panel's fill, uppercase mono; a pressed key fills with the mark.
+   The chamfered frame, its bracket and the pressed underline give way. The text stays at the HUD's 11 px floor
+   (the page had 10.5 px), and the focus ring stays the HUD's. */
+.g-ctl .seg, .g-ctl .btn { border: 1px solid var(--line); background: var(--panel); }
+.g-ctl .seg::before, .g-ctl .btn::before, .g-ctl .btn::after, .g-ctl .seg button::after { display: none; }
+.g-ctl .seg button { height: 26px; padding: 0 9px; font: 500 var(--ctl-text)/1 var(--mono); letter-spacing: .1em; color: var(--mute);
+  transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.g-ctl .seg button::before { display: none; }
+.g-ctl .seg button:hover { color: var(--ink); background: var(--sunk); }
+.g-ctl .seg button[aria-pressed=true], .g-ctl .seg button[aria-pressed=true]:hover { color: var(--mark-ink); background: var(--mark); }
+.g-ctl .btn { height: 26px; padding: 0 10px; font: 500 var(--ctl-text)/1 var(--mono); letter-spacing: .1em; color: var(--ink);
+  transition: border-color 160ms var(--ease), color 160ms var(--ease); }
+.g-ctl .btn:hover { border-color: var(--mark); color: var(--mark); }
+
 /* L8.6 galaxy word: the direction frame's pale word in bold mono, tracked, no glow (ticket 39), dark in both page themes; crossfades on a focus change (overlays.ts paintChrome) */
 .g-word { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; max-width: calc(100% - 32px); color: var(--hud-text); }
 .g-word.enter { animation: word-in var(--word-enter) var(--ease) both; }

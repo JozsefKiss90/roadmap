@@ -209,10 +209,13 @@ export default async function hud({ visit, verdict, d11, lightScene, frame }) {
     verdict(d.radius.length === 0 && l.radius.length === 0, `${label}: no rounded corner on any overlay element or pseudo-element${d.radius.length ? `: ${d.radius.slice(0, 5).join(', ')}` : ''}`);
     const f = d.frames, clipRange = M07.params.cornerClipPx;
     // L8.5 v4 (the owner, 2026-12-07): the Catalogued label is gone; the Dim/Hide toggle and Titles are keys like Legend
-    const framed = [f.chip, f.notes, f.seg, f.titlesKey, f.legendKey, f.reset];
+    // L8.5 v5 (the owner, 2026-12-07): the controls' keys are square, as on the Jarvis page before the panel
+    const framed = [f.chip, f.notes];
+    const ctlKeys = [f.seg, f.titlesKey, f.legendKey, f.reset];
+    verdict(ctlKeys.every((x) => x.ownBorder > 0.99 && x.ownFill > 0.99 && x.ownClip === 'none'), `${label}: the control keys have a solid 1 px line and the panel's fill of their own, square (L8.5 v5)`);
     verdict(framed.every((x) => x.cut > 0 && inRange(clipRange, x.cut) && /^polygon/.test(x.clip)) && d.clipped.length === 0 && l.clipped.length === 0,
-      `${label}: chips and keys have a clipped corner of ${f.chip.cut} px (range ${clipRange.min} to ${clipRange.max}), drawn by ::before; no overlay element is clipped itself, so hit areas and focus rings are whole${d.clipped.length ? `: clipped ${d.clipped.join(', ')}` : ''}`);
-    verdict(f.chip.ownBorder === 0 && f.chip.ownFill === 0 && f.reset.ownBorder === 0 && f.chip.ownClip === 'none', `${label}: a framed element keeps a transparent border and no fill of its own, so its box is what it was`);
+      `${label}: chips have a clipped corner of ${f.chip.cut} px (range ${clipRange.min} to ${clipRange.max}), drawn by ::before; no overlay element is clipped itself, so hit areas and focus rings are whole${d.clipped.length ? `: clipped ${d.clipped.join(', ')}` : ''}`);
+    verdict(f.chip.ownBorder === 0 && f.chip.ownFill === 0 && f.chip.ownClip === 'none', `${label}: a framed element keeps a transparent border and no fill of its own, so its box is what it was`);
     verdict(d.blur.length === 1 && /^L8\.3 /.test(d.blur[0]) && d.blur[0].includes(`blur(${valueOf(M07.params.blurPx)}px)`), `${label}: backdrop blur on the hover card only (${d.blur.join('; ') || 'none'})`);
     verdict(d.bent.length === 0 && l.bent.length === 0, `${label}: no skew, rotation, scale or perspective on a text-bearing element or its ancestors in the overlay (translations only)${d.bent.length ? `: ${d.bent.slice(0, 3).join('; ')}` : ''}`);
     verdict(d.reduced && l.reduced && d.moving.length === 0 && l.moving.length === 0, `${label}: under reduced motion no overlay element or frame pseudo-element keeps a transition${d.moving.length ? `: ${d.moving.slice(0, 5).join('; ')}` : ''}`);

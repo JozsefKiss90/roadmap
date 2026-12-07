@@ -59,7 +59,7 @@ function create(host: HTMLElement, _data: unknown, cb: { onFocus(id: string): vo
     cat: p.get('cat') === 'hide' ? 'hide' : 'dim',
     focus: ctx.kindOf(p.get('focus') ?? '') ? p.get('focus')! : '',
     legend: p.get('legend') === 'on' ? 'on' : 'off',
-    theme: cb.theme ?? (p.get('theme') === 'dark' ? 'dark' : 'light'),
+    theme: cb.theme ?? (p.get('theme') === 'light' ? 'light' : 'dark'), // layout v4: dark by default
     tags: p.get('tags') === 'off' ? 'off' : 'on',
     titles: p.get('titles') === 'on' ? 'on' : 'off',
   };

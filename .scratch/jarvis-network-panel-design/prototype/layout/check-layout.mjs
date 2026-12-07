@@ -80,7 +80,7 @@ try {
   // ---------- 1. opens offline, clean ----------
   console.log(path.relative(prototypeDir, version.file));
   for (const width of WIDTHS) for (const theme of ['light', 'dark']) {
-    const o = await open(version.file, width, theme === 'dark' ? '#theme=dark' : '', { ready: true });
+    const o = await open(version.file, width, `#theme=${theme}`, { ready: true });
     const facts = await o.page.evaluate(() => ({ hook: !!window.metaPanel?.ready, canvas: !!document.querySelector('[data-region=centre] .galaxy canvas'), theme: document.documentElement.dataset.theme }));
     await o.context.close();
     verdict(o.errors.length === 0 && o.requests.length === 0 && facts.hook && facts.canvas && facts.theme === theme,
@@ -90,7 +90,8 @@ try {
   // ---------- 2. the other regions are unchanged ----------
   console.log('The other regions, against the original jarvis-layout.pre-panel.html');
   // the same query string opens both: the original reads it, the version reads it after its fragment
-  const states = ['', '?theme=dark', '?focus=T2', '?focus=tool:autoresearch', '?state=day1&cat=hide', '?legend=on&theme=dark'];
+  // the theme is named in every state: the original is light by default, the version dark since v4 (the owner, 2026-12-07)
+  const states = ['?theme=light', '?theme=dark', '?focus=T2&theme=light', '?focus=tool:autoresearch&theme=dark', '?state=day1&cat=hide&theme=light', '?legend=on&theme=dark'];
   for (const width of WIDTHS) for (const query of states) {
     const a = await open(original, width, query, { ready: false });
     const before = await a.page.evaluate(regionFacts, OTHERS);
