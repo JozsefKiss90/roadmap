@@ -1,26 +1,26 @@
 # Graph Report - roadmap  (2026-12-07)
 
 ## Corpus Check
-- 1196 files · ~2,554,837 words
+- 1196 files · ~2,554,690 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: .csv 38, .woff2 17, (none) 8)
 
 ## Summary
-- 11513 nodes · 22828 edges · 701 communities (542 shown, 159 thin omitted)
+- 11509 nodes · 22813 edges · 696 communities (538 shown, 158 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 822 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8053c76f`
+- Built from commit: `bdd5b0de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - live-browser.js
-- AssetState
+- Cubes.tsx
 - stage.ts
 - scene.ts
-- state.ts
+- store.ts
 - generate_design_system
 - resumeSession
 - setLiveState
@@ -29,7 +29,7 @@
 - DesignSystemGenerator
 - core.py
 - validate_data.py
-- meta/hook.ts
+- bands.ts
 - valueOf
 - element
 - Column.tsx
@@ -48,7 +48,7 @@
 - obelisk-r3f/scripts/page.mjs
 - initPageChat
 - check-ticket-scope.mjs
-- createStage
+- textures.ts
 - registry.ts
 - connectSSE
 - infographics/package.json
@@ -64,12 +64,12 @@
 - Stack3D.tsx
 - report
 - live.md
-- new-work.md
+- reference/layout.md
 - draw-exposure.ts
 - getAttr
 - hallmark/scripts/capture.mjs
 - Issue tracker: GitHub
-- layout.ts
+- data.ts
 - Implementation Decisions
 - macrostructures.md
 - resolveVars
@@ -77,10 +77,10 @@
 - 38-relations.mjs
 - parseColor
 - 12-check-how-obsidian-writes-lists.md
-- ref_three
-- plan.ts
-- audit.native.md
-- new-work-world.md
+- l5-free-note/demo.ts
+- Plate.tsx
+- Generate Report
+- new-work.md
 - scope/scripts/check.mjs
 - Map
 - iceberg.ts
@@ -123,7 +123,7 @@
 - HTML Report Format
 - skills.mjs
 - Three.js Animation
-- materials.ts
+- param.ts
 - onAnnotDown
 - check-graph.test.mjs
 - Three.js Textures
@@ -131,12 +131,12 @@
 - UI/UX Pro Max - Design Intelligence
 - direction-sheet/main.ts
 - standins.ts
-- src/motion.ts
+- createAuthorityRings
 - blast.mjs
-- l1-galaxy-fog/factory.ts
+- l0-far-starfield/factory.ts
 - compilerOptions
 - prototype/scripts/page.mjs
-- ref_node_url
+- ref_node_fs
 - infographics/src/tokens.ts
 - compilerOptions
 - preview.py
@@ -170,10 +170,10 @@
 - Three.js Asset Pipeline
 - Three.js Fundamentals
 - accessibility-check.mjs
-- grid.ts
+- direction.test.ts
 - text-faults.test.ts
 - Answer
-- capture-baseline.mjs
+- scope.test.mjs
 - User Stories
 - Framework map, dark skin: design properties
 - Craft
@@ -191,7 +191,7 @@
 - Flow
 - critique.md
 - Simplify the Design
-- installHook
+- createArcLine
 - wayfinder/SKILL.md
 - Handoff: Obelisk hologram page, and setting up a Linux machine for it
 - Product
@@ -286,13 +286,13 @@
 - Redesign
 - install.mjs
 - Common Cognitive Load Violations
-- scripts
+- timeline.ts
 - Operate mode depth (and Read notes)
 - Shape
 - Scaffold Exercises
 - 01: First question
 - two-specs/spec.md
-- check-meta-14.mjs
+- ref_node_child_process
 - to-spec/SKILL.md
 - Design loop
 - obelisk-r3f/src/virtual.d.ts
@@ -306,10 +306,10 @@
 - Process
 - interface
 - Comp before build: composing in pixels before composing in CSS
-- Responsive
+- skill-chain.test.mjs
 - fingerprint.ts
 - Persona-Based Design Testing
-- l0-far-starfield/factory.ts
+- check-glsl-21.mjs
 - The graph of one effort
 - Map: dead links
 - <Questionnaire title>
@@ -366,7 +366,7 @@
 - interface
 - interface
 - prototype/package.json
-- meta/main.ts
+- meta/hook.ts
 - LayerBloomEffect
 - interface
 - interface
@@ -392,10 +392,10 @@
 - Frontier map
 - Language
 - Ticket scope page
-- panels.ts
+- state.ts
 - context.ts
 - TestStackFlagWithDesignSystem
-- framework-map/vite.config.ts
+- skills.test.mjs
 - AssetPage.tsx
 - Comments
 - Comments
@@ -521,15 +521,15 @@
 - createPanel
 - hologram/main.tsx
 - facets.ts
-- l2-sigil-ring/factory.test.ts
+- Comments
 - User Stories
 - compilerOptions
 - Implementation Decisions
 - Implementation Decisions
 - lastRun
-- prototype/build.mjs
+- Android platform
 - Implementation prompt: Jarvis network panel tickets 01 to 10
-- camera.ts
+- Extract Flow
 - Answer
 - Comments
 - Comments
@@ -541,17 +541,17 @@
 - contact-sheet-21.mjs
 - Fontsource JetBrains Mono
 - Fontsource Unbounded
-- iOS platform
+- 33-environment.mjs
 - RtlCliTest
 - 02: Promotion conventions in the reference templates
-- param.ts
+- registry.test.ts
 - effects.ts
 - 01: Markdown to HTML and back
 - 03: FounderOS extraction audit
 - 6. Asset-level redesign requirements
-- Impeccable Finish Reviewer
+- createHoverReticle
 - 18-promote-a-tool.md
-- $impeccable hooks
+- Diagnostic Scan
 - 20-normal-form-and-the-spliced-body-edit.md
 - 22-the-tool-state-file-and-the-json-schema-export.md
 - 23-the-two-read-only-routes.md
@@ -572,15 +572,15 @@
 - Comments
 - Comments
 - Comments
-- mountRailCollapse
+- Selection
 - 28-opened-note-and-the-two-links-out.md
-- panel.ts
+- meta/motion.test.ts
 - CatalogSummaryLineEndingsTest
 - check-meta-11.mjs
 - 9. Material and shader design system
 - TestMetricMath
 - manifest.json
-- Probe
+- createDrift
 - _flatten_tokens
 - TestFixtureValidation
 - label-faults.mjs
@@ -589,8 +589,8 @@
 - 36-voxel-tools.mjs
 - 2026-11-17: built, for the Architect to look at
 - targets
-- check-meta-07.mjs
-- tuned
+- PanelCallbacks
+- 10: Outside search for the five gaps
 - Labels
 - Spec: Network Panel visual redesign, holographic voxel cyberspace (revision 3)
 - anchors-baseline.mjs
@@ -598,11 +598,11 @@
 - Comments
 - Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2)
 - Galaxy Centre and Network Panel prototype
-- installLegend
+- 16-cluster-tier-and-need-notes-the-index-and-the-links.md
 - registry
-- 19-retire-re-promote-presence-override-and-move-log-checks.md
+- 17-lint-with-three-grades.md
 - 13. Visual quality and acceptance criteria
-- data.ts
+- createTraceDrawing
 - l0-far-starfield
 - l0-shooting-star
 - l0-void-backdrop
@@ -649,11 +649,8 @@
 - l9-reveal-sequence
 - l9-scanline-grade
 - l9-selective-bloom
-- playwright
-- 31-matrix-section.md
-- PanelView
+- 00-inventory.mjs
 - ArcLine
-- headings
 - VoxelSet
 - 33-environment-platform-and-centre.md
 - 34-structure-and-tier-identity.md
@@ -693,11 +690,9 @@
 - 37-needs-and-free-notes.md
 - 39-hud.md
 - User Stories
-- walk
 - 26-metrics-and-stack-findings-in-the-graph-route.md
 - Comments
 - 32-timeline-section.md
-- model
 - 35-holographic-obsidian-crystals-and-bands.md
 - 38-relations-and-targeting.md
 
@@ -716,39 +711,39 @@
 ## Surprising Connections (you probably didn't know these)
 - `Comments` --references--> `Unanswerable`  [INFERRED]
   .scratch/effort-scope/issues/08-skill-chain-page.md → .claude/skills/scope/scripts/common.mjs
-- `Pitfalls` --references--> `Layout`  [INFERRED]
-  .claude/skills/impeccable/reference/document.md → .scratch/jarvis-network-panel-design/prototype/src/layout/existing.ts
 - `What was checked, and how` --references--> `GraphRejected`  [INFERRED]
   .scratch/framework-map/issues/06-stack-at-rest.md → framework-map/src/data.ts
+- `Pitfalls` --references--> `Layout`  [INFERRED]
+  .claude/skills/impeccable/reference/document.md → .scratch/jarvis-network-panel-design/prototype/src/layout/existing.ts
+- `After code review` --references--> `scrubbedPhaseOf()`  [INFERRED]
+  .scratch/framework-map/issues/13-phase-scrub.md → framework-map/src/state.ts
 - `Pointer Events` --references--> `onClick()`  [INFERRED]
   .claude/skills/threejs-react-three-fiber/SKILL.md → framework-map/prototypes/obelisk-r3f/src/Scene.tsx
-- `After code review` --references--> `reasonsAtFullStrength()`  [INFERRED]
-  .scratch/framework-map/issues/16-accessibility-review-and-fixes.md → framework-map/src/announcer.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (701 total, 159 thin omitted)
+## Communities (696 total, 158 thin omitted)
 
 ### Community 0 - "live-browser.js"
 Cohesion: 0.03
 Nodes (150): absolutizeUrls(), addManualContextText(), applyGlobalBarLabelState(), applyOriginalAttrsToSvelteAnchor(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64() (+142 more)
 
-### Community 1 - "AssetState"
-Cohesion: 0.05
-Nodes (42): drawn(), HIGH, opacityOf(), radii(), vertices(), cartoucheFlags(), cartoucheSubject(), TileFlags (+34 more)
+### Community 1 - "Cubes.tsx"
+Cohesion: 0.07
+Nodes (39): Accents(), Contacts(), CubeEvents, cubeGeometry(), CubePlace, Cubes(), floorOf(), LookCubes() (+31 more)
 
 ### Community 2 - "stage.ts"
-Cohesion: 0.05
-Nodes (90): canvasOf(), ClusterNames(), cut(), FACE, Names(), Plaque, Plaques(), textureOf() (+82 more)
+Cohesion: 0.04
+Nodes (131): canvasOf(), ClusterNames(), cut(), FACE, Names(), Plaque, Plaques(), textureOf() (+123 more)
 
 ### Community 3 - "scene.ts"
-Cohesion: 0.04
-Nodes (58): Form, createDepthBlur(), DepthBlur, CellLayout, MarkLayout, blendMaterial(), DRAWN_OVER_ITS_PLATE, MARK_LIFT (+50 more)
+Cohesion: 0.03
+Nodes (105): Form, createDepthBlur(), DepthBlur, dressSwatch(), createFold(), between(), Fold, folds() (+97 more)
 
-### Community 4 - "state.ts"
-Cohesion: 0.04
-Nodes (66): announcementOf(), countSentence(), lensSentence(), reasonsAtFullStrength(), selectionSentence(), designer, hub, index (+58 more)
+### Community 4 - "store.ts"
+Cohesion: 0.09
+Nodes (28): HoverLabel(), fadedTiers(), Marks(), showHover(), Outlines(), Probe(), toWindow(), About (+20 more)
 
 ### Community 5 - "generate_design_system"
 Cohesion: 0.05
@@ -782,21 +777,21 @@ Nodes (30): BM25, _contains_phrase(), detect_domain(), _domain_keywords(), _exac
 Cohesion: 0.07
 Nodes (42): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+34 more)
 
-### Community 13 - "meta/hook.ts"
-Cohesion: 0.04
-Nodes (43): data, Form, LIT, rest, tiles, arcProps(), cartoucheProps(), clusterOf() (+35 more)
+### Community 13 - "bands.ts"
+Cohesion: 0.07
+Nodes (20): 32: Kit, palette, inventory and seams (S1), Comments, createShootingStar(), gap(), newGlide(), place(), createMeanderBorder(), colourOf() (+12 more)
 
 ### Community 14 - "valueOf"
-Cohesion: 0.03
-Nodes (82): SettleWatch, settleWatch(), cubeEdgePoints(), cubeEdges(), SHADE_ORDER, shadedCube(), UP, Voxel (+74 more)
+Cohesion: 0.02
+Nodes (126): PreviewState, drawInks(), Ink, inkHandle(), InkOptions, pointSet(), PointSetOptions, RingParticleOptions (+118 more)
 
 ### Community 15 - "element"
 Cohesion: 0.10
-Nodes (52): DetailCard, fields(), hasValue(), icon(), mountDetailCard(), attributes(), clusterForm(), clusterRows() (+44 more)
+Nodes (48): fields(), hasValue(), icon(), mountDetailCard(), attributes(), clusterForm(), clusterRows(), formOf() (+40 more)
 
 ### Community 16 - "Column.tsx"
-Cohesion: 0.04
-Nodes (105): Accents(), Contacts(), CubeEvents, cubeGeometry(), CubePlace, Cubes(), floorOf(), LookCubes() (+97 more)
+Cohesion: 0.07
+Nodes (49): CRYSTAL, LOOK_HUES, aim(), Column(), always(), partOf(), reachable(), toneOf() (+41 more)
 
 ### Community 17 - "ticket.mjs"
 Cohesion: 0.14
@@ -807,16 +802,16 @@ Cohesion: 0.13
 Nodes (9): ansi_ljust(), format_ascii_box(), add_wrapped(), wrap_text(), format_markdown(), hex_to_ansi(), _mode_support_labels(), section_header() (+1 more)
 
 ### Community 19 - "frame.tsx"
-Cohesion: 0.05
-Nodes (51): Hero(), HeroProps, ActMarker(), GRADE_NAMES, ledger, LedgerMark(), Pager(), Placeholder() (+43 more)
+Cohesion: 0.03
+Nodes (62): Hero(), HeroProps, ActMarker(), GRADE_NAMES, ledger, LedgerMark(), Pager(), FRAME_PAGES (+54 more)
 
 ### Community 20 - "design_system.py"
 Cohesion: 0.07
 Nodes (9): _detect_page_type(), format_page_override_md(), _generate_intelligent_overrides(), _write_persisted_file(), write_preview_html(), format_output(), read_rows(), read_rows() (+1 more)
 
 ### Community 21 - "capture-redesign-21.mjs"
-Cohesion: 0.04
-Nodes (92): argv, atRest(), captureCommits(), capturePanel(), captureRep(), commit, COPIED, copyLevel() (+84 more)
+Cohesion: 0.03
+Nodes (93): argv, atRest(), captureCommits(), capturePanel(), captureRep(), commit, COPIED, copyLevel() (+85 more)
 
 ### Community 22 - "infographics/scripts/check.mjs"
 Cohesion: 0.05
@@ -835,20 +830,20 @@ Cohesion: 0.09
 Nodes (12): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), read_rows(), split_values(), style_identities(), TestGeneratedCatalogContract (+4 more)
 
 ### Community 26 - "validate.ts"
-Cohesion: 0.08
-Nodes (28): faults, graph, vocabulary, vocabularyPath, GraphRejected, cluster(), tool(), validGraph() (+20 more)
+Cohesion: 0.06
+Nodes (37): GraphRejected, cluster(), tool(), validGraph(), vocabulary, wiredGraph(), awayFrom(), pickOnStack() (+29 more)
 
 ### Community 27 - "refcheck.mjs"
 Cohesion: 0.04
-Nodes (44): args, AS_JSON, BY_BASE, CANON, catalogFaces, clean, exemplarDir, expectations (+36 more)
+Nodes (47): args, AS_JSON, BY_BASE, CANON, catalogFaces, clean, exemplarDir, expectations (+39 more)
 
 ### Community 28 - "theme.mjs"
 Cohesion: 0.09
 Nodes (51): addLog(), ADJUST, args, ASK, BASE_CUSTOM, buildIndex(), check(), contrastOf() (+43 more)
 
 ### Community 29 - "obelisk-r3f/scripts/page.mjs"
-Cohesion: 0.06
-Nodes (37): [out = 'captures/obsidian-asset-1600x1000-2x.png', fragment = '', size = '1600x1000', scale = '2'], url, [width, height], args, force, named, outDir, [from, to, box] (+29 more)
+Cohesion: 0.03
+Nodes (63): script, script, [out = 'captures/obsidian-asset-1600x1000-2x.png', fragment = '', size = '1600x1000', scale = '2'], url, [width, height], args, force, named (+55 more)
 
 ### Community 30 - "initPageChat"
 Cohesion: 0.08
@@ -858,13 +853,13 @@ Nodes (51): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebu
 Cohesion: 0.13
 Nodes (45): blastRadiusFindings(), conceptFindings(), DIRECTION_NOTE, faultsFindings(), listFindings(), LISTS, NOT_IN_GRAPH_NOTE, PANELS (+37 more)
 
-### Community 32 - "createStage"
-Cohesion: 0.06
-Nodes (48): hold(), run(), awayFrom(), pickOnStack(), Ray, StackHit, layout, within() (+40 more)
+### Community 32 - "textures.ts"
+Cohesion: 0.10
+Nodes (29): GlyphCell, ZODIAC, circle(), LETTERS, numeralPaths(), NUMERALS, ZODIAC_PATHS, arc() (+21 more)
 
 ### Community 33 - "registry.ts"
 Cohesion: 0.03
-Nodes (89): 01: Asset pipeline tracer bullet: the void backdrop end to end, Comments, Layout, ApprovalStatus, AssetMeta, CameraView, DEFAULT_VIEWS, defineAsset() (+81 more)
+Nodes (106): 01: Asset pipeline tracer bullet: the void backdrop end to end, Comments, Composition problems seen in the preview, Layout, ApprovalStatus, AssetMeta, DEFAULT_VIEWS, defineAsset() (+98 more)
 
 ### Community 34 - "connectSSE"
 Cohesion: 0.08
@@ -883,12 +878,12 @@ Cohesion: 0.06
 Nodes (39): { rows, findings }, channelLuminance(), checkMapContrast(), checkSkin(), COLUMN_NAMES, composite(), contrast(), ContrastResult (+31 more)
 
 ### Community 38 - "draw-plan.ts"
-Cohesion: 0.13
-Nodes (28): arrowDefs(), drawPlanAct(), at(), escape(), gaps(), gradeLegend(), Item, ItemSpec (+20 more)
+Cohesion: 0.09
+Nodes (29): arrowDefs(), drawPlanAct(), at(), escape(), gaps(), gradeLegend(), Item, ItemSpec (+21 more)
 
 ### Community 39 - "addLabels"
-Cohesion: 0.08
-Nodes (32): Frame, addLabels(), boxTierLabels(), clearToolLabels(), covers(), cut(), fittedTitles(), iconMaterial() (+24 more)
+Cohesion: 0.09
+Nodes (28): addLabels(), boxTierLabels(), clearToolLabels(), covers(), cut(), iconMaterial(), listRoom(), listSuitsRoom() (+20 more)
 
 ### Community 40 - "search_stack"
 Cohesion: 0.08
@@ -899,32 +894,32 @@ Cohesion: 0.11
 Nodes (38): anchorsOf(), blockersOf(), blockingCycles(), checklistOf(), CLOSING_STATUSES, compareNumbers(), effortNames(), faultsOf() (+30 more)
 
 ### Community 42 - "check-meta-14.mjs"
-Cohesion: 0.05
-Nodes (40): 04: Meta prototype shell: registry-driven panel with stand-ins and every existing behaviour, Comments, CODES, r1(), read(), structure(), TALLY, title (+32 more)
+Cohesion: 0.04
+Nodes (48): 04: Meta prototype shell: registry-driven panel with stand-ins and every existing behaviour, Comments, 40: Post, balance, scaffold removal and layout v2 candidate (S5), Comments, CODES, r1(), read(), structure() (+40 more)
 
 ### Community 43 - "teach/SKILL.md"
 Cohesion: 0.05
 Nodes (34): Learning Record Format, Numbering, Optional sections, Supersession, Template, What does _not_ qualify, When to write a learning record, MISSION.md Format (+26 more)
 
 ### Community 44 - "50-hud.mjs"
-Cohesion: 0.08
-Nodes (32): hud39(), parse(), survey(), title, ANCHORS, hud(), layout, OVERLAYS (+24 more)
+Cohesion: 0.07
+Nodes (23): postprocessing, hud39(), parse(), survey(), title, ANCHORS, hud(), layout (+15 more)
 
 ### Community 45 - "Stack3D.tsx"
 Cohesion: 0.10
-Nodes (34): f(), fewInputsUnderEverything(), point(), prism(), back(), front(), left(), p() (+26 more)
+Nodes (36): f(), fewInputsUnderEverything(), point(), prism(), back(), front(), left(), p() (+28 more)
 
 ### Community 46 - "report"
 Cohesion: 0.08
 Nodes (40): applyWaivers(), appSkip(), baseGate(), check10(), check10Motion(), check11(), check15(), check15Fade() (+32 more)
 
 ### Community 47 - "live.md"
-Cohesion: 0.06
-Nodes (31): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode, Step 1: Parse the request (+23 more)
+Cohesion: 0.05
+Nodes (39): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode, Step 1: Parse the request (+31 more)
 
-### Community 48 - "new-work.md"
-Cohesion: 0.06
-Nodes (34): Android platform, Color & theming, Components & motion, Layout & structure, The Android slop test, Touch targets, Typography, Verifying the build (+26 more)
+### Community 48 - "reference/layout.md"
+Cohesion: 0.05
+Nodes (38): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app), Audit Health Score (+30 more)
 
 ### Community 49 - "draw-exposure.ts"
 Cohesion: 0.13
@@ -942,9 +937,9 @@ Nodes (26): argv, chrome, CHROMES, HERE, isUrl, made, out, roots (+18 more)
 Cohesion: 0.06
 Nodes (30): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary, Conventions, Issue tracker: GitHub, Pull requests as a triage surface (+22 more)
 
-### Community 53 - "layout.ts"
-Cohesion: 0.04
-Nodes (62): inToolDiscovery(), obeliskData(), attributes(), roleNames(), said(), ADR-0002, BADGE_OF_GATE_FAMILY, COMMITTED_ONLY (+54 more)
+### Community 53 - "data.ts"
+Cohesion: 0.03
+Nodes (91): inToolDiscovery(), obeliskData(), attributes(), roleNames(), said(), ADR-0002, buildIdOf(), buildStamp() (+83 more)
 
 ### Community 54 - "Implementation Decisions"
 Cohesion: 0.06
@@ -963,28 +958,28 @@ Cohesion: 0.08
 Nodes (26): blocks(), buildLayout(), candidatesDir, dist, DROP, here, KEEP, originalDir() (+18 more)
 
 ### Community 58 - "38-relations.mjs"
-Cohesion: 0.04
-Nodes (45): clusterOf(), CODES, ctx, D6_HEX, NODES, relations(), SERVED_CLUSTER, SERVES (+37 more)
+Cohesion: 0.05
+Nodes (48): clusterOf(), CODES, ctx, D6_HEX, NODES, relations(), SERVED_CLUSTER, SERVES (+40 more)
 
 ### Community 59 - "parseColor"
 Cohesion: 0.12
 Nodes (28): bannedGradient(), check2(), check29Glow(), check65(), check7(), gradientHues(), gradientTextRules(), hueIn() (+20 more)
 
-### Community 61 - "ref_three"
-Cohesion: 0.03
-Nodes (81): ArcLineStyle, drawInks(), Ink, inkHandle(), InkOptions, pixelCircle(), pixelCircleEdges(), PixelEdge (+73 more)
-
-### Community 62 - "plan.ts"
+### Community 61 - "l5-free-note/demo.ts"
 Cohesion: 0.07
-Nodes (9): FRAME_PAGES, INSIDE_WORK_ADDRESSES, INSIDE_WORK_PAGES, fewInputsUnderEverything, SHIFT_PAGES, visibleIsAFifth, whatKeepsItInBalance, PLAN_ACT_PAGES (+1 more)
+Nodes (28): CameraView, c, data, DEMO_NOTES, l, layout, NOTE_VIEWS, out (+20 more)
 
-### Community 63 - "audit.native.md"
-Cohesion: 0.06
-Nodes (30): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+22 more)
+### Community 62 - "Plate.tsx"
+Cohesion: 0.20
+Nodes (18): outlineGeometry(), Faces, floorMaterial(), stoneMaterial(), Box, boxOf(), floorGeometry(), Plate() (+10 more)
 
-### Community 64 - "new-work-world.md"
-Cohesion: 0.13
-Nodes (11): Comps, Directions, Operate, Comps, Directions, Persuade and Experience, Comps, Directions (+3 more)
+### Community 63 - "Generate Report"
+Cohesion: 0.12
+Nodes (15): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
+
+### Community 64 - "new-work.md"
+Cohesion: 0.05
+Nodes (32): Impeccable Documenter, Input Contract, Output Contract, Workflow, Checks, in order, Disposition, Impeccable Finish Reviewer, Input Contract (+24 more)
 
 ### Community 65 - "scope/scripts/check.mjs"
 Cohesion: 0.15
@@ -1011,8 +1006,8 @@ Cohesion: 0.14
 Nodes (10): BadInputs, build(), ClusterNodes, edges(), Edges, Metadata, NeedPhases, node() (+2 more)
 
 ### Community 71 - "19-what-keeps-it-in-balance.ts"
-Cohesion: 0.07
-Nodes (52): f(), grid(), icon(), iconRow(), ICONS, person(), Plan, ringGate() (+44 more)
+Cohesion: 0.06
+Nodes (53): f(), grid(), icon(), iconRow(), ICONS, person(), Plan, ringGate() (+45 more)
 
 ### Community 72 - "updatePendingCounter"
 Cohesion: 0.17
@@ -1027,8 +1022,8 @@ Cohesion: 0.07
 Nodes (25): Bad agent brief, Behavioral, not procedural, Complete acceptance criteria, Durability over precision, Examples, Explicit scope boundaries, Good agent brief (bug), Good agent brief (enhancement) (+17 more)
 
 ### Community 75 - "Impeccable Asset Producer"
-Cohesion: 0.07
-Nodes (22): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract (+14 more)
+Cohesion: 0.15
+Nodes (11): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract (+3 more)
 
 ### Community 76 - "template.sh"
 Cohesion: 0.14
@@ -1071,8 +1066,8 @@ Cohesion: 0.08
 Nodes (23): Common Mistakes, Common Shader Patterns, Debugging, Debugging, Dissolve, Extending Built-in Materials, Fresnel, Instanced Meshes and Custom Attributes (+15 more)
 
 ### Community 86 - "spec-jarvis.md"
-Cohesion: 0.06
-Nodes (18): 10: Outside search for the five gaps, Answer, Question, 11: Roadmap repo guard for the tool state file, 13: Agentic OS repo and the matrix snapshot, 14: Round-trip proof for the translate functions, Comments, 15: Tool notes generated from the snapshot (+10 more)
+Cohesion: 0.07
+Nodes (15): 11: Roadmap repo guard for the tool state file, 13: Agentic OS repo and the matrix snapshot, 14: Round-trip proof for the translate functions, Comments, 15: Tool notes generated from the snapshot, 19: Retire, re-promote, the presence override and the move-log checks, Comments, 25: The knowledge-graph route: nodes and cross-references (+7 more)
 
 ### Community 87 - "sloplint-render.mjs"
 Cohesion: 0.18
@@ -1087,8 +1082,8 @@ Cohesion: 0.09
 Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Design Onboarding Experiences, Documentation & Help, Empty State Design, Feature Discovery & Adoption, Guided Tours & Walkthroughs (+14 more)
 
 ### Community 90 - "draw-frame.ts"
-Cohesion: 0.11
-Nodes (26): acts(), arcMap(), assertNoAvoidedWord(), avoided, escape(), featureDir, frameDrawings(), GRADE_NAMES (+18 more)
+Cohesion: 0.14
+Nodes (21): acts(), arcMap(), assertNoAvoidedWord(), avoided, escape(), featureDir, frameDrawings(), GRADE_NAMES (+13 more)
 
 ### Community 91 - "During the session"
 Cohesion: 0.09
@@ -1154,9 +1149,9 @@ Nodes (19): ACCESS_WORD, ACCESS_WORDS, accessAt(), frontmatterOf(), git(), headO
 Cohesion: 0.10
 Nodes (19): Additive Animation, AnimationAction, AnimationClip and Keyframe Tracks, AnimationMixer, Blending Clips by Weight, Clip Utilities, Common Mistakes, Fades and Crossfades (+11 more)
 
-### Community 107 - "materials.ts"
-Cohesion: 0.11
-Nodes (17): chosen(), chosen(), BlendRule, defineAssetLook(), DepthRule, M01, M02, M03 (+9 more)
+### Community 107 - "param.ts"
+Cohesion: 0.07
+Nodes (52): FormOptions, chosen(), chosen(), EMISSIVE, EmissiveLevel, LAYERS, ASSET_FAMILIES, AssetFamily (+44 more)
 
 ### Community 108 - "onAnnotDown"
 Cohesion: 0.18
@@ -1175,24 +1170,24 @@ Cohesion: 0.11
 Nodes (18): Before Delivering App UI, Example Workflow, If a search returns 0 results, Output Formats, Query Contract, Rule Categories by Priority, Running the search tool, Step 1: Analyze User Requirements (+10 more)
 
 ### Community 113 - "direction-sheet/main.ts"
-Cohesion: 0.05
-Nodes (57): GlyphCell, annularSector(), apply(), DECISION_CLASSES, DirectionSheetHook, drawGlyphs(), drawMeander(), drawPalette() (+49 more)
+Cohesion: 0.08
+Nodes (28): annularSector(), apply(), DECISION_CLASSES, DirectionSheetHook, drawGlyphs(), drawMeander(), drawPalette(), drawStars() (+20 more)
 
 ### Community 114 - "standins.ts"
-Cohesion: 0.06
-Nodes (75): 08: L3 reference rings and the empty Galaxy Centre, Commands, Comments, Open points, Shared-file edits, Waiting on the owner, What was built, 16: Live legend: 3D icon renders, highlight and isolate (+67 more)
+Cohesion: 0.07
+Nodes (70): 08: L3 reference rings and the empty Galaxy Centre, Commands, Comments, Open points, Shared-file edits, Waiting on the owner, What was built, createMountPoint() (+62 more)
 
-### Community 115 - "src/motion.ts"
-Cohesion: 0.10
-Nodes (31): fadedName(), Legend, show(), render(), closing, Durations, durationsNow(), durationsOf() (+23 more)
+### Community 115 - "createAuthorityRings"
+Cohesion: 0.15
+Nodes (9): createAuthorityRings(), colourOf(), setTheme(), BANDS, PITCH, RingTile, ringTiles(), BOUNDARIES (+1 more)
 
 ### Community 116 - "blast.mjs"
 Cohesion: 0.13
 Nodes (35): blastRadius(), byKind(), candidateOf(), conceptsNamed(), coveredFiles(), graphTiers(), inARow(), KIND_ORDER (+27 more)
 
-### Community 117 - "l1-galaxy-fog/factory.ts"
-Cohesion: 0.19
-Nodes (11): breathOf(), FOG_BREATH_DEPTH, FOG_BREATH_PERIOD_S, FOG_PROFILE, fogDensity(), smoothstep(), CARD_Y, createGalaxyFog() (+3 more)
+### Community 117 - "l0-far-starfield/factory.ts"
+Cohesion: 0.06
+Nodes (30): createFarStarfield(), DEFAULT_RADII, FarStarfieldProps, seeded(), shellGeometry(), SHELLS, ShellSpec, TINTS (+22 more)
 
 ### Community 118 - "compilerOptions"
 Cohesion: 0.11
@@ -1200,11 +1195,11 @@ Nodes (17): compilerOptions, allowImportingTsExtensions, allowJs, checkJs, lib, 
 
 ### Community 119 - "prototype/scripts/page.mjs"
 Cohesion: 0.03
-Nodes (62): W(), width(), Shared-file edits, asked, CAPTURE_SIZES, ids, out, VIEWS (+54 more)
+Nodes (66): W(), width(), Shared-file edits, asked, CAPTURE_SIZES, ids, out, VIEWS (+58 more)
 
-### Community 120 - "ref_node_url"
-Cohesion: 0.02
-Nodes (75): globalRoot(), script, png, script, args, hash, n, prompt (+67 more)
+### Community 120 - "ref_node_fs"
+Cohesion: 0.03
+Nodes (49): png, script, args, hash, n, prompt, stem, steps (+41 more)
 
 ### Community 121 - "infographics/src/tokens.ts"
 Cohesion: 0.15
@@ -1223,8 +1218,8 @@ Cohesion: 0.12
 Nodes (14): Dark discipline (the rules that change), Dark mode: parity, never inversion, Emission, The stance, Token re-derivation (per token, from the light value), Verification, Colour, Construction (inline SVG written for the data, no chart library) (+6 more)
 
 ### Community 125 - "oklab.ts"
-Cohesion: 0.08
-Nodes (36): CODES, environment(), fix(), read(), title, Y(), D4_VALUES, D6_VALUES (+28 more)
+Cohesion: 0.18
+Nodes (21): lab(), ADR-0005, cieLightness(), cieLightnessOf(), cssRgb(), hexToLinear(), hexToSrgb(), hueDistance() (+13 more)
 
 ### Community 126 - "actOnAgentTarget"
 Cohesion: 0.29
@@ -1248,11 +1243,11 @@ Nodes (16): Accessibility, Adding a screenshot state, Commands, Filters and the 
 
 ### Community 131 - "src/main.ts"
 Cohesion: 0.05
-Nodes (37): buildStamp(), row(), clusterCamera, constants, Constants, stackCamera, tierCamera, STEP_NAMES (+29 more)
+Nodes (45): clusterCamera, constants, stackCamera, tierCamera, hasWebGL(), loadGraph(), vocabulary, LabelRect (+37 more)
 
 ### Community 132 - "Bay.tsx"
-Cohesion: 0.06
-Nodes (80): allNeeds, attributes(), Bay(), close(), clusterOfTool, ClusterPanel(), Count(), counted() (+72 more)
+Cohesion: 0.10
+Nodes (51): allNeeds, attributes(), Bay(), close(), clusterOfTool, ClusterPanel(), Count(), counted() (+43 more)
 
 ### Community 133 - "Ask Matt"
 Cohesion: 0.12
@@ -1287,8 +1282,8 @@ Cohesion: 0.13
 Nodes (18): buildContext(), buildTokens(), check26(), check27(), check34(), checkF16(), importsOf(), linksOf() (+10 more)
 
 ### Community 141 - "Responsive"
-Cohesion: 0.08
-Nodes (22): DTCG `tokens.json`, Export formats, shadcn/ui, Tailwind v4, The token set, `tokens.css` in a project, Breakpoints, Clickable text never wraps (+14 more)
+Cohesion: 0.09
+Nodes (31): DTCG `tokens.json`, Export formats, shadcn/ui, Tailwind v4, The token set, `tokens.css` in a project, Breakpoints, Clickable text never wraps (+23 more)
 
 ### Community 142 - "New visual work"
 Cohesion: 0.13
@@ -1334,9 +1329,9 @@ Nodes (24): ArrayCamera, Cameras, Cleanup, Color, Common Mistakes, Coordinate Sy
 Cohesion: 0.11
 Nodes (21): builtFileUrl, { check, failed }, COMPACT, errors, FULL, goTo(), measure(), NARROW (+13 more)
 
-### Community 154 - "grid.ts"
-Cohesion: 0.07
-Nodes (25): createShootingStar(), gap(), newGlide(), place(), GAP_S, Glide, ShootingStarProps, packetOf() (+17 more)
+### Community 154 - "direction.test.ts"
+Cohesion: 0.15
+Nodes (8): D4_VALUES, D6_VALUES, deltaE(), DESIGN_MD_DECISION_CLASSES, ENVIRONMENT_KEYS, GEM_EDGES, lab(), ADR-0005
 
 ### Community 155 - "text-faults.test.ts"
 Cohesion: 0.20
@@ -1346,9 +1341,9 @@ Nodes (11): channelLuminance(), contrastOf(), luminance(), INK, MUTED, PAPER, PA
 Cohesion: 0.15
 Nodes (13): 05: Vault note schema and layout, Answer, Generator and lint, Left to later tickets, Markdown features, Move log, Note bodies, Notes and layout (+5 more)
 
-### Community 157 - "capture-baseline.mjs"
-Cohesion: 0.11
-Nodes (15): built, builtPath, captures, graph, graphPath, graphText, hooks, patched (+7 more)
+### Community 157 - "scope.test.mjs"
+Cohesion: 0.20
+Nodes (6): git(), helper, here, repoRoot, repoWith(), withRepo()
 
 ### Community 158 - "User Stories"
 Cohesion: 0.14
@@ -1418,9 +1413,9 @@ Nodes (11): Action Summary, Ask the User, Assessment A: Design Review, Assessmen
 Cohesion: 0.17
 Nodes (11): Assess Current State, Code Simplification, Content Simplification, Document Removed Complexity, Information Architecture, Interaction Simplification, Layout Simplification, Plan Simplification (+3 more)
 
-### Community 175 - "installHook"
-Cohesion: 0.11
-Nodes (8): Nodes, Effects, installHook(), effectNote(), partOf(), rootOf(), Panel, PanelInner
+### Community 175 - "createArcLine"
+Cohesion: 0.24
+Nodes (4): createArcLine(), buffers(), build(), show()
 
 ### Community 176 - "wayfinder/SKILL.md"
 Cohesion: 0.17
@@ -1735,16 +1730,16 @@ Cohesion: 0.17
 Nodes (3): _parse(), _TagCollector, TestPreviewStructure
 
 ### Community 255 - "Responsive Design"
-Cohesion: 0.07
-Nodes (25): Assess Adaptation Challenge, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Layout Adaptation Patterns, Mobile Adaptation (Desktop → Mobile), Mobile-First: Write It Right, Adaptation Strategies (+17 more)
+Cohesion: 0.08
+Nodes (24): Assess Adaptation Challenge, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns, Layout Adaptation Techniques (+16 more)
 
 ### Community 256 - "Cognitive Load Assessment"
 Cohesion: 0.20
 Nodes (9): Cognitive Load Assessment, Cognitive Load Checklist, Critique rubric, Extraneous Load: Bad Design, Germane Load: Learning Effort, Heuristics Scoring Guide, Intrinsic Load: The Task Itself, The Working Memory Rule (+1 more)
 
 ### Community 257 - "Init flow"
-Cohesion: 0.20
-Nodes (10): Completion gate, Init flow, Step 1: Load current state, Step 2: Explore the project, Step 3: Interview for product truth, Step 4: Write PRODUCT.md, Step 5: Record workflow defaults, Step 6: Wrap up or resume (+2 more)
+Cohesion: 0.15
+Nodes (11): Craft (deprecated alias), Completion gate, Init flow, Step 1: Load current state, Step 2: Explore the project, Step 3: Interview for product truth, Step 4: Write PRODUCT.md, Step 5: Record workflow defaults (+3 more)
 
 ### Community 258 - "Migrate to Shoehorn"
 Cohesion: 0.20
@@ -1756,7 +1751,7 @@ Nodes (10): expectedAll(), IDS, kindOf, KINDS, liveOf(), names(), PARTS, STATUSE
 
 ### Community 260 - "registry.ts"
 Cohesion: 0.03
-Nodes (91): For the owner to rule on, Shared-file edits, ease(), reveal(), centre, clusterIds, CODE, data (+83 more)
+Nodes (80): For the owner to rule on, ease(), reveal(), createTierIcon(), line(), paint(), setTheme(), STAR_VIEWS (+72 more)
 
 ### Community 261 - "framework-map/package.json"
 Cohesion: 0.20
@@ -1798,9 +1793,9 @@ Nodes (14): args, copyDir(), DRY, explicit, FLAGS, has(), HERE, HOME (+6 more)
 Cohesion: 0.22
 Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigation, 4. The Jargon Barrier, 5. The Visual Noise Floor, 6. The Inconsistent Pattern, 7. The Multi-Task Demand, 8. The Context Switch (+1 more)
 
-### Community 271 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, build, build:asset, build:meta, capture, capture:meta, check, check:meta (+4 more)
+### Community 271 - "timeline.ts"
+Cohesion: 0.44
+Nodes (10): What was built, clamp01(), easeOutCubic(), igniteStart(), ignition(), plateSettle(), progressOf(), radialShare() (+2 more)
 
 ### Community 272 - "Operate mode depth (and Read notes)"
 Cohesion: 0.22
@@ -1822,9 +1817,9 @@ Nodes (7): 01: First question, Answer, Evidence, Question, Decisions so far, Des
 Cohesion: 0.22
 Nodes (6): 01: Only ticket, Question, Interface, Spec: the engine, Problem, Spec: the main one
 
-### Community 277 - "check-meta-14.mjs"
-Cohesion: 0.17
-Nodes (5): CLUSTERS, IDS, NEEDS, plateWorlds, TIERS
+### Community 277 - "ref_node_child_process"
+Cohesion: 0.05
+Nodes (19): globalRoot(), asked, dist, at, dist, env, out, staging (+11 more)
 
 ### Community 278 - "to-spec/SKILL.md"
 Cohesion: 0.22
@@ -1878,9 +1873,9 @@ Nodes (7): dependencies, interface, default_prompts, display_name, short_descrip
 Cohesion: 0.25
 Nodes (7): Comp before build: composing in pixels before composing in CSS, § Generated stills, § Reproduction discipline, § The approval point, § The call, § The medium inventory, § What the comp is, and is not
 
-### Community 291 - "Responsive"
-Cohesion: 0.26
-Nodes (15): at(), crossing(), delayed(), Drawing, edge(), escape(), recovery(), smooth() (+7 more)
+### Community 291 - "skill-chain.test.mjs"
+Cohesion: 0.22
+Nodes (4): check(), helper, here, load()
 
 ### Community 292 - "fingerprint.ts"
 Cohesion: 0.09
@@ -1890,9 +1885,9 @@ Nodes (32): BLENDING, canonical(), combine(), component(), Drawable, drawableOf(
 Cohesion: 0.25
 Nodes (8): 1. Impatient Power User: "Alex", 2. Confused First-Timer: "Jordan", 3. Accessibility-Dependent User: "Sam", 4. Deliberate Stress Tester: "Riley", 5. Distracted Mobile User: "Casey", Persona-Based Design Testing, Project-Specific Personas, Selecting Personas
 
-### Community 294 - "l0-far-starfield/factory.ts"
-Cohesion: 0.14
-Nodes (11): createFarStarfield(), DEFAULT_RADII, FarStarfieldProps, seeded(), shellGeometry(), SHELLS, ShellSpec, draw() (+3 more)
+### Community 294 - "check-glsl-21.mjs"
+Cohesion: 0.20
+Nodes (6): defined, DRAWS, FOV_TAN, main, uncalled, used
 
 ### Community 295 - "The graph of one effort"
 Cohesion: 0.25
@@ -1959,8 +1954,8 @@ Cohesion: 0.33
 Nodes (3): badge, Hero(), HeroProps
 
 ### Community 311 - "l5-need-glyph/factory.ts"
-Cohesion: 0.05
-Nodes (41): postprocessing, CODES, SERVED, title, byCluster, Data, data, layout (+33 more)
+Cohesion: 0.06
+Nodes (39): What was built, CODES, SERVED, title, byCluster, centre, Data, data (+31 more)
 
 ### Community 312 - "Impeccable Manual Edit Applier"
 Cohesion: 0.29
@@ -1979,16 +1974,16 @@ Cohesion: 0.06
 Nodes (31): sha256, sha256, sha256, sha256, sha256, sha256, sha256, sha256 (+23 more)
 
 ### Community 317 - "readGraph"
-Cohesion: 0.08
-Nodes (17): familyOfValue(), groupBy(), readGraph(), countsOf(), emphasised(), facetsOf(), idsWhere(), inGraphOrder() (+9 more)
+Cohesion: 0.06
+Nodes (30): familyOfValue(), groupBy(), readGraph(), countsOf(), emphasised(), facetsOf(), idsWhere(), inGraphOrder() (+22 more)
 
 ### Community 318 - "2026-11-17: built, for the Architect to look at"
 Cohesion: 0.29
 Nodes (6): 10: Filters and legend, 2026-11-17: built, for the Architect to look at, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 319 - "2026-11-17: built, for the Architect to look at"
-Cohesion: 0.29
-Nodes (6): 11: Role lens, 2026-11-17: built, for the Architect to look at, Comments, Decisions for the Architect, The critique, What was checked
+Cohesion: 0.22
+Nodes (8): RoleLens, 11: Role lens, 2026-11-17: built, for the Architect to look at, After code review, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 320 - "Obsidian Obelisk: proposed map tables"
 Cohesion: 0.29
@@ -2115,16 +2110,16 @@ Cohesion: 0.33
 Nodes (5): interface, display_name, short_description, policy, allow_implicit_invocation
 
 ### Community 351 - "prototype/package.json"
-Cohesion: 0.08
-Nodes (36): @react-three/drei, @react-three/postprocessing, dependencies, postprocessing@6.39.6, react@19.2.0, react-dom@19.2.0, @react-three/drei@10.7.9, @react-three/fiber@9.8.2 (+28 more)
+Cohesion: 0.05
+Nodes (48): @react-three/drei, @react-three/postprocessing, dependencies, postprocessing@6.39.6, react@19.2.0, react-dom@19.2.0, @react-three/drei@10.7.9, @react-three/fiber@9.8.2 (+40 more)
 
-### Community 352 - "meta/main.ts"
-Cohesion: 0.06
-Nodes (46): APPROVE, AppView, create(), PANEL_KEYS, params(), Catalogued, DataState, ICON_CELL (+38 more)
+### Community 352 - "meta/hook.ts"
+Cohesion: 0.02
+Nodes (89): 19: Meta prototype composition pass, Comments, Composition preview, Fixed, Status, Still open, for the owner, Adapter, APPROVE (+81 more)
 
 ### Community 353 - "LayerBloomEffect"
-Cohesion: 0.10
-Nodes (10): 17: L9 post effects and effects tiers, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built, ScanlineGradeEffect (+2 more)
+Cohesion: 0.13
+Nodes (8): 17: L9 post effects and effects tiers, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built, LayerBloomEffect
 
 ### Community 354 - "interface"
 Cohesion: 0.33
@@ -2222,21 +2217,21 @@ Nodes (4): Language, Sample language, Walking, Weather
 Cohesion: 0.33
 Nodes (6): Deliver, Report, The candidate, The ticket's scope, Ticket scope page, Status
 
-### Community 378 - "panels.ts"
-Cohesion: 0.03
-Nodes (55): mountAnnouncer(), hintSingleKey(), iconButton(), offerSingleKeys(), KeyList, KEYS, mountKeyList(), LENSES (+47 more)
+### Community 378 - "state.ts"
+Cohesion: 0.02
+Nodes (141): announcementOf(), countSentence(), lensSentence(), mountAnnouncer(), reasonInReach(), reasonsAtFullStrength(), selectionSentence(), designer (+133 more)
 
 ### Community 379 - "context.ts"
 Cohesion: 0.03
-Nodes (104): 40: Post, balance, scaffold removal and layout v2 candidate (S5), Comments, data, Mock, MOUNT_NAME, livenessProps(), KINDS, meshes() (+96 more)
+Nodes (98): Shared-file edits, arcProps(), clusterOf(), CODE, bandSectors(), mockNodes(), crystalGeometry(), livenessProps() (+90 more)
 
-### Community 381 - "framework-map/vite.config.ts"
-Cohesion: 0.13
-Nodes (14): buildIdOf(), describeBuildId(), DEV_BUILD, MONTHS, NO_COMMIT, showDataDate(), ADR-0003, inToolDiscovery() (+6 more)
+### Community 381 - "skills.test.mjs"
+Cohesion: 0.31
+Nodes (7): git(), helper, here, odd(), read(), run(), withSkills()
 
 ### Community 382 - "AssetPage.tsx"
-Cohesion: 0.11
-Nodes (19): AssetPage(), go(), disposed, frames(), Hud(), kebab(), LayerBloom(), memoryOf() (+11 more)
+Cohesion: 0.12
+Nodes (18): AssetPage(), go(), disposed, frames(), Hud(), kebab(), LayerBloom(), memoryOf() (+10 more)
 
 ### Community 383 - "Comments"
 Cohesion: 0.40
@@ -2428,10 +2423,10 @@ Nodes (21): D0. Design authority: what this spec fixes, and what the designs own
 
 ### Community 510 - "l4-cluster-cartouche/factory.ts"
 Cohesion: 0.04
-Nodes (63): 32: Kit, palette, inventory and seams (S1), Comments, crystals(), expectedLit, fixed(), hull(), implemented, OVERLAP_MOST_PX (+55 more)
+Nodes (72): crystals(), expectedLit, fixed(), hull(), implemented, OVERLAP_MOST_PX, POLAR, separation() (+64 more)
 
 ### Community 511 - "create"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (24): annulus(), C, col(), create(), arc(), flyTo(), nodeY(), pick() (+16 more)
 
 ### Community 512 - "createLegendIcons"
@@ -2439,28 +2434,28 @@ Cohesion: 0.20
 Nodes (10): createLegendIcons(), build(), draw(), frame(), stop(), tick(), standInIcon(), add() (+2 more)
 
 ### Community 513 - "Comments"
-Cohesion: 0.29
-Nodes (6): 12: Need glyph and free note (L5.2, L5.5), Commands, Comments, For the owner to rule on, Waiting on the owner, What was built
+Cohesion: 0.33
+Nodes (5): 12: Need glyph and free note (L5.2, L5.5), Commands, Comments, For the owner to rule on, Waiting on the owner
 
 ### Community 515 - "Spec: Galaxy Centre and Network Panel, a layered 3D asset set for Jarvis"
 Cohesion: 0.09
 Nodes (22): A real galaxy, Comfort and fallback, Designing and approving the assets, Existing elements to preserve, Further Notes, Implementation Decisions, Interaction and motion, Layers and the full asset list (+14 more)
 
 ### Community 516 - "createPanel"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (18): createPanel(), driftLive(), flyTo(), invalidate(), metaState(), pick(), consider(), placeOverlay() (+10 more)
 
 ### Community 517 - "hologram/main.tsx"
-Cohesion: 0.06
-Nodes (46): App(), faces, mapWindow(), stoneWidthAt(), TIERS, ZONE, App(), faces (+38 more)
+Cohesion: 0.08
+Nodes (36): Projected, DOCKED, FILL, STONE_ASPECT, App(), faces, mapWindow(), stoneWidthAt() (+28 more)
 
 ### Community 518 - "facets.ts"
 Cohesion: 0.13
 Nodes (10): billboardGlsl, box(), dot(), edgeGlsl, Facet, facetedGeometry(), newell(), P3 (+2 more)
 
-### Community 519 - "l2-sigil-ring/factory.test.ts"
-Cohesion: 0.21
-Nodes (7): glow(), linear(), lum(), make(), s, smooth(), t
+### Community 519 - "Comments"
+Cohesion: 0.22
+Nodes (7): 16: Live legend: 3D icon renders, highlight and isolate, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built
 
 ### Community 520 - "User Stories"
 Cohesion: 0.12
@@ -2482,17 +2477,17 @@ Nodes (17): D0. Design authority, D10. Stars, needs, notes and statuses [S0 wher
 Cohesion: 0.13
 Nodes (15): lastRun, approved, browser, build, commit, failed, halted, kept (+7 more)
 
-### Community 525 - "prototype/build.mjs"
+### Community 525 - "Android platform"
 Cohesion: 0.25
-Nodes (8): faces, fm, font(), here, mock, out, root, vendor
+Nodes (8): Android platform, Color & theming, Components & motion, Layout & structure, The Android slop test, Touch targets, Typography, Verifying the build
 
 ### Community 526 - "Implementation prompt: Jarvis network panel tickets 01 to 10"
 Cohesion: 0.22
 Nodes (8): Closing a ticket, Each subagent's brief, Hard rules, Implementation prompt: Jarvis network panel tickets 01 to 10, Rate limit stop rule, Read first, Report back, Waves
 
-### Community 527 - "camera.ts"
-Cohesion: 0.14
-Nodes (28): Rig(), Placed, acrossAndUp(), Box, CameraPlace, cornersOf(), dot(), FitOptions (+20 more)
+### Community 527 - "Extract Flow"
+Cohesion: 0.25
+Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
 
 ### Community 528 - "Answer"
 Cohesion: 0.25
@@ -2538,21 +2533,21 @@ Nodes (4): Fontsource JetBrains Mono, Licensing, Other Notes, Quick Installation
 Cohesion: 0.40
 Nodes (4): Fontsource Unbounded, Licensing, Other Notes, Quick Installation
 
-### Community 539 - "iOS platform"
-Cohesion: 0.22
-Nodes (9): Color & materials, Components & controls, iOS platform, Layout & structure, Motion, The iOS slop test, Touch targets, Typography (+1 more)
+### Community 539 - "33-environment.mjs"
+Cohesion: 0.39
+Nodes (7): CODES, environment(), fix(), read(), title, Y(), luminance()
 
 ### Community 541 - "02: Promotion conventions in the reference templates"
 Cohesion: 0.50
 Nodes (3): 02: Promotion conventions in the reference templates, Answer, Question
 
-### Community 542 - "param.ts"
-Cohesion: 0.19
-Nodes (14): ASSET_FAMILIES, family(), familyOf(), families, clampTo(), emissionOf(), frozen(), inRange() (+6 more)
+### Community 542 - "registry.test.ts"
+Cohesion: 0.32
+Nodes (7): APPROVAL_STATUSES, APPROVED_2026_12_07, approvedOrRestyled(), RECOLOUR_IN_REVIEW, specAssets(), specRows(), versionNumber()
 
 ### Community 543 - "effects.ts"
-Cohesion: 0.12
-Nodes (14): 19: Meta prototype composition pass, Comments, Composition preview, Composition problems seen in the preview, Fixed, Status, Still open, for the owner, createEffects() (+6 more)
+Cohesion: 0.16
+Nodes (8): ScanlineGradeEffect, createEffects(), build(), composing(), pct(), push(), setTier(), tierFromFragment()
 
 ### Community 544 - "01: Markdown to HTML and back"
 Cohesion: 0.67
@@ -2566,25 +2561,25 @@ Nodes (3): 03: FounderOS extraction audit, Answer, Question
 Cohesion: 0.17
 Nodes (12): 6. Asset-level redesign requirements, Cluster gems — primary material redesign, L0 — Environment and void, L1 — Atmospheric illumination, L2 — Structural platform and ornamental boundaries, L3 — Authority and spatial organisation, L4 — Cluster structure, L5 — Semantic objects and glyphs (+4 more)
 
-### Community 547 - "Impeccable Finish Reviewer"
-Cohesion: 0.29
-Nodes (6): Checks, in order, Disposition, Impeccable Finish Reviewer, Input Contract, Output Contract, Verdict Pass
+### Community 547 - "createHoverReticle"
+Cohesion: 0.39
+Nodes (4): createHoverReticle(), layoutCorners(), paint(), place()
 
-### Community 549 - "$impeccable hooks"
+### Community 549 - "Diagnostic Scan"
 Cohesion: 0.33
-Nodes (6): Constraints, Failure modes, Flow, $impeccable hooks, Routing, Triage findings
+Nodes (6): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Diagnostic Scan
 
 ### Community 554 - "lines.ts"
-Cohesion: 0.16
-Nodes (8): blendsEncoded(), createVectorLine(), material(), mesh(), LINE_FLOOR_PX, SegmentStyle, VectorLineOptions, viewport
+Cohesion: 0.20
+Nodes (4): blendsEncoded(), createVectorLine(), material(), mesh()
 
 ### Community 558 - "look/index.ts"
-Cohesion: 0.03
-Nodes (93): 03: Direction pass: fill the shared look and its direction sheet, Comments, defined, DRAWS, FOV_TAN, main, uncalled, used (+85 more)
+Cohesion: 0.02
+Nodes (122): 03: Direction pass: fill the shared look and its direction sheet, Comments, PageSettings, draw(), shells(), packetOf(), run(), where() (+114 more)
 
 ### Community 559 - "Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2)"
-Cohesion: 0.20
-Nodes (6): Changes to the brief (owner instruction, 2026-12-06), Out of Scope, Problem Statement, Solution, Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2), Why revision 1 failed (read this first)
+Cohesion: 0.18
+Nodes (7): Changes to the brief (owner instruction, 2026-12-06), Further Notes, Out of Scope, Problem Statement, Solution, Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2), Why revision 1 failed (read this first)
 
 ### Community 565 - "Comments"
 Cohesion: 0.29
@@ -2606,13 +2601,9 @@ Nodes (7): 14: 3D interaction overlays: hover reticle and focus halo (L8.1, L8.2
 Cohesion: 0.29
 Nodes (6): 15: HUD restyle of the DOM overlays, Commands, Comments, For the owner to rule on, Shared-file edits, What was built
 
-### Community 570 - "mountRailCollapse"
-Cohesion: 0.26
-Nodes (13): mountRailCollapse(), apply(), close(), iconOf(), isIcons(), isOver(), leaves(), open() (+5 more)
-
-### Community 572 - "panel.ts"
-Cohesion: 0.12
-Nodes (27): Shared-file edits, What was built, clamp01(), easeOutCubic(), easeOutExpo(), igniteStart(), ignition(), PHASES (+19 more)
+### Community 572 - "meta/motion.test.ts"
+Cohesion: 0.18
+Nodes (12): easeOutExpo(), PHASES, REVEAL_MS, Drift, DRIFT_DEG_PER_S, FLIGHT_MS, flightProgress(), IDLE_MS (+4 more)
 
 ### Community 574 - "check-meta-11.mjs"
 Cohesion: 0.16
@@ -2635,24 +2626,20 @@ Cohesion: 0.33
 Nodes (4): panelFaults(), card, rail, viewport
 
 ### Community 586 - "36-voxel-tools.mjs"
-Cohesion: 0.23
-Nodes (11): PENDING, TICKET_OF, DRAWS, fix(), lum(), OURS, readRest(), title (+3 more)
+Cohesion: 0.14
+Nodes (18): codeOf(), coherence(), PENDING, retired, RETIRED_READ, sourcesOf(), STATIC_RULES, TICKET_OF (+10 more)
 
 ### Community 587 - "2026-11-17: built, for the Architect to look at"
-Cohesion: 0.29
-Nodes (6): 14: Motion and depth blur, 2026-11-17: built, for the Architect to look at, Comments, Decisions for the Architect, The critique, What was checked
+Cohesion: 0.22
+Nodes (8): TierParts, 14: Motion and depth blur, 2026-11-17: built, for the Architect to look at, After code review, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 588 - "targets"
 Cohesion: 0.25
 Nodes (8): targets, focusNeed, focusTier, focusTool, focusToolLinked, from, gem, hoverStar
 
-### Community 589 - "check-meta-07.mjs"
-Cohesion: 0.17
-Nodes (4): BLOCK, CODES, HOT_TILE, IDS
-
-### Community 590 - "tuned"
-Cohesion: 0.27
-Nodes (7): NeedStyleParams, EmissiveLevel, MaterialFamily, Emission, Param, Tuned, tuned()
+### Community 590 - "10: Outside search for the five gaps"
+Cohesion: 0.67
+Nodes (3): 10: Outside search for the five gaps, Answer, Question
 
 ### Community 592 - "Spec: Network Panel visual redesign, holographic voxel cyberspace (revision 3)"
 Cohesion: 0.14
@@ -2663,8 +2650,8 @@ Cohesion: 0.20
 Nodes (10): argv, changed, elementsOf(), FRAGMENT, MAP_SOURCES, OUT, round(), V1_FILE (+2 more)
 
 ### Community 594 - "impeccable/SKILL.md"
-Cohesion: 0.06
-Nodes (26): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+18 more)
+Cohesion: 0.07
+Nodes (25): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+17 more)
 
 ### Community 595 - "Comments"
 Cohesion: 0.22
@@ -2678,10 +2665,6 @@ Nodes (7): Global acceptance criteria, Language assertions (the coherence check,
 Cohesion: 0.29
 Nodes (6): Adding an asset, Commands, Galaxy Centre and Network Panel prototype, Rules, The meta prototype, The shared look
 
-### Community 598 - "installLegend"
-Cohesion: 0.19
-Nodes (5): LegendIcons, installLegend(), paint(), set(), LegendSelection
-
 ### Community 599 - "registry"
 Cohesion: 0.33
 Nodes (6): approvedVersion, code, status, version, registry, l0-nebula-veils
@@ -2690,9 +2673,9 @@ Nodes (6): approvedVersion, code, status, version, registry, l0-nebula-veils
 Cohesion: 0.33
 Nodes (6): 13. Visual quality and acceptance criteria, Aesthetic criteria, Functional criteria, Performance criteria, Structural criteria, Visual evaluation protocol
 
-### Community 602 - "data.ts"
-Cohesion: 0.05
-Nodes (30): reasonInReach(), GraphIndex, OverlapGroup, PhaseNeeds, ServedNeed, ClusterNode, EdgeType, Graph (+22 more)
+### Community 602 - "createTraceDrawing"
+Cohesion: 0.25
+Nodes (5): createTraceDrawing(), placeRings(), bestFitReach(), pixelAt(), ringRound()
 
 ### Community 603 - "l0-far-starfield"
 Cohesion: 0.40
@@ -2878,9 +2861,9 @@ Nodes (5): approvedVersion, code, status, version, l9-scanline-grade
 Cohesion: 0.40
 Nodes (5): approvedVersion, code, status, version, l9-selective-bloom
 
-### Community 649 - "playwright"
-Cohesion: 0.09
-Nodes (25): codeOf(), coherence(), ported(), retired, RETIRED_READ, sourcesOf(), STATIC_RULES, title (+17 more)
+### Community 649 - "00-inventory.mjs"
+Cohesion: 0.19
+Nodes (11): ported(), FIELDS, identity(), inventory(), REMOVED_NOW, title, ALLOWED, geometry() (+3 more)
 
 ### Community 690 - "D14. Asset matrix"
 Cohesion: 0.25
@@ -2891,32 +2874,28 @@ Cohesion: 0.29
 Nodes (7): Cluster gems, Owner and implementer, Reading the network, Relations, focus, HUD, Structure, Themes, comfort, performance, User Stories
 
 ### Community 696 - "Comments"
-Cohesion: 0.33
-Nodes (5): 18: L9 motion: extended reveal, camera flights, idle drift, Commands, Comments, For the owner to rule on, Waiting on the owner
-
-### Community 699 - "model"
-Cohesion: 0.53
-Nodes (5): model(), counts(), implServing(), live(), status()
+Cohesion: 0.22
+Nodes (7): 18: L9 motion: extended reveal, camera flights, idle drift, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, effectNote()
 
 ## Knowledge Gaps
-- **15 isolated node(s):** `ADR-0005`, `ADR-0005`, `ADR-0005`, `ADR-0003`, `ADR-0003` (+10 more)
+- **15 isolated node(s):** `ADR-0005`, `ADR-0005`, `ADR-0003`, `ADR-0003`, `ADR-0002` (+10 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5539 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **159 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **158 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `15: Tool notes generated from the snapshot` connect `spec-jarvis.md` to `generate_graph.py`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `createStage()` (e.g. with `.tool()` and `placeHover()`) actually correct?**
   _`createStage()` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ADR-0005`, `ADR-0005`, `ADR-0005` to the rest of the system?**
+- **What connects `ADR-0005`, `ADR-0005`, `ADR-0003` to the rest of the system?**
   _15 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.02696443341604632 - nodes in this community are weakly interconnected._
 - **Why does `Comments` connect `generate_graph.py` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
-- **Should `AssetState` be split into smaller, more focused modules?**
-  _Cohesion score 0.049606775559588624 - nodes in this community are weakly interconnected._
-- **Why does `Comments` connect `layout.ts` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Should `Cubes.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.06938775510204082 - nodes in this community are weakly interconnected._
+- **Why does `Comments` connect `readGraph` to `spec-jarvis.md`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
