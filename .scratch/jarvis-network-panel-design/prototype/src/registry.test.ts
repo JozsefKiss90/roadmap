@@ -82,14 +82,28 @@ const RECOLOUR_APPROVED: Record<string, string> = {
   'L4.1': 'v5', 'L5.3': 'v5',
 };
 
+/**
+ * The owner's request of 2026-12-07 for the gems ("sharp edges, shiny surfaces and a slight glow ...
+ * one master asset, then replace them all"): L4.1 and L5.3 (which draws through it) restyled one
+ * version above their approved recolour, and approved by the owner the same day ("excellent, approved").
+ */
+const GEM_MASTER_APPROVED: Record<string, string> = { 'L4.1': 'v6', 'L5.3': 'v6' };
+
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
   for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
     const record = resolveAsset(code);
     const next = RECOLOUR_APPROVED[code];
     if (next) assert.equal(versionNumber(next), versionNumber(version) + 1, `${code}: the recolour is one version up`);
     const expected = next ?? version;
+    const gem = GEM_MASTER_APPROVED[code];
+    if (gem) {
+      assert.equal(versionNumber(gem), versionNumber(expected) + 1, `${code}: the master crystal is one version above its recolour`);
+      assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', gem, gem], code);
+      continue;
+    }
     assert.deepEqual([record.status, record.version, record.approvedVersion], ['approved', expected, expected], code);
   }
+  for (const code of Object.keys(GEM_MASTER_APPROVED)) assert.ok(code in RECOLOUR_APPROVED, code);
   for (const code of Object.keys(RECOLOUR_APPROVED)) assert.ok(code in APPROVED_2026_12_07, code);
 });
 

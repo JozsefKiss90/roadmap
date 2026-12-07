@@ -20,6 +20,16 @@
  * active obsidian cluster gems."): the lit crystal's vertex nodes and interior specks are gone, with
  * their numbers (`node`, `speck`, the points' render order) and the crystal.speck role. crystal.node
  * stays, as the glint's colour.
+ *
+ * v6, the master crystal (the owner's request, 2026-12-07: "Improve the quality of the obsidian
+ * cluster gems. ... I want sharp edges, shiny surfaces and a slight glow effect. All cluster gems
+ * should be homogenous in shape. Create one master asset, then replace them all."), after the
+ * reference screenshots/jarvis/Screenshot from 2026-12-01 15-10-27.png: every gem is the kit's
+ * MASTER_CRYSTAL (src/assets/kit/crystal.ts) at its lit or unlit size, no longer a hull seeded by
+ * its cluster id. The glass is shaded as polished obsidian (look's lookCrystalShine): `shine` below.
+ * Sharper edges: the lit edge's alpha to the top of its range, and the edges on a crystal's far side
+ * faded (`edge.back`). A slight glow: the lit edges' halo
+ * and their share of the bloom raised. Colours and sizes are v5's.
  */
 import { defineAssetLook } from '../materials.ts';
 import { g, p } from '../param.ts';
@@ -34,7 +44,7 @@ export default defineAssetLook({
     interiorUnlit: 'crystalInteriorUnlit', tintUnlit: 'crystalTintUnlit',
     /** Recolour 2: the unlit crystal's edge, crystal.edgeUnlitVivid (crystal.edgeUnlit before). */
     edge: 'crystalEdge', edgeUnlit: 'crystalEdgeUnlitVivid',
-    /** The glint's colour (also the lit crystal's vertex nodes' before recolour 3). */
+    /** The glint's colour and, since v6, the glass's highlight (also the lit crystal's vertex nodes' before recolour 3). */
     node: 'crystalNode',
   },
   params: {
@@ -55,8 +65,14 @@ export default defineAssetLook({
     renderOrder: { back: p(5), front: p(6) },
     /** [S0] D4: the hull edges, lit and unlit: width (CSS px), alpha, halo alpha and the line's emission. */
     edge: {
-      lit: { widthPx: p(1.25, 1, 1.5), alpha: p(0.75, 0.65, 0.85), haloAlpha: p(0.06, 0, 0.18), emission: p(0.9) },
+      lit: { widthPx: p(1.25, 1, 1.5), alpha: p(0.85, 0.65, 0.85), haloAlpha: p(0.12, 0, 0.18), emission: p(0.9) },
       unlit: { widthPx: p(1, 0.75, 1.25), alpha: p(0.6, 0.5, 0.7), haloAlpha: p(0.03, 0, 0.18), emission: p(1) },
+      /**
+       * [designed: v6] Sharp edges: an edge on the far side of a crystal (both its facets turned from
+       * the camera, seen through the glass) draws at this share of its alpha and halo, so the near
+       * facets and the outline read crisp instead of a mesh of every edge.
+       */
+      back: p(0.22, 0, 1),
     },
     /** [S0] D7, D4: the projector pad under a lit crystal: two rings on the floor (world units), their alphas. */
     pad: { inner: p(0.085), outer: p(0.12), y: p(0.004), widthPx: p(1, 0.75, 1.25), innerAlpha: p(0.6, 0.5, 0.7), outerAlpha: p(0.3, 0.2, 0.4), segments: p(32) },
@@ -65,7 +81,15 @@ export default defineAssetLook({
      * were drawn with none and keep crisp edges: into the bloom source they put this share of their
      * light. The glint puts in all of its own.
      */
-    bloomShare: p(0.35, 0, 1),
+    bloomShare: p(0.6, 0, 1),
+    /**
+     * [designed: v6] Polished obsidian (look's lookCrystalShine): a facet facing the key light
+     * flashes whole in crystal.node, `strength` times, its highlight `power` sharp; `facetContrast`
+     * mixes from the frame's cut-stone values (0) to one clean light value per facet (1), so
+     * neighbouring facets meet at a hard step; `sky` is the soft sheen of facets that mirror the sky.
+     * An unlit crystal shines `unlit` as much: it stays far quieter than a lit one.
+     */
+    shine: { strength: p(0.9, 0.2, 0.9), power: p(10, 8, 64), facetContrast: p(0.8, 0, 1), sky: p(0.3, 0, 0.6), unlit: p(0.4, 0, 1) },
     /**
      * [designed: 35] The states the frame does not show. Hover widens a crystal's edges by
      * `hoverWidthPx` and raises their alpha by `hoverAlpha` (held to 1), and lifts its glass by

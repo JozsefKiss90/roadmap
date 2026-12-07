@@ -5,14 +5,15 @@
  * icon's height (D7 asks it in device px).
  *
  *   gem         two glass passes (back faces, then front faces), neither writing depth, the front's
- *               alpha below 1 even at the rim; every crystal a 13-point hull seeded by its cluster id;
+ *               alpha below 1 even at the rim; every crystal the kit's master crystal (L4.1 v6, the
+ *               owner's request of 2026-12-07; a 13-point hull seeded by its cluster id before);
  *               a lit crystal taller and wider than an unlit one; edges-only bloom (the bloom layer's
  *               members of L4.1 are its lit edge line, its glint and its nodes, never the glass).
  *   kept        57 crystals; lit exactly when the cluster has an implemented tool, none on day 1;
  *               a click on a lit crystal's tip picks its cluster; hover and focus reach the crystal
  *               and a focus dims the others; the glint (9 s) and the focus pulse (0.9 s) keep v1's
  *               periods and draw nothing under reduced motion.
- *   overlap     with the camera dragged to each polar limit, every crystal's 13 points (at its drawn
+ *   overlap     with the camera dragged to each polar limit, every crystal's points (at its drawn
  *               size) are projected and two crystals whose outlines meet are listed. At 0.18 none may
  *               overlap. At 1.2 the ring runs along the line of sight at the view's left and right,
  *               where crystals stand one behind another; the section measures and prints them, and
@@ -24,10 +25,11 @@
  */
 import mock from '../../src/data/mock.json' with { type: 'json' };
 import { clusterCartouches, galaxyLayout } from '../../src/layout/index.ts';
-import { CRYSTAL_BASE, crystalShape } from '../../src/assets/l4-cluster-cartouche/crystal.ts';
+import { CRYSTAL_BASE, crystalShape, crystalSize } from '../../src/assets/l4-cluster-cartouche/crystal.ts';
+import { MASTER_CRYSTAL_POINT_COUNT, masterCrystalPointList } from '../../src/assets/kit/crystal.ts';
 import { PALETTE } from '../../src/look/index.ts';
 
-export const title = 'Ticket 35: L4.1 crystals (two passes, 13-point hulls, edges-only bloom), the L5.3 legend crystal, L4.2 brackets';
+export const title = 'Ticket 35: L4.1 crystals (two passes, one master crystal, edges-only bloom), the L5.3 legend crystal, L4.2 brackets';
 
 const POLAR = { min: 0.18, max: 1.2 };
 /** The deepest overlap of two crystals' outlines allowed at each polar limit, CSS px (see the header). */
@@ -72,13 +74,14 @@ export default async function crystals({ visit, verdict, frame, baseline }) {
   const fragment = baseline.metaPage.fragment;
   const with_ = (/** @type {string} */ extra) => [fragment, extra].filter(Boolean).join('&');
 
-  // ---------- the pure shape: 57 seeded 13-point hulls, lit taller and wider ----------
+  // ---------- the pure shape: 57 copies of the master crystal (v6), lit taller and wider ----------
   const shapes = tiles.map((t) => ({ id: t.id, lit: crystalShape(t.id, true), unlit: crystalShape(t.id, false) }));
-  const thirteen = shapes.every((s) => s.lit.points.length === 13 && s.unlit.points.length === 13);
-  const seeded = shapes.every((s) => JSON.stringify(crystalShape(s.id, true).points) === JSON.stringify(s.lit.points)) && new Set(shapes.map((s) => JSON.stringify(s.lit.points))).size === shapes.length;
+  const sized = (/** @type {boolean} */ on) => { const s = crystalSize(on); return JSON.stringify(masterCrystalPointList(s.h, s.w)); };
+  const thirteen = shapes.every((s) => s.lit.points.length === MASTER_CRYSTAL_POINT_COUNT && s.unlit.points.length === MASTER_CRYSTAL_POINT_COUNT);
+  const seeded = shapes.every((s) => JSON.stringify(s.lit.points) === sized(true) && JSON.stringify(s.unlit.points) === sized(false)) && new Set(shapes.map((s) => JSON.stringify(s.lit.edges))).size === 1;
   const top = (/** @type {number[][]} */ pts) => Math.max(...pts.map((p) => p[1])), wide = (/** @type {number[][]} */ pts) => Math.max(...pts.map((p) => Math.hypot(p[0], p[2])));
   const taller = shapes.every((s) => top(s.lit.points) > top(s.unlit.points) && wide(s.lit.points) > wide(s.unlit.points));
-  verdict(tiles.length === 57 && thirteen && seeded && taller, `57 crystals, each a 13-point hull seeded by its cluster id (all distinct), each lit form taller and wider than its unlit form`);
+  verdict(tiles.length === 57 && thirteen && seeded && taller, `57 crystals, each the master crystal (${MASTER_CRYSTAL_POINT_COUNT} points, the same points and edges for every cluster), each lit form taller and wider than its unlit form`);
 
   // ---------- the composed panel at rest ----------
   /** @type {any} */ let seen = null;
@@ -142,7 +145,7 @@ export default async function crystals({ visit, verdict, frame, baseline }) {
   verdict(!!seen.forms.lit && !!seen.forms.unlit && seen.forms.lit.lit && !seen.forms.unlit.lit && seen.forms.lit.h > seen.forms.unlit.h && seen.forms.lit.w > seen.forms.unlit.w,
     `gem: a lit crystal is drawn taller and wider than an unlit one (7C ${seen.forms.lit?.h} x ${seen.forms.lit?.w}, 0A ${seen.forms.unlit?.h} x ${seen.forms.unlit?.w})`);
   const facts = seen.look.facts ?? {};
-  verdict(facts.hullPoints === 13 && facts.passes === 2 && facts.frontAlphaMost < 1, `the look report says so too: ${facts.passes} passes, ${facts.hullPoints}-point hulls, front alpha at most ${facts.frontAlphaMost}`);
+  verdict(facts.hullPoints === MASTER_CRYSTAL_POINT_COUNT && facts.shape === 'master' && facts.passes === 2 && facts.frontAlphaMost < 1, `the look report says so too: ${facts.passes} passes, ${facts.hullPoints}-point hulls, front alpha at most ${facts.frontAlphaMost}`);
 
   // ---------- kept: 57, the lit rule, picking, hover, focus, the periods ----------
   const lit = [...seen.lit].sort();

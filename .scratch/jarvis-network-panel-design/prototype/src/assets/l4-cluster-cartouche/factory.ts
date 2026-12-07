@@ -3,14 +3,16 @@
  * crystal per cluster, on its gem slot (clusterCartouches), ported from the direction frame's S0
  * drawing (src/direction-s0/drawings.ts at 34c04d6, removed by ticket 40, `crystals`). It replaces the v3 rose gem completely.
  *
- * Each crystal is the kit's seeded 13-point hull (crystal.ts, src/assets/kit/crystal.ts), seeded by
- * the cluster id; a lit cluster (one implemented tool) stands taller and wider than an unlit one.
+ * Each crystal is the kit's master crystal (crystal.ts, MASTER_CRYSTAL in src/assets/kit/crystal.ts),
+ * the same shape for every cluster since v6 (the owner's request, 2026-12-07; it was a 13-point hull
+ * seeded by the cluster id before); a lit cluster (one implemented tool) stands taller and wider than an unlit one.
  * Every cluster's hull is built at BOTH sizes into one merged geometry, and the vertex shader shows
  * the size the cluster's state asks for, so the lit rule, hover, focus and dim change no geometry.
  *
  *   glass   the kit's two passes over that one geometry (crystalPasses): the back faces, then the
  *           front faces, neither writing depth (render orders 5 and 6), shaded by look's crystal GLSL
- *           (dark violet interior, tint toward the rim; the unlit form in its own roles since recolour 2,
+ *           (v6: lookCrystalShine, polished obsidian: a clean value per facet, a whole-facet highlight
+ *           in crystal.node, a sky sheen; dark violet interior, tint toward the rim; the unlit form in its own roles since recolour 2,
  *           crystal.interiorUnlit and crystal.tintUnlit). Never on the bloom layer.
  *   edges   the hull edges as vector lines (look.lines), one line object per colour group (D16):
  *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlitVivid
@@ -36,7 +38,7 @@ import own from '../../look/assets/l4-cluster-cartouche.ts';
 import { crystalGlsl } from '../../look/glsl.ts';
 import { LINES, type SegmentStyle, type VectorLine } from '../../look/lines.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
-import { crystalPasses } from '../kit/crystal.ts';
+import { MASTER_CRYSTAL_POINT_COUNT, crystalPasses } from '../kit/crystal.ts';
 import { Ink } from '../kit/ink.ts';
 import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } from './crystal.ts';
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
@@ -83,7 +85,9 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uInterior, uTint, uInteriorOff, uTintOff;
-  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit;
+  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit, uShineUnlit;
+  uniform vec4 uShine;
+  uniform vec3 uSpec;
   varying vec3 vView;
   varying vec3 vState;
   varying float vLit;
@@ -91,7 +95,9 @@ const fragmentShader = /* glsl */ `
   void main() {
     // recolour 2: the unlit form's glass in its own roles (a darker, more tinted interior, a more saturated tint)
     vec3 interior = mix(uInteriorOff, uInterior, vLit), tint = mix(uTintOff * uTintUnlit, uTint, vLit);
-    vec4 c = lookCrystal(vView, interior, tint, uAlpha, uFresnelAlpha, uBack);
+    // v6: polished obsidian, a quieter shine on an unlit crystal
+    vec4 shine = vec4(uShine.x * mix(uShineUnlit, 1.0, vLit), uShine.yz, uShine.w * mix(uShineUnlit, 1.0, vLit));
+    vec4 c = lookCrystalShine(vView, interior, tint, uAlpha, uFresnelAlpha, uBack, shine, uSpec);
     float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit;
     float dim = mix(1.0, uDim, vState.z);
     // a dimmed crystal darkens but keeps its glass: it recedes as dark obsidian, not as a ghost
@@ -140,6 +146,9 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     uFocusFace: { value: P.states.focusFace.value },
     uDim: { value: P.states.dim.value },
     uEmit: { value: props.faceEmission ?? 1 },
+    uShine: { value: new THREE.Vector4(P.shine.strength.value, P.shine.power.value, P.shine.facetContrast.value, P.shine.sky.value) },
+    uShineUnlit: { value: P.shine.unlit.value },
+    uSpec: { value: new THREE.Color() },
   };
   glass.materials.forEach((m) => {
     // the strongest alpha the pass draws with (at the rim), where three.js and the hooks look for it
@@ -190,6 +199,9 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   });
   const edgesLit = line('crystals:edges', litInk), edgesUnlit = line('crystals:edges-unlit', unlitInk);
   const restLit = litInk.styles.map((s) => ({ ...s })), restUnlit = unlitInk.styles.map((s) => ({ ...s }));
+  // v6, sharp edges: each segment's share of its alpha by the side of its crystal it is on (1 near, E.back far);
+  // the pads, after the lit edges, are never faded
+  const fadeLit = new Float32Array(litInk.count).fill(1), fadeUnlit = new Float32Array(unlitInk.count).fill(1);
   // the lit edges bloom; in the bloom source pass the object draws its edges alone, not the pads after them
   // (at the look's bloom share of their light: the frame's crystals keep crisp edges)
   const share = P.bloomShare.value;
@@ -261,6 +273,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     glass.materials.forEach((mat) => { mat.uniforms.uInterior!.value.copy(colour(C.interior)); mat.uniforms.uTint!.value.copy(colour(C.tint)); });
     shared.uInteriorOff.value.copy(colour(C.interiorUnlit));
     shared.uTintOff.value.copy(colour(C.tintUnlit));
+    shared.uSpec.value.copy(colour(C.node));
     edgesLit.setColour(colour(C.edge), E.lit.emission.value);
     edgesUnlit.setColour(colour(C.edgeUnlit), E.unlit.emission.value);
     pulse.setColour(colour(C.edge), 1);
@@ -276,7 +289,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   let litList: number[] = [];
   const S = P.states;
 
-  const restyle = (line: VectorLine, rest: readonly SegmentStyle[], ranges: readonly [number, number][], show: (f: TileFlags) => boolean, hotWidth: boolean) => {
+  const restyle = (line: VectorLine, rest: readonly SegmentStyle[], ranges: readonly [number, number][], show: (f: TileFlags) => boolean, hotWidth: boolean, fade?: Float32Array) => {
     const attribute = line.geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
     ranges.forEach(([start, count], i) => {
       const f = flagsOf[i]!, on = show(f);
@@ -284,12 +297,39 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       const wider = hotWidth ? (f.focus ? S.focusWidthPx.value : f.hover ? S.hoverWidthPx.value : 0) : 0;
       const dim = f.dim ? S.dim.value : 1;
       for (let k = start; k < start + count; k += 1) {
-        const s = rest[k]!;
-        attribute.setXYZW(k, (s.widthPx + wider) * widthScale, on ? Math.min(1, s.alpha * gain) * dim : 0, on ? s.haloAlpha * dim : 0, s.capped ? 1 : 0);
+        const s = rest[k]!, far = fade ? fade[k]! : 1;
+        attribute.setXYZW(k, (s.widthPx + wider) * widthScale, on ? Math.min(1, s.alpha * gain) * dim * far : 0, on ? s.haloAlpha * dim * far : 0, s.capped ? 1 : 0);
       }
     });
     attribute.needsUpdate = true;
   };
+
+  const restyleEdges = () => {
+    restyle(edgesLit, restLit, litEdges, (f) => f.lit, true, fadeLit);
+    restyle(edgesUnlit, restUnlit, unlitEdges, (f) => !f.lit, true, fadeUnlit);
+  };
+
+  // which side of its crystal each edge is on, from the camera that draws the glass (L5.3's legend camera too)
+  const eye = new THREE.Vector3(), seen = new THREE.Vector3(Number.NaN, 0, 0), toEye = new THREE.Vector3(), inverse = new THREE.Matrix4();
+  const far = E.back.value;
+  const face = (camera: THREE.Camera) => {
+    inverse.copy(group.matrixWorld).invert();
+    eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
+    if (eye.distanceToSquared(seen) < 1e-10) return;
+    seen.copy(eye);
+    tiles.forEach((t, i) => {
+      for (const [list, shape, fade, size] of [[litEdges, shapes[i]!.lit, fadeLit, lit], [unlitEdges, shapes[i]!.unlit, fadeUnlit, unlit]] as const) {
+        const [start] = list[i]!;
+        toEye.set(eye.x - t.world[0], eye.y - (CRYSTAL_BASE + size.h / 2), eye.z - t.world[2]);
+        shape.normals.forEach(([m, n], j) => {
+          const near = m[0] * toEye.x + m[1] * toEye.y + m[2] * toEye.z > 0 || n[0] * toEye.x + n[1] * toEye.y + n[2] * toEye.z > 0;
+          fade[start + j] = near ? 1 : far;
+        });
+      }
+    });
+    restyleEdges();
+  };
+  front.onBeforeRender = (_renderer, _scene, camera) => face(camera);
 
   const paint = (frame: AssetState) => {
     legend.begin();
@@ -305,9 +345,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     });
     proxy.instanceMatrix.needsUpdate = true;
     proxy.computeBoundingSphere();
-    restyle(edgesLit, restLit, litEdges, (f) => f.lit, true);
+    restyleEdges();
     restyle(edgesLit, restLit, pads, (f) => f.lit, false);
-    restyle(edgesUnlit, restUnlit, unlitEdges, (f) => !f.lit, true);
     proxy.userData.lit = litIds;
     legend.end();
   };
@@ -366,7 +405,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     linePath: 'fat',
     facts: {
       passes: 2,
-      hullPoints: 13,
+      hullPoints: MASTER_CRYSTAL_POINT_COUNT,
+      shape: 'master',
       litHeight: lit.h, litWidth: lit.w, unlitHeight: unlit.h, unlitWidth: unlit.w,
       frontAlphaMost: P.front.alpha.value + P.front.fresnelAlpha.value,
       backAlphaMost: P.back.alpha.value + P.back.fresnelAlpha.value,

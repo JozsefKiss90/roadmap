@@ -178,6 +178,16 @@ export function hashOf(n: number, seed: number): number {
  * `alpha` plus `fresnelAlpha` times the Fresnel term. Fragment shader only (derivatives).
  *
  *   vec4 lookCrystal(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back)
+ *
+ * lookCrystalShine (L4.1 v6, the owner's request, 2026-12-07: "sharp edges, shiny surfaces and a
+ * slight glow"): the same crystal as polished obsidian. A fixed key light (view space, a little above
+ * and left of the viewer) gives every flat facet its own clean value, so neighbouring facets meet at a
+ * hard step; a Blinn-Phong highlight on the flat facet normal makes a facet facing the light flash
+ * whole, in `spec`; and a sky reflection (the facet's mirror direction pointing up) adds a soft sheen.
+ * shine = (highlight strength, highlight power, facet contrast 0..1, sky sheen). The highlight and the
+ * sheen add to the alpha too, so they read on the dark glass. The back pass takes no highlight.
+ *
+ *   vec4 lookCrystalShine(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back, vec4 shine, vec3 spec)
  */
 export const crystalGlsl = guard('CRYSTAL', /* glsl */ `
 vec4 lookCrystal(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back) {
@@ -187,6 +197,24 @@ vec4 lookCrystal(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fres
   float facet = 0.75 + 0.5 * abs(n.y) + 0.25 * n.x;
   vec3 c = mix(interior, tint, mix(0.18, 0.9, fres)) * mix(facet, 0.7, back);
   return vec4(c, alpha + fresnelAlpha * fres);
+}
+vec4 lookCrystalShine(vec3 viewPos, vec3 interior, vec3 tint, float alpha, float fresnelAlpha, float back, vec4 shine, vec3 spec) {
+  vec3 n = normalize(cross(dFdx(viewPos), dFdy(viewPos)));
+  vec3 v = normalize(-viewPos);
+  if (dot(n, v) < 0.0) n = -n;
+  float fres = pow(1.0 - abs(dot(n, v)), 2.0);
+  vec3 l = normalize(vec3(-0.4, 0.35, 0.85));
+  float cut = 0.75 + 0.5 * abs(n.y) + 0.25 * n.x;
+  float lam = max(dot(n, l), 0.0);
+  float facet = mix(cut, 0.25 + 1.4 * lam, shine.z);
+  float front = 1.0 - back;
+  vec3 c = mix(interior, tint, mix(0.18, 0.9, fres)) * mix(facet, 0.7, back);
+  // a facet turned to the light takes the glass's tint: the stone's lighter planes against its dark ones
+  c += tint * lam * lam * shine.z * 1.6 * front;
+  float hi = pow(max(dot(n, normalize(l + v)), 0.0), shine.y) * shine.x * front;
+  float sky = smoothstep(0.15, 0.85, reflect(-v, n).y) * shine.w * front;
+  c += spec * (hi + sky * 0.5);
+  return vec4(c, min(0.95, alpha + fresnelAlpha * fres + hi + sky * 0.25));
 }
 `);
 

@@ -13,7 +13,7 @@
  *   03-anchors.mjs     AC-1   the map's anchors against captures/redesign-21/anchors.json
  *   33-environment.mjs t33    L0.1, L0.4, L1.3, L3.2, L3.3, L3.4 as ported from the direction frame (D8)
  *   34-structure.mjs   t34    structure and tier identity: bands, spokes, the R1 dial, the tier stacks, the tier light, L5.4
- *   35-crystals.mjs    t35    L4.1 crystals (two passes, 13-point hulls, edges-only bloom), L5.3 in the legend, L4.2 brackets
+ *   35-crystals.mjs    t35    L4.1 crystals (two passes, one master crystal, edges-only bloom), L5.3 in the legend, L4.2 brackets
  *   36-voxel-tools.mjs t36    the voxel tools, statuses and liveness (L5.1, L6.1 to L6.8), AC-7, AC-8
  *   37-needs-notes.mjs t37    needs and free notes: one line object each, the served state, picking, the 1 px floor
  *   38-relations.mjs   t38    relations and targeting: none at rest, beams and arcs on focus and hover, D6 colours, the floors
