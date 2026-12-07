@@ -1,4 +1,4 @@
-/** L2.2 meander-border, as the registry and its asset prototype see it. v3: the wedge spokes as runs of flat voxel tiles (spec revision 3, D9; ticket 34). v4: recoloured to the authority violets (the owner's request, 2026-12-07). */
+/** L2.2 meander-border, as the registry and its asset prototype see it. v3: the wedge spokes as runs of flat voxel tiles (spec revision 3, D9; ticket 34). v4: recoloured to the authority violets (the owner's request, 2026-12-07). v5: glass-like, slightly transparent, a slight glow (the owner's request, 2026-12-07), in review. */
 import { defineAsset } from '../../asset-meta.ts';
 import mock from '../../data/mock.json' with { type: 'json' };
 import { galaxyLayout, type MockData } from '../../layout/index.ts';
@@ -10,8 +10,9 @@ const layout = galaxyLayout(mock as unknown as MockData);
 export const meta = defineAsset<MeanderBorderProps>({
   id: 'l2-meander-border',
   // v4 (the owner's recolour, 2026-12-07): spoke.base and spoke.hot, apart from the catalogued cubes
-  version: 'v4',
-  status: 'approved',
+  // v5 (the owner's request, 2026-12-07): the kit's glass finish and a slight glow; in review, approval stays at v4
+  version: 'v5',
+  status: 'in review',
   approvedVersion: 'v4',
   factory: createMeanderBorder,
   props: { theme: 'dark', wedges: layout.wedges },

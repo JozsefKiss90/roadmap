@@ -16,7 +16,7 @@ import { polar, type Wedge } from '../../layout/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l2-meander-border.ts';
 import { valueOf } from '../../look/param.ts';
-import { voxels, type Voxel } from '../kit/voxel.ts';
+import { glassOf, glowingVoxels, voxels, type Voxel } from '../kit/voxel.ts';
 import { fromBoundary, placedTiles } from '../l3-authority-rings/measure.ts';
 import { spokeTiles } from './spokes.ts';
 
@@ -36,8 +36,11 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
     const [x, , z] = polar(t.a, t.r, 0);
     return { at: [x, y, z], size: t.hot ? hotSize : baseSize, colour: colourOf(t.hot), yaw: -t.a, yScale };
   });
-  const set = voxels('meander-border:spoke-tiles', list);
+  // v5 (the owner's request of 2026-12-07): glass-like, slightly transparent, a slight glow like the lit dial's
+  const glass = glassOf(P.glass);
+  const set = voxels('meander-border:spoke-tiles', list, 1, glass);
   set.mesh.layers.set(look.layers.base);
+  const glow = glowingVoxels(set, look.layers.bloom, valueOf(P.bloomEmission));
   const group = new THREE.Group();
   group.name = 'l2-meander-border';
   group.add(set.mesh);
@@ -47,11 +50,12 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
     const c = new THREE.Color();
     tiles.forEach((t, i) => set.mesh.setColorAt(i, c.copy(colourOf(t.hot))));
     if (set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate = true;
+    glow.refresh();
   };
   setTheme(theme);
 
   const hot = tiles.filter((t) => t.hot).length;
-  const mark = (role: 'base' | 'hot') => ({ role, colour: own.colours[role], emission: 1, alpha: 1 });
+  const mark = (role: 'base' | 'hot') => ({ role, colour: own.colours[role], emission: 1, alpha: glass.edge });
   group.userData.probe = () => ({ tiles: tiles.length, hot, spokes: props.wedges.length });
   // the test hook, read back from the drawn instances: tiles on each spoke, any off a spoke, their radii (layout units)
   const boundaries = props.wedges.map((w) => w.a0);
@@ -69,7 +73,7 @@ export const createMeanderBorder: AssetFactory<MeanderBorderProps> = (props, loo
     colours: own.colours,
     peak: mark('hot'),
     states: { rest: mark('hot'), base: mark('base') },
-    facts: { kit: 'voxel', tiles: tiles.length, hot, spokes: props.wedges.length, baseSize, hotSize, bloom: false },
+    facts: { kit: 'voxel', tiles: tiles.length, hot, spokes: props.wedges.length, baseSize, hotSize, glass: true, alpha: glass.body, bloom: true, bloomEmission: glow.emission },
   }));
 
   return {

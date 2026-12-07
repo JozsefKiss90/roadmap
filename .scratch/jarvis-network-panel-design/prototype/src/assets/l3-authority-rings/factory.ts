@@ -3,10 +3,11 @@
  * off outward) as bands of flat violet voxel tiles, the direction frame's `rings` drawing ported:
  * three rows at r 160, two at r 280, one at r 360, the middle row authority.core and the edge rows
  * authority.edge, each tile smaller as the band's strength falls. A tile is skipped where a spoke
- * (a wedge boundary) passes. No markers, no lines, no glow (owner ruling).
+ * (a wedge boundary) passes. No markers, no lines (owner ruling).
  *
- * One instanced draw call (the kit's voxels), translucent (alpha 0.9), no depth write, never on the
- * bloom layer. No state changes it [designed: 34]: the frame's tool focus shows the bands as at
+ * One instanced draw call (the kit's voxels), no depth write. v4 (the owner's request of 2026-12-07):
+ * glass-like, slightly transparent (the kit's glass finish) with a slight glow like the lit dial's (a
+ * partial bloom member at bloomEmission). No state changes it [designed: 34]: the frame's tool focus shows the bands as at
  * rest, and a tier's light is its stack and bar (L1.4, L2.3). The placement is tiles.ts; the
  * numbers are src/look/assets/l3-authority-rings.ts.
  */
@@ -16,7 +17,7 @@ import { polar, type Wedge } from '../../layout/index.ts';
 import type { LookAuthor } from '../../look/index.ts';
 import own from '../../look/assets/l3-authority-rings.ts';
 import { valueOf } from '../../look/param.ts';
-import { voxels, type Voxel } from '../kit/voxel.ts';
+import { glassOf, glowingVoxels, voxels, type Voxel } from '../kit/voxel.ts';
 import { fromBoundary, placedTiles } from './measure.ts';
 import { ringTiles } from './tiles.ts';
 
@@ -36,8 +37,10 @@ export const createAuthorityRings: AssetFactory<AuthorityRingsProps> = (props, l
     const [x, , z] = polar(t.a, t.r * 100, 0);
     return { at: [x, t.size * rise + lift, z], size: t.size, colour: colourOf(t.core), yaw: -t.a, yScale };
   });
-  const set = voxels('authority-rings:tiles', list, alpha);
+  const glass = glassOf(P.glass);
+  const set = voxels('authority-rings:tiles', list, alpha, glass);
   set.mesh.layers.set(look.layers.base);
+  const glow = glowingVoxels(set, look.layers.bloom, valueOf(P.bloomEmission));
   const group = new THREE.Group();
   group.name = 'l3-authority-rings';
   group.add(set.mesh);
@@ -47,11 +50,12 @@ export const createAuthorityRings: AssetFactory<AuthorityRingsProps> = (props, l
     const c = new THREE.Color();
     tiles.forEach((t, i) => set.mesh.setColorAt(i, c.copy(colourOf(t.core))));
     if (set.mesh.instanceColor) set.mesh.instanceColor.needsUpdate = true;
+    glow.refresh();
   };
   setTheme(theme);
 
   const rows = (ring: number) => new Set(tiles.filter((t) => t.ring === ring).map((t) => t.r)).size;
-  const mark = (role: 'core' | 'edge') => ({ role, colour: own.colours[role], emission: 1, alpha });
+  const mark = (role: 'core' | 'edge') => ({ role, colour: own.colours[role], emission: 1, alpha: glass.edge });
   group.userData.probe = () => ({ tiles: tiles.length, rows: { 160: rows(160), 280: rows(280), 360: rows(360) } });
   // the test hook, read back from the drawn instances: rows per ring, each row's strength, and the
   // nearest tile to a spoke along its arc (layout units), against the pitch
@@ -83,8 +87,10 @@ export const createAuthorityRings: AssetFactory<AuthorityRingsProps> = (props, l
       size280: tiles.find((t) => t.ring === 280)!.size,
       size360: tiles.find((t) => t.ring === 360)!.size,
       spokes: props.wedges.length,
-      alpha,
-      bloom: false,
+      alpha: glass.body,
+      glass: true,
+      bloom: true,
+      bloomEmission: glow.emission,
       markers: 0,
     },
   }));

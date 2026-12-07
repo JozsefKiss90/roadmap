@@ -47,14 +47,17 @@ const versionNumber = (version) => Number(/^v(\d+)$/.exec(version ?? '')?.[1] ??
  * The rule src/registry.test.ts holds since the owner's approval of 2026-12-07: an entry is approved at
  * the version the owner approved, or in review one version later with that approval kept (a restyle the
  * owner has not yet reviewed), or approved at that later version (the recolours the owner approved
- * on 2026-12-07). Nothing else: no agent approves.
+ * on 2026-12-07). Later owner approvals chain the same way (src/registry.test.ts pins each one): an
+ * entry may stand approved at any version from `approvedAt` on, or be in review one version above
+ * its latest approval, which is kept (L2.2: approved v4 after the recolour, v5 in review for the glass
+ * of 2026-12-07). Nothing else: no agent approves.
  * @param {{ status: string, version: string | null, approvedVersion: string | null } | undefined} r
  * @param {string} approvedAt
  */
 export function approvedOrRestyled(r, approvedAt) {
   if (!r) return false;
-  const next = versionNumber(approvedAt) + 1;
-  // the owner approved the 2026-12-07 recolours the same day: approved one version up
-  if (r.status === 'approved') return r.version === r.approvedVersion && (r.version === approvedAt || versionNumber(r.version) === next);
-  return r.approvedVersion === approvedAt && r.status === 'in review' && versionNumber(r.version) === next;
+  const at = versionNumber(approvedAt), approved = versionNumber(r.approvedVersion);
+  if (!(approved >= at)) return false;
+  if (r.status === 'approved') return r.version === r.approvedVersion;
+  return r.status === 'in review' && versionNumber(r.version) === approved + 1;
 }

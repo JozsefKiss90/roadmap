@@ -8,6 +8,9 @@
  * v4 (the owner's recolour, 2026-12-07): the tiles were tile.base and tile.hot, a cyan close to the
  * catalogued tool cubes (voxel.catalogued); they are now spoke.base, an indigo-violet darker and bluer
  * than authority.core, and spoke.hot, a periwinkle-violet: the authority family, under the bands.
+ *
+ * v5 (the owner's request of 2026-12-07): glass-like, slightly transparent tiles with a slight glow,
+ * like the lit dial arcs (L2.3): the kit voxel's glass finish, on the bloom layer as a partial member.
  */
 import { defineAssetLook } from '../materials.ts';
 import { p } from '../param.ts';
@@ -31,10 +34,21 @@ export default defineAssetLook({
     yScale: p(0.3, 0.2, 0.4),
     /** Each tile's centre above the floor, world units [S0]. */
     y: p(0.006, 0.004, 0.008),
+    /**
+     * v5 (the owner's request of 2026-12-07: "glass-like and slightly transparent ... a slight glow
+     * effect similar to that of the outer halo rings"): the kit voxel's glass finish. See-through faces,
+     * crisp bright edges about edgePx wide, a glint on the top face.
+     */
+    glass: { body: p(0.42, 0.3, 0.6), edge: p(0.95, 0.8, 1), edgePx: p(1.1, 0.8, 2.2), edgeLift: p(0.4, 0.1, 0.6), sheen: p(0.6, 0.2, 0.9) },
+    /**
+     * The glow, as the lit dial's (L2.3): the tiles are a partial bloom member whose source pass draws
+     * each in its own colour times this. The dial's own 3.4; the faces are see-through, so the glow comes mostly off the edges and stays slight.
+     */
+    bloomEmission: p(3.4, 1.5, 4.5),
   },
   fixed: {
     kit: 'voxel (src/assets/kit/voxel.ts): one instanced draw call for every tile of every spoke',
-    bloom: false,
+    bloom: 'every tile, a partial member: its own colour at bloomEmission in the source pass (v5; none until v4)',
     /** [designed: 34] The frame shows no state; the spokes hold still in every state: hover, focus (tier or tool), dim, both tiers. */
     states: 'none: the same at rest, hovered, focused and dimmed, on both tiers [designed: 34]',
     /** [designed: 34] Light theme: the scene is built in the scene theme (D11), and the D6 roles are the same in both themes. */

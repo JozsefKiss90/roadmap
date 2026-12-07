@@ -52,12 +52,16 @@ const W = 1440, H = 900;
 // (L2.3) and tier stacks (L1.4); ticket 34 built them off the bloom from the frame, and that D5 correction is
 // owner question Q3, so they were not allowed here. The owner's recolour (2026-12-07) puts L2.3's lit dial
 // blocks (a partial member: only the lit blocks feed the source) and L5.2's need wire on the bloom layer.
-const BLOOM_CODES = /^(L2\.3|L4\.1|L5\.[12]|L6\.[1678])$/;
+// The owner's request of 2026-12-07 ("a slight glow effect similar to that of the outer halo rings") puts the
+// spoke tiles (L2.2) and the authority-ring tiles (L3.1) on the bloom layer too, as the lit dial is: glass tiles,
+// each glowing in its own colour (in review, L2.2 v5 and L3.1 v4).
+const BLOOM_CODES = /^(L2\.[23]|L3\.1|L4\.1|L5\.[12]|L6\.[1678])$/;
 // Redesign (spec D13, "Emissive isolation"): the gem (L4.1) may join the bloom layer, with its edges alone
 // (a partial member, never its back pass). These never bloom: the rest of the structure, the environment
 // but L0.4's streak, the fog and the floor, the targeting marks.
-const STRUCTURE = /^(L2\.[12]|L3\.\d|L4\.2)$/;
-const NEVER = /^(L0\.[123]|L1\.[23]|L2\.[12]|L3\.\d|L4\.2|L8\.\d)$/;
+// (L2.2 and L3.1 left these lists with the owner's glow request of 2026-12-07, above.)
+const STRUCTURE = /^(L2\.1|L3\.[2-9]|L4\.2)$/;
+const NEVER = /^(L0\.[123]|L1\.[23]|L2\.1|L3\.[2-9]|L4\.2|L8\.\d)$/;
 const PARTIAL_ONLY = ['L4.1'];
 // L4.1's bloom members by name: its lit edges and its glint alone (recolour 3 removed the vertex nodes, crystals:nodes)
 const GEM_MEMBER = /^crystals:(edges|glint):(core|halo)$/;

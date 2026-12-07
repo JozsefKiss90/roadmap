@@ -64,10 +64,76 @@ export interface VoxelSet {
   dispose(): void;
 }
 
-/** One instanced mesh of shaded cubes; opacity below 1 makes it translucent and stops it writing depth. */
-export function voxels(name: string, list: readonly Voxel[], opacity = 1): VoxelSet {
+/**
+ * The glass finish (the owner's request of 2026-12-07: "glass-like and slightly transparent"): a voxel
+ * whose faces are see-through and whose 12 edges are crisp and bright, about `edgePx` CSS px wide at any
+ * size (screen-space derivatives of the unit cube's coordinates), with a diagonal glint on its top face.
+ * The face shades still apply, so it still reads lit from above.
+ */
+export interface GlassFinish {
+  /** The faces' alpha: see-through. */
+  body: number;
+  /** The edges' alpha. */
+  edge: number;
+  /** The edges' width, CSS px (device px × the pixel ratio is close enough at the panel's DPRs). */
+  edgePx: number;
+  /** How much brighter an edge is than the face, in the voxel's own hue (the edge is × (1 + 2 × edgeLift)). */
+  edgeLift: number;
+  /** The top face's glint: added brightness on its diagonal. */
+  sheen: number;
+}
+
+const glassVertex = /* glsl */ `
+  varying vec3 vGlassLocal;
+  varying float vGlassTop;
+`;
+const glassFragment = /* glsl */ `
+  uniform float uGlassBody;
+  uniform float uGlassEdge;
+  uniform float uGlassEdgePx;
+  uniform float uGlassLift;
+  uniform float uGlassSheen;
+  varying vec3 vGlassLocal;
+  varying float vGlassTop;
+`;
+/** The finish applied to a material: its faces see-through, its edges bright. */
+function applyGlass(material: THREE.MeshBasicMaterial, finish: GlassFinish): void {
+  material.transparent = true;
+  material.depthWrite = false;
+  material.userData.glass = { ...finish };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uGlassBody: { value: finish.body }, uGlassEdge: { value: finish.edge }, uGlassEdgePx: { value: finish.edgePx },
+      uGlassLift: { value: finish.edgeLift }, uGlassSheen: { value: finish.sheen },
+    });
+    shader.vertexShader = glassVertex + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vGlassLocal = position;
+      vGlassTop = step(0.5, normal.y);`);
+    shader.fragmentShader = glassFragment + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 a = abs(vGlassLocal);
+        vec3 px = (0.5 - a) / max(fwidth(vGlassLocal), vec3(1e-6));
+        float d = (a.x >= a.y && a.x >= a.z) ? min(px.y, px.z) : (a.y >= a.z ? min(px.x, px.z) : min(px.x, px.y));
+        float edge = 1.0 - smoothstep(uGlassEdgePx * 0.5, uGlassEdgePx, d);
+        float glint = vGlassTop * (1.0 - smoothstep(0.0, 0.22, abs(vGlassLocal.x - vGlassLocal.z + 0.1)));
+        vec3 body = diffuseColor.rgb * (1.0 + glint * uGlassSheen);
+        // brighter, in the voxel's own hue: a glass edge catching the light, not a white outline
+        vec3 rim = diffuseColor.rgb * (1.0 + 2.0 * uGlassLift);
+        diffuseColor.rgb = mix(body, rim, edge);
+        diffuseColor.a = mix(uGlassBody + glint * uGlassSheen * 0.2, uGlassEdge, edge);
+      }`);
+  };
+  material.customProgramCacheKey = () => `glass-voxel:${finish.body}:${finish.edge}:${finish.edgePx}:${finish.edgeLift}:${finish.sheen}`;
+}
+
+/**
+ * One instanced mesh of shaded cubes; opacity below 1 makes it translucent and stops it writing depth.
+ * With a glass finish the faces are see-through and the edges bright (`opacity` is then ignored).
+ */
+export function voxels(name: string, list: readonly Voxel[], opacity = 1, glass?: GlassFinish): VoxelSet {
   const geometry = shadedCube();
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  if (glass) applyGlass(material, glass);
   const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, list.length));
   mesh.name = name;
   mesh.count = list.length;
@@ -104,4 +170,28 @@ export function cubeEdgePoints(v: Voxel): [number[], number[]][] {
 /** A voxel's 12 edges into an ink: the outline that reads as a voxel at any size. */
 export function cubeEdges(ink: Ink, v: Voxel, widthPx: number, alpha: number, haloAlpha = 0.12) {
   for (const [a, b] of cubeEdgePoints(v)) ink.seg(a, b, widthPx, alpha, haloAlpha);
+}
+
+/** A glass finish from a look's `glass` params ({ body, edge, edgePx, edgeLift, sheen }, each a param). */
+export function glassOf(params: Readonly<Record<keyof GlassFinish, { value: number }>>): GlassFinish {
+  return { body: params.body.value, edge: params.edge.value, edgePx: params.edgePx.value, edgeLift: params.edgeLift.value, sheen: params.sheen.value };
+}
+
+/**
+ * Makes a voxel set glow as the lit dial does (L2.3): on the bloom layer as a partial member, whose
+ * bloom source pass draws each voxel in its own colour times `emission` (the screen draws it at 1).
+ * Call `refresh()` after changing the instance colours (a theme change).
+ */
+export function glowingVoxels(set: VoxelSet, bloomLayer: number, emission: number): { refresh(): void; emission: number } {
+  const mesh = set.mesh;
+  const screen = mesh.instanceColor!;
+  const source = new THREE.InstancedBufferAttribute(new Float32Array(screen.array.length), 3);
+  const refresh = () => {
+    for (let i = 0; i < screen.array.length; i += 1) source.array[i] = screen.array[i]! * emission;
+    source.needsUpdate = true;
+  };
+  refresh();
+  mesh.layers.enable(bloomLayer);
+  mesh.userData.bloomSource = (on: boolean) => { mesh.instanceColor = on ? source : screen; };
+  return { refresh, emission };
 }

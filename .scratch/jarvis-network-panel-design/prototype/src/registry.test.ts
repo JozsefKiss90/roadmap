@@ -102,7 +102,11 @@ const BRIGHTER_REST_APPROVED: Record<string, string> = { 'L4.1': 'v7', 'L5.3': '
  * rez-luminous-sphere-r3f-spec.md), L3.4 as a luminous particle sphere, one version above its layout v2
  * approval, which stays where it was until the owner approves the new one.
  */
-const IN_REVIEW: Record<string, string> = { 'L3.4': 'v3' };
+const IN_REVIEW: Record<string, string> = {
+  'L3.4': 'v3',
+  // the owner's request of 2026-12-07: glass-like, slightly transparent authority-ring blocks and spokes, with a slight glow
+  'L3.1': 'v4', 'L2.2': 'v5',
+};
 
 test('the owner approved the redesign as layout v2, then the recolours (2026-12-07): each entry approved at its version', () => {
   for (const [code, version] of Object.entries(APPROVED_2026_12_07)) {
