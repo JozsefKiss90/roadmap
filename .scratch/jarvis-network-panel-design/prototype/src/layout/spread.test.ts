@@ -23,7 +23,7 @@ const planar = (e: FreeElement) => ({
 const EPS = 1e-9;
 
 test('every star, need and free note is a free element', () => {
-  assert.equal(elements.filter((e) => e.kind === 'tool').length, 850);
+  assert.equal(elements.filter((e) => e.kind === 'tool').length, 864);
   assert.equal(elements.filter((e) => e.kind === 'need').length, 33);
   assert.equal(elements.filter((e) => e.kind === 'note').length, 4);
 });

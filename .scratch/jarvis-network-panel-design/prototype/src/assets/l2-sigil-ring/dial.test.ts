@@ -9,12 +9,12 @@ import { litCount, tierTally } from './dial.ts';
 type Mock = { tools: { id: string; tier: string }[]; mock: { status: Record<string, string> } };
 const data = mock as unknown as Mock;
 
-test('the tally counts each tier\'s tools and implemented tools: the mock data (39 implemented of 850)', () => {
+test('the tally counts each tier\'s tools and implemented tools: the mock data (39 implemented of 864)', () => {
   const tally = tierTally(data.tools, (id) => data.mock.status[id] === 'implemented');
   const done = Object.fromEntries([...tally].map(([tier, t]) => [tier, t.done]));
   const total = Object.fromEntries([...tally].map(([tier, t]) => [tier, t.total]));
   assert.deepEqual(done, { T7: 3, T6: 9, T5: 10, T4: 0, T3: 11, T2: 0, T1: 6, T0: 0 });
-  assert.deepEqual(total, { T7: 35, T6: 111, T5: 100, T4: 96, T3: 197, T2: 72, T1: 130, T0: 109 });
+  assert.deepEqual(total, { T7: 35, T6: 111, T5: 101, T4: 100, T3: 203, T2: 74, T1: 130, T0: 110 });
 });
 
 test('the tally on day 1 (#state=day1: every tool catalogued) has no implemented tool in any tier', () => {

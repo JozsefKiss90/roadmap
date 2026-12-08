@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-12-03",
+  "generated": "2026-12-08",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 850,
+   "tools": 864,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1682
+   "edges": 1704
   },
   "edge_types": [
    "contains",
@@ -412,7 +412,7 @@
    "hosting": "Cloud",
    "stream": "Build",
    "gate": "None",
-   "tools": 29,
+   "tools": 30,
    "layout": {
     "z": 0,
     "sector": 6,
@@ -591,7 +591,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 7,
+   "tools": 8,
    "layout": {
     "z": 2,
     "sector": 1,
@@ -677,7 +677,7 @@
    "hosting": "Cloud",
    "stream": "OS",
    "gate": "Guarded: account access",
-   "tools": 13,
+   "tools": 14,
    "layout": {
     "z": 2,
     "sector": 5,
@@ -699,7 +699,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Guarded: site terms and personal data",
-   "tools": 20,
+   "tools": 21,
    "layout": {
     "z": 3,
     "sector": 0,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 36,
+   "tools": 39,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -873,7 +873,7 @@
    "hosting": "Cloud",
    "stream": "GTM",
    "gate": "Guarded: personal data and outbound email",
-   "tools": 14,
+   "tools": 15,
    "layout": {
     "z": 3,
     "sector": 8,
@@ -917,7 +917,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 18,
+   "tools": 19,
    "layout": {
     "z": 3,
     "sector": 10,
@@ -1046,7 +1046,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Zero silent writes",
-   "tools": 12,
+   "tools": 13,
    "layout": {
     "z": 4,
     "sector": 4,
@@ -1090,7 +1090,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 18,
+   "tools": 21,
    "layout": {
     "z": 4,
     "sector": 6,
@@ -1133,7 +1133,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 13,
+   "tools": 14,
    "layout": {
     "z": 5,
     "sector": 0,
@@ -2210,12 +2210,12 @@
    "origin": "tools.md",
    "repo": "microsoft/TokenEconomizer",
    "url": "https://github.com/microsoft/TokenEconomizer",
-   "stars": 7133,
-   "last_commit": "2026-11-15",
-   "licence": "Apache-2.0",
-   "verification": "Verified 2026-11-17",
-   "note": null,
-   "size": 4.85
+   "stars": 8461,
+   "last_commit": "2026-12-01",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Licence changed from Apache-2.0 to MIT.",
+   "size": 4.93
   },
   {
    "id": "tool:textgrad",
@@ -4009,12 +4009,12 @@
    "origin": "Discovery",
    "repo": "Tencent/LoopForge",
    "url": "https://github.com/Tencent/LoopForge",
-   "stars": 4047,
-   "last_commit": "2026-11-19",
+   "stars": 6510,
+   "last_commit": "2026-12-08",
    "licence": "MIT, third-party parts excepted",
-   "verification": "Verified 2026-11-19",
+   "verification": "Verified 2026-12-08",
    "note": "GitHub does not recognise the licence file; it reads as MIT with listed third-party exceptions.",
-   "size": 4.61
+   "size": 4.81
   },
   {
    "id": "tool:sandcastle",
@@ -5807,12 +5807,12 @@
    "origin": "Discovery",
    "repo": "eyaltoledano/claude-task-master",
    "url": "https://github.com/eyaltoledano/claude-task-master",
-   "stars": 28362,
+   "stars": 28607,
    "last_commit": "2026-04-23",
    "licence": "MIT",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 5.45
+   "size": 5.46
   },
   {
    "id": "tool:plannotator",
@@ -5838,12 +5838,12 @@
    "origin": "tools.md",
    "repo": "backnotprop/plannotator",
    "url": "https://github.com/backnotprop/plannotator",
-   "stars": 16315,
-   "last_commit": "2026-12-03",
+   "stars": 16915,
+   "last_commit": "2026-12-08",
    "licence": "Apache-2.0",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Apache-2.0 licence file added since 2026-11-17.",
-   "size": 5.21
+   "size": 5.23
   },
   {
    "id": "tool:ralph-loop-plugin",
@@ -11731,12 +11731,12 @@
    "origin": "Discovery",
    "repo": "electricsheephq/lcm-x",
    "url": "https://github.com/electricsheephq/lcm-x",
-   "stars": 859,
-   "last_commit": "2026-12-03",
+   "stars": 880,
+   "last_commit": "2026-12-06",
    "licence": "MIT",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Selected as Hermes context engine (context.engine lcm-x); cloud embeddings and reranking are optional.",
-   "size": 3.93
+   "size": 3.94
   },
   {
    "id": "tool:dataview",
@@ -15537,12 +15537,12 @@
    "origin": "Discovery",
    "repo": "ahujasid/mcp-for-blender",
    "url": "https://github.com/ahujasid/mcp-for-blender",
-   "stars": 37002,
-   "last_commit": "2026-12-03",
+   "stars": 37838,
+   "last_commit": "2026-12-08",
    "licence": "GPL-3.0",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Moved from ahujasid/blender-mcp. Licence changed from MIT to GPL-3.0.",
-   "size": 5.57
+   "size": 5.58
   },
   {
    "id": "tool:react-three-fiber",
@@ -16764,10 +16764,10 @@
    "origin": "Discovery",
    "repo": "twentyhq/twenty",
    "url": "https://github.com/twentyhq/twenty",
-   "stars": 61013,
-   "last_commit": "2026-11-16",
+   "stars": 62015,
+   "last_commit": "2026-12-08",
    "licence": "AGPL-3.0",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-08",
    "note": null,
    "size": 5.79
   },
@@ -17293,12 +17293,12 @@
    "origin": "Discovery",
    "repo": "makeplane/plane",
    "url": "https://github.com/makeplane/plane",
-   "stars": 62532,
-   "last_commit": "2026-11-17",
+   "stars": 63904,
+   "last_commit": "2026-12-08",
    "licence": "AGPL-3.0",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 5.8
+   "size": 5.81
   },
   {
    "id": "tool:metabase",
@@ -18071,12 +18071,12 @@
    "origin": "Discovery",
    "repo": "AISecurityConsortium/AIGoat",
    "url": "https://github.com/AISecurityConsortium/AIGoat",
-   "stars": 558,
-   "last_commit": "2026-10-18",
+   "stars": 579,
+   "last_commit": "2026-10-10",
    "licence": "Apache-2.0",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Vulnerable by design: run it in a sandbox, off the hub network.",
-   "size": 3.75
+   "size": 3.76
   },
   {
    "id": "tool:ccxt",
@@ -19302,12 +19302,12 @@
    "origin": "Discovery",
    "repo": "janhq/jan",
    "url": "https://github.com/janhq/jan",
-   "stars": 45747,
-   "last_commit": "2026-11-16",
+   "stars": 46513,
+   "last_commit": "2026-11-18",
    "licence": "Apache-2.0",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 5.66
+   "size": 5.67
   },
   {
    "id": "tool:aionui",
@@ -20723,12 +20723,12 @@
    "origin": "Discovery",
    "repo": "ersinkoc/phonebox",
    "url": "https://github.com/ersinkoc/phonebox",
-   "stars": 3814,
-   "last_commit": "2026-11-19",
+   "stars": 13888,
+   "last_commit": "2026-12-08",
    "licence": "MIT",
-   "verification": "Verified 2026-11-19",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 4.58
+   "size": 5.14
   },
   {
    "id": "tool:tuios",
@@ -24685,12 +24685,12 @@
    "origin": "Discovery",
    "repo": "punkpeye/awesome-mcp-servers",
    "url": "https://github.com/punkpeye/awesome-mcp-servers",
-   "stars": 97768,
-   "last_commit": "2026-11-16",
+   "stars": 98934,
+   "last_commit": "2026-12-08",
    "licence": "MIT",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 5.99
+   "size": 6.0
   },
   {
    "id": "tool:awesome-claude-skills",
@@ -24935,12 +24935,12 @@
    "origin": "Discovery",
    "repo": "awesome-selfhosted/awesome-selfhosted",
    "url": "https://github.com/awesome-selfhosted/awesome-selfhosted",
-   "stars": 338662,
-   "last_commit": "2026-11-17",
+   "stars": 344251,
+   "last_commit": "2026-12-06",
    "licence": "CC-BY-SA-3.0",
-   "verification": "Verified 2026-11-19",
+   "verification": "Verified 2026-12-08",
    "note": null,
-   "size": 6.53
+   "size": 6.54
   },
   {
    "id": "tool:awesome-quant",
@@ -27578,10 +27578,10 @@
    "origin": "Discovery",
    "repo": "blacklanternsecurity/bbot",
    "url": "https://github.com/blacklanternsecurity/bbot",
-   "stars": 11448,
-   "last_commit": "2026-12-02",
+   "stars": 11519,
+   "last_commit": "2026-11-19",
    "licence": "AGPL-3.0",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Scan only domains you own or are authorised to test.",
    "size": 5.06
   },
@@ -28666,12 +28666,12 @@
    "origin": "Discovery",
    "repo": "CoplayDev/unity-mcp",
    "url": "https://github.com/CoplayDev/unity-mcp",
-   "stars": 16399,
+   "stars": 16518,
    "last_commit": "2026-11-17",
    "licence": "MIT",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Does the same job for Unity as Blender MCP and Godot MCP do for their editors.",
-   "size": 5.21
+   "size": 5.22
   },
   {
    "id": "tool:steven-mcfarlane-design",
@@ -28792,12 +28792,12 @@
    "origin": "Discovery",
    "repo": "erkamyaman/unslop-anything",
    "url": "https://github.com/erkamyaman/unslop-anything",
-   "stars": 2558,
-   "last_commit": "2026-12-02",
+   "stars": 3370,
+   "last_commit": "2026-12-07",
    "licence": "MIT",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Overlaps Impeccable on UI critique.",
-   "size": 4.41
+   "size": 4.53
   },
   {
    "id": "tool:figcraft",
@@ -28823,12 +28823,12 @@
    "origin": "Discovery",
    "repo": "storytold/figcraft",
    "url": "https://github.com/storytold/figcraft",
-   "stars": 5697,
-   "last_commit": "2026-12-03",
+   "stars": 5844,
+   "last_commit": "2026-12-08",
    "licence": "Apache-2.0",
-   "verification": "Verified 2026-12-03",
+   "verification": "Verified 2026-12-08",
    "note": "Clean-room reimplementation of Figma-style workflows in Rust; part of ArtCraft. Overlaps Penpot.",
-   "size": 4.76
+   "size": 4.77
   },
   {
    "id": "tool:fox-rockett-studio",
@@ -28954,6 +28954,449 @@
    "verification": "Verified 2026-12-01",
    "note": "Chosen over axe-core, which is MPL-2.0. The Playwright packages come from Siteimprove/alfa-integrations (last commit 2026-11-17).",
    "size": 3.13
+  },
+  {
+   "id": "tool:blender-skills",
+   "type": "tool",
+   "label": "Blender Skills",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Skill library",
+   "capability": "Agent skills for Blender 5.3 work: modelling, UVs, PBR, baking, rigging, animation, export and QA",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "EL4CTEO/blender-skills",
+   "url": "https://github.com/EL4CTEO/blender-skills",
+   "stars": 5222,
+   "last_commit": "2026-12-07",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Pairs with Blender MCP or rust-blender-mcp for the editor connection.",
+   "size": 4.72
+  },
+  {
+   "id": "tool:rust-blender-mcp",
+   "type": "tool",
+   "label": "rust-blender-mcp",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "MCP server",
+   "capability": "Blender MCP server written in Rust, for faster tool calls",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review (mcp-auditor)",
+   "origin": "Discovery",
+   "repo": "EL4CTEO/rust-blender-mcp",
+   "url": "https://github.com/EL4CTEO/rust-blender-mcp",
+   "stars": 859,
+   "last_commit": "2026-12-07",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-08",
+   "note": "Does the same job as Blender MCP.",
+   "size": 3.93
+  },
+  {
+   "id": "tool:agent-beacon",
+   "type": "tool",
+   "label": "Agent Beacon",
+   "tier": "T4",
+   "cluster": "4E",
+   "kind": "CLI",
+   "capability": "Memory layer shared across agent harnesses that learns from past sessions",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Zero silent writes",
+   "origin": "Discovery",
+   "repo": "Asymptote-Labs/agent-beacon",
+   "url": "https://github.com/Asymptote-Labs/agent-beacon",
+   "stars": 4219,
+   "last_commit": "2026-12-08",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Overlaps claude-mem, mem0 and LCM-X.",
+   "size": 4.63
+  },
+  {
+   "id": "tool:blitz",
+   "type": "tool",
+   "label": "Blitz",
+   "tier": "T0",
+   "cluster": "0G",
+   "kind": "App (desktop)",
+   "capability": "Light desktop API client for sending and testing HTTP requests; a Postman alternative",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Cloud",
+   "stream": "Build",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "h3ma209/Blitz",
+   "url": "https://github.com/h3ma209/Blitz",
+   "stars": 216,
+   "last_commit": "2026-12-08",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Young project.",
+   "size": 3.34
+  },
+  {
+   "id": "tool:zlib-cli",
+   "type": "tool",
+   "label": "zlib CLI",
+   "tier": "T3",
+   "cluster": "3A",
+   "kind": "CLI",
+   "capability": "Command-line search and download for Z-Library, with Kindle and WeRead delivery and an agent interface",
+   "decision_class": "Delay / guarded",
+   "decision": "Delay / guarded",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Guarded: site terms",
+   "origin": "Discovery",
+   "repo": "heartleo/zlib",
+   "url": "https://github.com/heartleo/zlib",
+   "stars": 5441,
+   "last_commit": "2026-12-06",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Z-Library hosts unlicensed copies of many books: check copyright before any use.",
+   "size": 4.74
+  },
+  {
+   "id": "tool:ag-ui",
+   "type": "tool",
+   "label": "AG-UI",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "Standard",
+   "capability": "Open event protocol between agent back ends and front-end apps: streaming, tool calls and shared state",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Cloud",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "ag-ui-protocol/ag-ui",
+   "url": "https://github.com/ag-ui-protocol/ag-ui",
+   "stars": 22746,
+   "last_commit": "2026-12-08",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Candidate wire format between Hermes and the Jarvis front end.",
+   "size": 5.36
+  },
+  {
+   "id": "tool:harper",
+   "type": "tool",
+   "label": "Harper",
+   "tier": "T5",
+   "cluster": "5A",
+   "kind": "CLI",
+   "capability": "Offline grammar checker for docs and notes, with editor and Obsidian integrations",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Automattic/harper",
+   "url": "https://github.com/Automattic/harper",
+   "stars": 18271,
+   "last_commit": "2026-12-07",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-08",
+   "note": "Grammar, where Vale enforces terms; runs locally.",
+   "size": 5.26
+  },
+  {
+   "id": "tool:comp-ai-crm",
+   "type": "tool",
+   "label": "Comp AI CRM",
+   "tier": "T3",
+   "cluster": "3I",
+   "kind": "App (self-hosted)",
+   "capability": "Open CRM built for AI agents to read and update",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "M"
+   ],
+   "hosting": "Spoke",
+   "stream": "GTM",
+   "gate": "Guarded: personal data and outbound email",
+   "origin": "Discovery",
+   "repo": "trycompai/crm",
+   "url": "https://github.com/trycompai/crm",
+   "stars": 12396,
+   "last_commit": "2026-10-22",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Overlaps Twenty.",
+   "size": 5.09
+  },
+  {
+   "id": "tool:json-canvas",
+   "type": "tool",
+   "label": "JSON Canvas",
+   "tier": "T4",
+   "cluster": "4G",
+   "kind": "Data format",
+   "capability": "Open file format for infinite-canvas data, as used by Obsidian Canvas",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "obsidianmd/jsoncanvas",
+   "url": "https://github.com/obsidianmd/jsoncanvas",
+   "stars": 4075,
+   "last_commit": "2026-07-24",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": null,
+   "size": 4.61
+  },
+  {
+   "id": "tool:obsidian-sample-plugin",
+   "type": "tool",
+   "label": "Obsidian sample plugin",
+   "tier": "T4",
+   "cluster": "4G",
+   "kind": "GitHub repo",
+   "capability": "Official template for building an Obsidian community plugin, with build setup",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "obsidianmd/obsidian-sample-plugin",
+   "url": "https://github.com/obsidianmd/obsidian-sample-plugin",
+   "stars": 4833,
+   "last_commit": "2026-12-02",
+   "licence": "0BSD",
+   "verification": "Verified 2026-12-08",
+   "note": "Starting point for any Obsidian plugin the OS builds.",
+   "size": 4.68
+  },
+  {
+   "id": "tool:minimal-theme",
+   "type": "tool",
+   "label": "Minimal theme",
+   "tier": "T4",
+   "cluster": "4G",
+   "kind": "Obsidian plugin",
+   "capability": "Distraction-free, highly customisable Obsidian theme",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "kepano/obsidian-minimal",
+   "url": "https://github.com/kepano/obsidian-minimal",
+   "stars": 5902,
+   "last_commit": "2026-11-12",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": null,
+   "size": 4.77
+  },
+  {
+   "id": "tool:lobehub",
+   "type": "tool",
+   "label": "LobeHub",
+   "tier": "T2",
+   "cluster": "2B",
+   "kind": "App (self-hosted)",
+   "capability": "Self-hosted chat workspace for teams of agents, with plug-ins, knowledge bases and many model providers",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "M",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "Licence check",
+   "origin": "Discovery",
+   "repo": "lobehub/lobehub",
+   "url": "https://github.com/lobehub/lobehub",
+   "stars": 86518,
+   "last_commit": "2026-12-08",
+   "licence": "LobeHub Community License (Apache-2.0 with conditions)",
+   "verification": "Verified 2026-12-08",
+   "note": "Formerly LobeChat. GitHub does not recognise the licence: Apache-2.0 with extra conditions on commercial use. Overlaps Open WebUI.",
+   "size": 5.94
+  },
+  {
+   "id": "tool:game-anything",
+   "type": "tool",
+   "label": "Game-Anything",
+   "tier": "T3",
+   "cluster": "3K",
+   "kind": "App (self-hosted)",
+   "capability": "Turns any topic into a playable learning game",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "M"
+   ],
+   "used_by": [
+    "M",
+    "D",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "HKUDS/Game-Anything",
+   "url": "https://github.com/HKUDS/Game-Anything",
+   "stars": 3060,
+   "last_commit": "2026-12-07",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": null,
+   "size": 4.49
+  },
+  {
+   "id": "tool:meshy-guide",
+   "type": "tool",
+   "label": "Meshy guide",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Course material",
+   "capability": "Tutorials and workflows for Meshy, a paid AI service that makes 3D models from text and images",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Cloud",
+   "stream": "GTM",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "meshy-dev/Meshy-guide",
+   "url": "https://github.com/meshy-dev/Meshy-guide",
+   "stars": 41,
+   "last_commit": "2026-05-21",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-08",
+   "note": "Meshy itself is a paid cloud service; the repository is only the guide.",
+   "size": 2.62
   }
  ],
  "edges": [
@@ -37353,6 +37796,124 @@
    "source": "5D",
    "target": "tool:siteimprove-alfa",
    "type": "contains"
+  },
+  {
+   "source": "3G",
+   "target": "tool:blender-skills",
+   "type": "contains"
+  },
+  {
+   "source": "tool:blender-skills",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:rust-blender-mcp",
+   "type": "contains"
+  },
+  {
+   "source": "tool:rust-blender-mcp",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "4E",
+   "target": "tool:agent-beacon",
+   "type": "contains"
+  },
+  {
+   "source": "0G",
+   "target": "tool:blitz",
+   "type": "contains"
+  },
+  {
+   "source": "3A",
+   "target": "tool:zlib-cli",
+   "type": "contains"
+  },
+  {
+   "source": "2G",
+   "target": "tool:ag-ui",
+   "type": "contains"
+  },
+  {
+   "source": "5A",
+   "target": "tool:harper",
+   "type": "contains"
+  },
+  {
+   "source": "tool:harper",
+   "target": "N04",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3I",
+   "target": "tool:comp-ai-crm",
+   "type": "contains"
+  },
+  {
+   "source": "tool:comp-ai-crm",
+   "target": "N11",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:comp-ai-crm",
+   "target": "N31",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "4G",
+   "target": "tool:json-canvas",
+   "type": "contains"
+  },
+  {
+   "source": "4G",
+   "target": "tool:obsidian-sample-plugin",
+   "type": "contains"
+  },
+  {
+   "source": "4G",
+   "target": "tool:minimal-theme",
+   "type": "contains"
+  },
+  {
+   "source": "2B",
+   "target": "tool:lobehub",
+   "type": "contains"
+  },
+  {
+   "source": "3K",
+   "target": "tool:game-anything",
+   "type": "contains"
+  },
+  {
+   "source": "tool:game-anything",
+   "target": "N10",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:game-anything",
+   "target": "N32",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:meshy-guide",
+   "type": "contains"
+  },
+  {
+   "source": "tool:meshy-guide",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
   },
   {
    "source": "tool:codegraph-colbymchenry-codegraph",

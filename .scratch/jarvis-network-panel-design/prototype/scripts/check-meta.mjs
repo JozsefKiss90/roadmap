@@ -117,15 +117,15 @@ try {
   verdict(el.tierLabels.length === 8 && el.tierLabels.every((t, i) => t.startsWith(`T${i}`)) && /^notes/.test(el.notesLabel ?? ''), 'tier labels T0 to T7 and the notes wedge label');
   verdict(el.cells === 57, `cluster cells at the rim: ${el.cells}`);
   verdict(el.rings > 0 && el.halos > 0, 'guide rings and dotted orbit halos');
-  verdict(el.stars === 850 && el.needs === 33, `stars ${el.stars} and needs ${el.needs}`);
+  verdict(el.stars === 864 && el.needs === 33, `stars ${el.stars} and needs ${el.needs}`);
   verdict(el.arcs === 0 && el.beams === 0, 'no relation drawn at rest: no serve arcs, no beams without a focus (spec revision 3, D11, approved 2026-12-07)');
-  verdict(el.header === 'Network' && el.meta === '39 implemented of 850 tools', `header and meta counts: "${el.header}", "${el.meta}"`);
+  verdict(el.header === 'Network' && el.meta === '39 implemented of 864 tools', `header and meta counts: "${el.header}", "${el.meta}"`);
   // L8.5 v4 (the owner, 2026-12-07): Dim and Hide are one toggle, reading Dim until pressed; Titles shows or hides the tier titles
   verdict(el.controls.join() === 'Dim,Titles,Legend,Reset', `controls: ${el.controls.join(', ')}`);
   verdict(el.word === 'Galaxy' && /drag to turn/.test(el.hint ?? ''), 'galaxy word and hint');
   let day1 = '';
   await visit('state=day1', async (page) => { day1 = await page.locator('[data-region=centre] .rh .meta').textContent(); });
-  verdict(day1 === '0 implemented of 850 tools', `day one counts: "${day1}"`);
+  verdict(day1 === '0 implemented of 864 tools', `day one counts: "${day1}"`);
 
   // Legend: both columns, every entry, each mapped to a 3D asset present in the scene.
   let legend = { cols: [], entries: [], codes: [], shown: false, box: null, stage: null };

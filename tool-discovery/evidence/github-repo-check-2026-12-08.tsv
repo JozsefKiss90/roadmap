@@ -1,0 +1,32 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+EL4CTEO/blender-skills	200	EL4CTEO/blender-skills	5222	Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR, baking, rigging, animation, export and QA.
+EL4CTEO/rust-blender-mcp	200	EL4CTEO/rust-blender-mcp	859	Blender MCP, in Rust. 20x faster tool calls.
+asymptote-labs/agent-beacon	200	Asymptote-Labs/agent-beacon	4219	The cross-harness, self-improving memory layer for AI agents. Join our community: https://discord.com/invite/zdNChS2fBu
+h3ma209/Blitz	200	h3ma209/Blitz	216	tired of postman? use Blitz! we don't eat your ram and wallet
+heartleo/zlib	200	heartleo/zlib	5441	A command-line tool for Z-Library. Search, download, send to Kindle and WeRead, and integrate with AI agents.
+ag-ui-protocol/ag-ui	200	ag-ui-protocol/ag-ui	22746	AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.
+automattic/harper	200	Automattic/harper	18271	Offline, privacy-first grammar checker. Fast, open-source, Rust-powered
+trycompai/crm	200	trycompai/crm	12396	Comp AI CRM is an open source, CRM designed for AI agents. Agentic-first CRM.
+obsidianmd/jsoncanvas	200	obsidianmd/jsoncanvas	4075	An open file format for infinite canvas data.
+obsidianmd/obsidian-sample-plugin	200	obsidianmd/obsidian-sample-plugin	4833	Template for Obsidian community plugins with build configuration and development best practices.
+kepano/obsidian-minimal	200	kepano/obsidian-minimal	5902	A distraction-free and highly customizable theme for Obsidian.
+lobehub/lobehub	200	lobehub/lobehub	86518	🤯 LobeHub - Super-Agents on Your Team. Add super-agents to the chats your team already uses.They take on work by themselves and get better every week.
+HKUDS/Game-Anything	200	HKUDS/Game-Anything	3060	Game-Anything: Play Games. Learn Anything
+meshy-dev/Meshy-guide	200	meshy-dev/Meshy-guide	41	Meshy: The leading AI 3D Content Generator. This serves as a central hub for Meshy tutorials, workflows, and best practices.
+CoplayDev/unity-mcp	200	CoplayDev/unity-mcp	16518	Unity MCP acts as a bridge between AI assistants and your Unity Editor. Give your LLM tools to manage assets, control scenes, edit scripts, and automate tasks within Unity.
+ahujasid/mcp-for-blender	200	ahujasid/mcp-for-blender	37838	Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.
+electricsheephq/lcm-x	200	electricsheephq/lcm-x	880	Lossless memory for Hermes Agent: every turn kept in a local store, not compacted away, and searchable by your agent.
+erkamyaman/unslop-anything	200	erkamyaman/unslop-anything	3370	Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites.
+AISecurityConsortium/AIGoat	200	AISecurityConsortium/AIGoat	579	AIGoat - Open-source AI security playground for hands-on LLM red teaming. Explore prompt injection, RAG poisoning, AI agents, MCP security, and OWASP Top 10 for LLM Applications through practical attack labs, CTF challenges, and progressive defenses all running locally.
+blacklanternsecurity/bbot	200	blacklanternsecurity/bbot	11519	The recursive internet scanner for hackers. 🧡
+storytold/figcraft	200	storytold/figcraft	5844	FigCraft: interface design and prototyping; an open-source, clean-room reimplementation of collaborative design workflows in pure Rust
+backnotprop/plannotator	200	backnotprop/plannotator	16915	The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click. 
+Tencent/LoopForge	200	Tencent/LoopForge	6510	Self-hosted workflows for coding-agent delivery. Orchestrate CodeBuddy, Codex and Claude Code with scripts and human approval gates. Includes Local workflows for coding assistants.
+makeplane/plane	200	makeplane/plane	63904	🔥🔥🔥 Open-source Jira, Linear, Monday, and ClickUp alternative. Plane is a modern project management platform to manage tasks, sprints, docs, and triage.
+janhq/jan	200	janhq/jan	46513	Jan is an open source alternative to ChatGPT that runs 100% offline on your computer.
+ersinkoc/phonebox	200	ersinkoc/phonebox	13888	Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 languages. USB or paired Wi-Fi. No cloud required.
+twentyhq/twenty	200	twentyhq/twenty	62015	The open alternative to Salesforce, designed for AI.
+microsoft/TokenEconomizer	200	microsoft/TokenEconomizer	8461	Experience-Driven Black-Box Cost Control for Coding Agents
+punkpeye/awesome-mcp-servers	200	punkpeye/awesome-mcp-servers	98934	A collection of MCP servers.
+eyaltoledano/claude-task-master	200	eyaltoledano/claude-task-master	28607	An AI-powered task-management system you can drop into Cursor, Lovable, Windsurf, Roo, and others.
+awesome-selfhosted/awesome-selfhosted	200	awesome-selfhosted/awesome-selfhosted	344251	A list of Free Software network services and web applications which can be hosted on your own servers
