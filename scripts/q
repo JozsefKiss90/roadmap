@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# q: run a command quietly for a small-context agent.
+# Usage: scripts/q <label> -- <command...>
+# Full stdout+stderr goes to .scratch/.logs/<label>-<timestamp>.log.
+# Prints at most ~40 lines: status, duration, log path, matching error lines
+# (1 line of context each, capped), then the last 5 lines. Exits with the
+# command's exit code.
+set -u
+if [ $# -lt 3 ] || [ "$2" != "--" ]; then
+  echo "usage: scripts/q <label> -- <command...>" >&2
+  exit 2
+fi
+label=$1; shift 2
+root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+logdir="$root/.scratch/.logs"
+mkdir -p "$logdir"
+log="$logdir/${label//[^A-Za-z0-9._-]/_}-$(date +%Y%m%d-%H%M%S).log"
+
+start=$(date +%s)
+"$@" >"$log" 2>&1
+code=$?
+dur=$(( $(date +%s) - start ))
+lines=$(wc -l <"$log")
+
+if [ "$code" -eq 0 ]; then status=PASS; else status="FAIL (exit $code)"; fi
+echo "$status  ${dur}s  ${lines} lines  log: ${log#"$root"/}"
+
+pattern='error|fail|✗|✘|assert|TypeError|ReferenceError|not ok|Error:|ERR!|panic'
+matches=$(grep -nEi -B1 -A1 "$pattern" "$log" | grep -vEi '(\b(0|no) (errors?|fail(ures|ed)?)\b|fail(ures|ed)?:? 0\b|^[0-9]+[:-]ok [0-9]+ )' | head -28)
+if [ "$code" -ne 0 ] && [ -n "$matches" ]; then
+  echo "--- matching lines (line numbers refer to the log) ---"
+  echo "$matches" | cut -c1-240
+  total=$(grep -cEi "$pattern" "$log")
+  [ "$total" -gt 9 ] && echo "... $total matching lines in all; read the log with sed -n a,bp"
+fi
+echo "--- last 5 lines ---"
+tail -n 5 "$log" | cut -c1-240
+exit "$code"

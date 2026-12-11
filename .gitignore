@@ -50,3 +50,4 @@ offtopic
 .archify/
 # Per-effort Graphify graphs for scope pages (disposable; see .claude/skills/scope/graph.md)
 .scope-graphs/
+.scratch/.logs/

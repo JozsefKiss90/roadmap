@@ -1,0 +1,46 @@
+{
+  // Token-optimisation pipeline (.scratch/token-optimisation/spec.md), tickets 02, 05, 07.
+  // Measured 2026-12-09: OpenCode's starting prompt 13,401 -> 5,874 tokens with
+  // OPENCODE_DISABLE_CLAUDE_CODE=1 (set on the service) plus the denies below.
+  "$schema": "https://opencode.ai/config.json",
+
+  // Jarvis work defaults to the model under test.
+  "model": "local-qwen38/qwen38-27b",
+
+  // Effective window for Qwen3.8 in this repo: 72K, not the server's 128K.
+  // Past ~48K a 27B model slows (prefill ~1K t/s) and loses precision.
+  "providers": {
+    "local-qwen38": {
+      "models": {
+        "qwen38-27b": { "limit": { "context": 73728, "output": 16384 } }
+      }
+    }
+  },
+
+  // buffer 35%: Qwen3.8 (72K) compacts at ~48K, coder (64K) at ~42K.
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "keep": { "tokens": 8000 },
+    "buffer": "35%"
+  },
+
+  // Denied tools are hidden from the model: each schema costs tokens every turn.
+  // claude-mem MCP: ~840 tokens/turn; the brief agent re-allows it.
+  "permissions": [
+    { "action": "claude-mem_*", "resource": "*", "effect": "deny" },
+    { "action": "generate_image", "resource": "*", "effect": "deny" },
+    { "action": "generate_video", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "*worktree*", "resource": "*", "effect": "deny" },
+    { "action": "*session.move*", "resource": "*", "effect": "deny" },
+    // Read-only commands need no prompt.
+    { "action": "shell", "resource": "graphify query *", "effect": "allow" },
+    { "action": "shell", "resource": "graphify explain *", "effect": "allow" },
+    { "action": "shell", "resource": "graphify path *", "effect": "allow" },
+    { "action": "shell", "resource": "sed -n *", "effect": "allow" },
+    { "action": "shell", "resource": "git status*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff*", "effect": "allow" },
+    { "action": "shell", "resource": "git log*", "effect": "allow" }
+  ]
+}
