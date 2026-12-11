@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-12-08",
+  "generated": "2026-12-11",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 864,
+   "tools": 876,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1704
+   "edges": 1723
   },
   "edge_types": [
    "contains",
@@ -303,7 +303,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 10,
+   "tools": 11,
    "layout": {
     "z": 0,
     "sector": 1,
@@ -480,7 +480,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "None",
-   "tools": 15,
+   "tools": 16,
    "layout": {
     "z": 1,
     "sector": 2,
@@ -677,7 +677,7 @@
    "hosting": "Cloud",
    "stream": "OS",
    "gate": "Guarded: account access",
-   "tools": 14,
+   "tools": 16,
    "layout": {
     "z": 2,
     "sector": 5,
@@ -764,7 +764,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "Guarded: acts with user sign-ins",
-   "tools": 12,
+   "tools": 13,
    "layout": {
     "z": 3,
     "sector": 3,
@@ -809,7 +809,7 @@
    "hosting": "Spoke",
    "stream": "Deliver",
    "gate": "None",
-   "tools": 10,
+   "tools": 13,
    "layout": {
     "z": 3,
     "sector": 5,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 39,
+   "tools": 42,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -1003,7 +1003,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 15,
+   "tools": 16,
    "layout": {
     "z": 4,
     "sector": 2,
@@ -10672,6 +10672,37 @@
    "size": 4.42
   },
   {
+   "id": "tool:xerj",
+   "type": "tool",
+   "label": "xerj",
+   "tier": "T4",
+   "cluster": "4C",
+   "kind": "Search engine",
+   "capability": "One Rust binary that indexes code, docs, logs, JSONL, CSV and PDF for BM25, vector and hybrid search, with an MCP server and agent memory",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Admission review (mcp-auditor)",
+   "origin": "Discovery",
+   "repo": "xerj-org/xerj",
+   "url": "https://github.com/xerj-org/xerj",
+   "stars": 26962,
+   "last_commit": "2026-12-11",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-11",
+   "note": "Elasticsearch-compatible API; overlaps OpenSearch and Tantivy as the keyword baseline.",
+   "size": 5.43
+  },
+  {
    "id": "tool:cube",
    "type": "tool",
    "label": "Cube",
@@ -14489,6 +14520,37 @@
    "size": 4.81
   },
   {
+   "id": "tool:mika",
+   "type": "tool",
+   "label": "Mika",
+   "tier": "T3",
+   "cluster": "3D",
+   "kind": "App",
+   "capability": "On-device Android agent that operates apps and the web to finish tasks for you",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "OS",
+   "gate": "Guarded: account access",
+   "origin": "Discovery",
+   "repo": "wangzan101/Mika",
+   "url": "https://github.com/wangzan101/Mika",
+   "stars": 11260,
+   "last_commit": "2026-12-11",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-11",
+   "note": "Does the same job on the phone itself as phone-harness does from the hub.",
+   "size": 5.05
+  },
+  {
    "id": "tool:design-knowledge-work-plugin",
    "type": "tool",
    "label": "design (knowledge-work plugin)",
@@ -15201,6 +15263,103 @@
    "verification": "Verified 2026-11-17",
    "note": null,
    "size": 4.42
+  },
+  {
+   "id": "tool:anatomy",
+   "type": "tool",
+   "label": "Anatomy",
+   "tier": "T3",
+   "cluster": "3F",
+   "kind": "Skill",
+   "capability": "Agent skill for detailed interactive isometric illustrations of machines and complex systems, as SVG with optional WebGL effects",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "M",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Deliver",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "wheresryan22/anatomy",
+   "url": "https://github.com/wheresryan22/anatomy",
+   "stars": 31194,
+   "last_commit": "2026-10-18",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": null,
+   "size": 5.49
+  },
+  {
+   "id": "tool:seecode",
+   "type": "tool",
+   "label": "SeeCode",
+   "tier": "T3",
+   "cluster": "3F",
+   "kind": "Skill",
+   "capability": "Animated, explorable architecture and flow diagrams for coding agents, from a short JSON spec",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "A",
+    "D"
+   ],
+   "hosting": "Spoke",
+   "stream": "Build",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "Aryanutkarsh/SeeCode",
+   "url": "https://github.com/Aryanutkarsh/SeeCode",
+   "stars": 1169,
+   "last_commit": "2026-11-24",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": "Overlaps diagram-design on agent-drawn diagrams.",
+   "size": 4.07
+  },
+  {
+   "id": "tool:anima",
+   "type": "tool",
+   "label": "Anima",
+   "tier": "T3",
+   "cluster": "3F",
+   "kind": "Claude Code skill",
+   "capability": "Claude Code skill that turns a biology idea into an interactive, sourced isometric figure",
+   "decision_class": "Reference / concept",
+   "decision": "Reference / concept",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "M"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "Reference only",
+   "origin": "Discovery",
+   "repo": "Garinmckayl/anima",
+   "url": "https://github.com/Garinmckayl/anima",
+   "stars": 430,
+   "last_commit": "2026-11-29",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": "Biology only: kept as a pattern for sourced explanatory figures.",
+   "size": 3.63
   },
   {
    "id": "tool:comfyui",
@@ -23760,6 +23919,38 @@
    "size": 5.42
   },
   {
+   "id": "tool:claude-code-game-studios",
+   "type": "tool",
+   "label": "Claude Code Game Studios",
+   "tier": "T1",
+   "cluster": "1C",
+   "kind": "Specialist agents",
+   "capability": "Game studio for Claude Code: 49 agents and 75 workflow skills in a studio hierarchy, for Godot, Unity and Unreal",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "Donchitos/Claude-Code-Game-Studios",
+   "url": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+   "stars": 42912,
+   "last_commit": "2026-11-09",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": null,
+   "size": 5.63
+  },
+  {
    "id": "tool:claude-settings-json",
    "type": "tool",
    "label": ".claude/settings.json",
@@ -26056,6 +26247,39 @@
    "verification": "Verified 2026-11-19",
    "note": null,
    "size": 3.74
+  },
+  {
+   "id": "tool:magnitude",
+   "type": "tool",
+   "label": "Magnitude",
+   "tier": "T0",
+   "cluster": "0B",
+   "kind": "Local model runtime",
+   "capability": "Inference engine that spreads a model across GPU, RAM and SSD so larger models run on everyday machines",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "magnitudedev/magnitude",
+   "url": "https://github.com/magnitudedev/magnitude",
+   "stars": 17252,
+   "last_commit": "2026-12-11",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-11",
+   "note": "Candidate for models larger than the hub GPU memory; runs on AMD, NVIDIA, Apple Silicon, Intel or CPU.",
+   "size": 5.24
   },
   {
    "id": "tool:litellm-berriai-litellm",
@@ -28979,12 +29203,12 @@
    "origin": "Discovery",
    "repo": "EL4CTEO/blender-skills",
    "url": "https://github.com/EL4CTEO/blender-skills",
-   "stars": 5222,
+   "stars": 5662,
    "last_commit": "2026-12-07",
    "licence": "MIT",
-   "verification": "Verified 2026-12-08",
+   "verification": "Verified 2026-12-11",
    "note": "Pairs with Blender MCP or rust-blender-mcp for the editor connection.",
-   "size": 4.72
+   "size": 4.75
   },
   {
    "id": "tool:rust-blender-mcp",
@@ -29140,6 +29364,68 @@
    "verification": "Verified 2026-12-08",
    "note": "Candidate wire format between Hermes and the Jarvis front end.",
    "size": 5.36
+  },
+  {
+   "id": "tool:atlas-filemanager",
+   "type": "tool",
+   "label": "Atlas",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "App (desktop)",
+   "capability": "Native GPU-accelerated local-first file manager built with Rust and GPUI",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "neondeex/atlas-filemanager",
+   "url": "https://github.com/neondeex/atlas-filemanager",
+   "stars": 700,
+   "last_commit": "2026-12-10",
+   "licence": "AGPL-3.0",
+   "verification": "Verified 2026-12-11",
+   "note": "Windows only.",
+   "size": 3.85
+  },
+  {
+   "id": "tool:happier",
+   "type": "tool",
+   "label": "Happier",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "App",
+   "capability": "End-to-end encrypted web, desktop and mobile client that runs and orchestrates Claude Code, Codex, OpenCode and other coding agents",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "Build",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "happier-dev/happier",
+   "url": "https://github.com/happier-dev/happier",
+   "stars": 2727,
+   "last_commit": "2026-12-11",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": "Sessions pass through its relay server, encrypted end to end.",
+   "size": 4.44
   },
   {
    "id": "tool:harper",
@@ -29397,6 +29683,101 @@
    "verification": "Verified 2026-12-08",
    "note": "Meshy itself is a paid cloud service; the repository is only the guide.",
    "size": 2.62
+  },
+  {
+   "id": "tool:openscreen",
+   "type": "tool",
+   "label": "OpenScreen",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "App (desktop)",
+   "capability": "GPU-accelerated screen recorder and editor for product demos, with Whisper captions and no watermark",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "GTM",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "getopenscreen/openscreen",
+   "url": "https://github.com/getopenscreen/openscreen",
+   "stars": 9297,
+   "last_commit": "2026-12-11",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": "Does the same job as Cap, aimed at edited demos rather than shareable links.",
+   "size": 4.97
+  },
+  {
+   "id": "tool:teardown",
+   "type": "tool",
+   "label": "Teardown",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Claude Code skill",
+   "capability": "Claude Code skill that turns any machine into a 3D simulation you can take apart",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "M"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "elvarofficial/teardown",
+   "url": "https://github.com/elvarofficial/teardown",
+   "stars": 5012,
+   "last_commit": "2026-11-25",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": null,
+   "size": 4.7
+  },
+  {
+   "id": "tool:pixelfx",
+   "type": "tool",
+   "label": "pixelfx",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Skill library",
+   "capability": "244 pixel-art effects as small pieces of code, plus a Claude Code skill to make new ones",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Spoke",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "patch-gg/pixelfx",
+   "url": "https://github.com/patch-gg/pixelfx",
+   "stars": 12271,
+   "last_commit": "2026-11-13",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-11",
+   "note": null,
+   "size": 5.09
   }
  ],
  "edges": [
@@ -33364,6 +33745,11 @@
    "type": "contains"
   },
   {
+   "source": "4C",
+   "target": "tool:xerj",
+   "type": "contains"
+  },
+  {
    "source": "4D",
    "target": "tool:cube",
    "type": "contains"
@@ -34161,6 +34547,17 @@
    "best_fit": false
   },
   {
+   "source": "3D",
+   "target": "tool:mika",
+   "type": "contains"
+  },
+  {
+   "source": "tool:mika",
+   "target": "N07",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
    "source": "3E",
    "target": "tool:design-knowledge-work-plugin",
    "type": "contains"
@@ -34311,6 +34708,33 @@
    "target": "N12",
    "type": "serves",
    "best_fit": false
+  },
+  {
+   "source": "3F",
+   "target": "tool:anatomy",
+   "type": "contains"
+  },
+  {
+   "source": "tool:anatomy",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3F",
+   "target": "tool:seecode",
+   "type": "contains"
+  },
+  {
+   "source": "tool:seecode",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3F",
+   "target": "tool:anima",
+   "type": "contains"
   },
   {
    "source": "3G",
@@ -36797,6 +37221,11 @@
    "type": "contains"
   },
   {
+   "source": "1C",
+   "target": "tool:claude-code-game-studios",
+   "type": "contains"
+  },
+  {
    "source": "1D",
    "target": "tool:claude-settings-json",
    "type": "contains"
@@ -37216,6 +37645,17 @@
    "source": "0B",
    "target": "tool:flide",
    "type": "contains"
+  },
+  {
+   "source": "0B",
+   "target": "tool:magnitude",
+   "type": "contains"
+  },
+  {
+   "source": "tool:magnitude",
+   "target": "N28",
+   "type": "serves",
+   "best_fit": false
   },
   {
    "source": "0C",
@@ -37840,6 +38280,16 @@
    "type": "contains"
   },
   {
+   "source": "2G",
+   "target": "tool:atlas-filemanager",
+   "type": "contains"
+  },
+  {
+   "source": "2G",
+   "target": "tool:happier",
+   "type": "contains"
+  },
+  {
    "source": "5A",
    "target": "tool:harper",
    "type": "contains"
@@ -37911,6 +38361,39 @@
   },
   {
    "source": "tool:meshy-guide",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:openscreen",
+   "type": "contains"
+  },
+  {
+   "source": "tool:openscreen",
+   "target": "N18",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:teardown",
+   "type": "contains"
+  },
+  {
+   "source": "tool:teardown",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3G",
+   "target": "tool:pixelfx",
+   "type": "contains"
+  },
+  {
+   "source": "tool:pixelfx",
    "target": "N23",
    "type": "serves",
    "best_fit": false

@@ -1,0 +1,14 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+wangzan101/mika	200	wangzan101/Mika	11260	An on-device AI agent for Android that operates apps and the web to get things done for you.
+neondeex/atlas-filemanager	200	neondeex/atlas-filemanager	700	Atlas — a native, GPU-accelerated, local-first file manager for Windows. Built with Rust and GPUI.
+happier-dev/happier	200	happier-dev/happier	2727	Web, Desktop & Mobile client and orchestrator for Codex, Claude Code, OpenCode, Pi, Cursor, Grok, Antigravity, Kimi, Augment Code, Qwen, fully end-to-end encrypted
+magnitudedev/magnitude	200	magnitudedev/magnitude	17252	Open source inference engine that spreads models across your GPU, RAM, and SSD so they run on everyday Macs and PCs. Works on Apple Silicon, NVIDIA, AMD, Intel, or just a CPU.
+el4cteo/blender-skills	200	EL4CTEO/blender-skills	5662	Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR, baking, rigging, animation, export and QA.
+getopenscreen/openscreen	200	getopenscreen/openscreen	9297	Record your screen, ship a demo. Free and open-source, GPU-accelerated, no watermarks, no subscriptions. Windows, macOS, Linux. Actively maintained.
+elvarofficial/teardown	200	elvarofficial/teardown	5012	A Claude Code skill that turns any machine into a 3D simulator you can take apart
+wheresryan22/anatomy	200	wheresryan22/anatomy	31194	An agent skill for creating detailed, interactive isometric illustrations of real-world machines and complex systems. Generates polished SVGs with optional WebGL shaders and 3D effects.
+Aryanutkarsh/SeeCode	200	Aryanutkarsh/SeeCode	1169	Animated, explorable diagrams for Claude and other coding agents, from a short JSON spec.
+Garinmckayl/anima	200	Garinmckayl/anima	430	Anima: a Claude Code skill that turns a biology idea into an interactive, sourced, isometric figure. Dopamine receptors, stimulants, addiction circuits, semaglutide.  https://pledgeswarm.com/p/anima-00f5
+donchitos/claude-code-game-studios	200	Donchitos/Claude-Code-Game-Studios	42912	Turn Claude Code into a full game dev studio — 49 AI agents, 75 workflow skills, and a complete coordination system mirroring real studio hierarchy.
+xerj-org/xerj	200	xerj-org/xerj	26962	AI search engine and MCP server for bots and agents. One Rust binary indexes code, docs, logs, JSONL/CSV and PDFs for BM25 full-text, vector and hybrid search, code search without grep, agent memory and RAG. Elasticsearch-compatible API; Corpus Hub serves hundreds of reference memory corpora.
+patch-gg/pixelfx	200	patch-gg/pixelfx	12271	244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.

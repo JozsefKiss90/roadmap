@@ -42,13 +42,13 @@ describe('"committed only"', () => {
     for (const decisionClass of COMMITTED_ONLY) expect(vocabulary.decision_class).toContain(decisionClass);
   });
 
-  // The ticket gives the number: 350 of the 864 tools (350 of 850 before the tools of 2026-12-08, 350 of 842 before the tools of 2026-12-03, 347 of 839 before the tools of ticket 10, 342 of 832 before the tools of 2026-12-01, 340 of 805 before the tools of 2026-11-29, 330 of 773 before the Trader's tools, 340 of 803 before PaddleOCR and OpenMotion).
+  // The ticket gives the number: 350 of the 876 tools (350 of 864 before the tools of 2026-12-11, 350 of 850 before the tools of 2026-12-08, 350 of 842 before the tools of 2026-12-03, 347 of 839 before the tools of ticket 10, 342 of 832 before the tools of 2026-12-01, 340 of 805 before the tools of 2026-11-29, 330 of 773 before the Trader's tools, 340 of 803 before PaddleOCR and OpenMotion).
   it('chooses 350 tools of the framework', () => {
     const graph = JSON.parse(
       readFileSync(new URL('../../tool-discovery/tool-framework.graph.json', import.meta.url), 'utf8'),
     ) as { nodes: { type: string; decision_class?: string }[] };
     const tools = graph.nodes.filter((node) => node.type === 'tool');
-    expect(tools).toHaveLength(864);
+    expect(tools).toHaveLength(876);
     expect(tools.filter((tool) => COMMITTED_ONLY.includes(tool.decision_class ?? ''))).toHaveLength(350);
   });
 });
