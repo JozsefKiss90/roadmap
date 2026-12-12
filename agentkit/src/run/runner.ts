@@ -20,7 +20,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { validateDocument } from '../schema/schemas.ts';
+import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { CloneError, makeClone } from './clone.ts';
 import { listFiles, sha256, writeManifest } from './evidence.ts';
 import { PolicyError, loadPolicy, type ResolvedPolicy, type RunPaths } from './isolate.ts';
@@ -28,7 +28,7 @@ import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './l
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
 import { startSampler } from '../collect/sampler.ts';
-import { PreflightRefused, admitUnderPreflight } from '../preflight/admission.ts';
+import { PreflightRefused, admitUnderPreflight, policySha256 } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
 
 /** Wrong call or unusable configuration (exit 2). */
@@ -107,7 +107,7 @@ function readJson(file: string, what: string): unknown {
 
 function checked<T>(schema: string, doc: unknown, file: string, what: string): T {
   const errors = validateDocument(schema, doc);
-  if (errors.length > 0) throw new RunnerError(`invalid ${what} ${file}: ${errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ')}`);
+  if (errors.length > 0) throw new RunnerError(`invalid ${what} ${file}: ${formatSchemaErrors(errors)}`);
   return doc as T;
 }
 
@@ -259,7 +259,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   // Refusals leave no run folder: nothing started.
   if (measured) {
     try {
-      record.preflight_id = admitUnderPreflight(config.preflight as string);
+      record.preflight_id = admitUnderPreflight(config.preflight as string, { profile_sha256: record.profile_sha256 as string | null, policy_sha256: policySha256(config.policy) });
     } catch (error) {
       if (!(error instanceof PreflightRefused)) throw error;
       rmSync(layout.runDir, { recursive: true, force: true });

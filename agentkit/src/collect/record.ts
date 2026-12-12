@@ -20,7 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateDocument } from '../schema/schemas.ts';
+import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { listFiles, sha256, writeManifest } from '../run/evidence.ts';
 import { EVIDENCE_FOLDERS, type Measurement, type Outcome } from '../run/layout.ts';
 import { LedgerError, readLedger, resolveLedgerCommand, type LedgerRow } from './ledger.ts';
@@ -53,6 +53,8 @@ export interface Capture {
   tool_output_tokens: { value: number; source: string } | { unavailable_reason: string };
   /** E0's depth-bucketed rates for M27, if known. */
   rates?: { max_depth: number; prefill_tps: number; decode_tps: number }[];
+  /** Pins capture could not collect, with the reason; rebuild reports each as an error. */
+  failures?: string[];
   /** Tool-native counters and vendor claims (MET-RUN-06). */
   secondary?: { tool: string; claim: string; value?: number | string | null; unit?: string; source: string }[];
 }
@@ -143,8 +145,9 @@ function tokenMetrics(capture: Capture, runner: RunnerRecord): Record<string, Me
   else {
     let seconds = 0;
     let missing: number | null = null;
+    const buckets = [...rates].sort((a, b) => a.max_depth - b.max_depth);
     for (const r of primary) {
-      const bucket = [...rates].sort((a, b) => a.max_depth - b.max_depth).find((b) => (r.prompt_total as number) <= b.max_depth);
+      const bucket = buckets.find((b) => (r.prompt_total as number) <= b.max_depth);
       if (!bucket) {
         missing = r.prompt_total as number;
         break;
@@ -163,7 +166,7 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
   const runner = readJson<RunnerRecord>(join(rawDir, 'runner.json'));
   const capture = readJson<Capture>(join(rawDir, 'capture.json'));
   const evaluation = existsSync(join(rawDir, 'eval.json')) ? readJson<EvalRecord>(join(rawDir, 'eval.json')) : null;
-  const errors: string[] = [];
+  const errors: string[] = [...(capture.failures ?? [])];
 
   let db: OpenCodeSummary | null = null;
   let dbReason = '';
@@ -327,7 +330,7 @@ export interface CollectConfig {
 function loadCollectConfig(file: string): CollectConfig & { dir: string } {
   const config = readJson<CollectConfig>(file);
   const errors = validateDocument('collect-config', config);
-  if (errors.length > 0) throw new CollectError(`invalid collect config ${file}: ${errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ')}`);
+  if (errors.length > 0) throw new CollectError(`invalid collect config ${file}: ${formatSchemaErrors(errors)}`);
   return { ...config, dir: dirname(resolve(file)) };
 }
 
@@ -405,14 +408,21 @@ export async function captureRun(runDir: string, configFile: string, env: Record
     }
   }
 
-  const json = (command: string[] | undefined, vars: Record<string, string> = {}) => {
+  // A pin command that fails leaves its pin null and its reason in `failures`, so everything else
+  // captured is kept; rebuild then refuses the record and names the reason.
+  const failures: string[] = [];
+  const json = (name: string, command: string[] | undefined, vars: Record<string, string> = {}) => {
     if (!command) return null;
     const r = run(command, config.dir, vars);
-    if (!r.ok) throw new CollectError(`${command.join(' ')} failed: ${r.error}`);
+    if (!r.ok) {
+      failures.push(`${name}: ${command.join(' ')} failed: ${r.error}`);
+      return null;
+    }
     try {
       return JSON.parse(r.stdout);
     } catch {
-      throw new CollectError(`${command.join(' ')} did not print JSON`);
+      failures.push(`${name}: ${command.join(' ')} did not print JSON`);
+      return null;
     }
   };
   const version = config.opencode?.version_command && run(config.opencode.version_command, config.dir);
@@ -424,13 +434,14 @@ export async function captureRun(runDir: string, configFile: string, env: Record
     commits: { programme, inference: 'unavailable_reason' in ledger ? null : ledger.commit },
     agentkit_version: programme ? `${pkg.version}+${programme.slice(0, 12)}` : null,
     opencode_version: version && version.ok ? version.stdout.trim().replace(/^v/, '') : null,
-    serving: json(config.serving?.command),
-    sampling_sent: json(config.sampling_log?.command, { STARTED_AT: runner.started_at, ENDED_AT: runner.ended_at ?? '' }),
+    serving: json('serving', config.serving?.command),
+    sampling_sent: json('sampling_log', config.sampling_log?.command, { STARTED_AT: runner.started_at, ENDED_AT: runner.ended_at ?? '' }),
     primary_service: config.primary_service,
     ledger,
     opencode,
     tool_output_tokens: toolTokens,
     ...(config.rates ? { rates: config.rates } : {}),
+    ...(failures.length ? { failures } : {}),
     secondary: previous?.secondary ?? [],
   };
   writeFileSync(join(raw, 'capture.json'), serialise(capture));

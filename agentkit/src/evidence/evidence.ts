@@ -76,7 +76,8 @@ export function verifyManifest(dir: string, manifestFile = join(dir, 'manifest.j
 /** Append one integrity-check line (TOK-EVD-08) to `log`. */
 export function logVerification(log: string, dir: string, mismatches: Mismatch[], now = new Date()): void {
   const verdict = mismatches.length === 0 ? 'OK' : `MISMATCH ${mismatches.map((m) => `${m.kind} ${m.path}`).join(', ')}`;
-  appendFileSync(log, `${now.toISOString()} ${dir} ${verdict}\n`);
+  // Owner-only when created, like the archive it records (the mode applies only to a new file).
+  appendFileSync(log, `${now.toISOString()} ${dir} ${verdict}\n`, { mode: 0o600 });
 }
 
 /** Make a directory tree owner-only: directories 0700, files 0400. */

@@ -8,6 +8,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSchema } from '../../src/schema/schemas.ts';
 import { validate } from '../../src/schema/validate.ts';
+import { listFiles, sha256 } from '../../src/run/evidence.ts';
+import { loadRunnerConfig } from '../../src/run/runner.ts';
+import { policySha256 } from '../../src/preflight/admission.ts';
 
 const PACKAGE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const CLI = join(PACKAGE, 'src', 'cli.ts');
@@ -144,7 +147,6 @@ async function setup(t: { after: (fn: () => void) => void }, options: SetupOptio
     min_free_ram_bytes: 1,
     ...(options.preflight === null ? {} : { preflight: 'pf.json' }),
   };
-  if (options.preflight !== null) writeFileSync(join(root, 'pf.json'), JSON.stringify(pfRecord(options.preflight)));
   const configFile = join(root, 'runner.json');
   writeFileSync(configFile, JSON.stringify(config));
 
@@ -160,6 +162,12 @@ async function setup(t: { after: (fn: () => void) => void }, options: SetupOptio
   };
   const armFile = join(root, 'control.arm.json');
   writeFileSync(armFile, JSON.stringify(arm));
+  // The PF record covers this profile under this policy, as a real preflight would record them.
+  const covered = {
+    profile: { name: 'control', sha256: sha256(JSON.stringify(listFiles(join(root, 'profile')))) },
+    policy_sha256: policySha256(loadRunnerConfig(configFile).policy),
+  };
+  if (options.preflight !== null) writeFileSync(join(root, 'pf.json'), JSON.stringify(pfRecord({ ...covered, ...options.preflight })));
 
   const task = {
     schema_version: 1,
@@ -391,4 +399,15 @@ test('a measured run without a PF record is unusable input; an unmeasured one ne
   const unmeasured = await agentkit(...s.runArgs, '--run-id', 'r2', '--unmeasured');
   assert.equal(unmeasured.status, 0, unmeasured.stdout + unmeasured.stderr);
   assert.equal(s.runner('r2').preflight_id, undefined);
+});
+
+test('a PF record for another profile or under another isolation policy does not admit the run (TOK-SEC-10)', async (t) => {
+  const other = await setup(t, { preflight: { profile: { name: 'other', sha256: 'a'.repeat(64) } } });
+  let result = await agentkit(...other.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 3, result.stdout + result.stderr);
+  assert.match(result.stderr, /checked profile other/);
+  const policy = await setup(t, { preflight: { policy_sha256: 'b'.repeat(64) } });
+  result = await agentkit(...policy.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 3);
+  assert.match(result.stderr, /another isolation policy/);
 });

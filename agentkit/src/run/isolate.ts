@@ -10,7 +10,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, normalize, relative, sep } from 'node:path';
-import { validateDocument } from '../schema/schemas.ts';
+import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 
 export interface Endpoint {
   host: '127.0.0.1';
@@ -81,7 +81,7 @@ function expandHome(value: string, home: string): string {
 export function resolvePolicy(policy: unknown, options: { home?: string } = {}): ResolvedPolicy {
   const errors = validateDocument('isolation-policy', policy);
   if (errors.length > 0) {
-    throw new PolicyError(`invalid isolation policy: ${errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ')}`);
+    throw new PolicyError(`invalid isolation policy: ${formatSchemaErrors(errors)}`);
   }
   const home = options.home ?? homedir();
   const p = policy as Policy;

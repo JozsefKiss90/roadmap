@@ -45,3 +45,6 @@ export function loadSchema(nameOrPath: string): SchemaDocument {
 export function validateDocument(nameOrPath: string, document: unknown): SchemaError[] {
   return validate(loadSchema(nameOrPath), document);
 }
+
+/** Schema errors as one line: `path message; path message`. */
+export const formatSchemaErrors = (errors: SchemaError[]): string => errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ');

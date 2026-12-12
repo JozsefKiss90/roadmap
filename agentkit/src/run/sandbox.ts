@@ -124,3 +124,19 @@ export function commandStdout(result: SandboxResult): string {
   const last = reports[reports.length - 1];
   return last?.index === undefined ? result.stdout : result.stdout.slice(0, last.index) + result.stdout.slice(last.index + last[0].length);
 }
+
+/**
+ * The entries of a run's connection log (raw/attempts.jsonl). A line that is not JSON, such as
+ * one cut off when the sandbox was killed, is returned as `{ kind: 'unreadable', target: <line> }`,
+ * so a reader counts it rather than failing on it.
+ */
+export function readAttempts(text: string): { kind: string; target: string }[] {
+  return text.split('\n').filter(Boolean).map((line) => {
+    try {
+      const entry = JSON.parse(line) as { kind?: unknown; target?: unknown };
+      return { kind: String(entry.kind ?? '?'), target: String(entry.target ?? '?') };
+    } catch {
+      return { kind: 'unreadable', target: line.slice(0, 80) };
+    }
+  });
+}

@@ -78,8 +78,14 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 ### Implementation notes (2026-12-12)
 
 - The archive is at `~/evidence-archive/token-optimisation/` (mode 0700) with the four class folders, `POLICY.md`, `DRILL.md` and `integrity.log`. `POLICY.md` is a draft for the owner: it proposes an owner-held encrypted external drive, copied with `rsync --checksum` after each archive write and at least monthly. No backup was configured (non-goal).
-- Recovery drill on a synthetic run (`screening/drill-synthetic-2026-12-12/`): archived and verified OK; one byte of `raw/agent.log` corrupted in a scratch copy, and `verify` reported `changed raw/agent.log` (MISMATCH logged); restored from the archive and verified OK. Three lines in `integrity.log`.
+- Recovery drill on a synthetic run (`screening/drill-synthetic-2026-12-12/`): archived and verified OK; one byte of the archived `raw/agent.log` corrupted, and `verify` reported `changed raw/agent.log` (MISMATCH logged); the byte restored from the source run and verified OK (`DRILL.md`). Three lines in `integrity.log`.
 - The scan's scope and allow list are the roadmap's data, in `TO/evidence.json`; `npm run evidence:scan` checks staged files. No git hook was installed, as `.git/hooks` is the owner's.
 - Retention needs an outcomes file (`--outcomes`), because a results file carries no date; it only acts on screening runs and only with `--apply`. Nothing was deleted.
-- `trace-check`: the INF family is defined in the inference repository's spec, so `--external INF` skips it. Open questions (`DET-Q1`) and suite names are not requirements, by design. A planted `TOK-SEC-99` in a copy of `traceability.md` fails with its file and line.
+- `trace-check`: the INF family is defined in the inference repository's spec, so `--external INF` skips it. Open questions (`DET-Q1`) and suite names are not requirements, by design. An undefined ID planted in a copy of `traceability.md` (a TOK-SEC number past the last one defined) fails with its file and line. `npm run trace-check` also checks every ID the tickets cite.
 - Outside the listed scope: `agentkit/src/cli.ts` (`evidence`, `trace-check`), the root `package.json` (`trace-check` and `evidence:scan` scripts), `TO/evidence.json`, `TO/runs/RETENTION.md` (header only), the READMEs, and the consistency-check note in `traceability.md` §8.
+
+### Review of 7cff4d1..c705e31 (2026-12-12)
+
+Fixed: `npm run trace-check` now also checks every ID the tickets cite (TOK-GOV-09), and `--cite`, `--defs`, `--prefix` and `--external` take several values as the usage says; the integrity log is created owner-only (0600), and the existing one was set to 0600; the drill note above now matches `DRILL.md`.
+
+Deferred, for the owner or a later ticket: the scan runs before a commit only when called (`npm run evidence:scan`), because installing a git hook is the owner's choice (TOK-EVD-03); a mismatch is reported in `integrity.log` and by exit status, and reporting it in an experiment's GATE file waits for the gate generator (T-MET-4, ticket 11) (TOK-EVD-06).

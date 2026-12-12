@@ -10,7 +10,7 @@ import { writeManifest } from './run/evidence.ts';
 import { traceCheck } from './trace/trace.ts';
 import { PreflightError, runPreflight } from './preflight/preflight.ts';
 import { EVIDENCE_FOLDERS } from './run/layout.ts';
-import { CollectError, CollectRefused, captureRun, writeRunRecord } from './collect/record.ts';
+import { CollectError, CollectRefused, RECONCILE_TOLERANCE, captureRun, writeRunRecord } from './collect/record.ts';
 import { PolicyError, loadPolicy } from './run/isolate.ts';
 import { formatVerdict, runSelftest } from './run/isolate-selftest.ts';
 import { formatCanary, runCanary } from './run/canary.ts';
@@ -365,7 +365,7 @@ async function collectCommand(args: string[]): Promise<number> {
     if (r) {
       console.log(r.unavailable_reason
         ? `reconcile: unavailable: ${r.unavailable_reason}`
-        : `reconcile: ${r.flagged ? 'FLAGGED' : 'ok'} (generated ${r.generated?.difference}, input ${r.input?.difference}; tolerance 0.02)`);
+        : `reconcile: ${r.flagged ? 'FLAGGED' : 'ok'} (generated ${r.generated?.difference}, input ${r.input?.difference}; tolerance ${RECONCILE_TOLERANCE})`);
     }
     console.log(result.file ? `collect: wrote ${result.file}` : `collect: incomplete, nothing written (${result.errors.length} problem(s))`);
     return result.file ? 0 : 1;
@@ -473,14 +473,15 @@ function evidenceCommand(args: string[]): number {
 function traceCheckCommand(args: string[]): number {
   const lists: Record<string, string[]> = { '--defs': [], '--prefix': [], '--external': [], '--cite': [] };
   let trace: string | undefined;
+  // A list flag takes every value up to the next flag (`--cite a.md b.md`), or one value per use.
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] as string;
-    const value = args[i + 1];
     if (!(arg in lists) && arg !== '--trace') throw new UsageError(`Unexpected argument ${arg}.`);
-    if (value === undefined || value.startsWith('--')) throw new UsageError(`${arg} needs a value.`);
-    i++;
-    if (arg === '--trace') trace = value;
-    else lists[arg]?.push(value);
+    const values: string[] = [];
+    while (i + 1 < args.length && !(args[i + 1] as string).startsWith('--') && (arg !== '--trace' || values.length === 0)) values.push(args[++i] as string);
+    if (values.length === 0) throw new UsageError(`${arg} needs a value.`);
+    if (arg === '--trace') trace = values[0];
+    else lists[arg]?.push(...values);
   }
   if (trace === undefined || lists['--defs']?.length === 0 || lists['--prefix']?.length === 0) throw new UsageError('Give --defs, --trace and --prefix.');
   const read = (path: string) => {
@@ -517,7 +518,7 @@ async function preflightCommand(args: string[]): Promise<number> {
     console.log(`preflight: ${record.verdict} (${dir}/pf.json)`);
     return record.verdict === 'PASS' ? 0 : 1;
   } catch (error) {
-    if (error instanceof PreflightError || error instanceof RunnerError) {
+    if (error instanceof PreflightError || error instanceof RunnerError || error instanceof PolicyError) {
       console.error(`preflight: ${error.message}`);
       return 2;
     }

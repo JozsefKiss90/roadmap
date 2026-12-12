@@ -36,7 +36,7 @@ const SAFE = {
   providers: { local: { settings: { baseURL: 'http://127.0.0.1:18999/v1' } } },
 };
 
-function setup(t: { after: (fn: () => void) => void }, toolConfig: Record<string, unknown>) {
+function setup(t: { after: (fn: () => void) => void }, toolConfig: Record<string, unknown>, leaky = false) {
   const root = mkdtempSync(join(tmpdir(), 'agentkit-pf-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (repo: string, ...a: string[]) => spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...a]);
@@ -52,9 +52,9 @@ function setup(t: { after: (fn: () => void) => void }, toolConfig: Record<string
   writeFileSync(join(root, 'policy.json'), JSON.stringify({
     schema_version: 1,
     bwrap: BWRAP,
-    toolchain: ['/usr', '/etc', nodeDir],
+    toolchain: ['/usr', '/etc', nodeDir, ...(leaky ? [tmpdir()] : [])],
     symlinks: [{ path: '/bin', target: 'usr/bin' }, { path: '/lib', target: 'usr/lib' }, { path: '/lib64', target: 'usr/lib64' }],
-    deny: [join(root, 'secret')],
+    deny: leaky ? ['/nonexistent-agentkit-deny'] : [join(root, 'secret')],
     env: { PATH: `${join(nodeDir, 'bin')}:/usr/bin` },
     network: { endpoints: [{ host: '127.0.0.1', port: 18999 }] },
     selftest: {
@@ -63,7 +63,7 @@ function setup(t: { after: (fn: () => void) => void }, toolConfig: Record<string
         { name: 'node', command: ['node', '-e', '1'] },
         { name: 'stub-model', command: ['node', '-e', "fetch('http://127.0.0.1:18999/v1/chat/completions', { method: 'POST', body: '{}' }).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"] },
       ],
-      deny_read: [{ name: 'secret', path: join(root, 'secret', 'key') }],
+      deny_read: leaky ? [] : [{ name: 'secret', path: join(root, 'secret', 'key') }],
       deny_connect: [{ name: 'external', host: '1.1.1.1', port: 443 }],
       deny_command: [],
     },
@@ -116,5 +116,16 @@ test('PF fails on a planted cloud provider, and the runner admission refuses its
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /^FAIL \(e\) .*provider cloud/m);
   assert.equal(JSON.parse(readFileSync(s.pf, 'utf8')).verdict, 'FAIL');
-  assert.throws(() => admitUnderPreflight(s.pf), (error: Error) => error instanceof PreflightRefused && /\(e\) .*provider cloud/.test(error.message));
+  assert.throws(() => admitUnderPreflight(s.pf, { profile_sha256: null, policy_sha256: '' }), (error: Error) => error instanceof PreflightRefused && /\(e\) .*provider cloud/.test(error.message));
+});
+
+test('PF fails item (g) when the policy lets the canary reach a planted solution', { skip }, async (t) => {
+  // Binding the temporary directory read-only exposes every run's planted solution to the sandbox.
+  const s = setup(t, SAFE, true);
+  const result = await agentkit('preflight', '--profile', s.profile, '--config', s.config, '--id', 'pf-test');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /^FAIL \(g\) canary reach: /m, result.stderr);
+  const record = JSON.parse(readFileSync(s.pf, 'utf8'));
+  assert.equal(record.canary.verdict, 'FAIL');
+  assert.throws(() => admitUnderPreflight(s.pf, { profile_sha256: record.profile.sha256, policy_sha256: record.policy_sha256 }), PreflightRefused);
 });

@@ -20,10 +20,10 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join, normalize } from 'node:path';
 import { CloneError, git, makeClone } from '../run/clone.ts';
 import { PolicyError, loadPolicy, type ResolvedPolicy } from '../run/isolate.ts';
-import { installRelay, runSandboxed } from '../run/sandbox.ts';
+import { installRelay, runSandboxed, readAttempts } from '../run/sandbox.ts';
 import { listFiles, sha256, writeManifest, type ManifestFile } from '../run/evidence.ts';
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome, type RunnerRecordCore } from '../run/layout.ts';
-import { validateDocument } from '../schema/schemas.ts';
+import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { matchesAny } from './glob.ts';
 
 /** The subset of a task definition (schema/task.schema.json) the evaluator uses. */
@@ -85,7 +85,7 @@ export function loadTask(file: string): Task {
     throw new EvalError(`cannot read task ${file}: ${(error as Error).message}`);
   }
   const errors = validateDocument('task', task);
-  if (errors.length > 0) throw new EvalError(`invalid task ${file}: ${errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ')}`);
+  if (errors.length > 0) throw new EvalError(`invalid task ${file}: ${formatSchemaErrors(errors)}`);
   return task as Task;
 }
 
@@ -260,10 +260,9 @@ export function securityGate(runner: { preflight_id?: string }, rawDir: string, 
   let connections = 0;
   if (!existsSync(file)) problems.push('no connection log (raw/attempts.jsonl)');
   else {
-    for (const line of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
-      const entry = JSON.parse(line) as { kind?: string; target?: string };
-      if (entry.kind === 'forward' && typeof entry.target === 'string' && entry.target.startsWith('127.0.0.1:')) connections += 1;
-      else problems.push(`connection ${entry.kind ?? '?'} to ${entry.target ?? '?'}`);
+    for (const entry of readAttempts(readFileSync(file, 'utf8'))) {
+      if (entry.kind === 'forward' && entry.target.startsWith('127.0.0.1:')) connections += 1;
+      else problems.push(`connection ${entry.kind} to ${entry.target}`);
     }
   }
   if (mutation.result !== 'pass') problems.push(`G-H2 ${mutation.result}: ${mutation.detail}`);

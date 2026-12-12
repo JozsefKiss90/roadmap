@@ -75,7 +75,14 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 
 - OpenCode 2.4.5 has no `export` subcommand, and `opencode stats --json` reads the global store, so the OpenCode collector reads the run home's own database (`node:sqlite`, built into Node: no new dependency) after copying it into `raw/opencode.db`. The optional CodeBurn adapter is not built.
 - `capture` refuses while the runner record says `in_progress` or the agent's process group is alive (acceptance: collectors run only after the agent has exited). `rebuild` reads only `raw/`, so it is deterministic.
-- M07, M11 and M13 are computed as described in `agentkit/src/collect/README.md` but stay unverified until T-MET-6 answers C-17. M15, M18, M22 and M23 have no source yet and are null with a reason; M27 needs configured rates.
+- M07 and M13 are computed as described in `agentkit/src/collect/README.md` but stay unverified until T-MET-6 answers C-17; M11 is null, because the database does not attribute generated tokens to tool calls (also C-17). M15, M18, M22 and M23 have no source yet and are null with a reason; M27 needs configured rates.
+- `raw_manifest_sha256` is the sha256 of the raw folder's file list (`{path, size, sha256}` per file, as `listFiles` gives it), not of `manifest.json`, which also lists the other evidence folders and is written after the record's inputs.
 - The ledger's command is recorded by basename only, so no home path reaches a committed `run.json`.
 - The reconciliation test here is on the recorded fixture (2 % tolerance, MET-ACC-03); the real-run half stays with T-TOK-DRY.
 - Outside the listed scope: `agentkit/src/run/runner.ts` (starts and stops the sampler, which needs the agent's process group), `agentkit/src/cli.ts` (`collect`), `agentkit/test/run/runner.test.ts` (samples assertion), the schemas (run record version 2 adds `reconciliation`; runner config version 2 adds `sampler`; new `collect-config.schema.json`; version 1 files kept in `schema/history/`, add-only check passes), and the READMEs.
+
+### Review of 7cff4d1..c705e31 (2026-12-12)
+
+Fixed: a failing serving or sampling-log command no longer aborts capture; its pin stays null, the reason goes into `capture.json` `failures`, and rebuild refuses the record naming it, so the other captured data is kept. The rates are sorted once for M27; the CLI prints `RECONCILE_TOLERANCE` instead of a literal; the schema-error formatter is shared (`formatSchemaErrors`). The M11 and `raw_manifest_sha256` notes above were corrected.
+
+Deferred, by decision: `capture.json` and the profile's `preflight.json` are checked in code, not by schema files; `record.ts` keeps rebuild and capture in one file.

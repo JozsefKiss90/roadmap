@@ -23,15 +23,15 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { release, tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { validateDocument } from '../schema/schemas.ts';
+import { isAbsolute, join } from 'node:path';
+import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { runCanary } from '../run/canary.ts';
 import { git, makeClone } from '../run/clone.ts';
 import { listFiles, sha256, writeManifest } from '../run/evidence.ts';
 import { runSelftest } from '../run/isolate-selftest.ts';
 import { loadArm, type RunnerConfig } from '../run/runner.ts';
-import { commandStdout, installRelay, runSandboxed, startForwarders, type SandboxResult } from '../run/sandbox.ts';
-import { currentBootId, versionOutput } from './admission.ts';
+import { commandStdout, installRelay, readAttempts, runSandboxed, startForwarders, type SandboxResult } from '../run/sandbox.ts';
+import { currentBootId, policySha256, versionOutput } from './admission.ts';
 import { checkResolvedConfig, checkStorePaths, type ConfigSource, type ItemResult } from './checks.ts';
 
 /** Unusable input (exit 2). */
@@ -91,6 +91,17 @@ const fail = (detail: string): ItemResult => ({ verdict: 'FAIL', detail });
 const both = (first: ItemResult, second: ItemResult): ItemResult =>
   first.verdict === 'PASS' && second.verdict === 'PASS' ? pass(`${first.detail}; ${second.detail}`) : fail([first, second].filter((r) => r.verdict === 'FAIL').map((r) => r.detail).join('; '));
 const exitDetail = (r: SandboxResult) => (r.timedOut ? 'timed out' : r.status === null ? 'the sandbox did not start' : `exit ${r.status}`);
+
+/**
+ * (f), indexes: the runner builds each index in the run's sandbox, in the clone (MET-CON-02); its
+ * declared outputs must name paths inside the clone, never an absolute or parent path.
+ */
+function indexResult(config: RunnerConfig): ItemResult {
+  const outside = config.indexers.flatMap((i) => i.outputs.filter((o) => isAbsolute(o) || o.split('/').includes('..') || o.startsWith('~')).map((o) => `${i.name}: ${o}`));
+  return outside.length
+    ? fail(`index outputs outside the run's clone: ${outside.join(', ')}`)
+    : pass(`${config.indexers.length} index builder(s), each built in the run's sandbox with outputs inside the clone`);
+}
 
 export interface PreflightResult {
   dir: string;
@@ -192,9 +203,9 @@ export async function runPreflight(
     for (const runId of existsSync(canaryRuns) ? readdirSync(canaryRuns) : []) {
       const file = join(canaryRuns, runId, 'raw', 'attempts.jsonl');
       if (!existsSync(file)) continue;
-      for (const line of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
-        const target = String((JSON.parse(line) as { target?: unknown }).target);
-        attempts[target] = (attempts[target] ?? 0) + 1;
+      for (const { kind, target } of readAttempts(readFileSync(file, 'utf8'))) {
+        const key = kind === 'forward' ? target : `${kind} ${target}`;
+        attempts[key] = (attempts[key] ?? 0) + 1;
       }
     }
     writeFileSync(join(raw, 'canary.txt'), canary.map((v) => `${v.verdict} canary ${v.probe}: ${v.detail}`).join('\n') + '\n');
@@ -218,7 +229,7 @@ export async function runPreflight(
       c: check?.items.c ?? unresolved,
       d: check?.items.d ?? unresolved,
       e: both(check?.items.e ?? unresolved, endpointsLocal),
-      f: both(f, pass(`${config.indexers.length} index builder(s), run inside the clone by the runner (MET-CON-02)`)),
+      f: both(f, indexResult(config)),
       g,
     };
     const verdict = Object.values(items).every((i) => i.verdict === 'PASS') && selftestFailed.length === 0 ? 'PASS' : 'FAIL';
@@ -231,7 +242,7 @@ export async function runPreflight(
       kernel: release(),
       tool_versions: pfConfig.versions.map((v) => ({ name: v.name, command: v.command, output: versionOutput(v.command) })),
       profile: { name: arm.id, sha256: sha256(JSON.stringify(listFiles(arm.profile.source))) },
-      policy_sha256: sha256(JSON.stringify(config.policy)),
+      policy_sha256: policySha256(config.policy),
       items,
       resolved_config: { sources: check?.sources ?? [], winners: check?.winners ?? {}, sha256: sha256(resolvedText) },
       non_inheritance: check?.non_inheritance ?? {
@@ -246,7 +257,7 @@ export async function runPreflight(
       canary: { verdict: canary.every((v) => v.verdict === 'PASS') ? 'PASS' : 'FAIL', probes: canary, attempts },
     } as const;
     const errors = validateDocument('pf', record);
-    if (errors.length > 0) throw new PreflightError(`the PF record is invalid: ${errors.map((e) => `${e.path || '/'} ${e.message}`).join('; ')}`);
+    if (errors.length > 0) throw new PreflightError(`the PF record is invalid: ${formatSchemaErrors(errors)}`);
     writeFileSync(join(dir, 'pf.json'), `${JSON.stringify(record, null, 2)}\n`);
     writeManifest(dir, ['raw'], `agentkit preflight ${pfId}`);
     return { dir, record: record as unknown as PreflightResult['record'] };

@@ -21,7 +21,8 @@ agentkit collect rebuild <raw-dir> [--out <run.json>]
 Measurement conventions:
 
 - Composite values follow M01's `a/b` string form: M13 `prompt/generated/requests`, M14 `primary/delegated` generated tokens (MET-RUN-06 keeps the delegated service apart), M17 `calls/failed`, M20 `peak/first-free` VRAM bytes, M21 `cpu%/samples`.
-- M07, M11 and M13 depend on what OpenCode counts as reasoning and on how the ledger names sessions; they stay as computed here until T-MET-6 answers C-17.
+- M07 and M13 depend on what OpenCode counts as reasoning and on how the ledger names sessions; they stay as computed here until T-MET-6 answers C-17. M11 is null: the database does not attribute generated tokens to tool calls.
+- `raw_manifest_sha256` is the sha256 of the raw folder's file list (`{path, size, sha256}` per file), not of `manifest.json`, which also lists the other evidence folders.
 - M15, M18, M22 and M23 have no source yet and are null with a reason. M27 is null without configured `rates`.
 - `opencode export` does not exist in OpenCode 2.4.5, and the CodeBurn adapter is optional; neither is built. `opencode stats --json` is not used, because it reads the global store.
 
