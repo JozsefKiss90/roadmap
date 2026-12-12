@@ -2,14 +2,14 @@
 
 Ticket: T-TOK-ISO
 Type: implementation
-Status: ready-for-human
+Status: done
 Blocked by: 02
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec.md §19 (TOK-SEC-03, 11–14); spec-methodology.md §6.3 (MET-CON-04/05)
 Requirements: TOK-SEC-03, TOK-SEC-11…14, MET-CON-04, MET-CON-05
 Authorisation: authorised by the owner (`/implement` of tickets 03–04, 2026-12-12)
-Remaining: the selftest passes 32 of 33 probes. The llama-completion probe reaches `llama-qwen38` but needs its API key: run `LLAMA_API_KEY=<key> node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json --out .scratch/token-optimisation/runs/iso-selftest-2026-12-12/run-3` with the service up, then mark done. See [ADR 0007](../../../docs/adr/0007-benchmark-isolation-uses-bubblewrap.md).
+Result: `agentkit isolate selftest` passes 33 of 33 on this workstation (run 3, 2026-12-12, with `llama-qwen38` running and `LLAMA_API_KEY` exported). See [ADR 0007](../../../docs/adr/0007-benchmark-isolation-uses-bubblewrap.md).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
