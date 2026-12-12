@@ -1,6 +1,6 @@
 # Requirements traceability matrix
 
-Status: draft for the readiness review (2026-12-12). Owner: roadmap. It covers the seven specs:
+Status: amended for the owner's Phase 3 decisions and Phase 4 ticketing (2026-12-12). Owner: roadmap. It covers the seven specs:
 
 | Prefix | Spec |
 |---|---|
@@ -12,14 +12,14 @@ Status: draft for the readiness review (2026-12-12). Owner: roadmap. It covers t
 | JQS | `spec-jarvis-suite.md` |
 | INF | `~/AI/artifacts/inference-optimisation/SPEC.md` |
 
-Proposed tickets (T-*) are from each spec's §28 (INF tickets use the AI numbering 11–17). The check script described in §8 confirms that every defined requirement ID appears here and that every ID cited here is defined.
+Tickets (T-*) are the formal Phase 4 tickets in `issues/` (INF tickets use the AI numbering 11–19). `ticket-graph.md` holds the dependency graph and the requirement → ticket coverage report. The check script described in §8 confirms that every defined requirement ID appears here and that every ID cited here is defined.
 
 ## 1. Experiments
 
 | Exp. | Owning requirement | Method requirements | Gates | Task set | Tickets |
 |---|---|---|---|---|---|
-| PF | TOK-SEC-01, TOK-SEC-02, TOK-SEC-03 | MET-PRO-10, MET-CON-04 | G-H7 | canary | T-TOK-PF |
-| E0 | OCO-10, OCO-01 | MET-PRO-01…12, MET-STA-01…05 | G-H* (evaluated, no decision) | JQS-Q | T-OCO-1, T-OCO-3, T-JQS-5 |
+| PF | TOK-SEC-01, TOK-SEC-02, TOK-SEC-03, TOK-SEC-10…14 | MET-PRO-10, MET-CON-04, MET-CON-05 | G-H7 | canary + isolation tests | T-TOK-ISO, T-TOK-PF, T-TOK-DRY |
+| E0 | OCO-10, OCO-01 | MET-PRO-01…12, MET-STA-01…07 | G-H* (evaluated, no decision) | JQS-Q + JQS-E2E | T-OCO-1, T-OCO-3, T-JQS-5, T-MET-7 |
 | E1a | OCO-11 | MET-PRO-05 | G-H*, G-P1, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1b | OCO-12 | MET-PRO-02 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1c | OCO-13 | MET-PRO-05 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
@@ -41,14 +41,14 @@ Proposed tickets (T-*) are from each spec's §28 (INF tickets use the AI numberi
 | E8t | OCO-51 | — | G-H*, G-P* | as E8 | T-OCO-8 |
 | E8m | OCO-52 | MET-CON-03 | G-H*, G-H7 | as E8 | T-OCO-8 |
 | E8c | OCO-53 | MET-MTR (M13, M21) | G-H*, G-P1, G-C1 | L tasks with compaction | T-OCO-8 |
-| E9a.0 | INF-30, INF-35 | MET-STA-05 | INF-36 | prompt set | INF 13 |
+| E9a.0 | INF-30, INF-35, INF-38 | MET-STA-05 | INF-36 | prompt set | INF 19, 13 |
 | E9a.1 | INF-31, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
 | E9a.2 | INF-32, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
 | E9a.3 | INF-33, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
 | E9a.4 | INF-34 | MET-STA-05 | INF-36, G-C1 | prompt set | INF 14 |
-| E9b | INF-40 | MET-PRO-12 | G-H*, G-P1, G-P2 | JQS-Q | INF 15, T-OCO-8 (run) |
+| E9b | INF-40 | MET-PRO-12 | G-H*, G-P1, G-P2 | JQS-Q | INF 15, T-OCO-12 (run) |
 | E10 | RES-J-30, RES-J-01…09, INF-50 | MET-COH-01 | G-H*, G-C1 or G-C2 + G-C3 | JQS-SEQ + delegation jobs | T-RES-3, T-RES-4, INF 16 |
-| E11 | MET-PRO-20, TOK-GOV-05, TOK-ACC-03 | MET-STA-01 | all applicable | JQS-Q | T-TOK-E11 |
+| E11 | MET-PRO-20, TOK-GOV-05, TOK-ACC-03, JQS-10 | MET-STA-01 | all applicable | JQS-Q + JQS-E2E (N08) | T-JQS-6, T-TOK-E11 |
 | X1 | TOK-UPS-02, TOK-UPS-03, TOK-UPS-04 | MET-CON-01 | G-H*, G-P* | JQS-X | T-TOK-X1 |
 | CL | OCO-60, TOK-SEC-04 | MET-COH-02 | G-H* + TOK-SEC-04 | as authorised | T-OCO-10 |
 
@@ -137,7 +137,9 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 | N05 | N / verification-mechanism extension | JQS-02 | Q, SEQ | all |
 | N06 | N / regression without reference | JQS-02, JQS-04 | Q | all |
 | N07 | N / test-and-fix without reference | JQS-02 | S, Q | all |
-| C01–C04 | C / cross-project | TOK-UPS-03, JQS-ACC-01 | X (C01, C02 also Q) | X1, E11 |
+| N08 | N / end-to-end generation, registration and integration (R-3) | JQS-10, JQS-09 | E2E | E0 (calibration), E11 |
+| C01–C03 | C / cross-project (C01, C02 initial candidates; C03 supplementary) | TOK-UPS-03, JQS-ACC-01, JQS-11 | X (C01, C02 also Q) | X1, E11 |
+| C04 | C / cross-project, deferred (R-6) | JQS-11 | — | reconsidered after generic qualification |
 
 ## 6. Coverage of the brief (`~/Code/prompt.md`) and owner amendments
 
@@ -161,13 +163,22 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 | AM-5 evidence retention | TOK-EVD-01…06 |
 | §17 spec architecture | Phase 1 §4 (seven specs) |
 | §18 mandatory contents | each spec's numbered sections 1–29 |
-| §19 ticketing | each spec's §28; `spec.md` §27–§28 |
+| §19 ticketing | `ticket-graph.md`; `issues/`; AI tickets 11–19; `spec.md` §27–§28 |
+| R-1 OPS-1 | TOK-SEC-08, TOK-SEC-09, TOK-SEC-10, INF-70 |
+| R-2 thresholds | MET-STA-06, MET-STA-07 |
+| R-3 novel briefs, N08 | JQS-09, JQS-10 |
+| R-4 held-out fixtures | TOK-SEC-14, MET-CON-05 |
+| R-5 evidence archive | TOK-EVD-05, TOK-EVD-07, TOK-EVD-08 |
+| R-6 C04 deferral | JQS-11 |
+| Isolation (W1) | TOK-SEC-11, TOK-SEC-12, TOK-SEC-13 |
+| AOS promotion dependencies | TOK-UPS-07, TOK-UPS-08 |
+| GPU exclusivity | INF-38 |
 
 ## 6a. Cross-cutting requirements (governance, non-functional, programme acceptance)
 
 | Requirement | Verified by | Ticket |
 |---|---|---|
-| TOK-GOV-06 | Ticket structure review at the ticketing stage (implementation and qualification tickets separate) | ticketing |
+| TOK-GOV-06 | Ticket structure review at the ticketing stage (implementation and qualification tickets separate; `Type:` line per ticket) | all tickets (`ticket-graph.md` §7) |
 | TOK-GOV-09 | This matrix plus the §8 check (0 untraced IDs) | T-TOK-EVD (trace-check in agentkit) |
 | TOK-NFR-02 | agentkit test run in a netns without the roadmap Jarvis tree | T-DET-1 |
 | TOK-NFR-04, MET-NFR-01 | Collector design review; M10 identical with collectors on and off (one paired run) | T-MET-2 |
@@ -182,20 +193,22 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 
 ## 7. Requirement → ticket index
 
-| Ticket | Requirements |
+Superseded by the generated coverage report in `ticket-graph.md` §6, which lists, for every requirement ID, the tickets that implement or qualify it.
+
+Family-level summary (the per-ID report is `ticket-graph.md` §6):
+
+| Requirement family | Tickets |
 |---|---|
-| T-TOK-PF | TOK-SEC-01…03, TOK-SEC-07, MET-PRO-10 |
-| T-TOK-E11 | MET-PRO-20, TOK-ACC-03 |
-| T-TOK-X1 | TOK-UPS-01…04 |
-| T-TOK-UPS | TOK-UPS-05…07 |
-| T-TOK-EVD | TOK-EVD-01…06 |
-| T-TOK-LEDGER | TOK-ARC-05, INF-11 |
-| T-MET-1…6 | MET-RUN, MET-TSK, MET-PRO-03, MET-MTR, MET-CON, MET-STA, MET-OUT, MET-ACC-01…04 |
-| T-OCO-1…10 | OCO-01…06, OCO-10…60, OCO-ACC-01…03 |
-| T-DET-1…10 | TOK-ARC-01, DET-F, DET-G, DET-H, DET-ACC-01…06 |
-| T-RES-1…4 | RES-I, RES-J, RES-ACC-01…02 |
-| T-JQS-1…5 | JQS-01…08, JQS-ACC-01…04 |
-| AI 11–17 | INF-10, 11, 20, 21, 30…37, 40, 50, 51, 60 |
+| TOK-SEC-01…14 | T-TOK-ISO, T-TOK-PF, T-TOK-DRY, T-OCO-5, T-OCO-6, T-OCO-10, AI 18 |
+| TOK-EVD-01…08, TOK-GOV-09 | T-TOK-EVD |
+| TOK-UPS-01…08 | T-TOK-X1, T-TOK-UPS |
+| TOK-ARC-05, INF-11 | AI 11, T-TOK-LEDGER |
+| MET-TSK-01…04, MET-RUN-01…06, MET-PRO-01…12, MET-CON-01…07, MET-STA-01…07, MET-OUT-01…06, MET-ACC-01…04 | T-MET-1…7, T-TOK-DRY |
+| OCO-01…06, OCO-10…60, OCO-ACC-01…03 | T-OCO-1…12 |
+| DET-F-01…31, DET-G-01…30, DET-H-01…30, DET-ACC-01…06 | T-DET-1…11 |
+| RES-I-01…30, RES-J-01…30, RES-ACC-01…02 | T-RES-1…4 |
+| JQS-01…11, JQS-ACC-01…04 | T-JQS-1…6, T-TOK-DRY |
+| INF-10…70 | AI 11…19 |
 
 ## 8. Consistency check
 

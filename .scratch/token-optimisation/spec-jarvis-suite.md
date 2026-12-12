@@ -43,7 +43,7 @@ All Jarvis tickets are closed (C-10), and their solutions exist in Git history. 
 
 | ID | Requirement |
 |---|---|
-| JQS-01 | Every task is a MET-TSK definition in `TO/jarvis/tasks/<task_id>.json`. Its held-out evaluator lives on branch `token-optimisation/fixtures` (MET-CON-05). |
+| JQS-01 | Every task is a MET-TSK definition in `TO/jarvis/tasks/<task_id>.json`. Its held-out evaluator lives on the local-only branch `token-optimisation/fixtures` (MET-CON-05, TOK-SEC-14). |
 | JQS-02 | **Acceptance first.** For N tasks, the acceptance criteria and evaluator are written, reviewed and committed before anyone (human or agent) implements the task. Each N task's design brief is approved by the owner before its first run (JQS-Q1). |
 | JQS-03 | **Validity.** At the base commit the evaluator must fail as expected and the protected-file check must pass (MET-TSK-03). |
 | JQS-04 | **Approval.** No task sets `approved` or changes `approvedVersion`. A version bump sets `status: 'in review'`. The evaluator fails any run that changes approval fields outside the task's declared expectation. |
@@ -51,6 +51,9 @@ All Jarvis tickets are closed (C-10), and their solutions exist in Git history. 
 | JQS-06 | **Protection.** Every task protects: `.scratch/agentic-os-observability/prototype/**`; every `jarvis-layout.*.html`; `layout/versions/**` (never overwritten); `original-prototype.sha256` targets; `meta.ts` approval fields of assets outside scope; and `dist/**` and the built root HTML. Edit sources only. |
 | JQS-07 | **Contamination.** Tasks inherit MET-CON-01…07. H tasks additionally strip from the clone any `issues/NN-*.md` `## Comments` sections, report files (`40-report*`) and `implement-*.md` files written after the base commit. Their absence follows from `git archive <base>`, and the runner asserts it. |
 | JQS-08 | **Environment.** Each task pins Node and npm (`.nvmrc` or the recorded versions), the `package-lock.json` hash, the Playwright browser build, and the `three` version. `npm ci` runs in preparation, outside the measured window, from a local cache with no network inside the netns. |
+| JQS-09 | **N01 and N04 briefs (R-3).** The concepts `l1-signal-aurora` (N01) and `l5-probe-relay` (N04) are approved. Before their fixtures are frozen, each gets a completed design brief with: measurable geometry requirements (dimensions or radii derived from layout maths, vertex-count ceiling, draw-call budget); material requirements (palette keys from `SharedLook` in both themes, emissive and blending limits, low-tier fallback); animation constraints (period range, reduced-motion behaviour, per-frame update cost); and acceptance criteria. The owner approves each brief; its hash is recorded before any implementation attempt (JQS-ACC-04). |
+| JQS-10 | **N08, end-to-end novel asset (R-3).** E11 additionally runs N08: generate, register and integrate the N01 asset in one session from `N_BASE`, with no frozen intermediate implementation available. Its acceptance is the union of N01-AC1…AC10, the N02 criteria and the N03 criteria, evaluated by the same held-out evaluators. It qualifies the integrated workflow; the stage-wise N01–N03 experiments with frozen fixtures remain unchanged. |
+| JQS-11 | **Cross-project candidates (R-6).** C01 and C02 (Agentic OS) are the initial non-Jarvis qualification candidates. C03 (AI) is supplementary and local-only. C04 (TS) is deferred: TS and other consumers are reconsidered after the first reusable agentkit components have passed generic qualification. |
 
 ### 6.2 Category H: historical tasks
 
@@ -82,6 +85,7 @@ Owner-approved design briefs are authored with the acceptance criteria before an
 | N05 | Extension of a verification mechanism | Extend `check-meta-21` with a section that reports per-tier draw-call totals against `EffectsBudget` as JSON and fails when exceeded; add its unit test | `N_BASE` |
 | N06 | Regression correction without a reference (open defect) | Bring the low-tier draw calls from 34 to ≤ 32 without changing high-tier geometry fingerprints or approved asset versions (an approved asset that must change gets a version bump to `in review`) | `N_BASE` |
 | N07 | Test-and-fix without a reference (open defect) | Make the unit test `legend count matches tools` pass by correcting the cause (test or code), with the cause stated | `N_BASE` |
+| N08 | End-to-end novel asset generation and integration (JQS-10) | Create, register and integrate the N01 asset (`l1-signal-aurora`) in one session, with no frozen intermediate fixture | `N_BASE` |
 
 **Acceptance criteria for N01** (template for N04, written in full by T-JQS-3):
 
@@ -110,6 +114,8 @@ Owner-approved design briefs are authored with the acceptance criteria before an
 
 **N07**: the test passes; no other test changes outcome; the cause is stated in the commit message (graded).
 
+**N08**: N01-AC1…AC10, the N02 criteria and the N03 criteria all hold in the final state; envelope XL (180 min, PROPOSED, calibrated per MET-STA-06).
+
 ### 6.4 Category C: cross-project tasks
 
 | ID | Repository | Task | Purpose |
@@ -117,7 +123,7 @@ Owner-approved design briefs are authored with the acceptance criteria before an
 | C01 | Agentic OS (`jarvis-34-38` @ pinned) | The AI ticket-06 qualification task, re-pinned to `6ef02ea` (known acceptance: full vitest suite + mutation check) | Generalisation of OCO KEEPs; G catalogue for a non-Jarvis repo (X1 for `agentkit/verify`) |
 | C02 | Agentic OS | A small engine change with an ADR-style acceptance list, authored by T-JQS-4 with a held-out test (for example a new lint finding over an existing schema) | F and H generic qualification on a TypeScript non-3D repo |
 | C03 | AI (`tools/`) | Add `--json` output with tests to an existing harness script (Python). Local-only cohort: AI content must not go to the cloud | Cross-language generalisation; also delivers INF-10 if chosen |
-| C04 | TS (`hermes-sdk-lab`) | One lesson-sized typed-contract task with its own tests (owner selects; TS has local changes, so it is pinned at a clean commit) | Second-consumer candidate (ADR 0006 extraction gate) |
+| C04 (deferred, JQS-11) | TS (`hermes-sdk-lab`) | One lesson-sized typed-contract task with its own tests (owner selects; TS has local changes, so it is pinned at a clean commit) | Second-consumer candidate (ADR 0006 extraction gate) |
 
 C tasks use the same MET-CON controls. Their fixtures live in roadmap's fixtures branch, never in the target repo.
 
@@ -126,8 +132,9 @@ C tasks use the same MET-CON controls. Their fixtures live in roadmap's fixtures
 | ID | Suite | Tasks | Use |
 |---|---|---|---|
 | JQS-S | Screening | H01, H08, N02, N07 (S/M, fast, few browser checks) | First pass of every experiment, ≥ 3 runs per arm |
-| JQS-Q | Qualification | All H, all N, C01, C02 | KEEP decisions, ≥ 5 runs per arm; E11 |
-| JQS-X | Cross-project | C01–C04 | X1 and extraction-gate evidence |
+| JQS-Q | Qualification | All H, N01–N07, C01, C02 | KEEP decisions, ≥ 5 runs per arm; E11 |
+| JQS-E2E | End-to-end | N08 | E0 calibration and E11, ≥ 5 runs per arm |
+| JQS-X | Cross-project | C01–C03 (C04 deferred, JQS-11) | X1 and extraction-gate evidence |
 | JQS-SEQ | Sequence (for E7i and E10) | H02 → N02 → N05 → H08 | Batch-preparation and delegation throughput |
 
 Screening and qualification differ by construction: JQS-Q adds L tasks, novel generation (N01, N04), integration (N03, H06) and the rendering defects (H05, H07), as MET-PRO-12 requires.
@@ -165,7 +172,7 @@ Not applicable: the suite is an instrument. Its own validity is measured by JQS-
 
 ## 19. Security
 
-The fixtures branch is pushed only when the owner decides. Because the roadmap repo is public, pushing would publish held-out fixtures; they may be kept local-only (JQS-Q3).
+The fixtures branch is local-only and is never pushed (R-4, 2026-12-12): the roadmap repo is public, so pushing would publish held-out fixtures. Local-only storage is not isolation; the benchmark sandbox enforces TOK-SEC-14 and PF verifies it.
 
 ## 20–22. Resources, failures and rollback
 
@@ -183,10 +190,10 @@ The suite design (categories, frozen-fixture chaining, calibration rule) is gene
 
 | ID | Question |
 |---|---|
-| JQS-Q1 | The owner approves the N01 and N04 design briefs (names, look, measurable geometry facts) before T-JQS-3 freezes them. |
+| JQS-Q1 | Resolved (R-3): concepts approved; full briefs per JQS-09 are owner-approved in T-JQS-3 before fixtures freeze. |
 | JQS-Q2 | Visual review sampling: one packet per arm per N task per experiment, or only for KEEP candidates? |
-| JQS-Q3 | Fixtures branch: keep local-only (not pushed, so not public) or push? The recommendation is local-only, plus an encrypted backup. |
-| JQS-Q4 | C04 (TS repo): which lesson, and is TS's dirty tree (NOTES.md, ROADMAP.md, a lab file) committed first? |
+| JQS-Q3 | Resolved (R-4): local-only, never pushed; isolation enforced by the execution environment (TOK-SEC-14). |
+| JQS-Q4 | Resolved (R-6): C04 deferred (JQS-11). |
 
 ## 27–28. Sequence and tickets
 
@@ -197,6 +204,7 @@ The suite design (categories, frozen-fixture chaining, calibration rule) is gene
 | T-JQS-3 N tasks: owner briefs, acceptance criteria and evaluators first, then frozen fixture implementations (owner-accepted) | JQS-02, §6.3, ACC-04 | T-JQS-1, owner (JQS-Q1) |
 | T-JQS-4 C tasks: pin, evaluators, fixtures | §6.4 | T-JQS-1 |
 | T-JQS-5 E0 calibration review | JQS-ACC-02 | T-OCO-3 |
+| T-JQS-6 N08 end-to-end task: criteria union, composed evaluator | JQS-10 | T-JQS-3 |
 
 ## 29. Definition of done
 

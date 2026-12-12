@@ -235,12 +235,18 @@ Each experiment's hypothesis and arms are defined in its owning spec. Measuremen
 |---|---|
 | TOK-SEC-01 | **Preflight PF runs before E0 and before every cohort change.** It verifies and records: (a) the effective OpenCode configuration as resolved for the isolated profile (global + project + profile precedence), with a probe showing which file won; (b) effective push denial and mutation permissions, by attempting harmless operations that should be denied; (c) no cloud session observer (the claude-mem plugin and MCP absent or disabled in the profile); (d) no cloud compaction model and no cloud agents; (e) no provider reachable other than `127.0.0.1`; (f) memory stores and indexes are local to the run; (g) no external network transfer during a canary run. A failed item blocks the run. |
 | TOK-SEC-02 | **Local-only proof.** Local-only arms run inside a network namespace, or equivalent, that permits only loopback to the llama service. Any attempted external connection is logged and fails the run's G-H7 gate. |
-| TOK-SEC-03 | **Filesystem isolation.** The agent process cannot read `~/AI`, `~/.config`, `~/.claude*`, `~/.claude-mem`, any `~/Code/*` other than its own clone, or any held-out fixture. The preflight ticket chooses the mechanism (a separate Unix user, or bubblewrap) and records it. |
+| TOK-SEC-03 | **Filesystem isolation.** The agent process cannot read `~/AI`, `~/.config`, `~/.claude*`, `~/.claude-mem`, any `~/Code/*` other than its own clone, or any held-out fixture. The mechanism is chosen, implemented and qualified by T-TOK-ISO (TOK-SEC-11…14). |
 | TOK-SEC-04 | **Cloud cohort separation.** Cloud experiments run only after explicit owner authorisation, under their own manifests, with a data-flow declaration (what leaves the machine, to whom, under which rule). They are reported separately. |
 | TOK-SEC-05 | **Third-party admission.** Before a tool is installed for an arm, record: licence; last push; telemetry (default and opt-out); network behaviour; install method (`curl \| sh` is forbidden without checksum pinning); required permissions; the matrix row with its gate value (for example `Admission review (mcp-auditor)` for xerj). Installs go into the arm's isolated prefix, never global. |
 | TOK-SEC-06 | **MCP audit.** Every MCP server in an arm is listed with its tools, transport and bind address. Its tool schemas are counted as fixed-prefix tokens. |
 | TOK-SEC-07 | **Process control.** Every run has a wall-clock timeout and a cancellation path that kills the process group, and it leaves the llama service healthy (`llama-health.sh`). |
-| TOK-SEC-08 | Global remediation of C-4 (`"permission": "allow"`) and C-5 (the claude-mem cloud observer) is operational task **OPS-1**. It runs only with owner approval and outside this programme's commits. |
+| TOK-SEC-08 | Global remediation of C-4 (`"permission": "allow"`) and C-5 (the claude-mem cloud observer) is operational task **OPS-1**, approved by the owner on 2026-12-12 (R-1) as a separate task. It is owned by the AI repo (INF-70, AI ticket 18), because that repo records the workstation's OpenCode configuration. Its operational changes need their own implementation authorisation and are never part of this programme's commits. |
+| TOK-SEC-09 | **OPS-1 scope.** OPS-1 investigates and resolves: (a) the effective OpenCode configuration precedence; (b) conflicting global permission settings; (c) effective Git push denial and mutation permissions; (d) the claude-mem observer's data flows; (e) unauthorised cloud routing. It prefers a safe local observer configuration over removing claude-mem. The programme's specification and ticketing stages do not change global configuration. |
+| TOK-SEC-10 | **No inheritance of unsafe global settings.** Whatever OPS-1 concludes, and whether or not it has run, every isolated experimental profile independently shows in PF that it inherits neither the global `"permission": "allow"`, nor any cloud observer, cloud compaction model or cloud provider, nor any global push or mutation permission. The proof is a resolved-configuration dump plus denied-operation probes recorded in the PF record. |
+| TOK-SEC-11 | **Isolation mechanism.** Benchmark isolation prefers Bubblewrap, subject to compatibility testing (OpenCode, Node, npm, Playwright and its browser, git, the `jarvis` check scripts and the local llama endpoint inside the sandbox). A separate Unix user is the evaluated alternative if Bubblewrap cannot meet TOK-SEC-12. The choice and the evidence are recorded in an ADR. Installing packages or changing system security settings (user creation, sysctl, AppArmor, setuid) is a separately approved operational step, never part of ticketing. |
+| TOK-SEC-12 | **Isolation properties.** The mechanism: (a) exposes only the permitted task workspace (the run clone, read-write) plus the read-only toolchain paths it declares; (b) prevents access to held-out fixtures and unrelated repositories; (c) isolates the OpenCode configuration, code indexes and session memory per run; (d) prevents access to credentials and confidential configuration (`~/.ssh`, `~/.gnupg`, `~/.config`, `~/.claude*`, `~/.claude-mem`, `~/AI`, `.env` files, keyrings); (e) permits the authorised local inference endpoint (`127.0.0.1:<llama port>`) only; (f) prevents any other network access, including Git remotes; (g) preserves the build and verification capabilities the task declares. |
+| TOK-SEC-13 | **Isolation tests.** The isolation ticket ships reproducible positive tests (each permitted capability works: clone read-write, build, test, check scripts, inference call) and negative tests (each forbidden source in TOK-SEC-12 and TOK-SEC-14 is unreadable or unreachable, and the attempt is logged). Both run in every PF. A passing security and isolation preflight is a mandatory prerequisite for E0 and for every cohort change. |
+| TOK-SEC-14 | **Held-out sources (R-4).** The benchmark agent cannot access: held-out fixtures; historical solution commits (the clone has no history beyond the base, MET-CON-01); other repository checkouts; existing indexes that contain solutions; previous experimental session memory; Git remotes or any external solution retrieval. A local-only branch is not isolation: these restrictions are enforced by the execution environment and verified in PF. The fixtures branch is never pushed and acceptance solutions are never published. |
 
 ## 20. Resource budgets
 
@@ -279,8 +285,10 @@ The AI admission policy holds (TOK-NFR-03). Per-run envelope:
 | TOK-EVD-02 | Committed per run: `manifest.json` (file list, sizes, sha256) and `run.json` (the run record). Committed per experiment: `GATE.md` and `results.json`. Nothing else. |
 | TOK-EVD-03 | Before each commit, an automated scan rejects secrets, dumps of home-path content, prompt or session text, and anything outside the allow-list (the repos are public, C-20). |
 | TOK-EVD-04 | Retention: screening raw evidence is kept for 90 days after the experiment outcome, then deleted, with a deletion line written to `TO/runs/RETENTION.md`. |
-| TOK-EVD-05 | Long-term archive: the raw evidence behind a significant KEEP, behind E11, and behind cross-project qualification moves to a local archive (`~/evidence-archive/token-optimisation/<run-id>/`, PROPOSED path). Its manifest hash is recorded in the GATE file, and it is never deleted without owner approval. |
+| TOK-EVD-05 | Long-term archive: the raw evidence behind a significant KEEP, behind E11, and behind cross-project qualification moves to a local archive (`~/evidence-archive/token-optimisation/<class>/<run-id>/`, approved 2026-12-12, R-5). Its manifest hash is recorded in the GATE file, and it is never deleted without owner approval. |
 | TOK-EVD-06 | Recovery: an archived run is verified by re-hashing it against its committed manifest. A mismatch is reported in the GATE file. |
+| TOK-EVD-07 | **Archive structure.** The archive has one subtree per evidence class: `screening/`, `qualification/`, `integrated/` (E11) and `cross-project/` (X1). Routine screening evidence keeps the 90-day policy (TOK-EVD-04). Significant KEEP evidence, the final integrated benchmark evidence and cross-project qualification evidence are retained long-term. |
+| TOK-EVD-08 | **Archive policy.** `~/evidence-archive/token-optimisation/POLICY.md` documents: access permissions (owner-only, mode 0700, outside every repository and outside every benchmark sandbox); backup (target, schedule, encryption, restore test); retention per class; integrity verification (periodic re-hash against committed manifests, logged); deletion (screening deletions logged in `RETENTION.md`; long-term evidence deleted only with owner approval). Raw evidence never enters a public repository. |
 
 ## 25. Upstream promotion conditions
 
@@ -293,6 +301,7 @@ The AI admission policy holds (TOK-NFR-03). Per-run envelope:
 | TOK-UPS-05 | Matrix: every adopted third-party tool and every extracted component has a row in `tool-discovery/tool-matrix.csv`. xerj and Repomix get overlap-group assignments (OCO-02). |
 | TOK-UPS-06 | Agentic OS: a registered partner promotes a tool only with `promote --evidence url:<GATE file at a pinned commit>`, after `sync-matrix` from a clean roadmap commit. Workload qualification is linked from the note body or from a free note under `vault/notes/`. There is no schema change, and an experimental REJECT never triggers `retire` of an implemented tool. |
 | TOK-UPS-07 | Promotion-phase dependencies (not programme work): a partner registered in `engine/schema/partners.json`; the AOS branch state resolved (GitHub default `jarvis-34-38`, local-only `main`, C-19). Health checks remain "not checked" and are not claimed. |
+| TOK-UPS-08 | Partner registration and the outstanding Agentic OS lifecycle prerequisites are dependencies of the final promotion wave (W7) only. They do not block implementation or experimental qualification in W0–W6. The programme introduces no Agentic OS schema or runtime change. |
 
 ## 26. Open questions
 
@@ -302,18 +311,18 @@ See `readiness-review.md` §Open decisions.
 
 | Wave | Content | Parallel tracks |
 |---|---|---|
-| W0 | ADR 0006 (done); matrix rows (TOK-UPS-05); owner decision on OPS-1 | — |
-| W1 | agentkit skeleton and boundary check; run-record schema; collectors; ledger `--json`; runner with contamination controls; PF | INF-10 ledger JSON in AI |
-| W2 | Jarvis suite build: H fixtures pinned, N acceptance criteria and fixtures authored, C tasks pinned; screening-suite dry run | INF-20 compatibility probes (the E9a pre-gate) |
-| W3 | PF → E0 → E1a–d → E1 | E9a.0–E9a.3 (independent, resource-isolated) |
+| W0 | ADR 0006 (done); matrix rows (TOK-UPS-05); OPS-1 ticket created (R-1; operational changes separately authorised) | — |
+| W1 | agentkit skeleton and boundary check; run-record schema; benchmark isolation (T-TOK-ISO); collectors; ledger consumer; runner with contamination controls; evidence and archive; PF implementation | INF-10 ledger JSON and INF-38 GPU lock in AI |
+| W2 | Jarvis suite build: H fixtures pinned, N01/N04 briefs approved, N acceptance criteria and fixtures authored, N08 end-to-end task authored, C01–C03 pinned; E0 profile; analysis; screening-suite dry run with a passing PF | INF-20 compatibility probes (the E9a pre-gate) |
+| W3 | PF → E0 → calibration review → threshold freeze (MET-STA-06/07) → E1a–d → E1 | E9a.0–E9a.3 (independent, GPU-exclusive) |
 | W4 | E2, E3, E3h (E3r only if hypothesised) → SEL-2; E4, E4c → SEL-3; E5 → SEL-4 | DET F/G/H implementation tickets |
 | W5 | E6, E6r, E7, E7h → SEL-5; E7i, E8, E8t, E8m, E8c → SEL-6 | E9a.4 if warranted; RES-J profiles in AI |
-| W6 | E9b, E10 → SEL-final; E11 on the full qualification suite | X1 cross-project |
+| W6 | E9b, E10 → SEL-final; E11 on the full qualification suite plus the end-to-end task N08 | X1 cross-project (C01–C03; C04 deferred) |
 | W7 | Generic qualification, extraction-gate reviews, matrix rows, AOS promotion (once its prerequisites exist) | — |
 
 ## 28. Ticketing decomposition
 
-Formal tickets follow the readiness review.
+Formal tickets were created on 2026-12-12 (Phase 4). The inventory, the cross-repository dependency graph, the critical path and the requirement coverage report are in `ticket-graph.md`; the tickets supersede the proposed lists in each spec's §28.
 
 - **Location.** Tickets live in `TO/issues/NN-*.md`, following the roadmap convention (`Status:` line, `## Comments`). INF tickets instead continue the AI series at `~/AI/.scratch/local-model-setup/issues/11+`.
 - **Contents.** Each ticket names: owning repo, spec and requirement IDs, dependencies, objective, deliverables, allowed mutation scope, acceptance tests, benchmark requirements, evidence destination, rollback, definition of done, and upstream implications.
@@ -322,12 +331,14 @@ Formal tickets follow the readiness review.
 
 | Ticket (proposed) | Requirements | Depends on |
 |---|---|---|
-| T-TOK-PF Security preflight implementation and first PF record | TOK-SEC-01…03, TOK-SEC-07, MET-PRO-10 | OPS-1 decision, T-MET-4 |
-| T-TOK-EVD Evidence manifests, retention, archive, recovery drill; trace-check | TOK-EVD-01…06, TOK-GOV-09 | T-MET-1 |
+| T-TOK-ISO Benchmark isolation: implement and qualify | TOK-SEC-03, TOK-SEC-11…14, MET-CON-04, MET-CON-05 | T-DET-1 |
+| T-TOK-PF Security preflight implementation and first PF record | TOK-SEC-01, TOK-SEC-02, TOK-SEC-07, TOK-SEC-10, MET-PRO-10 | T-TOK-ISO, T-MET-3 |
+| T-TOK-EVD Evidence manifests, retention, archive, recovery drill; trace-check | TOK-EVD-01…08, TOK-GOV-09 | T-MET-1 |
+| T-TOK-DRY Screening-suite dry run with a passing PF (W2 exit) | MET-ACC-01, MET-ACC-02, JQS-ACC-01, JQS-ACC-03 | suite and runner tickets |
 | T-TOK-LEDGER Consume AI ledger `--json` through a configured path | TOK-ARC-05 | AI ticket 11 |
-| T-TOK-E11 Integrated qualification on JQS-Q | MET-PRO-20, TOK-ACC-03 | SEL-final |
+| T-TOK-E11 SEL-final and integrated qualification on JQS-Q plus N08 | MET-PRO-20, TOK-ACC-01…03, TOK-GOV-05, JQS-10 | E9b, E10 |
 | T-TOK-X1 Cross-project validation and extraction-gate reviews | TOK-UPS-01…04 | T-JQS-4, KEEPs |
-| T-TOK-UPS Matrix rows, tool lifecycle, AOS promotion packet (blocked on partner registration) | TOK-UPS-05…07 | T-TOK-X1 |
+| T-TOK-UPS Matrix rows, tool lifecycle, AOS promotion packet (blocked on partner registration) | TOK-UPS-05…08 | T-TOK-X1 |
 
 ## 29. Definition of done (programme)
 

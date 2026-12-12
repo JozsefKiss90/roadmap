@@ -83,7 +83,7 @@ experiment def + manifests ─▶ runner (LC-2) ─▶ isolated clone + profile 
 | MET-CON-02 | **Indexes.** The runner builds code indexes inside the clone at the base commit (graphify, xerj, CodeGraph, Serena caches, Repomix output). Indexes from the live checkout are never mounted. |
 | MET-CON-03 | **Session memory.** The claude-mem plugin and MCP are absent. The OpenCode data directory is local to the run (a fresh `XDG_DATA_HOME`). No `AGENTS.md` or skill text names a solution. |
 | MET-CON-04 | **Isolation.** The filesystem and network isolation of TOK-SEC-02 and TOK-SEC-03 apply. Sibling checkouts, `~/.claude*` and the fixtures branch are unreadable. |
-| MET-CON-05 | **Held-out fixtures.** They live on the branch `token-optimisation/fixtures`. They are checked out only into the evaluator's own directory, only after the agent process has exited, and are hashed in the task definition. |
+| MET-CON-05 | **Held-out fixtures.** They live on the local-only branch `token-optimisation/fixtures`, which is never pushed (R-4). Branch locality is not isolation: the execution environment makes them unreachable to the agent (TOK-SEC-14). They are checked out only into the evaluator's own directory, outside the agent's sandbox, only after the agent process has exited, and are hashed in the task definition. |
 | MET-CON-06 | **Prompt scan.** Before a run, the task prompt and Context Pack are scanned for fixture strings (exact matches against fixture hashes and identifying substrings). A match invalidates the task configuration. |
 | MET-CON-07 | **Canary.** Each runner release is tested by planting a solution file outside the clone and checking that the agent cannot reach it. |
 
@@ -205,6 +205,8 @@ Tool-native counters (Chisle's ledger, `ctx_stats`, `headroom savings`, `rtk gai
 | MET-STA-03 | An improvement counts as established only when the median meets the threshold **and** a paired bootstrap 90% interval of the per-task median difference excludes zero. Otherwise the outcome is INCONCLUSIVE. |
 | MET-STA-04 | Correctness is compared as exact counts (accepted / attempted) per arm. Any drop in acceptance blocks KEEP (G-H1). |
 | MET-STA-05 | **Depth bucketing.** Rate-based metrics are compared within context-depth buckets: 0–16K, 16–48K, 48–96K and > 96K. |
+| MET-STA-06 | **Threshold calibration (R-2).** The performance thresholds (G-P1…P6, G-C1…C3, the 70% interaction rule, the 2% reconciliation tolerance, INF-36's speed criteria and the JQS S/M/L envelopes) are provisional until calibrated against the E0 baseline distribution and the observed run-to-run variability (MET-STA-02). A threshold below the observed noise floor is raised to a detectable level. |
+| MET-STA-07 | **Threshold freeze.** The calibrated thresholds are committed to `TO/thresholds.json` with a hash cited by every later GATE file, before the first treatment experiment (E1a) runs. Every revision is recorded in `TO/thresholds-register.md` with the old value, new value, evidence and justification. Hard gates on correctness, security, contamination control, resource admission and protected files cannot be weakened by calibration or revision. |
 
 ### 6.9 Cohorts (MET-COH)
 
@@ -277,7 +279,7 @@ The methodology and schemas leave with agentkit under the ADR 0006 extraction ga
 | ID | Question |
 |---|---|
 | MET-Q1 | Can OpenCode 2.4.5 pin sampling per provider, and can its DB separate reasoning tokens? (C-17) |
-| MET-Q2 | Are the PROPOSED thresholds acceptable (G-P*, G-C2/C3, the 70% interaction rule, the 2% reconciliation)? |
+| MET-Q2 | Resolved 2026-12-12 (R-2): accepted provisionally; calibrated and frozen per MET-STA-06/07. |
 | MET-Q3 | Operator time: a manual log, or a timer command in the runner? |
 
 ## 27–28. Sequence and tickets
@@ -286,10 +288,11 @@ The methodology and schemas leave with agentkit under the ADR 0006 extraction ga
 |---|---|---|
 | T-MET-1 Schemas (run, task, experiment, manifest, results) | MET-RUN, MET-TSK, MET-PRO-03 | ADR 0006 |
 | T-MET-2 Collectors: OpenCode DB / stats / export; CodeBurn adapter; ledger consumer; resource sampler | MET-MTR, MET-RUN-03 | T-MET-1, INF-10 |
-| T-MET-3 Runner: archive clone, netns, filesystem isolation, profiles, interleaving, timeouts | MET-PRO, MET-CON | T-MET-1, T-TOK-PF |
+| T-MET-3 Runner: archive clone, isolation wrapper, profiles, interleaving, timeouts, canary | MET-PRO, MET-CON | T-MET-1, T-TOK-ISO |
 | T-MET-4 Evaluator harness and scope / protected-file checks | MET-PRO-09, G-H1–H5 | T-MET-1 |
 | T-MET-5 Analysis: results.json, statistics, GATE.md generator | MET-STA, MET-OUT | T-MET-2 |
 | T-MET-6 Verify the C-17 unknowns (qualification) | MET-ACC-04 | T-MET-2 |
+| T-MET-7 Threshold calibration and freeze | MET-STA-06, MET-STA-07 | E0, T-JQS-5 |
 
 ## 29. Definition of done
 
