@@ -9,7 +9,8 @@ Owning repo: roadmap
 Spec: spec-jarvis-suite.md §6.3 (JQS-02, 04, 05, 09); MET-TSK-02
 Requirements: JQS-02, JQS-04, JQS-05, JQS-09, JQS-ACC-04, MET-TSK-02
 Tasks: N01, N02, N03, N04, N05, N06, N07
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
+Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed on the fixtures branch before any implementation, each failing cleanly at its base; N_BASE pinned (`token-optimisation/n-base`). Open: the frozen fixture implementations (N01; N01 + N02) and fixtures for N03–N07, their owner acceptance, and each evaluator passing on them.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -72,3 +73,14 @@ Brief and criteria hashes in the task files; fixture validity output under `TO/r
 ## Upstream reuse implications
 
 None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the generic mechanism it exercises can move upstream. The acceptance-first and frozen-fixture method is generic (moves into MET on extraction).
+
+## Implementation notes (2026-12-12)
+
+- **Briefs (JQS-09):** `TO/jarvis/briefs/l1-signal-aurora.md` and `l5-probe-relay.md` were derived from the prototype at `f02d079` with file:line citations. The owner approved both on 2026-12-12 and took every recommended open choice: the evaluator injects a temporary registry row for `check`, `build:asset` and `capture`, and the N01 band is hidden on the low tier. Their sha256 is in the N01, N04 and N08 task files.
+- **N_BASE** is `f02d079` plus the two briefs at `.scratch/jarvis-network-panel-design/briefs/` (local branch `token-optimisation/n-base`), so the solver's clone holds the brief it is given.
+- **Owner decisions on spec defects found while writing the evaluators (2026-12-12):**
+  - **N07:** the unit test `legend count matches tools`, which spec §6.3 and phase-0 note C-10 name, does not exist at N_BASE or anywhere in history. The defect is seeded on `token-optimisation/base-N07`: `legendCounts()` skips retired tools for every key. Only the new test fails, and removing the fault passes it (checked). The evaluator holds a copy of the test to catch a weakened one.
+  - **N02:** the scope as specified cannot pass, because `registry.test.ts` pins the registry length, `compose.test.ts` requires every 3D asset composed, and the spec's asset list must name the asset. Those three files are added to the scope.
+  - **N05:** EffectsBudget has no draw-call field. The budget is the v1 baseline's per-tier calls (38 and 32), and a correct section fails the base's low tier (34 > 32). The criterion and prompt are restated.
+  - **N06:** the premise is confirmed (low tier 34 against 32 at N_BASE). The budget comes from `baseline.json`, not EffectsBudget.
+- **Still to do:** freeze fixture implementations, made by a human or a non-benchmark session, after the evaluator commit `7c0a1cc`, for N01 (unregistered) and N01 + N02 (registered), and one fixture each for N03–N07. Get the owner's acceptance of each, and run validity, where each N evaluator must pass on its fixture. N03's pre-existing failing rows must be re-recorded at its real base. N03's perf criterion fails closed off the GPU host. The spec's C-10 and §6.3 N07 text should get an erratum, which is outside this ticket's scope.
