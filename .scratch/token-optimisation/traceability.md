@@ -1,0 +1,206 @@
+# Requirements traceability matrix
+
+Status: draft for the readiness review (2026-12-12). Owner: roadmap. It covers the seven specs:
+
+| Prefix | Spec |
+|---|---|
+| TOK | `spec.md` |
+| MET | `spec-methodology.md` |
+| OCO | `spec-opencode.md` |
+| DET | `spec-deterministic.md` |
+| RES | `spec-resources.md` |
+| JQS | `spec-jarvis-suite.md` |
+| INF | `~/AI/artifacts/inference-optimisation/SPEC.md` |
+
+Proposed tickets (T-*) are from each spec's §28 (INF tickets use the AI numbering 11–17). The check script described in §8 confirms that every defined requirement ID appears here and that every ID cited here is defined.
+
+## 1. Experiments
+
+| Exp. | Owning requirement | Method requirements | Gates | Task set | Tickets |
+|---|---|---|---|---|---|
+| PF | TOK-SEC-01, TOK-SEC-02, TOK-SEC-03 | MET-PRO-10, MET-CON-04 | G-H7 | canary | T-TOK-PF |
+| E0 | OCO-10, OCO-01 | MET-PRO-01…12, MET-STA-01…05 | G-H* (evaluated, no decision) | JQS-Q | T-OCO-1, T-OCO-3, T-JQS-5 |
+| E1a | OCO-11 | MET-PRO-05 | G-H*, G-P1, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
+| E1b | OCO-12 | MET-PRO-02 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
+| E1c | OCO-13 | MET-PRO-05 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
+| E1d | OCO-14 | MET-CON-02 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
+| E1 | OCO-15, TOK-GOV-02 | MET-PRO-12 | G-H*, G-P* | JQS-Q | T-OCO-4 |
+| E2 | OCO-20, OCO-24 | MET-MTR (M12, M26) | G-H*, G-P1, G-P3, G-H10 | JQS-S → JQS-Q | T-OCO-5 |
+| E3 | OCO-21, OCO-24 | as E2 | as E2 | as E2 | T-OCO-5 |
+| E3h | OCO-22, OCO-24 | MET-PRO-05 | G-H*, G-P3, G-H7 | as E2 | T-OCO-5 |
+| E3r | OCO-23 | — | as E2 (DEFER allowed) | as E2 | T-OCO-5 |
+| E4 | OCO-30, OCO-32, TOK-SEC-05, TOK-SEC-06 | MET-CON-02 | G-H*, G-P2 | JQS-S → JQS-Q | T-OCO-6 |
+| E4c | OCO-31, OCO-32 | MET-CON-02 | G-H*, G-P2 | as E4 | T-OCO-6 |
+| E5 | OCO-40 | MET-MTR (M18) | G-H*, G-P2, G-P6 | JQS-S → JQS-Q | T-OCO-7 |
+| E6 | DET-F-30, DET-F-01…13 | MET-PRO-05, MET-CON-06 | G-H*, G-P1, G-P3 | JQS-S → JQS-Q | T-DET-4, T-DET-5, T-DET-9 |
+| E6r | DET-F-31, DET-F-13 | MET-PRO-05 | G-H*, G-P* | H03, N03 + JQS-Q | T-DET-9 |
+| E7 | DET-G-30, DET-G-01…14 | MET-PRO-09 | G-H*, G-P1, G-P6 | JQS-S → JQS-Q | T-DET-2, T-DET-3, T-DET-8 |
+| E7h | DET-H-30, DET-H-01…10 | MET-MTR (M05) | G-H*, G-P2, G-P6 | H01, H02, H09, N02, N03 + JQS-Q | T-DET-6, T-DET-7, T-DET-10 |
+| E7i | RES-I-30, RES-I-01…12 | MET-MTR (M21) | G-H*, G-C1, G-P4 | JQS-SEQ | T-RES-1, T-RES-2 |
+| E8 | OCO-50 | MET-MTR (M06, M07, M18) | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-8 |
+| E8t | OCO-51 | — | G-H*, G-P* | as E8 | T-OCO-8 |
+| E8m | OCO-52 | MET-CON-03 | G-H*, G-H7 | as E8 | T-OCO-8 |
+| E8c | OCO-53 | MET-MTR (M13, M21) | G-H*, G-P1, G-C1 | L tasks with compaction | T-OCO-8 |
+| E9a.0 | INF-30, INF-35 | MET-STA-05 | INF-36 | prompt set | INF 13 |
+| E9a.1 | INF-31, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
+| E9a.2 | INF-32, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
+| E9a.3 | INF-33, INF-20 | MET-STA-05 | INF-36 | prompt set | INF 12, 13 |
+| E9a.4 | INF-34 | MET-STA-05 | INF-36, G-C1 | prompt set | INF 14 |
+| E9b | INF-40 | MET-PRO-12 | G-H*, G-P1, G-P2 | JQS-Q | INF 15, T-OCO-8 (run) |
+| E10 | RES-J-30, RES-J-01…09, INF-50 | MET-COH-01 | G-H*, G-C1 or G-C2 + G-C3 | JQS-SEQ + delegation jobs | T-RES-3, T-RES-4, INF 16 |
+| E11 | MET-PRO-20, TOK-GOV-05, TOK-ACC-03 | MET-STA-01 | all applicable | JQS-Q | T-TOK-E11 |
+| X1 | TOK-UPS-02, TOK-UPS-03, TOK-UPS-04 | MET-CON-01 | G-H*, G-P* | JQS-X | T-TOK-X1 |
+| CL | OCO-60, TOK-SEC-04 | MET-COH-02 | G-H* + TOK-SEC-04 | as authorised | T-OCO-10 |
+
+## 2. Profiles F–J
+
+| Profile | Requirements | Experiments | Generic component | Jarvis adapter |
+|---|---|---|---|---|
+| F | DET-F-01…13 | E6, E6r | `agentkit/context` | `TO/jarvis/context.json` |
+| G | DET-G-01…14 | E7 | `agentkit/verify` | `TO/jarvis/checks.json` |
+| H | DET-H-01…10 | E7h | `agentkit/patch` | `TO/jarvis/patch-ops/` |
+| I | RES-I-01…12 | E7i | `agentkit/batch` | `TO/jarvis/` sequence definition |
+| J | RES-J-01…09, INF-50, INF-51 | E10 | `agentkit/batch` + delegation schema | `TO/jarvis/delegation/` |
+
+## 3. Metrics
+
+All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded per MET-RUN-03.
+
+| Metric | Source requirement | Brief origin | Used by gates | Main experiments |
+|---|---|---|---|---|
+| M01 / M02 | MET-PRO-09 | §12.3 acceptance, correctness | G-H1 | all |
+| M03 | MET-PRO-08, JQS-05 | visual fidelity | G-H11 | look-changing tasks |
+| M04 | MET-PRO-11 | wall-clock | G-P1 | all |
+| M05 | MET-PRO-09, JQS-06 | scope violations | G-H2 | all, E7h |
+| M06 | MET-RUN-06, INF-10 | generated tokens | G-P2 | E4, E5, E8, E9b |
+| M07 | MET-ACC-04 | reasoning tokens | G-P2 | E8 |
+| M08 / M09 / M10 | INF-10 | uncached, cached, total input | G-P3 | E1*, E3h, E6 |
+| M11 / M12 | MET-RUN-06 | tool-call and tool-output tokens | G-P3 | E1b, E2, E3, E7 |
+| M13 | MET-ACC-04 | compaction | — | E1a, E8c |
+| M14 | RES-J-08, INF-50 | delegated tokens | G-C2 | E10 |
+| M15 | MET-PRO-09 | first-pass correctness | G-P6 | E5, E7, E7h |
+| M16 / M17 / M18 | MET-RUN-03 | turns, tool calls, repairs | G-P* support | E4, E6, E7, E8 |
+| M19 | MET-STA-05 | peak context | G-P3 | E1a, E4c |
+| M20 / M21 | TOK-NFR-03, RES-I-06 | RAM/VRAM, contention | G-H6, G-C1, G-C3 | E7i, E8c, E9a.4, E10 |
+| M22 | MET-PRO-11 | human intervention | G-P5 | all |
+| M23 | MET-STA-02 | reproducibility | G-H8 | all |
+| M24 | MET-PRO-11 | infrastructure failures | G-H10 | all |
+| M25 | MET-RUN-03 | energy | — | optional |
+| M26 | OCO-05 | fixed prefix | G-P3 | E1c, E2, E3, E8m |
+| M27 | MET-STA-05 | inference-time proxy | — | reporting only |
+| P1–P5 | MET-PRO-11 | §12.1 primary engineering metrics | G-P1, G-P4, G-P5, G-C2 | all |
+
+## 4. Adoption gates
+
+| Gate | Defining requirement | Brief §13 row | Kind | Applied in |
+|---|---|---|---|---|
+| G-H1 | MET-STA-04 | correctness regression | hard | all |
+| G-H2 | MET-PRO-09 | forbidden mutations | hard | all |
+| G-H3 | MET-PRO-09 | asset contract | hard | Jarvis tasks |
+| G-H4 | DET-G-11 | geometry | hard | Jarvis tasks |
+| G-H5 | DET-G-03 | prototype regression | hard | Jarvis tasks |
+| G-H6 | TOK-NFR-03, RES-I-06 | minimum RAM | hard | all |
+| G-H7 | TOK-SEC-01, TOK-SEC-02 | security and privacy | hard | all |
+| G-H8 | TOK-NFR-01 | reproducibility | hard | all |
+| G-H9 | TOK-ACC-05 | rollback | hard | each mechanism |
+| G-H10 | OCO-06 | tool compatibility | hard | third-party tools |
+| G-H11 | JQS-04, JQS-05 | visual acceptance | hard | look-changing tasks |
+| G-P1 | MET-OUT-01 | median wall-clock ≥ 15% | performance | all |
+| G-P2 | MET-OUT-01 | generated tokens ≥ 20% | performance | all |
+| G-P3 | MET-OUT-01 | input tokens ≥ 15% | performance | all |
+| G-P4 | RES-I-30 | (new) throughput, batch | performance | E7i, E10 |
+| G-P5 | MET-OUT-01 | (new) operator time | performance | all |
+| G-P6 | MET-OUT-01 | (new) first-pass correctness | performance | E5, E7, E7h |
+| G-C1 | RES-J-02 | primary slowdown < 5% | contention, interactive | E7i, E8c, E10 |
+| G-C2 | RES-J-02 | (AM-4) system throughput, batch | contention, batch | E10 |
+| G-C3 | RES-J-02 | (AM-4) primary step ceiling, batch | contention, batch | E10 |
+| INF-36 | INF-36 | speculative-decoding rules | inference | E9a.* |
+
+## 5. Representative tasks
+
+| Task | Category / brief §11 class | Requirements | Suites | Experiments |
+|---|---|---|---|---|
+| H01 | H / existing asset material refinement | JQS-01, JQS-03, JQS-07 | S, Q | all; E7h |
+| H02 | H / palette and shared look | JQS-01, JQS-03 | Q, SEQ | all; E7h, E7i |
+| H03 | H / multi-asset visual redesign | JQS-01, JQS-03 | Q | all; E6r |
+| H04 | H / new standalone asset (historical) | JQS-01, JQS-03 | Q | all |
+| H05 | H / shader or rendering defect | JQS-01, JQS-03 | Q | all |
+| H06 | H / layout integration | JQS-01, JQS-03 | Q | all |
+| H07 | H / regression correction | JQS-01, JQS-03 | Q | all |
+| H08 | H / test and verification extension | JQS-01, JQS-03 | S, Q, SEQ | all |
+| H09 | H / asset registration and metadata | JQS-01, JQS-04 | Q | all; E7h |
+| H10 | H / documentation and evidence | JQS-01 | Q | all |
+| N01 | N / new standalone three.js asset (§11.1) | JQS-02, JQS-04, JQS-ACC-04 | Q | all |
+| N02 | N / new asset registration | JQS-02, JQS-04 | S, Q, SEQ | all; E7h |
+| N03 | N / new asset integration (§11.2) | JQS-02, JQS-04 | Q | all; E6r, E7h |
+| N04 | N / novel geometry, material, animation | JQS-02 | Q | all |
+| N05 | N / verification-mechanism extension | JQS-02 | Q, SEQ | all |
+| N06 | N / regression without reference | JQS-02, JQS-04 | Q | all |
+| N07 | N / test-and-fix without reference | JQS-02 | S, Q | all |
+| C01–C04 | C / cross-project | TOK-UPS-03, JQS-ACC-01 | X (C01, C02 also Q) | X1, E11 |
+
+## 6. Coverage of the brief (`~/Code/prompt.md`) and owner amendments
+
+| Brief section / amendment | Requirements |
+|---|---|
+| §3 repository ownership | ADR 0006; TOK-ARC-01…05 |
+| §4 baseline, ticket 08/09 | TOK-GOV-07, TOK-GOV-08, OCO-01, INF-30 |
+| §5 six domains | `spec.md` §9 domain column |
+| §6 priority matrix | `spec.md` §9; OCO-02 |
+| §7 Profiles F–J | DET-F/G/H, RES-I/J (§2 above) |
+| §8 speculative decoding; AM-3 | INF-20…37, INF-40 |
+| §9 target architecture | `spec.md` §5 (LC-1…LC-11) |
+| §10 experimental sequence | `spec.md` §9; TOK-GOV-01…05 |
+| §11 task suite; AM-2 | JQS-01…08, §6.2–§6.5 |
+| §12 methodology | MET-PRO, MET-CON, MET-MTR, MET-RUN, MET-STA |
+| §13 adoption gates | MET-GAT, MET-OUT |
+| §14 tool lifecycle; AM-7 | TOK-UPS-05, TOK-UPS-06, TOK-UPS-07 |
+| §15 generic extraction; AM-1 | TOK-UPS-01…04; ADR 0006 extraction gate |
+| §16 security; AM-6 | TOK-SEC-01…08, MET-CON-01…07 |
+| AM-4 Profile J gates | RES-J-01, RES-J-02, G-C1…C3 |
+| AM-5 evidence retention | TOK-EVD-01…06 |
+| §17 spec architecture | Phase 1 §4 (seven specs) |
+| §18 mandatory contents | each spec's numbered sections 1–29 |
+| §19 ticketing | each spec's §28; `spec.md` §27–§28 |
+
+## 6a. Cross-cutting requirements (governance, non-functional, programme acceptance)
+
+| Requirement | Verified by | Ticket |
+|---|---|---|
+| TOK-GOV-06 | Ticket structure review at the ticketing stage (implementation and qualification tickets separate) | ticketing |
+| TOK-GOV-09 | This matrix plus the §8 check (0 untraced IDs) | T-TOK-EVD (trace-check in agentkit) |
+| TOK-NFR-02 | agentkit test run in a netns without the roadmap Jarvis tree | T-DET-1 |
+| TOK-NFR-04, MET-NFR-01 | Collector design review; M10 identical with collectors on and off (one paired run) | T-MET-2 |
+| TOK-NFR-05, MET-NFR-03 | Grep of agentkit and MET schemas for Jarvis/workstation terms (part of the extraction gate) | T-DET-1, T-TOK-X1 |
+| MET-NFR-02 | Rebuild a run record from raw and compare hashes | T-MET-2 |
+| MET-NFR-* (all) | as above | T-MET-1…6 |
+| OCO-NFR-01 | Delete-and-rerun test of one profile directory | T-OCO-1 |
+| OCO-NFR-02 | PF network check with the profile active | T-OCO-1, T-TOK-PF |
+| TOK-ACC-01 | GATE file per §1 experiment | E11 report |
+| TOK-ACC-02 | §2 row has ≥ 1 outcome | E11 report |
+| TOK-ACC-04 | PF record per run; MET-COH-01 cohort labels | T-TOK-PF, T-MET-5 |
+
+## 7. Requirement → ticket index
+
+| Ticket | Requirements |
+|---|---|
+| T-TOK-PF | TOK-SEC-01…03, TOK-SEC-07, MET-PRO-10 |
+| T-TOK-E11 | MET-PRO-20, TOK-ACC-03 |
+| T-TOK-X1 | TOK-UPS-01…04 |
+| T-TOK-UPS | TOK-UPS-05…07 |
+| T-TOK-EVD | TOK-EVD-01…06 |
+| T-TOK-LEDGER | TOK-ARC-05, INF-11 |
+| T-MET-1…6 | MET-RUN, MET-TSK, MET-PRO-03, MET-MTR, MET-CON, MET-STA, MET-OUT, MET-ACC-01…04 |
+| T-OCO-1…10 | OCO-01…06, OCO-10…60, OCO-ACC-01…03 |
+| T-DET-1…10 | TOK-ARC-01, DET-F, DET-G, DET-H, DET-ACC-01…06 |
+| T-RES-1…4 | RES-I, RES-J, RES-ACC-01…02 |
+| T-JQS-1…5 | JQS-01…08, JQS-ACC-01…04 |
+| AI 11–17 | INF-10, 11, 20, 21, 30…37, 40, 50, 51, 60 |
+
+## 8. Consistency check
+
+`agentkit` will carry `trace-check`. Until it exists, the check in the readiness review was run with a one-off script that:
+
+- extracts every defined ID (a table row whose first cell matches `^(TOK|MET|OCO|DET|RES|JQS|INF)-`);
+- confirms each appears in this file, directly or inside a listed range;
+- confirms every ID cited here is defined.
