@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.3 (JQS-02, 04, 05, 09); MET-TSK-02
 Requirements: JQS-02, JQS-04, JQS-05, JQS-09, JQS-ACC-04, MET-TSK-02
 Tasks: N01, N02, N03, N04, N05, N06, N07
 Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
-Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed on the fixtures branch before any implementation, each failing at its base for its stated reason (`TO/runs/jqs-validity-2026-12-12/`, N section); N_BASE pinned (`token-optimisation/n-base`). Open: the frozen fixture implementations (N01; N01 + N02) and fixtures for N03–N07, their owner acceptance, and each evaluator passing on them.
+Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed (7c0a1cc) before any implementation, each failing at its base for its stated reason; fixtures for N01–N07 frozen on the fixtures branch (dacafe7, as patches in `fixtures/solutions/`); N01, N02 and N04–N07 pass their evaluators on them (`TO/runs/jqs-validity-2026-12-12/`). Open: the owner's acceptance of each fixture; N03's proof (skipped by the owner on 2026-12-12; its performance criterion needs the GPU); N08 on its fixture (T-JQS-6).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -83,7 +83,16 @@ None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the 
   - **N02:** the scope as specified cannot pass, because `registry.test.ts` pins the registry length, `compose.test.ts` requires every 3D asset composed, and the spec's asset list must name the asset. Those three files are added to the scope.
   - **N05:** EffectsBudget has no draw-call field. The budget is the v1 baseline's per-tier calls (38 and 32), and a correct section fails the base's low tier (34 > 32). The criterion and prompt are restated.
   - **N06:** the premise is confirmed (low tier 34 against 32 at N_BASE). The budget comes from `baseline.json`, not EffectsBudget.
-- **Still to do:** freeze fixture implementations, made by a human or a non-benchmark session, after the evaluator commit `7c0a1cc`, for N01 (unregistered) and N01 + N02 (registered), and one fixture each for N03–N07. Get the owner's acceptance of each, and run validity, where each N evaluator must pass on its fixture. N03's pre-existing failing rows must be re-recorded at its real base. N03's perf criterion fails closed off the GPU host. The spec's C-10 and §6.3 N07 text should get an erratum, which is outside this ticket's scope.
+- **Fixtures (2026-12-12):** made by non-benchmark sessions (this one and three subagents), after the evaluator commit `7c0a1cc`, each a patch in `fixtures/solutions/` on the fixtures branch. N02's and N03's bases are the local branches `base-N02` (N_BASE + N01) and `base-N03` (+ N02). The owner should review:
+  - **N01 and N04:** the review captures. N01's are committed under `captures/l1-signal-aurora/`. N04's capture is outside its scope, so the owner regenerates it with the prototype's capture command.
+  - **N06:** it hides the L4.1 crystal-edge halo passes on the low tier only. L4.1 and L5.3 go to v8 `in review`, so the shipped page shows their stand-ins until the owner approves.
+  - **N07:** the cause stated in its commit message, which a human grades.
+- **Evaluator amendments after the first fixtures** (`cdd2a59`, listed rather than folded in, JQS-02):
+  - N05: two missing `await`s, so no workspace could pass.
+  - N04-AC11: the check took the wrong report row.
+  - N04-AC9: the owner's 1 µs noise floor (2026-12-12). It is recorded in N04-AC9's criterion text, because the brief is pinned by hash inside N_BASE.
+- **N02's scope widened again under the owner's N02 decision:** `src/look/materials.ts` and its test. Registering an asset must also add it to `ASSET_FAMILIES`, whose test pins the registry count.
+- **Still to do:** the owner's acceptance of each fixture; N03's proof, which needs the GPU host for its performance criterion; N08 on its fixture (T-JQS-6).
 - **Outside the ticket's N01–N07 scope:** N08's task file is regenerated because it shares N_BASE and the N01–N03 scopes and criteria. Its evaluator (fixtures `7c0a1cc`) only composes the N01, N02 and N03 evaluators. T-JQS-6 owns N08 and should review both.
 - **Departures from spec-jarvis-suite.md, for an erratum (outside this ticket's scope):**
   - §6.3 says N05 "passes on base", but by the owner's decision it fails the base's low tier.

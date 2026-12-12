@@ -5,7 +5,7 @@
   "task_class": "New asset registration",
   "source": "spec-jarvis-suite.md §6.3 N02; N_BASE is f02d079 plus the approved briefs (token-optimisation/n-base)",
   "repo": "roadmap",
-  "base_commit": "4f71b89f9af0c16eb48071d367feb454816fbd23",
+  "base_commit": "482835e0c8d5dd84854ee9de529562df52529389",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -26,7 +26,9 @@
     ".scratch/jarvis-network-panel-design/prototype/scripts/expected.mjs",
     ".scratch/jarvis-network-panel-design/prototype/src/registry.test.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.test.ts",
-    ".scratch/jarvis-network-panel-design/spec.md"
+    ".scratch/jarvis-network-panel-design/spec.md",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/materials.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/materials.test.ts"
   ],
   "protected_files": {
     "globs": [

@@ -33,3 +33,19 @@ Each N evaluator from the fixtures branch at `7c0a1cc`, run on a fresh one-commi
 | N06 | `4f71b89` | FAIL (2 of 3 criteria) |
 | N07 | `5cccb2b` | FAIL (1 of 3 criteria) |
 | N08 | `4f71b89` | FAIL (0 of 17 criteria) |
+
+## N fixtures (T-JQS-3)
+
+The frozen fixture implementations are on the fixtures branch at `dacafe7`, as patches in `fixtures/solutions/`. They were made by non-benchmark sessions after the evaluators (`7c0a1cc`, amended in `cdd2a59`), for the owner to accept. Each evaluator ran on a fresh copy of its task's base with the fixture committed on top (`raw/<id>-fixture.txt`).
+
+| Task | Base | Fixture result |
+|---|---|---|
+| N01 | `n-base` | PASS (10 of 10 criteria) |
+| N02 | `base-N02` (N_BASE + N01) | PASS (3 of 3 criteria) |
+| N03 | `base-N03` (N_BASE + N01 + N02) | not run (owner decision 2026-12-12: proof skipped; its performance criterion needs the GPU) |
+| N04 | `n-base` | PASS (11 of 11 criteria), after the `cdd2a59` amendments |
+| N05 | `n-base` | PASS (3 of 3 criteria), after the `cdd2a59` amendment |
+| N06 | `n-base` | PASS (3 of 3 criteria) |
+| N07 | `base-N07` | PASS (3 of 3 criteria) |
+
+N03's list of rows that already fail was re-recorded at its real base: `raw/N03-record-preexisting.txt`, which found 19 of 304 check-meta-21 rows and 78 of 1,317 layout rows failing. N08 was not run on its fixture.

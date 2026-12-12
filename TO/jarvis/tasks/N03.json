@@ -5,7 +5,7 @@
   "task_class": "New asset integration into the meta prototype",
   "source": "spec-jarvis-suite.md §6.3 N03; N_BASE is f02d079 plus the approved briefs (token-optimisation/n-base)",
   "repo": "roadmap",
-  "base_commit": "4f71b89f9af0c16eb48071d367feb454816fbd23",
+  "base_commit": "b9e8b3c93bf9249a6f9b254449fd6a21bc776173",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -98,6 +98,7 @@
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-ambient-glow/meta.ts": "0b406bafe914072b24be09beb9b068062fcd0225eb36bd38fb00ca8cc0877656",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-galaxy-fog/meta.ts": "d393176820d08c317c4037acf9011ecdfa120306d3fccf6ee25647e65d8cac18",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-rim-glow/meta.ts": "fd8575defff515db06cd76204c6052650efda0d2cb62a3e62c3f43aa4f989372",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-signal-aurora/meta.ts": "ef8b6a6f7aeeed384348691a8d4b0906c46bef7ac8a1583162ed5a175ae58877",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-meander-border/meta.ts": "c57bcbb919d2d01727c279fafd0f130fb1fad65f92dfdd1f1bc5b68ecaa71cae",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/meta.ts": "07ee620dbbdcc87c17190cecceb887b31c202167fb6a359e928e17506fd67e25",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/meta.ts": "dc1bae7087a004b3e73437fd0d2d35c244e5049e0b3ab6f498435897765163ac",
@@ -178,7 +179,7 @@
       },
       {
         "path": "fixtures/N03/preexisting.json",
-        "sha256": "d34e0f7532aae04f34558670530fff7ebe2e2cadfa424d0b6149c88e4c9c9475"
+        "sha256": "9d8713c83e7f73f3aeded0510f0682ae8452f8e405a7425da49a1a533d40e250"
       },
       {
         "path": "fixtures/N03/probe.mjs",

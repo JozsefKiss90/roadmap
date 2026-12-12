@@ -29,6 +29,8 @@
     ".scratch/jarvis-network-panel-design/prototype/src/registry.test.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.test.ts",
     ".scratch/jarvis-network-panel-design/spec.md",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/materials.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/materials.test.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/meta/**",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
@@ -281,7 +283,7 @@
       },
       {
         "path": "fixtures/N03/preexisting.json",
-        "sha256": "d34e0f7532aae04f34558670530fff7ebe2e2cadfa424d0b6149c88e4c9c9475"
+        "sha256": "9d8713c83e7f73f3aeded0510f0682ae8452f8e405a7425da49a1a533d40e250"
       },
       {
         "path": "fixtures/N03/probe.mjs",

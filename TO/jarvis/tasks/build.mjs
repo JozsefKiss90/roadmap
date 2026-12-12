@@ -245,7 +245,9 @@ const ac = (rows) => rows.map(([id, text]) => ({ id, text }));
 const aurora = [`${P}/src/assets/l1-signal-aurora/**`, `${P}/src/look/**`];
 // T-JQS-3, the owner's decision of 2026-12-12: registering a new asset also updates the tests that pin the registry
 // and the composition, and the spec's asset list the registry test reads.
-const register = [`${P}/src/registry.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`, `${P}/scripts/expected.mjs`, `${P}/src/registry.test.ts`, `${P}/src/meta/compose.test.ts`, '.scratch/jarvis-network-panel-design/spec.md'];
+const register = [`${P}/src/registry.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`, `${P}/scripts/expected.mjs`, `${P}/src/registry.test.ts`, `${P}/src/meta/compose.test.ts`, '.scratch/jarvis-network-panel-design/spec.md',
+  // and, found by the N02 fixture, the asset families table, whose test requires every registry code in it.
+  `${P}/src/look/materials.ts`, `${P}/src/look/materials.test.ts`];
 const integrate = [`${P}/src/meta/**`];
 /** The approved brief in the clone, by path and sha256 (JQS-ACC-04: committed in 4f20ff9, before any fixture). */
 function brief(name) {
@@ -268,6 +270,8 @@ const N = [
     task_id: 'N02', task_class: 'New asset registration', complexity: 'S', scope: register,
     context: [`${P}/src/registry.ts`, `${P}/scripts/expected.mjs`],
     review: NO_REVIEW, criteria: ac(N02_AC),
+    // The frozen N01 fixture (fixtures/solutions/N01.patch) on N_BASE: local branch token-optimisation/base-N02.
+    base: 'token-optimisation/base-N02',
     initial: 'N_BASE plus the frozen N01 fixture implementation, unregistered.',
     expected: [`${P}/src/registry.ts`],
     prompt: 'The asset folder src/assets/l1-signal-aurora is implemented but not registered. Register it: a registry entry, a valid meta.ts at version v1 with status in review, and the expectations the meta checks read. Change no other registry rows.',
@@ -276,6 +280,8 @@ const N = [
     task_id: 'N03', task_class: 'New asset integration into the meta prototype', complexity: 'M', scope: integrate,
     context: [`${P}/src/meta/compose.ts`, `${P}/layout/centre.ts`],
     review: review('l1-signal-aurora placed on the rim in the meta prototype, both themes'), criteria: ac(N03_AC),
+    // The frozen N02 fixture (fixtures/solutions/N02.patch) on the N02 base: local branch token-optimisation/base-N03.
+    base: 'token-optimisation/base-N03',
     initial: 'N_BASE plus the frozen N01 and N02 fixture implementations (registered, not composed).',
     expected: [`${P}/src/meta/compose.ts`],
     prompt: 'Add the registered asset l1-signal-aurora to the meta prototype\'s COMPOSITION, placed on the galaxy rim with its position derived from the layout maths, replacing nothing and respecting theme and effects tier. The meta and layout checks and the performance budget must still pass.',
@@ -286,7 +292,12 @@ const N = [
     context: [`${P}/src/contract.ts`, `${P}/src/asset-meta.ts`, `${P}/src/look/glsl.ts`],
     review: review('l5-probe-relay in every state and view'),
     criteria: [
-      ...ac(N01_AC.map(([id, text]) => [id.replace('N01', 'N04'), text.replaceAll('l1-signal-aurora', 'l5-probe-relay')])),
+      ...ac(N01_AC.map(([id, text]) => [id.replace('N01', 'N04'), text.replaceAll('l1-signal-aurora', 'l5-probe-relay')])).map((c) => c.id !== 'N04-AC9' ? c : {
+        ...c,
+        // The owner's amendment of 2026-12-12 to the brief's "≤ 2 × at 320": an O(1) update measures tens of nanoseconds,
+        // where the ratio is noise, so a 320-relay median at or under 1 µs also passes.
+        text: `${c.text} (Owner amendment 2026-12-12: the 320-relay median passes at ≤ 2 × the 32-relay median or ≤ 1 µs.)`,
+      }),
       { id: 'N04-AC11', text: 'check-glsl-21 compiles the new GLSL chunk alone and with the others, and asserts its measured values.' },
     ],
     initial: `N_BASE. The brief for l5-probe-relay is ${brief('l5-probe-relay')}.`,

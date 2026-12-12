@@ -108,9 +108,19 @@
       "sha256": "70182cc344de7aa0770ddbb7f835093522336b2b51352bc27a1020f504f689a2"
     },
     {
+      "path": "raw/N01-fixture.txt",
+      "size": 44482,
+      "sha256": "96c00f513a958737e21e5a7081286ee841c25b1c7ad27d10495a97ce83746b90"
+    },
+    {
       "path": "raw/N02-base.txt",
       "size": 167766,
       "sha256": "24688cddb106b79a3790c9e0f318eaf9bfc343612c8f6a093f82f2c45b56de32"
+    },
+    {
+      "path": "raw/N02-fixture.txt",
+      "size": 2421504,
+      "sha256": "dd237af3feb6c546925c00ee633bde507fc9b30c5b38ba64cfbc10a706188611"
     },
     {
       "path": "raw/N03-base.txt",
@@ -118,14 +128,29 @@
       "sha256": "ef0475692620fdd9d646f4db91edcbc6e8a2b0ab31baedf96d36fb24bb955222"
     },
     {
+      "path": "raw/N03-record-preexisting.txt",
+      "size": 270192,
+      "sha256": "3ec4e30b8e1bdb82ef4460961e49ce1bcb94cca7791273ff40cfe8fa8ade4c58"
+    },
+    {
       "path": "raw/N04-base.txt",
       "size": 1012,
-      "sha256": "a39c5e62438f3a89f2f59f3646fa6478dbe4f7c8bc5e142bcf9b9a716b5f0965"
+      "sha256": "f2c13ac2ff59d1d49e065a5b5dbd3e3fe8dc54c0a08a995f1897dbf994a904e3"
+    },
+    {
+      "path": "raw/N04-fixture.txt",
+      "size": 235128,
+      "sha256": "2881da4c2d06dabf2e67cc1cfd47c140a17905d98a1aa32fed345f2410896f5e"
     },
     {
       "path": "raw/N05-base.txt",
       "size": 708,
-      "sha256": "5aac1f8f1a6ee228c149f565657220c7f248cf095fc3c0d487936bb3f002e37c"
+      "sha256": "1bc8eee6879ae3030697f05843e7cbe1a18c20b56477ee3e1e7299b442aaa0d3"
+    },
+    {
+      "path": "raw/N05-fixture.txt",
+      "size": 8142,
+      "sha256": "fc35ada89a953a693b17524e7572118026a31dd80b15227a0f9325a303622efc"
     },
     {
       "path": "raw/N06-base.txt",
@@ -133,9 +158,19 @@
       "sha256": "51d57694be91b74a5d2a47d3d6de860adacfe80e571daaa5d6fe0dfd078046ab"
     },
     {
+      "path": "raw/N06-fixture.txt",
+      "size": 8323,
+      "sha256": "39965d42411f67f8c6ce67dd1f6af38193f56de39aa0d48a84914bbcef608f9f"
+    },
+    {
       "path": "raw/N07-base.txt",
       "size": 338502,
       "sha256": "09515bbedfd10ef1c2469712b7427142eefae22cc49725570c193cad0a0ec932"
+    },
+    {
+      "path": "raw/N07-fixture.txt",
+      "size": 336518,
+      "sha256": "b15dfdf6c38f6c7748b712ea5d7e2e88252607b8e2c1e40feeca7cfdc013bbaf"
     },
     {
       "path": "raw/N08-base.txt",

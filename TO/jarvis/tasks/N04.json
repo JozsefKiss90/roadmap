@@ -176,7 +176,7 @@
     },
     {
       "id": "N04-AC9",
-      "text": "Animation period within the brief's range; the update cost of update(dt) within budget."
+      "text": "Animation period within the brief's range; the update cost of update(dt) within budget. (Owner amendment 2026-12-12: the 320-relay median passes at ≤ 2 × the 32-relay median or ≤ 1 µs.)"
     },
     {
       "id": "N04-AC10",
@@ -206,7 +206,7 @@
       },
       {
         "path": "fixtures/N04/evaluate.mjs",
-        "sha256": "41d9fc48216f02940cc1bf41e9ba477fd283aca1550d31fd765116b086ae88ac"
+        "sha256": "beee5bf979068352629d63bb80198d589c1fe5b968f854cea42f3d483e58cda4"
       },
       {
         "path": "fixtures/N04/glsl-N04.mjs",
@@ -218,7 +218,7 @@
       },
       {
         "path": "fixtures/N04/node-N04.mjs",
-        "sha256": "bc0efa80a1ceefcab1a7e73bdaf3ef880ca2f2453c2cf3da408843f235fa9675"
+        "sha256": "8302860f90b5cd66e0c2ef896441fc6e94ed2c7767f3e7fb9e5c82bce190e72e"
       },
       {
         "path": "fixtures/N04/node-common.mjs",
