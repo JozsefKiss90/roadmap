@@ -9,6 +9,7 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `experiment.schema.json` | an experiment definition, committed before its first run | MET-PRO-03, MET-PRO-05 |
 | `manifest.schema.json` | the file list of an evidence folder: relative path, size, sha256 | MET-RUN-05, TOK-EVD |
 | `results.schema.json` | an experiment's runs, per-arm statistics, gate verdicts and outcome | MET-STA-02, MET-GAT, MET-OUT |
+| `isolation-policy.schema.json` | the sandbox policy of `agentkit isolate` (src/run/README.md) | TOK-SEC-11…14 |
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

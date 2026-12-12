@@ -51,3 +51,6 @@ offtopic
 # Per-effort Graphify graphs for scope pages (disposable; see .claude/skills/scope/graph.md)
 .scope-graphs/
 .scratch/.logs/
+
+# Token-optimisation raw evidence stays local; only its manifests are committed (TOK-EVD-01)
+.scratch/token-optimisation/runs/**/raw/

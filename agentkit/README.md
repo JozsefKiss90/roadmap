@@ -7,7 +7,7 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 | Component | Directory | Stage |
 |---|---|---|
 | collect | `src/collect/` | incubation (empty) |
-| run | `src/run/` | incubation (empty) |
+| run | `src/run/` | incubation (isolation only; runner to come) |
 | preflight | `src/preflight/` | incubation (empty) |
 | context | `src/context/` | incubation (empty) |
 | verify | `src/verify/` | incubation (empty) |

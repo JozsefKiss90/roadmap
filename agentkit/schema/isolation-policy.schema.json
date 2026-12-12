@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/isolation-policy.schema.json",
+  "title": "Isolation policy",
+  "description": "What a sandboxed run may reach (TOK-SEC-11…14): read-only toolchain paths, the run's own workspace and private home, and named loopback endpoints. Nothing else is mounted, and the network namespace has only its own loopback. Strings may use ${HOME} (the invoking user's home), and env values may also use ${RUN_HOME} and ${WORKSPACE}. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "bwrap", "toolchain", "deny", "env", "network"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "description": { "type": "string" },
+    "bwrap": { "description": "Absolute path of the bwrap binary.", "$ref": "#/$defs/absolute" },
+    "toolchain": {
+      "description": "Paths bound read-only at the same place inside the sandbox. Each must exist.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/absolute" }
+    },
+    "symlinks": {
+      "description": "Symbolic links created inside the sandbox, such as /bin to usr/bin.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "target"],
+        "additionalProperties": false,
+        "properties": { "path": { "$ref": "#/$defs/absolute" }, "target": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "home_binds": {
+      "description": "Host paths bound read-only into the run's private home, such as a package cache.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "source": { "$ref": "#/$defs/absolute" },
+          "path": { "description": "Relative to the private home.", "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$" }
+        }
+      }
+    },
+    "deny": {
+      "description": "Paths no bind may equal, lie inside or contain. The selftest checks each is unreadable.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/absolute" }
+    },
+    "env": {
+      "description": "The whole environment inside the sandbox; nothing is inherited. HOME, TMPDIR and the XDG directories are set to run-local values and cannot be overridden.",
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "propertyNames": { "pattern": "^(?!HOME$|TMPDIR$|XDG_CONFIG_HOME$|XDG_DATA_HOME$|XDG_CACHE_HOME$|XDG_STATE_HOME$)[A-Za-z_][A-Za-z0-9_]*$" }
+    },
+    "network": {
+      "type": "object",
+      "required": ["endpoints"],
+      "additionalProperties": false,
+      "properties": {
+        "endpoints": {
+          "description": "Loopback TCP endpoints of the host the sandbox may reach, at the same address inside. Everything else is unreachable.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["host", "port"],
+            "additionalProperties": false,
+            "properties": { "host": { "enum": ["127.0.0.1"] }, "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }
+          }
+        }
+      }
+    },
+    "selftest": {
+      "description": "The probes of `agentkit isolate selftest` (TOK-SEC-13).",
+      "type": "object",
+      "required": ["workspace", "allow", "deny_read", "deny_connect", "deny_command"],
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "description": "The run clone is made from `git archive <ref>:<path>` of this repository, then `git init` with one commit (MET-CON-01).",
+          "type": "object",
+          "required": ["repo", "ref", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "repo": { "$ref": "#/$defs/absolute" },
+            "ref": { "type": "string", "minLength": 1 },
+            "path": { "type": "string" }
+          }
+        },
+        "allow": { "description": "Commands that must succeed inside the sandbox, in order.", "type": "array", "items": { "$ref": "#/$defs/probe_command" } },
+        "deny_read": {
+          "description": "Paths, beyond every deny path, that must be unreadable inside the sandbox.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "path"],
+            "additionalProperties": false,
+            "properties": { "name": { "$ref": "#/$defs/name" }, "path": { "$ref": "#/$defs/absolute" } }
+          }
+        },
+        "deny_connect": {
+          "description": "TCP addresses that must be unreachable inside the sandbox.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "host", "port"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "host": { "type": "string", "minLength": 1 },
+              "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            }
+          }
+        },
+        "deny_command": { "description": "Commands that must fail inside the sandbox, such as a fetch from the original remote.", "type": "array", "items": { "$ref": "#/$defs/probe_command" } }
+      }
+    }
+  },
+  "$defs": {
+    "absolute": { "type": "string", "pattern": "^(/|\\$\\{HOME\\})" },
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "probe_command": {
+      "type": "object",
+      "required": ["name", "command"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "cwd": { "description": "Relative to the workspace.", "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).*$" },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 }
+      }
+    }
+  }
+}
