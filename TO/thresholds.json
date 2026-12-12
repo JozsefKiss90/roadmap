@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "status": "provisional",
+  "source": "Provisional values from spec-methodology.md §6.6 (G-P1…P6, G-C1…C3, G-H6) and §6.8 (MET-STA-01, MET-STA-03), not calibrated (MET-STA-06). max_peak_ram_bytes is this workstation's MemTotal (131,985,092,608 bytes) less the 25 GiB free-RAM floor. reject_min_failing_runs (a hard gate fails reproducibly from two failing runs) and the bootstrap seed and iterations are this file's own choices. T-MET-7 calibrates and freezes this file (MET-STA-07).",
+  "statistics": {
+    "screening_min_runs": 3,
+    "promotion_min_runs": 5,
+    "bootstrap": { "iterations": 2000, "seed": 20261212, "interval": 0.9 }
+  },
+  "hard": {
+    "reject_min_failing_runs": 2,
+    "max_peak_ram_bytes": 105141547008
+  },
+  "performance": {
+    "G-P1": { "min_improvement": 0.15 },
+    "G-P2": { "min_improvement": 0.2, "max_wallclock_regression": 0.05 },
+    "G-P3": { "min_improvement": 0.15 },
+    "G-P4": { "min_improvement": 0.15 },
+    "G-P5": { "min_improvement": 0.2 },
+    "G-P6": { "min_points": 0.15, "max_wallclock_regression": 0.05 }
+  },
+  "contention": {
+    "G-C1": { "max_slowdown": 0.05 },
+    "G-C2": { "min_improvement": 0.2 },
+    "G-C3": { "max_latency_ratio": 1.5 }
+  }
+}

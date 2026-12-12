@@ -2,13 +2,14 @@
 
 Ticket: T-MET-5
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 08
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.6–6.9 (MET-STA, MET-OUT, MET-COH)
 Requirements: MET-STA-01…05, MET-OUT-01…06, MET-COH-01, TOK-GOV-02, TOK-GOV-03, TOK-ACC-04, TOK-GOV-06
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 11–13, 2026-12-12)
+Result: `agentkit analyse` implemented (`agentkit/src/analyse/`): MET-STA-02…05 statistics, a seeded paired bootstrap, every hard, performance and contention gate, and the KEEP/REJECT/DEFER/CONDITIONAL/INCONCLUSIVE (and PENDING) outcome engine, writing `results.json` (schema version 2) and a GATE.md in the AI GATE layout. Refuses mixed cohorts, runs without a PF record of their boot, unnamed manifests and manifests with a rejected mechanism. 25 analyse tests pass on synthetic data, one or more per outcome class. `TO/thresholds.json` holds the spec's values, marked provisional.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -69,3 +70,10 @@ Synthetic test data only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Implementation notes (2026-12-12)
+
+- Outside the stated mutation scope, all additive: `agentkit/schema/thresholds.schema.json` (the thresholds contract); results schema version 2 (`control`, `treatment`, `mechanisms`, `decided_at`, verdict `UNAVAILABLE`); arm schema version 2 (`mechanisms`, so a manifest lists its mechanisms explicitly, TOK-GOV-02); the runner writes `boot_id` to `raw/runner.json` so analysis can check TOK-ACC-04's same-boot condition; the `analyse` command in `cli.ts`. Version 1 schemas are in `schema/history/`.
+- Judgement calls, documented in `agentkit/src/analyse/README.md`: a hard gate fails "reproducibly" from 2 failing treatment runs (`reject_min_failing_runs`); one failing run gives INCONCLUSIVE. The performance effect is the median over tasks of each task's failure-aware relative change, and the bootstrap resamples runs within each arm and task. CONDITIONAL is found mechanically by task class (with `--tasks-dir`). G-H9 and G-H10 need `--attest`. PENDING (already in the results schema) covers a win whose hard gates are not all shown yet.
+- G-C3 is always UNAVAILABLE: the run record has no primary step latency metric.
+- Deferred: TOK-GOV-03's runner half (refusing such a manifest before a run starts). Analysis refuses it afterwards.

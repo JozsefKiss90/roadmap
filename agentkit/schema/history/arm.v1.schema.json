@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/arm.schema.json",
+  "title": "Arm manifest",
+  "description": "One arm of an experiment (an experiment's control_manifest or treatment_manifest): the agent command and the profile it runs with. The command runs in the sandbox from the workspace; ${PROMPT_FILE}, ${RUN_HOME} and ${WORKSPACE} in its arguments are replaced.",
+  "type": "object",
+  "required": ["schema_version", "id", "command", "sampling"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "description": { "type": "string" },
+    "profile": {
+      "description": "A directory (relative to this file) copied into the run's private home at `target`.",
+      "type": "object",
+      "required": ["source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$" }
+      }
+    },
+    "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "sampling": {
+      "description": "MET-PRO-07: the sampling values the profile pins, and what the client prevents pinning.",
+      "type": "object",
+      "required": ["values"],
+      "additionalProperties": false,
+      "properties": { "values": { "type": "object" }, "limitation": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

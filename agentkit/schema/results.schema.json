@@ -2,14 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agentkit/schema/results.schema.json",
   "title": "Experiment results",
-  "description": "The analysed results of one experiment: per arm and task statistics (MET-STA-02), gate verdicts (MET-GAT) and the outcome (MET-OUT). Add-only: see README.md.",
+  "description": "The analysed results of one experiment: per arm and task statistics (MET-STA-02), gate verdicts (MET-GAT) and the outcome (MET-OUT). Version 2 adds the arms, the mechanisms under test, decided_at and the UNAVAILABLE verdict. Add-only: see README.md.",
   "type": "object",
   "required": ["schema_version", "experiment_id", "cohort", "runs", "statistics", "gates", "outcome"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1] },
+    "schema_version": { "enum": [1, 2] },
     "experiment_id": { "$ref": "#/$defs/id" },
     "cohort": { "enum": ["local", "cloud"] },
+    "control": { "description": "Version 2: the control manifest's id.", "$ref": "#/$defs/id" },
+    "treatment": { "description": "Version 2: the treatment manifest's id.", "$ref": "#/$defs/id" },
+    "mechanisms": {
+      "description": "Version 2: the mechanisms under test, those the treatment lists and the control does not (TOK-GOV-03).",
+      "type": "array", "items": { "type": "string", "minLength": 1 }
+    },
+    "decided_at": { "description": "Version 2: when the experiment's last run ended; orders outcomes for TOK-GOV-03.", "type": "string", "minLength": 1 },
     "runs": {
       "description": "Every run, failed and invalid ones included (MET-PRO-11).",
       "type": "array",
@@ -55,7 +62,7 @@
         "additionalProperties": false,
         "properties": {
           "gate": { "type": "string", "pattern": "^G-[HPC][0-9]+$" },
-          "verdict": { "enum": ["PASS", "FAIL", "n/a"] },
+          "verdict": { "description": "UNAVAILABLE (version 2): applicable, but the evidence to judge it is missing.", "enum": ["PASS", "FAIL", "n/a", "UNAVAILABLE"] },
           "evidence": { "type": "string", "minLength": 1 },
           "bootstrap_interval_90": {
             "description": "Paired bootstrap 90% interval of the per-task median difference (MET-STA-03).",

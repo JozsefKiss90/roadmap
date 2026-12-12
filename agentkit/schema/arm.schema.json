@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agentkit/schema/arm.schema.json",
   "title": "Arm manifest",
-  "description": "One arm of an experiment (an experiment's control_manifest or treatment_manifest): the agent command and the profile it runs with. The command runs in the sandbox from the workspace; ${PROMPT_FILE}, ${RUN_HOME} and ${WORKSPACE} in its arguments are replaced.",
+  "description": "One arm of an experiment (an experiment's control_manifest or treatment_manifest): the agent command and the profile it runs with. Version 2 adds mechanisms. The command runs in the sandbox from the workspace; ${PROMPT_FILE}, ${RUN_HOME} and ${WORKSPACE} in its arguments are replaced.",
   "type": "object",
   "required": ["schema_version", "id", "command", "sampling"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1] },
+    "schema_version": { "enum": [1, 2] },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
     "description": { "type": "string" },
     "profile": {
@@ -19,6 +19,10 @@
         "source": { "type": "string", "minLength": 1 },
         "target": { "type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$" }
       }
+    },
+    "mechanisms": {
+      "description": "Version 2: the mechanisms this arm enables, listed explicitly, so a control is a named manifest (TOK-GOV-02) and `agentkit analyse` can tell which mechanisms an experiment tests and refuse one that an earlier experiment rejected (TOK-GOV-03).",
+      "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
     },
     "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
     "sampling": {

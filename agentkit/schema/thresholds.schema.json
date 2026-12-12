@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/thresholds.schema.json",
+  "title": "Gate thresholds",
+  "description": "The thresholds `agentkit analyse` judges gates against (MET-GAT, MET-STA). Provisional until calibrated, then frozen and cited by hash in every GATE file (MET-STA-06, MET-STA-07). Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "status", "statistics", "hard", "performance", "contention"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "status": { "description": "provisional: from the specs, not calibrated; frozen: calibrated and committed before the first treatment experiment.", "enum": ["provisional", "frozen"] },
+    "source": { "type": "string" },
+    "statistics": {
+      "type": "object",
+      "required": ["screening_min_runs", "promotion_min_runs", "bootstrap"],
+      "additionalProperties": false,
+      "properties": {
+        "screening_min_runs": { "type": "integer", "minimum": 3 },
+        "promotion_min_runs": { "type": "integer", "minimum": 5 },
+        "bootstrap": {
+          "type": "object",
+          "required": ["iterations", "seed", "interval"],
+          "additionalProperties": false,
+          "properties": {
+            "iterations": { "type": "integer", "minimum": 100 },
+            "seed": { "type": "integer", "minimum": 0 },
+            "interval": { "const": 0.9 }
+          }
+        }
+      }
+    },
+    "hard": {
+      "type": "object",
+      "required": ["reject_min_failing_runs", "max_peak_ram_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "reject_min_failing_runs": { "description": "A hard gate failing in at least this many treatment runs fails reproducibly (MET-OUT-02).", "type": "integer", "minimum": 1 },
+        "max_peak_ram_bytes": { "description": "G-H6: the peak RAM in use (M20) that still leaves the free-RAM floor.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "required": ["G-P1", "G-P2", "G-P3", "G-P4", "G-P5", "G-P6"],
+      "additionalProperties": false,
+      "properties": {
+        "G-P1": { "$ref": "#/$defs/improvement" },
+        "G-P2": { "$ref": "#/$defs/improvement_with_wallclock" },
+        "G-P3": { "$ref": "#/$defs/improvement" },
+        "G-P4": { "$ref": "#/$defs/improvement" },
+        "G-P5": { "$ref": "#/$defs/improvement" },
+        "G-P6": {
+          "type": "object",
+          "required": ["min_points", "max_wallclock_regression"],
+          "additionalProperties": false,
+          "properties": { "min_points": { "$ref": "#/$defs/fraction" }, "max_wallclock_regression": { "$ref": "#/$defs/fraction" } }
+        }
+      }
+    },
+    "contention": {
+      "type": "object",
+      "required": ["G-C1", "G-C2", "G-C3"],
+      "additionalProperties": false,
+      "properties": {
+        "G-C1": { "type": "object", "required": ["max_slowdown"], "additionalProperties": false, "properties": { "max_slowdown": { "$ref": "#/$defs/fraction" } } },
+        "G-C2": { "$ref": "#/$defs/improvement" },
+        "G-C3": { "type": "object", "required": ["max_latency_ratio"], "additionalProperties": false, "properties": { "max_latency_ratio": { "type": "number", "minimum": 1 } } }
+      }
+    }
+  },
+  "$defs": {
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "improvement": {
+      "type": "object",
+      "required": ["min_improvement"],
+      "additionalProperties": false,
+      "properties": { "min_improvement": { "$ref": "#/$defs/fraction" } }
+    },
+    "improvement_with_wallclock": {
+      "type": "object",
+      "required": ["min_improvement", "max_wallclock_regression"],
+      "additionalProperties": false,
+      "properties": { "min_improvement": { "$ref": "#/$defs/fraction" }, "max_wallclock_regression": { "$ref": "#/$defs/fraction" } }
+    }
+  }
+}

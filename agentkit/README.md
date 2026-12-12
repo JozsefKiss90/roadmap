@@ -15,6 +15,7 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 | patch | `src/patch/` | incubation (empty) |
 | batch | `src/batch/` | incubation (empty) |
 | trace | `src/trace/` | incubation |
+| analyse | `src/analyse/` | incubation (statistics, gates, outcome, GATE.md) |
 | evidence | `src/evidence/` | incubation |
 | boundary lint | `src/boundary/` | incubation |
 | schema validator and add-only check | `src/schema/` | incubation |
@@ -53,7 +54,7 @@ agentkit preflight --profile <dir> --config <runner.json> [--out <dir>] [--id <p
 agentkit trace-check --defs <spec.md>... --trace <traceability.md> --prefix <P>... [--external <P>]... [--cite <file>...]
 ```
 
-`collect` turns a finished run's raw folder into `run.json` (`src/collect/README.md`). `evidence` verifies, archives and retains run evidence and scans files before a commit (`src/evidence/README.md`). `preflight` writes the PF record a measured run needs (`src/preflight/README.md`): the runner refuses a measured run without a PASS record from the same boot with the same tool versions. `trace-check` checks every requirement is traced and every cited ID is defined (`src/trace/README.md`).
+`collect` turns a finished run's raw folder into `run.json` (`src/collect/README.md`). `evidence` verifies, archives and retains run evidence and scans files before a commit (`src/evidence/README.md`). `preflight` writes the PF record a measured run needs (`src/preflight/README.md`): the runner refuses a measured run without a PASS record from the same boot with the same tool versions. `trace-check` checks every requirement is traced and every cited ID is defined (`src/trace/README.md`). `analyse` turns an experiment's run records into `results.json` and `GATE.md`, with the gates and outcome rules applied mechanically (`src/analyse/README.md`).
 
 ## The token-ledger reader
 

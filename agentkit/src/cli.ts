@@ -3,6 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lintBoundary } from './boundary/lint.ts';
+import { AnalyseRefused } from './analyse/analyse.ts';
+import { analyseExperiment } from './analyse/load.ts';
 import { CHECK_GATES, EvalError, EvalRefused, checkValidity, evaluateRun, loadTask, type CheckName, type EvalOptions } from './eval/evaluate.ts';
 import { LedgerError, readLedger, resolveLedgerCommand } from './collect/ledger.ts';
 import { EvidenceError, archiveRun, ensureRetentionLog, loadScanRules, logVerification, retain, scanEvidence, verifyManifest, type Outcomes } from './evidence/evidence.ts';
@@ -42,6 +44,8 @@ const USAGE = `Usage:
   agentkit evidence retain <runs-dir> --outcomes <outcomes.json> --log <RETENTION.md> [--days <n>] [--now <date>] [--apply]
   agentkit evidence scan --config <evidence.json> (--staged [--repo <dir>] | <file>...)
   agentkit preflight --profile <dir> --config <runner.json> [--out <dir>] [--id <pf-id>]
+  agentkit analyse <experiment.json> --runs <dir> --thresholds <thresholds.json> [--pf <dir>] [--prior <dir>] [--tasks-dir <dir>]
+                [--out <dir>] [--attest <gate>=<evidence>]... [--defer <condition>]
   agentkit trace-check --defs <spec.md>... --trace <traceability.md> --prefix <P>... [--external <P>...] [--cite <file>...]
 
   --root         the repository root that forbidden paths are relative to (default: the package's parent)
@@ -83,6 +87,12 @@ const USAGE = `Usage:
                  TOK-SEC-01 (a)-(g), the non-inheritance proof, the isolation selftest and the runner canary;
                  writes <out>/<pf-id>/pf.json (default out: the runner config's runs_dir; id pf-<date>).
                  Exit 0 PASS, 1 FAIL. A measured run needs a PASS record from the same boot (MET-PRO-10)
+  analyse        an experiment's run records -> <out>/results.json and GATE.md (GATE-cloud.md for cloud): statistics,
+                 paired bootstrap, gate verdicts and the outcome (MET-STA, MET-GAT, MET-OUT). Out defaults to the
+                 experiment's folder, --prior (earlier results.json folders) to its parent, --pf to --runs.
+                 --attest gives evidence no run record holds (G-H9 rollback, G-H10 tool compatibility); --defer
+                 records the external block (DEFER). Exit 0 written, 3 refused (mixed cohorts, a run without a
+                 PF record of its boot, a manifest with a rejected mechanism) and nothing written
   trace-check    every requirement defined in the --defs tables (IDs starting with a --prefix) is named in the
                  trace file, and every ID named there or in a --cite file is defined. --external prefixes are
                  defined in another repository and not checked. Exit 1 on a missing or undefined ID (TOK-GOV-09)
@@ -504,6 +514,52 @@ function traceCheckCommand(args: string[]): number {
   return result.missing.length === 0 && result.undefined.length === 0 ? 0 : 1;
 }
 
+function analyseCommand(args: string[]): number {
+  const single = ['--runs', '--thresholds', '--pf', '--prior', '--tasks-dir', '--out', '--defer'];
+  const values: Record<string, string> = {};
+  const attest: Record<string, string> = {};
+  const positional: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] as string;
+    if (!arg.startsWith('--')) {
+      positional.push(arg);
+      continue;
+    }
+    const value = args[++i];
+    if (!single.includes(arg) && arg !== '--attest') throw new UsageError(`Unexpected argument ${arg}.`);
+    if (value === undefined) throw new UsageError(`${arg} needs a value.`);
+    if (arg === '--attest') {
+      const eq = value.indexOf('=');
+      if (eq < 1 || !/^G-H(9|10)$/.test(value.slice(0, eq))) throw new UsageError('--attest needs G-H9=<evidence> or G-H10=<evidence>.');
+      attest[value.slice(0, eq)] = value.slice(eq + 1);
+    } else values[arg] = value;
+  }
+  if (positional.length !== 1 || values['--runs'] === undefined || values['--thresholds'] === undefined) throw new UsageError('Name one experiment file and give --runs and --thresholds.');
+  try {
+    const { results, files } = analyseExperiment({
+      experimentFile: positional[0] as string,
+      runsDir: values['--runs'],
+      thresholdsFile: values['--thresholds'],
+      pfDir: values['--pf'],
+      priorDir: values['--prior'],
+      tasksDir: values['--tasks-dir'],
+      outDir: values['--out'],
+      attest,
+      defer: values['--defer'],
+    });
+    for (const g of results.gates.filter((x) => x.verdict !== 'n/a')) console.log(`${g.verdict} ${g.gate}`);
+    console.log(`analyse ${results.experiment_id}: ${results.outcome.decision}: ${results.outcome.reason}`);
+    for (const f of files) console.log(`wrote ${f}`);
+    return 0;
+  } catch (error) {
+    if (error instanceof AnalyseRefused) {
+      console.error(`analyse: refused: ${error.message}`);
+      return 3;
+    }
+    throw error;
+  }
+}
+
 async function preflightCommand(args: string[]): Promise<number> {
   const { o, positional } = parseArgs(args, ['--profile', '--config', '--out', '--id']);
   if (positional.length > 0) throw new UsageError(`Unexpected argument ${positional[0]}.`);
@@ -537,6 +593,7 @@ async function main(argv: string[]): Promise<number> {
     if (command === 'collect') return await collectCommand(args);
     if (command === 'evidence') return evidenceCommand(args);
     if (command === 'trace-check') return traceCheckCommand(args);
+    if (command === 'analyse') return analyseCommand(args);
     if (command === 'preflight') return await preflightCommand(args);
     if (command === 'validate') return validateCommand(args);
     if (command === 'schema-check') return schemaCheckCommand(args);

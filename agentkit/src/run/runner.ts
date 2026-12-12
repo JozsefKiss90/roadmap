@@ -28,7 +28,7 @@ import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './l
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
 import { startSampler } from '../collect/sampler.ts';
-import { PreflightRefused, admitUnderPreflight, policySha256 } from '../preflight/admission.ts';
+import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
 
 /** Wrong call or unusable configuration (exit 2). */
@@ -60,6 +60,8 @@ export interface Arm {
   profile?: { source: string; target: string };
   command: string[];
   sampling: { values: Record<string, unknown>; limitation?: string };
+  /** Version 2: the mechanisms the arm enables, listed explicitly (TOK-GOV-02). */
+  mechanisms?: string[];
 }
 
 /** The subset of a task definition the runner uses. */
@@ -221,6 +223,8 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     measured,
     base_commit: task.base_commit,
     started_at: started.toISOString(),
+    // TOK-ACC-04: analysis checks the run ran in the same boot as its PF record.
+    boot_id: currentBootId(),
     agent: { pgid: null },
     sampling: { values: arm.sampling.values, source: 'arm manifest (declared; the request log confirms it)', ...(arm.sampling.limitation ? { limitation: arm.sampling.limitation } : {}) },
     profile_sha256: arm.profile ? sha256(JSON.stringify(listFiles(arm.profile.source))) : null,
