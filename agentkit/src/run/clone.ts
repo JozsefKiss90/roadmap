@@ -3,6 +3,8 @@
  * with one commit. No remote, no reflog, no objects beyond the base.
  */
 import { spawnSync } from 'node:child_process';
+import { readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** A git command, or an archive, that failed; the caller decides whether that is a policy or an infra failure. */
 export class CloneError extends Error {}
@@ -30,4 +32,17 @@ export function makeClone(repo: string, ref: string, dir: string, path?: string)
   git(dir, ['add', '-A']);
   git(dir, ['-c', 'user.name=agentkit', '-c', 'user.email=agentkit@localhost', 'commit', '-qm', 'base', '--allow-empty', '--date', '2000-01-01T00:00:00Z']);
   return git(dir, ['rev-parse', 'HEAD']).trim();
+}
+
+/**
+ * Replace the working tree of the clone in `dir` with `repo`'s tree at `ref`, keeping the clone's own
+ * commit: the result looks like an agent's uncommitted change on top of the clone's base.
+ */
+export function overlayTree(repo: string, ref: string, dir: string): void {
+  for (const entry of readdirSync(dir)) if (entry !== '.git') rmSync(join(dir, entry), { recursive: true, force: true });
+  const archive = spawnSync('bash', ['-o', 'pipefail', '-c', 'git -C "$1" archive --format=tar "$2" | tar -x -C "$3"', 'archive', repo, ref, dir], {
+    encoding: 'utf8',
+    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+  });
+  if (archive.status !== 0) throw new CloneError(`git archive ${ref} of ${repo} failed: ${archive.stderr.trim()}`);
 }

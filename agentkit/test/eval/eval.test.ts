@@ -275,3 +275,13 @@ test('G-H7 passes on PF, loopback-only connections and no mutation; anything els
   rmSync(join(raw, 'attempts.jsonl'));
   assert.equal(securityGate({ preflight_id: 'pf-1' }, raw, clean).result, 'fail');
 });
+
+test('validity judges the reference as an agent\'s result: the reference tree over a one-commit clone of the base, HEAD the base', (t) => {
+  const s = setup(t);
+  // Passes only where the workspace differs from the clone's commit, as an agent's change does.
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, evaluator: { ...s.task.evaluator, commands: ['! git diff --quiet HEAD'] } }));
+  const fixtureArgs = ['--fixtures-repo', s.fixtures, '--fixtures-ref', 'fixtures'];
+  const run = agentkit('eval', 'validity', '--task', s.taskFile, '--repo', s.origin, ...fixtureArgs, '--reference', s.reference);
+  assert.match(run.stdout, /^PASS base: expected failures: 1 of 1 command\(s\) fail$/m);
+  assert.match(run.stdout, /^PASS reference: all 1 command\(s\) pass$/m, run.stdout + run.stderr);
+});

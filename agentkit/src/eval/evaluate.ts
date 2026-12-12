@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, normalize } from 'node:path';
-import { CloneError, git, makeClone } from '../run/clone.ts';
+import { CloneError, git, makeClone, overlayTree } from '../run/clone.ts';
 import { PolicyError, loadPolicy, type ResolvedPolicy } from '../run/isolate.ts';
 import { installRelay, runSandboxed, readAttempts } from '../run/sandbox.ts';
 import { listFiles, sha256, writeManifest, type ManifestFile } from '../run/evidence.ts';
@@ -398,15 +398,18 @@ export async function checkValidity(task: Task, repo: string, options: EvalOptio
     const fixtures = join(root, 'fixtures');
     checkoutFixtures(task, options, fixtures);
     // The base and the reference are the task author's code, not an agent's: they run on the host.
-    const tryAt = async (label: string, commit: string) => {
+    // The reference is judged as an agent's result would be: its tree over a one-commit clone of the
+    // base, so HEAD is the base and the reference's changes are the workspace's uncommitted changes.
+    const tryAt = async (label: string, commit: string, over?: string) => {
       const workspace = join(root, label, 'workspace');
       const logs = join(root, label, 'logs');
       mkdirSync(workspace, { recursive: true });
       mkdirSync(logs);
       try {
         makeClone(repo, commit, workspace);
+        if (over !== undefined) overlayTree(repo, over, workspace);
       } catch (error) {
-        if (error instanceof CloneError) throw new EvalError(`cannot clone ${label} ${commit}: ${error.message}`);
+        if (error instanceof CloneError) throw new EvalError(`cannot clone ${label} ${over ?? commit}: ${error.message}`);
         throw error;
       }
       const results = await runAcceptance(task, hostExecutor(workspace), { AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: commit }, logs, '');
@@ -423,7 +426,7 @@ export async function checkValidity(task: Task, repo: string, options: EvalOptio
     );
     const reference = options.reference ?? task.reference_commit;
     if (reference !== undefined) {
-      const ref = await tryAt('reference', reference);
+      const ref = await tryAt('reference', task.base_commit, reference);
       lines.push(
         ref.failed === 0
           ? { verdict: 'PASS', text: `reference: all ${ref.total} command(s) pass` }
