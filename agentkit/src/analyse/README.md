@@ -54,12 +54,19 @@ The bootstrap resamples runs, with replacement, within each arm and task (the ta
 ## Outcome (MET-OUT), in this order
 
 1. `--defer` given: **DEFER**, with the retest condition.
-2. Fewer than `screening_min_runs` in any arm and task: **INCONCLUSIVE**.
-3. An applicable hard gate fails in at least `reject_min_failing_runs` treatment runs (G-H1 and G-H8 always count as reproducible): **REJECT**. Failing in fewer runs: **INCONCLUSIVE** until a rerun settles it.
-4. No applicable performance gate passes: with `--tasks-dir`, a gate that passes on one task class alone gives **CONDITIONAL** with that scope. Otherwise every measured effect worse means **REJECT** ("costs rise"), and anything else **INCONCLUSIVE**.
+2. Fewer than `screening_min_runs` in any arm and task: **PENDING**.
+3. An applicable hard gate fails in at least `reject_min_failing_runs` treatment runs (G-H1 and G-H8 always count as reproducible): **REJECT**. Failing in fewer runs: **PENDING** until a rerun settles it.
+4. No applicable performance gate passes: with `--tasks-dir`, a gate that passes on one task class alone gives **CONDITIONAL** with that scope, which needs every hard gate shown and `promotion_min_runs`, or it is **PENDING**. Otherwise every measured effect worse means **REJECT** ("costs rise"). Anything else is **INCONCLUSIVE** at `promotion_min_runs`, and **PENDING** below it.
 5. An applicable hard gate is UNAVAILABLE (rollback not attested, review pending): **PENDING**.
-6. Fewer than `promotion_min_runs` in any arm and task: **INCONCLUSIVE** (screening level).
+6. Fewer than `promotion_min_runs` in any arm and task: **PENDING** (screening level).
 7. Otherwise: **KEEP**.
+
+INCONCLUSIVE is final and bars the mechanism from later manifests (TOK-GOV-03). MET-OUT-05 allows it only after promotion-level repetitions, so every earlier state is PENDING, which bars nothing: more runs may settle it.
+
+Not checked yet:
+- MET-OUT-01's "on the qualification suite": the experiment schema has no field naming the suite.
+- G-H6's 96 GiB RSS-plus-caps limit and VRAM reserve: only peak RAM against MemTotal − 25 GiB is checked.
+- MET-STA-05 depth buckets beyond M21.
 
 ## Output
 

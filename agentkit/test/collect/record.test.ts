@@ -231,3 +231,14 @@ test('capture counts the reasoning parts with the tokenizer, like the tool outpu
   assert.equal(capture.reasoning_tokens.value, 7); // 4 + 3 words of synthetic reasoning
   assert.match(capture.reasoning_tokens.source, /reasoning part/);
 });
+
+test('the sampling values read from the server keep their limitation in the run record (MET-PRO-07)', (t) => {
+  const raw = join(copyFixture(t), 'raw');
+  const capture = JSON.parse(readFileSync(join(raw, 'capture.json'), 'utf8'));
+  const sent = { values: { temperature: 0.6, seed: 1234 }, source: 'llama-server /slots', limitation: 'the last request of the run only' };
+  writeFileSync(join(raw, 'capture.json'), JSON.stringify({ ...capture, sampling_sent: sent }));
+  const { record, errors } = rebuildRunRecord(raw);
+  assert.deepEqual(errors, []);
+  assert.deepEqual((record.pins as { sampling?: unknown }).sampling, sent);
+  assert.deepEqual(validateDocument('run-record', record), []);
+});

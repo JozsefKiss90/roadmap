@@ -46,7 +46,7 @@ export interface Capture {
   opencode_version: string | null;
   serving: { model_sha256?: string; runtime_build?: string; serving_profile_hash?: string } | null;
   /** The sampling values actually sent, from the model server's request log (MET-PRO-07). */
-  sampling_sent: { values: Record<string, unknown>; source: string } | null;
+  sampling_sent: { values: Record<string, unknown>; source: string; limitation?: string } | null;
   primary_service: string;
   ledger: { command: string; ledger_format: number; commit: string; dirty: boolean; rows: LedgerRow[] } | { unavailable_reason: string };
   opencode: { database: string } | { unavailable_reason: string };
@@ -333,7 +333,7 @@ export interface CollectConfig {
   opencode?: { database: string; version_command?: string[] };
   /** Prints JSON {model_sha256, runtime_build, serving_profile_hash} for the running model service. */
   serving?: { command: string[] };
-  /** Prints JSON {values, source}: the sampling values the server logged between ${STARTED_AT} and ${ENDED_AT}. */
+  /** Prints JSON {values, source, limitation?}: the sampling values the server logged between ${STARTED_AT} and ${ENDED_AT}; `limitation` says what the reading does not cover. */
   sampling_log?: { command: string[] };
   /** Reads text on stdin and prints its token count with the model's tokenizer (M12). */
   tokenizer?: { command: string[] };

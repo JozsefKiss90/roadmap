@@ -77,3 +77,19 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 - Judgement calls, documented in `agentkit/src/analyse/README.md`: a hard gate fails "reproducibly" from 2 failing treatment runs (`reject_min_failing_runs`); one failing run gives INCONCLUSIVE. The performance effect is the median over tasks of each task's failure-aware relative change, and the bootstrap resamples runs within each arm and task. CONDITIONAL is found mechanically by task class (with `--tasks-dir`). G-H9 and G-H10 need `--attest`. PENDING (already in the results schema) covers a win whose hard gates are not all shown yet.
 - G-C3 is always UNAVAILABLE: the run record has no primary step latency metric.
 - Deferred: TOK-GOV-03's runner half (refusing such a manifest before a run starts). Analysis refuses it afterwards.
+
+## Review fixes (2026-12-12)
+
+- **INCONCLUSIVE only after promotion-level repetitions.** It is final, and TOK-GOV-03 bars the mechanism afterwards; MET-OUT-05 allows it only after promotion-level repetitions. These states were INCONCLUSIVE and are now PENDING:
+  - too few runs for screening;
+  - a hard gate failing in fewer than `reject_min_failing_runs` runs;
+  - a win at screening level only;
+  - no difference below `promotion_min_runs`.
+- **CONDITIONAL** now also needs `promotion_min_runs`.
+- **Malformed JSON.** A malformed thresholds file or run record is now a refusal (exit 3), not a crash.
+- **The KEEP reason** mentions the rollback only when G-H9 applies.
+- **Open, needing an owner:**
+  - TOK-GOV-03's runner half: the runner should refuse a manifest that names a barred mechanism before any GPU time is spent. No ticket owns it yet.
+  - MET-OUT-01's "on the qualification suite": the experiment has no field naming the suite.
+  - G-H6's 96 GiB RSS-plus-caps limit and VRAM reserve.
+  - Depth buckets (MET-STA-05) for rate metrics other than M21.

@@ -37,7 +37,7 @@
       "properties": { "command": { "$ref": "#/$defs/command" } }
     },
     "sampling_log": {
-      "description": "MET-PRO-07: prints JSON {values, source}, the sampling values the server logged between ${STARTED_AT} and ${ENDED_AT}.",
+      "description": "MET-PRO-07: prints JSON {values, source, limitation?}, the sampling values the server logged between ${STARTED_AT} and ${ENDED_AT}; limitation says what the reading does not cover, and is kept in the run record.",
       "type": "object",
       "required": ["command"],
       "additionalProperties": false,

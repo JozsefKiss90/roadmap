@@ -538,14 +538,14 @@ function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: 
   const fewest = Math.min(...experiment.task_set.flatMap((task) => [cell(arms.control.id, task).length, cell(arms.treatment.id, task).length]));
 
   if (fewest < t.statistics.screening_min_runs) {
-    return { decision: 'INCONCLUSIVE', reason: `only ${fewest} run(s) in some arm and task; screening needs ${t.statistics.screening_min_runs} (MET-STA-01)` };
+    return { decision: 'PENDING', reason: `only ${fewest} run(s) in some arm and task; screening needs ${t.statistics.screening_min_runs} (MET-STA-01)` };
   }
   const failed = hard.filter((g) => g.verdict === 'FAIL');
   if (failed.some((g) => g.reproducible)) {
     return { decision: 'REJECT', reason: `hard gate(s) fail reproducibly: ${failed.filter((g) => g.reproducible).map((g) => g.gate).join(', ')}` };
   }
   if (failed.length > 0) {
-    return { decision: 'INCONCLUSIVE', reason: `hard gate(s) ${failed.map((g) => g.gate).join(', ')} failed in fewer than ${t.hard.reject_min_failing_runs} runs: not yet reproducible; KEEP is blocked until a rerun settles it` };
+    return { decision: 'PENDING', reason: `hard gate(s) ${failed.map((g) => g.gate).join(', ')} failed in fewer than ${t.hard.reject_min_failing_runs} runs: not yet reproducible; KEEP is blocked until a rerun settles it` };
   }
   const passed = perf.filter((g) => g.verdict === 'PASS');
   if (passed.length === 0) {
@@ -555,16 +555,21 @@ function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: 
     if (measured.length > 0 && measured.every((g) => (g.effect as number) < 0)) {
       return { decision: 'REJECT', reason: `no performance gate is met and every measured one is worse (${measured.map((g) => `${g.gate} ${pct(g.effect)}`).join(', ')}): costs rise (MET-OUT-02)` };
     }
-    return { decision: 'INCONCLUSIVE', reason: `no performance gate is met with statistical support (${perf.map((g) => `${g.gate} ${g.verdict}`).join(', ')}): the differences lie within the observed variance (MET-OUT-05)` };
+    const within = `no performance gate is met with statistical support (${perf.map((g) => `${g.gate} ${g.verdict}`).join(', ')})`;
+    // MET-OUT-05: INCONCLUSIVE is final, and only after promotion-level repetitions; before that, more runs may settle it.
+    return fewest < t.statistics.promotion_min_runs
+      ? { decision: 'PENDING', reason: `${within} at screening level; a final INCONCLUSIVE needs promotion-level repetitions, ${t.statistics.promotion_min_runs} runs per arm per task (MET-STA-01, MET-OUT-05)` }
+      : { decision: 'INCONCLUSIVE', reason: `${within}: the differences lie within the observed variance (MET-OUT-05)` };
   }
   const open = hard.filter((g) => g.verdict === 'UNAVAILABLE');
   if (open.length > 0) {
     return { decision: 'PENDING', reason: `${passed.map((g) => g.gate).join(', ')} pass, but hard gate(s) are not yet shown: ${open.map((g) => `${g.gate} (${g.evidence})`).join('; ')}` };
   }
   if (fewest < t.statistics.promotion_min_runs) {
-    return { decision: 'INCONCLUSIVE', reason: `${passed.map((g) => g.gate).join(', ')} pass at screening level; a promotion decision needs ${t.statistics.promotion_min_runs} runs per arm per task (MET-STA-01)` };
+    return { decision: 'PENDING', reason: `${passed.map((g) => g.gate).join(', ')} pass at screening level; a promotion decision needs ${t.statistics.promotion_min_runs} runs per arm per task (MET-STA-01)` };
   }
-  return { decision: 'KEEP', reason: `every applicable hard gate passes, the rollback is exercised, and ${passed.map((g) => g.gate).join(', ')} pass(es) with MET-STA support` };
+  const rollback = experiment.applicable_gates.includes('G-H9') ? ', the rollback is exercised (G-H9)' : '';
+  return { decision: 'KEEP', reason: `every applicable hard gate passes${rollback}, and ${passed.map((g) => g.gate).join(', ')} pass(es) with MET-STA support` };
 }
 
 /** Analyse one experiment. Throws AnalyseRefused when the input may not be analysed. */
@@ -596,10 +601,13 @@ export function analyse(input: AnalysisInput): { results: Results; gate: string 
     return null;
   };
   let outcome = decide(input, t, gates, cell, conditional);
-  // CONDITIONAL is a KEEP within a scope: it needs the same hard-gate and repetition support.
+  // CONDITIONAL is a KEEP within a scope: decide() has already ruled out hard-gate failures; it also
+  // needs every hard gate shown and promotion-level repetitions, as KEEP does.
   if (outcome.decision === 'CONDITIONAL') {
     const open = gates.filter((g) => g.gate.startsWith('G-H') && input.experiment.applicable_gates.includes(g.gate) && g.verdict === 'UNAVAILABLE');
+    const fewest = Math.min(...input.experiment.task_set.flatMap((task) => [cell(input.arms.control.id, task).length, cell(input.arms.treatment.id, task).length]));
     if (open.length > 0) outcome = { decision: 'PENDING', reason: `${outcome.reason}; but hard gate(s) are not yet shown: ${open.map((g) => g.gate).join(', ')}` };
+    else if (fewest < t.statistics.promotion_min_runs) outcome = { decision: 'PENDING', reason: `${outcome.reason}; at screening level: a promotion decision needs ${t.statistics.promotion_min_runs} runs per arm per task (MET-STA-01)` };
   }
 
   const endedAt = input.runs.map((r) => r.runner.ended_at).filter((x): x is string => x !== undefined).sort().at(-1);

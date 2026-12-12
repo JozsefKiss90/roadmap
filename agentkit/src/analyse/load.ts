@@ -31,12 +31,23 @@ export interface LoadOptions {
 
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 
-function readJson<T>(file: string, what: string): T {
+/** Parse JSON bytes; malformed JSON is a refusal (exit 3), not a crash. */
+function parseJson<T>(bytes: Buffer | string, file: string, what: string): T {
   try {
-    return JSON.parse(readFileSync(file, 'utf8')) as T;
+    return JSON.parse(bytes.toString()) as T;
+  } catch (error) {
+    throw new AnalyseRefused(`cannot parse the ${what} ${file}: ${(error as Error).message}`);
+  }
+}
+
+function readJson<T>(file: string, what: string): T {
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(file);
   } catch (error) {
     throw new AnalyseRefused(`cannot read the ${what} ${file}: ${(error as Error).message}`);
   }
+  return parseJson<T>(bytes, file, what);
 }
 
 function checked<T>(schema: string, file: string, what: string): T {
@@ -62,7 +73,7 @@ export function loadInput(options: LoadOptions): { input: AnalysisInput; outDir:
     const file = join(options.runsDir, name, 'run.json');
     if (!existsSync(file)) continue;
     const bytes = readFileSync(file);
-    const record = JSON.parse(bytes.toString('utf8')) as RunInput['record'];
+    const record = parseJson<RunInput['record']>(bytes, file, 'run record');
     if (record?.pins?.experiment_id !== experiment.id) continue;
     const errors = validateDocument('run-record', record);
     if (errors.length > 0) throw new AnalyseRefused(`${file} is not a valid run record: ${formatSchemaErrors(errors)}`);
@@ -109,7 +120,7 @@ export function loadInput(options: LoadOptions): { input: AnalysisInput; outDir:
       arms,
       runs,
       preflights,
-      thresholds: JSON.parse(thresholdBytes.toString('utf8')),
+      thresholds: parseJson(thresholdBytes, options.thresholdsFile, 'thresholds'),
       thresholds_sha256: sha256(thresholdBytes),
       prior,
       ...(tasks ? { tasks } : {}),

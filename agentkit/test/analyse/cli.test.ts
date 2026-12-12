@@ -84,3 +84,17 @@ test('agentkit analyse refuses a manifest naming a mechanism an earlier experime
   assert.equal(r.status, 3, r.stderr + r.stdout);
   assert.match(r.stderr, /manifest control includes base, whose outcome in x0 was REJECT/);
 });
+
+test('agentkit analyse refuses malformed thresholds or a malformed run record with exit 3, not a crash', (t) => {
+  const { root, expDir, runs } = experiment(t);
+  const bad = join(root, 'bad-thresholds.json');
+  writeFileSync(bad, '{ not json');
+  let r = analyse([join(expDir, 'experiment.json'), '--runs', runs, '--thresholds', bad]);
+  assert.equal(r.status, 3, r.stderr + r.stdout);
+  assert.match(r.stderr, /cannot parse the thresholds/);
+  mkdirSync(join(runs, 'broken'));
+  writeFileSync(join(runs, 'broken', 'run.json'), '{ not json');
+  r = analyse([join(expDir, 'experiment.json'), '--runs', runs, '--thresholds', join(REPO, 'TO', 'thresholds.json')]);
+  assert.equal(r.status, 3, r.stderr + r.stdout);
+  assert.match(r.stderr, /cannot parse the run record/);
+});

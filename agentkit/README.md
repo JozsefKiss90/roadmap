@@ -20,7 +20,7 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 | boundary lint | `src/boundary/` | incubation |
 | schema validator and add-only check | `src/schema/` | incubation |
 
-`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, manifest, results, preflight record and collect config. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
+`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, arm, runner config, isolation policy, results, thresholds, preflight record and collect config. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
 
 ## Rules
 

@@ -136,10 +136,10 @@ test('a hard gate failing in two treatment runs is REJECT, and GATE.md shows the
   assert.match(md, /`e1-t1-trt-r1`: rejected: synthetic failure/);
 });
 
-test('a hard gate failing in a single run is INCONCLUSIVE, not KEEP and not yet REJECT', () => {
+test('a hard gate failing in a single run is PENDING: not KEEP, not yet REJECT, and not a final INCONCLUSIVE', () => {
   const once = (s: RunSpec): RunSpec => (s.arm === 'trt' && s.rep === 1 && s.task === 't1' ? { ...s, gates: { 'G-H7': 'fail' } } : s);
   const { results } = analyse(input({ runs: runs(['t1', 't2'], 5, 0.7, once) }));
-  assert.equal(results.outcome.decision, 'INCONCLUSIVE');
+  assert.equal(results.outcome.decision, 'PENDING');
   assert.match(results.outcome.reason, /G-H7/);
 });
 
@@ -166,10 +166,22 @@ test('no difference between the arms is INCONCLUSIVE', () => {
   assert.ok(interval[0] <= 0, `${interval}`);
 });
 
-test('a clear win with only screening repetitions is INCONCLUSIVE: promotion needs five', () => {
+test('no difference at screening level is PENDING: INCONCLUSIVE is final only after promotion-level repetitions', () => {
+  const { results } = analyse(input({ runs: runs(['t1', 't2'], 3, 1.0) }));
+  assert.equal(results.outcome.decision, 'PENDING');
+  assert.match(results.outcome.reason, /promotion/);
+});
+
+test('fewer runs than screening needs is PENDING', () => {
+  const { results } = analyse(input({ runs: runs(['t1', 't2'], 1, 0.7) }));
+  assert.equal(results.outcome.decision, 'PENDING');
+  assert.match(results.outcome.reason, /screening needs/);
+});
+
+test('a clear win with only screening repetitions is PENDING: promotion needs five (MET-OUT-05)', () => {
   const { results } = analyse(input({ runs: runs(['t1', 't2'], 3, 0.7) }));
   assert.equal(gate(results, 'G-P1'), 'PASS');
-  assert.equal(results.outcome.decision, 'INCONCLUSIVE');
+  assert.equal(results.outcome.decision, 'PENDING');
   assert.match(results.outcome.reason, /promotion/);
 });
 
