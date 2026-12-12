@@ -2,14 +2,15 @@
 
 Ticket: T-JQS-2
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 13, 05, 06
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-jarvis-suite.md §6.2 (JQS-03, 07); spec-methodology.md MET-TSK-04
 Requirements: JQS-03, JQS-07, MET-TSK-04, JQS-ACC-01, JQS-ACC-03
 Tasks: H01, H02, H03, H04, H05, H06, H07, H08, H09, H10
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
+Result: H01–H10 all kept and valid (`TO/runs/jqs-validity-2026-12-12/`): each held-out evaluator on the fixtures branch fails at its base and passes on its reference, judged as an agent's result on the base clone; each task's contamination canary passes (reach, detector, history, strip). H10's base is confirmed as `57cf1d7`. H06 and H09 run from constructed bases on local branches. The runner now asserts the JQS-07 strip.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -71,3 +72,23 @@ Validity output per task under `TO/runs/jqs-validity-<date>/` (manifest committe
 ## Upstream reuse implications
 
 None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the generic mechanism it exercises can move upstream.
+
+## Implementation notes (2026-12-12)
+
+- **Outside the allowed scope**, all additive and generic, because the ticket's acceptance tests need them:
+  - agentkit: the runner's strip assertion (runner config version 3, `strip.globs`; JQS-07 says the runner asserts it); `agentkit run canary --task`, the per-task canary; and `eval validity` now judges the reference as its tree over a one-commit clone of the base, so HEAD is the base as in a real run (an evaluator comparing the workspace with its base commit saw no change before).
+  - `TO/jarvis/runner.canary.json`: the canary's runner config, which holds the strip globs.
+  - `TO/jarvis/tasks/build.mjs` and `README.md`: the task files are generated, so their pins, scopes and context are edited there.
+- **Constructed bases** (local branches, never pushed; listed in `TO/jarvis/tasks/README.md`):
+  - **H06:** the original prototype was not in git at `c795b26`, and the reference reached it through a host path. The base and the reference each add it from `1f00839`, which matches `original-prototype.sha256`.
+  - **H09:** the owner's approvals are pre-applied from `fixtures/H09/pre-applied-approvals.patch`: 32 `meta.ts` status and approvedVersion lines, and the spec's L1.1 row.
+- **Scopes widened** where a correct solution needs the file: H01, H02, H04, H05, H06, H07, H09 (reasons in `build.mjs`). The reference changes outside the scopes are ignored by the evaluators.
+- **Expected context** was measured from the files each task's solver must read. Several tasks were far above the ticket 13 estimates, for example H03 at about 67k tokens and H08 at about 40k.
+- **Evaluator limits** a reviewer should know:
+  - H01-AC3 proves the gem section changed and passes, while held-out pixel measurements carry the facts.
+  - H05 relies on the base's uniform names `uEmit` and `uEdgeEmit`, and its AC3 "rimless" is a radial-profile test the evaluator's author designed.
+  - H02-AC3 and H03-AC2 judge test coverage structurally.
+  - H08 judges the checks by one mutant per tightened rule.
+  - H10 is a keyword and heading rubric.
+  - Browser checks run on SwiftShader. One evaluator run takes about 1–15 minutes uncontended.
+- **Known issue:** `fixtures/lib/harness.mjs` `finish()` exits with `process.exit`, which can cut the tail of a piped log but never the exit code. The fix waits for the next validity run, because it changes every task's fixture hashes.

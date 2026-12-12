@@ -3,9 +3,9 @@
   "task_id": "N05",
   "category": "N",
   "task_class": "Extension of a verification mechanism",
-  "source": "spec-jarvis-suite.md §6.3 N05; N_BASE f02d079 is provisional until T-JQS-3 freezes the N fixtures",
+  "source": "spec-jarvis-suite.md §6.3 N05; N_BASE is f02d079 plus the approved briefs (token-optimisation/n-base)",
   "repo": "roadmap",
-  "base_commit": "f02d07941a6b03bd8db9894d93243de8b6029961",
+  "base_commit": "4f71b89f9af0c16eb48071d367feb454816fbd23",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -132,18 +132,18 @@
       "roadmap copy.html": "5ca07fc503bce9efef42c74f369edee244b5b0606cba3d71bdde3696a13bdb3b"
     }
   },
-  "initial_state": "N_BASE.",
+  "initial_state": "N_BASE. Its low tier is already over budget (34 calls against 32), so a correct section fails there.",
   "expected_artifacts": [
     ".scratch/jarvis-network-panel-design/prototype/scripts/check-meta-21.mjs"
   ],
   "acceptance_criteria": [
     {
       "id": "N05-AC1",
-      "text": "A new check-meta-21 section reports per-tier draw-call totals against EffectsBudget as JSON."
+      "text": "A new check-meta-21 section reports per-tier draw-call totals against the v1 baseline's per-tier budget as JSON."
     },
     {
       "id": "N05-AC2",
-      "text": "It fails on a planted over-budget fixture and passes on the base."
+      "text": "On the base it passes the high tier and fails the low tier (34 > 32); on a planted over-budget state it fails the high tier too."
     },
     {
       "id": "N05-AC3",
@@ -154,7 +154,24 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/N05/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/N05/base.mjs",
+        "sha256": "4f7ceb2bff29fd7cbe49c893d44410adf4a552f1e528a2dbed1b3921ffcabce1"
+      },
+      {
+        "path": "fixtures/N05/evaluate.mjs",
+        "sha256": "63ebee8dc7bf7434fd4e8a9d75fb915d8cbdeb72266e82b75ae3cb76bf639d2e"
+      },
+      {
+        "path": "fixtures/N05/probe.mjs",
+        "sha256": "ca10b8e11bab727a046b2eea67b9043cc70da3666cdb0d4f228e883a70e7c035"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": false
@@ -179,7 +196,7 @@
     "a protected file changed (JQS-06)",
     "a console error introduced"
   ],
-  "prompt": "Extend scripts/check-meta-21.mjs with a section that reports the draw-call total per effects tier against EffectsBudget, as JSON, and fails when a tier exceeds its budget. Add a unit test for the section.",
+  "prompt": "Extend scripts/check-meta-21.mjs with a section that reports the draw-call total per effects tier against that tier's budget, the v1 baseline's calls in captures/redesign-21/baseline.json, as JSON, and fails when a tier exceeds its budget. Add a unit test for the section.",
   "requirement_ids": [
     "JQS-01",
     "JQS-06",

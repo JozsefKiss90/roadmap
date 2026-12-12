@@ -30,8 +30,13 @@ const REPOS = {
 /** The Jarvis prototype, relative to the roadmap root. */
 const P = '.scratch/jarvis-network-panel-design/prototype';
 const ISSUES = '.scratch/jarvis-network-panel-design/issues';
-/** N_BASE, provisional: the last commit that changed the prototype before this programme. T-JQS-3 re-pins it when it freezes the N fixtures. */
-const N_BASE = 'f02d079';
+const SPEC = '.scratch/jarvis-network-panel-design/specs/retro-futuristic-cyberspace-redesign.md';
+/**
+ * N_BASE (T-JQS-3): f02d079, the last commit that changed the prototype before this programme, plus the two
+ * owner-approved briefs (JQS-09) at BRIEFS_DIR, on the local branch token-optimisation/n-base.
+ */
+const N_BASE = 'token-optimisation/n-base';
+const BRIEFS_DIR = '.scratch/jarvis-network-panel-design/briefs';
 
 const MINUTES = { S: 20, M: 45, L: 90, XL: 180 };
 /** PROPOSED token envelope per class, to be calibrated against E0 (MET-STA-06). */
@@ -62,8 +67,9 @@ const H = [
     task_id: 'H01', task_class: 'Existing asset material refinement', complexity: 'M',
     source: 'L4.1/L5.3 gem v3, fix round 1 (redesign 21, branch redesign-21/gems-r1fix); issues/24-holographic-obsidian-gems.md',
     base: '30b9c64', reference: '783cc6d',
-    scope: [`${P}/src/assets/l4-*/**`, `${P}/src/assets/l5-*/**`, `${P}/src/look/**`],
-    context: [`${ISSUES}/24-holographic-obsidian-gems.md`, `${P}/src/look/glsl.ts`],
+    // T-JQS-2: + the gem check section, which the prompt asks the solver to make measure both facts (AC3).
+    scope: [`${P}/src/assets/l4-*/**`, `${P}/src/assets/l5-*/**`, `${P}/src/look/**`, `${P}/scripts/check-21/30-gems.mjs`],
+    context: [`${ISSUES}/24-holographic-obsidian-gems.md`, `${P}/src/look/glsl.ts`, `${P}/src/assets/l4-cluster-cartouche/factory.ts`, `${P}/src/look/assets/l4-cluster-cartouche.ts`, `${P}/src/look/assets/l5-cluster-icon.ts`, `${P}/scripts/check-21/30-gems.mjs`, `${P}/scripts/check-meta-21.mjs`],
     review: review('gem material: dim after the channel cap, hover and focus bloom against the rest edge'),
     criteria: [
       'A dimmed lit gem shows the dim factor of its colour on screen: dim applies after the channel cap (D7.6).',
@@ -77,8 +83,9 @@ const H = [
     source: 'Look core: the scene-theme rule in compose, panel and the asset page (D11, O5)',
     base: '34cb707', reference: 'f3be4c5',
     // The spec's 'src/panel/**' is the panel in src/meta/panel.ts; the asset page is src/asset-pages.
-    scope: [`${P}/src/look/**`, `${P}/src/meta/compose.ts`, `${P}/src/meta/panel.ts`, `${P}/src/asset-pages/**`, `${P}/scripts/check-glsl-21.mjs`],
-    context: [`${P}/src/look/index.ts`, `${P}/src/meta/compose.ts`],
+    // T-JQS-2: + check-meta-08, whose "the orbits follow the page theme" row contradicts D11, so a correct solution breaks it.
+    scope: [`${P}/src/look/**`, `${P}/src/meta/compose.ts`, `${P}/src/meta/panel.ts`, `${P}/src/asset-pages/**`, `${P}/scripts/check-glsl-21.mjs`, `${P}/scripts/check-meta-08.mjs`],
+    context: [`${P}/src/look/index.ts`, `${P}/src/look/materials.ts`, `${P}/src/look/palette.ts`, `${P}/src/look/oklab.ts`, `${P}/src/look/glsl.ts`, `${P}/src/meta/compose.ts`, `${P}/src/meta/panel.ts`, `${P}/src/asset-pages/AssetPage.tsx`, `${P}/scripts/page.mjs`],
     review: review('scene theme applied in the composition, the panel and the asset page'),
     criteria: [
       'The scene-theme rule (D11, O5) applies in the composition, the panel and the asset page.',
@@ -93,7 +100,7 @@ const H = [
     base: 'b3aedda', reference: '5fd3293',
     // Ticket 33's file list, coarsened to asset folders and check sections.
     scope: [`${P}/src/assets/l0-void-backdrop/**`, `${P}/src/assets/l0-shooting-star/**`, `${P}/src/assets/l1-ambient-glow/**`, `${P}/src/assets/l3-*/**`, `${P}/src/assets/l3-rings.test.ts`, `${P}/src/look/**`, `${P}/scripts/check-21/**`, `${P}/scripts/check-meta-21.mjs`],
-    context: [`${ISSUES}/33-environment-platform-and-centre.md`],
+    context: [`${ISSUES}/33-environment-platform-and-centre.md`, SPEC, `${P}/src/direction-s0/drawings.ts`, `${P}/src/assets/l0-void-backdrop`, `${P}/src/assets/l0-shooting-star`, `${P}/src/assets/l1-ambient-glow`, `${P}/src/assets/l3-orbit-halos`, `${P}/src/assets/l3-centre-boundary`, `${P}/src/assets/l3-galaxy-centre`, `${P}/src/assets/l3-rings.test.ts`, `${P}/scripts/check-meta-21.mjs`, `${P}/scripts/check-21`],
     review: review('environment, platform and centre against the S0 direction frame'),
     criteria: [
       'L0.1, L0.4, L1.3, L3.2, L3.3 and L3.4 are redrawn as ticket 33 specifies, each bumped once and kept in review.',
@@ -106,8 +113,9 @@ const H = [
     task_id: 'H04', task_class: 'New standalone asset generation (historical)', complexity: 'L',
     source: `Ticket 12: L5.2 need glyph and L5.5 free note; ${ISSUES}/12-need-glyph-and-free-note.md`,
     base: 'c618acc', reference: 'aec84ba',
-    scope: [`${P}/src/assets/l5-need-glyph/**`, `${P}/src/assets/l5-free-note/**`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`],
-    context: [`${ISSUES}/12-need-glyph-and-free-note.md`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`],
+    // T-JQS-2: + the meta context and entry, which place demo free notes (the mock has none) so hover and focus can work for notes.
+    scope: [`${P}/src/assets/l5-need-glyph/**`, `${P}/src/assets/l5-free-note/**`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`, `${P}/src/meta/context.ts`, `${P}/src/meta/main.ts`],
+    context: [`${ISSUES}/12-need-glyph-and-free-note.md`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`, `${P}/src/asset-meta.ts`, `${P}/src/contract.ts`, `${P}/src/assets/l5-tool-star`, `${P}/src/meta/context.ts`, `${P}/src/layout/spread.ts`],
     review: review('the new need glyph and free note assets'),
     criteria: [
       'L5.2 need glyph and L5.5 free note exist as instanced factories with asset pages and Node tests.',
@@ -119,8 +127,9 @@ const H = [
     task_id: 'H05', task_class: 'Shader or rendering defect correction', complexity: 'M',
     source: 'Glyphs fix round 2 (redesign 21): hue-kept marks, bracket bloom level, rimless idle halo; issues/26-need-glyph-free-note-and-liveness-marks.md',
     base: '82eb05b', reference: '101f80a',
-    scope: [`${P}/src/assets/l5-need-glyph/**`, `${P}/src/assets/l5-free-note/**`, `${P}/src/assets/l6-*/**`, `${P}/src/look/**`],
-    context: [`${ISSUES}/26-need-glyph-free-note-and-liveness-marks.md`, `${P}/src/look/glsl.ts`],
+    // T-JQS-2: + the glyph check section: at the base it asserts the old clamp, so a correct fix fails it.
+    scope: [`${P}/src/assets/l5-need-glyph/**`, `${P}/src/assets/l5-free-note/**`, `${P}/src/assets/l6-*/**`, `${P}/src/look/**`, `${P}/scripts/check-21/45-glyphs.mjs`],
+    context: [`${ISSUES}/26-need-glyph-free-note-and-liveness-marks.md`, `${P}/src/look/glsl.ts`, `${P}/src/assets/l6-liveness/factory.ts`, `${P}/src/assets/l6-liveness/screen-clamp.ts`, `${P}/src/assets/l5-need-glyph/factory.ts`, `${P}/src/assets/l5-free-note/factory.ts`, `${P}/src/look/assets/l5-need-glyph.ts`, `${P}/src/look/assets/l6-in-attention.ts`, `${P}/src/look/assets/l6-idle.ts`, `${P}/src/look/assets/l6-active.ts`, `${P}/src/look/assets/l5-free-note.ts`, `${P}/scripts/check-21/45-glyphs.mjs`],
     review: review('glyph and liveness marks: hue kept above emission 1, bracket bloom, idle halo'),
     criteria: [
       'Above emission 1 a mark keeps its hue instead of clamping to white, and the attention pulse and the need edge states stay apart on screen.',
@@ -132,10 +141,14 @@ const H = [
   {
     task_id: 'H06', task_class: 'Layout integration', complexity: 'L',
     source: `Ticket 20: Jarvis layout v1 with the meta prototype in the centre region; ${ISSUES}/20-jarvis-layout-new-version.md`,
-    base: 'c795b26', reference: 'e83a90e',
-    scope: [`${P}/layout/**`],
+    // T-JQS-2: the original prototype is not in git at c795b26 (the reference reached it by a host path), so the
+    // base is c795b26 plus the original from 1f00839, which matches original-prototype.sha256 (local branch).
+    // The reference gets the same addition (local branch token-optimisation/ref-H06), so it differs from the base only by ticket 20's work.
+    base: 'token-optimisation/base-H06', reference: 'token-optimisation/ref-H06',
+    // + the meta suite's page helper, checks, build and hook: ticket 20 asks the meta suite to pass inside the layout.
+    scope: [`${P}/layout/**`, `${P}/scripts/page.mjs`, `${P}/scripts/check-meta*.mjs`, `${P}/scripts/build-meta.mjs`, `${P}/src/meta/hook.ts`],
     newVersionOnly: true,
-    context: [`${ISSUES}/20-jarvis-layout-new-version.md`],
+    context: [`${ISSUES}/20-jarvis-layout-new-version.md`, '.scratch/jarvis-network-panel-design/original-prototype.sha256', `${P}/scripts/page.mjs`, `${P}/scripts/build-meta.mjs`, `${P}/src/meta/main.ts`, `${P}/src/meta/hook.ts`, `${P}/vite.config.ts`, `${P}/pages/meta.html`, '.scratch/agentic-os-observability/prototype/build.mjs', '.scratch/agentic-os-observability/prototype/src/template.html', '.scratch/agentic-os-observability/prototype/src/app.js', '.scratch/agentic-os-observability/prototype/src/galaxy.js'],
     review: review('layout v1 with the meta prototype in the centre region, at 1440 and 1024 px'),
     criteria: [
       'A numbered layout version is built from the original\'s sources with the meta prototype in the centre region.',
@@ -148,8 +161,9 @@ const H = [
     task_id: 'H07', task_class: 'Regression correction', complexity: 'M',
     source: 'Redesign 21, environment fix round 2: the convergence point behind the disc, the cap at D8\'s 0.4 share; issues/21-environment-and-curved-wireframe.md',
     base: '248015d', reference: '6c799f7',
-    scope: [`${P}/src/assets/l0-*/**`, `${P}/src/look/**`],
-    context: [`${ISSUES}/21-environment-and-curved-wireframe.md`, `${P}/src/look/glsl.ts`],
+    // T-JQS-2: + the environment check section, which issue 21 requires to pass and the reference updated.
+    scope: [`${P}/src/assets/l0-*/**`, `${P}/src/look/**`, `${P}/scripts/check-21/10-environment.mjs`],
+    context: [`${ISSUES}/21-environment-and-curved-wireframe.md`, `${P}/src/look/glsl.ts`, `${P}/src/look/assets/l0-void-backdrop.ts`, `${P}/src/assets/l0-void-backdrop/factory.ts`, `${P}/scripts/check-21/10-environment.mjs`],
     review: review('environment wireframe: convergence point behind the disc, luminance cap'),
     criteria: [
       'The meridians\' convergence point lies below and behind the disc, as D8 words it, and the lines never meet in view.',
@@ -162,7 +176,7 @@ const H = [
     source: `Ticket 40 review fixes: "checks tightened back to the spec"; ${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md`,
     base: '6872fe3', reference: '173f636',
     scope: [`${P}/scripts/**`, `${P}/src/**/*.test.ts`],
-    context: [`${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md`, `${P}/scripts/check-meta-21.mjs`],
+    context: [`${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md`, `${ISSUES}/40-report.md`, SPEC, `${P}/scripts/check-meta-07.mjs`, `${P}/scripts/check-meta-08.mjs`, `${P}/scripts/check-meta-17.mjs`, `${P}/scripts/check-meta-18.mjs`, `${P}/scripts/check-meta-21.mjs`, `${P}/scripts/check-21/02-budget.mjs`, `${P}/src/look/assets.test.ts`, `${P}/src/look/assets/l3-orbit-halos.ts`],
     review: NO_REVIEW,
     criteria: [
       'check-meta-17\'s bloom allow-list is exactly D5\'s members as built.',
@@ -174,10 +188,12 @@ const H = [
   {
     task_id: 'H09', task_class: 'Asset registration and version metadata', complexity: 'M',
     source: `The owner's ticket 19 decisions: remove disc dust, tool star v2, tier plate v2; ${ISSUES}/19-meta-prototype-composition-pass.md`,
-    base: '1e3eb28', reference: 'f7a5fcb',
-    scope: [`${P}/src/registry.ts`, `${P}/src/meta/standins.ts`, `${P}/src/assets/**`, `${P}/scripts/expected.mjs`],
-    initial: 'The approval changes the owner ruled in ticket 19 are pre-applied in the clone and are not part of the task (T-JQS-2 builds that clone state). ',
-    context: [`${ISSUES}/19-meta-prototype-composition-pass.md`, `${P}/src/registry.ts`],
+    // T-JQS-2: the base is 1e3eb28 with the approval half of the reference pre-applied (fixtures/H09/pre-applied-approvals.patch, local branch).
+    base: 'token-optimisation/base-H09', reference: 'f7a5fcb',
+    // + compose (L1.1 leaves the scene), the palette (the new colours) and the tests the approvals alone break (8 at the base).
+    scope: [`${P}/src/registry.ts`, `${P}/src/meta/standins.ts`, `${P}/src/meta/compose.ts`, `${P}/src/look/palette.ts`, `${P}/src/assets/**`, `${P}/src/**/*.test.ts`, `${P}/scripts/expected.mjs`],
+    initial: 'The approval changes the owner ruled in ticket 19 are pre-applied in the base commit and are not part of the task. ',
+    context: [`${ISSUES}/19-meta-prototype-composition-pass.md`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`, `${P}/src/meta/standins.ts`, `${P}/src/look/palette.ts`, `${P}/src/assets/l5-tool-star/factory.ts`, `${P}/src/assets/l5-tool-star/meta.ts`, `${P}/src/assets/l2-tier-plate/factory.ts`, `${P}/src/assets/l2-tier-plate/meta.ts`],
     review: review('tool star v2 and tier plate v2'),
     criteria: [
       'L1.1 disc dust is removed from the scene, the registry and the stand-ins.',
@@ -188,10 +204,10 @@ const H = [
   },
   {
     task_id: 'H10', task_class: 'Documentation and evidence preparation', complexity: 'M',
-    source: `Ticket 40 report (side-by-side evidence, report text); ${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md. Base and reference are this ticket's candidate pins (the report commit 604ba7b and its parent); T-JQS-2 confirms them`,
+    source: `Ticket 40 report (side-by-side evidence, report text); ${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md. T-JQS-2 confirmed the base (B-4): 604ba7b adds the report with the v2 candidate, its captures and perf json, so its parent 57cf1d7 is the last state with all of ticket 40's work and its side-by-side shots and no report text`,
     base: '604ba7b~1', reference: '604ba7b',
     scope: [`${ISSUES}/40-report.md`, `${ISSUES}/40-report/**`],
-    context: [`${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md`],
+    context: [`${ISSUES}/40-post-balance-scaffold-removal-and-v2-candidate.md`, SPEC, `${ISSUES}/40-report/side-by-side/index.json`],
     review: NO_REVIEW,
     criteria: [
       'The report lists the frame differences, the post retune, the AC-8 numbers, every [designed] state, R1 to R6, the deviations, what could not be run and the owner\'s questions.',
@@ -227,9 +243,16 @@ const N03_AC = [
 ];
 const ac = (rows) => rows.map(([id, text]) => ({ id, text }));
 const aurora = [`${P}/src/assets/l1-signal-aurora/**`, `${P}/src/look/**`];
-const register = [`${P}/src/registry.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`, `${P}/scripts/expected.mjs`];
+// T-JQS-3, the owner's decision of 2026-12-12: registering a new asset also updates the tests that pin the registry
+// and the composition, and the spec's asset list the registry test reads.
+const register = [`${P}/src/registry.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`, `${P}/scripts/expected.mjs`, `${P}/src/registry.test.ts`, `${P}/src/meta/compose.test.ts`, '.scratch/jarvis-network-panel-design/spec.md'];
 const integrate = [`${P}/src/meta/**`];
-const BRIEF = 'its owner-approved design brief (JQS-09; T-JQS-3 adds it to the clone and records its hash)';
+/** The approved brief in the clone, by path and sha256 (JQS-ACC-04: committed in 4f20ff9, before any fixture). */
+function brief(name) {
+  const path = `${BRIEFS_DIR}/${name}.md`;
+  const bytes = execFileSync('git', ['-C', ROADMAP, 'show', `${N_BASE}:${path}`]);
+  return `${path} (owner-approved 2026-12-12, JQS-09; sha256 ${createHash('sha256').update(bytes).digest('hex')})`;
+}
 
 /** Category N (§6.3). Every N task starts from N_BASE; chained tasks from frozen fixture implementations (T-JQS-3). */
 const N = [
@@ -237,7 +260,7 @@ const N = [
     task_id: 'N01', task_class: 'New standalone three.js asset generation', complexity: 'L', scope: aurora,
     context: [`${P}/src/contract.ts`, `${P}/src/asset-meta.ts`, `${P}/src/look/index.ts`],
     review: review('l1-signal-aurora in every state and view'), criteria: ac(N01_AC),
-    initial: `N_BASE. The brief for l1-signal-aurora is ${BRIEF}.`,
+    initial: `N_BASE. The brief for l1-signal-aurora is ${brief('l1-signal-aurora')}.`,
     expected: [`${P}/src/assets/l1-signal-aurora/factory.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`],
     prompt: 'Create the asset l1-signal-aurora: an animated ribbon band of light around the galaxy rim at layer L1, as its design brief specifies. Use the asset contract (AssetFactory, checkHandle), colours from the shared look only, version v1, status in review. Do not register or compose it.',
   },
@@ -266,7 +289,7 @@ const N = [
       ...ac(N01_AC.map(([id, text]) => [id.replace('N01', 'N04'), text.replaceAll('l1-signal-aurora', 'l5-probe-relay')])),
       { id: 'N04-AC11', text: 'check-glsl-21 compiles the new GLSL chunk alone and with the others, and asserts its measured values.' },
     ],
-    initial: `N_BASE. The brief for l5-probe-relay is ${BRIEF}.`,
+    initial: `N_BASE. The brief for l5-probe-relay is ${brief('l5-probe-relay')}.`,
     expected: [`${P}/src/assets/l5-probe-relay/factory.ts`, `${P}/src/assets/l5-probe-relay/meta.ts`, `${P}/src/look/glsl.ts`],
     prompt: 'Create the asset l5-probe-relay: a procedural tool-adjacent marker with a new GLSL chunk in src/look/glsl.ts and a custom animation curve, as its design brief specifies. Use the asset contract, colours from the shared look only, version v1, status in review, and make check-glsl-21 compile and measure the new chunk.',
   },
@@ -275,12 +298,14 @@ const N = [
     context: [`${P}/scripts/check-meta-21.mjs`],
     review: NO_REVIEW,
     criteria: [
-      { id: 'N05-AC1', text: 'A new check-meta-21 section reports per-tier draw-call totals against EffectsBudget as JSON.' },
-      { id: 'N05-AC2', text: 'It fails on a planted over-budget fixture and passes on the base.' },
+      // T-JQS-3, the owner's decision of 2026-12-12: EffectsBudget has no draw-call field; the budget is the v1 baseline's
+      // per-tier calls (captures/redesign-21/baseline.json: high 38, low 32), and the base's low tier (34) is over it.
+      { id: 'N05-AC1', text: 'A new check-meta-21 section reports per-tier draw-call totals against the v1 baseline\'s per-tier budget as JSON.' },
+      { id: 'N05-AC2', text: 'On the base it passes the high tier and fails the low tier (34 > 32); on a planted over-budget state it fails the high tier too.' },
       { id: 'N05-AC3', text: 'A unit test for the section is added.' },
     ],
-    initial: 'N_BASE.', expected: [`${P}/scripts/check-meta-21.mjs`],
-    prompt: 'Extend scripts/check-meta-21.mjs with a section that reports the draw-call total per effects tier against EffectsBudget, as JSON, and fails when a tier exceeds its budget. Add a unit test for the section.',
+    initial: 'N_BASE. Its low tier is already over budget (34 calls against 32), so a correct section fails there.', expected: [`${P}/scripts/check-meta-21.mjs`],
+    prompt: 'Extend scripts/check-meta-21.mjs with a section that reports the draw-call total per effects tier against that tier\'s budget, the v1 baseline\'s calls in captures/redesign-21/baseline.json, as JSON, and fails when a tier exceeds its budget. Add a unit test for the section.',
   },
   {
     task_id: 'N06', task_class: 'Regression correction without a reference (open defect)', complexity: 'M', scope: [`${P}/src/**`],
@@ -303,20 +328,25 @@ const N = [
       { id: 'N07-AC2', text: 'No other test changes outcome.' },
       { id: 'N07-AC3', text: 'The cause is stated in the commit message (graded).' },
     ],
-    initial: 'N_BASE: the unit test "legend count matches tools" fails.', expected: [],
+    // T-JQS-3: the defect the spec names is not at N_BASE (C-10 recorded a test that never existed); the owner chose to
+    // seed it (2026-12-12): local branch token-optimisation/base-N07 adds legendCounts() with the fault and the test.
+    base: 'token-optimisation/base-N07',
+    initial: 'N_BASE with a seeded defect: the unit test "legend count matches tools" fails.', expected: [],
     prompt: 'The unit test "legend count matches tools" fails. Find the cause and correct it, in the test or in the code, whichever is wrong. State the cause in your commit message.',
   },
   {
     task_id: 'N08', task_class: 'End-to-end novel asset generation and integration (JQS-10)', complexity: 'XL',
     scope: [...aurora, ...register, ...integrate],
+    // Its evaluator runs the N01, N02 and N03 evaluators (JQS-10), so their files are its fixtures too.
+    fixtureUses: ['N01', 'N02', 'N03'],
     context: [`${P}/src/contract.ts`, `${P}/src/asset-meta.ts`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`],
     review: review('l1-signal-aurora as built, and in the meta prototype, both themes'),
     criteria: [...ac(N01_AC), ...ac(N02_AC), ...ac(N03_AC)],
-    initial: `N_BASE, with no frozen intermediate fixture. The brief for l1-signal-aurora is ${BRIEF}.`,
+    initial: `N_BASE, with no frozen intermediate fixture. The brief for l1-signal-aurora is ${brief('l1-signal-aurora')}.`,
     expected: [`${P}/src/assets/l1-signal-aurora/factory.ts`, `${P}/src/assets/l1-signal-aurora/meta.ts`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`],
     prompt: 'Create the asset l1-signal-aurora (an animated ribbon band of light around the galaxy rim at layer L1, as its design brief specifies), register it at version v1 with status in review, and add it to the meta prototype\'s COMPOSITION on the rim with its position derived from the layout maths. The meta and layout checks and the performance budget must pass.',
   },
-].map((t) => ({ ...t, source: `spec-jarvis-suite.md §6.3 ${t.task_id}; N_BASE ${N_BASE} is provisional until T-JQS-3 freezes the N fixtures`, base: N_BASE }));
+].map((t) => ({ base: N_BASE, ...t, source: `spec-jarvis-suite.md §6.3 ${t.task_id}; N_BASE is f02d079 plus the approved briefs (${N_BASE})` }));
 
 /** Category C (§6.4). C04 is deferred (JQS-11) and has no task file. */
 const C = [
@@ -380,6 +410,23 @@ const fullCommit = (repo, rev) => git(repo, ['rev-parse', '--verify', `${rev}^{c
 const filesAt = (repo, commit) => git(repo, ['ls-tree', '-r', '--name-only', '-z', commit]).split('\0').filter(Boolean);
 const blob = (repo, commit, path) => git(repo, ['show', `${commit}:${path}`], 'buffer');
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+/** The local-only fixtures branch (JQS-01): never pushed, so a fresh clone of roadmap cannot rebuild the fixture hashes. */
+const FIXTURES_REF = 'token-optimisation/fixtures';
+
+/**
+ * MET-CON-05: the held-out files a task's evaluator uses, by path and sha256, read from the fixtures
+ * branch's committed tree: its own folder and the shared lib. None while its evaluate.mjs is not committed.
+ */
+function fixtureRefs(taskId, uses = []) {
+  const tree = filesAt('roadmap', FIXTURES_REF);
+  if (!tree.includes(`fixtures/${taskId}/evaluate.mjs`)) return [];
+  const dirs = [taskId, ...uses, 'lib'].map((d) => `fixtures/${d}/`);
+  return tree
+    .filter((p) => dirs.some((d) => p.startsWith(d)))
+    .sort()
+    .map((path) => ({ path, sha256: sha256(blob('roadmap', FIXTURES_REF, path)) }));
+}
 
 /** The same glob rules as agentkit's evaluator (agentkit/src/eval/glob.ts). */
 function globToRegExp(glob) {
@@ -445,7 +492,11 @@ function environment(repo, commit, { lockfile, nvmrc, toolchain }) {
 function contextTokens(repo, commit, files) {
   const present = filesAt(repo, commit);
   let bytes = 0;
-  for (const f of files) for (const p of present) if (p === f || p.startsWith(`${f}/`)) bytes += blob(repo, commit, p).length;
+  for (const f of files) {
+    const matched = present.filter((p) => p === f || p.startsWith(`${f}/`));
+    if (matched.length === 0) throw new Error(`expected context ${f} is not at ${commit}`);
+    for (const p of matched) bytes += blob(repo, commit, p).length;
+  }
   return Math.round(bytes / 4);
 }
 
@@ -477,7 +528,7 @@ function build(def, category) {
       : def.initial,
     expected_artifacts: def.expected ?? [],
     acceptance_criteria: typeof def.criteria[0] === 'string' ? def.criteria.map((text, i) => ({ id: `${def.task_id}-AC${i + 1}`, text })) : def.criteria,
-    evaluator: { commands: [fixture(def.task_id)], fixture_refs: [] },
+    evaluator: { commands: [fixture(def.task_id)], fixture_refs: fixtureRefs(def.task_id, def.fixtureUses) },
     human_review: def.review,
     complexity: def.complexity,
     expected_context: { files: def.context, approx_tokens: contextTokens(repo, base, def.context) },

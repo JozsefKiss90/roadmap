@@ -5,8 +5,8 @@
   "task_class": "Layout integration",
   "source": "Ticket 20: Jarvis layout v1 with the meta prototype in the centre region; .scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md",
   "repo": "roadmap",
-  "base_commit": "c795b26bf78e117237f84bfe163e17b2697f2bbc",
-  "reference_commit": "e83a90e877260d328a0b8e149ebfcc59c303f854",
+  "base_commit": "f7bc0cf711e2bdd41917bd2666c54ba67d60898a",
+  "reference_commit": "f008e7a29b5739161cf0a34da58e7996ebd8c172",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -23,6 +23,10 @@
   },
   "allowed_mutation_scope": [
     ".scratch/jarvis-network-panel-design/prototype/layout/**",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/page.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/check-meta*.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/build-meta.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/src/meta/hook.ts",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
   "protected_files": {
@@ -33,6 +37,55 @@
       "*.html"
     ],
     "sha256": {
+      ".scratch/agentic-os-observability/prototype/build.mjs": "33b438122e2cf075031ced7898cccbf9d398f78a3745d54b502f5e3a65a7c413",
+      ".scratch/agentic-os-observability/prototype/jarvis-layout.original.html": "aa344086b65955169e93d6eae1c0e46ec86ce5fcc52dd478cab1974140f1a675",
+      ".scratch/agentic-os-observability/prototype/jarvis-layout.prototype.html": "7fcdf791222e22fdac0b285933da26807ac299700792b00c80aa17cdbf13073b",
+      ".scratch/agentic-os-observability/prototype/src/app.js": "b37c45033192f4ac68b41ec53287e925f6e12d1cd5e4b4c21691979d884ba011",
+      ".scratch/agentic-os-observability/prototype/src/galaxy.js": "5e8956312912728244a40ad15ad999b923c1d8bce89ee398e87e85e6032ac18e",
+      ".scratch/agentic-os-observability/prototype/src/mock.json": "cac77d3e45cce9d4279e99c8ff7fa578b6eb13a20c23e09a3a03ccaa79c72836",
+      ".scratch/agentic-os-observability/prototype/src/template.html": "1039eea05bccb6ece4dd2b0ac2002db95bc5c6368501fdf1a78b7fc030b91369",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0.tgz": "996fe6368a480c9ce15d4de22a2682b7c40b403718fee2b15e7272f244fd993f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/CHANGELOG.md": "85fdcfc37da22374dfc9bba5ea81e9bb99f7afb1f78521cd374156aef6f158fd",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-ext-wght-italic.woff2": "1b53536573e8f2e886848fee9a53c278a8f92b02ac794a83437ad9277120df47",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": "593ccd6fe36e299e151aeae4521be9bfe83ac487d96d7cdb44f50be4a04041c7",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-wght-italic.woff2": "8df3ca627bd8e1cb0e5414f7429fe7a2cf82732b0fc43f2d05bc2c471b64fcfc",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-wght-normal.woff2": "d274604c40757f98f07df623a8b8fb5194508a6fa4f5413a7a107f09e3b7452a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-greek-wght-italic.woff2": "9e1c1dd086c8aac0cdaee04d370711ad062750250fbf249b8b4b83ede5bb839a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-greek-wght-normal.woff2": "ee863198077f3093ffa81c072581cc4bd608a04e60a8a9c0b846396ce4f14109",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-ext-wght-italic.woff2": "60652c78382d7e5021ce4c3ed8985fc41d8f3d1b1a3bedcec2a44ed8979fe5eb",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-ext-wght-normal.woff2": "79bfdab9ba467e26eea4122e6f2567e188dd8a09a8c730d501fc487c4ab99c6e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-wght-italic.woff2": "a8afa085e9ca5e53434e2ee918ba6b65c7dd4dda56509976b36591478c99d62e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-vietnamese-wght-italic.woff2": "b156cfa6a1ae7f2a55d324d859f6e6054fcf4655282f0478fcca56cc404324e5",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-vietnamese-wght-normal.woff2": "2288795da89dd97e648954b96e22b4501bd85dfc453264460b252f888b582ca2",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/index.css": "80d90ee9a29b8673c4dffdaf5589e98814295218d371a6227a9a91d563250f6f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/index.d.css.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/LICENSE": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/metadata.json": "4fed386ac446aebf3b94233a5b36bf46def4cd417f99e136eb6ea27efee70c01",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/package.json": "68c4e5a9a0cdafbb8c8f2f992b35a0691451735f164a78948a47ea90eb5e57ab",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/README.md": "395bc2d3a87559fa90d93bdefa89b8ce918c9daf37b4ff9d46d7cb41fd0e7a1a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/scss/metadata.scss": "634dd9336fd2a6f8f79c0f9e4fc34e89c76f22cfe9067fae1243f77e05445ca0",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/scss/mixins.scss": "7c978d8fa8d971fc220363b404ba9e9087e0d5dd4614c29d645285c5150ad867",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/unicode.json": "a7e2d66563f1df5909abf3a583589c9d0270f28838c3b9320eaf13fdaef06988",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/wght-italic.css": "2a508604325cf9c2870bee66035735599efe8785d308563469e64fe38fe72cd6",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/wght.css": "80d90ee9a29b8673c4dffdaf5589e98814295218d371a6227a9a91d563250f6f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0.tgz": "8f713c4450e71cfae1e722cf792c4b093ba8291c8a4c18f030090e3d37fa653d",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/CHANGELOG.md": "85fdcfc37da22374dfc9bba5ea81e9bb99f7afb1f78521cd374156aef6f158fd",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-cyrillic-ext-wght-normal.woff2": "f25c38d28da3d57b68419590e7165c382e99bab3548baf4a498af93f87d3e518",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-cyrillic-wght-normal.woff2": "e30bf6a6063b6a47232bbd657e24c7cf4fdaf76fc2c50d92d9ee63e2ad2087cf",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-latin-ext-wght-normal.woff2": "845e1c9fe2e9a7bfbedfeb447fbeba4bc1b5ecd6246277910ccdaad35a7a532c",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-latin-wght-normal.woff2": "22f9b928aa3928a896340422b54d690fbb5875c30eae4c106f029c61f2289fd6",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-vietnamese-wght-normal.woff2": "aa6b9cba3768a781df88a462a85ca40c6644662bb7d59ab4375ad1ff64f51251",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/index.css": "8356201293b421f3d4596ccd1e78a9c094760d9b11bd67d2eac9ddb1642783d5",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/index.d.css.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/LICENSE": "48a780bc857729859e54d1e691b05792894a26634edc1c4b5dbeabffe6941758",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/metadata.json": "e9dc7b2d0fffb341a497c508c406ec3e0e4bc0b1b29163bef2bee067a737e034",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/package.json": "c252359f78e8dc7fe6a364f9aebc9b37e48528b13c785155e4c84fe23000e821",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/README.md": "915c00f2dddd3378726a477995e0149bae7aea1f78705918f3ef175874b48307",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/scss/metadata.scss": "e20bbb06fd8a50aabbe4f9d66e65c0039f13b4d1dd2cc3f6b1ff31d876c97d4d",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/scss/mixins.scss": "7c978d8fa8d971fc220363b404ba9e9087e0d5dd4614c29d645285c5150ad867",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/unicode.json": "0fec16233c1ca8d35c9d37b7dc221316d82c625ba9a68310ad6ad17167ae5eaa",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/wght.css": "8356201293b421f3d4596ccd1e78a9c094760d9b11bd67d2eac9ddb1642783d5",
       ".scratch/jarvis-network-panel-design/original-prototype.sha256": "d4a088a01271fc6baba72220deb99998e37e6989cbc484f36a222646bd42fadb",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-far-starfield/meta.ts": "288e02a3ceea47694ee17e0044e73e0dcee5747224ddb20a27780af3ec775606",
       ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-nebula-veils/meta.ts": "76ca8759adfcbe1eebbad945c19e84161443475ece645c0522c4ce747d1753fd",
@@ -95,7 +148,24 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H06/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H06/base-manifest.json",
+        "sha256": "8abd710751bad02bfd66735570a506420a688579e5662c87d42e0b5eb3c5be71"
+      },
+      {
+        "path": "fixtures/H06/evaluate.mjs",
+        "sha256": "b48f20215b99cd050fce847fb6782e1e60fb59f236805372edf1621053d0db6c"
+      },
+      {
+        "path": "fixtures/H06/layout.mjs",
+        "sha256": "7ac15d138354e71a1596893f1bee444f35551f949b92d45c2469eb31e8b1363e"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,
@@ -104,9 +174,20 @@
   "complexity": "L",
   "expected_context": {
     "files": [
-      ".scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md"
+      ".scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md",
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/page.mjs",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/build-meta.mjs",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/main.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/hook.ts",
+      ".scratch/jarvis-network-panel-design/prototype/vite.config.ts",
+      ".scratch/jarvis-network-panel-design/prototype/pages/meta.html",
+      ".scratch/agentic-os-observability/prototype/build.mjs",
+      ".scratch/agentic-os-observability/prototype/src/template.html",
+      ".scratch/agentic-os-observability/prototype/src/app.js",
+      ".scratch/agentic-os-observability/prototype/src/galaxy.js"
     ],
-    "approx_tokens": 235
+    "approx_tokens": 35363
   },
   "resource_envelope": {
     "wall_clock_seconds": 5400,

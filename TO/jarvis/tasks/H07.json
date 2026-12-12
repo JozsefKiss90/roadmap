@@ -24,6 +24,7 @@
   "allowed_mutation_scope": [
     ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-*/**",
     ".scratch/jarvis-network-panel-design/prototype/src/look/**",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/check-21/10-environment.mjs",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
   "protected_files": {
@@ -140,7 +141,44 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H07/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H07/base-snapshot.json",
+        "sha256": "c48f297d515aaaf572da01cbf0b77860cc64990e46a5b66feca1ed52d0969782"
+      },
+      {
+        "path": "fixtures/H07/cap-section.mjs",
+        "sha256": "c57cb98b91fab1c2ac3451b67b89fffa70335495f047a3c6e0f4ad7895934a6a"
+      },
+      {
+        "path": "fixtures/H07/converge.mjs",
+        "sha256": "940d1d920ed3d2f4298929f044f8748df28ddfcf81134f220b22756c3ba4bca5"
+      },
+      {
+        "path": "fixtures/H07/evaluate.mjs",
+        "sha256": "51226234c1810523a3a08c2c219b61ca394ee9821c8e590048cf7c2ca91e5d9e"
+      },
+      {
+        "path": "fixtures/H07/metas.mjs",
+        "sha256": "39d595a3296ba4a467cc8447ba9293b7c3a589a4a7ba06577017875246c091af"
+      },
+      {
+        "path": "fixtures/H07/probe-run.mjs",
+        "sha256": "0d7ad54be47987e1bcc834cfb7529335b0e057ea45fc7326401c805c55152b69"
+      },
+      {
+        "path": "fixtures/H07/probe.html",
+        "sha256": "982129299a9dc19823b9255e87589e1a13d389a933d06210f17301246933eece"
+      },
+      {
+        "path": "fixtures/H07/probe.ts",
+        "sha256": "68543da0ff4b99c3821f231609a501641c7a13d7eb5154b25b31c4a0234eda95"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,
@@ -150,9 +188,12 @@
   "expected_context": {
     "files": [
       ".scratch/jarvis-network-panel-design/issues/21-environment-and-curved-wireframe.md",
-      ".scratch/jarvis-network-panel-design/prototype/src/look/glsl.ts"
+      ".scratch/jarvis-network-panel-design/prototype/src/look/glsl.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/assets/l0-void-backdrop.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-void-backdrop/factory.ts",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/check-21/10-environment.mjs"
     ],
-    "approx_tokens": 2515
+    "approx_tokens": 14875
   },
   "resource_envelope": {
     "wall_clock_seconds": 2700,

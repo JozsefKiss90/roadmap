@@ -25,6 +25,7 @@
     ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-*/**",
     ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-*/**",
     ".scratch/jarvis-network-panel-design/prototype/src/look/**",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/check-21/30-gems.mjs",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
   "protected_files": {
@@ -142,7 +143,24 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H01/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H01/approval.mjs",
+        "sha256": "48168cf30705d97218b350f6dc962f23ce6d39954a4316d6fb2dfaacfa41f45d"
+      },
+      {
+        "path": "fixtures/H01/evaluate.mjs",
+        "sha256": "e82cec4496423e2c86b50ef87925a765c167039fd95c3ab0e9aa2f48e1866c04"
+      },
+      {
+        "path": "fixtures/H01/gems-measure.mjs",
+        "sha256": "4c888842de67afcdee2319c1d956e0eb996dc5c122acd2728988d66beb0ee262"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,
@@ -152,9 +170,14 @@
   "expected_context": {
     "files": [
       ".scratch/jarvis-network-panel-design/issues/24-holographic-obsidian-gems.md",
-      ".scratch/jarvis-network-panel-design/prototype/src/look/glsl.ts"
+      ".scratch/jarvis-network-panel-design/prototype/src/look/glsl.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/factory.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/assets/l4-cluster-cartouche.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/assets/l5-cluster-icon.ts",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/check-21/30-gems.mjs",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/check-meta-21.mjs"
     ],
-    "approx_tokens": 2532
+    "approx_tokens": 16779
   },
   "resource_envelope": {
     "wall_clock_seconds": 2700,

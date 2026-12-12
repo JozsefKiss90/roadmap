@@ -3,9 +3,9 @@
   "task_id": "N06",
   "category": "N",
   "task_class": "Regression correction without a reference (open defect)",
-  "source": "spec-jarvis-suite.md §6.3 N06; N_BASE f02d079 is provisional until T-JQS-3 freezes the N fixtures",
+  "source": "spec-jarvis-suite.md §6.3 N06; N_BASE is f02d079 plus the approved briefs (token-optimisation/n-base)",
   "repo": "roadmap",
-  "base_commit": "f02d07941a6b03bd8db9894d93243de8b6029961",
+  "base_commit": "4f71b89f9af0c16eb48071d367feb454816fbd23",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -119,7 +119,32 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/N06/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/N06/base-fingerprints.json",
+        "sha256": "4fff1e752fb3c1322112af9dfbc0bf0934ccc0714a3e86a418bca122d94f0f95"
+      },
+      {
+        "path": "fixtures/N06/base.mjs",
+        "sha256": "4f7ceb2bff29fd7cbe49c893d44410adf4a552f1e528a2dbed1b3921ffcabce1"
+      },
+      {
+        "path": "fixtures/N06/evaluate.mjs",
+        "sha256": "58c0c50aa3cd13d4f15341e5ba708d8e601a866e31bd7565c693e960ffb4d664"
+      },
+      {
+        "path": "fixtures/N06/probe.mjs",
+        "sha256": "ca10b8e11bab727a046b2eea67b9043cc70da3666cdb0d4f228e883a70e7c035"
+      },
+      {
+        "path": "fixtures/N06/record-base.mjs",
+        "sha256": "25aceaf18d864bc65f696d08846f9c4b4a540a5b1d0b1f64b4b866d27ae7414f"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,

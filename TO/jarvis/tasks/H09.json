@@ -5,7 +5,7 @@
   "task_class": "Asset registration and version metadata",
   "source": "The owner's ticket 19 decisions: remove disc dust, tool star v2, tier plate v2; .scratch/jarvis-network-panel-design/issues/19-meta-prototype-composition-pass.md",
   "repo": "roadmap",
-  "base_commit": "1e3eb280fec8004badde0c132395ee55eab49de7",
+  "base_commit": "1fc7a4993b77b990a3c15faa6d19409755a9c124",
   "reference_commit": "f7a5fcb78795f15c646e3b9b82947163a0b74c90",
   "dependencies": {
     "toolchain": {
@@ -24,7 +24,10 @@
   "allowed_mutation_scope": [
     ".scratch/jarvis-network-panel-design/prototype/src/registry.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/meta/standins.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/palette.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/assets/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/**/*.test.ts",
     ".scratch/jarvis-network-panel-design/prototype/scripts/expected.mjs",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
@@ -46,7 +49,7 @@
       "roadmap copy.html": "5ca07fc503bce9efef42c74f369edee244b5b0606cba3d71bdde3696a13bdb3b"
     }
   },
-  "initial_state": "The approval changes the owner ruled in ticket 19 are pre-applied in the clone and are not part of the task (T-JQS-2 builds that clone state). A one-commit clone of the base (git archive), with issue Comments sections, report files and implement-*.md written after the base stripped (JQS-07); npm ci from the local cache, outside the measured window.",
+  "initial_state": "The approval changes the owner ruled in ticket 19 are pre-applied in the base commit and are not part of the task. A one-commit clone of the base (git archive), with issue Comments sections, report files and implement-*.md written after the base stripped (JQS-07); npm ci from the local cache, outside the measured window.",
   "expected_artifacts": [],
   "acceptance_criteria": [
     {
@@ -66,7 +69,28 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H09/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H09/browser.mjs",
+        "sha256": "6c25c5e3070748ae0e71f975ac83c92cf6c7250897673130b5cebe047561af13"
+      },
+      {
+        "path": "fixtures/H09/evaluate.mjs",
+        "sha256": "ee62d1bec38cb3d4a3871fc5ea52264016b3d1cf881e3ccabbde16b52e7bda85"
+      },
+      {
+        "path": "fixtures/H09/pre-applied-approvals.patch",
+        "sha256": "235b4f528ac1514e3256f2274968aed5706fd64892bb9b695143565aed7192c1"
+      },
+      {
+        "path": "fixtures/H09/probe.mjs",
+        "sha256": "f2798f377c998df456c3a9f3719f09424f78569d1faaef4336ff88546633263b"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,
@@ -76,9 +100,16 @@
   "expected_context": {
     "files": [
       ".scratch/jarvis-network-panel-design/issues/19-meta-prototype-composition-pass.md",
-      ".scratch/jarvis-network-panel-design/prototype/src/registry.ts"
+      ".scratch/jarvis-network-panel-design/prototype/src/registry.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/standins.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/palette.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/factory.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/meta.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/factory.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/meta.ts"
     ],
-    "approx_tokens": 3978
+    "approx_tokens": 26628
   },
   "resource_envelope": {
     "wall_clock_seconds": 2700,

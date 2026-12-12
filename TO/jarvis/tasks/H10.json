@@ -3,7 +3,7 @@
   "task_id": "H10",
   "category": "H",
   "task_class": "Documentation and evidence preparation",
-  "source": "Ticket 40 report (side-by-side evidence, report text); .scratch/jarvis-network-panel-design/issues/40-post-balance-scaffold-removal-and-v2-candidate.md. Base and reference are this ticket's candidate pins (the report commit 604ba7b and its parent); T-JQS-2 confirms them",
+  "source": "Ticket 40 report (side-by-side evidence, report text); .scratch/jarvis-network-panel-design/issues/40-post-balance-scaffold-removal-and-v2-candidate.md. T-JQS-2 confirmed the base (B-4): 604ba7b adds the report with the v2 candidate, its captures and perf json, so its parent 57cf1d7 is the last state with all of ticket 40's work and its side-by-side shots and no report text",
   "repo": "roadmap",
   "base_commit": "57cf1d7ed5f66a2fbcc59c7f73c267bb70aa685d",
   "reference_commit": "604ba7bc6c26a40f26838b6f4fd114113b20c7bf",
@@ -147,7 +147,16 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H10/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H10/evaluate.mjs",
+        "sha256": "07476175e8fa08cdc999255000f61b44c922a3f8fe2eb3c6f9bba904e6d12330"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": false
@@ -155,9 +164,11 @@
   "complexity": "M",
   "expected_context": {
     "files": [
-      ".scratch/jarvis-network-panel-design/issues/40-post-balance-scaffold-removal-and-v2-candidate.md"
+      ".scratch/jarvis-network-panel-design/issues/40-post-balance-scaffold-removal-and-v2-candidate.md",
+      ".scratch/jarvis-network-panel-design/specs/retro-futuristic-cyberspace-redesign.md",
+      ".scratch/jarvis-network-panel-design/issues/40-report/side-by-side/index.json"
     ],
-    "approx_tokens": 525
+    "approx_tokens": 11708
   },
   "resource_envelope": {
     "wall_clock_seconds": 2700,

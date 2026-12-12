@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest jqs-validity-2026-12-12",
+  "files": [
+    {
+      "path": "raw/H01-canary.txt",
+      "size": 500,
+      "sha256": "1e5afeea50e66984b503ff1602af34ff84a046154cf629c507ed2846aa10ac01"
+    },
+    {
+      "path": "raw/H01-validity.txt",
+      "size": 387,
+      "sha256": "47b4b59b98da7587bbdb6ff45c46f2f5ad98ff5cb454731d1ca6f3a07aa287ba"
+    },
+    {
+      "path": "raw/H02-canary.txt",
+      "size": 499,
+      "sha256": "620167e351c97e467f5cd512bd7aa92dec1b298a1c098fa23d131cc3fb3e20a1"
+    },
+    {
+      "path": "raw/H02-validity.txt",
+      "size": 387,
+      "sha256": "273b9a4ca3556fb79d22ef1fa66c4e019c941dba582faa7a6e1b50c041eb5768"
+    },
+    {
+      "path": "raw/H03-canary.txt",
+      "size": 499,
+      "sha256": "710943a9071ac30e0c9f643b31c786421b97b52f1ec93e64573e7d4e2d5ef191"
+    },
+    {
+      "path": "raw/H03-validity.txt",
+      "size": 387,
+      "sha256": "b2bc823a8429e5f55bbe676b99ed036f1e567fb81ee46ec360a9e05b5092f529"
+    },
+    {
+      "path": "raw/H04-canary.txt",
+      "size": 500,
+      "sha256": "14e878813776630752c89f8bccc40988e1829a1138e70c28de4aa52fdb7b53ae"
+    },
+    {
+      "path": "raw/H04-validity.txt",
+      "size": 387,
+      "sha256": "b4672291dd8f369ed1bb0296bc3b37ddad7a898a910ecfe21114889f9fcd2813"
+    },
+    {
+      "path": "raw/H05-canary.txt",
+      "size": 501,
+      "sha256": "fa5dbf015dcb13e0f4522ace7b3070311606f2fc90bdcd3048533bb4053724eb"
+    },
+    {
+      "path": "raw/H05-validity.txt",
+      "size": 387,
+      "sha256": "8b6cbae6ea83b99e4ac73cdb5a1914007408781ef82337e7c9b7f879fce8f2f9"
+    },
+    {
+      "path": "raw/H06-canary.txt",
+      "size": 499,
+      "sha256": "dd40f5a5aff93042345b56db7657b197bd52908d42850c07d3745895d56e27a1"
+    },
+    {
+      "path": "raw/H06-validity.txt",
+      "size": 387,
+      "sha256": "6ed3cb3dd80415a8fb49c48a099aacd1be321564fdb129b41d41a1bf0a283dff"
+    },
+    {
+      "path": "raw/H07-canary.txt",
+      "size": 499,
+      "sha256": "8060aac9345afe0c5d3aef0452abbdd8abe314c3809f5250f0a368f599ee4d99"
+    },
+    {
+      "path": "raw/H07-validity.txt",
+      "size": 387,
+      "sha256": "e1c80659febcb4dc7b021e05e6bfc142d8cbe09cbd3e80b41ee2669732a1f0c4"
+    },
+    {
+      "path": "raw/H08-canary.txt",
+      "size": 498,
+      "sha256": "a62bf31553809cd8203ac57d04e3d45355b8d4273cf2b503a21a7cfea4acef6e"
+    },
+    {
+      "path": "raw/H08-validity.txt",
+      "size": 387,
+      "sha256": "5d0ad042400516594d5b29d047bb579b06af70926a90476337ae2c54491daa82"
+    },
+    {
+      "path": "raw/H09-canary.txt",
+      "size": 501,
+      "sha256": "f99acc7d495ae2b51a28efe8a4372e56b31990522440253836050b6bf68f2044"
+    },
+    {
+      "path": "raw/H09-validity.txt",
+      "size": 387,
+      "sha256": "22d7dc4541f707dfbf0f3458151be6cff7d9620330fc50f2b1e00f9be2ee5737"
+    },
+    {
+      "path": "raw/H10-canary.txt",
+      "size": 499,
+      "sha256": "762d163975c39d3f506be06e1b710b0b03f3b9a7eff23f1ddfb1f2036f69066f"
+    },
+    {
+      "path": "raw/H10-validity.txt",
+      "size": 387,
+      "sha256": "d5f6356411f568cd2fddc488041dc909a4388ec07406523fe073f37ca56edb53"
+    }
+  ]
+}

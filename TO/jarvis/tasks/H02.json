@@ -27,6 +27,7 @@
     ".scratch/jarvis-network-panel-design/prototype/src/meta/panel.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/asset-pages/**",
     ".scratch/jarvis-network-panel-design/prototype/scripts/check-glsl-21.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/check-meta-08.mjs",
     ".scratch/jarvis-network-panel-design/prototype/captures/**"
   ],
   "protected_files": {
@@ -151,7 +152,48 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/H02/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/H02/browser.mjs",
+        "sha256": "1ae26fd0c69718be069c113c31587c490eacb4a93d00452fe3da72550b3e5cd8"
+      },
+      {
+        "path": "fixtures/H02/check-glsl-21.ref.mjs",
+        "sha256": "54664e3abe5f5299e077d9950a07be3983daf3b75870fd2715cff8b4b2378443"
+      },
+      {
+        "path": "fixtures/H02/evaluate.mjs",
+        "sha256": "40c57b28b2a2dcc858fb32504f98fa84083f6ed9ebf04c2e97eb25f912c03064"
+      },
+      {
+        "path": "fixtures/H02/ref-tests/assets.test.ts",
+        "sha256": "c6e49e0b9151681586e0fb765672393d97fb10b0af8854ed0713a3720ce29fd8"
+      },
+      {
+        "path": "fixtures/H02/ref-tests/direction.test.ts",
+        "sha256": "14c37aee3ed0ccab694fbdb7c78beedeabfa72605ddbdc32d2c4dd2a698da96f"
+      },
+      {
+        "path": "fixtures/H02/ref-tests/glsl.test.ts",
+        "sha256": "e0b0bae6a5a89687ef9ea81c7b6c7b17f04a788b49d84737a0f087b068515ae8"
+      },
+      {
+        "path": "fixtures/H02/ref-tests/materials.test.ts",
+        "sha256": "a41918e23b1560df937e2a012935d7cf8bb448a43cdf027ef5e0e8dbe4648a2c"
+      },
+      {
+        "path": "fixtures/H02/ref-tests/oklab.test.ts",
+        "sha256": "d4fa90278c9adef368b8d9012980387ca2eef444b02947514fadd8976a041505"
+      },
+      {
+        "path": "fixtures/H02/scene-theme.test.ts",
+        "sha256": "950ef426fc49b9f3751b84379918d9df6d7d8d4821f7151364790f4ce258d107"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": true,
@@ -161,9 +203,16 @@
   "expected_context": {
     "files": [
       ".scratch/jarvis-network-panel-design/prototype/src/look/index.ts",
-      ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts"
+      ".scratch/jarvis-network-panel-design/prototype/src/look/materials.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/palette.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/oklab.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/glsl.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/panel.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/asset-pages/AssetPage.tsx",
+      ".scratch/jarvis-network-panel-design/prototype/scripts/page.mjs"
     ],
-    "approx_tokens": 3275
+    "approx_tokens": 27424
   },
   "resource_envelope": {
     "wall_clock_seconds": 2700,

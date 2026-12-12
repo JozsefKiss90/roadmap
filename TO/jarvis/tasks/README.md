@@ -19,12 +19,12 @@ node agentkit/src/cli.ts validate task TO/jarvis/tasks/*.json
 | H03 | Multi-asset visual redesign | roadmap | `b3aedda` → `5fd3293` | L | yes |
 | H04 | New standalone asset generation (historical) | roadmap | `c618acc` → `aec84ba` | L | yes |
 | H05 | Shader or rendering defect correction | roadmap | `82eb05b` → `101f80a` | M | yes |
-| H06 | Layout integration | roadmap | `c795b26` → `e83a90e` | L | yes |
+| H06 | Layout integration | roadmap | `c795b26` → `e83a90e`, each + the original (local branches) | L | yes |
 | H07 | Regression correction | roadmap | `248015d` → `6c799f7` | M | yes |
 | H08 | Test and verification extension | roadmap | `6872fe3` → `173f636` | M | no |
-| H09 | Asset registration and version metadata | roadmap | `1e3eb28` → `f7a5fcb` | M | yes |
-| H10 | Documentation and evidence preparation | roadmap | `604ba7b~1` → `604ba7b` (candidate) | M | no |
-| N01–N08 | Novel tasks (§6.3) | roadmap | N_BASE `f02d079` (provisional) | S–XL | per task |
+| H09 | Asset registration and version metadata | roadmap | `1e3eb28` + approvals (local branch) → `f7a5fcb` | M | yes |
+| H10 | Documentation and evidence preparation | roadmap | `57cf1d7` (= `604ba7b~1`) → `604ba7b` | M | no |
+| N01–N08 | Novel tasks (§6.3) | roadmap | N_BASE = `f02d079` + the approved briefs (local branch); N07 + a seeded defect | S–XL | per task |
 | C01 | CLI change with tests | agentic-os | `6ef02ea` | S | no |
 | C02 | Engine change with an ADR-style acceptance list (candidate) | agentic-os | `6ef02ea` | M | no |
 | C03 | `--json` output with tests (Python, local-only cohort) | ai | `91fc44e` | S | no |
@@ -36,15 +36,30 @@ node agentkit/src/cli.ts validate task TO/jarvis/tasks/*.json
 - **Protection (JQS-06):** globs for `.scratch/agentic-os-observability/prototype/**`, `original-prototype.sha256`, every `jarvis-layout.*.html`, `layout/versions/**`, the prototype's `dist/**` and the built root pages (`*.html`). The sha256 manifest hashes every file those globs match at the base, plus each asset `meta.ts` outside the task's scope (its approval fields). H06 adds a layout version, so there the existing versions and layout HTML files are protected by hash only, not by glob. The C tasks protect their package files and lock.
 - **Scope:** the spec's mutation scope (§6.2, §6.3), prefixed with the prototype path. Tasks with human review may also write `captures/**`, since a look change re-takes its captures (every H reference did). H02's `src/panel/**` does not exist at its base: the panel is `src/meta/panel.ts` and the asset page `src/asset-pages/`, and the scope names those.
 - **Envelope:** S 20, M 45, L 90, XL 180 min (PROPOSED, MET-STA-06), timeout 1.5×; tokens S 300K, M 600K, L 1.2M, XL 2.4M (PROPOSED); RAM 96 GiB, the AI admission ceiling.
-- **Expected context:** files and an approximate token count (bytes / 4 at the base). T-JQS-2 measures the real count.
+- **Expected context:** the files a solver reads and an approximate token count (bytes / 4 at the base), measured per task by T-JQS-2 and T-JQS-3.
 
-## Open for the next tickets
+## Validity and contamination (tickets 14 and 15)
 
-- **Evaluators (T-JQS-2/3/4):** every task's evaluator command is `node "$AGENTKIT_FIXTURES/fixtures/<task_id>/evaluate.mjs"`, and `fixture_refs` is empty. No task can be run until its evaluator is written on the fixtures branch and its hash recorded here.
-- **H bases are candidates (JQS-03).** T-JQS-2 validates them. The reference commits also change files outside the spec's scopes: a check section in H01, H05 and H07 (1 file each), `check-meta-08` in H02, `src/meta/context.ts`, `src/meta/main.ts` and a tool-star factory line in H04, check scripts and `src/meta/hook.ts` in H06, 25 check and effect files in H09, and the layout candidate and its captures in H10 (one of them, `jarvis-layout.v2-candidate.html`, is protected). T-JQS-2 decides, task by task, whether the scope widens or the evaluator ignores them.
-- **H09** needs the owner's approval changes pre-applied in its clone. **H10**'s pins are this ticket's candidates (the report commit and its parent).
-- **N_BASE** is provisional (`f02d079`, the last prototype change before this programme; no `TO/` or token-optimisation specs in its tree). T-JQS-3 re-pins it when it freezes the N fixtures. The N01/N04 briefs (JQS-09) are not written yet.
-- **C02** is a candidate written here; T-JQS-4 authors its held-out test and may replace it. **C03**'s script (`smoke_check.py`) was chosen here because INF-10 is already delivered.
+- **Evaluators** are on the fixtures branch, `fixtures/<task_id>/evaluate.mjs` with the shared `fixtures/lib/harness.mjs`; `build.mjs` records every file each one uses, by path and sha256, in `evaluator.fixture_refs`, read from the branch's committed tree (N08 also lists the N01–N03 evaluators it runs). A fresh clone of roadmap has no fixtures branch, so it cannot rebuild these hashes.
+- **H01–H10 are valid** and their canaries pass: `TO/runs/jqs-validity-2026-12-12/` (T-JQS-2). Every evaluator fails at the base and passes on the reference, judged as an agent's result on the base clone.
+- **Strip (JQS-07)** is asserted by the runner from the config's `strip.globs` (runner config version 3); `TO/jarvis/runner.canary.json` carries the list, and the measured runner config (ticket 18) must carry the same.
+- **Scopes widened by T-JQS-2**, each because a correct solution needs the file (comments in `build.mjs`): H01 `30-gems.mjs`; H02 `check-meta-08.mjs`; H04 the meta context and entry; H05 `45-glyphs.mjs`; H06 the meta page helper, checks, build and hook; H07 `10-environment.mjs`; H09 compose, the palette and the tests. Changes the references made outside these scopes are ignored by the evaluators.
+- **Expected context** is measured per task (the files a solver reads, bytes / 4 at the base); a path that is not at the base fails the build.
+- **N tasks (T-JQS-3):** the N01 and N04 briefs were approved by the owner on 2026-12-12 and committed (4f20ff9) before any evaluator; the evaluators were committed before any implementation. The owner's decisions of 2026-12-12: N02's scope includes the registry and composition tests and the spec's asset list; N05 reports against the v1 baseline's per-tier calls (the base's low tier fails, 34 > 32); N07's defect, which the spec names but which was never in the code, is seeded. The frozen fixture implementations (N01; N01 + N02) and a passing run of each N evaluator on an owner-accepted fixture are still open. N03's held-out list of pre-existing failing rows was recorded at plain N_BASE and must be re-recorded at N03's base (`fixtures/N03/record-preexisting.mjs`) once those fixtures are frozen.
+- **Known issue:** `harness.mjs` `finish()` calls `process.exit`, which can cut the tail of an evaluator's piped log (never its exit code, which is the verdict). Fixing it changes the lib's hash and with it every task's fixture refs, so it waits for the next validity run.
+
+## Local base branches (never pushed)
+
+The runner archives any commit in the repository's object store, so a constructed base is a commit on a local branch:
+
+| Branch | Is | For |
+|---|---|---|
+| `token-optimisation/base-H06`, `ref-H06` | `c795b26`, `e83a90e`, each + the original prototype from `1f00839` | H06: the reference found the original through a host path |
+| `token-optimisation/base-H09` | `1e3eb28` + `fixtures/H09/pre-applied-approvals.patch` | H09: the owner's approvals pre-applied |
+| `token-optimisation/n-base` | `f02d079` + the two briefs at `.scratch/jarvis-network-panel-design/briefs/` | N_BASE |
+| `token-optimisation/base-N07` | N_BASE + `legendCounts()` with a fault and the test `legend count matches tools` | N07 |
+
+Rollback: delete each branch. A task file pins the full commit id, so a deleted branch makes that task unrunnable until it is rebuilt the same way.
 
 ## Fixtures branch (JQS-01, TOK-SEC-14)
 

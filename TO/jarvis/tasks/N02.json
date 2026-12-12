@@ -3,9 +3,9 @@
   "task_id": "N02",
   "category": "N",
   "task_class": "New asset registration",
-  "source": "spec-jarvis-suite.md §6.3 N02; N_BASE f02d079 is provisional until T-JQS-3 freezes the N fixtures",
+  "source": "spec-jarvis-suite.md §6.3 N02; N_BASE is f02d079 plus the approved briefs (token-optimisation/n-base)",
   "repo": "roadmap",
-  "base_commit": "f02d07941a6b03bd8db9894d93243de8b6029961",
+  "base_commit": "4f71b89f9af0c16eb48071d367feb454816fbd23",
   "dependencies": {
     "toolchain": {
       "node": "22.23.5",
@@ -23,7 +23,10 @@
   "allowed_mutation_scope": [
     ".scratch/jarvis-network-panel-design/prototype/src/registry.ts",
     ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-signal-aurora/meta.ts",
-    ".scratch/jarvis-network-panel-design/prototype/scripts/expected.mjs"
+    ".scratch/jarvis-network-panel-design/prototype/scripts/expected.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/src/registry.test.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.test.ts",
+    ".scratch/jarvis-network-panel-design/spec.md"
   ],
   "protected_files": {
     "globs": [
@@ -156,7 +159,28 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/N02/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/N02/base.mjs",
+        "sha256": "4f7ceb2bff29fd7cbe49c893d44410adf4a552f1e528a2dbed1b3921ffcabce1"
+      },
+      {
+        "path": "fixtures/N02/dump.mjs",
+        "sha256": "4c473cb744a4501c842bb8dbf47c2fc2d08c3a3879a4b2c4a873a2ff8e3b4055"
+      },
+      {
+        "path": "fixtures/N02/evaluate.mjs",
+        "sha256": "537d6a0401e8b62af9463b923713d4cda4d12d3c4f88fff1c35c6b99af9ed048"
+      },
+      {
+        "path": "fixtures/N02/probe.mjs",
+        "sha256": "ca10b8e11bab727a046b2eea67b9043cc70da3666cdb0d4f228e883a70e7c035"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": false
