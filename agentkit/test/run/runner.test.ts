@@ -481,3 +481,19 @@ test('a task canary plants a strip file from the ref that changed it, even one c
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /^PASS canary strip: 1 file\(s\) written after the base are absent; a planted one is caught$/m);
 });
+
+test('a task canary plants large and binary reference files byte for byte', { skip }, async (t) => {
+  const s = await setup(t);
+  const big = Buffer.alloc(3 * 1024 * 1024, 0xff);
+  writeFileSync(join(s.origin, 'app', 'capture.png'), big);
+  git(s.origin, 'add', '-A');
+  git(s.origin, 'commit', '-qm', 'reference with a large binary');
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'H', reference_commit: git(s.origin, 'rev-parse', 'HEAD') }));
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  writeFileSync(s.configFile, JSON.stringify({ ...config, schema_version: 3, strip: { globs: ['**/40-report*'] } }));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile, '--keep');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const kept = /^canary: kept (.+)$/m.exec(run.stdout)?.[1] as string;
+  t.after(() => rmSync(kept, { recursive: true, force: true }));
+  assert.ok(readFileSync(join(kept, 'reference', 'app', 'capture.png')).equals(big), 'the planted copy is the reference blob');
+});

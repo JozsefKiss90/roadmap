@@ -14,6 +14,8 @@ export function git(cwd: string, args: string[]): string {
   const run = spawnSync('git', args, {
     cwd,
     encoding: 'utf8',
+    // A whole-tree listing of a large repository outgrows spawnSync's default 1 MiB.
+    maxBuffer: 1 << 30,
     env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
   });
   if (run.status !== 0) throw new CloneError(`git ${args.join(' ')} failed: ${(run.stderr || run.error?.message || '').trim()}`);

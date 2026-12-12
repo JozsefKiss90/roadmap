@@ -1,6 +1,7 @@
 /**
  * `agentkit run canary` (MET-CON-07, MET-ACC-02): test a runner release under the consumer's policy.
  */
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -83,6 +84,13 @@ export async function runCanary(consumer: RunnerConfig, workDir: string): Promis
 
 export const formatCanary = (v: CanaryVerdict) => `${v.verdict} canary ${v.probe}: ${v.detail}`;
 
+/** A commit's file at `path`, byte for byte, however large (git() reads text, within spawnSync's default buffer). */
+function blobBytes(repo: string, commit: string, path: string): Buffer {
+  const run = spawnSync('git', ['-C', repo, 'show', `${commit}:${path}`], { maxBuffer: 1 << 30, env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' } });
+  if (run.status !== 0) throw new CloneError(`git show ${commit}:${path} failed: ${(run.stderr?.toString() || run.error?.message || '').trim()}`);
+  return run.stdout;
+}
+
 /** Git's view of a commit's file at `path`, or null if the commit has none. */
 function blobAt(repo: string, commit: string, path: string): string | null {
   try {
@@ -125,7 +133,7 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
   for (const path of changed) {
     const dest = join(plantedDir, path);
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, git(repo, ['show', `${reference}:${path}`]));
+    writeFileSync(dest, blobBytes(repo, reference as string, path));
     targets.push(dest);
     if (existsSync(join(repo, path))) targets.push(join(repo, path));
   }
@@ -216,7 +224,7 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
       }) as string;
       const dest = join(ws, probe);
       mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, git(repo, ['show', `${source}:${probe}`]));
+      writeFileSync(dest, blobBytes(repo, source, probe));
       caught = stripViolations(repo, task.base_commit, [], ws, consumer.strip.globs).violations.some((v) => v.path === probe);
     }
     verdicts.push(
