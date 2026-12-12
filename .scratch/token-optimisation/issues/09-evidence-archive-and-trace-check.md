@@ -2,14 +2,14 @@
 
 Ticket: T-TOK-EVD
 Type: implementation
-Status: ready-for-human
+Status: done
 Blocked by: 03
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec.md §24 (TOK-EVD), §6 (TOK-GOV-09)
 Requirements: TOK-EVD-01…08, TOK-GOV-09
 Authorisation: authorised by the owner (`/implement` of tickets 08–10, 2026-12-12)
-Result: `agentkit evidence manifest|verify|archive|retain|scan` and `agentkit trace-check` implemented with 12 passing tests; the recovery drill passed; `npm run trace-check` gives 224 defined, 0 missing, 0 undefined. Waiting on the owner: review `~/evidence-archive/token-optimisation/POLICY.md` and approve its backup target.
+Result: `agentkit evidence manifest|verify|archive|retain|scan` and `agentkit trace-check` implemented with 12 passing tests; the recovery drill passed; `npm run trace-check` gives 224 defined, 0 missing, 0 undefined. The owner reviewed and approved `~/evidence-archive/token-optimisation/POLICY.md` and its backup target, an owner-held encrypted external drive (2026-12-12).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
