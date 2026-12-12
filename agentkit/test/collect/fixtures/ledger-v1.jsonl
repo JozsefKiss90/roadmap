@@ -1,0 +1,2 @@
+{"ledger_format":1,"time":"2026-12-12T10:00:01Z","service":"llama-main","session":"ses_01","prompt_total":18234,"evaluated":1022,"reused":17212,"prefill_s":1.84,"generated":412,"decode_tps":31.2,"decode_s":13.2}
+{"ledger_format":1,"time":"2026-12-12T10:00:19Z","service":"llama-main","prompt_total":18790,"evaluated":556,"reused":18234,"prefill_s":0.97,"generated":88,"decode_tps":30.8,"decode_s":2.86,"draft_n":120,"draft_accepted":71}

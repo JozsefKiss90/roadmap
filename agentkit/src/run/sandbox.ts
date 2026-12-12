@@ -1,0 +1,113 @@
+/**
+ * Running a command in a policy's sandbox, shared by the isolation selftest and the runner.
+ *
+ * The command runs under `isolate-relay.ts`, which carries each permitted endpoint across the
+ * network namespace through a Unix socket (`startForwarders` is the host side) and reports the
+ * command's own exit status. bwrap runs in its own process group; a timeout or a cancellation
+ * kills that group, and `--die-with-parent` takes the sandbox's whole PID namespace with it.
+ */
+import { spawn } from 'node:child_process';
+import { copyFileSync } from 'node:fs';
+import { connect, createServer, type Server, type Socket } from 'node:net';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSandboxArgs, type ResolvedPolicy, type RunPaths } from './isolate.ts';
+
+const RELAY_SOURCE = fileURLToPath(new URL('./isolate-relay.ts', import.meta.url));
+const NODE_FLAGS = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];
+
+/** Copy the relay into `dir` (outside the workspace), to be bound read-only; returns its path. */
+export function installRelay(dir: string): string {
+  const relay = join(dir, 'relay.ts');
+  copyFileSync(RELAY_SOURCE, relay);
+  return relay;
+}
+
+/** Host side of each permitted endpoint: a Unix socket in the run's socket directory that forwards to the endpoint. */
+export async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void): Promise<() => void> {
+  const servers: Server[] = [];
+  const open = new Set<Socket>();
+  for (const endpoint of policy.network.endpoints) {
+    const server = createServer((inner) => {
+      log({ kind: 'forward', target: `${endpoint.host}:${endpoint.port}` });
+      const outer = connect(endpoint.port, endpoint.host);
+      for (const s of [inner, outer]) {
+        open.add(s);
+        s.on('close', () => open.delete(s));
+      }
+      inner.pipe(outer).pipe(inner);
+      inner.on('error', () => outer.destroy());
+      outer.on('error', () => inner.destroy());
+    });
+    await new Promise<void>((done, fail) => {
+      server.once('error', fail);
+      server.listen(join(netDir, `${endpoint.port}.sock`), done);
+    });
+    servers.push(server);
+  }
+  return () => {
+    for (const s of open) s.destroy();
+    for (const s of servers) s.close();
+  };
+}
+
+export interface SandboxResult {
+  /** The command's own exit status, from the relay's report; null if the sandbox or relay never got that far. */
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+  cancelled: boolean;
+  /** The sandbox's process group; gone by the time this resolves. */
+  pgid: number | null;
+}
+
+export interface SandboxOptions {
+  timeoutSeconds: number;
+  /** Aborting kills the sandbox's process group, as a timeout does. */
+  signal?: AbortSignal;
+}
+
+/** Run `command` in the sandbox `run` under `policy`, through the relay at `relay`. Never rejects. */
+export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: string, command: string[], options: SandboxOptions): Promise<SandboxResult> {
+  const forwards = policy.network.endpoints.flatMap((e) => ['--forward', `${e.port}=${join(run.netDir as string, `${e.port}.sock`)}`]);
+  const args = buildSandboxArgs(policy, { ...run, extraReadOnly: [...(run.extraReadOnly ?? []), relay] }, [
+    'node', ...NODE_FLAGS, relay, ...forwards, '--report', '--', ...command,
+  ]);
+  return new Promise((done) => {
+    const child = spawn(policy.bwrap, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const pgid = child.pid ?? null;
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let cancelled = false;
+    const kill = () => {
+      if (pgid === null) return;
+      try {
+        process.kill(-pgid, 'SIGKILL');
+      } catch {
+        // Already gone.
+      }
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      kill();
+    }, options.timeoutSeconds * 1000);
+    const onAbort = () => {
+      cancelled = true;
+      kill();
+    };
+    if (options.signal?.aborted) onAbort();
+    options.signal?.addEventListener('abort', onAbort, { once: true });
+    child.stdout.on('data', (d) => (stdout += d));
+    child.stderr.on('data', (d) => (stderr += d));
+    child.on('error', (error) => (stderr += `\nspawn ${policy.bwrap}: ${error.message}`));
+    child.on('close', () => {
+      clearTimeout(timer);
+      options.signal?.removeEventListener('abort', onAbort);
+      kill();
+      const report = /^agentkit-exit=(\d+)$/m.exec(stdout);
+      done({ status: report ? Number(report[1]) : null, stdout, stderr, timedOut, cancelled, pgid });
+    });
+  });
+}

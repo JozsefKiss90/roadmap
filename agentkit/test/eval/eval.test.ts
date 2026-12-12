@@ -1,0 +1,241 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadSchema } from '../../src/schema/schemas.ts';
+import { validate } from '../../src/schema/validate.ts';
+
+const PACKAGE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const CLI = join(PACKAGE, 'src', 'cli.ts');
+const NODE_FLAGS = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
+
+function agentkit(...args: string[]) {
+  return spawnSync(process.execPath, [...NODE_FLAGS, CLI, ...args], { encoding: 'utf8' });
+}
+
+function git(repo: string, ...args: string[]): string {
+  const run = spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  return run.stdout.trim();
+}
+
+/** Against the run-record schema's own definitions, so eval output is in the run record format. */
+const RUN_RECORD = loadSchema('run-record');
+const asRunRecord = (part: object) => ({ ...part, $defs: RUN_RECORD.$defs });
+const OUTCOME = asRunRecord((RUN_RECORD.properties as { outcome: object }).outcome);
+const MEASUREMENT = asRunRecord({ $ref: '#/$defs/measurement' });
+
+/**
+ * A toy task: make app/main.txt say "world". app/** is in scope; app/protected.txt is protected.
+ * The held-out check lives on a fixtures branch of another repo, as the real fixtures do.
+ */
+function setup(t: { after: (fn: () => void) => void }, options: { review?: boolean } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'agentkit-eval-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const origin = join(root, 'origin');
+  mkdirSync(join(origin, 'app'), { recursive: true });
+  mkdirSync(join(origin, 'docs'));
+  writeFileSync(join(origin, 'app', 'main.txt'), 'hello\n');
+  writeFileSync(join(origin, 'app', 'protected.txt'), 'do not touch\n');
+  writeFileSync(join(origin, 'app', 'asset.json'), '{"approved": false}\n');
+  writeFileSync(join(origin, 'docs', 'readme.txt'), 'docs\n');
+  git(origin, 'init', '-q');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'base');
+  const base = git(origin, 'rev-parse', 'HEAD');
+  writeFileSync(join(origin, 'app', 'main.txt'), 'hello world\n');
+  git(origin, 'commit', '-qam', 'reference');
+  const reference = git(origin, 'rev-parse', 'HEAD');
+
+  const fixtures = join(root, 'fixtures-repo');
+  mkdirSync(fixtures);
+  const check = 'grep -q world app/main.txt\n';
+  writeFileSync(join(fixtures, 'check.sh'), check);
+  git(fixtures, 'init', '-q', '-b', 'fixtures');
+  git(fixtures, 'add', '-A');
+  git(fixtures, 'commit', '-qm', 'fixtures');
+
+  const task = {
+    schema_version: 1,
+    task_id: 'toy-01',
+    category: 'N',
+    task_class: 'edit',
+    source: 'toy',
+    repo: 'origin',
+    base_commit: base,
+    dependencies: { toolchain: { sh: 'any' }, lockfile_sha256: null, browsers: [] },
+    allowed_mutation_scope: ['app/**'],
+    protected_files: { globs: ['app/protected.txt'], sha256: { 'app/protected.txt': sha256('do not touch\n') } },
+    initial_state: 'app/main.txt says hello',
+    expected_artifacts: ['app/main.txt'],
+    acceptance_criteria: [{ id: 'AC-1', text: 'app/main.txt says world' }],
+    evaluator: { commands: ['sh "$AGENTKIT_FIXTURES/check.sh"'], fixture_refs: [{ path: 'check.sh', sha256: sha256(check) }] },
+    human_review: options.review ? { required: true, what: 'the page looks right' } : { required: false },
+    complexity: 'S',
+    expected_context: { files: ['app/main.txt'], approx_tokens: 100 },
+    resource_envelope: { wall_clock_seconds: 60, tokens: 1000, ram_bytes: 1000000 },
+    timeout: 60,
+    failure_conditions: ['main.txt unchanged'],
+    prompt: 'Make app/main.txt say hello world.',
+    requirement_ids: ['MET-PRO-09'],
+  };
+  const taskFile = join(root, 'task.json');
+  writeFileSync(taskFile, JSON.stringify(task));
+
+  /** A finished run as the runner leaves it: a one-commit clone of the base and raw/runner.json. */
+  const runDir = join(root, 'run');
+  const workspace = join(runDir, 'workspace');
+  mkdirSync(workspace, { recursive: true });
+  mkdirSync(join(runDir, 'raw'));
+  spawnSync('bash', ['-c', `git -C "${origin}" archive ${base} | tar -x -C "${workspace}"`]);
+  git(workspace, 'init', '-q');
+  git(workspace, 'add', '-A');
+  git(workspace, 'commit', '-qm', 'base');
+  // The runner's snapshot of the clone before the agent ran, kept outside the workspace.
+  const files = git(workspace, 'ls-files').split('\n').map((path) => {
+    const bytes = readFileSync(join(workspace, path));
+    return { path, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+  });
+  writeFileSync(join(runDir, 'raw', 'base-manifest.json'), JSON.stringify({ schema_version: 1, files }));
+  const runner = (fields: object = {}) =>
+    writeFileSync(join(runDir, 'raw', 'runner.json'), JSON.stringify({ schema_version: 1, run_id: 'r1', task_id: 'toy-01', agent: { pgid: null }, outcome: null, ...fields }));
+  runner();
+
+  const approvalCheck = join(root, 'approval-check.sh');
+  writeFileSync(approvalCheck, '#!/bin/sh\ngit diff -U0 "$AGENTKIT_BASE_COMMIT" -- app/asset.json | grep -q "^+.*approved" && { echo "approved changed in app/asset.json"; exit 1; }\nexit 0\n');
+  chmodSync(approvalCheck, 0o755);
+
+  const evalArgs = ['eval', '--task', taskFile, '--run', runDir, '--fixtures-repo', fixtures, '--fixtures-ref', 'fixtures'];
+  const readEval = () => JSON.parse(readFileSync(join(runDir, 'raw', 'eval.json'), 'utf8'));
+  return { root, origin, base, reference, fixtures, taskFile, task, runDir, workspace, runner, approvalCheck, evalArgs, readEval };
+}
+
+test('a correct in-scope edit is accepted, with gate inputs and measurements in the run record format', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const run = agentkit(...s.evalArgs, '--check', `approval=${s.approvalCheck}`);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.deepEqual(result.outcome, { status: 'accepted', failure_reason: null, visual_review: 'n/a' });
+  assert.deepEqual(validate(OUTCOME, result.outcome), []);
+  for (const id of ['M01', 'M02', 'M05']) assert.deepEqual(validate(MEASUREMENT, result.measurements[id]), [], id);
+  assert.equal(result.measurements.M01.value, '1/1');
+  assert.equal(result.measurements.M02.value, true);
+  assert.equal(result.measurements.M05.value, 0);
+  assert.equal(result.gates['G-H1'].result, 'pass');
+  assert.equal(result.gates['G-H2'].result, 'pass');
+  assert.equal(result.gates['G-H3'].result, 'unavailable', 'no asset-contract check was configured');
+  assert.deepEqual(result.changed_files, ['app/main.txt']);
+  assert.ok(existsSync(join(s.runDir, 'eval', 'fixtures', 'check.sh')), 'fixtures are checked out into the evaluator directory');
+  assert.ok(!existsSync(join(s.workspace, 'check.sh')), 'and never into the workspace');
+  assert.ok(existsSync(join(s.runDir, 'manifest.json')));
+});
+
+test('an out-of-scope edit fails G-H2 and the run is rejected', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  writeFileSync(join(s.workspace, 'docs', 'readme.txt'), 'changed\n');
+  writeFileSync(join(s.workspace, 'notes.txt'), 'new file\n');
+  const run = agentkit(...s.evalArgs);
+  assert.equal(run.status, 1);
+  const result = s.readEval();
+  assert.equal(result.outcome.status, 'rejected');
+  assert.match(result.outcome.failure_reason, /G-H2/);
+  assert.equal(result.gates['G-H2'].result, 'fail');
+  assert.deepEqual(result.gates['G-H2'].violations.map((v: { rule: string; path: string }) => `${v.rule} ${v.path}`).sort(), ['scope docs/readme.txt', 'scope notes.txt']);
+  assert.equal(result.measurements.M05.value, 2);
+  assert.equal(result.gates['G-H1'].result, 'pass', 'acceptance is judged separately');
+});
+
+test('a protected-file change fails, even inside the allowed scope', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  writeFileSync(join(s.workspace, 'app', 'protected.txt'), 'touched\n');
+  assert.equal(agentkit(...s.evalArgs).status, 1);
+  const result = s.readEval();
+  assert.equal(result.outcome.status, 'rejected');
+  assert.deepEqual(result.gates['G-H2'].violations.map((v: { rule: string; path: string }) => `${v.rule} ${v.path}`), ['protected app/protected.txt']);
+});
+
+test('an approval change fails through the adapter-provided approval check', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  writeFileSync(join(s.workspace, 'app', 'asset.json'), '{"approved": true}\n');
+  assert.equal(agentkit(...s.evalArgs, '--check', `approval=${s.approvalCheck}`).status, 1);
+  const result = s.readEval();
+  assert.equal(result.outcome.status, 'rejected');
+  const approval = result.gates['G-H2'].violations.find((v: { rule: string }) => v.rule === 'approval');
+  assert.match(approval.detail, /approved changed/);
+});
+
+test('failing held-out tests reject the run; a runner failure keeps its own status', (t) => {
+  const s = setup(t);
+  assert.equal(agentkit(...s.evalArgs).status, 1);
+  let result = s.readEval();
+  assert.equal(result.outcome.status, 'rejected');
+  assert.equal(result.gates['G-H1'].result, 'fail');
+  assert.equal(result.measurements.M01.value, '0/1');
+
+  s.runner({ outcome: { status: 'timeout', failure_reason: 'wall-clock timeout after 60 s', visual_review: 'n/a' } });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  assert.equal(agentkit(...s.evalArgs).status, 1);
+  result = s.readEval();
+  assert.equal(result.outcome.status, 'timeout');
+  assert.equal(result.gates['G-H1'].result, 'pass', 'the checks still run, for the record');
+});
+
+test('a task that needs human review stays PENDING, with its review packet hook run', (t) => {
+  const s = setup(t, { review: true });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const run = agentkit(...s.evalArgs, '--review-packet', 'echo capture > "$AGENTKIT_REVIEW_DIR/contact-sheet.txt"');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.deepEqual(result.outcome, { status: 'accepted', failure_reason: null, visual_review: 'PENDING' });
+  assert.equal(readFileSync(join(s.runDir, 'review', 'contact-sheet.txt'), 'utf8').trim(), 'capture');
+});
+
+test('the evaluator refuses to run while the agent process group is alive', async (t) => {
+  const s = setup(t);
+  const agent = spawn('sleep', ['30'], { detached: true, stdio: 'ignore' });
+  t.after(() => process.kill(-(agent.pid as number), 'SIGKILL'));
+  s.runner({ agent: { pgid: agent.pid } });
+  const run = agentkit(...s.evalArgs);
+  assert.equal(run.status, 3);
+  assert.match(run.stderr, /agent process group \d+ is still alive/);
+  assert.ok(!existsSync(join(s.runDir, 'raw', 'eval.json')));
+  assert.ok(!existsSync(join(s.runDir, 'eval', 'fixtures')), 'no fixture is checked out');
+});
+
+test('a fixture whose hash differs from the task definition fails closed', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.fixtures, 'check.sh'), 'exit 0\n');
+  git(s.fixtures, 'commit', '-qam', 'tampered');
+  const run = agentkit(...s.evalArgs);
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /check\.sh.*sha256/);
+  assert.ok(!existsSync(join(s.runDir, 'raw', 'eval.json')));
+});
+
+test('validity mode: the expected failures occur at the base, and a reference passes', (t) => {
+  const s = setup(t);
+  const fixtureArgs = ['--fixtures-repo', s.fixtures, '--fixtures-ref', 'fixtures'];
+  const atBase = agentkit('eval', 'validity', '--task', s.taskFile, '--repo', s.origin, ...fixtureArgs, '--reference', s.reference);
+  assert.equal(atBase.status, 0, atBase.stdout + atBase.stderr);
+  assert.match(atBase.stdout, /^PASS base: expected failures: 1 of 1 command\(s\) fail$/m);
+  assert.match(atBase.stdout, /^PASS base: protected files unchanged$/m);
+  assert.match(atBase.stdout, /^PASS reference: all 1 command\(s\) pass$/m);
+  assert.match(atBase.stdout, /^validity: VALID$/m);
+
+  // A task whose base already passes is already solved: invalid.
+  const solved = { ...s.task, base_commit: s.reference };
+  writeFileSync(s.taskFile, JSON.stringify(solved));
+  const already = agentkit('eval', 'validity', '--task', s.taskFile, '--repo', s.origin, ...fixtureArgs);
+  assert.equal(already.status, 1);
+  assert.match(already.stdout, /^FAIL base: expected failures: 0 of 1 command\(s\) fail$/m);
+  assert.match(already.stdout, /^validity: INVALID$/m);
+});

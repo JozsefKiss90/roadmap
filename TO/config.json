@@ -1,0 +1,5 @@
+{
+  "ledger": {
+    "command": "${HOME}/AI/tools/token-ledger.py"
+  }
+}

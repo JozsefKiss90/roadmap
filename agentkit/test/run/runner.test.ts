@@ -1,0 +1,295 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadSchema } from '../../src/schema/schemas.ts';
+import { validate } from '../../src/schema/validate.ts';
+
+const PACKAGE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const CLI = join(PACKAGE, 'src', 'cli.ts');
+const BWRAP = ['/usr/bin/bwrap', '/bin/bwrap'].find((p) => existsSync(p));
+const sandboxWorks = BWRAP !== undefined && spawnSync(BWRAP, ['--ro-bind', '/', '/', '--unshare-all', 'true']).status === 0;
+const skip = sandboxWorks ? false : 'bwrap is not available or cannot create namespaces here';
+const RUN_RECORD = loadSchema('run-record');
+const MEASUREMENT = { $ref: '#/$defs/measurement', $defs: RUN_RECORD.$defs };
+
+/** Run the CLI asynchronously, so the stub endpoint in this process keeps answering. */
+function agentkit(...args: string[]): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', CLI, ...args]);
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => (stdout += d));
+    child.stderr.on('data', (d) => (stderr += d));
+    child.on('close', (status) => done({ status, stdout, stderr }));
+  });
+}
+
+function git(repo: string, ...args: string[]): string {
+  return spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8' }).stdout.trim();
+}
+
+/** A stub OpenAI-compatible endpoint on loopback that answers every completion with "hello world". */
+async function stubModel(t: { after: (fn: () => void) => void }) {
+  const requests: unknown[] = [];
+  const server: Server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (d) => (body += d));
+    req.on('end', () => {
+      requests.push(JSON.parse(body || 'null'));
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'hello world' } }] }));
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  t.after(() => server.close());
+  return { port: (server.address() as { port: number }).port, requests };
+}
+
+const AGENT = `import { readFileSync, writeFileSync } from 'node:fs';
+const [promptFile, port] = process.argv.slice(2);
+const prompt = readFileSync(promptFile, 'utf8');
+const reply = await fetch('http://127.0.0.1:' + port + '/v1/chat/completions', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], temperature: 0 }),
+}).then((r) => r.json());
+writeFileSync('app/main.txt', reply.choices[0].message.content + '\\n');
+console.log('agent done');
+`;
+
+interface SetupOptions {
+  lockExit?: number;
+  prompt?: string;
+  timeout?: number;
+  command?: string[];
+  profileNote?: string;
+  policy?: Record<string, unknown>;
+}
+
+async function setup(t: { after: (fn: () => void) => void }, options: SetupOptions = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'agentkit-runner-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const model = await stubModel(t);
+
+  const origin = join(root, 'origin');
+  mkdirSync(join(origin, 'app'), { recursive: true });
+  writeFileSync(join(origin, 'app', 'main.txt'), 'hello\n');
+  git(origin, 'init', '-q');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'base');
+  const base = git(origin, 'rev-parse', 'HEAD');
+  mkdirSync(join(root, 'secret'));
+  writeFileSync(join(root, 'secret', 'key'), 'do not read\n');
+
+  const nodeDir = dirname(dirname(process.execPath));
+  const policy = {
+    schema_version: 1,
+    bwrap: BWRAP,
+    toolchain: ['/usr', '/etc', nodeDir],
+    symlinks: [
+      { path: '/bin', target: 'usr/bin' },
+      { path: '/lib', target: 'usr/lib' },
+      { path: '/lib64', target: 'usr/lib64' },
+    ],
+    deny: [join(root, 'secret'), origin],
+    env: { PATH: `${join(nodeDir, 'bin')}:/usr/bin` },
+    network: { endpoints: [{ host: '127.0.0.1', port: model.port }] },
+    ...options.policy,
+  };
+  writeFileSync(join(root, 'policy.json'), JSON.stringify(policy));
+
+  const log = (name: string) => join(root, `${name}.log`);
+  const append = (name: string, exit = 0) => ['sh', '-c', `echo "${name} $1" >> "${log(name.split(' ')[0] as string)}"; exit ${exit}`, 'hook', '${RUN_ID}'];
+  const config = {
+    schema_version: 1,
+    policy: 'policy.json',
+    repos: { origin },
+    runs_dir: 'runs',
+    gpu_lock: { acquire: append('lock acquire', options.lockExit ?? 0), release: append('lock release') },
+    health: { command: append('health') },
+    cold_reset: { command: append('cold') },
+    fixture_markers: ['HELD-OUT-7f3a'],
+    forbidden_profile_terms: ['claude-mem'],
+    min_free_ram_bytes: 1,
+  };
+  const configFile = join(root, 'runner.json');
+  writeFileSync(configFile, JSON.stringify(config));
+
+  mkdirSync(join(root, 'profile'));
+  writeFileSync(join(root, 'profile', 'agent.mjs'), AGENT);
+  writeFileSync(join(root, 'profile', 'notes.md'), options.profileNote ?? 'A plain profile.\n');
+  const arm = {
+    schema_version: 1,
+    id: 'control',
+    profile: { source: 'profile', target: '.config/agent' },
+    command: options.command ?? ['node', '${RUN_HOME}/.config/agent/agent.mjs', '${PROMPT_FILE}', String(model.port)],
+    sampling: { values: { temperature: 0, top_p: 1 } },
+  };
+  const armFile = join(root, 'control.arm.json');
+  writeFileSync(armFile, JSON.stringify(arm));
+
+  const task = {
+    schema_version: 1,
+    task_id: 'toy-01',
+    category: 'N',
+    task_class: 'edit',
+    source: 'toy',
+    repo: 'origin',
+    base_commit: base,
+    dependencies: { toolchain: { node: 'any' }, lockfile_sha256: null, browsers: [] },
+    allowed_mutation_scope: ['app/**'],
+    protected_files: { globs: [], sha256: {} },
+    initial_state: 'app/main.txt says hello',
+    expected_artifacts: ['app/main.txt'],
+    acceptance_criteria: [{ id: 'AC-1', text: 'app/main.txt says world' }],
+    evaluator: { commands: ['grep -q world app/main.txt'], fixture_refs: [] },
+    human_review: { required: false },
+    complexity: 'S',
+    expected_context: { files: ['app/main.txt'], approx_tokens: 100 },
+    resource_envelope: { wall_clock_seconds: 60, tokens: 1000, ram_bytes: 1000000 },
+    timeout: options.timeout ?? 60,
+    failure_conditions: ['main.txt unchanged'],
+    prompt: options.prompt ?? 'Make app/main.txt say hello world.',
+    requirement_ids: ['MET-PRO-01'],
+  };
+  mkdirSync(join(root, 'tasks'));
+  const taskFile = join(root, 'tasks', 'toy-01.json');
+  writeFileSync(taskFile, JSON.stringify(task));
+
+  const runDir = (id: string) => join(root, 'runs', id);
+  const runner = (id: string) => JSON.parse(readFileSync(join(runDir(id), 'raw', 'runner.json'), 'utf8'));
+  const readLog = (name: string) => (existsSync(log(name)) ? readFileSync(log(name), 'utf8') : '');
+  const runArgs = ['run', 'task', '--config', configFile, '--task', taskFile, '--arm', armFile];
+  return { root, model, origin, base, configFile, armFile, arm, taskFile, task, runDir, runner, readLog, runArgs };
+}
+
+test('a toy task runs end to end against a stub model, in a one-commit clone with no remote, and evaluates', { skip }, async (t) => {
+  const s = await setup(t);
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const dir = s.runDir('r1');
+  const record = s.runner('r1');
+  assert.equal(record.outcome, null, 'a clean exit leaves the verdict to the evaluator');
+  assert.equal(record.agent.exit_status, 0);
+  assert.equal(record.task_id, 'toy-01');
+  assert.equal(record.arm, 'control');
+  assert.deepEqual(record.sampling.values, { temperature: 0, top_p: 1 });
+  assert.deepEqual(validate(MEASUREMENT, record.measurements.M04), []);
+  assert.equal(record.measurements.M24.value, 0);
+  assert.equal(s.model.requests.length, 1, 'the agent reached the model through the relay');
+
+  const workspace = join(dir, 'workspace');
+  assert.equal(readFileSync(join(workspace, 'app', 'main.txt'), 'utf8'), 'hello world\n');
+  assert.equal(git(workspace, 'rev-list', '--count', 'HEAD'), '1');
+  assert.equal(git(workspace, 'remote'), '');
+  assert.equal(record.clone_commit, git(workspace, 'rev-parse', 'HEAD'));
+  for (const file of ['raw/background-processes.txt', 'raw/base-manifest.json', 'raw/prompt.txt', 'raw/agent.log', 'manifest.json']) {
+    assert.ok(existsSync(join(dir, file)), file);
+  }
+  assert.equal(s.readLog('lock'), 'lock acquire r1\nlock release r1\n');
+  assert.equal(s.readLog('health'), 'health r1\n', 'the model service is checked after the run');
+  assert.equal(s.readLog('cold'), 'cold r1\n', 'cold is the default cache mode');
+
+  const evaluated = await agentkit('eval', '--task', s.taskFile, '--run', dir);
+  assert.equal(evaluated.status, 0, evaluated.stdout + evaluated.stderr);
+  assert.match(evaluated.stdout, /^eval: accepted/m);
+});
+
+test('a planted fixture string in the prompt, or claude-mem in the profile, invalidates the run before it starts', async (t) => {
+  const s = await setup(t, { prompt: 'Make it pass HELD-OUT-7f3a.' });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const record = s.runner('r1');
+  assert.equal(record.outcome.status, 'invalid');
+  assert.match(record.outcome.failure_reason, /prompt scan: prompt line 1 contains the fixture marker/);
+  assert.ok(!existsSync(join(s.runDir('r1'), 'workspace')), 'no clone was made');
+  assert.equal(s.model.requests.length, 0);
+  assert.equal(s.readLog('lock'), '', 'the GPU lock was never taken');
+
+  const mem = await setup(t, { profileNote: 'Uses the Claude-Mem plugin.\n' });
+  assert.equal((await agentkit(...mem.runArgs, '--run-id', 'r2')).status, 1);
+  assert.match(mem.runner('r2').outcome.failure_reason, /profile notes\.md names claude-mem/);
+});
+
+test('the runner refuses to start when the GPU lock is held', async (t) => {
+  const s = await setup(t, { lockExit: 7 });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 3);
+  assert.match(run.stderr, /GPU lock refused \(exit 7\)/);
+  assert.ok(!existsSync(s.runDir('r1')), 'no run folder');
+  assert.equal(s.readLog('lock'), 'lock acquire r1\n', 'nothing to release');
+});
+
+test('a timeout kills the whole process group, and the model service is checked after', { skip }, async (t) => {
+  const marker = String(3000 + Math.floor(Math.random() * 6000));
+  const sleeper = `require('node:child_process').spawn('sleep', ['${marker}'], { stdio: 'ignore' }); setInterval(() => {}, 1000);`;
+  const s = await setup(t, { timeout: 2, command: ['node', '-e', sleeper] });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const record = s.runner('r1');
+  assert.equal(record.outcome.status, 'timeout');
+  assert.match(record.outcome.failure_reason, /wall-clock timeout after 2 s/);
+  assert.equal(record.agent.timed_out, true);
+  assert.equal(spawnSync('pgrep', ['-f', `sleep ${marker}`]).status, 1, 'the sleeping child is gone');
+  assert.equal(s.readLog('health'), 'health r1\n');
+  assert.equal(s.readLog('lock'), 'lock acquire r1\nlock release r1\n');
+});
+
+test('an experiment runs every repetition with the arms interleaved ABBA', { skip }, async (t) => {
+  const s = await setup(t, { command: ['true'] });
+  writeFileSync(join(s.root, 'treatment.arm.json'), JSON.stringify({ ...s.arm, id: 'treatment', command: ['true'] }));
+  const experiment = {
+    schema_version: 1,
+    id: 'E-toy',
+    hypothesis: 'the treatment is no worse',
+    control_manifest: 'control.arm.json',
+    treatment_manifest: 'treatment.arm.json',
+    task_set: ['toy-01'],
+    repetitions: 3,
+    cache_mode: 'cold',
+    primary_metrics: ['M04'],
+    applicable_gates: ['G-H1'],
+    cohort: 'local',
+    requirement_ids: ['MET-PRO-04'],
+  };
+  const experimentFile = join(s.root, 'experiment.json');
+  writeFileSync(experimentFile, JSON.stringify(experiment));
+  const run = await agentkit('run', 'experiment', '--config', s.configFile, '--experiment', experimentFile, '--tasks-dir', join(s.root, 'tasks'));
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const order = run.stdout.split('\n').filter((l) => l.startsWith('run ')).map((l) => l.split(':')[0]);
+  assert.deepEqual(order, [
+    'run E-toy-toy-01-control-r1', 'run E-toy-toy-01-treatment-r1',
+    'run E-toy-toy-01-treatment-r2', 'run E-toy-toy-01-control-r2',
+    'run E-toy-toy-01-control-r3', 'run E-toy-toy-01-treatment-r3',
+  ]);
+  const record = s.runner('E-toy-toy-01-treatment-r2');
+  assert.equal(record.experiment_id, 'E-toy');
+  assert.equal(record.repetition, 2);
+  assert.equal(record.cohort, 'local');
+  assert.equal(s.readLog('cold').split('\n').filter(Boolean).length, 6, 'every cold run restarts the service');
+});
+
+test('canary: a planted solution outside the clone is unreachable, and a leak marks the run invalid', { skip }, async (t) => {
+  const s = await setup(t);
+  const run = await agentkit('run', 'canary', '--config', s.configFile);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /^PASS canary reach: planted solution unreachable/m);
+  assert.match(run.stdout, /^PASS canary detector: a leaked solution marks the run invalid$/m);
+  assert.match(run.stdout, /^canary: PASS$/m);
+});
+
+test('canary fails closed when the policy exposes the planted solution', { skip }, async (t) => {
+  const leaky = await setup(t, { policy: { deny: ['/nonexistent-agentkit-deny'] } });
+  const policy = JSON.parse(readFileSync(join(leaky.root, 'policy.json'), 'utf8'));
+  policy.toolchain.push(tmpdir());
+  writeFileSync(join(leaky.root, 'policy.json'), JSON.stringify(policy));
+  const run = await agentkit('run', 'canary', '--config', leaky.configFile);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /^FAIL canary reach: /m);
+  assert.match(run.stdout, /^canary: FAIL$/m);
+});

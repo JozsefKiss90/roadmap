@@ -2,14 +2,15 @@
 
 Ticket: T-MET-3
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 03, 04
 Also blocked by: AI ticket 19
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.1, §6.3 (MET-PRO, MET-CON)
 Requirements: MET-PRO-01, MET-PRO-02, MET-PRO-04…07, MET-PRO-11, MET-CON-01…03, MET-CON-06, MET-CON-07, TOK-SEC-02, TOK-SEC-07, MET-ACC-02, TOK-NFR-03
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 05–07, 2026-12-12)
+Result: `agentkit run task|experiment|canary` implemented; 7 runner tests pass with real Bubblewrap and a stub model endpoint. `agentkit run canary` passes on this workstation's isolation policy (2026-12-12). The GPU lock is the configured `gpu_lock.acquire`/`release` commands: AI ticket 19's `gpu-lock.sh` is not built yet, so the consumer config binds its CLI when it ships.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -76,3 +77,12 @@ Test output only; canary output format is defined for PF.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+### Implementation notes (2026-12-12)
+
+- AI-19 is still open, so the runner calls the GPU lock through configured `acquire` and `release` argument lists (with `${RUN_ID}`). Tests use stubs. When AI-19 ships, its CLI goes into the consumer's runner config; nothing in agentkit changes.
+- Outside the listed scope: `agentkit/src/cli.ts` (the `run` dispatch), `agentkit/README.md` (as the definition of done asks), and moves of shared code out of `isolate-selftest.ts` into `clone.ts`, `evidence.ts` and `sandbox.ts`, all inside `agentkit/src/run/`. The runner config and arm manifest schemas live in `src/run/`, not `schema/`, which is outside this ticket's scope.
+- The runner writes `raw/runner.json` (pins it knows, M04, M24, outcome) and `raw/base-manifest.json`; `run.json` is assembled by the collectors (T-MET-2). Sampling is recorded as declared by the arm; confirmation from the request log is a collector's job.
+- A planted canary token goes beside every run's clone, not only in `run canary`: a token found in the workspace or home afterwards makes that run invalid.

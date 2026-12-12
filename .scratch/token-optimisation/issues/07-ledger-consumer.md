@@ -2,14 +2,15 @@
 
 Ticket: T-TOK-LEDGER
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 02
 Also blocked by: AI ticket 11
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec.md §6 (TOK-ARC-05); AI SPEC INF-11
 Requirements: TOK-ARC-05, INF-11, TOK-ARC-03
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 05–07, 2026-12-12)
+Result: `agentkit/src/collect/ledger.ts`, `agentkit ledger path|read`, `TO/config.json` and the `/ledger` command's configured path are in place; 6 contract tests pass against a fixture written from INF-10 (2026-12-12). Still open: AI ticket 11's consumer check, which needs the real `--json` output.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -69,3 +70,11 @@ Test output only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+### Implementation notes (2026-12-12)
+
+- AI-11 is still open, so the contract fixture `agentkit/test/collect/fixtures/ledger-v1.jsonl` is written from the INF-10 field list, not recorded. The reader accepts JSON lines or a JSON array, because INF-10 says "one object per request" without fixing the framing. Replace the fixture with a recorded output when AI-11 ships, then close this ticket.
+- Resolution order: `TOKEN_LEDGER`, then `ledger.command` in the config (`TO/config.json` for `/ledger`, or `TOKEN_LEDGER_CONFIG`). `${HOME}` at the start of the value is expanded.
+- Outside the listed scope: `agentkit/src/cli.ts` (the `ledger` dispatch) and the agentkit READMEs.

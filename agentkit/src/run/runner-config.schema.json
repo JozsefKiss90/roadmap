@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/src/run/runner-config.schema.json",
+  "title": "Runner configuration",
+  "description": "A consumer's machine-specific runner settings (T-MET-3). Relative paths are relative to this file. Hook commands are argument lists run on the host; ${RUN_ID} in any argument is replaced with the run id.",
+  "type": "object",
+  "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "description": { "type": "string" },
+    "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
+    "repos": {
+      "description": "Task repo name (a task's `repo`) to the local repository it is archived from.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "runs_dir": { "description": "Where run folders are made, one per run id.", "type": "string", "minLength": 1 },
+    "gpu_lock": {
+      "description": "INF-38: taken before every measured run and released after it. A non-zero exit from acquire refuses the run.",
+      "type": "object",
+      "required": ["acquire", "release"],
+      "additionalProperties": false,
+      "properties": { "acquire": { "$ref": "#/$defs/command" }, "release": { "$ref": "#/$defs/command" } }
+    },
+    "health": {
+      "description": "TOK-SEC-07: the model service health check, run after every measured run. A non-zero exit makes the run an infrastructure failure.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "cold_reset": {
+      "description": "MET-PRO-05: empties the host prompt cache (restarts the model service) before each measured cold run. Required for cold runs.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "indexers": {
+      "description": "MET-CON-02: index builders run in the sandbox inside the fresh clone before the agent. Their outputs (globs) are not the agent's changes.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command", "outputs"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "command": { "$ref": "#/$defs/command" },
+          "outputs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "timeout_seconds": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "fixture_markers": {
+      "description": "MET-CON-06: identifying substrings of the held-out fixtures. Any in the prompt, Context Pack or profile invalidates the run.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "forbidden_profile_terms": {
+      "description": "MET-CON-03: words that may not appear in an arm's profile, in any case, such as a session-memory plugin's name.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "min_free_ram_bytes": { "description": "TOK-NFR-03: the run is refused below this much available RAM.", "type": "integer", "minimum": 0 },
+    "gpu_device_index": { "description": "Recorded in the host snapshot.", "type": ["integer", "null"], "minimum": 0 }
+  },
+  "$defs": {
+    "command": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

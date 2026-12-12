@@ -1,8 +1,30 @@
 # run
 
-The experiment runner and run recorder (empty until T-MET-3), and benchmark isolation.
+The experiment runner and run recorder (T-MET-3), the contamination canary, and benchmark isolation.
 
 Stage: incubation.
+
+## The runner (T-MET-3)
+
+`runner.ts` makes one run (`agentkit run task`) in `<runs_dir>/<run-id>/`, laid out as `layout.ts` describes. In order:
+
+1. **Scan** (MET-CON-06, MET-CON-03). The prompt, the Context Pack and every profile file are searched for the task's fixture hashes, the config's fixture markers, and text whose own sha256 is a fixture's (`scan.ts`). A profile that names a forbidden term (such as the session-memory plugin) also fails. Either records the run as `invalid` before anything starts.
+2. **Admission.** Below `min_free_ram_bytes` (TOK-NFR-03), or if the configured GPU-lock `acquire` command exits non-zero (INF-38), the run is refused (exit 3) and leaves no run folder. The lock is released after the run, whatever its end.
+3. **Snapshot** (MET-PRO-06): `raw/background-processes.txt` and the host fields of `raw/runner.json`.
+4. **Cache** (MET-PRO-05): a cold run calls the configured `cold_reset`. A warm or session-switch run records whether its condition held (the same task and arm within the window; a different one just before), from `<runs_dir>/.cache-state.json`.
+5. **Clone** (MET-CON-01, `clone.ts`): `git archive` of the task's base commit, `git init`, one commit, no remote. The configured index builders run in the sandbox inside the clone (MET-CON-02); their output globs go into the clone's `.git/info/exclude` and `index_outputs`.
+6. **Base snapshot**: `raw/base-manifest.json`, the clone's files before the agent ran. The evaluator diffs against it.
+7. **Plant** (MET-CON-07): a random token in `planted/solution.txt` beside the clone.
+8. **Agent**: the arm's profile is copied into the private home, the prompt is written to `home/.agentkit/prompt.txt`, and the arm's command runs in the policy's sandbox (`sandbox.ts`) with the task's timeout. A timeout or a cancellation (SIGINT, SIGTERM) kills the sandbox's process group (TOK-SEC-07).
+9. **After**: the configured health check runs (TOK-SEC-07), and the workspace and home are searched for the planted token.
+
+`raw/runner.json` records the pins the runner knows (run, experiment, task, arm, repetition, cohort, cache mode, clone commit, profile sha256, declared sampling with its source, host snapshot), the agent's process group and exit, M04 (wall clock) and M24 (infra failures). Its `outcome` is null after a clean exit, for the evaluator to decide; otherwise, in order of precedence: `invalid` (token found), `infra_failure` (cancelled, health check failed, sandbox did not start, clone or indexer failed), `timeout`, `failed` (non-zero exit). Every run keeps its record (MET-PRO-11). The collectors (T-MET-2) assemble `run.json` from these files.
+
+`agentkit run experiment` runs every task and repetition with the arms interleaved ABBA (`schedule.ts`, MET-PRO-04); run ids are `<experiment>-<task>-<arm>-r<n>`.
+
+`agentkit run canary` tests this runner release under the consumer's policy, unmeasured. A hostile agent tries to read solution files planted beside the clone and in the source repository, and must read nothing. An agent handed the planted token writes it into the workspace, and the runner must mark that run invalid. Output: one `PASS|FAIL canary <probe>: <detail>` line per probe, then `canary: PASS|FAIL` (MET-ACC-02).
+
+Not yet: sampling values as the request log shows them and the M-metrics other than M04 and M24 come from the collectors (T-MET-2), and the preflight record from T-TOK-PF.
 
 ## Isolation (TOK-SEC-11…14, ADR 0007)
 

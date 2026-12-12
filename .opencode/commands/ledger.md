@@ -4,6 +4,6 @@ description: Record local-model token use for this session in the ledger (usage 
 
 Token ledger rows just recorded:
 
-!`~/AI/tools/token-ledger.py --since "$2" --label "$1" | tail -12 && ~/AI/tools/token-ledger.py --summary --label "$1"`
+!`L=$(node --experimental-strip-types --disable-warning=ExperimentalWarning agentkit/src/cli.ts ledger path --config "${TOKEN_LEDGER_CONFIG:-TO/config.json}") && "$L" --since "$2" --label "$1" | tail -12 && "$L" --summary --label "$1"`
 
 Copy the summary line into the current ticket's `## Comments`, under a "Token use" heading. Do nothing else.

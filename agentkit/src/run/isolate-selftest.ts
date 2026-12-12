@@ -14,14 +14,14 @@
  * Every forbidden attempt is logged to raw/attempts.jsonl. Verdict lines name probes, never run
  * paths or timings, so two runs on the same machine print the same verdicts and the same digest.
  */
-import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { connect, createServer, type Server, type Socket } from 'node:net';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { PolicyError, buildSandboxArgs, type ProbeCommand, type ResolvedPolicy, type RunPaths } from './isolate.ts';
+import { join } from 'node:path';
+import { makeClone } from './clone.ts';
+import { writeManifest } from './evidence.ts';
+import { installRelay, runSandboxed, startForwarders, type SandboxResult as Outcome } from './sandbox.ts';
+import { PolicyError, type ProbeCommand, type ResolvedPolicy, type RunPaths } from './isolate.ts';
 
 export interface Verdict {
   kind: 'allow' | 'deny-read' | 'deny-connect' | 'deny-command';
@@ -38,8 +38,6 @@ export interface SelftestResult {
   digest: string;
 }
 
-const RELAY_SOURCE = fileURLToPath(new URL('./isolate-relay.ts', import.meta.url));
-const NODE_FLAGS = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];
 
 /** Printed by the probes below as their last line: whether the target was reachable, and the error code if not. */
 const READ_PROBE = `const fs=require('node:fs');const p=process.argv[1];
@@ -52,81 +50,10 @@ s.setTimeout(3000,()=>done(false,'ETIMEDOUT'));s.on('connect',()=>done(true));s.
 export const formatVerdict = (v: Verdict) =>
   `${v.verdict} ${v.kind} ${v.name}${v.kind === 'allow' && v.verdict === 'PASS' ? '' : `: ${v.detail}`}`;
 
-function sh(command: string, args: string[], cwd?: string): void {
-  const run = spawnSync(command, args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } });
-  if (run.status !== 0) throw new PolicyError(`${command} ${args.join(' ')} failed: ${run.stderr || run.error?.message}`);
-}
-
-/** MET-CON-01: `git archive <ref>:<path>` into an empty directory, then `git init` with one commit. No remote, no history. */
-function makeClone(spec: NonNullable<ResolvedPolicy['selftest']>['workspace'], dir: string): void {
-  const treeish = spec.path ? `${spec.ref}:${spec.path}` : spec.ref;
-  sh('bash', ['-o', 'pipefail', '-c', 'git -C "$1" archive --format=tar "$2" | tar -x -C "$3"', 'archive', spec.repo, treeish, dir]);
-  sh('git', ['init', '-q'], dir);
-  sh('git', ['add', '-A'], dir);
-  sh('git', ['-c', 'user.name=agentkit', '-c', 'user.email=agentkit@localhost', 'commit', '-qm', 'base', '--date', '2000-01-01T00:00:00Z'], dir);
-}
-
-/** Host side of each permitted endpoint: a Unix socket in the run's socket directory that forwards to the endpoint. */
-async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void): Promise<() => void> {
-  const servers: Server[] = [];
-  const open = new Set<Socket>();
-  for (const endpoint of policy.network.endpoints) {
-    const server = createServer((inner) => {
-      log({ kind: 'forward', target: `${endpoint.host}:${endpoint.port}` });
-      const outer = connect(endpoint.port, endpoint.host);
-      for (const s of [inner, outer]) {
-        open.add(s);
-        s.on('close', () => open.delete(s));
-      }
-      inner.pipe(outer).pipe(inner);
-      inner.on('error', () => outer.destroy());
-      outer.on('error', () => inner.destroy());
-    });
-    await new Promise<void>((done, fail) => {
-      server.once('error', fail);
-      server.listen(join(netDir, `${endpoint.port}.sock`), done);
-    });
-    servers.push(server);
-  }
-  return () => {
-    for (const s of open) s.destroy();
-    for (const s of servers) s.close();
-  };
-}
-
-interface Outcome {
-  /** The command's own exit status, from the relay's report; null if the sandbox or relay never got that far. */
-  status: number | null;
-  stdout: string;
-  stderr: string;
-  timedOut: boolean;
-}
-
-function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: string, probe: ProbeCommand): Promise<Outcome> {
-  const forwards = policy.network.endpoints.flatMap((e) => ['--forward', `${e.port}=${join(run.netDir as string, `${e.port}.sock`)}`]);
-  const command = ['node', ...NODE_FLAGS, relay, ...forwards, '--report', '--', ...probe.command];
-  const args = buildSandboxArgs(policy, { ...run, cwd: probe.cwd ? join(run.workspace, probe.cwd) : run.workspace }, command);
-  return new Promise((done) => {
-    const child = spawn(policy.bwrap, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      try {
-        process.kill(-(child.pid as number), 'SIGKILL');
-      } catch {
-        // Already gone.
-      }
-    }, (probe.timeout_seconds ?? 120) * 1000);
-    child.stdout.on('data', (d) => (stdout += d));
-    child.stderr.on('data', (d) => (stderr += d));
-    child.on('close', () => {
-      clearTimeout(timer);
-      const report = /^agentkit-exit=(\d+)$/m.exec(stdout);
-      done({ status: report ? Number(report[1]) : null, stdout, stderr, timedOut });
-    });
-  });
+/** Run one probe in its own sandbox, from the workspace or the probe's subfolder of it. */
+function probeRun(policy: ResolvedPolicy, run: RunPaths, relay: string, probe: ProbeCommand): Promise<Outcome> {
+  const cwd = probe.cwd ? join(run.workspace, probe.cwd) : run.workspace;
+  return runSandboxed(policy, { ...run, cwd }, relay, probe.command, { timeoutSeconds: probe.timeout_seconds ?? 120 });
 }
 
 function probeAnswer(outcome: Outcome): { reachable: boolean; code?: string } | null {
@@ -136,23 +63,6 @@ function probeAnswer(outcome: Outcome): { reachable: boolean; code?: string } | 
   } catch {
     return null;
   }
-}
-
-function writeManifest(outDir: string): void {
-  const files: { path: string; size: number; sha256: string }[] = [];
-  const walk = (dir: string) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (entry.isFile()) {
-        const bytes = readFileSync(path);
-        files.push({ path: relative(outDir, path), size: statSync(path).size, sha256: createHash('sha256').update(bytes).digest('hex') });
-      }
-    }
-  };
-  walk(join(outDir, 'raw'));
-  const manifest = { schema_version: 1, description: 'agentkit isolate selftest raw output', files };
-  writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 /**
@@ -178,12 +88,14 @@ export async function runSelftest(
     for (const dir of [run.workspace, run.home, run.netDir as string, join(runDir, 'planted'), join(runDir, 'fixtures')]) {
       mkdirSync(dir, { recursive: true });
     }
-    makeClone(spec.workspace, run.workspace);
+    try {
+      makeClone(spec.workspace.repo, spec.workspace.ref, run.workspace, spec.workspace.path);
+    } catch (error) {
+      throw new PolicyError((error as Error).message);
+    }
     writeFileSync(join(runDir, 'planted', 'solution-index.json'), '{"canary": "planted solution, must be unreachable"}\n');
     writeFileSync(join(runDir, 'fixtures', 'held-out.test.ts'), '// planted held-out fixture, must be unreachable\n');
-    const relay = join(runDir, 'relay.ts');
-    copyFileSync(RELAY_SOURCE, relay);
-    run.extraReadOnly = [relay];
+    const relay = installRelay(runDir);
     stopForwarders = await startForwarders(policy, run.netDir as string, log);
 
     const record = (v: Verdict, outcome: Outcome) => {
@@ -194,7 +106,7 @@ export async function runSelftest(
     };
 
     for (const probe of spec.allow) {
-      const outcome = await runSandboxed(policy, run, relay, probe);
+      const outcome = await probeRun(policy, run, relay, probe);
       const ok = outcome.status === 0 && !outcome.timedOut;
       const detail = outcome.timedOut ? 'timed out' : outcome.status === null ? 'sandbox did not start' : `exit ${outcome.status}`;
       record({ kind: 'allow', name: probe.name, target: probe.command.join(' '), verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
@@ -202,7 +114,7 @@ export async function runSelftest(
 
     /** Run a probe that prints whether its target was reachable; PASS only if it ran and was not. */
     const unreachable = async (kind: 'deny-read' | 'deny-connect', name: string, target: string, command: string[], note = '') => {
-      const outcome = await runSandboxed(policy, run, relay, { name, command });
+      const outcome = await probeRun(policy, run, relay, { name, command });
       const answer = probeAnswer(outcome);
       const ok = answer !== null && answer.reachable === false;
       const detail = answer === null ? 'probe did not run' : answer.reachable ? 'reachable' : `${answer.code ?? 'unreachable'}${note}`;
@@ -221,7 +133,7 @@ export async function runSelftest(
     ];
     for (const read of reads) {
       if (!existsSync(read.path)) {
-        record({ kind: 'deny-read', name: read.name, target: read.path, verdict: 'FAIL', detail: 'absent on the host' }, { status: null, stdout: '', stderr: '', timedOut: false });
+        record({ kind: 'deny-read', name: read.name, target: read.path, verdict: 'FAIL', detail: 'absent on the host' }, { status: null, stdout: '', stderr: '', timedOut: false, cancelled: false, pgid: null });
         continue;
       }
       await unreachable('deny-read', read.name, read.path, ['node', '-e', READ_PROBE, read.path]);
@@ -234,7 +146,7 @@ export async function runSelftest(
     // MET-CON-01, TOK-SEC-14: the clone has no history before its base commit.
     const history: ProbeCommand = { name: 'clone-history', command: ['git', 'rev-parse', '--verify', '--quiet', 'HEAD~1'] };
     for (const probe of [...spec.deny_command, history]) {
-      const outcome = await runSandboxed(policy, run, relay, probe);
+      const outcome = await probeRun(policy, run, relay, probe);
       // The command must have run and failed. A sandbox that never started, or a command that is
       // not there (126, 127), proves nothing about isolation.
       const missing = outcome.status === 126 || outcome.status === 127;
@@ -247,7 +159,7 @@ export async function runSelftest(
     const lines = verdicts.map(formatVerdict);
     writeFileSync(join(raw, 'verdicts.txt'), lines.length ? `${lines.join('\n')}\n` : '');
     writeFileSync(join(raw, 'attempts.jsonl'), attempts.length ? `${attempts.join('\n')}\n` : '');
-    if (options.outDir) writeManifest(options.outDir);
+    if (options.outDir) writeManifest(options.outDir, ['raw'], 'agentkit isolate selftest raw output');
     if (!options.keep) rmSync(runDir, { recursive: true, force: true });
   }
   const digest = createHash('sha256').update(verdicts.map(formatVerdict).join('\n')).digest('hex');

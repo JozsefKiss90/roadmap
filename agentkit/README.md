@@ -6,8 +6,9 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 
 | Component | Directory | Stage |
 |---|---|---|
-| collect | `src/collect/` | incubation (empty) |
-| run | `src/run/` | incubation (isolation only; runner to come) |
+| collect | `src/collect/` | incubation (ledger reader only) |
+| run | `src/run/` | incubation (runner, canary and isolation) |
+| eval | `src/eval/` | incubation |
 | preflight | `src/preflight/` | incubation (empty) |
 | context | `src/context/` | incubation (empty) |
 | verify | `src/verify/` | incubation (empty) |
@@ -24,6 +25,31 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 - **TypeScript on the repository's Node, nothing else.** Node runs the `.ts` files directly by stripping types, so the code uses only erasable syntax (no enums, no namespaces, no parameter properties). There is no build step and no runtime dependency. A new dependency needs a TOK-SEC-05 admission and the owner's approval first.
 - **No standing process.** No daemon, scheduler or service (TOK-ARC-04). Every command runs and exits.
 - **The boundary.** Nothing here imports the repository's working notes or any consumer's code, names an absolute home path, or holds a consumer- or workstation-specific constant (TOK-ARC-01, TOK-NFR-05). Consumer knowledge comes in as data, at run time.
+
+## The runner and the evaluator
+
+One run is one attempt at one task under one arm (MET-PRO-01). `agentkit run` makes it; `agentkit eval` judges it after the agent has exited. Details: `src/run/README.md` and `src/eval/README.md`.
+
+```
+agentkit run task --config <runner.json> --task <task.json> --arm <arm.json> [--run-id <id>] [--cache-mode cold|warm|session_switch] [--unmeasured] ...
+agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir>
+agentkit run canary --config <runner.json> [--keep]
+agentkit eval --task <task.json> --run <run-dir> [--fixtures-repo <repo> --fixtures-ref <ref>] [--check <name>=<command>]... [--review-packet <command>]
+agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [--fixtures-repo <repo> --fixtures-ref <ref>]
+```
+
+Everything machine-specific is the consumer's data: the runner config (`src/run/runner-config.schema.json`) names the isolation policy, the task repositories, the run folder, the GPU-lock, health-check and cache-reset commands, the index builders, the fixture markers and the forbidden profile terms. An arm manifest (`src/run/arm.schema.json`) names the agent command, its profile directory and its pinned sampling values; an experiment's `control_manifest` and `treatment_manifest` are arm manifests.
+
+Exit status of `run task`: 0 the agent exited cleanly (evaluate next), 1 the run ended any other way (its status is in `raw/runner.json`), 2 unusable input, 3 refused before anything started (GPU lock held, RAM short). `run canary` prints one `PASS|FAIL canary <probe>: <detail>` line per probe and `canary: PASS|FAIL`; exit 0 only if every probe passes.
+
+## The token-ledger reader
+
+```
+agentkit ledger path [--config <config.json>]
+agentkit ledger read [--config <config.json>] [-- <ledger arguments>...]
+```
+
+The ledger belongs to the inference repository and is reached only through a configured path (TOK-ARC-03, TOK-ARC-05): `TOKEN_LEDGER`, else `ledger.command` in the config file (`${HOME}` at its start is expanded). `read` runs it with `--json`, checks every row against the format-1 contract (INF-10: `ledger_format`, `time`, `service`, `prompt_total`, `evaluated`, `reused`, `prefill_s`, `generated`, `decode_tps`, `decode_s`; `session`, `draft_n` and `draft_accepted` optional), and prints the rows with the commit of the repository the ledger lives in (INF-11). An unknown major `ledger_format`, a missing field or a ledger outside git fails closed (exit 1). The roadmap's `/ledger` command resolves its path the same way, from `TO/config.json`.
 
 ## The boundary lint
 

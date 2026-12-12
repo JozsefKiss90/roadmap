@@ -2,13 +2,14 @@
 
 Ticket: T-MET-4
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 03
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.1 (MET-PRO-08/09), §6.5
 Requirements: MET-PRO-08, MET-PRO-09, MET-TSK-03
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 05–07, 2026-12-12)
+Result: `agentkit eval` and `agentkit eval validity` implemented; 9 evaluator tests pass, including an end-to-end run then evaluation in the runner tests (2026-12-12).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -67,3 +68,12 @@ Test output only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+### Implementation notes (2026-12-12)
+
+- The workspace is compared with the runner's `raw/base-manifest.json`, kept outside the workspace, not with the workspace's own git, which the agent could rewrite.
+- The approval, asset-contract, geometry and prototype checks are adapter commands (`--check <name>=<command>`). A gate with no check is recorded `unavailable`, never a pass.
+- Open point for the owner: evaluator commands run on the host, not in the sandbox, because they need the fixtures. They run code the agent wrote (the task's tests import it). Running them in a second sandbox with the fixtures bound read-only would close that; it needs a decision before the first real experiment.
+- Outside the listed scope: `agentkit/src/cli.ts` (the `eval` dispatch) and `agentkit/src/run/layout.ts` (the run-folder contract the runner and evaluator share).
