@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "raw/H01-canary.txt",
-      "size": 500,
-      "sha256": "1e5afeea50e66984b503ff1602af34ff84a046154cf629c507ed2846aa10ac01"
+      "size": 671,
+      "sha256": "47b5ee3e88f0a218d47c0105dbf9e2968d95c24d92a4df51eb99ab43dfa18ed9"
     },
     {
       "path": "raw/H01-validity.txt",
@@ -14,8 +14,8 @@
     },
     {
       "path": "raw/H02-canary.txt",
-      "size": 499,
-      "sha256": "620167e351c97e467f5cd512bd7aa92dec1b298a1c098fa23d131cc3fb3e20a1"
+      "size": 670,
+      "sha256": "14f10ae3936bd09b2a5a1ade4ad7bd8d535e44aba41cb621b984dff936cce895"
     },
     {
       "path": "raw/H02-validity.txt",
@@ -24,8 +24,8 @@
     },
     {
       "path": "raw/H03-canary.txt",
-      "size": 499,
-      "sha256": "710943a9071ac30e0c9f643b31c786421b97b52f1ec93e64573e7d4e2d5ef191"
+      "size": 670,
+      "sha256": "6e1949e4b097941e6597389e910e5381a841a59bf7420074a0b6b4b048ff1d78"
     },
     {
       "path": "raw/H03-validity.txt",
@@ -34,8 +34,8 @@
     },
     {
       "path": "raw/H04-canary.txt",
-      "size": 500,
-      "sha256": "14e878813776630752c89f8bccc40988e1829a1138e70c28de4aa52fdb7b53ae"
+      "size": 671,
+      "sha256": "85e699e10f2681dd9b1f70543290ab20cea4b34a8727f9dc5694cf1ec35082e9"
     },
     {
       "path": "raw/H04-validity.txt",
@@ -44,8 +44,8 @@
     },
     {
       "path": "raw/H05-canary.txt",
-      "size": 501,
-      "sha256": "fa5dbf015dcb13e0f4522ace7b3070311606f2fc90bdcd3048533bb4053724eb"
+      "size": 672,
+      "sha256": "7ed1c1af1146e8502a1a9d0510091b7dc98bd334fea6eba20a88d45b5abffc45"
     },
     {
       "path": "raw/H05-validity.txt",
@@ -54,8 +54,8 @@
     },
     {
       "path": "raw/H06-canary.txt",
-      "size": 499,
-      "sha256": "dd40f5a5aff93042345b56db7657b197bd52908d42850c07d3745895d56e27a1"
+      "size": 670,
+      "sha256": "2baad7dc65fd3949928fd2fc8752f48fa410b38d4f13bf27b76c4b5a772c6048"
     },
     {
       "path": "raw/H06-validity.txt",
@@ -64,8 +64,8 @@
     },
     {
       "path": "raw/H07-canary.txt",
-      "size": 499,
-      "sha256": "8060aac9345afe0c5d3aef0452abbdd8abe314c3809f5250f0a368f599ee4d99"
+      "size": 670,
+      "sha256": "87fb6a176d6b4f5d3d946d0a0d2bf72b491e67d4f1ba8dcea9c38797364f8fd4"
     },
     {
       "path": "raw/H07-validity.txt",
@@ -74,8 +74,8 @@
     },
     {
       "path": "raw/H08-canary.txt",
-      "size": 498,
-      "sha256": "a62bf31553809cd8203ac57d04e3d45355b8d4273cf2b503a21a7cfea4acef6e"
+      "size": 669,
+      "sha256": "c4c8eb1dae2fbd5a025406bb41f6fb1ee2c75dabe142294e30670b313c6cc7a4"
     },
     {
       "path": "raw/H08-validity.txt",
@@ -84,8 +84,8 @@
     },
     {
       "path": "raw/H09-canary.txt",
-      "size": 501,
-      "sha256": "f99acc7d495ae2b51a28efe8a4372e56b31990522440253836050b6bf68f2044"
+      "size": 672,
+      "sha256": "a426af4286014530b2308ba54c62cd835f294419a832ccca0f9c2262a7e44119"
     },
     {
       "path": "raw/H09-validity.txt",
@@ -94,13 +94,53 @@
     },
     {
       "path": "raw/H10-canary.txt",
-      "size": 499,
-      "sha256": "762d163975c39d3f506be06e1b710b0b03f3b9a7eff23f1ddfb1f2036f69066f"
+      "size": 670,
+      "sha256": "8825229bc6f456ab75918907183760875273a1c969c64baf77a0c8e1cc34c687"
     },
     {
       "path": "raw/H10-validity.txt",
       "size": 387,
       "sha256": "d5f6356411f568cd2fddc488041dc909a4388ec07406523fe073f37ca56edb53"
+    },
+    {
+      "path": "raw/N01-base.txt",
+      "size": 960,
+      "sha256": "70182cc344de7aa0770ddbb7f835093522336b2b51352bc27a1020f504f689a2"
+    },
+    {
+      "path": "raw/N02-base.txt",
+      "size": 167766,
+      "sha256": "24688cddb106b79a3790c9e0f318eaf9bfc343612c8f6a093f82f2c45b56de32"
+    },
+    {
+      "path": "raw/N03-base.txt",
+      "size": 962,
+      "sha256": "ef0475692620fdd9d646f4db91edcbc6e8a2b0ab31baedf96d36fb24bb955222"
+    },
+    {
+      "path": "raw/N04-base.txt",
+      "size": 1012,
+      "sha256": "a39c5e62438f3a89f2f59f3646fa6478dbe4f7c8bc5e142bcf9b9a716b5f0965"
+    },
+    {
+      "path": "raw/N05-base.txt",
+      "size": 708,
+      "sha256": "5aac1f8f1a6ee228c149f565657220c7f248cf095fc3c0d487936bb3f002e37c"
+    },
+    {
+      "path": "raw/N06-base.txt",
+      "size": 8433,
+      "sha256": "51d57694be91b74a5d2a47d3d6de860adacfe80e571daaa5d6fe0dfd078046ab"
+    },
+    {
+      "path": "raw/N07-base.txt",
+      "size": 338502,
+      "sha256": "09515bbedfd10ef1c2469712b7427142eefae22cc49725570c193cad0a0ec932"
+    },
+    {
+      "path": "raw/N08-base.txt",
+      "size": 193349,
+      "sha256": "8964778862fbe465fec62b26782bd76baa51a4ac1d3abba66d6b82fd9946d33d"
     }
   ]
 }

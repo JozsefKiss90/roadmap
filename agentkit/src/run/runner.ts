@@ -27,7 +27,7 @@ import { PolicyError, loadPolicy, type ResolvedPolicy, type RunPaths } from './i
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './layout.ts';
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
-import { stripViolations } from './strip.ts';
+import { stripRefs, stripViolations } from './strip.ts';
 import { startSampler } from '../collect/sampler.ts';
 import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
@@ -325,9 +325,9 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     // JQS-07: nothing the strip globs name may be in the clone unless it is exactly as at the base.
     if (config.strip) {
       try {
-        const refs = [...(task.reference_commit ? [task.reference_commit] : []), 'HEAD'];
+        const refs = stripRefs(repo, task.reference_commit);
         const strip = stripViolations(repo, task.base_commit, refs, layout.workspace, config.strip.globs);
-        record.strip = { globs: config.strip.globs, checked: strip.checked.sort(), violations: strip.violations };
+        record.strip = { globs: config.strip.globs, refs, checked: strip.checked.sort(), violations: strip.violations };
         if (strip.violations.length > 0) {
           return invalid(`strip: the clone holds ${strip.violations.length} file(s) written after the base: ${strip.violations.map((v) => v.path).join(', ')}`);
         }

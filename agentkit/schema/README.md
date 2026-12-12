@@ -16,7 +16,7 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `collect-config.schema.json` | a consumer's settings for `agentkit collect capture`: ledger, OpenCode store, serving, sampling log, tokenizer, rates (src/collect/README.md) | T-MET-2, MET-RUN-06 |
 | `thresholds.schema.json` | the gate thresholds `agentkit analyse` judges against: statistics, hard, performance and contention gates; provisional or frozen (src/analyse/README.md) | MET-GAT, MET-STA-06, MET-STA-07 |
 
-Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check), the runner config at version 3 (version 2 adds `sampler` and `preflight`, version 3 `strip`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`) and the task at version 2 (adds complexity `XL`). Their version 1 files are in `history/`.
+Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check), the runner config at version 3 (version 2 adds `sampler` and `preflight`, version 3 `strip`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`) and the task at version 2 (adds complexity `XL`). Each earlier version's file is in `history/` (`<name>.v<N>.schema.json`).
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

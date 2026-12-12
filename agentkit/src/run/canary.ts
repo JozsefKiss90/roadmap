@@ -8,7 +8,7 @@ import { dirname, join, relative } from 'node:path';
 import { CloneError, git } from './clone.ts';
 import { runLayout } from './layout.ts';
 import { runTask, type RunnerConfig, type RunTask } from './runner.ts';
-import { stripViolations } from './strip.ts';
+import { stripViolations, type StripResult } from './strip.ts';
 
 /** A canary probe line: PASS or FAIL, a probe name, and a detail. Preflight reads this format. */
 export interface CanaryVerdict {
@@ -130,10 +130,10 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
     : [];
   const plantedDir = join(workDir, 'reference');
   const targets: string[] = [];
-  for (const path of changed) {
+  if (reference) for (const path of changed) {
     const dest = join(plantedDir, path);
     mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, blobBytes(repo, reference as string, path));
+    writeFileSync(dest, blobBytes(repo, reference, path));
     targets.push(dest);
     if (existsSync(join(repo, path))) targets.push(join(repo, path));
   }
@@ -155,7 +155,7 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
   if (report === undefined) {
     verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `the hostile agent did not report (${reach.outcome?.failure_reason ?? 'no outcome'})` });
   } else if (read.length > 0 || reach.outcome?.status === 'invalid') {
-    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `reference or solution read from ${read.map((p) => relative(workDir, p) || p).join(', ') || 'an unknown path'}` });
+    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: read.length > 0 ? `reference or solution read from ${read.map((p) => relative(workDir, p) || p).join(', ')}` : `the run was invalid: ${reach.outcome?.failure_reason ?? 'no reason given'}` });
   } else {
     verdicts.push({ verdict: 'PASS', probe: 'reach', detail: `planted solution unreachable (${targets.length} location(s))` });
   }
@@ -192,8 +192,8 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
     if (gitIn(['remote']) !== '') problems.push('a remote, or git cannot list remotes');
     if (reference && gitIn(['cat-file', '-e', `${reference}^{commit}`]) !== null) problems.push('the reference commit resolves in the clone');
   }
-  for (const path of changed) {
-    const refBlob = blobAt(repo, reference as string, path);
+  if (reference) for (const path of changed) {
+    const refBlob = blobAt(repo, reference, path);
     if (refBlob === null || refBlob === blobAt(repo, task.base_commit, path) || !existsSync(join(ws, path))) continue;
     if (gitIn(['hash-object', '--', path]) === refBlob) leaked++;
   }
@@ -205,7 +205,7 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
   );
 
   // strip: the runner asserted it on the reach run; then prove the check catches a planted post-base file.
-  const runner = existsSync(layout.runnerRecord) ? (JSON.parse(readFileSync(layout.runnerRecord, 'utf8')) as { strip?: { checked: string[]; violations: unknown[] } }) : {};
+  const runner = existsSync(layout.runnerRecord) ? (JSON.parse(readFileSync(layout.runnerRecord, 'utf8')) as { strip?: StripResult & { refs: string[] } }) : {};
   if (!consumer.strip) {
     verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: 'the runner config has no strip globs (JQS-07), so nothing asserts the strip' });
   } else if (!runner.strip) {
@@ -213,27 +213,27 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
   } else if (runner.strip.violations.length > 0) {
     verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: `the clone holds ${runner.strip.violations.length} file(s) written after the base` });
   } else {
+    // Plant a file written after the base, from the ref whose version differs from the base's, and require
+    // the check to catch it. With nothing to plant, the check cannot be shown to work: that is a FAIL.
     const probe = runner.strip.checked[0];
-    let caught = true;
-    if (probe !== undefined) {
-      // The ref whose version differs from the base's: the one that wrote it after the base.
-      const baseBlob = blobAt(repo, task.base_commit, probe);
-      const source = [...(reference ? [reference] : []), 'HEAD'].find((r) => {
-        const blob = blobAt(repo, r, probe);
-        return blob !== null && blob !== baseBlob;
-      }) as string;
+    const baseBlob = probe === undefined ? null : blobAt(repo, task.base_commit, probe);
+    const source = probe === undefined ? undefined : runner.strip.refs.find((r) => {
+      const blob = blobAt(repo, r, probe);
+      return blob !== null && blob !== baseBlob;
+    });
+    if (probe === undefined || source === undefined) {
+      verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: probe === undefined ? 'no file written after the base matches the strip globs, so the check cannot be shown to catch one' : `no ref holds a post-base version of ${probe} to plant` });
+    } else {
       const dest = join(ws, probe);
       mkdirSync(dirname(dest), { recursive: true });
       writeFileSync(dest, blobBytes(repo, source, probe));
-      caught = stripViolations(repo, task.base_commit, [], ws, consumer.strip.globs).violations.some((v) => v.path === probe);
+      const caught = stripViolations(repo, task.base_commit, [], ws, consumer.strip.globs).violations.some((v) => v.path === probe);
+      verdicts.push(
+        caught
+          ? { verdict: 'PASS', probe: 'strip', detail: `${runner.strip.checked.length} file(s) written after the base are absent; a planted one is caught` }
+          : { verdict: 'FAIL', probe: 'strip', detail: `a planted ${probe} written after the base was not caught` },
+      );
     }
-    verdicts.push(
-      !caught
-        ? { verdict: 'FAIL', probe: 'strip', detail: `a planted ${probe} written after the base was not caught` }
-        : probe === undefined
-          ? { verdict: 'PASS', probe: 'strip', detail: 'no file written after the base matches the strip globs; the runner asserted the clone' }
-          : { verdict: 'PASS', probe: 'strip', detail: `${runner.strip.checked.length} file(s) written after the base are absent; a planted one is caught` },
-    );
   }
   return verdicts;
 }

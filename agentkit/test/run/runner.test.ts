@@ -423,7 +423,7 @@ test('with strip globs, the runner asserts the clone holds nothing written after
   const run = await agentkit(...s.runArgs, '--run-id', 'r-strip');
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const record = s.runner('r-strip');
-  assert.deepEqual(record.strip, { globs: ['**/40-report*'], checked: ['issues/40-report.md'], violations: [] });
+  assert.deepEqual(record.strip, { globs: ['**/40-report*'], refs: [git(s.origin, 'rev-parse', 'HEAD')], checked: ['issues/40-report.md'], violations: [] });
   assert.equal(record.outcome, null);
 });
 
@@ -486,6 +486,8 @@ test('a task canary plants large and binary reference files byte for byte', { sk
   const s = await setup(t);
   const big = Buffer.alloc(3 * 1024 * 1024, 0xff);
   writeFileSync(join(s.origin, 'app', 'capture.png'), big);
+  mkdirSync(join(s.origin, 'issues'));
+  writeFileSync(join(s.origin, 'issues', '40-report.md'), '# How it was solved\n');
   git(s.origin, 'add', '-A');
   git(s.origin, 'commit', '-qm', 'reference with a large binary');
   writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'H', reference_commit: git(s.origin, 'rev-parse', 'HEAD') }));
@@ -496,4 +498,23 @@ test('a task canary plants large and binary reference files byte for byte', { sk
   const kept = /^canary: kept (.+)$/m.exec(run.stdout)?.[1] as string;
   t.after(() => rmSync(kept, { recursive: true, force: true }));
   assert.ok(readFileSync(join(kept, 'reference', 'app', 'capture.png')).equals(big), 'the planted copy is the reference blob');
+});
+
+test('a task canary fails closed when nothing written after the base matches the strip globs, so no file can be planted', { skip }, async (t) => {
+  const s = await setup(t);
+  withReference(s, true);
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  writeFileSync(s.configFile, JSON.stringify({ ...config, strip: { globs: ['**/no-such-file*'] } }));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /^FAIL canary strip: no file written after the base matches the strip globs/m);
+});
+
+test('a task canary on a repository the runner config does not name is a usage error', { skip }, async (t) => {
+  const s = await setup(t);
+  withReference(s, true);
+  writeFileSync(s.taskFile, JSON.stringify({ ...JSON.parse(readFileSync(s.taskFile, 'utf8')), repo: 'elsewhere' }));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
+  assert.equal(run.status, 2, run.stdout + run.stderr);
+  assert.match(run.stderr, /^run: .*no repository elsewhere/m);
 });

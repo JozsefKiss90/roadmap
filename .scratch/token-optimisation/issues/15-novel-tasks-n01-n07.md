@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.3 (JQS-02, 04, 05, 09); MET-TSK-02
 Requirements: JQS-02, JQS-04, JQS-05, JQS-09, JQS-ACC-04, MET-TSK-02
 Tasks: N01, N02, N03, N04, N05, N06, N07
 Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
-Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed on the fixtures branch before any implementation, each failing cleanly at its base; N_BASE pinned (`token-optimisation/n-base`). Open: the frozen fixture implementations (N01; N01 + N02) and fixtures for N03–N07, their owner acceptance, and each evaluator passing on them.
+Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed on the fixtures branch before any implementation, each failing at its base for its stated reason (`TO/runs/jqs-validity-2026-12-12/`, N section); N_BASE pinned (`token-optimisation/n-base`). Open: the frozen fixture implementations (N01; N01 + N02) and fixtures for N03–N07, their owner acceptance, and each evaluator passing on them.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -84,3 +84,8 @@ None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the 
   - **N05:** EffectsBudget has no draw-call field. The budget is the v1 baseline's per-tier calls (38 and 32), and a correct section fails the base's low tier (34 > 32). The criterion and prompt are restated.
   - **N06:** the premise is confirmed (low tier 34 against 32 at N_BASE). The budget comes from `baseline.json`, not EffectsBudget.
 - **Still to do:** freeze fixture implementations, made by a human or a non-benchmark session, after the evaluator commit `7c0a1cc`, for N01 (unregistered) and N01 + N02 (registered), and one fixture each for N03–N07. Get the owner's acceptance of each, and run validity, where each N evaluator must pass on its fixture. N03's pre-existing failing rows must be re-recorded at its real base. N03's perf criterion fails closed off the GPU host. The spec's C-10 and §6.3 N07 text should get an erratum, which is outside this ticket's scope.
+- **Outside the ticket's N01–N07 scope:** N08's task file is regenerated because it shares N_BASE and the N01–N03 scopes and criteria. Its evaluator (fixtures `7c0a1cc`) only composes the N01, N02 and N03 evaluators. T-JQS-6 owns N08 and should review both.
+- **Departures from spec-jarvis-suite.md, for an erratum (outside this ticket's scope):**
+  - §6.3 says N05 "passes on base", but by the owner's decision it fails the base's low tier.
+  - §6.3 calls N07 an "open defect", but it is seeded.
+  - §6.3 says "N_BASE = the commit at which T-JQS-3 freezes the N fixtures", but N_BASE is pinned before the fixtures exist, as f02d079 plus the approved briefs. A frozen fixture is a separate commit on top of it, which should become N02's and N03's base.

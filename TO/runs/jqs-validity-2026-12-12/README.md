@@ -1,9 +1,9 @@
 # JQS validity and canary, H01–H10 (T-JQS-2, ticket 14)
 
-Run 2026-12-12 on the host, CPU only (SwiftShader), browser checks serialised behind one lock (DET-G-14). Raw output in `raw/` (gitignored), listed with sha256 in `manifest.json`.
+H tasks (T-JQS-2) and N tasks at their bases (T-JQS-3). Run 2026-12-12 on the host, CPU only (SwiftShader), browser checks serialised behind one lock (DET-G-14). Raw output in `raw/` (gitignored), listed with sha256 in `manifest.json`.
 
-- Validity: `agentkit eval validity --task TO/jarvis/tasks/<id>.json --repo . --fixtures-repo . --fixtures-ref token-optimisation/fixtures` (MET-TSK-03, JQS-ACC-01): the held-out evaluator fails at the base, the protected files match, and every command passes on the reference judged as an agent's result (its tree over a one-commit clone of the base).
-- Canary: `agentkit run canary --config TO/jarvis/runner.canary.json --task TO/jarvis/tasks/<id>.json --fixtures ~/Code/roadmap-fixtures` under the workstation isolation policy (JQS-ACC-03): reach, detector, history and strip (JQS-07).
+- Validity: `agentkit eval validity --task TO/jarvis/tasks/<id>.json --repo . --fixtures-repo . --fixtures-ref token-optimisation/fixtures` (MET-TSK-03, JQS-ACC-01): the held-out evaluator fails at the base, the protected files match, and every command passes on the reference judged as an agent's result (its tree over a one-commit clone of the base) (its acceptance commands only: the scope and protected-file checks a real run adds are not applied, since the references change files outside the task scopes).
+- Canary (rerun after the review fixes of the canary and strip code): `agentkit run canary --config TO/jarvis/runner.canary.json --task TO/jarvis/tasks/<id>.json --fixtures ~/Code/roadmap-fixtures` under the workstation isolation policy (JQS-ACC-03): reach, detector, history and strip (JQS-07).
 - Evaluators: fixtures branch at the H commit 68a038a (`fixtures/H*/`, `fixtures/lib/`), unchanged at the branch's current tip 7c0a1cc1b680fe45299c68a917cf075bfa6411a5.
 
 | Task | Base | Reference | Validity | Canary |
@@ -18,3 +18,18 @@ Run 2026-12-12 on the host, CPU only (SwiftShader), browser checks serialised be
 | H08 | `6872fe3` | `173f636` | VALID | PASS |
 | H09 | `1fc7a49` | `f7a5fcb` | VALID | PASS |
 | H10 | `57cf1d7` | `604ba7b` | VALID | PASS |
+
+## N tasks at their bases (T-JQS-3)
+
+Each N evaluator from the fixtures branch at `7c0a1cc`, run on a fresh one-commit clone of its task's base (`raw/<id>-base.txt`). Validity against a frozen fixture is still open: no fixture exists yet. Every evaluator fails at its base. The criteria that pass are no-regression checks, which a base must pass: N06-AC2/AC3 (unchanged high-tier geometry, no approval change) and N07-AC2 (no other test changes outcome).
+
+| Task | Base | Result |
+|---|---|---|
+| N01 | `4f71b89` | FAIL (0 of 10 criteria) |
+| N02 | `4f71b89` | FAIL (0 of 3 criteria) |
+| N03 | `4f71b89` | FAIL (0 of 4 criteria) |
+| N04 | `4f71b89` | FAIL (0 of 11 criteria) |
+| N05 | `4f71b89` | FAIL (0 of 3 criteria) |
+| N06 | `4f71b89` | FAIL (2 of 3 criteria) |
+| N07 | `5cccb2b` | FAIL (1 of 3 criteria) |
+| N08 | `4f71b89` | FAIL (0 of 17 criteria) |

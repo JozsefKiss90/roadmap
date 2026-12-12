@@ -542,10 +542,13 @@ function build(def, category) {
 
 const check = process.argv.includes('--check');
 let differ = 0;
+const unhashed = [];
 for (const [category, defs] of [['H', H], ['N', N], ['C', C]]) {
   for (const def of defs) {
     const file = join(HERE, `${def.task_id}.json`);
-    const text = `${JSON.stringify(build(def, category), null, 2)}\n`;
+    const task = build(def, category);
+    if (task.evaluator.fixture_refs.length === 0) unhashed.push(def.task_id);
+    const text = `${JSON.stringify(task, null, 2)}\n`;
     if (check) {
       if (!existsSync(file) || readFileSync(file, 'utf8') !== text) {
         console.log(`differs: ${def.task_id}.json`);
@@ -554,6 +557,8 @@ for (const [category, defs] of [['H', H], ['N', N], ['C', C]]) {
     } else writeFileSync(file, text);
   }
 }
+// A task without a committed evaluator carries no fixture hashes: name them, so none ships unnoticed.
+if (unhashed.length) console.log(`tasks: no committed evaluator on ${FIXTURES_REF}, so no fixture hashes, for ${unhashed.join(', ')}`);
 if (check) {
   console.log(differ === 0 ? 'tasks: up to date' : `tasks: ${differ} file(s) differ`);
   process.exitCode = differ === 0 ? 0 : 1;

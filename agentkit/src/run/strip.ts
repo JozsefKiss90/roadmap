@@ -5,7 +5,7 @@
  * asserts it, so a wrong base or a clone made another way cannot pass unnoticed.
  */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { CloneError, git } from './clone.ts';
 import { matchesAny } from '../eval/glob.ts';
@@ -26,13 +26,31 @@ function blobId(content: Buffer): string {
   return createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex');
 }
 
+function readdirEntryIsLink(path: string): boolean {
+  try {
+    readlinkSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The refs whose post-base files the strip assertion looks for: the task's reference commit, if any, and
+ * the source repository's HEAD, resolved to a commit id so the run record says what was compared.
+ */
+export function stripRefs(repo: string, reference: string | undefined): string[] {
+  return [...(reference ? [reference] : []), git(repo, ['rev-parse', '--verify', 'HEAD^{commit}']).trim()];
+}
+
 function walk(dir: string, prefix = ''): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(join(dir, prefix), { withFileTypes: true })) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (!prefix && entry.name === '.git') continue;
     if (entry.isDirectory()) out.push(...walk(dir, rel));
-    else if (entry.isFile()) out.push(rel);
+    // A symbolic link is checked too: git stores it as a blob of its target, and it can reach any file.
+    else if (entry.isFile() || entry.isSymbolicLink()) out.push(rel);
   }
   return out;
 }
@@ -64,8 +82,10 @@ export function stripViolations(repo: string, base: string, refs: string[], clon
   const violations: StripViolation[] = [];
   for (const path of walk(cloneDir).filter((p) => matchesAny(p, globs))) {
     const blob = atBase.get(path);
+    const full = join(cloneDir, path);
+    const content = readdirEntryIsLink(full) ? Buffer.from(readlinkSync(full)) : readFileSync(full);
     if (blob === undefined) violations.push({ path, detail: 'not in the base commit: written after it' });
-    else if (blobId(readFileSync(join(cloneDir, path))) !== blob) violations.push({ path, detail: 'differs from the base commit: changed after it' });
+    else if (blobId(content) !== blob) violations.push({ path, detail: 'differs from the base commit: changed after it' });
   }
   return { checked: [...checked], violations };
 }

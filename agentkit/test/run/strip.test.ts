@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeClone } from '../../src/run/clone.ts';
@@ -57,4 +57,11 @@ test('a post-base report, implement file or Comments section in the clone is a v
 test('a ref the repository does not have fails closed', (t) => {
   const h = history(t);
   assert.throws(() => stripViolations(h.repo, h.base, ['0000000000000000000000000000000000000000'], h.clone, GLOBS), /cannot diff/);
+});
+
+test('a symbolic link at a strip path is compared like a file, by its target', (t) => {
+  const h = history(t);
+  symlinkSync('../app.txt', join(h.clone, 'd', 'issues', '40-report.md'));
+  const result = stripViolations(h.repo, h.base, [h.reference], h.clone, GLOBS);
+  assert.deepEqual(result.violations.map((v) => v.path), ['d/issues/40-report.md']);
 });

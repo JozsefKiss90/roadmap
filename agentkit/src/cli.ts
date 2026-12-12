@@ -16,6 +16,7 @@ import { CollectError, CollectRefused, RECONCILE_TOLERANCE, captureRun, writeRun
 import { PolicyError, loadPolicy } from './run/isolate.ts';
 import { formatVerdict, runSelftest } from './run/isolate-selftest.ts';
 import { formatCanary, runCanary, runTaskCanary } from './run/canary.ts';
+import { CloneError } from './run/clone.ts';
 import { RunnerError, RunnerRefused, loadArm, loadRunnerConfig, loadTask as loadRunTask, runExperiment, runTask, type CacheMode, type RunResult } from './run/runner.ts';
 import { checkAddOnly } from './schema/add-only.ts';
 import { loadSchema } from './schema/schemas.ts';
@@ -279,7 +280,7 @@ async function runCommand(args: string[]): Promise<number> {
       console.error(`run: refused: ${error.message}`);
       return 3;
     }
-    if (!(error instanceof RunnerError)) throw error;
+    if (!(error instanceof RunnerError) && !(error instanceof CloneError)) throw error;
     console.error(`run: ${error.message}`);
     return 2;
   } finally {

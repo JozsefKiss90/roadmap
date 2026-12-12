@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.2 (JQS-03, 07); spec-methodology.md MET-TSK-04
 Requirements: JQS-03, JQS-07, MET-TSK-04, JQS-ACC-01, JQS-ACC-03
 Tasks: H01, H02, H03, H04, H05, H06, H07, H08, H09, H10
 Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
-Result: H01–H10 all kept and valid (`TO/runs/jqs-validity-2026-12-12/`): each held-out evaluator on the fixtures branch fails at its base and passes on its reference, judged as an agent's result on the base clone; each task's contamination canary passes (reach, detector, history, strip). H10's base is confirmed as `57cf1d7`. H06 and H09 run from constructed bases on local branches. The runner now asserts the JQS-07 strip.
+Result: H01–H10 all kept and valid (`TO/runs/jqs-validity-2026-12-12/`): each held-out evaluator on the fixtures branch fails at its base and passes on its reference, judged as an agent's result on the base clone (its acceptance commands only: the scope and protected-file checks a real run adds are not applied, since the references change files outside the task scopes); each task's contamination canary passes (reach, detector, history, strip). H10's base is confirmed as `57cf1d7`. H06 and H09 run from constructed bases on local branches. The runner now asserts the JQS-07 strip.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -92,3 +92,7 @@ None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the 
   - H10 is a keyword and heading rubric.
   - Browser checks run on SwiftShader. One evaluator run takes about 1–15 minutes uncontended.
 - **Known issue:** `fixtures/lib/harness.mjs` `finish()` exits with `process.exit`, which can cut the tail of a piped log but never the exit code. The fix waits for the next validity run, because it changes every task's fixture hashes.
+- **Departures from spec-jarvis-suite.md, for an erratum (outside this ticket's scope):**
+  - §6.2 says "the reference commit is the historical solution", but H06 validates against the constructed `token-optimisation/ref-H06`, which is `e83a90e` plus the original prototype. The historical `e83a90e` reads the original through a host path that no clone has. H09's constructed base is the "pre-applied in the clone" that §6.2 allows.
+  - The H09 scope is wider than §6.2's "`src/registry.ts`, `src/assets/*/meta.ts` (version/status only), affected factories".
+  - ACC-01 asks that "every base commit builds". No separate build step was recorded. Each base run installs the locked modules and runs the evaluator's checks, and none failed for a reason other than its criteria (raw logs).
