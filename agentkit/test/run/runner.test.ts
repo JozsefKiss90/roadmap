@@ -69,6 +69,32 @@ interface SetupOptions {
   command?: string[];
   profileNote?: string;
   policy?: Record<string, unknown>;
+  /** Fields that replace those of the passing PF record the setup writes; null writes none. */
+  preflight?: Record<string, unknown> | null;
+}
+
+const BOOT_ID = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+
+/** A passing PF record for this boot, with one version command the runner reruns. */
+function pfRecord(overrides: Record<string, unknown> = {}) {
+  const item = { verdict: 'PASS', detail: 'test' };
+  return {
+    schema_version: 1,
+    pf_id: 'pf-test',
+    created_at: '2026-12-12T00:00:00Z',
+    verdict: 'PASS',
+    boot_id: BOOT_ID,
+    kernel: 'test',
+    tool_versions: [{ name: 'node', command: [process.execPath, '--version'], output: process.version }],
+    profile: { name: 'test', sha256: '0'.repeat(64) },
+    items: { a: item, b: item, c: item, d: item, e: item, f: item, g: item },
+    resolved_config: { sources: [], winners: {}, sha256: '0'.repeat(64) },
+    non_inheritance: { global_permission_allow: 'absent', push_or_mutation_allow: 'absent', cloud_observer: 'absent', cloud_compaction_or_agent: 'absent', cloud_provider: 'absent' },
+    probes: [],
+    selftest: { pass: 1, fail: 0, digest: 'x' },
+    canary: { verdict: 'PASS', probes: [] },
+    ...overrides,
+  };
 }
 
 async function setup(t: { after: (fn: () => void) => void }, options: SetupOptions = {}) {
@@ -116,7 +142,9 @@ async function setup(t: { after: (fn: () => void) => void }, options: SetupOptio
     fixture_markers: ['HELD-OUT-7f3a'],
     forbidden_profile_terms: ['claude-mem'],
     min_free_ram_bytes: 1,
+    ...(options.preflight === null ? {} : { preflight: 'pf.json' }),
   };
+  if (options.preflight !== null) writeFileSync(join(root, 'pf.json'), JSON.stringify(pfRecord(options.preflight)));
   const configFile = join(root, 'runner.json');
   writeFileSync(configFile, JSON.stringify(config));
 
@@ -188,9 +216,14 @@ test('a toy task runs end to end against a stub model, in a one-commit clone wit
   assert.equal(git(workspace, 'rev-list', '--count', 'HEAD'), '1');
   assert.equal(git(workspace, 'remote'), '');
   assert.equal(record.clone_commit, git(workspace, 'rev-parse', 'HEAD'));
+  assert.equal(record.preflight_id, 'pf-test');
   for (const file of ['raw/background-processes.txt', 'raw/base-manifest.json', 'raw/prompt.txt', 'raw/agent.log', 'manifest.json']) {
     assert.ok(existsSync(join(dir, file)), file);
   }
+  // T-MET-2: the host-side sampler ran while the agent did: a sample at its start and one at its end.
+  const samples = readFileSync(join(dir, 'raw', 'samples.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.ok(samples.length >= 2);
+  assert.ok(samples.every((x) => typeof x.mem_available_bytes === 'number'));
   assert.equal(s.readLog('lock'), 'lock acquire r1\nlock release r1\n');
   assert.equal(s.readLog('health'), 'health r1\n', 'the model service is checked after the run');
   assert.equal(s.readLog('cold'), 'cold r1\n', 'cold is the default cache mode');
@@ -328,4 +361,34 @@ test('canary fails closed when the policy exposes the planted solution', { skip 
   assert.equal(run.status, 1, run.stdout + run.stderr);
   assert.match(run.stdout, /^FAIL canary reach: /m);
   assert.match(run.stdout, /^canary: FAIL$/m);
+});
+
+test('a PF record from a different boot is refused by the runner, and nothing starts (MET-PRO-10)', async (t) => {
+  const s = await setup(t, { preflight: { boot_id: '00000000-0000-0000-0000-000000000000' } });
+  const result = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 3, result.stdout + result.stderr);
+  assert.match(result.stderr, /another boot/);
+  assert.equal(existsSync(s.runDir('r1')), false);
+  assert.equal(s.readLog('lock'), '', 'the GPU lock was never taken');
+});
+
+test('a failed PF record, or a tool version that changed since, blocks the run', async (t) => {
+  const failed = await setup(t, { preflight: { verdict: 'FAIL', items: { ...pfRecord().items, e: { verdict: 'FAIL', detail: 'provider cloud at https://api.example.com' } } } });
+  let result = await agentkit(...failed.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 3);
+  assert.match(result.stderr, /\(e\) provider cloud/);
+  const changed = await setup(t, { preflight: { tool_versions: [{ name: 'node', command: [process.execPath, '--version'], output: 'v0.0.1' }] } });
+  result = await agentkit(...changed.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 3);
+  assert.match(result.stderr, /recorded node "v0\.0\.1"/);
+});
+
+test('a measured run without a PF record is unusable input; an unmeasured one needs none', { skip }, async (t) => {
+  const s = await setup(t, { preflight: null });
+  const result = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /needs a PF record/);
+  const unmeasured = await agentkit(...s.runArgs, '--run-id', 'r2', '--unmeasured');
+  assert.equal(unmeasured.status, 0, unmeasured.stdout + unmeasured.stderr);
+  assert.equal(s.runner('r2').preflight_id, undefined);
 });

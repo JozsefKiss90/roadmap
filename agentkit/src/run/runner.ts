@@ -27,6 +27,8 @@ import { PolicyError, loadPolicy, type ResolvedPolicy, type RunPaths } from './i
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './layout.ts';
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
+import { startSampler } from '../collect/sampler.ts';
+import { PreflightRefused, admitUnderPreflight } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
 
 /** Wrong call or unusable configuration (exit 2). */
@@ -47,6 +49,10 @@ export interface RunnerConfig {
   forbidden_profile_terms: string[];
   min_free_ram_bytes: number;
   gpu_device_index?: number | null;
+  /** T-MET-2: the host-side resource sampler while the agent runs. */
+  sampler?: { interval_ms?: number; gpu_device?: string };
+  /** MET-PRO-10: the PF record covering measured runs (absolute after loading). */
+  preflight?: string;
 }
 
 export interface Arm {
@@ -121,6 +127,7 @@ export function loadRunnerConfig(file: string): RunnerConfig {
     policy,
     repos: Object.fromEntries(Object.entries(raw.repos).map(([k, v]) => [k, resolve(dir, v)])),
     runs_dir: resolve(dir, raw.runs_dir),
+    ...(raw.preflight ? { preflight: resolve(dir, raw.preflight) } : {}),
     indexers: raw.indexers ?? [],
     fixture_markers: raw.fixture_markers ?? [],
   };
@@ -196,6 +203,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   const repo = config.repos[task.repo];
   if (repo === undefined) throw new RunnerError(`the runner config has no repository for ${task.repo}`);
   if (measured && cacheMode === 'cold' && config.cold_reset === undefined) throw new RunnerError('a cold run needs cold_reset in the runner config');
+  if (measured && config.preflight === undefined) throw new RunnerError('a measured run needs a PF record: set preflight in the runner config (MET-PRO-10, TOK-ACC-04)');
   if (arm.profile && !existsSync(arm.profile.source)) throw new RunnerError(`the arm's profile ${arm.profile.source} does not exist`);
   const layout = runLayout(join(config.runs_dir, runId));
   if (existsSync(layout.runDir)) throw new RunnerError(`run folder ${layout.runDir} already exists`);
@@ -249,6 +257,15 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   }
 
   // Refusals leave no run folder: nothing started.
+  if (measured) {
+    try {
+      record.preflight_id = admitUnderPreflight(config.preflight as string);
+    } catch (error) {
+      if (!(error instanceof PreflightRefused)) throw error;
+      rmSync(layout.runDir, { recursive: true, force: true });
+      throw new RunnerRefused(error.message);
+    }
+  }
   const free = availableRam();
   if (free === null || free < config.min_free_ram_bytes) {
     rmSync(layout.runDir, { recursive: true, force: true });
@@ -265,6 +282,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   }
 
   let stopForwarders = () => {};
+  let stopSampler = () => {};
   try {
     // MET-PRO-06: what else was running.
     const ps = spawnSync('ps', ['-eo', 'pid,ppid,user,pcpu,rss,etimes,args', '--sort=-pcpu'], { encoding: 'utf8' });
@@ -331,11 +349,14 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
 
     // While the agent runs, the record says so and names its process group, so the evaluator refuses it.
     const onStart = (pgid: number) => {
+      // T-MET-2: host-side sampling only; nothing enters the agent's context.
+      stopSampler = startSampler({ file: join(layout.raw, 'samples.jsonl'), pgid, intervalMs: config.sampler?.interval_ms, gpuDevice: config.sampler?.gpu_device }).stop;
       record.agent = { pgid };
       record.in_progress = true;
       writeRecord();
     };
     const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal, onStart });
+    stopSampler();
     stopForwarders();
     writeFileSync(join(layout.raw, 'agent.log'), `${agent.stdout}\n--- stderr ---\n${agent.stderr}`);
     writeFileSync(join(layout.raw, 'attempts.jsonl'), attempts.length ? `${attempts.join('\n')}\n` : '');
@@ -365,6 +386,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     if (agent.status !== 0) return fail('failed', `the agent exited ${agent.status}`);
     return finish(null);
   } finally {
+    stopSampler();
     stopForwarders();
     if (measured) hook(config, config.gpu_lock.release, runId, lockLog);
   }

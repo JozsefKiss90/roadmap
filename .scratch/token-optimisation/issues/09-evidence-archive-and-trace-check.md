@@ -2,13 +2,14 @@
 
 Ticket: T-TOK-EVD
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 03
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec.md §24 (TOK-EVD), §6 (TOK-GOV-09)
 Requirements: TOK-EVD-01…08, TOK-GOV-09
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 08–10, 2026-12-12)
+Result: `agentkit evidence manifest|verify|archive|retain|scan` and `agentkit trace-check` implemented with 12 passing tests; the recovery drill passed; `npm run trace-check` gives 224 defined, 0 missing, 0 undefined. Waiting on the owner: review `~/evidence-archive/token-optimisation/POLICY.md` and approve its backup target.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -71,3 +72,14 @@ Recovery drill output summarised in the ticket comments; synthetic data only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04). The trace-check and manifest format are generic; the archive path is workstation data.
+
+## Comments
+
+### Implementation notes (2026-12-12)
+
+- The archive is at `~/evidence-archive/token-optimisation/` (mode 0700) with the four class folders, `POLICY.md`, `DRILL.md` and `integrity.log`. `POLICY.md` is a draft for the owner: it proposes an owner-held encrypted external drive, copied with `rsync --checksum` after each archive write and at least monthly. No backup was configured (non-goal).
+- Recovery drill on a synthetic run (`screening/drill-synthetic-2026-12-12/`): archived and verified OK; one byte of `raw/agent.log` corrupted in a scratch copy, and `verify` reported `changed raw/agent.log` (MISMATCH logged); restored from the archive and verified OK. Three lines in `integrity.log`.
+- The scan's scope and allow list are the roadmap's data, in `TO/evidence.json`; `npm run evidence:scan` checks staged files. No git hook was installed, as `.git/hooks` is the owner's.
+- Retention needs an outcomes file (`--outcomes`), because a results file carries no date; it only acts on screening runs and only with `--apply`. Nothing was deleted.
+- `trace-check`: the INF family is defined in the inference repository's spec, so `--external INF` skips it. Open questions (`DET-Q1`) and suite names are not requirements, by design. A planted `TOK-SEC-99` in a copy of `traceability.md` fails with its file and line.
+- Outside the listed scope: `agentkit/src/cli.ts` (`evidence`, `trace-check`), the root `package.json` (`trace-check` and `evidence:scan` scripts), `TO/evidence.json`, `TO/runs/RETENTION.md` (header only), the READMEs, and the consistency-check note in `traceability.md` §8.

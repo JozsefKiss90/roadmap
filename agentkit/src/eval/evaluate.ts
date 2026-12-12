@@ -244,6 +244,34 @@ function firstLine(rawDir: string, result: CommandResult): string {
 
 const measurement = (value: Measurement['value'], unit: string, source: string): Measurement => ({ value, unit, source });
 
+/**
+ * G-H7 (security and privacy) from the run's own evidence: the PF record it ran under (the runner
+ * admits a measured run only under a PASS record from the same boot, MET-PRO-10), the connections
+ * its sandbox forwarded (raw/attempts.jsonl: only forwards to the policy's endpoints can exist, so
+ * any other entry, or a non-loopback target, fails), and no unauthorised mutation (G-H2). An attempt
+ * at an external address never leaves the network namespace and is not logged: the PF record's
+ * item (g) is the evidence that the namespace refuses it.
+ */
+export function securityGate(runner: { preflight_id?: string }, rawDir: string, mutation: GateInput): GateInput {
+  // The runner refuses a measured run without a PF record, so a run without one was unmeasured.
+  if (runner.preflight_id === undefined) return { result: 'unavailable', detail: 'an unmeasured run: no PF record' };
+  const problems: string[] = [];
+  const file = join(rawDir, 'attempts.jsonl');
+  let connections = 0;
+  if (!existsSync(file)) problems.push('no connection log (raw/attempts.jsonl)');
+  else {
+    for (const line of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
+      const entry = JSON.parse(line) as { kind?: string; target?: string };
+      if (entry.kind === 'forward' && typeof entry.target === 'string' && entry.target.startsWith('127.0.0.1:')) connections += 1;
+      else problems.push(`connection ${entry.kind ?? '?'} to ${entry.target ?? '?'}`);
+    }
+  }
+  if (mutation.result !== 'pass') problems.push(`G-H2 ${mutation.result}: ${mutation.detail}`);
+  return problems.length > 0
+    ? { result: 'fail', detail: problems.join('; ') }
+    : { result: 'pass', detail: `PF ${runner.preflight_id}; ${connections} forwarded loopback connection(s); external connections are refused by the network namespace, which PF item (g) tested, and are not logged; no unauthorised mutation` };
+}
+
 /** Evaluate the finished run in `runDir`. Writes raw/eval.json and the manifest; returns the outcome and any notes for the operator. */
 export async function evaluateRun(task: Task, runDir: string, options: EvalOptions = {}): Promise<{ outcome: Outcome; notes: string[] }> {
   const layout = runLayout(runDir);
@@ -297,6 +325,7 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
       violations,
     },
   };
+  gates['G-H7'] = securityGate(runner as RunnerRecordCore & { preflight_id?: string }, layout.raw, gates['G-H2'] as GateInput);
   for (const name of ['asset-contract', 'geometry', 'prototype'] as const) {
     const result = checks[name];
     gates[CHECK_GATES[name]] = result

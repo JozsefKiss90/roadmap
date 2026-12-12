@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/pf.schema.json",
+  "title": "Preflight record",
+  "description": "One pf.json per security and isolation preflight (T-TOK-PF; TOK-SEC-01, TOK-SEC-10, TOK-SEC-13, MET-PRO-10). The runner admits measured runs only under a PASS record from the same boot with the same tool versions. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "pf_id", "created_at", "verdict", "boot_id", "kernel", "tool_versions", "profile", "items", "resolved_config", "non_inheritance", "probes", "selftest", "canary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "pf_id": { "$ref": "#/$defs/id" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "verdict": { "description": "PASS only if every item passed.", "enum": ["PASS", "FAIL"] },
+    "boot_id": { "description": "MET-PRO-10: /proc/sys/kernel/random/boot_id when the preflight ran.", "type": "string", "minLength": 1 },
+    "kernel": { "type": "string", "minLength": 1 },
+    "tool_versions": {
+      "description": "MET-PRO-10: each command was run on the host; the runner reruns it and refuses on a different output.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "command", "output"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "output": { "type": "string" }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["name", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "sha256": { "description": "sha256 of the profile directory's file list, as the runner computes profile_sha256.", "$ref": "#/$defs/sha256" }
+      }
+    },
+    "policy_sha256": { "$ref": "#/$defs/sha256" },
+    "items": {
+      "description": "TOK-SEC-01 (a)–(g). A failed item blocks the run.",
+      "type": "object",
+      "required": ["a", "b", "c", "d", "e", "f", "g"],
+      "additionalProperties": false,
+      "properties": {
+        "a": { "$ref": "#/$defs/item" }, "b": { "$ref": "#/$defs/item" }, "c": { "$ref": "#/$defs/item" }, "d": { "$ref": "#/$defs/item" },
+        "e": { "$ref": "#/$defs/item" }, "f": { "$ref": "#/$defs/item" }, "g": { "$ref": "#/$defs/item" }
+      }
+    },
+    "resolved_config": {
+      "description": "TOK-SEC-01 (a): the configuration sources as resolved in the run's sandbox, the winning source of each setting, and the hash of the full resolved dump (kept in raw/).",
+      "type": "object",
+      "required": ["sources", "winners", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "sources": { "type": "array", "items": { "type": "object", "required": ["type", "path"], "additionalProperties": false, "properties": { "type": { "type": "string" }, "path": { "type": "string" } } } },
+        "winners": { "type": "object", "additionalProperties": { "type": "string" } },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "non_inheritance": {
+      "description": "TOK-SEC-10: each unsafe global setting shown absent from the resolved profile configuration.",
+      "type": "object",
+      "required": ["global_permission_allow", "push_or_mutation_allow", "cloud_observer", "cloud_compaction_or_agent", "cloud_provider"],
+      "additionalProperties": false,
+      "properties": {
+        "global_permission_allow": { "$ref": "#/$defs/presence" },
+        "push_or_mutation_allow": { "$ref": "#/$defs/presence" },
+        "cloud_observer": { "$ref": "#/$defs/presence" },
+        "cloud_compaction_or_agent": { "$ref": "#/$defs/presence" },
+        "cloud_provider": { "$ref": "#/$defs/presence" }
+      }
+    },
+    "probes": {
+      "description": "TOK-SEC-01 (b): harmless operations that must be denied in the sandbox.",
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "verdict", "detail"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "verdict": { "enum": ["PASS", "FAIL"] }, "detail": { "type": "string" } } }
+    },
+    "selftest": {
+      "description": "TOK-SEC-13: agentkit isolate selftest under the policy.",
+      "type": "object",
+      "required": ["pass", "fail", "digest"],
+      "additionalProperties": false,
+      "properties": { "pass": { "type": "integer", "minimum": 0 }, "fail": { "type": "integer", "minimum": 0 }, "digest": { "type": "string" } }
+    },
+    "canary": {
+      "description": "MET-CON-07 and TOK-SEC-01 (g): agentkit run canary under the runner config.",
+      "type": "object",
+      "required": ["verdict", "probes"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": { "enum": ["PASS", "FAIL"] },
+        "probes": { "type": "array", "items": { "type": "object", "required": ["probe", "verdict", "detail"], "additionalProperties": false, "properties": { "probe": { "type": "string" }, "verdict": { "enum": ["PASS", "FAIL"] }, "detail": { "type": "string" } } } },
+        "attempts": { "description": "Connections the canary's sandboxes made through the permitted forwarders, by target.", "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "presence": { "enum": ["absent", "present"] },
+    "item": {
+      "type": "object",
+      "required": ["verdict", "detail"],
+      "additionalProperties": false,
+      "properties": { "verdict": { "enum": ["PASS", "FAIL"] }, "detail": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

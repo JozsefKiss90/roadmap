@@ -212,7 +212,7 @@ Family-level summary (the per-ID report is `ticket-graph.md` §7):
 
 ## 8. Consistency check
 
-`agentkit` will carry `trace-check`. Until it exists, the check in the readiness review was run with a one-off script that:
+`npm run trace-check` runs `agentkit trace-check` over the six specs and this file (T-TOK-EVD, 2026-12-12: 224 defined, 0 missing, 0 undefined; INF IDs are defined in the inference repository and not checked here). It replaced the one-off script the readiness review used, which:
 
 - extracts every defined ID (a table row whose first cell matches `^(TOK|MET|OCO|DET|RES|JQS|INF)-`);
 - confirms each appears in this file, directly or inside a listed range;

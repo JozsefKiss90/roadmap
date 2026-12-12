@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "pf-test",
+  "description": "Minimal throwaway profile for the first security and isolation preflight (T-TOK-PF). Its only model is the stub endpoint PF serves; it is never used for a measured run.",
+  "profile": { "source": "opencode", "target": ".config/opencode" },
+  "command": ["sh", "-c", "opencode run \"$(cat \"$0\")\"", "${PROMPT_FILE}"],
+  "sampling": { "values": { "temperature": 0 }, "limitation": "a preflight profile: no sampling is pinned or measured" }
+}

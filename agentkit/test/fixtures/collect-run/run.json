@@ -1,0 +1,214 @@
+{
+  "schema_version": 2,
+  "pins": {
+    "run_id": "exp1-t1-control-r1",
+    "experiment_id": "exp1",
+    "arm": "control",
+    "task_id": "t1",
+    "repetition": 1,
+    "cohort": "local",
+    "cache_mode": "cold",
+    "commits": {
+      "programme": "3333333333333333333333333333333333333333",
+      "inference": "4444444444444444444444444444444444444444",
+      "task": "1111111111111111111111111111111111111111"
+    },
+    "agentkit_version": "0.0.0+333333333333",
+    "opencode_version": "2.4.5",
+    "profile_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+    "model_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "runtime_build": "b9999",
+    "serving_profile_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+    "sampling": {
+      "values": {
+        "temperature": 0
+      },
+      "source": "arm manifest (declared; the request log confirms it)",
+      "limitation": "the values actually sent were not read from the request log; these are the declared values"
+    },
+    "preflight_id": "pf-2026-12-12",
+    "host_snapshot": {
+      "kernel": "6.0.0-test",
+      "gpu_device_index": 0,
+      "free_ram_bytes": 42949672960,
+      "free_vram_bytes": null,
+      "background_processes": "background-processes.txt"
+    }
+  },
+  "measurements": {
+    "M01": {
+      "value": "3/3",
+      "unit": "acceptance commands passed/total",
+      "source": "agentkit eval"
+    },
+    "M02": {
+      "value": true,
+      "unit": "boolean",
+      "source": "agentkit eval"
+    },
+    "M03": {
+      "value": "n/a",
+      "unit": "verdict",
+      "source": "task definition: no human review"
+    },
+    "M04": {
+      "value": 300,
+      "unit": "s",
+      "source": "agentkit run: wall clock from start to end of the run"
+    },
+    "M05": {
+      "value": 0,
+      "unit": "count",
+      "source": "agentkit eval: workspace against the base snapshot, protected sha256"
+    },
+    "M06": {
+      "value": 450,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: generated, all services"
+    },
+    "M07": {
+      "value": 13,
+      "unit": "tokens",
+      "source": "OpenCode DB (raw/opencode.db): tokens.reasoning of assistant and compaction messages (UNVERIFIED, C-17)"
+    },
+    "M08": {
+      "value": 1700,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: evaluated, llama-main"
+    },
+    "M09": {
+      "value": 2800,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: reused, llama-main (hit ratio = M09 / M10)"
+    },
+    "M10": {
+      "value": 4500,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: prompt_total, llama-main"
+    },
+    "M11": {
+      "value": null,
+      "unit": "tokens",
+      "source": "OpenCode DB message parts",
+      "unavailable_reason": "the DB does not attribute generated tokens to tool calls (UNVERIFIED, C-17)"
+    },
+    "M12": {
+      "value": 42,
+      "unit": "tokens",
+      "source": "tokenizer: llama-tokenize over each tool output in the OpenCode DB"
+    },
+    "M13": {
+      "value": "2000/100/1",
+      "unit": "tokens in/out, count",
+      "source": "OpenCode DB (raw/opencode.db): compaction messages (UNVERIFIED, C-17)"
+    },
+    "M14": {
+      "value": "300/50",
+      "unit": "tokens in/out",
+      "source": "token ledger token-ledger at 444444444444: prompt_total/generated of services other than llama-main"
+    },
+    "M15": {
+      "value": null,
+      "unit": "boolean",
+      "source": "runner + evaluator",
+      "unavailable_reason": "needs the verification report sequence (Profile G); not recorded by this runner"
+    },
+    "M16": {
+      "value": 3,
+      "unit": "requests",
+      "source": "token ledger token-ledger at 444444444444: requests to llama-main"
+    },
+    "M17": {
+      "value": "3/1",
+      "unit": "tool calls total/failed",
+      "source": "OpenCode DB (raw/opencode.db): tool parts, failed = state.status error"
+    },
+    "M18": {
+      "value": null,
+      "unit": "count",
+      "source": "Profile G report sequence",
+      "unavailable_reason": "needs the verification report sequence (Profile G); not recorded by this runner"
+    },
+    "M19": {
+      "value": 2000,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: largest prompt_total"
+    },
+    "M20": {
+      "value": "27917287424/12884901888",
+      "unit": "bytes RAM/VRAM",
+      "source": "agentkit sampler (raw/samples.jsonl): peak MemTotal - MemAvailable; peak mem_info_vram_used"
+    },
+    "M21": {
+      "value": "28/60",
+      "unit": "t/s / CPU %",
+      "source": "ledger decode_tps median; agentkit sampler (raw/samples.jsonl) CPU busy share (compare with E0's depth-matched reference)"
+    },
+    "M22": {
+      "value": null,
+      "unit": "min",
+      "source": "operator log",
+      "unavailable_reason": "manual: the operator records intervention minutes"
+    },
+    "M23": {
+      "value": null,
+      "unit": "agreement",
+      "source": "results",
+      "unavailable_reason": "computed across repetitions in results.json, not per run"
+    },
+    "M24": {
+      "value": 0,
+      "unit": "count",
+      "source": "agentkit run"
+    },
+    "M25": {
+      "value": 150,
+      "unit": "J",
+      "source": "agentkit sampler (raw/samples.jsonl): GPU power x time (CPU RAPL not read)"
+    },
+    "M26": {
+      "value": 1000,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: prompt_total of the first request"
+    },
+    "M27": {
+      "value": 19.4,
+      "unit": "s",
+      "source": "derived: evaluated / prefill rate + generated / decode rate per request, token ledger token-ledger at 444444444444, rates from capture.json"
+    }
+  },
+  "outcome": {
+    "status": "accepted",
+    "failure_reason": null,
+    "visual_review": "n/a"
+  },
+  "evidence": {
+    "raw_manifest_sha256": "6788cb145fcd0297d811638814ff8f8970ec6d194eb3071dfdbabb107a96eef8",
+    "raw_path": "exp1-t1-control-r1/raw"
+  },
+  "secondary_evidence": [
+    {
+      "tool": "opencode",
+      "claim": "session cost",
+      "value": 0,
+      "unit": "USD",
+      "source": "OpenCode DB (raw/opencode.db): summed message cost"
+    }
+  ],
+  "reconciliation": {
+    "tolerance": 0.02,
+    "generated": {
+      "ledger": 400,
+      "opencode": 393,
+      "difference": 0.0175,
+      "flagged": false
+    },
+    "input": {
+      "ledger": 4500,
+      "opencode": 4500,
+      "difference": 0,
+      "flagged": false
+    },
+    "flagged": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "description": "The evidence allow-list for agentkit evidence scan (TOK-EVD-02, TOK-EVD-03). Inside the scope, only these files may be committed.",
+  "scope": ["TO/runs/**", "TO/experiments/**"],
+  "allow": [
+    "TO/runs/RETENTION.md",
+    "TO/runs/*/manifest.json",
+    "TO/runs/*/run.json",
+    "TO/runs/*/pf.json",
+    "TO/experiments/*.json",
+    "TO/experiments/manifests/*.json",
+    "TO/experiments/*/GATE.md",
+    "TO/experiments/*/results.json"
+  ]
+}

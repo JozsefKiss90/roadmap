@@ -2,13 +2,14 @@
 
 Ticket: T-MET-2
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 03, 07
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.4 (MET-MTR), §6.5, §7
 Requirements: MET-RUN-03, MET-RUN-05, MET-RUN-06, MET-NFR-01, MET-NFR-02, TOK-NFR-04, MET-ACC-03
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 08–10, 2026-12-12)
+Result: `agentkit collect capture|rebuild`, the resource sampler (started by the runner) and the OpenCode database reader implemented; 19 collect tests pass on a synthetic fixture run, including a byte-identical rebuild and a reconciliation within 2 %. Every M01–M27 field has a source or an `unavailable_reason`.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -67,3 +68,14 @@ Recorded fixtures under `agentkit/test/fixtures/` (synthetic, no session text).
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+### Implementation notes (2026-12-12)
+
+- OpenCode 2.4.5 has no `export` subcommand, and `opencode stats --json` reads the global store, so the OpenCode collector reads the run home's own database (`node:sqlite`, built into Node: no new dependency) after copying it into `raw/opencode.db`. The optional CodeBurn adapter is not built.
+- `capture` refuses while the runner record says `in_progress` or the agent's process group is alive (acceptance: collectors run only after the agent has exited). `rebuild` reads only `raw/`, so it is deterministic.
+- M07, M11 and M13 are computed as described in `agentkit/src/collect/README.md` but stay unverified until T-MET-6 answers C-17. M15, M18, M22 and M23 have no source yet and are null with a reason; M27 needs configured rates.
+- The ledger's command is recorded by basename only, so no home path reaches a committed `run.json`.
+- The reconciliation test here is on the recorded fixture (2 % tolerance, MET-ACC-03); the real-run half stays with T-TOK-DRY.
+- Outside the listed scope: `agentkit/src/run/runner.ts` (starts and stops the sampler, which needs the agent's process group), `agentkit/src/cli.ts` (`collect`), `agentkit/test/run/runner.test.ts` (samples assertion), the schemas (run record version 2 adds `reconciliation`; runner config version 2 adds `sampler`; new `collect-config.schema.json`; version 1 files kept in `schema/history/`, add-only check passes), and the READMEs.

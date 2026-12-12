@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "description": "Runner config for preflight of the pf-test profile only. Its GPU lock always refuses, so no measured run can start under it.",
+  "policy": "policy.json",
+  "repos": { "roadmap": "../../.." },
+  "runs_dir": "../../runs",
+  "gpu_lock": { "acquire": ["sh", "-c", "echo 'pf-test is for preflight only' >&2; exit 1"], "release": ["true"] },
+  "health": { "command": ["true"] },
+  "fixture_markers": [],
+  "forbidden_profile_terms": ["claude-mem"],
+  "min_free_ram_bytes": 26843545600
+}

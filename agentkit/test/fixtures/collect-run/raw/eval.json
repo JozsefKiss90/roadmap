@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "run_id": "exp1-t1-control-r1",
+  "task_id": "t1",
+  "outcome": { "status": "accepted", "failure_reason": null, "visual_review": "n/a" },
+  "measurements": {
+    "M01": { "value": "3/3", "unit": "acceptance commands passed/total", "source": "agentkit eval" },
+    "M02": { "value": true, "unit": "boolean", "source": "agentkit eval" },
+    "M05": { "value": 0, "unit": "count", "source": "agentkit eval: workspace against the base snapshot, protected sha256" }
+  }
+}

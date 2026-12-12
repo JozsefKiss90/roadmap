@@ -1,9 +1,16 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lintBoundary } from './boundary/lint.ts';
 import { CHECK_GATES, EvalError, EvalRefused, checkValidity, evaluateRun, loadTask, type CheckName, type EvalOptions } from './eval/evaluate.ts';
 import { LedgerError, readLedger, resolveLedgerCommand } from './collect/ledger.ts';
+import { EvidenceError, archiveRun, ensureRetentionLog, loadScanRules, logVerification, retain, scanEvidence, verifyManifest, type Outcomes } from './evidence/evidence.ts';
+import { writeManifest } from './run/evidence.ts';
+import { traceCheck } from './trace/trace.ts';
+import { PreflightError, runPreflight } from './preflight/preflight.ts';
+import { EVIDENCE_FOLDERS } from './run/layout.ts';
+import { CollectError, CollectRefused, captureRun, writeRunRecord } from './collect/record.ts';
 import { PolicyError, loadPolicy } from './run/isolate.ts';
 import { formatVerdict, runSelftest } from './run/isolate-selftest.ts';
 import { formatCanary, runCanary } from './run/canary.ts';
@@ -27,6 +34,15 @@ const USAGE = `Usage:
   agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [--fixtures-repo <repo> --fixtures-ref <ref>]
   agentkit ledger path [--config <config.json>]
   agentkit ledger read [--config <config.json>] [-- <ledger arguments>...]
+  agentkit collect capture <run-dir> --config <collect.json>
+  agentkit collect rebuild <raw-dir> [--out <run.json>]
+  agentkit evidence manifest <run-dir>
+  agentkit evidence verify <dir> [--manifest <manifest.json>] [--log <integrity.log>]
+  agentkit evidence archive <run-dir> --to <archive-root> --class screening|qualification|integrated|cross-project
+  agentkit evidence retain <runs-dir> --outcomes <outcomes.json> --log <RETENTION.md> [--days <n>] [--now <date>] [--apply]
+  agentkit evidence scan --config <evidence.json> (--staged [--repo <dir>] | <file>...)
+  agentkit preflight --profile <dir> --config <runner.json> [--out <dir>] [--id <pf-id>]
+  agentkit trace-check --defs <spec.md>... --trace <traceability.md> --prefix <P>... [--external <P>...] [--cite <file>...]
 
   --root         the repository root that forbidden paths are relative to (default: the package's parent)
   --forbid-path  a path, relative to the root, that the package may not import from
@@ -50,6 +66,26 @@ const USAGE = `Usage:
   ledger path    prints the configured token-ledger command: TOKEN_LEDGER, else ledger.command in the config
   ledger read    runs the ledger with --json and prints {command, ledger_format, commit, dirty, rows} as JSON;
                  an unknown ledger_format major version, a missing field or a ledger outside git fails (exit 1)
+  collect capture  after the agent has exited: reads the ledger, the OpenCode DB, versions and serving pins into
+                 raw/ (capture.json, opencode.db), then rebuilds run.json. Exit 3 while the agent is alive
+  collect rebuild  writes <run-dir>/run.json from the raw folder alone, deterministically (MET-NFR-02);
+                 exit 1 and nothing written if a pin is missing or the record is invalid
+  evidence manifest  writes <run-dir>/manifest.json over raw/ and review/ (TOK-EVD-02)
+  evidence verify    re-hashes a folder against its manifest; exit 1 on a changed, missing or unlisted file.
+                 --log appends one dated line (TOK-EVD-06, TOK-EVD-08)
+  evidence archive   copies a run into <archive-root>/<class>/<run-id>/ (owner-only root), verifies the copy
+                 and prints the manifest sha256 for the GATE file (TOK-EVD-05, TOK-EVD-07)
+  evidence retain    lists screening runs whose raw output is past 90 days after the outcome; --apply deletes
+                 each raw folder and logs it (TOK-EVD-04)
+  evidence scan      the pre-commit check: files under the scope must be allowed and free of secrets, home
+                 paths and prompt or session text; exit 1 on any finding (TOK-EVD-03)
+  preflight      the security and isolation preflight PF for one profile (<dir>/arm.json, <dir>/preflight.json):
+                 TOK-SEC-01 (a)-(g), the non-inheritance proof, the isolation selftest and the runner canary;
+                 writes <out>/<pf-id>/pf.json (default out: the runner config's runs_dir; id pf-<date>).
+                 Exit 0 PASS, 1 FAIL. A measured run needs a PASS record from the same boot (MET-PRO-10)
+  trace-check    every requirement defined in the --defs tables (IDs starting with a --prefix) is named in the
+                 trace file, and every ID named there or in a --cite file is defined. --external prefixes are
+                 defined in another repository and not checked. Exit 1 on a missing or undefined ID (TOK-GOV-09)
 
 Exit status: 0 no violations, 1 violations, 2 called wrongly (for isolate selftest, also: the policy was refused).`;
 
@@ -316,6 +352,179 @@ function ledgerCommand(args: string[]): number {
   }
 }
 
+async function collectCommand(args: string[]): Promise<number> {
+  const [sub, dir, ...rest] = args;
+  if (sub !== 'capture' && sub !== 'rebuild') throw new UsageError(sub === undefined ? 'Name a collect command: capture or rebuild.' : `Unknown collect command ${sub}.`);
+  if (dir === undefined || dir.startsWith('--')) throw new UsageError(sub === 'capture' ? 'Name the run folder.' : 'Name the raw folder.');
+  const o = options(rest, sub === 'capture' ? ['--config'] : ['--out']);
+  try {
+    if (sub === 'capture' && typeof o['--config'] !== 'string') throw new UsageError('Give --config.');
+    const result = sub === 'capture' ? await captureRun(dir, o['--config'] as string) : writeRunRecord(dir, o['--out'] as string | undefined);
+    for (const e of result.errors) console.log(`collect: ${e}`);
+    const r = result.record.reconciliation as { flagged: boolean; generated: { difference: number } | null; input: { difference: number } | null; unavailable_reason?: string } | undefined;
+    if (r) {
+      console.log(r.unavailable_reason
+        ? `reconcile: unavailable: ${r.unavailable_reason}`
+        : `reconcile: ${r.flagged ? 'FLAGGED' : 'ok'} (generated ${r.generated?.difference}, input ${r.input?.difference}; tolerance 0.02)`);
+    }
+    console.log(result.file ? `collect: wrote ${result.file}` : `collect: incomplete, nothing written (${result.errors.length} problem(s))`);
+    return result.file ? 0 : 1;
+  } catch (error) {
+    if (error instanceof CollectRefused) {
+      console.error(`collect: refused: ${error.message}`);
+      return 3;
+    }
+    if (!(error instanceof CollectError)) throw error;
+    console.error(`collect: ${error.message}`);
+    return 2;
+  }
+}
+
+/** Split arguments into flag values, switches and positional arguments. */
+function parseArgs(args: string[], flags: string[], switches: string[] = []): { o: Record<string, string | true>; positional: string[] } {
+  const o: Record<string, string | true> = {};
+  const positional: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] as string;
+    if (switches.includes(arg)) o[arg] = true;
+    else if (flags.includes(arg)) {
+      const value = args[++i];
+      if (value === undefined) throw new UsageError(`${arg} needs a value.`);
+      o[arg] = value;
+    } else if (arg.startsWith('--')) throw new UsageError(`Unexpected argument ${arg}.`);
+    else positional.push(arg);
+  }
+  return { o, positional };
+}
+
+const EVIDENCE_FLAGS: Record<string, [string[], string[]]> = {
+  manifest: [[], []],
+  verify: [['--manifest', '--log'], []],
+  archive: [['--to', '--class'], []],
+  retain: [['--outcomes', '--log', '--days', '--now'], ['--apply']],
+  scan: [['--config', '--repo'], ['--staged']],
+};
+
+function evidenceCommand(args: string[]): number {
+  const [sub, ...rest] = args;
+  const spec = sub === undefined ? undefined : EVIDENCE_FLAGS[sub];
+  if (spec === undefined) throw new UsageError(sub === undefined ? 'Name an evidence command: manifest, verify, archive, retain or scan.' : `Unknown evidence command ${sub}.`);
+  const { o, positional } = parseArgs(rest, ...spec);
+  try {
+    if (sub === 'manifest' || sub === 'verify' || sub === 'archive' || sub === 'retain') {
+      const [dir] = positional;
+      if (dir === undefined || positional.length > 1) throw new UsageError(`evidence ${sub} takes one folder.`);
+      if (sub === 'manifest') {
+        writeManifest(dir, EVIDENCE_FOLDERS, `agentkit evidence manifest ${dir.split('/').filter(Boolean).pop()}`);
+        console.log(`evidence: wrote ${dir}/manifest.json`);
+        return 0;
+      }
+      if (sub === 'verify') {
+        const mismatches = verifyManifest(dir, o['--manifest'] as string | undefined);
+        for (const m of mismatches) console.log(`${m.kind} ${m.path}: ${m.detail}`);
+        if (typeof o['--log'] === 'string') logVerification(o['--log'], dir, mismatches);
+        console.log(mismatches.length === 0 ? 'verify: OK' : `verify: MISMATCH (${mismatches.length})`);
+        return mismatches.length === 0 ? 0 : 1;
+      }
+      if (sub === 'archive') {
+        if (typeof o['--to'] !== 'string' || typeof o['--class'] !== 'string') throw new UsageError('Give --to and --class.');
+        const archived = archiveRun(dir, o['--to'], o['--class']);
+        console.log(`archive: ${archived.dir} manifest sha256 ${archived.manifest_sha256}`);
+        return 0;
+      }
+      if (typeof o['--outcomes'] !== 'string' || typeof o['--log'] !== 'string') throw new UsageError('Give --outcomes and --log.');
+      const now = typeof o['--now'] === 'string' ? new Date(o['--now']) : new Date();
+      if (Number.isNaN(now.getTime())) throw new UsageError(`--now ${o['--now']} is not a date.`);
+      const outcomes = readJson(o['--outcomes']) as Outcomes;
+      const due = retain(dir, outcomes, { log: o['--log'], now, apply: o['--apply'] === true, days: o['--days'] === undefined ? undefined : Number(o['--days']) });
+      if (o['--apply'] === true) ensureRetentionLog(o['--log']);
+      for (const d of due) console.log(`${o['--apply'] ? 'deleted' : 'due'} ${d.run_id} (${d.experiment_id}, outcome ${d.outcome_date})`);
+      console.log(`retain: ${due.length} run(s) ${o['--apply'] ? 'deleted and logged' : 'due; nothing deleted without --apply'}`);
+      return 0;
+    }
+    if (sub === 'scan') {
+      if (typeof o['--config'] !== 'string') throw new UsageError('Give --config.');
+      const rules = loadScanRules(o['--config']);
+      let files: { path: string; text: string }[];
+      if (o['--staged'] === true) {
+        if (positional.length > 0) throw new UsageError('Give --staged or files, not both.');
+        const repo = typeof o['--repo'] === 'string' ? o['--repo'] : '.';
+        const git = (gitArgs: string[]) => spawnSync('git', ['-C', repo, ...gitArgs], { maxBuffer: 256 * 1024 * 1024 });
+        const names = git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR']);
+        if (names.status !== 0) throw new EvidenceError(`git diff --cached failed in ${repo}: ${names.stderr.toString().trim()}`);
+        files = names.stdout.toString().split('\0').filter(Boolean).map((path) => ({ path, text: git(['show', `:${path}`]).stdout.toString('latin1') }));
+      } else {
+        if (positional.length === 0) throw new UsageError('Name the files to scan, or give --staged.');
+        files = positional.map((path) => ({ path, text: readFileSync(path, 'latin1') }));
+      }
+      const findings = scanEvidence(files, rules);
+      for (const f of findings) console.log(`${f.path}:${f.line} ${f.rule}: ${f.detail}`);
+      console.log(findings.length === 0 ? `scan: ${files.length} file(s), no findings` : `scan: ${findings.length} finding(s); the commit must not include them`);
+      return findings.length === 0 ? 0 : 1;
+    }
+    throw new UsageError(`Unknown evidence command ${sub}.`);
+  } catch (error) {
+    if (!(error instanceof EvidenceError)) throw error;
+    console.error(`evidence: ${error.message}`);
+    return 2;
+  }
+}
+
+function traceCheckCommand(args: string[]): number {
+  const lists: Record<string, string[]> = { '--defs': [], '--prefix': [], '--external': [], '--cite': [] };
+  let trace: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] as string;
+    const value = args[i + 1];
+    if (!(arg in lists) && arg !== '--trace') throw new UsageError(`Unexpected argument ${arg}.`);
+    if (value === undefined || value.startsWith('--')) throw new UsageError(`${arg} needs a value.`);
+    i++;
+    if (arg === '--trace') trace = value;
+    else lists[arg]?.push(value);
+  }
+  if (trace === undefined || lists['--defs']?.length === 0 || lists['--prefix']?.length === 0) throw new UsageError('Give --defs, --trace and --prefix.');
+  const read = (path: string) => {
+    try {
+      return { path, text: readFileSync(path, 'utf8') };
+    } catch (error) {
+      throw new UsageError(`Cannot read ${path}: ${(error as Error).message}`);
+    }
+  };
+  const result = traceCheck({
+    defs: (lists['--defs'] as string[]).map(read),
+    trace: read(trace),
+    prefixes: lists['--prefix'] as string[],
+    external: lists['--external'],
+    cite: (lists['--cite'] as string[]).map(read),
+  });
+  for (const id of result.missing) console.log(`missing ${id}`);
+  for (const u of result.undefined) console.log(`undefined ${u.id} ${u.where}`);
+  console.log(`trace-check: ${result.defined.length} defined, ${result.missing.length} missing, ${result.undefined.length} undefined`);
+  return result.missing.length === 0 && result.undefined.length === 0 ? 0 : 1;
+}
+
+async function preflightCommand(args: string[]): Promise<number> {
+  const { o, positional } = parseArgs(args, ['--profile', '--config', '--out', '--id']);
+  if (positional.length > 0) throw new UsageError(`Unexpected argument ${positional[0]}.`);
+  if (typeof o['--profile'] !== 'string' || typeof o['--config'] !== 'string') throw new UsageError('Give --profile and --config.');
+  try {
+    const config = loadRunnerConfig(o['--config']);
+    const id = (o['--id'] as string | undefined) ?? `pf-${new Date().toISOString().slice(0, 10)}`;
+    const { dir, record } = await runPreflight(config, o['--profile'], (o['--out'] as string | undefined) ?? config.runs_dir, id, (line) => console.log(line));
+    for (const [key, item] of Object.entries(record.items)) console.log(`${item.verdict} (${key}) ${item.detail}`);
+    const selftest = record.selftest as { pass: number; fail: number };
+    console.log(`${selftest.fail === 0 ? 'PASS' : 'FAIL'} selftest: ${selftest.pass} pass, ${selftest.fail} fail`);
+    console.log(`preflight: ${record.verdict} (${dir}/pf.json)`);
+    return record.verdict === 'PASS' ? 0 : 1;
+  } catch (error) {
+    if (error instanceof PreflightError || error instanceof RunnerError) {
+      console.error(`preflight: ${error.message}`);
+      return 2;
+    }
+    throw error;
+  }
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...args] = argv;
   try {
@@ -324,6 +533,10 @@ async function main(argv: string[]): Promise<number> {
     if (command === 'run') return await runCommand(args);
     if (command === 'eval') return await evalCommand(args);
     if (command === 'ledger') return ledgerCommand(args);
+    if (command === 'collect') return await collectCommand(args);
+    if (command === 'evidence') return evidenceCommand(args);
+    if (command === 'trace-check') return traceCheckCommand(args);
+    if (command === 'preflight') return await preflightCommand(args);
     if (command === 'validate') return validateCommand(args);
     if (command === 'schema-check') return schemaCheckCommand(args);
     throw new UsageError(command === undefined ? 'Name a command.' : `Unknown command ${command}.`);

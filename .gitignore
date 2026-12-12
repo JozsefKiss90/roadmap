@@ -54,3 +54,4 @@ offtopic
 
 # Token-optimisation raw evidence stays local; only its manifests are committed (TOK-EVD-01)
 .scratch/token-optimisation/runs/**/raw/
+TO/runs/*/raw/

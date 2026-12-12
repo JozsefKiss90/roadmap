@@ -12,6 +12,10 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `isolation-policy.schema.json` | the sandbox policy of `agentkit isolate` (src/run/README.md) | TOK-SEC-11…14 |
 | `runner-config.schema.json` | a consumer's machine settings for `agentkit run` (src/run/README.md) | T-MET-3, INF-38, TOK-SEC-07, TOK-NFR-03 |
 | `arm.schema.json` | one arm of an experiment: agent command, profile, pinned sampling (an experiment's `control_manifest` / `treatment_manifest`) | MET-PRO-02, MET-PRO-07 |
+| `pf.schema.json` | one `pf.json` per security and isolation preflight: items (a)–(g), non-inheritance, probes, selftest, canary, boot id and tool versions (src/preflight/README.md) | TOK-SEC-01, TOK-SEC-10, TOK-SEC-13, MET-PRO-10 |
+| `collect-config.schema.json` | a consumer's settings for `agentkit collect capture`: ledger, OpenCode store, serving, sampling log, tokenizer, rates (src/collect/README.md) | T-MET-2, MET-RUN-06 |
+
+Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check) and the runner config at version 2 (adds `sampler` and `preflight`). Their version 1 files are in `history/`.
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

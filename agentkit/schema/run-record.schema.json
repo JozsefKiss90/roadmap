@@ -7,7 +7,7 @@
   "required": ["schema_version", "pins", "measurements", "outcome", "evidence"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "The schema version the record was written against.", "enum": [1] },
+    "schema_version": { "description": "The schema version the record was written against. Version 2 adds reconciliation.", "enum": [1, 2] },
     "pins": {
       "description": "MET-RUN-02: everything needed to rerun the run. A record missing any pin is invalid (TOK-NFR-01).",
       "type": "object",
@@ -124,9 +124,34 @@
           "source": { "type": "string", "minLength": 1 }
         }
       }
+    },
+    "reconciliation": {
+      "description": "Version 2. MET-ACC-03, spec-methodology §13–14: the ledger (authoritative for server tokens) against the OpenCode DB. A difference above the tolerance is flagged, never corrected.",
+      "type": "object",
+      "required": ["tolerance", "generated", "input", "flagged"],
+      "additionalProperties": false,
+      "properties": {
+        "tolerance": { "type": "number", "minimum": 0 },
+        "generated": { "$ref": "#/$defs/reconciled" },
+        "input": { "$ref": "#/$defs/reconciled" },
+        "flagged": { "type": "boolean" },
+        "unavailable_reason": { "description": "Why the counters could not be compared (then generated and input are null).", "type": "string", "minLength": 1 }
+      }
     }
   },
   "$defs": {
+    "reconciled": {
+      "description": "One counter from both sources; difference is |ledger − opencode| / ledger.",
+      "type": ["object", "null"],
+      "required": ["ledger", "opencode", "difference", "flagged"],
+      "additionalProperties": false,
+      "properties": {
+        "ledger": { "type": "number", "minimum": 0 },
+        "opencode": { "type": "number", "minimum": 0 },
+        "difference": { "type": "number", "minimum": 0 },
+        "flagged": { "type": "boolean" }
+      }
+    },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
     "commit": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },

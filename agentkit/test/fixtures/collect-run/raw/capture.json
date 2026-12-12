@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-12T10:06:00.000Z",
+  "commits": { "programme": "3333333333333333333333333333333333333333", "inference": "4444444444444444444444444444444444444444" },
+  "agentkit_version": "0.0.0+333333333333",
+  "opencode_version": "2.4.5",
+  "serving": { "model_sha256": "5555555555555555555555555555555555555555555555555555555555555555", "runtime_build": "b9999", "serving_profile_hash": "6666666666666666666666666666666666666666666666666666666666666666" },
+  "sampling_sent": null,
+  "primary_service": "llama-main",
+  "ledger": {
+    "command": "token-ledger",
+    "ledger_format": 1,
+    "commit": "4444444444444444444444444444444444444444",
+    "dirty": false,
+    "rows": [
+      {"ledger_format":1,"time":"2026-12-12T09:59:00Z","service":"llama-main","prompt_total":900,"evaluated":900,"reused":0,"prefill_s":1.8,"generated":10,"decode_tps":30,"decode_s":0.33},
+      {"ledger_format":1,"time":"2026-12-12T10:00:10Z","service":"llama-main","session":"s1","prompt_total":1000,"evaluated":1000,"reused":0,"prefill_s":2,"generated":100,"decode_tps":30,"decode_s":3.33},
+      {"ledger_format":1,"time":"2026-12-12T10:01:00Z","service":"llama-main","session":"s1","prompt_total":1500,"evaluated":400,"reused":1100,"prefill_s":0.8,"generated":200,"decode_tps":28,"decode_s":7.1},
+      {"ledger_format":1,"time":"2026-12-12T10:02:00Z","service":"llama-aux","prompt_total":300,"evaluated":300,"reused":0,"prefill_s":0.2,"generated":50,"decode_tps":60,"decode_s":0.8},
+      {"ledger_format":1,"time":"2026-12-12T10:03:00Z","service":"llama-main","session":"s1","prompt_total":2000,"evaluated":300,"reused":1700,"prefill_s":0.6,"generated":100,"decode_tps":26,"decode_s":3.8}
+    ]
+  },
+  "opencode": { "database": "opencode.db" },
+  "tool_output_tokens": { "value": 42, "source": "tokenizer: llama-tokenize over each tool output in the OpenCode DB" },
+  "rates": [ { "max_depth": 4096, "prefill_tps": 500, "decode_tps": 25 } ],
+  "secondary": []
+}

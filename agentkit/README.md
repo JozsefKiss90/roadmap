@@ -6,19 +6,20 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 
 | Component | Directory | Stage |
 |---|---|---|
-| collect | `src/collect/` | incubation (ledger reader only) |
+| collect | `src/collect/` | incubation (ledger reader, sampler, OpenCode reader, run-record builder) |
 | run | `src/run/` | incubation (runner, canary and isolation) |
 | eval | `src/eval/` | incubation |
-| preflight | `src/preflight/` | incubation (empty) |
+| preflight | `src/preflight/` | incubation (PF and runner admission) |
 | context | `src/context/` | incubation (empty) |
 | verify | `src/verify/` | incubation (empty) |
 | patch | `src/patch/` | incubation (empty) |
 | batch | `src/batch/` | incubation (empty) |
-| trace | `src/trace/` | incubation (empty) |
+| trace | `src/trace/` | incubation |
+| evidence | `src/evidence/` | incubation |
 | boundary lint | `src/boundary/` | incubation |
 | schema validator and add-only check | `src/schema/` | incubation |
 
-`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, manifest and results. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
+`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, manifest, results, preflight record and collect config. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
 
 ## Rules
 
@@ -40,7 +41,19 @@ agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [
 
 Everything machine-specific is the consumer's data: the runner config (`schema/runner-config.schema.json`) names the isolation policy, the task repositories, the run folder, the GPU-lock, health-check and cache-reset commands, the index builders, the fixture markers and the forbidden profile terms. An arm manifest (`schema/arm.schema.json`) names the agent command, its profile directory and its pinned sampling values; an experiment's `control_manifest` and `treatment_manifest` are arm manifests.
 
-Exit status of `run task`: 0 the agent exited cleanly (evaluate next), 1 the run ended any other way (its status is in `raw/runner.json`), 2 unusable input, 3 refused before anything started (GPU lock held, RAM short). `run canary` prints one `PASS|FAIL canary <probe>: <detail>` line per probe and `canary: PASS|FAIL`; exit 0 only if every probe passes.
+Exit status of `run task`: 0 the agent exited cleanly (evaluate next), 1 the run ended any other way (its status is in `raw/runner.json`), 2 unusable input, 3 refused before anything started (GPU lock held, RAM short, no covering PF record). `run canary` prints one `PASS|FAIL canary <probe>: <detail>` line per probe and `canary: PASS|FAIL`; exit 0 only if every probe passes.
+
+## Collectors, evidence, preflight and the trace check
+
+```
+agentkit collect capture <run-dir> --config <collect-config.json>
+agentkit collect rebuild <raw-dir> [--out <run.json>]
+agentkit evidence manifest|verify|archive|retain|scan ...
+agentkit preflight --profile <dir> --config <runner.json> [--out <dir>] [--id <pf-id>]
+agentkit trace-check --defs <spec.md>... --trace <traceability.md> --prefix <P>... [--external <P>]... [--cite <file>...]
+```
+
+`collect` turns a finished run's raw folder into `run.json` (`src/collect/README.md`). `evidence` verifies, archives and retains run evidence and scans files before a commit (`src/evidence/README.md`). `preflight` writes the PF record a measured run needs (`src/preflight/README.md`): the runner refuses a measured run without a PASS record from the same boot with the same tool versions. `trace-check` checks every requirement is traced and every cited ID is defined (`src/trace/README.md`).
 
 ## The token-ledger reader
 

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "run_id": "exp1-t1-control-r1",
+  "experiment_id": "exp1",
+  "task_id": "t1",
+  "arm": "control",
+  "repetition": 1,
+  "cohort": "local",
+  "cache_mode": "cold",
+  "measured": true,
+  "base_commit": "1111111111111111111111111111111111111111",
+  "started_at": "2026-12-12T10:00:00.000Z",
+  "agent": { "pgid": 4242, "exit_status": 0, "timed_out": false, "cancelled": false },
+  "sampling": { "values": { "temperature": 0 }, "source": "arm manifest (declared; the request log confirms it)" },
+  "profile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "preflight_id": "pf-2026-12-12",
+  "host": { "kernel": "6.0.0-test", "gpu_device_index": 0, "free_ram_bytes": 42949672960, "free_vram_bytes": null, "background_processes": "background-processes.txt" },
+  "outcome": null,
+  "ended_at": "2026-12-12T10:05:00.000Z",
+  "measurements": {
+    "M04": { "value": 300, "unit": "s", "source": "agentkit run: wall clock from start to end of the run" },
+    "M24": { "value": 0, "unit": "count", "source": "agentkit run" }
+  }
+}

@@ -117,3 +117,10 @@ export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: strin
     });
   });
 }
+
+/** The command's own stdout: the sandbox's stdout without the relay's final report line. */
+export function commandStdout(result: SandboxResult): string {
+  const reports = [...result.stdout.matchAll(/^agentkit-exit=\d+$\n?/gm)];
+  const last = reports[reports.length - 1];
+  return last?.index === undefined ? result.stdout : result.stdout.slice(0, last.index) + result.stdout.slice(last.index + last[0].length);
+}

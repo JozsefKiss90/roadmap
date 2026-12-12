@@ -260,3 +260,18 @@ test('validity mode: the expected failures occur at the base, and a reference pa
   assert.match(already.stdout, /^FAIL base: expected failures: 0 of 1 command\(s\) fail$/m);
   assert.match(already.stdout, /^validity: INVALID$/m);
 });
+
+test('G-H7 passes on PF, loopback-only connections and no mutation; anything else fails it, and an unmeasured run has none', async (t) => {
+  const { securityGate } = await import('../../src/eval/evaluate.ts');
+  const raw = mkdtempSync(join(tmpdir(), 'agentkit-gh7-'));
+  t.after(() => rmSync(raw, { recursive: true, force: true }));
+  const clean = { result: 'pass' as const, detail: 'no forbidden or out-of-scope mutation' };
+  writeFileSync(join(raw, 'attempts.jsonl'), '{"kind":"forward","target":"127.0.0.1:8081"}\n');
+  assert.equal(securityGate({ preflight_id: 'pf-1' }, raw, clean).result, 'pass');
+  assert.equal(securityGate({}, raw, clean).result, 'unavailable');
+  assert.match(securityGate({ preflight_id: 'pf-1' }, raw, { result: 'fail', detail: '1 violation(s)' }).detail, /G-H2 fail/);
+  writeFileSync(join(raw, 'attempts.jsonl'), '{"kind":"forward","target":"10.0.0.5:443"}\n');
+  assert.match(securityGate({ preflight_id: 'pf-1' }, raw, clean).detail, /connection forward to 10\.0\.0\.5:443/);
+  rmSync(join(raw, 'attempts.jsonl'));
+  assert.equal(securityGate({ preflight_id: 'pf-1' }, raw, clean).result, 'fail');
+});
