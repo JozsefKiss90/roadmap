@@ -18,7 +18,7 @@ Status: approved by the owner (Phase 3, 2026-12-12). Decisions R-1…R-6 are rec
 | `artifacts/inference-optimisation/SPEC.md` | AI | INF | E9a.0–4, E9b handoff, J serving, GPU lock, OPS-1 | committed (`7bde6e5`), amended (INF-38, INF-70) |
 | `traceability.md` | roadmap | — | every requirement ID traced | committed (`94301a8`), amended |
 
-Validation after the amendments: see `ticket-graph.md` §7. It covers requirement tracing, ticket references, dependency cycles and gate placement.
+Validation after the amendments: see `ticket-graph.md` §8. It covers requirement tracing, ticket references, dependency cycles and gate placement.
 
 ## 2. How the specs differ from the brief (Phase 0 findings, AM-1…AM-7)
 
@@ -107,4 +107,4 @@ These defaults are applied in the tickets unless the owner changes them.
 
 ## 7. Next step (awaiting the owner)
 
-Authorise (or decline) implementation of W0–W2 in the recommended order (`ticket-graph.md` §8).
+Authorise (or decline) implementation of W0–W2 in the recommended order (`ticket-graph.md` §10).

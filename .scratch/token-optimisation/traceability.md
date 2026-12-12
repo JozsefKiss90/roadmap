@@ -193,9 +193,9 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 
 ## 7. Requirement → ticket index
 
-Superseded by the generated coverage report in `ticket-graph.md` §6, which lists, for every requirement ID, the tickets that implement or qualify it.
+Superseded by the generated coverage report in `ticket-graph.md` §7, which lists, for every requirement ID, the tickets that implement or qualify it.
 
-Family-level summary (the per-ID report is `ticket-graph.md` §6):
+Family-level summary (the per-ID report is `ticket-graph.md` §7):
 
 | Requirement family | Tickets |
 |---|---|

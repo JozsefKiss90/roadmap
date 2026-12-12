@@ -1,0 +1,82 @@
+# 19: Screening-suite dry run with a passing PF (W2 exit gate)
+
+Ticket: T-TOK-DRY
+Type: qualification
+Status: ready-for-agent
+Blocked by: 10, 18, 14, 15, 16, 17, 08, 11, 12, 09
+Wave: W2 (complete)
+Owning repo: roadmap
+Spec: spec-methodology.md MET-ACC-01…03; spec-jarvis-suite.md JQS-ACC-01, 03
+Requirements: MET-ACC-01, MET-ACC-02, JQS-ACC-01, JQS-ACC-03
+Experiments: PF (dry run)
+Authorisation: implementation not authorised (2026-12-12)
+Graph: [ticket-graph.md](../ticket-graph.md)
+
+## Objective
+
+Prove the whole instrument works before E0: one E0-profile run of each JQS-S task end to end, producing complete run records, analysis and a dry GATE.
+
+## Deliverables
+
+- A fresh PF record in the same boot.
+- One run each of H01, H08, N02, N07 with the E0 profile; complete `run.json` with explicit `unavailable_reason`s (MET-ACC-01).
+- Canary run (MET-ACC-02) and per-task canaries (JQS-ACC-03).
+- Ledger and DB reconciliation on a real run (MET-ACC-03).
+- A dry `GATE.md` marked NOT A DECISION.
+
+## Dependencies and blocking conditions
+
+- 10 T-TOK-PF Security and isolation preflight PF: implementation and first record (`10-security-preflight.md`)
+- 18 T-OCO-1 Profile mechanism and the E0 profile; answer the OCO-06 questions (`18-profiles-and-e0-profile.md`)
+- 14 T-JQS-2 H tasks H01–H10: bases, evaluators, contamination strip, validity (`14-historical-tasks-h01-h10.md`)
+- 15 T-JQS-3 N tasks N01–N07: owner briefs, acceptance first, frozen fixtures (`15-novel-tasks-n01-n07.md`)
+- 16 T-JQS-6 N08 end-to-end novel asset task for E11 (`16-end-to-end-task-n08.md`)
+- 17 T-JQS-4 C tasks C01–C03: pin, held-out evaluators, fixtures (C04 deferred) (`17-cross-project-tasks-c01-c03.md`)
+- 08 T-MET-2 Collectors: OpenCode DB and export, ledger, resource sampler (`08-collectors.md`)
+- 11 T-MET-5 Analysis: results.json, statistics and GATE.md generator (`11-analysis-and-gate-generator.md`)
+- 12 T-MET-6 Verify the C-17 measurement unknowns (qualification) (`12-verify-c17-unknowns.md`)
+- 09 T-TOK-EVD Evidence manifests, retention, archive, recovery and trace-check (`09-evidence-archive-and-trace-check.md`)
+- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
+
+## Allowed mutation scope
+
+- `TO/runs/**` (manifests and records only)
+- `TO/experiments/dry-run/`
+- Commits on a roadmap feature branch (never `main`, never pushed). No `graphify-out/` in any commit.
+
+## Non-goals
+
+- Any outcome decision.
+- Calibration (T-JQS-5).
+
+## Acceptance tests
+
+- Every record validates.
+- Canary fails closed.
+- Reconciliation within 2%.
+
+## Benchmark requirements
+
+4 runs (1 per JQS-S task), not a measurement; timing recorded only as a forecast for K-4.
+
+## Resource constraints
+
+GPU-exclusive window: the roadmap runner holds the AI GPU lock (INF-38) for every measured run. No other browser, GPU or CPU-heavy job runs (MET-PRO-06). RAM within the AI policy: RSS + every `--cache-ram` cap ≤ 96 GiB and ≥ 25 GiB free (TOK-NFR-03). Timeout 1.5× the task envelope, with process-group cancellation (TOK-SEC-07). The llama service is checked healthy before and after.
+
+## Evidence destination
+
+Raw: `TO/runs/<run-id>/raw/` (gitignored). Committed: per run `manifest.json` and `run.json`; per experiment `TO/experiments/dry-run/GATE.md` and `results.json` (TOK-EVD-02), each citing the threshold hash (MET-STA-07). Archive class `screening/` under `~/evidence-archive/token-optimisation/` (TOK-EVD-07).
+
+## Rollback
+
+Delete the dry-run records; nothing else changes.
+
+## Definition of done
+
+- PF passing in the same boot.
+- MET-ACC-01…03 and JQS-ACC-01/03 hold.
+- Machine-time forecast for E0 recorded.
+
+## Upstream reuse implications
+
+None.

@@ -1,0 +1,69 @@
+# 06: Evaluator harness with scope, protected-file and asset-contract checks
+
+Ticket: T-MET-4
+Type: implementation
+Status: ready-for-agent
+Blocked by: 03
+Wave: W1 (complete)
+Owning repo: roadmap
+Spec: spec-methodology.md §6.1 (MET-PRO-08/09), §6.5
+Requirements: MET-PRO-08, MET-PRO-09, MET-TSK-03
+Authorisation: implementation not authorised (2026-12-12)
+Graph: [ticket-graph.md](../ticket-graph.md)
+
+## Objective
+
+Evaluate every run after the agent exits: held-out acceptance tests, scope check, protected-file check, approval-field check, and the visual-review packet hook.
+
+## Deliverables
+
+- `agentkit eval` (`agentkit/src/eval/`): checks the fixtures out into the evaluator's own directory outside the sandbox only after the agent has exited (MET-CON-05).
+- Scope check against the task's allowed globs; protected-file sha256 check; approval-field check hook (adapter-provided).
+- Validity mode (MET-TSK-03): at the unchanged base, expected failures must occur.
+- Review-packet hook producing `visual_review: PENDING` (MET-PRO-08).
+
+## Dependencies and blocking conditions
+
+- 03 T-MET-1 Schemas: run record, task, experiment, manifest, results (`03-run-task-experiment-schemas.md`)
+- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
+
+## Allowed mutation scope
+
+- `agentkit/src/eval/**`, `agentkit/test/eval/**`
+- Commits on a roadmap feature branch (never `main`, never pushed). No `graphify-out/` in any commit.
+
+## Non-goals
+
+- Writing Jarvis evaluators (T-JQS-2/3/4).
+- Deciding visual acceptance.
+
+## Acceptance tests
+
+- Toy task: an out-of-scope edit fails G-H2; a protected-file change fails; an approval change fails.
+- Validity mode reports the expected failures at base and passes on a toy reference.
+- The evaluator refuses to run while the agent process group is alive.
+
+## Benchmark requirements
+
+None. No model session and no GPU measurement; correctness is shown by the acceptance tests.
+
+## Resource constraints
+
+CPU only. The llama services are neither used nor restarted and the GPU is not touched. No network beyond loopback. RAM within the AI admission policy (≥ 25 GiB free). No package installs: a new dependency needs TOK-SEC-05 admission and owner approval first.
+
+## Evidence destination
+
+Test output only.
+
+## Rollback
+
+`git revert` the ticket's commits. The change is additive, so nothing outside the allowed scope needs restoring.
+
+## Definition of done
+
+- Tests pass.
+- G-H1…H5 inputs are produced in the run record format.
+
+## Upstream reuse implications
+
+Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
