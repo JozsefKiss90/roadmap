@@ -2,7 +2,7 @@
 
 Ticket: T-OCO-2
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Wave: W0 (complete)
 Owning repo: roadmap
@@ -97,3 +97,9 @@ Acceptance tests:
 - The CSV diff is five added lines, with no line removed.
 - `python -m unittest discover tool-discovery` (30 tests), `npm run validate`, `npm run typecheck` and `vitest run` (523 tests) pass.
 - No trace check exists yet (ticket 09 builds `agentkit trace-check`); this ticket adds no requirement ID, so trace coverage is unchanged.
+
+**2026-12-12, review notes.** Left as they are, for the owner:
+
+- `framework-map.html`, `obelisk-hologram.html` and the workbook still show 876 tools until the pages are next rebuilt (the precedent, 043659e, rebuilt them in the same commit).
+- `opencode-stats` and `speculative-decoding-mtp` share a repository with `opencode-opencode` and `llama-cpp`, whose star counts were read on 2026-11-17, so the two rows of each pair disagree on stars until the next repository check.
+- `context-packing` holds only `repomix` until Profile F has a matrix row (OCO-02 names Profile F as its other member).

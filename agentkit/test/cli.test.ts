@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,4 +38,11 @@ test('lint-boundary fails and names each violation', (t) => {
 test('an unknown command or a flag without its value is a usage error', () => {
   assert.equal(agentkit('frobnicate').status, 2);
   assert.equal(agentkit('lint-boundary', PACKAGE, '--forbid-term').status, 2);
+});
+
+test("the repository's agentkit:test script forbids the notes folder, the prototype and the consumer's name", () => {
+  const script: string = JSON.parse(readFileSync(join(dirname(PACKAGE), 'package.json'), 'utf8')).scripts['agentkit:test'];
+  assert.match(script, /--forbid-path \.scratch /);
+  assert.match(script, new RegExp(`--forbid-path \\.scratch/${TERM}-network-panel-design/prototype `));
+  assert.match(script, new RegExp(`--forbid-term ${TERM} `));
 });

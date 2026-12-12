@@ -32,9 +32,12 @@ node agentkit/src/cli.ts lint-boundary <package-dir> [--root <dir>] [--forbid-pa
 
 It checks every file in the package:
 
-- **import**: a relative import that resolves into a forbidden path, which is relative to `--root` (default: the package's parent). The most specific forbidden path is named.
-- **home**: an absolute home path on Linux, macOS or Windows, or the tilde-slash prefix, anywhere in any file.
+- **import**: an import, re-export, `import()` or `require()` whose specifier (relative, absolute or a `file:` URL, in any quotes, across line breaks) resolves into a forbidden path, which is relative to `--root` (default: the package's parent). Symbolic links are followed. The most specific forbidden path is named.
+- **link**: a symbolic link in the package that leads into a forbidden path. Links are never descended into.
+- **home**: an absolute home path on Linux, macOS or Windows, as a path or a `file:` URL, or the tilde-slash prefix, anywhere in any file.
 - **term**: a forbidden word anywhere in any file, in any case.
+
+Not covered: `#` subpath imports and tsconfig `paths` aliases (agentkit defines neither), and a template-literal specifier built from a variable. An import inside a comment counts as an import.
 
 Exit status: 0 no violations, 1 violations (one line each, `file:line rule target: text`), 2 called wrongly.
 

@@ -2,7 +2,7 @@
 
 Ticket: T-DET-1
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Wave: W1 (complete)
 Owning repo: roadmap
@@ -96,3 +96,13 @@ Acceptance tests (2026-12-12):
 - In a copy of the real tree, `npm run agentkit:test` exits 1 on each plant: an import of `.scratch/token-optimisation/x.ts` (`import .scratch`), an import of the prototype (`import .scratch/jarvis-network-panel-design/prototype` and `term jarvis`), a `/home/<user>` path (`home`) and a `'Jarvis'` constant (`term jarvis`).
 - In a temporary copy holding only `agentkit/` and `package.json` (no `.scratch/`), `unshare -rn npm run agentkit:test` passes: no violations, 8 of 8 tests.
 - The type check passes.
+
+**2026-12-12, review fixes.** A two-axis review (standards, spec) found that the lint did not yet prove DET-ACC-02: six import forms passed it. Fixed, each with a test that failed first:
+
+- A specifier split over lines, or in a template literal, is now read.
+- A `file:` URL or an absolute specifier is now resolved like a relative one.
+- A symbolic link leading into a forbidden path is reported (`link`), and every import target is resolved through links.
+- A home path written as a `file:///home/…` URL is a `home` violation.
+- A test pins the root script's `--forbid-path .scratch`, the prototype path and the consumer term, so a change to those flags fails the tests.
+
+Still not covered, and written in the README: `#` subpath imports and tsconfig `paths` aliases (agentkit defines neither), and a template-literal specifier built from a variable. An import inside a comment counts as one. The term list does not hold loopback ports such as `127.0.0.1:8081`, since ports are too generic to forbid by word. `npm run agentkit:test`: no violations, 11 of 11 tests; the type check passes.

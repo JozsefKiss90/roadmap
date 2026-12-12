@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export interface BoundaryOptions {
   /** Paths relative to the repository root that no file in the package may import from. */
@@ -13,27 +14,40 @@ export interface BoundaryOptions {
 export interface Violation {
   /** The file, relative to the package directory, with forward slashes. */
   file: string;
+  /** The line the violation starts on; 0 for a symbolic link. */
   line: number;
-  rule: 'import' | 'home' | 'term';
+  /** `import` and `link` lead into a forbidden path; `home` names a home path; `term` holds a forbidden word. */
+  rule: 'import' | 'link' | 'home' | 'term';
   /** What was hit: the forbidden path, the home path or the forbidden term. */
   target: string;
   /** The text that broke the rule. */
   text: string;
 }
 
-/** Absolute home paths on Linux, macOS and Windows, and the tilde-slash prefix. Not when part of a longer path or a URL. */
-const HOME = /(?<![\w.~:/\\-])(?:\/home\/[^\s'"`/]+|\/Users\/[^\s'"`/]+|[A-Za-z]:\\Users\\[^\s'"`\\]+|~\/)/g;
+/** Absolute home paths on Linux, macOS and Windows, as paths or file URLs, and the tilde-slash prefix. Not inside a longer path. */
+const HOME_PATH =
+  /(?<![\w.~:/\\-])(?:file:\/\/\/(?:home|Users)\/[^\s'"`/]+|\/home\/[^\s'"`/]+|\/Users\/[^\s'"`/]+|[A-Za-z]:\\Users\\[^\s'"`\\]+|~\/)/g;
 
-const CODE = /\.(?:[cm]?[jt]s|tsx|jsx)$/;
+const CODE_FILE = /\.(?:[cm]?[jt]s|tsx|jsx)$/;
 
-/** Module specifiers in `import … from`, `export … from`, side-effect `import`, `import()` and `require()`. */
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"])([^'"\n]+)\1/g;
+/**
+ * Module specifiers in `import … from`, `export … from`, side-effect `import`, `import()` and `require()`,
+ * in any quotes and across line breaks. A template literal is read up to its first `${`.
+ */
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])([^'"`\n]+?)(?:\1|\$\{)/g;
 
-function files(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+interface Entry {
+  path: string;
+  /** A symbolic link, which is reported by where it leads and never descended into. */
+  link: boolean;
+}
+
+function walk(dir: string): Entry[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry): Entry[] => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : files(path);
-    return entry.isFile() ? [path] : [];
+    if (entry.isSymbolicLink()) return [{ path, link: true }];
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : walk(path);
+    return entry.isFile() ? [{ path, link: false }] : [];
   });
 }
 
@@ -41,34 +55,68 @@ function posix(path: string): string {
   return path.split(sep).join('/');
 }
 
+/** The path with symbolic links resolved, as far up as it exists. */
+function real(path: string): string {
+  if (existsSync(path)) return realpathSync(path);
+  const parent = dirname(path);
+  return parent === path ? path : join(real(parent), relative(parent, path));
+}
+
+/** The absolute path a specifier names, or undefined for a bare specifier such as `node:fs` or a package. */
+function target(specifier: string, from: string): string | undefined {
+  if (specifier.startsWith('file:')) {
+    try {
+      return fileURLToPath(specifier);
+    } catch {
+      return undefined;
+    }
+  }
+  if (specifier.startsWith('.')) return resolve(dirname(from), specifier);
+  return isAbsolute(specifier) ? specifier : undefined;
+}
+
 /** Checks a package directory against the boundary rules and returns every violation, in file and line order. */
 export function lintBoundary(packageDir: string, options: BoundaryOptions): Violation[] {
   const pkg = resolve(packageDir);
-  const root = resolve(options.root ?? dirname(pkg));
+  const root = real(resolve(options.root ?? dirname(pkg)));
   const terms = options.forbiddenTerms.map((term) => [term, term.toLowerCase()] as const);
   const violations: Violation[] = [];
-  for (const path of files(pkg).sort()) {
+
+  /** The most specific forbidden path that holds `path`, after following symbolic links. */
+  const forbiddenPathOf = (path: string): string | undefined => {
+    const inRoot = posix(relative(root, real(path)));
+    return options.forbiddenPaths
+      .filter((p) => inRoot === p || inRoot.startsWith(`${p}/`))
+      .sort((a, b) => b.length - a.length)[0];
+  };
+
+  for (const { path, link } of walk(pkg)) {
     const file = posix(relative(pkg, path));
-    const code = CODE.test(path);
-    readFileSync(path, 'utf8').split('\n').forEach((text, index) => {
-      for (const match of text.matchAll(HOME)) {
+    if (link) {
+      const hit = forbiddenPathOf(path);
+      if (hit !== undefined) violations.push({ file, line: 0, rule: 'link', target: hit, text: file });
+      if (!lstatSync(realpathSync(path)).isFile()) continue;
+    }
+    const source = readFileSync(path, 'utf8');
+    source.split('\n').forEach((text, index) => {
+      for (const match of text.matchAll(HOME_PATH)) {
         violations.push({ file, line: index + 1, rule: 'home', target: match[0], text: text.trim() });
       }
       const lower = text.toLowerCase();
       for (const [term, needle] of terms) {
         if (lower.includes(needle)) violations.push({ file, line: index + 1, rule: 'term', target: term, text: text.trim() });
       }
-      if (!code) return;
-      for (const match of text.matchAll(SPECIFIER)) {
-        const specifier = match[2] ?? '';
-        if (!specifier.startsWith('.')) continue;
-        const target = posix(relative(root, resolve(dirname(path), specifier)));
-        const hit = options.forbiddenPaths
-          .filter((p) => target === p || target.startsWith(`${p}/`))
-          .sort((a, b) => b.length - a.length)[0];
-        if (hit !== undefined) violations.push({ file, line: index + 1, rule: 'import', target: hit, text: specifier });
-      }
     });
+    if (!CODE_FILE.test(path)) continue;
+    for (const match of source.matchAll(SPECIFIER)) {
+      const specifier = match[2] ?? '';
+      const named = target(specifier, path);
+      const hit = named === undefined ? undefined : forbiddenPathOf(named);
+      if (hit === undefined) continue;
+      const at = (match.index ?? 0) + match[0].indexOf(specifier);
+      const line = source.slice(0, at).split('\n').length;
+      violations.push({ file, line, rule: 'import', target: hit, text: specifier });
+    }
   }
-  return violations;
+  return violations.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
 }
