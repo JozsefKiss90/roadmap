@@ -1,6 +1,6 @@
 # Phase 1: repository ownership decision (proposal for the decision gate)
 
-Status: **proposal, awaiting owner approval** (2026-12-12). No specification is placed until this is approved (brief §3.4).
+Status: **approved with amendments** (owner, 2026-12-12). Recorded as `docs/adr/0006-token-optimisation-programme-repository-allocation.md`. The amendments in §7 take precedence over earlier sections where they differ.
 Inputs: `phase-0-source-reconciliation.md` (finding IDs C-n), `research.md`, `~/Code/prompt.md`.
 
 ---
@@ -142,9 +142,18 @@ AI depends on nothing in R or AOS (E9a is self-contained; E9b lives in R).
 | D-04 | Raw evidence: where and how long? | **Decided: gitignored under `TO/runs/<id>/raw/`**, sha256 manifest and compact GATE committed, kept 90 days |
 | D-05 | Cloud routing in experiments | **Decided: measured arms are local-only** (claude-mem observer off in the isolated profile, no DeepSeek agents). claude-mem and cloud compaction are tested as their own arms with declared data flows |
 
-Next step once the allocation as a whole is confirmed: record it as roadmap ADR 0006, then Phase 2 (methodology and task suite) and Phase 3 (spec authoring at the paths in §4).
+The allocation as a whole (architecture A, the matrix in §3, rejection of B, C and D for this programme, the seven-spec layout in §4) was approved on 2026-12-12 with the amendments in §7.
 
-**Owner actions outside the programme (not decisions about it):**
+## 7. Owner amendments (2026-12-12)
 
-- C-4: confirm whether `"permission": "allow"` in `~/.config/opencode/opencode.json` is intended.
-- C-12: register a partner in Agentic OS and merge `jarvis-34-38` before any promotion step.
+| ID | Amendment | Effect on this document |
+|---|---|---|
+| AM-1 | **Extraction gate strengthened.** A second, non-Jarvis consumer is necessary but not sufficient. Extraction additionally needs: independent unit and integration tests; no Jarvis imports or dependencies; no hard-coded workstation or sibling-repo paths; documented, versioned public interfaces; portable configuration; enforced dependency boundaries; demonstrated independent installation and execution; documented extraction, migration and rollback procedures. Incubation, generic qualification, cross-project qualification and upstream promotion stay distinct stages. | Row 30 and §2-A: the trigger is the full gate (ADR 0006 §Extraction gate), not consumer count alone. |
+| AM-2 | **Benchmark categories H, N, C.** H = historical tasks from pinned pre-implementation commits; N = novel tasks with no reference implementation (must include new standalone three.js asset generation, new asset registration, integration of a new asset into the composition, novel geometry/material/animation, and extension of an integration or verification mechanism); C = cross-project tasks. Acceptance criteria are written before any implementation. Held-out fixtures and solutions are protected from Git history, remotes, code indexes, session memory, sibling directories and any other reachable source. | Rows 22–24, 31: run clones also exclude remotes, graphify indexes built after the base commit, claude-mem and sibling checkouts. |
+| AM-3 | **E9 restructured around native MTP:** E9a.0 current serving config; E9a.1 native MTP; E9a.2 n-gram; E9a.3 prompt-lookup; E9a.4 separate draft model (conditional on earlier results); E9b end-to-end Jarvis. Compatibility with b13070, Vulkan and `qwen35` is verified first. After spec and ticket approval E9a may run independently of the Jarvis sequence, subject to resource isolation. The production inference profile is not changed before qualification. | Row 18–19. |
+| AM-4 | **Profile J gates split.** The 5% primary-slowdown target holds for interactive execution. A separate batch-productivity profile may accept more slowdown if total verified throughput improves materially. Four execution modes are distinguished: GPU-exclusive interactive; CPU-assisted deterministic; concurrent heterogeneous inference; phase-aware secondary-model scheduling. Correctness, memory-admission and security hard gates are unchanged. Evaluation is system-wide verified throughput. | Rows 15–17. |
+| AM-5 | **Evidence retention refined.** 90 days for ordinary screening evidence. Raw evidence behind significant KEEP decisions, the final integrated benchmark and cross-project qualification goes to a long-term local archive. Only approved, non-sensitive manifests, hashes, compact run records and GATE files are committed. Retention, archival, recovery and deletion are documented. | Row 25; D-04. |
+| AM-6 | **Mandatory security preflight before E0.** Verify: effective OpenCode configuration precedence; effective push denial and mutation permissions; cloud session observers off; cloud compaction and auxiliary agents off; no unauthorised cloud fallback; isolated session memory and experiment indexes; no unauthorised external transfer. Local-only arms must be demonstrably local-only. Cloud experiments, if authorised later, are a separate cohort with declared data flows, never pooled with local-only results. No global OpenCode change during spec preparation; global remediation is a separate owner-approved operational task. | C-4, C-5 move from "owner actions" into a programme gate. |
+| AM-7 | **Agentic OS reconciled** against `github.com/JozsefKiss90/agentic-os` before upstream requirements are final (Phase 0 C-19). No runtime, status values or schema changes. Partner registration and other lifecycle prerequisites are explicit dependencies of the promotion phase. | Rows 28–29; R-01. |
+
+

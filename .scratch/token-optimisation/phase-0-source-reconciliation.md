@@ -19,7 +19,7 @@ Labels: **FACT** (read from a pinned source), **CORRECTION** (the brief's assump
 | FounderOS | `~/Code/FounderOS` | not pinned | — | Business app (SQLite, AI Gateway chat); Agentic OS borrows its UI kit and readers under MIT | Not a host for agentic-engineering tooling |
 | gold_backtest, sen2sr-lite-common-bean | — | — | — | Unrelated domains | None |
 
-GitHub remotes were not queried; the local checkouts are the evidence base. Agentic OS has **no git remote**.
+GitHub remotes were not queried in the first pass. Agentic OS was recorded as having no git remote; that is superseded by §6 (addendum, 2026-12-12).
 
 ## 2. Authoritative sources by domain
 
@@ -119,3 +119,12 @@ Contention data reusable for Profile J: the Qwen3.8 step slows **+9.6%** with th
 | C-16 | FACT | `original-prototype.sha256` does not cover `jarvis-layout.prototype.html` and "moves with the data" (changed once for the 864-tool data). | Each benchmark task carries its own protected-file manifest. |
 | C-17 | GAP | Per-message token fields in `opencode session export`, when the `tool_output` cap applies, and Code Mode reliability on Qwen3.8 are all UNVERIFIED (research.md §5). | Measurement-infrastructure ticket settles these before E1. |
 | C-18 | FACT | roadmap and Agentic OS use `docs/adr/NNNN-kebab.md`; the AI repo has no ADR folder (decisions live in SPEC and GATE files). | ADRs go to the repo that owns the decision. |
+
+## 6. Addendum (2026-12-12): repository-state reconciliation after the Phase 1 review
+
+| ID | Type | Finding | Consequence |
+|---|---|---|---|
+| C-19 | CORRECTION | Agentic OS now has `origin = https://github.com/JozsefKiss90/agentic-os` (PUBLIC). GitHub holds **one branch, `jarvis-34-38` @ `6ef02ea`, which is the default branch**. Local `main` @ `533a25c` and the `ticket-*` / `jarvis-29-33` branches are local only. The integration worktree `~/Code/agentic-os-int` tracks `origin/jarvis-34-38` with no divergence. | Upstream-integration requirements pin AOS by commit on `jarvis-34-38`, not `main`. Whether `main` is retired or re-established is an AOS housekeeping decision, recorded as a promotion-phase dependency, not a programme decision. Supersedes the "no git remote" part of C-12. |
+| C-20 | RISK | roadmap, AI and agentic-os are all **PUBLIC** on GitHub. | Anything committed is published. Committed evidence is limited to manifests, hashes, compact run records and GATE files (ADR 0006); raw sessions, logs, `~/.config` content and journald extracts never enter any of the three repos. `evidence: url:` links from the AOS vault resolve publicly. |
+| C-21 | FACT | roadmap `jarvis-panel-11-20` = `origin/jarvis-panel-11-20` @ `26193e9` (this effort's Phase 0/1 documents, committed by the owner). AI `main` is 1 commit ahead of `origin/main`. | Pins for Phase 2/3: roadmap `26193e9`, AI `a6883a8`, AOS `6ef02ea`. |
+| C-22 | FACT | Pinned llama-server b13070 `--help` lists `--spec-type none, draft-simple, draft-eagle3, draft-mtp, draft-dflash, draft-dspark, draft-dflash2, draft-lilicorr, ngram-simple, ngram-map-k, ngram-map-k4v, ngram-mod, ngram-cache`, the `--spec-draft-*` family and `--spec-ngram-*` sizes; `--lookup-cache-static/dynamic` are listed under "example-specific params". | MTP, n-gram and prompt-lookup modes are present in the binary. Whether `draft-mtp` uses the in-GGUF `nextn` head without `-md`, and whether speculative rollback works with `qwen35`'s 48 linear-attention (recurrent-state) layers on Vulkan, is UNVERIFIED and is the first E9 gate. |
