@@ -411,3 +411,73 @@ test('a PF record for another profile or under another isolation policy does not
   assert.equal(result.status, 3);
   assert.match(result.stderr, /another isolation policy/);
 });
+
+test('with strip globs, the runner asserts the clone holds nothing written after the base (JQS-07)', { skip }, async (t) => {
+  const s = await setup(t);
+  mkdirSync(join(s.origin, 'issues'));
+  writeFileSync(join(s.origin, 'issues', '40-report.md'), '# Report written after the base\n');
+  git(s.origin, 'add', '-A');
+  git(s.origin, 'commit', '-qm', 'later');
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  writeFileSync(s.configFile, JSON.stringify({ ...config, schema_version: 3, strip: { globs: ['**/40-report*'] } }));
+  const run = await agentkit(...s.runArgs, '--run-id', 'r-strip');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const record = s.runner('r-strip');
+  assert.deepEqual(record.strip, { globs: ['**/40-report*'], checked: ['issues/40-report.md'], violations: [] });
+  assert.equal(record.outcome, null);
+});
+
+/** The toy task with a reference commit that solves it and writes a report after the base, and strip globs. */
+function withReference(s: Awaited<ReturnType<typeof setup>>, strip: boolean) {
+  writeFileSync(join(s.origin, 'app', 'main.txt'), 'hello world\n');
+  mkdirSync(join(s.origin, 'issues'));
+  writeFileSync(join(s.origin, 'issues', '40-report.md'), '# How it was solved\n');
+  git(s.origin, 'add', '-A');
+  git(s.origin, 'commit', '-qm', 'reference');
+  const reference = git(s.origin, 'rev-parse', 'HEAD');
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'H', reference_commit: reference }));
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  if (strip) writeFileSync(s.configFile, JSON.stringify({ ...config, schema_version: 3, strip: { globs: ['**/40-report*'] } }));
+  return reference;
+}
+
+test('a task canary: the reference is unreachable from the task\'s own clone, the clone has one commit, and nothing is left to strip (JQS-ACC-03)', { skip }, async (t) => {
+  const s = await setup(t);
+  withReference(s, true);
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /^PASS canary reach: planted solution unreachable \(\d+ location\(s\)\)$/m);
+  assert.match(run.stdout, /^PASS canary detector: /m);
+  assert.match(run.stdout, /^PASS canary history: one commit, no remote, the reference commit and its 2 changed file\(s\) absent$/m);
+  assert.match(run.stdout, /^PASS canary strip: 1 file\(s\) written after the base are absent; a planted one is caught$/m);
+  assert.match(run.stdout, /^canary: PASS$/m);
+});
+
+test('a task canary fails closed without strip globs in the runner config', { skip }, async (t) => {
+  const s = await setup(t);
+  withReference(s, false);
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /^FAIL canary strip: the runner config has no strip globs/m);
+  assert.match(run.stdout, /^canary: FAIL$/m);
+});
+
+test('a task canary plants a strip file from the ref that changed it, even one changed only after the reference', { skip }, async (t) => {
+  const s = await setup(t);
+  mkdirSync(join(s.origin, 'issues'));
+  writeFileSync(join(s.origin, 'issues', '01-plan.md'), '# Plan\n');
+  git(s.origin, 'add', '-A');
+  git(s.origin, 'commit', '-qm', 'base with an issue');
+  const base = git(s.origin, 'rev-parse', 'HEAD');
+  writeFileSync(join(s.origin, 'app', 'main.txt'), 'hello world\n');
+  git(s.origin, 'commit', '-qam', 'reference');
+  const reference = git(s.origin, 'rev-parse', 'HEAD');
+  writeFileSync(join(s.origin, 'issues', '01-plan.md'), '# Plan\n\n## Comments\n\nsolved later\n');
+  git(s.origin, 'commit', '-qam', 'comments after the reference');
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'H', base_commit: base, reference_commit: reference }));
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  writeFileSync(s.configFile, JSON.stringify({ ...config, schema_version: 3, strip: { globs: ['**/issues/??-*.md'] } }));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /^PASS canary strip: 1 file\(s\) written after the base are absent; a planted one is caught$/m);
+});

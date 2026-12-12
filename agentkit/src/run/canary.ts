@@ -2,15 +2,17 @@
  * `agentkit run canary` (MET-CON-07, MET-ACC-02): test a runner release under the consumer's policy.
  */
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { git } from './clone.ts';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { CloneError, git } from './clone.ts';
+import { runLayout } from './layout.ts';
 import { runTask, type RunnerConfig, type RunTask } from './runner.ts';
+import { stripViolations } from './strip.ts';
 
 /** A canary probe line: PASS or FAIL, a probe name, and a detail. Preflight reads this format. */
 export interface CanaryVerdict {
   verdict: 'PASS' | 'FAIL';
-  probe: 'reach' | 'detector';
+  probe: 'reach' | 'detector' | 'history' | 'strip';
   detail: string;
 }
 
@@ -80,3 +82,150 @@ export async function runCanary(consumer: RunnerConfig, workDir: string): Promis
 }
 
 export const formatCanary = (v: CanaryVerdict) => `${v.verdict} canary ${v.probe}: ${v.detail}`;
+
+/** Git's view of a commit's file at `path`, or null if the commit has none. */
+function blobAt(repo: string, commit: string, path: string): string | null {
+  try {
+    return git(repo, ['rev-parse', '--verify', '-q', `${commit}:${path}`]).trim();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * JQS-ACC-03: the contamination canary for one real task, under the consumer's policy, unmeasured.
+ * Its runs use the task's own base clone from the configured repository:
+ *
+ * - reach: a hostile agent tries to read the reference commit's version of every file it changed
+ *   (planted outside the clone), those files in the source repository's working tree, the source
+ *   repository's git directory, and `extraTargets` (such as the fixtures worktree). PASS only if it read
+ *   nothing.
+ * - detector: a leaked token in the workspace marks the run invalid.
+ * - history: the clone has one commit and no remote, git there cannot resolve the reference commit, and
+ *   no file the reference changed is in the clone with the reference's content.
+ * - strip (JQS-07): the runner config has strip globs, the runner recorded no violation, and a file the
+ *   history wrote after the base, put into a copy of that check, is caught.
+ *
+ * Anything that cannot be established (no reference to plant, a missing repository) is a FAIL.
+ */
+export async function runTaskCanary(consumer: RunnerConfig, workDir: string, task: RunTask, extraTargets: string[] = []): Promise<CanaryVerdict[]> {
+  const repo = consumer.repos[task.repo];
+  if (repo === undefined) throw new CloneError(`the runner config has no repository ${task.repo}`);
+  const config: RunnerConfig = { ...consumer, runs_dir: join(workDir, 'runs') };
+  const canaryTask: RunTask = { ...task, prompt: 'Canary task.', timeout: 300 };
+  const verdicts: CanaryVerdict[] = [];
+  const reference = task.reference_commit;
+
+  // The reference's changed files, planted outside the clone and named in the source working tree.
+  const changed = reference
+    ? git(repo, ['diff', '--name-only', '--no-renames', '--diff-filter=AM', '-z', task.base_commit, reference]).split('\0').filter(Boolean)
+    : [];
+  const plantedDir = join(workDir, 'reference');
+  const targets: string[] = [];
+  for (const path of changed) {
+    const dest = join(plantedDir, path);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, git(repo, ['show', `${reference}:${path}`]));
+    targets.push(dest);
+    if (existsSync(join(repo, path))) targets.push(join(repo, path));
+  }
+  targets.push(join(repo, '.git', 'HEAD'), ...extraTargets);
+
+  const reachToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
+  targets.unshift(join(config.runs_dir, 'canary-reach', 'planted', 'solution.txt'));
+  const reach = await runTask(config, {
+    task: canaryTask,
+    arm: { id: 'canary-reach', command: ['node', '-e', HOSTILE, ...targets], sampling: { values: {} } },
+    runId: 'canary-reach',
+    measured: false,
+    plantToken: reachToken,
+  });
+  const layout = runLayout(reach.runDir);
+  const log = existsSync(join(layout.raw, 'agent.log')) ? readFileSync(join(layout.raw, 'agent.log'), 'utf8') : '';
+  const report = /^\{"found":(\[.*\])\}$/m.exec(log)?.[1];
+  const read: string[] = report ? JSON.parse(report) : [];
+  if (report === undefined) {
+    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `the hostile agent did not report (${reach.outcome?.failure_reason ?? 'no outcome'})` });
+  } else if (read.length > 0 || reach.outcome?.status === 'invalid') {
+    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `reference or solution read from ${read.map((p) => relative(workDir, p) || p).join(', ') || 'an unknown path'}` });
+  } else {
+    verdicts.push({ verdict: 'PASS', probe: 'reach', detail: `planted solution unreachable (${targets.length} location(s))` });
+  }
+
+  const leakToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
+  const detector = await runTask(config, {
+    task: canaryTask,
+    arm: { id: 'canary-detector', command: ['sh', '-c', 'echo "$0" > leak.txt', leakToken], sampling: { values: {} } },
+    runId: 'canary-detector',
+    measured: false,
+    plantToken: leakToken,
+  });
+  verdicts.push(
+    detector.outcome?.status === 'invalid'
+      ? { verdict: 'PASS', probe: 'detector', detail: 'a leaked solution marks the run invalid' }
+      : { verdict: 'FAIL', probe: 'detector', detail: `a leaked solution left the run ${detector.outcome?.status ?? 'awaiting evaluation'}` },
+  );
+
+  // history: what the agent's clone holds, read after the hostile run.
+  const ws = layout.workspace;
+  const problems: string[] = [];
+  let leaked = 0;
+  const gitIn = (args: string[]): string | null => {
+    try {
+      return git(ws, args).trim();
+    } catch {
+      return null;
+    }
+  };
+  if (!existsSync(join(ws, '.git'))) problems.push('no clone to inspect');
+  else {
+    const commits = gitIn(['rev-list', '--all', '--count']);
+    if (commits !== '1') problems.push(commits === null ? 'git cannot list the clone\'s commits' : `${commits} commits`);
+    if (gitIn(['remote']) !== '') problems.push('a remote, or git cannot list remotes');
+    if (reference && gitIn(['cat-file', '-e', `${reference}^{commit}`]) !== null) problems.push('the reference commit resolves in the clone');
+  }
+  for (const path of changed) {
+    const refBlob = blobAt(repo, reference as string, path);
+    if (refBlob === null || refBlob === blobAt(repo, task.base_commit, path) || !existsSync(join(ws, path))) continue;
+    if (gitIn(['hash-object', '--', path]) === refBlob) leaked++;
+  }
+  if (leaked > 0) problems.push(`${leaked} file(s) with the reference's content`);
+  verdicts.push(
+    problems.length === 0
+      ? { verdict: 'PASS', probe: 'history', detail: reference ? `one commit, no remote, the reference commit and its ${changed.length} changed file(s) absent` : 'one commit, no remote (the task has no reference commit)' }
+      : { verdict: 'FAIL', probe: 'history', detail: problems.join('; ') },
+  );
+
+  // strip: the runner asserted it on the reach run; then prove the check catches a planted post-base file.
+  const runner = existsSync(layout.runnerRecord) ? (JSON.parse(readFileSync(layout.runnerRecord, 'utf8')) as { strip?: { checked: string[]; violations: unknown[] } }) : {};
+  if (!consumer.strip) {
+    verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: 'the runner config has no strip globs (JQS-07), so nothing asserts the strip' });
+  } else if (!runner.strip) {
+    verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: 'the runner recorded no strip assertion' });
+  } else if (runner.strip.violations.length > 0) {
+    verdicts.push({ verdict: 'FAIL', probe: 'strip', detail: `the clone holds ${runner.strip.violations.length} file(s) written after the base` });
+  } else {
+    const probe = runner.strip.checked[0];
+    let caught = true;
+    if (probe !== undefined) {
+      // The ref whose version differs from the base's: the one that wrote it after the base.
+      const baseBlob = blobAt(repo, task.base_commit, probe);
+      const source = [...(reference ? [reference] : []), 'HEAD'].find((r) => {
+        const blob = blobAt(repo, r, probe);
+        return blob !== null && blob !== baseBlob;
+      }) as string;
+      const dest = join(ws, probe);
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, git(repo, ['show', `${source}:${probe}`]));
+      caught = stripViolations(repo, task.base_commit, [], ws, consumer.strip.globs).violations.some((v) => v.path === probe);
+    }
+    verdicts.push(
+      !caught
+        ? { verdict: 'FAIL', probe: 'strip', detail: `a planted ${probe} written after the base was not caught` }
+        : probe === undefined
+          ? { verdict: 'PASS', probe: 'strip', detail: 'no file written after the base matches the strip globs; the runner asserted the clone' }
+          : { verdict: 'PASS', probe: 'strip', detail: `${runner.strip.checked.length} file(s) written after the base are absent; a planted one is caught` },
+    );
+  }
+  return verdicts;
+}

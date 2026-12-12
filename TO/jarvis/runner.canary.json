@@ -1,0 +1,13 @@
+{
+  "schema_version": 3,
+  "description": "Runner config for the Jarvis suite's per-task contamination canary (T-JQS-2, JQS-ACC-03), unmeasured: no model, no GPU lock, no health check is ever called. The strip globs are JQS-07's; the measured runner config (T-JQS profiles, ticket 18) must carry the same list.",
+  "policy": "../../.scratch/token-optimisation/isolation/workstation-policy.json",
+  "repos": { "roadmap": "../.." },
+  "runs_dir": "/home/jozsef/.local/state/token-optimisation/canary",
+  "gpu_lock": { "acquire": ["false"], "release": ["true"] },
+  "health": { "command": ["false"] },
+  "fixture_markers": ["fixtures/lib/harness.mjs", "AGENTKIT_FIXTURES/fixtures"],
+  "forbidden_profile_terms": ["claude-mem"],
+  "min_free_ram_bytes": 26843545600,
+  "strip": { "globs": ["**/issues/??-*.md", "**/40-report*", "**/40-report*/**", "**/implement-*.md"] }
+}

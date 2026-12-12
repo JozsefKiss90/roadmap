@@ -15,7 +15,7 @@ import { EVIDENCE_FOLDERS } from './run/layout.ts';
 import { CollectError, CollectRefused, RECONCILE_TOLERANCE, captureRun, writeRunRecord } from './collect/record.ts';
 import { PolicyError, loadPolicy } from './run/isolate.ts';
 import { formatVerdict, runSelftest } from './run/isolate-selftest.ts';
-import { formatCanary, runCanary } from './run/canary.ts';
+import { formatCanary, runCanary, runTaskCanary } from './run/canary.ts';
 import { RunnerError, RunnerRefused, loadArm, loadRunnerConfig, loadTask as loadRunTask, runExperiment, runTask, type CacheMode, type RunResult } from './run/runner.ts';
 import { checkAddOnly } from './schema/add-only.ts';
 import { loadSchema } from './schema/schemas.ts';
@@ -30,7 +30,7 @@ const USAGE = `Usage:
                 [--repetition <n>] [--cohort local|cloud] [--cache-mode cold|warm|session_switch]
                 [--warm-window-minutes <n>] [--context-pack <file>] [--unmeasured]
   agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir>
-  agentkit run canary --config <runner.json> [--keep]
+  agentkit run canary --config <runner.json> [--task <task.json> [--fixtures <path>]] [--keep]
   agentkit eval --task <task.json> --run <run-dir> (--policy <policy.json> | --unsandboxed) [--fixtures-repo <repo> --fixtures-ref <ref>]
                 [--check <name>=<command>]... [--review-packet <command>]
   agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [--fixtures-repo <repo> --fixtures-ref <ref>]
@@ -62,6 +62,7 @@ const USAGE = `Usage:
                  raw/runner.json), 2 unusable input, 3 refused before starting (GPU lock held, RAM short)
   run experiment every task and repetition of an experiment, arms interleaved ABBA; one line per run
   run canary     plants a solution outside the clone: PASS only if it is unreachable and a leak is caught
+                 with --task: the task's own clone, its reference commit planted outside, history and strip (JQS-ACC-03)
   eval           judges a finished run (after its agent exited): held-out acceptance, scope, protected files and
                  adapter checks (approval, asset-contract, geometry, prototype); writes raw/eval.json.
                  Commands run in the policy's sandbox (fixtures read-only, no endpoints); --unsandboxed runs them on the host.
@@ -253,12 +254,16 @@ async function runCommand(args: string[]): Promise<number> {
       return 0;
     }
     if (sub === 'canary') {
-      const o = options(rest, ['--config'], ['--keep']);
+      const o = options(rest, ['--config', '--task', '--fixtures'], ['--keep']);
       if (typeof o['--config'] !== 'string') throw new UsageError('Give --config.');
+      if (o['--fixtures'] !== undefined && o['--task'] === undefined) throw new UsageError('--fixtures needs --task.');
       const config = loadRunnerConfig(o['--config']);
+      const task = typeof o['--task'] === 'string' ? loadRunTask(o['--task']) : undefined;
       const workDir = mkdtempSync(join(tmpdir(), 'agentkit-canary-'));
       try {
-        const verdicts = await runCanary(config, workDir);
+        const verdicts = task
+          ? await runTaskCanary(config, workDir, task, typeof o['--fixtures'] === 'string' ? [o['--fixtures']] : [])
+          : await runCanary(config, workDir);
         for (const v of verdicts) console.log(formatCanary(v));
         const pass = verdicts.every((v) => v.verdict === 'PASS');
         console.log(`canary: ${pass ? 'PASS' : 'FAIL'}`);

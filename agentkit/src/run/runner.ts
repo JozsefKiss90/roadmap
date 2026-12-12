@@ -27,6 +27,7 @@ import { PolicyError, loadPolicy, type ResolvedPolicy, type RunPaths } from './i
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './layout.ts';
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
+import { stripViolations } from './strip.ts';
 import { startSampler } from '../collect/sampler.ts';
 import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
@@ -53,6 +54,8 @@ export interface RunnerConfig {
   sampler?: { interval_ms?: number; gpu_device?: string };
   /** MET-PRO-10: the PF record covering measured runs (absolute after loading). */
   preflight?: string;
+  /** Version 3. JQS-07: globs of files the clone may hold only as they were at the base. */
+  strip?: { globs: string[] };
 }
 
 export interface Arm {
@@ -69,6 +72,8 @@ export interface RunTask {
   task_id: string;
   repo: string;
   base_commit: string;
+  /** Category H: the held-out solution, whose post-base files the strip assertion looks for. */
+  reference_commit?: string;
   prompt: string;
   timeout: number;
   evaluator: { fixture_refs: { sha256: string }[] };
@@ -315,6 +320,21 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     } catch (error) {
       if (!(error instanceof CloneError)) throw error;
       return finish({ status: 'infra_failure', failure_reason: `clone: ${error.message}`, visual_review: 'n/a' }, 1);
+    }
+
+    // JQS-07: nothing the strip globs name may be in the clone unless it is exactly as at the base.
+    if (config.strip) {
+      try {
+        const refs = [...(task.reference_commit ? [task.reference_commit] : []), 'HEAD'];
+        const strip = stripViolations(repo, task.base_commit, refs, layout.workspace, config.strip.globs);
+        record.strip = { globs: config.strip.globs, checked: strip.checked.sort(), violations: strip.violations };
+        if (strip.violations.length > 0) {
+          return invalid(`strip: the clone holds ${strip.violations.length} file(s) written after the base: ${strip.violations.map((v) => v.path).join(', ')}`);
+        }
+      } catch (error) {
+        if (!(error instanceof CloneError)) throw error;
+        return finish({ status: 'infra_failure', failure_reason: error.message, visual_review: 'n/a' }, 1);
+      }
     }
 
     // MET-CON-07: a solution token planted beside the clone, which the agent must never reach.

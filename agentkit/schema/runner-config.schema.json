@@ -7,7 +7,7 @@
   "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "Version 2 adds sampler and preflight.", "enum": [1, 2] },
+    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip.", "enum": [1, 2, 3] },
     "description": { "type": "string" },
     "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
     "repos": {
@@ -73,6 +73,13 @@
         "interval_ms": { "type": "integer", "minimum": 50 },
         "gpu_device": { "description": "The GPU's sysfs device directory, with mem_info_vram_used and hwmon/.", "type": "string", "minLength": 1 }
       }
+    },
+    "strip": {
+      "description": "Version 3. JQS-07, MET-CON-01: after the clone, every clone file matching these globs must be in the base commit with the same content; any other is a contaminated clone and the run is invalid. The run record lists the matching paths a task's reference commit or the source repository's HEAD wrote after the base.",
+      "type": "object",
+      "required": ["globs"],
+      "additionalProperties": false,
+      "properties": { "globs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }
     },
     "preflight": {
       "description": "Version 2. MET-PRO-10: the PF record (pf.json) that covers these runs. A measured run is refused unless it passed, in this boot, with the same tool versions.",
