@@ -109,3 +109,12 @@ test('${HOME} is also expanded in env values and selftest probe commands', () =>
   assert.deepEqual(resolved.selftest?.deny_command[0]?.command, ['git', 'fetch', '/u/me/repo']);
   assert.equal(resolved.selftest?.workspace.repo, '/u/me/repo');
 });
+
+test('a pass_env variable is copied from the invoking environment by name, and skipped when unset there', (t) => {
+  const { policy, run } = fixture(t);
+  const withPass = resolvePolicy({ ...policy, pass_env: ['ENDPOINT_KEY', 'NOT_SET_HERE'] });
+  const env = Object.fromEntries(pairs(buildSandboxArgs(withPass, run, ['true'], { ENDPOINT_KEY: 'k-123' }), '--setenv'));
+  assert.equal(env.ENDPOINT_KEY, 'k-123');
+  assert.ok(!('NOT_SET_HERE' in env));
+  assert.throws(() => resolvePolicy({ ...policy, pass_env: ['HOME'] }), PolicyError, 'HOME stays run-local');
+});

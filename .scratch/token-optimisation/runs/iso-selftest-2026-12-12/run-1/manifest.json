@@ -19,18 +19,18 @@
     },
     {
       "path": "raw/allow-llama-completion.log",
-      "size": 47,
-      "sha256": "477b77311becbbba590cc7da9b5374a60d122803d5e7be2ada616f353a09f0a8"
+      "size": 32,
+      "sha256": "78bdc388e1a0a4f43ce74e02efba9bcc896caeebee3776aafade6b2bb82a6827"
     },
     {
       "path": "raw/allow-npm-ci-offline.log",
       "size": 60,
-      "sha256": "6dcad581148005251699bfe64037b7dec1e6ca2151ced0ac8d5c303ed6b9d9d7"
+      "sha256": "fddfa99e9d99bf2b99439380bbb8852133d08f2e780b16b598c58a93e22b5382"
     },
     {
       "path": "raw/allow-npm-test.log",
-      "size": 145187,
-      "sha256": "04d2d995043674e24da9e19cac6217c2ecb30f2db9f057330c1c22e7cdd3837b"
+      "size": 145203,
+      "sha256": "6fedc02e6eb4e550d71742e6fbf7a5628b91327d8eb29fdeea52a39b11c21fc6"
     },
     {
       "path": "raw/allow-opencode-version.log",
@@ -45,7 +45,7 @@
     {
       "path": "raw/attempts.jsonl",
       "size": 3266,
-      "sha256": "9e02af7382bcfde9b8ab7f88c99b9f981d788e1879f89956a8eff94929503a44"
+      "sha256": "f0af7a1a62c1045c76878ce4a138ef11cb97f415fb39fc60bd0ac56a2ca284c0"
     },
     {
       "path": "raw/deny-command-clone-history.log",

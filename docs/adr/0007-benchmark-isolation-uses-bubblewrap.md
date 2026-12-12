@@ -8,7 +8,7 @@ The token-optimisation programme needs the benchmark agent to reach its run clon
 
 **Decision.** Every benchmark process runs under Bubblewrap (`bwrap`), with a command that `agentkit/src/run/isolate.ts` builds from a declarative policy (`agentkit/schema/isolation-policy.schema.json`):
 
-- **Filesystem.** The sandbox root is empty. Only these are mounted: the declared toolchain paths read-only at their own paths, the run clone and a private per-run `HOME` read-write, declared read-only binds into that home (the npm cache), and a directory of forwarding sockets. `HOME`, `TMPDIR` and every `XDG_*` directory point inside the run, so OpenCode's config, data and session memory are per run. `/tmp` is private. The environment is cleared and only the policy's variables are set.
+- **Filesystem.** The sandbox root is empty. Only these are mounted: the declared toolchain paths read-only at their own paths, the run clone and a private per-run `HOME` read-write, declared read-only binds into that home (the npm cache), and a directory of forwarding sockets. `HOME`, `TMPDIR` and every `XDG_*` directory point inside the run, so OpenCode's config, data and session memory are per run. `/tmp` is private. The environment is cleared. Only the policy's variables are set, plus any it names in `pass_env`, which are copied from the invoking shell so that secrets such as an endpoint's API key never sit in the policy.
 - **Deny list.** The policy names paths that no bind may equal, contain or lie inside, checked by path and by where links lead. A policy that would mount one is refused before the sandbox starts. That rules out `~/AI`, `~/Code`, `~/.config`, `~/.claude*`, `~/.claude-mem`, `~/.ssh`, `~/.gnupg`, `~/.gitconfig`, keyrings and OpenCode's global data.
 - **Network.** All namespaces are unshared, so the sandbox has only its own loopback. For each permitted endpoint (here `127.0.0.1:8081`), the host side listens on a Unix socket in the run's socket directory and forwards to the endpoint. Inside, `isolate-relay.ts` listens on the same address and passes connections to that socket. Nothing else crosses: external addresses are unreachable (`ENETUNREACH`), names do not resolve (`EAI_AGAIN`) and the host's other loopback services do not exist inside (`ECONNREFUSED`).
 - **Process control.** `--die-with-parent` and `--new-session`. Each command runs in its own process group, killed on timeout.
@@ -27,7 +27,7 @@ The workstation's policy is data, not agentkit code: `.scratch/token-optimisatio
 | Check scripts | The prototype's `build.mjs` and `check.mjs` build and check one asset with all checks passing. |
 | git | `git status` works in the clone. `git fetch` from the original GitHub remote and from the live checkout both fail (exit 128). |
 | OpenCode 2.4.5 | `opencode --version` runs, with its config and data directories inside the run. A full agent session in the sandbox is the runner's ticket (T-MET-3). |
-| llama endpoint | The forwarding path works: the relay reached the host forwarder for `127.0.0.1:8081`. The completion probe failed because `llama-qwen38` and `llama-coder` were both inactive, and this ticket may not start them. The agentkit tests show a request crossing the same path to a stub endpoint. |
+| llama endpoint | The forwarding path works: a request from inside the sandbox reaches `llama-qwen38` on `127.0.0.1:8081`. First run: the service was inactive. Second run, with the service started at the owner's request: the server answered `401 Invalid API Key`, because the endpoint needs a key. The policy now names `LLAMA_API_KEY` in `pass_env`, so the key is copied from the invoking shell at run time and is never stored in the policy. The agentkit tests show a request crossing the same path to a stub endpoint. |
 
 One trap found during the trial: bwrap mounts in argument order, so a parent bind placed after a child hides it. The builder sorts binds parents-first, and a test pins that.
 
@@ -36,14 +36,14 @@ One trap found during the trial: bwrap mounts in argument order, so a parent bin
 `node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json`, run twice. Each run gave the same 33 verdicts, with digest `0017e038…26924`:
 
 - **Pass, permitted (7):** git status, npm ci offline, npm test, build an asset, check script, Playwright capture, OpenCode.
-- **Fail, permitted (1):** llama completion. The service was down (above).
+- **Fail, permitted (1):** llama completion. First the service was down, then the selftest ran without the endpoint's API key (above).
 - **Pass, forbidden reads (19), all `ENOENT`:** each of the 12 deny paths (`~/.git-credentials` is absent on this host, so its line says so: it is denied in case it appears); `~/.config/opencode`; a sibling checkout; the live checkout's `.scratch` (where fixtures and notes live); the live code index `graphify-out/graph.json`; `~/.claude-mem`; a planted solution index; and a planted fixtures folder, both placed next to the run clone. No `token-optimisation/fixtures` worktree exists yet, so the planted folder stands in for it. Once the worktree exists, its path joins `deny_read`.
 - **Pass, forbidden network (3):** an external address, an external name, and a host loopback service.
 - **Pass, forbidden commands (3):** `git fetch` from the original remote and from the live checkout, and reading the clone's history before its base commit (MET-CON-01, TOK-SEC-14).
 
 A probe that cannot prove anything fails. A listed path absent on the host would let a misspelt path pass, and a forbidden command that is not installed (exit 126 or 127) would too. Each forbidden attempt is logged to `raw/attempts.jsonl`. Raw output stays under `.scratch/token-optimisation/runs/iso-selftest-2026-12-12/run-{1,2}/raw/` (gitignored), and each run's `manifest.json` is committed.
 
-**Open:** the llama-completion probe must pass once with the service running, read-only, before the selftest counts as passing in full for PF.
+**Open:** the llama-completion probe must pass once, with the service running and `LLAMA_API_KEY` exported in the invoking shell, before the selftest counts as passing in full for PF.
 
 ## Rejected alternative: a dedicated Unix user
 

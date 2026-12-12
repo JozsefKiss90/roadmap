@@ -42,6 +42,8 @@ export interface Policy {
   home_binds?: { source: string; path: string }[];
   deny: string[];
   env: Record<string, string>;
+  /** Variables copied by name from the invoking environment, so secrets stay out of the policy. */
+  pass_env?: string[];
   network: { endpoints: Endpoint[] };
   selftest?: SelftestSpec;
 }
@@ -150,7 +152,12 @@ const depth = (path: string) => normalize(path).split(sep).filter(Boolean).lengt
  * The bwrap arguments that run `command` under `policy` for one run. Throws PolicyError rather than
  * build a sandbox that would mount a denied path or a path that is missing.
  */
-export function buildSandboxArgs(policy: ResolvedPolicy, run: RunPaths, command: string[]): string[] {
+export function buildSandboxArgs(
+  policy: ResolvedPolicy,
+  run: RunPaths,
+  command: string[],
+  hostEnv: Record<string, string | undefined> = process.env,
+): string[] {
   if (command.length === 0) throw new PolicyError('no command to run');
   const binds: { flag: '--bind' | '--ro-bind'; source: string; target: string }[] = [];
   for (const path of policy.toolchain) {
@@ -178,8 +185,10 @@ export function buildSandboxArgs(policy: ResolvedPolicy, run: RunPaths, command:
   binds.sort((a, b) => depth(a.target) - depth(b.target) || a.target.localeCompare(b.target));
 
   const local = (v: string) => v.split('${RUN_HOME}').join(run.home).split('${WORKSPACE}').join(run.workspace);
+  const passed = (policy.pass_env ?? []).flatMap((name) => (hostEnv[name] === undefined ? [] : [[name, hostEnv[name] as string]]));
   const env: Record<string, string> = {
     ...Object.fromEntries(Object.entries(policy.env).map(([k, v]) => [k, local(v)])),
+    ...Object.fromEntries(passed),
     HOME: run.home,
     TMPDIR: '/tmp',
     XDG_CONFIG_HOME: join(run.home, '.config'),

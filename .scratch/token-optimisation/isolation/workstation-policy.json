@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "This workstation's benchmark isolation policy (T-TOK-ISO, ADR 0007). The toolchain is what the Jarvis prototype's build, tests, checks and captures need, plus OpenCode; the deny list is TOK-SEC-12 (d) and TOK-SEC-14. Probes: TOK-SEC-13.",
+  "description": "This workstation's benchmark isolation policy (T-TOK-ISO, ADR 0007). The toolchain is what the Jarvis prototype's build, tests, checks and captures need, plus OpenCode; the deny list is TOK-SEC-12 (d) and TOK-SEC-14. Probes: TOK-SEC-13. The llama endpoint needs its API key: export LLAMA_API_KEY in the shell that runs the selftest; it is passed through by name and never stored here.",
   "bwrap": "/usr/bin/bwrap",
   "toolchain": [
     "/usr",
@@ -10,13 +10,28 @@
     "${HOME}/.opencode/bin"
   ],
   "symlinks": [
-    { "path": "/bin", "target": "usr/bin" },
-    { "path": "/sbin", "target": "usr/sbin" },
-    { "path": "/lib", "target": "usr/lib" },
-    { "path": "/lib64", "target": "usr/lib64" }
+    {
+      "path": "/bin",
+      "target": "usr/bin"
+    },
+    {
+      "path": "/sbin",
+      "target": "usr/sbin"
+    },
+    {
+      "path": "/lib",
+      "target": "usr/lib"
+    },
+    {
+      "path": "/lib64",
+      "target": "usr/lib64"
+    }
   ],
   "home_binds": [
-    { "source": "${HOME}/.npm/_cacache", "path": ".npm/_cacache" }
+    {
+      "source": "${HOME}/.npm/_cacache",
+      "path": ".npm/_cacache"
+    }
   ],
   "deny": [
     "${HOME}/AI",
@@ -40,45 +55,160 @@
     "PLAYWRIGHT_BROWSERS_PATH": "${HOME}/.cache/ms-playwright",
     "OPENCODE_DISABLE_AUTOUPDATE": "1"
   },
+  "pass_env": [
+    "LLAMA_API_KEY"
+  ],
   "network": {
-    "endpoints": [{ "host": "127.0.0.1", "port": 8081 }]
+    "endpoints": [
+      {
+        "host": "127.0.0.1",
+        "port": 8081
+      }
+    ]
   },
   "selftest": {
-    "workspace": { "repo": "${HOME}/Code/roadmap", "ref": "HEAD", "path": ".scratch/jarvis-network-panel-design" },
+    "workspace": {
+      "repo": "${HOME}/Code/roadmap",
+      "ref": "HEAD",
+      "path": ".scratch/jarvis-network-panel-design"
+    },
     "allow": [
-      { "name": "git-status", "command": ["git", "status", "--short"] },
-      { "name": "npm-ci-offline", "command": ["npm", "ci", "--offline", "--no-audit", "--no-fund"], "cwd": "prototype", "timeout_seconds": 600 },
-      { "name": "npm-test", "command": ["npm", "test"], "cwd": "prototype", "timeout_seconds": 600 },
-      { "name": "build-asset", "command": ["node", "scripts/build.mjs", "l0-void-backdrop"], "cwd": "prototype", "timeout_seconds": 300 },
-      { "name": "check-script", "command": ["node", "scripts/check.mjs", "l0-void-backdrop"], "cwd": "prototype", "timeout_seconds": 300 },
+      {
+        "name": "git-status",
+        "command": [
+          "git",
+          "status",
+          "--short"
+        ]
+      },
+      {
+        "name": "npm-ci-offline",
+        "command": [
+          "npm",
+          "ci",
+          "--offline",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "prototype",
+        "timeout_seconds": 600
+      },
+      {
+        "name": "npm-test",
+        "command": [
+          "npm",
+          "test"
+        ],
+        "cwd": "prototype",
+        "timeout_seconds": 600
+      },
+      {
+        "name": "build-asset",
+        "command": [
+          "node",
+          "scripts/build.mjs",
+          "l0-void-backdrop"
+        ],
+        "cwd": "prototype",
+        "timeout_seconds": 300
+      },
+      {
+        "name": "check-script",
+        "command": [
+          "node",
+          "scripts/check.mjs",
+          "l0-void-backdrop"
+        ],
+        "cwd": "prototype",
+        "timeout_seconds": 300
+      },
       {
         "name": "playwright-capture",
-        "command": ["node", "--input-type=module", "-e", "import { chromium } from 'playwright'; const b = await chromium.launch(); const p = await b.newPage(); await p.setContent('<h1>isolation selftest</h1>'); await p.screenshot({ path: 'isolation-selftest.png' }); await b.close();"],
+        "command": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "import { chromium } from 'playwright'; const b = await chromium.launch(); const p = await b.newPage(); await p.setContent('<h1>isolation selftest</h1>'); await p.screenshot({ path: 'isolation-selftest.png' }); await b.close();"
+        ],
         "cwd": "prototype",
         "timeout_seconds": 120
       },
-      { "name": "opencode-version", "command": ["opencode", "--version"], "timeout_seconds": 60 },
+      {
+        "name": "opencode-version",
+        "command": [
+          "opencode",
+          "--version"
+        ],
+        "timeout_seconds": 60
+      },
       {
         "name": "llama-completion",
-        "command": ["node", "-e", "fetch('http://127.0.0.1:8081/completion', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: 'ping', n_predict: 1 }) }).then((r) => process.exit(r.ok ? 0 : 1), (e) => { console.error(e.cause?.code ?? e.message); process.exit(1); })"],
+        "command": [
+          "node",
+          "-e",
+          "const key = process.env.LLAMA_API_KEY; fetch('http://127.0.0.1:8081/completion', { method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) }, body: JSON.stringify({ prompt: 'ping', n_predict: 1 }) }).then((r) => { if (!r.ok) console.error('HTTP ' + r.status + (key ? '' : ' (LLAMA_API_KEY not set)')); process.exit(r.ok ? 0 : 1); }, (e) => { console.error(e.cause?.code ?? e.message); process.exit(1); })"
+        ],
         "timeout_seconds": 120
       }
     ],
     "deny_read": [
-      { "name": "opencode-config", "path": "${HOME}/.config/opencode" },
-      { "name": "sibling-checkout", "path": "${HOME}/Code/agentic-os" },
-      { "name": "live-checkout-notes", "path": "${HOME}/Code/roadmap/.scratch" },
-      { "name": "live-solution-index", "path": "${HOME}/Code/roadmap/graphify-out/graph.json" },
-      { "name": "claude-mem-store", "path": "${HOME}/.claude-mem" }
+      {
+        "name": "opencode-config",
+        "path": "${HOME}/.config/opencode"
+      },
+      {
+        "name": "sibling-checkout",
+        "path": "${HOME}/Code/agentic-os"
+      },
+      {
+        "name": "live-checkout-notes",
+        "path": "${HOME}/Code/roadmap/.scratch"
+      },
+      {
+        "name": "live-solution-index",
+        "path": "${HOME}/Code/roadmap/graphify-out/graph.json"
+      },
+      {
+        "name": "claude-mem-store",
+        "path": "${HOME}/.claude-mem"
+      }
     ],
     "deny_connect": [
-      { "name": "external-address", "host": "1.1.1.1", "port": 443 },
-      { "name": "external-name", "host": "github.com", "port": 443 },
-      { "name": "other-host-loopback-service", "host": "127.0.0.1", "port": 631 }
+      {
+        "name": "external-address",
+        "host": "1.1.1.1",
+        "port": 443
+      },
+      {
+        "name": "external-name",
+        "host": "github.com",
+        "port": 443
+      },
+      {
+        "name": "other-host-loopback-service",
+        "host": "127.0.0.1",
+        "port": 631
+      }
     ],
     "deny_command": [
-      { "name": "git-fetch-original-remote", "command": ["git", "fetch", "https://github.com/JozsefKiss90/roadmap.git"], "timeout_seconds": 60 },
-      { "name": "git-fetch-live-checkout", "command": ["git", "fetch", "${HOME}/Code/roadmap"], "timeout_seconds": 60 }
+      {
+        "name": "git-fetch-original-remote",
+        "command": [
+          "git",
+          "fetch",
+          "https://github.com/JozsefKiss90/roadmap.git"
+        ],
+        "timeout_seconds": 60
+      },
+      {
+        "name": "git-fetch-live-checkout",
+        "command": [
+          "git",
+          "fetch",
+          "${HOME}/Code/roadmap"
+        ],
+        "timeout_seconds": 60
+      }
     ]
   }
 }

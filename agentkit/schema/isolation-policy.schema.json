@@ -51,6 +51,12 @@
       "additionalProperties": { "type": "string" },
       "propertyNames": { "pattern": "^(?!HOME$|TMPDIR$|XDG_CONFIG_HOME$|XDG_DATA_HOME$|XDG_CACHE_HOME$|XDG_STATE_HOME$)[A-Za-z_][A-Za-z0-9_]*$" }
     },
+    "pass_env": {
+      "description": "Names of variables copied from the invoking environment at run time, such as an endpoint's API key, so secrets never sit in the policy. A name unset there is not set inside. HOME, TMPDIR and the XDG directories cannot be passed.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?!HOME$|TMPDIR$|XDG_CONFIG_HOME$|XDG_DATA_HOME$|XDG_CACHE_HOME$|XDG_STATE_HOME$)[A-Za-z_][A-Za-z0-9_]*$" }
+    },
     "network": {
       "type": "object",
       "required": ["endpoints"],
