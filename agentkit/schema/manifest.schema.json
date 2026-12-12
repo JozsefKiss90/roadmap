@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/manifest.schema.json",
+  "title": "Evidence manifest",
+  "description": "The file list of an evidence folder, with sizes and sha256, committed in place of the (gitignored) raw content. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "description": { "type": "string" },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "size", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Relative to the folder the manifest describes: not absolute, no parent steps.",
+            "type": "string",
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+          },
+          "size": { "description": "Bytes.", "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

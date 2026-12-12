@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "E1a",
+  "control_manifest": "manifests/CFG-E0.json",
+  "treatment_manifest": "manifests/E1a.json",
+  "task_set": [
+    "H01",
+    "N01"
+  ],
+  "repetitions": 3,
+  "cache_mode": "warm",
+  "warm_window_minutes": 10,
+  "primary_metrics": [
+    "M08",
+    "P4"
+  ],
+  "applicable_gates": [
+    "G-H1",
+    "G-H2",
+    "G-P3"
+  ],
+  "cohort": "local",
+  "requirement_ids": [
+    "MET-PRO-03"
+  ]
+}

@@ -1,5 +1,44 @@
 # schema
 
-Versioned JSON Schemas for the cross-repository interfaces (TOK-ARC-02): run record, manifest, Context Pack, check report, patch op and task. Each change is add-only or bumps the schema's version.
+Versioned JSON Schema 2020-12 files for the interfaces other tickets and repositories write or read (TOK-ARC-02).
 
-Empty until the tickets that define them add them.
+| Schema | Contract | Requirements |
+|---|---|---|
+| `run-record.schema.json` | one `run.json` per run: pins, M01–M27 measurements, outcome, evidence pointer | MET-RUN-01…06, TOK-NFR-01 |
+| `task.schema.json` | a benchmark task definition, with `reference_commit` for category H only | MET-TSK-01…04 |
+| `experiment.schema.json` | an experiment definition, committed before its first run | MET-PRO-03, MET-PRO-05 |
+| `manifest.schema.json` | the file list of an evidence folder: relative path, size, sha256 | MET-RUN-05, TOK-EVD |
+| `results.schema.json` | an experiment's runs, per-arm statistics, gate verdicts and outcome | MET-STA-02, MET-GAT, MET-OUT |
+
+Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
+
+A measurement that could not be observed is `{ "value": null, "unit": …, "source": …, "unavailable_reason": … }`. A non-null value may not carry a reason, so an estimate cannot pass as a measurement.
+
+The run record names its three repository commits generically: `programme` (the repository that owns the experiment), `inference` (the one that owns the model server) and `task` (the one the task runs in).
+
+## Checking
+
+```
+node agentkit/src/cli.ts validate <schema-name-or-file> <document.json>...
+```
+
+The validator (`src/schema/validate.ts`) supports the subset of 2020-12 keywords these schemas use. A schema using any other keyword is refused rather than half-applied.
+
+`fixtures/<schema>/valid/` holds documents that must validate. `fixtures/<schema>/invalid/` holds documents that must fail, and `expected.json` there names the instance path each must fail at. The tests check both.
+
+## Evolution: add-only
+
+A schema changes only by adding. A new version may add optional fields and widen what a field accepts. It must add its number to `schema_version`'s `enum`. It may not:
+
+- remove a field (from `properties`, `patternProperties` or `$defs`),
+- make a field required that was optional,
+- drop an enum value, a type or an earlier `schema_version`,
+- change a `const`.
+
+Any of those would make a record written under the old version invalid. A change that needs one is a new schema with a new name.
+
+Before changing a schema, copy the current file to `history/<name>.v<N>.schema.json`, where N is its current highest version. The tests run the add-only check from every file in `history/` to the current schema. By hand:
+
+```
+node agentkit/src/cli.ts schema-check <old.schema.json> <new.schema.json>
+```

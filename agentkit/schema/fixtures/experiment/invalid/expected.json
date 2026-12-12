@@ -1,0 +1,7 @@
+{
+  "warm-without-window.json": "/warm_window_minutes",
+  "too-few-repetitions.json": "/repetitions",
+  "unknown-gate.json": "/applicable_gates/0",
+  "unknown-cache-mode.json": "/cache_mode",
+  "missing-hypothesis.json": "/hypothesis"
+}

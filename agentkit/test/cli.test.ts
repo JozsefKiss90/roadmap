@@ -46,3 +46,26 @@ test("the repository's agentkit:test script forbids the notes folder, the protot
   assert.match(script, new RegExp(`--forbid-path \\.scratch/${TERM}-network-panel-design/prototype `));
   assert.match(script, new RegExp(`--forbid-term ${TERM} `));
 });
+
+test('validate exits 0 for a valid document and 1 with the failing path for an invalid one', () => {
+  const fixtures = join(PACKAGE, 'schema', 'fixtures', 'run-record');
+  const ok = agentkit('validate', 'run-record', join(fixtures, 'valid', 'accepted.json'));
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  const bad = agentkit('validate', 'run-record', join(fixtures, 'invalid', 'missing-preflight-pin.json'));
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /missing-preflight-pin\.json: \/pins\/preflight_id required property "preflight_id" is missing/);
+  assert.equal(agentkit('validate', 'no-such-schema', join(fixtures, 'valid', 'accepted.json')).status, 2);
+});
+
+test('schema-check rejects a field removal between two schema files', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'agentkit-schema-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const v1 = { properties: { schema_version: { enum: [1] }, a: {}, b: {} } };
+  const v2 = { properties: { schema_version: { enum: [1, 2] }, a: {} } };
+  writeFileSync(join(dir, 'v1.json'), JSON.stringify(v1));
+  writeFileSync(join(dir, 'v2.json'), JSON.stringify(v2));
+  const run = agentkit('schema-check', join(dir, 'v1.json'), join(dir, 'v2.json'));
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /^removed \/properties\/b$/m);
+  assert.equal(agentkit('schema-check', join(dir, 'v1.json'), join(dir, 'v1.json')).status, 0);
+});

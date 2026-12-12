@@ -1,0 +1,5 @@
+{
+  "absolute-path.json": "/files/0/path",
+  "negative-size.json": "/files/1/size",
+  "bad-hash.json": "/files/0/sha256"
+}

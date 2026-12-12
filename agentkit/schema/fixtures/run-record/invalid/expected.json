@@ -1,0 +1,12 @@
+{
+  "missing-preflight-pin.json": "/pins/preflight_id",
+  "unknown-cohort.json": "/pins/cohort",
+  "null-metric-without-reason.json": "/measurements/M25/unavailable_reason",
+  "estimated-metric-with-reason.json": "/measurements/M06",
+  "unknown-metric.json": "/measurements/M28",
+  "absolute-raw-path.json": "/evidence/raw_path",
+  "escaping-raw-path.json": "/evidence/raw_path",
+  "failure-without-reason.json": "/outcome/failure_reason",
+  "short-commit.json": "/pins/commits/task",
+  "unknown-schema-version.json": "/schema_version"
+}

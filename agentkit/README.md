@@ -15,8 +15,9 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 | batch | `src/batch/` | incubation (empty) |
 | trace | `src/trace/` | incubation (empty) |
 | boundary lint | `src/boundary/` | incubation |
+| schema validator and add-only check | `src/schema/` | incubation |
 
-`schema/` holds the versioned interface schemas (TOK-ARC-02) as their tickets add them.
+`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, manifest and results. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
 
 ## Rules
 

@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "pins": {
+    "run_id": "e0-h01-control-r1",
+    "experiment_id": "E0",
+    "arm": "control",
+    "task_id": "H01",
+    "repetition": 1,
+    "cohort": "local",
+    "cache_mode": "cold",
+    "commits": {
+      "programme": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "inference": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "task": "cccccccccccccccccccccccccccccccccccccccc"
+    },
+    "agentkit_version": "0.0.0",
+    "opencode_version": "2.4.5",
+    "profile_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "model_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "runtime_build": "b13070",
+    "serving_profile_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+    "sampling": {
+      "values": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20
+      },
+      "source": "server request log"
+    },
+    "preflight_id": "pf-2026-12-12",
+    "host_snapshot": {
+      "kernel": "7.0.0-44-generic",
+      "gpu_device_index": 0,
+      "free_ram_bytes": 100000000000,
+      "free_vram_bytes": 30000000000,
+      "background_processes": "raw/processes.txt"
+    }
+  },
+  "measurements": {
+    "M01": {
+      "value": 0.8,
+      "unit": "ratio",
+      "source": "evaluator"
+    },
+    "M02": {
+      "value": true,
+      "unit": "boolean",
+      "source": "evaluator"
+    },
+    "M03": {
+      "value": "n/a",
+      "unit": "verdict",
+      "source": "review packet"
+    },
+    "M04": {
+      "value": 812.5,
+      "unit": "seconds",
+      "source": "runner"
+    },
+    "M05": {
+      "value": 50,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M06": {
+      "value": 5,
+      "unit": "tokens",
+      "source": "ledger",
+      "unavailable_reason": "guessed"
+    },
+    "M07": {
+      "value": null,
+      "unit": "tokens",
+      "source": "client database",
+      "unavailable_reason": "C-17: reasoning tokens are not separated by the client"
+    },
+    "M08": {
+      "value": 80,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M09": {
+      "value": 90,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M10": {
+      "value": 100,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M11": {
+      "value": null,
+      "unit": "tokens",
+      "source": "client database",
+      "unavailable_reason": "C-17: tool-call tokens not yet verified"
+    },
+    "M12": {
+      "value": 120,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M13": {
+      "value": null,
+      "unit": "tokens",
+      "source": "client database",
+      "unavailable_reason": "C-17: compaction counters not yet verified"
+    },
+    "M14": {
+      "value": 140,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M15": {
+      "value": 150,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M16": {
+      "value": 160,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M17": {
+      "value": 170,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M18": {
+      "value": 180,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M19": {
+      "value": 190,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M20": {
+      "value": 200,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M21": {
+      "value": 210,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M22": {
+      "value": 0,
+      "unit": "minutes",
+      "source": "operator log"
+    },
+    "M23": {
+      "value": 230,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M24": {
+      "value": 240,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M25": {
+      "value": null,
+      "unit": "joules",
+      "source": "sysfs",
+      "unavailable_reason": "power sensor not exposed"
+    },
+    "M26": {
+      "value": 260,
+      "unit": "count",
+      "source": "evaluator"
+    },
+    "M27": {
+      "value": 270,
+      "unit": "count",
+      "source": "evaluator"
+    }
+  },
+  "outcome": {
+    "status": "accepted",
+    "failure_reason": null,
+    "visual_review": "n/a"
+  },
+  "evidence": {
+    "raw_manifest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "raw_path": "runs/e0-h01-control-r1/raw"
+  },
+  "secondary_evidence": [
+    {
+      "tool": "rtk",
+      "claim": "bytes saved",
+      "value": 12000,
+      "unit": "bytes",
+      "source": "rtk gain"
+    }
+  ]
+}

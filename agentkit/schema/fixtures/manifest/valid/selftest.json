@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "description": "isolation selftest raw output",
+  "files": [
+    {
+      "path": "raw/verdicts.txt",
+      "size": 812,
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 0,
+      "sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+    }
+  ]
+}

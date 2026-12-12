@@ -1,0 +1,8 @@
+{
+  "historical-without-reference.json": "/reference_commit",
+  "novel-with-reference.json": "",
+  "unknown-category.json": "/category",
+  "review-without-what.json": "/human_review/what",
+  "no-acceptance-criteria.json": "/acceptance_criteria",
+  "missing-prompt.json": "/prompt"
+}

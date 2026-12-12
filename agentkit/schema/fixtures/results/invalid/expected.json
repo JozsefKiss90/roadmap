@@ -1,0 +1,6 @@
+{
+  "conditional-without-scope.json": "/outcome/scope",
+  "defer-without-condition.json": "/outcome/retest_condition",
+  "no-runs.json": "/runs",
+  "unknown-metric.json": "/statistics/0/metric"
+}

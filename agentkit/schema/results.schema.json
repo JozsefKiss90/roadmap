@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/results.schema.json",
+  "title": "Experiment results",
+  "description": "The analysed results of one experiment: per arm and task statistics (MET-STA-02), gate verdicts (MET-GAT) and the outcome (MET-OUT). Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "cohort", "runs", "statistics", "gates", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "experiment_id": { "$ref": "#/$defs/id" },
+    "cohort": { "enum": ["local", "cloud"] },
+    "runs": {
+      "description": "Every run, failed and invalid ones included (MET-PRO-11).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["run_id", "arm", "task_id", "status", "run_record_sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "run_id": { "$ref": "#/$defs/id" },
+          "arm": { "$ref": "#/$defs/id" },
+          "task_id": { "$ref": "#/$defs/id" },
+          "status": { "enum": ["accepted", "rejected", "failed", "timeout", "infra_failure", "invalid"] },
+          "run_record_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "statistics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["arm", "task_id", "metric", "values", "median", "iqr", "min", "max", "failures"],
+        "additionalProperties": false,
+        "properties": {
+          "arm": { "$ref": "#/$defs/id" },
+          "task_id": { "$ref": "#/$defs/id" },
+          "metric": { "type": "string", "pattern": "^(M(0[1-9]|1[0-9]|2[0-7])|P[1-5])$" },
+          "values": { "type": "array", "items": { "type": ["number", "null"] } },
+          "median": { "type": ["number", "null"] },
+          "iqr": { "type": ["number", "null"] },
+          "min": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "failures": { "type": "integer", "minimum": 0 },
+          "depth_bucket": { "enum": ["0-16K", "16-48K", "48-96K", ">96K"] }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate", "verdict", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "gate": { "type": "string", "pattern": "^G-[HPC][0-9]+$" },
+          "verdict": { "enum": ["PASS", "FAIL", "n/a"] },
+          "evidence": { "type": "string", "minLength": 1 },
+          "bootstrap_interval_90": {
+            "description": "Paired bootstrap 90% interval of the per-task median difference (MET-STA-03).",
+            "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["decision", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["KEEP", "REJECT", "DEFER", "CONDITIONAL", "INCONCLUSIVE", "PENDING"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "scope": { "description": "CONDITIONAL only: the task class, profile or cache mode the KEEP holds in.", "type": "string", "minLength": 1 },
+        "retest_condition": { "description": "DEFER only: the condition for retesting.", "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "decision": { "const": "CONDITIONAL" } } },
+          "then": { "required": ["scope"] }
+        },
+        {
+          "if": { "properties": { "decision": { "const": "DEFER" } } },
+          "then": { "required": ["retest_condition"] }
+        }
+      ]
+    },
+    "thresholds_sha256": { "description": "Hash of the frozen thresholds file the gates were judged against (MET-STA-07).", "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+  }
+}

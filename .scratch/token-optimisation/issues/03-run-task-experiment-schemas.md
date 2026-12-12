@@ -2,13 +2,13 @@
 
 Ticket: T-MET-1
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 02
 Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.2–6.6, §9–10; spec.md §11
 Requirements: MET-RUN-01…06, MET-TSK-01…04, MET-PRO-03, TOK-ARC-02, TOK-NFR-01
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 03–04, 2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective

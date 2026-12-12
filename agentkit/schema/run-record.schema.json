@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/run-record.schema.json",
+  "title": "Run record",
+  "description": "One run.json per run (MET-RUN-01…06): one attempt at one task under one manifest. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "pins", "measurements", "outcome", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "description": "The schema version the record was written against.", "enum": [1] },
+    "pins": {
+      "description": "MET-RUN-02: everything needed to rerun the run. A record missing any pin is invalid (TOK-NFR-01).",
+      "type": "object",
+      "required": [
+        "run_id", "experiment_id", "arm", "task_id", "repetition", "cohort", "cache_mode", "commits",
+        "agentkit_version", "opencode_version", "profile_hash", "model_sha256", "runtime_build",
+        "serving_profile_hash", "sampling", "preflight_id", "host_snapshot"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": { "$ref": "#/$defs/id" },
+        "experiment_id": { "$ref": "#/$defs/id" },
+        "arm": { "description": "The arm's manifest id, for example control or treatment.", "$ref": "#/$defs/id" },
+        "task_id": { "$ref": "#/$defs/id" },
+        "repetition": { "type": "integer", "minimum": 1 },
+        "cohort": { "enum": ["local", "cloud"] },
+        "cache_mode": { "enum": ["cold", "warm", "session_switch"] },
+        "commits": {
+          "description": "The commit of each repository the run depends on: the programme repository, the inference repository and the task repository (spec.md §12).",
+          "type": "object",
+          "required": ["programme", "inference", "task"],
+          "additionalProperties": false,
+          "properties": {
+            "programme": { "$ref": "#/$defs/commit" },
+            "inference": { "$ref": "#/$defs/commit" },
+            "task": { "$ref": "#/$defs/commit" },
+            "upstream": { "description": "For upstream steps only.", "$ref": "#/$defs/commit" }
+          }
+        },
+        "agentkit_version": { "type": "string", "minLength": 1 },
+        "opencode_version": { "type": "string", "minLength": 1 },
+        "profile_hash": { "description": "sha256 of the profile directory tree.", "$ref": "#/$defs/sha256" },
+        "model_sha256": { "$ref": "#/$defs/sha256" },
+        "runtime_build": { "type": "string", "minLength": 1 },
+        "serving_profile_hash": { "$ref": "#/$defs/sha256" },
+        "sampling": {
+          "description": "The sampling values actually sent, as the server's request log shows them (MET-PRO-07).",
+          "type": "object",
+          "required": ["values", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "values": { "type": "object" },
+            "source": { "type": "string", "minLength": 1 },
+            "limitation": { "description": "Where the client prevents pinning, what could not be pinned.", "type": "string" }
+          }
+        },
+        "preflight_id": { "$ref": "#/$defs/id" },
+        "host_snapshot": {
+          "type": "object",
+          "required": ["kernel", "gpu_device_index", "free_ram_bytes", "free_vram_bytes", "background_processes"],
+          "additionalProperties": false,
+          "properties": {
+            "kernel": { "type": "string", "minLength": 1 },
+            "gpu_device_index": { "type": ["integer", "null"], "minimum": 0 },
+            "free_ram_bytes": { "type": "integer", "minimum": 0 },
+            "free_vram_bytes": { "type": ["integer", "null"], "minimum": 0 },
+            "background_processes": {
+              "description": "Pre-run snapshot of background processes (MET-PRO-06), as a path relative to the raw folder.",
+              "$ref": "#/$defs/relative_path"
+            }
+          }
+        }
+      }
+    },
+    "measurements": {
+      "description": "MET-RUN-03: each of M01–M27; the derived P1–P5 may be added. A metric that cannot be observed is null with an unavailable_reason, never estimated.",
+      "type": "object",
+      "required": [
+        "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "M13", "M14",
+        "M15", "M16", "M17", "M18", "M19", "M20", "M21", "M22", "M23", "M24", "M25", "M26", "M27"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^M(0[1-9]|1[0-9]|2[0-7])$": { "$ref": "#/$defs/measurement" },
+        "^P[1-5]$": { "$ref": "#/$defs/measurement" }
+      }
+    },
+    "outcome": {
+      "description": "MET-RUN-04.",
+      "type": "object",
+      "required": ["status", "failure_reason", "visual_review"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["accepted", "rejected", "failed", "timeout", "infra_failure", "invalid"] },
+        "failure_reason": { "type": ["string", "null"] },
+        "visual_review": { "enum": ["n/a", "PENDING", "approved", "rejected"] }
+      },
+      "if": { "properties": { "status": { "const": "accepted" } } },
+      "then": { "properties": { "failure_reason": { "type": "null" } } },
+      "else": { "properties": { "failure_reason": { "type": "string", "minLength": 1 } } }
+    },
+    "evidence": {
+      "description": "MET-RUN-05: a pointer to the raw folder, never the raw content.",
+      "type": "object",
+      "required": ["raw_manifest_sha256", "raw_path"],
+      "additionalProperties": false,
+      "properties": {
+        "raw_manifest_sha256": { "$ref": "#/$defs/sha256" },
+        "raw_path": { "$ref": "#/$defs/relative_path" }
+      }
+    },
+    "secondary_evidence": {
+      "description": "MET-RUN-06: tool-reported counters and vendor claims, kept apart from measured model tokens and never used in a gate.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool", "claim", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "tool": { "type": "string", "minLength": 1 },
+          "claim": { "type": "string", "minLength": 1 },
+          "value": { "type": ["number", "string", "null"] },
+          "unit": { "type": "string" },
+          "source": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "commit": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "relative_path": {
+      "description": "A forward-slash path relative to the evidence root: not absolute, no parent steps.",
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$"
+    },
+    "measurement": {
+      "type": "object",
+      "required": ["value", "unit", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "boolean", "string", "null"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "unavailable_reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "value": { "type": "null" } } },
+      "then": { "required": ["unavailable_reason"] },
+      "else": { "not": { "required": ["unavailable_reason"] } }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "experiment_id": "E1a",
+  "cohort": "local",
+  "runs": [],
+  "statistics": [
+    {
+      "arm": "control",
+      "task_id": "H01",
+      "metric": "M08",
+      "values": [
+        1000,
+        1200,
+        null
+      ],
+      "median": 1100,
+      "iqr": 100,
+      "min": 1000,
+      "max": 1200,
+      "failures": 1,
+      "depth_bucket": "16-48K"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "G-H1",
+      "verdict": "PASS",
+      "evidence": "acceptance 3/3 vs 3/3"
+    },
+    {
+      "gate": "G-P3",
+      "verdict": "FAIL",
+      "evidence": "median 4% fewer",
+      "bootstrap_interval_90": [
+        -0.02,
+        0.09
+      ]
+    }
+  ],
+  "outcome": {
+    "decision": "INCONCLUSIVE",
+    "reason": "the interval includes zero"
+  },
+  "thresholds_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}
