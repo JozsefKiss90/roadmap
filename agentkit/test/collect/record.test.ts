@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CollectRefused, captureRun, rebuildRunRecord } from '../../src/collect/record.ts';
 import { validateDocument } from '../../src/schema/schemas.ts';
-import { makeOpenCodeDb, STANDARD } from './opencode-db.ts';
+import { LOCAL_REASONING, makeOpenCodeDb, STANDARD } from './opencode-db.ts';
 
 const PACKAGE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const CLI = join(PACKAGE, 'src', 'cli.ts');
@@ -155,7 +155,7 @@ test('capture reads the ledger, the OpenCode DB, versions and serving pins after
     schema_version: 1,
     programme_repo: dirname(PACKAGE),
     primary_service: 'llama-main',
-    opencode: { database: 'data/opencode.db', version_command: ['echo', 'v2.4.5'] },
+    opencode: { database: 'data/opencode.db', version_command: ['echo', 'opencode v2.4.5'] }, // what OpenCode 2.4.5 prints
     serving: { command: ['echo', JSON.stringify(serving)] },
     tokenizer: { command: ['wc', '-w'] },
   }));
@@ -188,4 +188,46 @@ test('without a ledger, the ledger metrics are null with the reason, and nothing
     assert.match(m[id]?.unavailable_reason ?? '', /no ledger configured/);
   }
   assert.ok(result.errors.some((e) => e.includes('model_sha256')), 'serving pins are missing too');
+});
+
+test('M07 is the tokenised reasoning text when the provider reports reasoning 0 inside output (C-17)', (t) => {
+  const raw = join(copyFixture(t), 'raw');
+  makeOpenCodeDb(join(raw, 'opencode.db'), LOCAL_REASONING);
+  const capture = JSON.parse(readFileSync(join(raw, 'capture.json'), 'utf8'));
+  writeFileSync(join(raw, 'capture.json'), JSON.stringify({ ...capture, reasoning_tokens: { value: 21, source: 'tokenizer t over each reasoning part in the OpenCode DB' } }));
+  const { record, errors } = rebuildRunRecord(raw);
+  assert.deepEqual(errors, []);
+  const m07 = (record.measurements as Record<string, { value: unknown; source: string }>).M07;
+  assert.equal(m07?.value, 21);
+  assert.match(m07?.source ?? '', /reasoning part/);
+  assert.match(m07?.source ?? '', /inside M06/);
+  assert.deepEqual(validateDocument('run-record', record), []);
+});
+
+test('M07 stays the DB field when the provider fills tokens.reasoning, even with a reasoning count captured', (t) => {
+  const raw = join(copyFixture(t), 'raw');
+  const capture = JSON.parse(readFileSync(join(raw, 'capture.json'), 'utf8'));
+  writeFileSync(join(raw, 'capture.json'), JSON.stringify({ ...capture, reasoning_tokens: { value: 21, source: 'tokenizer t' } }));
+  const { record } = rebuildRunRecord(raw);
+  assert.equal(value(record, 'M07'), 13); // the STANDARD fixture's DB reasoning 5 + 8
+});
+
+test('capture counts the reasoning parts with the tokenizer, like the tool outputs', async (t) => {
+  const runDir = copyFixture(t);
+  const raw = join(runDir, 'raw');
+  rmSync(join(raw, 'opencode.db'));
+  mkdirSync(join(runDir, 'home', 'data'), { recursive: true });
+  makeOpenCodeDb(join(runDir, 'home', 'data', 'opencode.db'), LOCAL_REASONING);
+  const config = join(runDir, 'collect.json');
+  writeFileSync(config, JSON.stringify({
+    schema_version: 1,
+    programme_repo: dirname(PACKAGE),
+    primary_service: 'llama-main',
+    opencode: { database: 'data/opencode.db' },
+    tokenizer: { command: ['wc', '-w'] },
+  }));
+  await captureRun(runDir, config, {});
+  const capture = JSON.parse(readFileSync(join(raw, 'capture.json'), 'utf8'));
+  assert.equal(capture.reasoning_tokens.value, 7); // 4 + 3 words of synthetic reasoning
+  assert.match(capture.reasoning_tokens.source, /reasoning part/);
 });

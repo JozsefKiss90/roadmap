@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "resolve_config": ["opencode", "debug", "config", "--standalone"],
+  "store_paths": ["opencode", "debug", "paths"],
+  "versions": [
+    { "name": "opencode", "command": ["opencode", "--version"] },
+    { "name": "bwrap", "command": ["/usr/bin/bwrap", "--version"] },
+    { "name": "node", "command": ["node", "--version"] }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest c17-2026-12-12-1",
+  "files": [
+    {
+      "path": "raw/agent.log",
+      "size": 827,
+      "sha256": "3072b1ed5051d1d941f8b5a62362cac29bf81780a331c17b84932e38f6b8bb1a"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 90,
+      "sha256": "b56aa77207c07bc9941b60454c3f41dee1c6d793d88b85826253f2382bfffcb3"
+    },
+    {
+      "path": "raw/background-processes.txt",
+      "size": 84447,
+      "sha256": "db1b210b3419914b6f05b70df1d54c4be19f5a41c97ace17c7589d72a878f4ab"
+    },
+    {
+      "path": "raw/base-manifest.json",
+      "size": 532,
+      "sha256": "e2bc944d440f907e7638c3f79a01f90a742cb7dad6319032d03578792bd20321"
+    },
+    {
+      "path": "raw/capture.json",
+      "size": 1923,
+      "sha256": "d18e64ac0693ea054020ff937cd4c4137bef4c47901a7562e6cda2e2db60c0f2"
+    },
+    {
+      "path": "raw/eval/acceptance-1.log",
+      "size": 51,
+      "sha256": "f81b8ce0e8832a02df2f9e29d6a4aed0d6ef984e840c62dcf7a2fdf69bc6d571"
+    },
+    {
+      "path": "raw/eval.json",
+      "size": 1750,
+      "sha256": "2c8a068be61b05db32c53ed9eef224507e75be944e01116fa2da7316addd2d2a"
+    },
+    {
+      "path": "raw/gpu-lock.log",
+      "size": 164,
+      "sha256": "5a9b99c535ba92a55d29e0a80ddd60512572dee66833c5caace301f5adec57a2"
+    },
+    {
+      "path": "raw/health.log",
+      "size": 161,
+      "sha256": "849bd3cb839de0eac7b74f16fb4ab3f99d76337998cbe1b56e9ff93119bc7ec9"
+    },
+    {
+      "path": "raw/opencode.db",
+      "size": 364544,
+      "sha256": "dc9e9caf1ca9a8b3b6398d8318487360d1ed54c06662cbf40d1e6fb7ec34d5c8"
+    },
+    {
+      "path": "raw/prompt.txt",
+      "size": 34,
+      "sha256": "fca7b3ca3c5ba7d595134a76bc2fb8a00911700a3f3a5607d7c49190b6335fef"
+    },
+    {
+      "path": "raw/runner.json",
+      "size": 1665,
+      "sha256": "3cf7bf3d6e2a61866b897da4634a2a30e7067184d2bed9d9ccb9ba69880922d5"
+    },
+    {
+      "path": "raw/samples.jsonl",
+      "size": 14544,
+      "sha256": "1aa79823810644c7ccd3235a50ff66ae741c18253921a0c1e0ea48de1ee72be0"
+    }
+  ]
+}

@@ -7,6 +7,10 @@
  * raw folder after the agent has exited; this module only reads that copy, with SQL aggregates, so
  * the same file always gives the same numbers (MET-NFR-02). It uses Node's built-in SQLite, so it
  * adds no dependency.
+ *
+ * C-17 (T-MET-6): with llama.cpp's OpenAI-compatible API, `tokens.reasoning` is always 0 and the
+ * reasoning tokens are counted inside `tokens.output`; the reasoning text is kept as `reasoning`
+ * parts, which `reasoningTexts` returns for tokenising (M07). Cloud providers fill `tokens.reasoning`.
  */
 import { DatabaseSync } from 'node:sqlite';
 
@@ -60,6 +64,20 @@ export function readOpenCode(file: string): OpenCodeSummary {
       tools: { calls: tools.calls ?? 0, failed: tools.failed ?? 0 },
       cost: Math.round(((assistant.cost ?? 0) + (compaction.cost ?? 0)) * 1e6) / 1e6,
     };
+  } finally {
+    db.close();
+  }
+}
+
+/** The text of each reasoning part, in a stable order, for tokenising (M07). */
+export function reasoningTexts(file: string): string[] {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const rows = db.prepare(`SELECT data FROM session_part WHERE type = 'reasoning' ORDER BY time_created, message_id, ordinal`).all() as { data: string }[];
+    return rows.map((r) => {
+      const text = (JSON.parse(r.data) as { text?: unknown }).text;
+      return typeof text === 'string' ? text : '';
+    });
   } finally {
     db.close();
   }

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "description": "Collector settings for the T-MET-6 (C-17) session.",
+  "programme_repo": "../../..",
+  "primary_service": "llama-qwen38",
+  "ledger": { "config": "../../config.json" },
+  "opencode": { "database": ".local/share/opencode/opencode.db", "version_command": ["opencode", "--version"] },
+  "serving": { "command": ["hooks/serving.sh"] },
+  "sampling_log": { "command": ["hooks/sampling-log.sh"] },
+  "tokenizer": { "command": ["hooks/tokenize.sh"] }
+}

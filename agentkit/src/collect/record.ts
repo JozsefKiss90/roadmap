@@ -24,7 +24,7 @@ import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { listFiles, sha256, writeManifest } from '../run/evidence.ts';
 import { EVIDENCE_FOLDERS, type Measurement, type Outcome } from '../run/layout.ts';
 import { LedgerError, readLedger, resolveLedgerCommand, type LedgerRow } from './ledger.ts';
-import { copyDatabase, readOpenCode, toolOutputs, type OpenCodeSummary } from './opencode.ts';
+import { copyDatabase, readOpenCode, reasoningTexts, toolOutputs, type OpenCodeSummary } from './opencode.ts';
 import { summariseSamples } from './sampler.ts';
 
 /** The run folder or the config cannot be used (exit 2). */
@@ -51,6 +51,11 @@ export interface Capture {
   ledger: { command: string; ledger_format: number; commit: string; dirty: boolean; rows: LedgerRow[] } | { unavailable_reason: string };
   opencode: { database: string } | { unavailable_reason: string };
   tool_output_tokens: { value: number; source: string } | { unavailable_reason: string };
+  /**
+   * M07 for providers that leave `tokens.reasoning` at 0 (C-17): the reasoning parts' text, counted
+   * with the model's tokenizer. Absent from captures made before T-MET-6.
+   */
+  reasoning_tokens?: { value: number; source: string } | { unavailable_reason: string };
   /** E0's depth-bucketed rates for M27, if known. */
   rates?: { max_depth: number; prefill_tps: number; decode_tps: number }[];
   /** Pins capture could not collect, with the reason; rebuild reports each as an error. */
@@ -190,15 +195,23 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
   m.M04 = runner.measurements?.M04 ?? unavailable('s', 'agentkit run', 'runner.json has no M04');
   m.M05 = fromEval('M05', 'count');
   Object.assign(m, tokenMetrics(capture, runner));
-  m.M07 = db
-    ? measured(db.assistant.reasoning + db.compaction.reasoning, 'tokens', `${DB}: tokens.reasoning of assistant and compaction messages (UNVERIFIED, C-17)`)
-    : dbUnavailable('tokens');
-  m.M11 = unavailable('tokens', 'OpenCode DB message parts', 'the DB does not attribute generated tokens to tool calls (UNVERIFIED, C-17)');
+  // C-17 (T-MET-6): cloud providers fill tokens.reasoning apart from output; llama.cpp leaves it 0,
+  // counts reasoning inside output and keeps the text as reasoning parts, which capture tokenises.
+  const dbReasoning = db ? db.assistant.reasoning + db.compaction.reasoning : 0;
+  const counted = capture.reasoning_tokens;
+  m.M07 = !db
+    ? dbUnavailable('tokens')
+    : dbReasoning > 0 || counted === undefined
+      ? measured(dbReasoning, 'tokens', `${DB}: tokens.reasoning of assistant and compaction messages, apart from M06's output`)
+      : 'unavailable_reason' in counted
+        ? unavailable('tokens', 'OpenCode DB reasoning parts, tokenised', `tokens.reasoning is 0 and the reasoning parts were not counted: ${counted.unavailable_reason}`)
+        : measured(counted.value, 'tokens', `${counted.source}; tokens.reasoning is 0, so these tokens are inside M06's output, not added to it`);
+  m.M11 = unavailable('tokens', 'OpenCode DB message parts', "the DB keeps each tool call's input as parsed JSON, not the text the model generated, and llama-server logs only per-request totals (C-17, T-MET-6)");
   m.M12 = 'unavailable_reason' in capture.tool_output_tokens
     ? unavailable('tokens', 'OpenCode DB tool parts, tokenised', capture.tool_output_tokens.unavailable_reason)
     : measured(capture.tool_output_tokens.value, 'tokens', capture.tool_output_tokens.source);
   m.M13 = db
-    ? measured(`${db.compaction.input + db.compaction.cache_read}/${db.compaction.output}/${db.compaction.count}`, 'tokens in/out, count', `${DB}: compaction messages (UNVERIFIED, C-17)`)
+    ? measured(`${db.compaction.input + db.compaction.cache_read}/${db.compaction.output}/${db.compaction.count}`, 'tokens in/out, count', `${DB}: compaction messages (type compaction, tokens as on assistant messages; C-17, T-MET-6)`)
     : dbUnavailable('tokens in/out, count');
   m.M15 = unavailable('boolean', 'runner + evaluator', 'needs the verification report sequence (Profile G); not recorded by this runner');
   m.M17 = db ? measured(`${db.tools.calls}/${db.tools.failed}`, 'tool calls total/failed', `${DB}: tool parts, failed = state.status error`) : dbUnavailable('tool calls total/failed');
@@ -220,8 +233,8 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
   m.M23 = unavailable('agreement', 'results', 'computed across repetitions in results.json, not per run');
   m.M24 = runner.measurements?.M24 ?? unavailable('count', 'agentkit run', 'runner.json has no M24');
   m.M25 = samples?.energy_j != null
-    ? measured(samples.energy_j, 'J', `${SAMPLER}: GPU power x time (CPU RAPL not read)`)
-    : unavailable('J', SAMPLER, 'no GPU power samples were recorded (UNVERIFIED)');
+    ? measured(samples.energy_j, 'J', `${SAMPLER}: GPU board power (hwmon power1_average) x time; CPU package energy (RAPL) is not read`)
+    : unavailable('J', SAMPLER, 'no GPU power samples were recorded: set sampler.gpu_device in the runner config');
 
   const ordered = Object.fromEntries(Object.keys(m).sort().map((k) => [k, m[k] as Measurement]));
 
@@ -383,6 +396,7 @@ export async function captureRun(runDir: string, configFile: string, env: Record
 
   let opencode: Capture['opencode'] = { unavailable_reason: 'no OpenCode database is configured' };
   let toolTokens: Capture['tool_output_tokens'] = { unavailable_reason: 'no tokenizer is configured' };
+  let reasoningTokens: Capture['tool_output_tokens'] = { unavailable_reason: 'no tokenizer is configured' };
   if (config.opencode) {
     const source = join(home, config.opencode.database);
     if (!existsSync(source)) opencode = { unavailable_reason: `the run left no OpenCode database at home/${config.opencode.database}` };
@@ -391,19 +405,20 @@ export async function captureRun(runDir: string, configFile: string, env: Record
       copyDatabase(source, join(raw, 'opencode.db'));
       opencode = { database: 'opencode.db' };
       if (config.tokenizer) {
-        let total = 0;
-        let failure: string | null = null;
-        for (const text of toolOutputs(join(raw, 'opencode.db'))) {
-          if (text === '') continue;
-          const r = run(config.tokenizer.command, config.dir, {}, text);
-          const count = Number(r.stdout.trim());
-          if (!r.ok || !Number.isInteger(count)) {
-            failure = `the tokenizer failed: ${r.error}`;
-            break;
+        const tokenizer = config.tokenizer.command;
+        const count = (texts: string[], what: string): Capture['tool_output_tokens'] => {
+          let total = 0;
+          for (const text of texts) {
+            if (text === '') continue;
+            const r = run(tokenizer, config.dir, {}, text);
+            const n = Number(r.stdout.trim());
+            if (!r.ok || !Number.isInteger(n)) return { unavailable_reason: `the tokenizer failed: ${r.error}` };
+            total += n;
           }
-          total += count;
-        }
-        toolTokens = failure ? { unavailable_reason: failure } : { value: total, source: `tokenizer ${config.tokenizer.command.join(' ')} over each tool output in the OpenCode DB` };
+          return { value: total, source: `tokenizer ${tokenizer.join(' ')} over each ${what} in the OpenCode DB` };
+        };
+        toolTokens = count(toolOutputs(join(raw, 'opencode.db')), 'tool output');
+        reasoningTokens = count(reasoningTexts(join(raw, 'opencode.db')), 'reasoning part');
       }
     }
   }
@@ -433,13 +448,14 @@ export async function captureRun(runDir: string, configFile: string, env: Record
     captured_at: new Date().toISOString(),
     commits: { programme, inference: 'unavailable_reason' in ledger ? null : ledger.commit },
     agentkit_version: programme ? `${pkg.version}+${programme.slice(0, 12)}` : null,
-    opencode_version: version && version.ok ? version.stdout.trim().replace(/^v/, '') : null,
+    opencode_version: version && version.ok ? (/v?(\d+\.\d+\.\d+\S*)/.exec(version.stdout)?.[1] ?? version.stdout.trim()) : null,
     serving: json('serving', config.serving?.command),
     sampling_sent: json('sampling_log', config.sampling_log?.command, { STARTED_AT: runner.started_at, ENDED_AT: runner.ended_at ?? '' }),
     primary_service: config.primary_service,
     ledger,
     opencode,
     tool_output_tokens: toolTokens,
+    reasoning_tokens: reasoningTokens,
     ...(config.rates ? { rates: config.rates } : {}),
     ...(failures.length ? { failures } : {}),
     secondary: previous?.secondary ?? [],

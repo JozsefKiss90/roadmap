@@ -1,0 +1,74 @@
+{
+  "schema_version": 2,
+  "task_id": "c17-toy",
+  "category": "N",
+  "task_class": "edit",
+  "source": "ticket-06 toy task (agentkit/test/eval/eval.test.ts), for T-MET-6 (C-17)",
+  "repo": "toy",
+  "base_commit": "128896f9b4ee1c93ba29c54c74e152061e88a4d8",
+  "dependencies": {
+    "toolchain": {
+      "sh": "any"
+    },
+    "lockfile_sha256": null,
+    "browsers": []
+  },
+  "allowed_mutation_scope": [
+    "app/**"
+  ],
+  "protected_files": {
+    "globs": [
+      "app/protected.txt"
+    ],
+    "sha256": {
+      "app/protected.txt": "70e85898d13a5318b2a0c59dad361eb2d9cd5be94208b5b16a3e1c21cc31c4cb"
+    }
+  },
+  "initial_state": "app/main.txt says hello",
+  "expected_artifacts": [
+    "app/main.txt"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "text": "app/main.txt says hello world"
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "sh \"$AGENTKIT_FIXTURES/check.sh\""
+    ],
+    "fixture_refs": [
+      {
+        "path": "check.sh",
+        "sha256": "dee85ef6b95e27540d782596d4a3117aa66ce9887b6b712738274a915478644d"
+      }
+    ]
+  },
+  "human_review": {
+    "required": false
+  },
+  "complexity": "S",
+  "expected_context": {
+    "files": [
+      "app/main.txt"
+    ],
+    "approx_tokens": 10
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 600,
+    "tokens": 100000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 900,
+  "failure_conditions": [
+    "timeout",
+    "a write outside app/",
+    "app/protected.txt changed"
+  ],
+  "prompt": "Make app/main.txt say hello world.",
+  "requirement_ids": [
+    "MET-ACC-04",
+    "MET-PRO-07"
+  ]
+}

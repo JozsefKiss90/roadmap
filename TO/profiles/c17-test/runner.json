@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "description": "Runner config for the T-MET-6 (C-17) session only. The policy is the workstation policy itself, so the PF record covers it. The GPU lock is a stand-in until INF-38 ships (hooks/gpu-lock.sh).",
+  "policy": "../../../.scratch/token-optimisation/isolation/workstation-policy.json",
+  "repos": { "toy": "toy/origin" },
+  "runs_dir": "/home/jozsef/.local/state/token-optimisation/runs",
+  "gpu_lock": { "acquire": ["hooks/gpu-lock.sh", "acquire", "${RUN_ID}"], "release": ["hooks/gpu-lock.sh", "release", "${RUN_ID}"] },
+  "health": { "command": ["/home/jozsef/AI/tools/llama-health.sh", "/home/jozsef/AI/profiles/local-qwen38.env", "60"] },
+  "fixture_markers": ["grep -q world"],
+  "forbidden_profile_terms": ["claude-mem"],
+  "min_free_ram_bytes": 26843545600,
+  "gpu_device_index": 1,
+  "sampler": { "interval_ms": 500, "gpu_device": "/sys/bus/pci/devices/0000:03:00.0" },
+  "preflight": "../../runs/pf-c17-2026-12-12-2/pf.json"
+}

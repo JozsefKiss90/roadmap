@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "c17-test",
+  "description": "Throwaway profile for T-MET-6 (C-17): one isolated OpenCode session against llama-qwen38, with sampling pinned per model in the OpenCode v2 config (`body`), to see what the server applies and whether the OpenCode database separates reasoning tokens. Delete after the ticket.",
+  "profile": { "source": "opencode", "target": ".config/opencode" },
+  "command": ["sh", "-c", "opencode run \"$(cat \"$0\")\"", "${PROMPT_FILE}"],
+  "sampling": { "values": { "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "seed": 1234 } }
+}

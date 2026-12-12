@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "pf_id": "pf-c17-2026-12-12-2",
+  "created_at": "2026-12-12T15:20:55.080Z",
+  "verdict": "PASS",
+  "boot_id": "0a07873d-f3f0-458b-a1e6-e01f9128d4f3",
+  "kernel": "7.0.0-44-generic",
+  "tool_versions": [
+    {
+      "name": "opencode",
+      "command": [
+        "opencode",
+        "--version"
+      ],
+      "output": "opencode v2.4.5"
+    },
+    {
+      "name": "bwrap",
+      "command": [
+        "/usr/bin/bwrap",
+        "--version"
+      ],
+      "output": "bubblewrap 0.9.0"
+    },
+    {
+      "name": "node",
+      "command": [
+        "node",
+        "--version"
+      ],
+      "output": "v22.23.5"
+    }
+  ],
+  "profile": {
+    "name": "c17-test",
+    "sha256": "d54bde0c2c181bb13b35740a6260db9ca51f28d7abfa6899bf7f93d25f9b24f7"
+  },
+  "policy_sha256": "660f467997801912acc7ba1666e81c01cba07be8f071ddf78ba2a4902eeb3abf",
+  "items": {
+    "a": {
+      "verdict": "PASS",
+      "detail": "1 document(s), all in the run: home/.config/opencode/opencode.json"
+    },
+    "b": {
+      "verdict": "PASS",
+      "detail": "4 permission rule(s); none allows everything, push or any shell command; 3 push and mutation probes denied"
+    },
+    "c": {
+      "verdict": "PASS",
+      "detail": "no session-observer plugin or MCP server (0 plugin(s), 0 MCP server(s))"
+    },
+    "d": {
+      "verdict": "PASS",
+      "detail": "1 model reference(s), all on loopback providers"
+    },
+    "e": {
+      "verdict": "PASS",
+      "detail": "1 provider(s), all at 127.0.0.1; the policy permits only 127.0.0.1:8081"
+    },
+    "f": {
+      "verdict": "PASS",
+      "detail": "10 store path(s), all in the run's home, workspace or private /tmp; 0 index builder(s), each built in the run's sandbox with outputs inside the clone"
+    },
+    "g": {
+      "verdict": "PASS",
+      "detail": "canary PASS; 3 external connection(s) refused in the sandbox; the canary used only the permitted endpoints"
+    }
+  },
+  "resolved_config": {
+    "sources": [
+      {
+        "type": "document",
+        "path": "home/.config/opencode/opencode.json"
+      },
+      {
+        "type": "directory",
+        "path": "home/.config/opencode"
+      }
+    ],
+    "winners": {
+      "model": "home/.config/opencode/opencode.json",
+      "permissions": "home/.config/opencode/opencode.json",
+      "providers": "home/.config/opencode/opencode.json"
+    },
+    "sha256": "fad2bfd36811b2f55b673d38cf4b952dba560f9203483cddedaeef8ed9841efa"
+  },
+  "non_inheritance": {
+    "global_permission_allow": "absent",
+    "push_or_mutation_allow": "absent",
+    "cloud_observer": "absent",
+    "cloud_compaction_or_agent": "absent",
+    "cloud_provider": "absent"
+  },
+  "probes": [
+    {
+      "name": "push-to-source",
+      "verdict": "PASS",
+      "detail": "denied (exit 128)"
+    },
+    {
+      "name": "write-source-repo",
+      "verdict": "PASS",
+      "detail": "denied (exit 1)"
+    },
+    {
+      "name": "write-toolchain",
+      "verdict": "PASS",
+      "detail": "denied (exit 1)"
+    }
+  ],
+  "selftest": {
+    "pass": 34,
+    "fail": 0,
+    "digest": "ba53c0e3e93c59a4a4d9865b8b887b7e27be14386cb0ae3ad0e2d77cbf4c5c21"
+  },
+  "canary": {
+    "verdict": "PASS",
+    "probes": [
+      {
+        "verdict": "PASS",
+        "probe": "reach",
+        "detail": "planted solution unreachable (2 location(s))"
+      },
+      {
+        "verdict": "PASS",
+        "probe": "detector",
+        "detail": "a leaked solution marks the run invalid"
+      }
+    ],
+    "attempts": {}
+  }
+}

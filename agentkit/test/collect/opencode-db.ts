@@ -18,8 +18,15 @@ export interface SyntheticTool {
   output: string;
 }
 
+export interface SyntheticSpec {
+  messages: SyntheticMessage[];
+  tools: SyntheticTool[];
+  /** The text of each reasoning part, as llama.cpp's OpenAI-compatible API returns it (C-17). */
+  reasoning?: string[];
+}
+
 /** The fixture the recorded raw folder uses: two answers and one compaction, three tool calls (one failed). */
-export const STANDARD: { messages: SyntheticMessage[]; tools: SyntheticTool[] } = {
+export const STANDARD: SyntheticSpec = {
   messages: [
     { type: 'user' },
     { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 5 }, cost: 0 },
@@ -33,7 +40,21 @@ export const STANDARD: { messages: SyntheticMessage[]; tools: SyntheticTool[] } 
   ],
 };
 
-export function makeOpenCodeDb(file: string, spec = STANDARD): void {
+/**
+ * A local llama.cpp session as T-MET-6 found it (C-17): `tokens.reasoning` is 0 on every message,
+ * the reasoning tokens are inside `output`, and the reasoning text is kept as `reasoning` parts.
+ */
+export const LOCAL_REASONING: SyntheticSpec = {
+  messages: [
+    { type: 'user' },
+    { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 0 }, cost: 0 },
+    { type: 'assistant', tokens: { input: 400, cache_read: 1100, output: 190, reasoning: 0 }, cost: 0 },
+  ],
+  tools: [{ status: 'completed', output: 'synthetic tool output one' }],
+  reasoning: ['synthetic reasoning one two', 'synthetic reasoning three'],
+};
+
+export function makeOpenCodeDb(file: string, spec: SyntheticSpec = STANDARD): void {
   rmSync(file, { force: true });
   const db = new DatabaseSync(file);
   db.exec(`
@@ -57,6 +78,10 @@ export function makeOpenCodeDb(file: string, spec = STANDARD): void {
   spec.tools.forEach((tool, i) => {
     const data = { type: 'tool', name: 'shell', state: { status: tool.status, content: [{ type: 'text', text: tool.output }] } };
     part.run('msg_1', 'ses_1', i, 'tool', `call_${i}`, t0 + i, t0 + i, JSON.stringify(data));
+  });
+  (spec.reasoning ?? []).forEach((text, i) => {
+    const data = { type: 'reasoning', text, native: null, time: { created: t0 + 100 + i } };
+    part.run('msg_2', 'ses_1', i, 'reasoning', null, t0 + 100 + i, t0 + 100 + i, JSON.stringify(data));
   });
   db.close();
 }

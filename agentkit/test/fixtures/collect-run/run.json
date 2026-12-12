@@ -69,7 +69,7 @@
     "M07": {
       "value": 13,
       "unit": "tokens",
-      "source": "OpenCode DB (raw/opencode.db): tokens.reasoning of assistant and compaction messages (UNVERIFIED, C-17)"
+      "source": "OpenCode DB (raw/opencode.db): tokens.reasoning of assistant and compaction messages, apart from M06's output"
     },
     "M08": {
       "value": 1700,
@@ -90,7 +90,7 @@
       "value": null,
       "unit": "tokens",
       "source": "OpenCode DB message parts",
-      "unavailable_reason": "the DB does not attribute generated tokens to tool calls (UNVERIFIED, C-17)"
+      "unavailable_reason": "the DB keeps each tool call's input as parsed JSON, not the text the model generated, and llama-server logs only per-request totals (C-17, T-MET-6)"
     },
     "M12": {
       "value": 42,
@@ -100,7 +100,7 @@
     "M13": {
       "value": "2000/100/1",
       "unit": "tokens in/out, count",
-      "source": "OpenCode DB (raw/opencode.db): compaction messages (UNVERIFIED, C-17)"
+      "source": "OpenCode DB (raw/opencode.db): compaction messages (type compaction, tokens as on assistant messages; C-17, T-MET-6)"
     },
     "M14": {
       "value": "300/50",
@@ -164,7 +164,7 @@
     "M25": {
       "value": 150,
       "unit": "J",
-      "source": "agentkit sampler (raw/samples.jsonl): GPU power x time (CPU RAPL not read)"
+      "source": "agentkit sampler (raw/samples.jsonl): GPU board power (hwmon power1_average) x time; CPU package energy (RAPL) is not read"
     },
     "M26": {
       "value": 1000,
