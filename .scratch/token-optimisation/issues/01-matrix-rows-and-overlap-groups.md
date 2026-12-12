@@ -8,7 +8,7 @@ Wave: W0 (complete)
 Owning repo: roadmap
 Spec: spec-opencode.md §6.1; spec.md §25
 Requirements: OCO-02, TOK-UPS-05
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 01–02, 2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -67,3 +67,33 @@ The commit itself; no run evidence.
 ## Upstream reuse implications
 
 The matrix is the source for later `sync-matrix` into Agentic OS (TOK-UPS-06), which happens only in W7.
+
+## Comments
+
+**2026-12-12, built by an agent.** One commit on branch `jarvis-panel-11-20`, not pushed. No tool was installed or trialled, and nothing was run against Agentic OS (no `sync-matrix`, no `promote`).
+
+Rows added to `tool-discovery/tool-matrix.csv`, appended at the end, 25 columns as before. Each is `Optional / benchmark` (an existing status value), `Proposed here`, origin `Discovery`, verified on GitHub 2026-12-12 (`tool-discovery/evidence/github-repo-check-2026-12-12.tsv`):
+
+| ID | Cluster | Gate | Source |
+|---|---|---|---|
+| `rtk` | 4F | Admission review | `rtk-ai/rtk`, Apache-2.0; `research.md` row 13; OCO-23 (E3r) |
+| `opencode-stats` | 6F | None | `anomalyco/opencode` (built-in subcommand); `research.md` §6F; flags confirmed on 2.4.5 |
+| `tree-sitter` | 4A | Admission review | `tree-sitter/tree-sitter`, MIT; DET-H-08 (read-only extraction) |
+| `ts-morph` | 4A | Admission review | `dsherret/ts-morph`, MIT; DET-H-08 |
+| `speculative-decoding-mtp` | 0B | Benchmark only | `ggml-org/llama.cpp`, MIT; spec.md LC-9 / E9a, INF-30…34 (AI repo) |
+
+Overlap groups in `tool-discovery/overlaps.json` (OCO-Q3 default): `xerj` joins `code-topology`; a new `context-packing` group holds `repomix`. Profile F is not a matrix row yet, so the group has one member and draws no overlap edge until it gets one.
+
+Where this went past the allowed mutation scope, and why:
+
+- **Overlaps are not a CSV column.** The matrix keeps overlap groups in `overlaps.json`, so the "overlap column" edit is made there.
+- **OCO-02 says the edits go through the generator and its tests.** One generator test fails unless the committed graph matches its inputs, so `tool-framework.graph.json` is regenerated (881 tools, 1733 edges). The framework-map tests pin the catalogue counts, so `display.test.ts`, `layout.test.ts` and `stack-picture.test.ts` move from 876 to 881 tools (T6 112, T4 104, T0 112). No test logic changed.
+- **Not rebuilt:** `framework-map.html`, `obelisk-hologram.html` and the xlsx workbook. They are published pages, and nothing in this ticket asks for them. A later page rebuild picks the rows up.
+
+Acceptance tests:
+
+- The CSV parses with `generate_graph.py`; every row still has 25 columns.
+- Every tool named in OCO-20…53 and DET-F-13 / DET-H-08 has a row: chisle, context-mode, headroom, rtk, xerj, codegraph, graphify, serena, tokeneconomizer, claude-mem, repomix, tree-sitter, ts-morph (OCO-53's Qwen3-8B is a model behind `agents.compaction.model`, not a tool).
+- The CSV diff is five added lines, with no line removed.
+- `python -m unittest discover tool-discovery` (30 tests), `npm run validate`, `npm run typecheck` and `vitest run` (523 tests) pass.
+- No trace check exists yet (ticket 09 builds `agentkit trace-check`); this ticket adds no requirement ID, so trace coverage is unchanged.

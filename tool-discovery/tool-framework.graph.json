@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-12-11",
+  "generated": "2026-12-12",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 876,
+   "tools": 881,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1723
+   "edges": 1733
   },
   "edge_types": [
    "contains",
@@ -303,7 +303,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 11,
+   "tools": 12,
    "layout": {
     "z": 0,
     "sector": 1,
@@ -960,7 +960,7 @@
    "hosting": "Hub",
    "stream": "Build",
    "gate": "Admission review",
-   "tools": 9,
+   "tools": 11,
    "layout": {
     "z": 4,
     "sector": 0,
@@ -1067,7 +1067,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "Admission review",
-   "tools": 9,
+   "tools": 10,
    "layout": {
     "z": 4,
     "sector": 5,
@@ -1392,7 +1392,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 20,
+   "tools": 21,
    "layout": {
     "z": 6,
     "sector": 5,
@@ -29778,6 +29778,161 @@
    "verification": "Verified 2026-12-11",
    "note": null,
    "size": 5.09
+  },
+  {
+   "id": "tool:rtk",
+   "type": "tool",
+   "label": "RTK",
+   "tier": "T4",
+   "cluster": "4F",
+   "kind": "CLI",
+   "capability": "CLI proxy that rewrites common dev commands to compact output before it reaches the model",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "rtk-ai/rtk",
+   "url": "https://github.com/rtk-ai/rtk",
+   "stars": 89625,
+   "last_commit": "2026-12-10",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-12",
+   "note": "Token-optimisation E3r (OCO-23), deferred until a distinct-mechanism hypothesis is written. Its installer writes globally, so it is installed per arm (OCO-04). Whether its OpenCode plugin loads on 2.4.5 is unverified.",
+   "size": 5.95
+  },
+  {
+   "id": "tool:opencode-stats",
+   "type": "tool",
+   "label": "opencode stats",
+   "tier": "T6",
+   "cluster": "6F",
+   "kind": "CLI interface",
+   "capability": "OpenCode's built-in token, cost, model and tool-reliability report, with JSON output",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "anomalyco/opencode",
+   "url": "https://github.com/anomalyco/opencode",
+   "stars": 232555,
+   "last_commit": "2026-12-12",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-12",
+   "note": "Token-optimisation primary measure: opencode stats --project . --cost --tools --json. Flags confirmed locally on OpenCode 2.4.5.",
+   "size": 6.37
+  },
+  {
+   "id": "tool:tree-sitter",
+   "type": "tool",
+   "label": "tree-sitter",
+   "tier": "T4",
+   "cluster": "4A",
+   "kind": "Library",
+   "capability": "Incremental parser that gives syntax trees for read-only code extraction",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "tree-sitter/tree-sitter",
+   "url": "https://github.com/tree-sitter/tree-sitter",
+   "stars": 27806,
+   "last_commit": "2026-12-12",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-12",
+   "note": "Token-optimisation Profile H (DET-H-08): allowed for read-only extraction only.",
+   "size": 5.44
+  },
+  {
+   "id": "tool:ts-morph",
+   "type": "tool",
+   "label": "ts-morph",
+   "tier": "T4",
+   "cluster": "4A",
+   "kind": "Library",
+   "capability": "TypeScript compiler API wrapper for static analysis and structured code edits",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "Build",
+   "gate": "Admission review",
+   "origin": "Discovery",
+   "repo": "dsherret/ts-morph",
+   "url": "https://github.com/dsherret/ts-morph",
+   "stars": 6239,
+   "last_commit": "2026-11-22",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-12",
+   "note": "Token-optimisation Profile H (DET-H-08): structured patches to TypeScript source in place of regex edits.",
+   "size": 4.8
+  },
+  {
+   "id": "tool:speculative-decoding-mtp",
+   "type": "tool",
+   "label": "Speculative decoding / MTP (llama.cpp)",
+   "tier": "T0",
+   "cluster": "0B",
+   "kind": "Platform feature",
+   "capability": "Serving-side generation speed-up: native multi-token prediction, n-gram, prompt lookup or a draft model",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "Benchmark only",
+   "origin": "Discovery",
+   "repo": "ggml-org/llama.cpp",
+   "url": "https://github.com/ggml-org/llama.cpp",
+   "stars": 138883,
+   "last_commit": "2026-12-12",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-12",
+   "note": "Token-optimisation E9 (INF-30 to INF-34, AI repository); trialled in test profiles only, never in the production inference profile.",
+   "size": 6.14
   }
  ],
  "edges": [
@@ -38399,6 +38554,31 @@
    "best_fit": false
   },
   {
+   "source": "4F",
+   "target": "tool:rtk",
+   "type": "contains"
+  },
+  {
+   "source": "6F",
+   "target": "tool:opencode-stats",
+   "type": "contains"
+  },
+  {
+   "source": "4A",
+   "target": "tool:tree-sitter",
+   "type": "contains"
+  },
+  {
+   "source": "4A",
+   "target": "tool:ts-morph",
+   "type": "contains"
+  },
+  {
+   "source": "0B",
+   "target": "tool:speculative-decoding-mtp",
+   "type": "contains"
+  },
+  {
    "source": "tool:codegraph-colbymchenry-codegraph",
    "target": "tool:graphify",
    "type": "overlaps",
@@ -38423,6 +38603,12 @@
    "group": "code-topology"
   },
   {
+   "source": "tool:codegraph-colbymchenry-codegraph",
+   "target": "tool:xerj",
+   "type": "overlaps",
+   "group": "code-topology"
+  },
+  {
    "source": "tool:graphify",
    "target": "tool:serena",
    "type": "overlaps",
@@ -38441,6 +38627,12 @@
    "group": "code-topology"
   },
   {
+   "source": "tool:graphify",
+   "target": "tool:xerj",
+   "type": "overlaps",
+   "group": "code-topology"
+  },
+  {
    "source": "tool:serena",
    "target": "tool:codeflow",
    "type": "overlaps",
@@ -38453,8 +38645,26 @@
    "group": "code-topology"
   },
   {
+   "source": "tool:serena",
+   "target": "tool:xerj",
+   "type": "overlaps",
+   "group": "code-topology"
+  },
+  {
    "source": "tool:codeflow",
    "target": "tool:floorplan",
+   "type": "overlaps",
+   "group": "code-topology"
+  },
+  {
+   "source": "tool:codeflow",
+   "target": "tool:xerj",
+   "type": "overlaps",
+   "group": "code-topology"
+  },
+  {
+   "source": "tool:floorplan",
+   "target": "tool:xerj",
    "type": "overlaps",
    "group": "code-topology"
   },

@@ -1,0 +1,6 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+rtk-ai/rtk	200	rtk-ai/rtk	89625	CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies
+anomalyco/opencode	200	anomalyco/opencode	232555	The open source coding agent.
+tree-sitter/tree-sitter	200	tree-sitter/tree-sitter	27806	An incremental parsing system for programming tools
+dsherret/ts-morph	200	dsherret/ts-morph	6239	TypeScript Compiler API wrapper for static analysis and programmatic code changes.
+ggml-org/llama.cpp	200	ggml-org/llama.cpp	138883	LLM inference in C/C++

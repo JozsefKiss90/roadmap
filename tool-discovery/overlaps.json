@@ -5,7 +5,8 @@
       "graphify",
       "serena",
       "codeflow",
-      "floorplan"
+      "floorplan",
+      "xerj"
     ],
     "token-economy": [
       "context-mode",
@@ -51,6 +52,9 @@
       "openspec",
       "bmad-method",
       "grill-me-mattpocock-skills"
+    ],
+    "context-packing": [
+      "repomix"
     ]
   }
 }
