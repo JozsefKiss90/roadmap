@@ -86,3 +86,9 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 - Outside the listed scope: `agentkit/src/cli.ts` (the `run` dispatch), `agentkit/README.md` (as the definition of done asks), and moves of shared code out of `isolate-selftest.ts` into `clone.ts`, `evidence.ts` and `sandbox.ts`, all inside `agentkit/src/run/`. The runner config and arm manifest schemas live in `src/run/`, not `schema/`, which is outside this ticket's scope.
 - The runner writes `raw/runner.json` (pins it knows, M04, M24, outcome) and `raw/base-manifest.json`; `run.json` is assembled by the collectors (T-MET-2). Sampling is recorded as declared by the arm; confirmation from the request log is a collector's job.
 - A planted canary token goes beside every run's clone, not only in `run canary`: a token found in the workspace or home afterwards makes that run invalid.
+
+### Review of 91e401b..15376fc (2026-12-12)
+
+Fixed: an agent could forge a clean exit by printing the relay's report line (the last report now wins; test added); `runner.json` now says `in_progress` with the process group while the agent runs, so the evaluator's refusal works during a run, not only on a reused PID; `forbidden_profile_terms` and `min_free_ram_bytes` are required in the runner config (MET-CON-03 and TOK-NFR-03 cannot be skipped by omission); the runner-config and arm schemas moved to `agentkit/schema/` beside the isolation policy's; the canary moved to `canary.ts`.
+
+Deferred, by decision: warm and session-switch conditions are recorded (`cache.satisfied`) but not enforced, so analysis drops unsatisfied runs; blocked external connections are not logged (TOK-SEC-02's G-H7 evidence needs its own mechanism, a later ticket); cancellation is `infra_failure: cancelled` because the run-record schema has no cancelled status; sampling as actually sent comes from the collectors (T-MET-2).

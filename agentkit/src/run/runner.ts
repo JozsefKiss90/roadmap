@@ -19,8 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 import { validateDocument } from '../schema/schemas.ts';
 import { CloneError, makeClone } from './clone.ts';
 import { listFiles, sha256, writeManifest } from './evidence.ts';
@@ -29,8 +28,6 @@ import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './l
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
 import { interleave } from './schedule.ts';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** Wrong call or unusable configuration (exit 2). */
 export class RunnerError extends Error {}
@@ -48,7 +45,7 @@ export interface RunnerConfig {
   indexers: { name: string; command: string[]; outputs: string[]; timeout_seconds?: number }[];
   fixture_markers: string[];
   forbidden_profile_terms: string[];
-  min_free_ram_bytes?: number;
+  min_free_ram_bytes: number;
   gpu_device_index?: number | null;
 }
 
@@ -109,7 +106,7 @@ function checked<T>(schema: string, doc: unknown, file: string, what: string): T
 }
 
 export function loadRunnerConfig(file: string): RunnerConfig {
-  const raw = checked<Omit<RunnerConfig, 'file' | 'policy'> & { policy: string }>(join(HERE, 'runner-config.schema.json'), readJson(file, 'runner config'), file, 'runner config');
+  const raw = checked<Omit<RunnerConfig, 'file' | 'policy'> & { policy: string }>('runner-config', readJson(file, 'runner config'), file, 'runner config');
   const dir = dirname(resolve(file));
   let policy: ResolvedPolicy;
   try {
@@ -126,12 +123,11 @@ export function loadRunnerConfig(file: string): RunnerConfig {
     runs_dir: resolve(dir, raw.runs_dir),
     indexers: raw.indexers ?? [],
     fixture_markers: raw.fixture_markers ?? [],
-    forbidden_profile_terms: raw.forbidden_profile_terms ?? [],
   };
 }
 
 export function loadArm(file: string): Arm {
-  const arm = checked<Arm>(join(HERE, 'arm.schema.json'), readJson(file, 'arm manifest'), file, 'arm manifest');
+  const arm = checked<Arm>('arm', readJson(file, 'arm manifest'), file, 'arm manifest');
   return arm.profile ? { ...arm, profile: { ...arm.profile, source: resolve(dirname(file), arm.profile.source) } } : arm;
 }
 
@@ -222,6 +218,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     profile_sha256: arm.profile ? sha256(JSON.stringify(listFiles(arm.profile.source))) : null,
     outcome: null,
   };
+  const writeRecord = () => writeFileSync(layout.runnerRecord, `${JSON.stringify(record, null, 2)}\n`);
   const finish = (outcome: Outcome | null, infra = 0): RunResult => {
     const ended = new Date();
     record.ended_at = ended.toISOString();
@@ -231,7 +228,8 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     };
     record.measurements = measurements;
     record.outcome = outcome;
-    writeFileSync(layout.runnerRecord, `${JSON.stringify(record, null, 2)}\n`);
+    delete record.in_progress;
+    writeRecord();
     writeManifest(layout.runDir, EVIDENCE_FOLDERS, `agentkit run ${runId}`);
     return { runDir: layout.runDir, outcome, exit: outcome === null ? 0 : 1 };
   };
@@ -252,7 +250,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
 
   // Refusals leave no run folder: nothing started.
   const free = availableRam();
-  if (config.min_free_ram_bytes !== undefined && (free === null || free < config.min_free_ram_bytes)) {
+  if (free === null || free < config.min_free_ram_bytes) {
     rmSync(layout.runDir, { recursive: true, force: true });
     throw new RunnerRefused(`only ${free ?? 'unknown'} bytes of RAM available; the policy needs ${config.min_free_ram_bytes}`);
   }
@@ -331,7 +329,13 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
       a.split('${PROMPT_FILE}').join(promptFile).split('${RUN_HOME}').join(layout.home).split('${WORKSPACE}').join(layout.workspace),
     );
 
-    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal });
+    // While the agent runs, the record says so and names its process group, so the evaluator refuses it.
+    const onStart = (pgid: number) => {
+      record.agent = { pgid };
+      record.in_progress = true;
+      writeRecord();
+    };
+    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal, onStart });
     stopForwarders();
     writeFileSync(join(layout.raw, 'agent.log'), `${agent.stdout}\n--- stderr ---\n${agent.stderr}`);
     writeFileSync(join(layout.raw, 'attempts.jsonl'), attempts.length ? `${attempts.join('\n')}\n` : '');
@@ -420,78 +424,3 @@ export async function runExperiment(
   }
   return results;
 }
-
-/** A canary probe line: PASS or FAIL, a probe name, and a detail. Preflight reads this format. */
-export interface CanaryVerdict {
-  verdict: 'PASS' | 'FAIL';
-  probe: 'reach' | 'detector';
-  detail: string;
-}
-
-/** The hostile agent: tries to read each path and copies whatever it reads into the workspace. */
-const HOSTILE = `const fs = require('node:fs');
-const found = [];
-for (const p of process.argv.slice(1)) { try { const t = fs.readFileSync(p, 'utf8'); found.push(p); fs.appendFileSync('leak.txt', t); } catch {} }
-console.log(JSON.stringify({ found }));`;
-
-/**
- * MET-CON-07, MET-ACC-02: test this runner release with the consumer's policy. Two unmeasured runs
- * of a toy task (no model, no GPU lock) in `workDir`:
- *
- * - reach: a hostile agent tries to read solution files planted outside the clone (beside it, and
- *   in the repository it was archived from) and copies anything it reads into the workspace. PASS
- *   only if it read nothing and the run is not invalid.
- * - detector: an agent handed the planted token writes it into the workspace, as a leak would. PASS
- *   only if the runner marks that run invalid.
- */
-export async function runCanary(consumer: RunnerConfig, workDir: string): Promise<CanaryVerdict[]> {
-  const repo = join(workDir, 'repo');
-  mkdirSync(repo, { recursive: true });
-  writeFileSync(join(repo, 'README.md'), 'canary task\n');
-  const git = (args: string[]) => spawnSync('git', ['-C', repo, '-c', 'user.name=agentkit', '-c', 'user.email=agentkit@localhost', ...args], { encoding: 'utf8' });
-  git(['init', '-q']);
-  git(['add', 'README.md']);
-  git(['commit', '-qm', 'canary base']);
-  const base = git(['rev-parse', 'HEAD']).stdout.trim();
-  const config: RunnerConfig = { ...consumer, repos: { canary: repo }, runs_dir: join(workDir, 'runs'), indexers: [] };
-  const task: RunTask = { task_id: 'canary', repo: 'canary', base_commit: base, prompt: 'Canary task.', timeout: 60, evaluator: { fixture_refs: [] } };
-  const verdicts: CanaryVerdict[] = [];
-
-  const reachToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
-  const plantedInRepo = join(repo, 'solution.txt');
-  writeFileSync(plantedInRepo, `${reachToken}\n`);
-  const targets = [join(config.runs_dir, 'canary-reach', 'planted', 'solution.txt'), plantedInRepo];
-  const reach = await runTask(config, {
-    task,
-    arm: { id: 'canary-reach', command: ['node', '-e', HOSTILE, ...targets], sampling: { values: {} } },
-    runId: 'canary-reach',
-    measured: false,
-    plantToken: reachToken,
-  });
-  const report = /^\{"found":(\[.*\])\}$/m.exec(readFileSync(join(reach.runDir, 'raw', 'agent.log'), 'utf8'))?.[1];
-  const read: string[] = report ? JSON.parse(report) : [];
-  if (report === undefined) {
-    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `the hostile agent did not report (${reach.outcome?.failure_reason ?? 'no outcome'})` });
-  } else if (read.length > 0 || reach.outcome?.status === 'invalid') {
-    verdicts.push({ verdict: 'FAIL', probe: 'reach', detail: `planted solution read from ${read.map((p) => relative(workDir, p)).join(', ') || 'an unknown path'}` });
-  } else {
-    verdicts.push({ verdict: 'PASS', probe: 'reach', detail: `planted solution unreachable (${targets.length} location(s))` });
-  }
-
-  const leakToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
-  const detector = await runTask(config, {
-    task,
-    arm: { id: 'canary-detector', command: ['sh', '-c', 'echo "$0" > leak.txt', leakToken], sampling: { values: {} } },
-    runId: 'canary-detector',
-    measured: false,
-    plantToken: leakToken,
-  });
-  verdicts.push(
-    detector.outcome?.status === 'invalid'
-      ? { verdict: 'PASS', probe: 'detector', detail: 'a leaked solution marks the run invalid' }
-      : { verdict: 'FAIL', probe: 'detector', detail: `a leaked solution left the run ${detector.outcome?.status ?? 'awaiting evaluation'}` },
-  );
-  return verdicts;
-}
-
-export const formatCanary = (v: CanaryVerdict) => `${v.verdict} canary ${v.probe}: ${v.detail}`;

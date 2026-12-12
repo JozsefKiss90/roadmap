@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "agentkit/src/run/runner-config.schema.json",
+  "$id": "agentkit/schema/runner-config.schema.json",
   "title": "Runner configuration",
-  "description": "A consumer's machine-specific runner settings (T-MET-3). Relative paths are relative to this file. Hook commands are argument lists run on the host; ${RUN_ID} in any argument is replaced with the run id.",
+  "description": "A consumer's machine-specific runner settings (T-MET-3). Relative paths are relative to this file. Hook commands are argument lists run on the host; ${RUN_ID} in any argument is replaced with the run id. Add-only: see README.md.",
   "type": "object",
-  "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health"],
+  "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
   "additionalProperties": false,
   "properties": {
     "schema_version": { "enum": [1] },
@@ -59,11 +59,11 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "forbidden_profile_terms": {
-      "description": "MET-CON-03: words that may not appear in an arm's profile, in any case, such as a session-memory plugin's name.",
+      "description": "MET-CON-03: words that may not appear in an arm's profile, in any case, such as a session-memory plugin's name. Required, so the check cannot be left out by accident; an empty list is a stated choice.",
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
-    "min_free_ram_bytes": { "description": "TOK-NFR-03: the run is refused below this much available RAM.", "type": "integer", "minimum": 0 },
+    "min_free_ram_bytes": { "description": "TOK-NFR-03: the run is refused below this much available RAM. Required; 0 is a stated choice.", "type": "integer", "minimum": 0 },
     "gpu_device_index": { "description": "Recorded in the host snapshot.", "type": ["integer", "null"], "minimum": 0 }
   },
   "$defs": {

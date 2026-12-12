@@ -85,6 +85,7 @@ test('/ledger runs the configured ledger and fails with a clear message when non
   const viaEnv = runLedgerCommand({ TOKEN_LEDGER: stub.command, TOKEN_LEDGER_CONFIG: config });
   assert.equal(viaEnv.status, 0, viaEnv.stderr);
   assert.match(viaEnv.stdout, /summary-line/);
+  assert.match(viaEnv.stdout, new RegExp(`^ledger repository commit: ${stub.commit}$`, 'm'), 'TOK-ARC-05: the inference commit is recorded');
   assert.equal(stub.args(), '--summary --label my-label');
 
   writeFileSync(config, JSON.stringify({ ledger: { command: stub.command } }));

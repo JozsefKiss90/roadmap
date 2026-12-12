@@ -6,7 +6,7 @@
  * (`hash`); and text whose own sha256 is a fixture's, the whole text or any one trimmed line
  * (`content-hash`), which catches a fixture pasted in verbatim.
  */
-import { createHash } from 'node:crypto';
+import { sha256 } from './evidence.ts';
 
 export interface FixtureStrings {
   /** sha256 of each held-out fixture, from the task definition. */
@@ -22,8 +22,6 @@ export interface ScanMatch {
   line: number;
   detail: string;
 }
-
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
 export function scanForFixtures(texts: { name: string; text: string }[], fixtures: FixtureStrings): ScanMatch[] {
   const hashes = new Set(fixtures.hashes.map((h) => h.toLowerCase()));

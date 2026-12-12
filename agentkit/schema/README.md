@@ -10,6 +10,8 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `manifest.schema.json` | the file list of an evidence folder: relative path, size, sha256 | MET-RUN-05, TOK-EVD |
 | `results.schema.json` | an experiment's runs, per-arm statistics, gate verdicts and outcome | MET-STA-02, MET-GAT, MET-OUT |
 | `isolation-policy.schema.json` | the sandbox policy of `agentkit isolate` (src/run/README.md) | TOK-SEC-11…14 |
+| `runner-config.schema.json` | a consumer's machine settings for `agentkit run` (src/run/README.md) | T-MET-3, INF-38, TOK-SEC-07, TOK-NFR-03 |
+| `arm.schema.json` | one arm of an experiment: agent command, profile, pinned sampling (an experiment's `control_manifest` / `treatment_manifest`) | MET-PRO-02, MET-PRO-07 |
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

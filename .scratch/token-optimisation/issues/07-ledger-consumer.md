@@ -78,3 +78,9 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 - AI-11 is still open, so the contract fixture `agentkit/test/collect/fixtures/ledger-v1.jsonl` is written from the INF-10 field list, not recorded. The reader accepts JSON lines or a JSON array, because INF-10 says "one object per request" without fixing the framing. Replace the fixture with a recorded output when AI-11 ships, then close this ticket.
 - Resolution order: `TOKEN_LEDGER`, then `ledger.command` in the config (`TO/config.json` for `/ledger`, or `TOKEN_LEDGER_CONFIG`). `${HOME}` at the start of the value is expanded.
 - Outside the listed scope: `agentkit/src/cli.ts` (the `ledger` dispatch) and the agentkit READMEs.
+
+### Review of 91e401b..15376fc (2026-12-12)
+
+Fixed: `/ledger` now prints the ledger repository's commit with the summary (TOK-ARC-05); the single supported format major is a constant, not a list.
+
+Deferred, by decision: none.

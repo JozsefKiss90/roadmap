@@ -110,7 +110,7 @@ function setup(t: { after: (fn: () => void) => void }, options: { review?: boole
   writeFileSync(approvalCheck, '#!/bin/sh\ngit diff -U0 "$AGENTKIT_BASE_COMMIT" -- app/asset.json | grep -q "^+.*approved" && { echo "approved changed in app/asset.json"; exit 1; }\nexit 0\n');
   chmodSync(approvalCheck, 0o755);
 
-  const evalArgs = ['eval', '--task', taskFile, '--run', runDir, '--fixtures-repo', fixtures, '--fixtures-ref', 'fixtures'];
+  const evalArgs = ['eval', '--task', taskFile, '--run', runDir, '--fixtures-repo', fixtures, '--fixtures-ref', 'fixtures', '--unsandboxed'];
   const readEval = () => JSON.parse(readFileSync(join(runDir, 'raw', 'eval.json'), 'utf8'));
   return { root, origin, base, reference, fixtures, taskFile, task, runDir, workspace, runner, approvalCheck, evalArgs, readEval };
 }
@@ -134,6 +134,22 @@ test('a correct in-scope edit is accepted, with gate inputs and measurements in 
   assert.ok(existsSync(join(s.runDir, 'eval', 'fixtures', 'check.sh')), 'fixtures are checked out into the evaluator directory');
   assert.ok(!existsSync(join(s.workspace, 'check.sh')), 'and never into the workspace');
   assert.ok(existsSync(join(s.runDir, 'manifest.json')));
+});
+
+test('the evaluator will not run agent-edited code on the host unless told to', (t) => {
+  const s = setup(t);
+  const run = agentkit(...s.evalArgs.filter((a) => a !== '--unsandboxed'));
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /--policy <file> or --unsandboxed/);
+  assert.ok(!existsSync(join(s.runDir, 'raw', 'eval.json')));
+});
+
+test('a run whose runner has not finished is refused', (t) => {
+  const s = setup(t);
+  s.runner({ in_progress: true });
+  const run = agentkit(...s.evalArgs);
+  assert.equal(run.status, 3);
+  assert.match(run.stderr, /has not finished/);
 });
 
 test('an out-of-scope edit fails G-H2 and the run is rejected', (t) => {
@@ -197,6 +213,11 @@ test('a task that needs human review stays PENDING, with its review packet hook 
   const result = s.readEval();
   assert.deepEqual(result.outcome, { status: 'accepted', failure_reason: null, visual_review: 'PENDING' });
   assert.equal(readFileSync(join(s.runDir, 'review', 'contact-sheet.txt'), 'utf8').trim(), 'capture');
+
+  const none = agentkit(...s.evalArgs);
+  assert.equal(none.status, 0);
+  assert.match(none.stdout, /no review packet was made: give --review-packet/);
+  assert.equal(s.readEval().review_packet, null);
 });
 
 test('the evaluator refuses to run while the agent process group is alive', async (t) => {

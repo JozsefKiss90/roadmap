@@ -11,8 +11,8 @@ import { accessSync, constants, readFileSync, realpathSync, statSync } from 'nod
 import { homedir } from 'node:os';
 import { dirname } from 'node:path';
 
-/** Format major versions this reader understands. A newer minor version only adds fields. */
-export const SUPPORTED_MAJORS = [1];
+/** The format major version this reader understands. A newer minor version only adds fields. */
+export const SUPPORTED_MAJOR = 1;
 
 /** INF-10: fields every row carries. `session`, `draft_n` and `draft_accepted` are optional. */
 const REQUIRED_FIELDS: Record<string, 'string' | 'number'> = {
@@ -32,7 +32,7 @@ export type LedgerRow = { ledger_format: number | string; [field: string]: unkno
 export interface LedgerReading {
   /** The resolved ledger command. */
   command: string;
-  /** The format major version the rows were read as. */
+  /** The format major version every row was checked against. */
   ledger_format: number;
   /** The commit of the repository holding the ledger command (INF-11). */
   commit: string;
@@ -100,8 +100,8 @@ function checkRow(row: unknown, index: number): LedgerRow {
   const r = row as Record<string, unknown>;
   const version = major(r.ledger_format);
   if (version === undefined) throw new LedgerError(`row ${index} has no valid ledger_format`);
-  if (!SUPPORTED_MAJORS.includes(version)) {
-    throw new LedgerError(`row ${index} has ledger_format ${String(r.ledger_format)}; this reader supports major ${SUPPORTED_MAJORS.join(', ')}`);
+  if (version !== SUPPORTED_MAJOR) {
+    throw new LedgerError(`row ${index} has ledger_format ${String(r.ledger_format)}; this reader supports major ${SUPPORTED_MAJOR}`);
   }
   for (const [field, type] of Object.entries(REQUIRED_FIELDS)) {
     if (typeof r[field] !== type) throw new LedgerError(`row ${index} lacks the ${type} field ${field}`);
@@ -123,6 +123,5 @@ export function readLedger(command: string, args: string[]): LedgerReading {
   const run = spawnSync(command, ['--json', ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (run.status !== 0) throw new LedgerError(`the ledger exited ${run.status ?? run.signal}: ${(run.stderr || run.error?.message || '').trim()}`);
   const rows = parseRows(run.stdout).map(checkRow);
-  // checkRow admits only supported majors, and there is one today; a second would need a per-row reader.
-  return { command, ledger_format: SUPPORTED_MAJORS[0] as number, commit, dirty, rows };
+  return { command, ledger_format: SUPPORTED_MAJOR, commit, dirty, rows };
 }

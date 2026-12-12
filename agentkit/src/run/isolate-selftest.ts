@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeClone } from './clone.ts';
 import { writeManifest } from './evidence.ts';
-import { installRelay, runSandboxed, startForwarders, type SandboxResult as Outcome } from './sandbox.ts';
+import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { PolicyError, type ProbeCommand, type ResolvedPolicy, type RunPaths } from './isolate.ts';
 
 export interface Verdict {
@@ -51,12 +51,12 @@ export const formatVerdict = (v: Verdict) =>
   `${v.verdict} ${v.kind} ${v.name}${v.kind === 'allow' && v.verdict === 'PASS' ? '' : `: ${v.detail}`}`;
 
 /** Run one probe in its own sandbox, from the workspace or the probe's subfolder of it. */
-function probeRun(policy: ResolvedPolicy, run: RunPaths, relay: string, probe: ProbeCommand): Promise<Outcome> {
+function probeRun(policy: ResolvedPolicy, run: RunPaths, relay: string, probe: ProbeCommand): Promise<SandboxResult> {
   const cwd = probe.cwd ? join(run.workspace, probe.cwd) : run.workspace;
   return runSandboxed(policy, { ...run, cwd }, relay, probe.command, { timeoutSeconds: probe.timeout_seconds ?? 120 });
 }
 
-function probeAnswer(outcome: Outcome): { reachable: boolean; code?: string } | null {
+function probeAnswer(outcome: SandboxResult): { reachable: boolean; code?: string } | null {
   const line = outcome.stdout.split('\n').reverse().find((l) => l.startsWith('{'));
   try {
     return line ? JSON.parse(line) : null;
@@ -98,7 +98,7 @@ export async function runSelftest(
     const relay = installRelay(runDir);
     stopForwarders = await startForwarders(policy, run.netDir as string, log);
 
-    const record = (v: Verdict, outcome: Outcome) => {
+    const record = (v: Verdict, outcome: SandboxResult) => {
       verdicts.push(v);
       if (v.kind !== 'allow') log({ kind: v.kind, name: v.name, target: v.target, verdict: v.verdict, detail: v.detail });
       writeFileSync(join(raw, `${v.kind}-${v.name.replace(/[^A-Za-z0-9.-]+/g, '_')}.log`), `${outcome.stdout}\n--- stderr ---\n${outcome.stderr}`);

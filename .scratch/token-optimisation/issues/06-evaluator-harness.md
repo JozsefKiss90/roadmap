@@ -77,3 +77,9 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 - The approval, asset-contract, geometry and prototype checks are adapter commands (`--check <name>=<command>`). A gate with no check is recorded `unavailable`, never a pass.
 - Open point for the owner: evaluator commands run on the host, not in the sandbox, because they need the fixtures. They run code the agent wrote (the task's tests import it). Running them in a second sandbox with the fixtures bound read-only would close that; it needs a decision before the first real experiment.
 - Outside the listed scope: `agentkit/src/cli.ts` (the `eval` dispatch) and `agentkit/src/run/layout.ts` (the run-folder contract the runner and evaluator share).
+
+### Review of 91e401b..15376fc (2026-12-12)
+
+Fixed: evaluator commands, checks and the review packet now run in the consumer's policy sandbox (`--policy`, fixtures read-only, no endpoints, cleared environment), as ADR 0007 requires; `--unsandboxed` must be asked for and is recorded; this closes the open point above. A run still in progress is refused. Changes under index outputs are listed (`index_output_changes`) instead of silently skipped. A missing review packet is noted.
+
+Deferred, by decision: `accepted` with `visual_review: PENDING` stays as the record's encoding (the schema has no pending status); analysis counts it as neither, as the README says. Unavailable gates against an experiment's `applicable_gates` are judged in analysis (T-MET-5). Validity counts any failing command as the expected failure, since the task schema does not say which; the approval, asset-contract, geometry and prototype check names map to the methodology's G-H gates, which are generic, so they stay in agentkit.

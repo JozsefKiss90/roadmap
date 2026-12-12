@@ -66,6 +66,8 @@ export interface SandboxOptions {
   timeoutSeconds: number;
   /** Aborting kills the sandbox's process group, as a timeout does. */
   signal?: AbortSignal;
+  /** Called once the sandbox has started, with its process group. */
+  onStart?: (pgid: number) => void;
 }
 
 /** Run `command` in the sandbox `run` under `policy`, through the relay at `relay`. Never rejects. */
@@ -77,6 +79,7 @@ export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: strin
   return new Promise((done) => {
     const child = spawn(policy.bwrap, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const pgid = child.pid ?? null;
+    if (pgid !== null) options.onStart?.(pgid);
     let stdout = '';
     let stderr = '';
     let timedOut = false;
@@ -106,7 +109,10 @@ export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: strin
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onAbort);
       kill();
-      const report = /^agentkit-exit=(\d+)$/m.exec(stdout);
+      // The relay prints its report after the command has exited, so the last one is the relay's:
+      // the command shares stdout and could print a forged one earlier.
+      const reports = [...stdout.matchAll(/^agentkit-exit=(\d+)$/gm)];
+      const report = reports[reports.length - 1];
       done({ status: report ? Number(report[1]) : null, stdout, stderr, timedOut, cancelled, pgid });
     });
   });

@@ -6,15 +6,21 @@
  * task. The workspace is compared with the runner's snapshot of the clone (raw/base-manifest.json,
  * outside the workspace), not with the workspace's own git, which the agent could have rewritten.
  *
+ * Every command the evaluator runs in the workspace runs code the agent may have written, so it
+ * runs in the consumer's sandbox (`--policy`), with the fixtures bound read-only and no network
+ * endpoint (ADR 0007). `--unsandboxed` runs them on the host instead, and eval.json says so.
+ *
  * Results go to raw/eval.json in the run record's formats: an outcome block, the measurements M01,
  * M02 and M05, and the inputs of gates G-H1…H5. The model never sees them: the run folder is not
  * mounted in the sandbox.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, normalize } from 'node:path';
 import { CloneError, git, makeClone } from '../run/clone.ts';
+import { PolicyError, loadPolicy, type ResolvedPolicy } from '../run/isolate.ts';
+import { installRelay, runSandboxed } from '../run/sandbox.ts';
 import { listFiles, sha256, writeManifest, type ManifestFile } from '../run/evidence.ts';
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome, type RunnerRecordCore } from '../run/layout.ts';
 import { validateDocument } from '../schema/schemas.ts';
@@ -42,6 +48,8 @@ export const CHECK_GATES = { approval: 'G-H2', 'asset-contract': 'G-H3', geometr
 export type CheckName = keyof typeof CHECK_GATES;
 
 export interface EvalOptions {
+  /** Where workspace commands run: the policy's sandbox, or the host only when asked for. */
+  sandbox?: { policyFile: string } | 'host';
   fixturesRepo?: string;
   fixturesRef?: string;
   checks?: Partial<Record<CheckName, string>>;
@@ -131,24 +139,71 @@ export function checkoutFixtures(task: Task, options: EvalOptions, dir: string):
   }
 }
 
-/** Run a shell command in the workspace with the evaluator's variables; its output goes to `logFile`. */
-function runCommand(command: string, cwd: string, env: Record<string, string>, timeoutSeconds: number, logFile: string, log: string): CommandResult {
-  const run = spawnSync('bash', ['-c', command], {
-    cwd,
-    encoding: 'utf8',
-    env: { ...process.env, ...env },
-    timeout: timeoutSeconds * 1000,
-    killSignal: 'SIGKILL',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  const timedOut = (run.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT';
-  writeFileSync(logFile, `$ ${command}\n${run.stdout ?? ''}\n--- stderr ---\n${run.stderr ?? ''}${timedOut ? '\n--- timed out ---\n' : ''}`);
-  return { command, exit: run.status, timed_out: timedOut, log };
+/** Runs shell commands in a workspace: in the policy's sandbox, or on the host. Output goes to the log file. */
+interface Executor {
+  sandboxed: boolean;
+  run(command: string, env: Record<string, string>, timeoutSeconds: number, logFile: string, log: string): Promise<CommandResult>;
+}
+
+function hostExecutor(cwd: string): Executor {
+  return {
+    sandboxed: false,
+    async run(command, env, timeoutSeconds, logFile, log) {
+      const run = spawnSync('bash', ['-c', command], {
+        cwd,
+        encoding: 'utf8',
+        env: { ...process.env, ...env },
+        timeout: timeoutSeconds * 1000,
+        killSignal: 'SIGKILL',
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      const timedOut = (run.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT';
+      writeFileSync(logFile, `$ ${command}\n${run.stdout ?? ''}\n--- stderr ---\n${run.stderr ?? ''}${timedOut ? '\n--- timed out ---\n' : ''}`);
+      return { command, exit: run.status, timed_out: timedOut, log };
+    },
+  };
+}
+
+/**
+ * The sandbox executor: the workspace read-write, a fresh home under `scratch`, the fixtures and the
+ * review folder as the caller binds them, and no endpoints. The environment is the policy's plus the
+ * evaluator's variables; nothing comes from the host.
+ */
+function sandboxExecutor(policy: ResolvedPolicy, workspace: string, scratch: string, readOnly: string[]): Executor {
+  const home = join(scratch, 'home');
+  mkdirSync(home, { recursive: true });
+  const relay = installRelay(scratch);
+  const offline: ResolvedPolicy = { ...policy, network: { endpoints: [] } };
+  return {
+    sandboxed: true,
+    async run(command, env, timeoutSeconds, logFile, log) {
+      const vars = Object.entries(env).map(([k, v]) => `${k}=${v}`);
+      const result = await runSandboxed(offline, { workspace, home, extraReadOnly: readOnly.filter((p) => existsSync(p)) }, relay, ['env', ...vars, 'bash', '-c', command], {
+        timeoutSeconds,
+      });
+      const stdout = result.stdout.replace(/^agentkit-exit=\d+\n?$/gm, '');
+      writeFileSync(logFile, `$ ${command}\n${stdout}\n--- stderr ---\n${result.stderr}${result.timedOut ? '\n--- timed out ---\n' : ''}`);
+      return { command, exit: result.status, timed_out: result.timedOut, log };
+    },
+  };
+}
+
+function executorFor(options: EvalOptions, workspace: string, scratch: string, readOnly: string[]): Executor {
+  if (options.sandbox === undefined) throw new EvalError('say where to run the evaluator commands: --policy <file> or --unsandboxed');
+  if (options.sandbox === 'host') return hostExecutor(workspace);
+  let policy: ResolvedPolicy;
+  try {
+    policy = loadPolicy(options.sandbox.policyFile);
+  } catch (error) {
+    if (error instanceof PolicyError) throw new EvalError(error.message);
+    throw error;
+  }
+  return sandboxExecutor(policy, workspace, scratch, readOnly);
 }
 
 /** Files added, modified or deleted relative to the base snapshot. `.git/` and index outputs are not the agent's changes. */
-function changedFiles(base: ManifestFile[], workspace: string, ignore: string[]): string[] {
-  const skip = (rel: string) => rel === '.git' || rel.startsWith('.git/') || matchesAny(rel, ignore);
+function changedFiles(base: ManifestFile[], workspace: string): string[] {
+  const skip = (rel: string) => rel === '.git' || rel.startsWith('.git/');
   const before = new Map(base.filter((f) => !skip(f.path)).map((f) => [f.path, f.sha256]));
   const after = new Map(listFiles(workspace, { skip }).map((f) => [f.path, f.sha256]));
   const changed = new Set<string>();
@@ -173,10 +228,12 @@ function scopeViolations(task: Task, workspace: string, changed: string[]): Viol
   return [...violations.values()].sort((a, b) => (a.path ?? '').localeCompare(b.path ?? ''));
 }
 
-function runAcceptance(task: Task, workspace: string, env: Record<string, string>, logDir: string): CommandResult[] {
-  return task.evaluator.commands.map((command, i) =>
-    runCommand(command, workspace, env, task.timeout, join(logDir, `acceptance-${i + 1}.log`), `eval/acceptance-${i + 1}.log`),
-  );
+async function runAcceptance(task: Task, executor: Executor, env: Record<string, string>, logDir: string, logPrefix: string): Promise<CommandResult[]> {
+  const results: CommandResult[] = [];
+  for (const [i, command] of task.evaluator.commands.entries()) {
+    results.push(await executor.run(command, env, task.timeout, join(logDir, `acceptance-${i + 1}.log`), `${logPrefix}acceptance-${i + 1}.log`));
+  }
+  return results;
 }
 
 /** The first output line of a command's log, for a one-line verdict detail. */
@@ -187,32 +244,41 @@ function firstLine(rawDir: string, result: CommandResult): string {
 
 const measurement = (value: Measurement['value'], unit: string, source: string): Measurement => ({ value, unit, source });
 
-/** Evaluate the finished run in `runDir`. Writes raw/eval.json and the manifest; returns the outcome. */
-export function evaluateRun(task: Task, runDir: string, options: EvalOptions = {}): { outcome: Outcome } {
+/** Evaluate the finished run in `runDir`. Writes raw/eval.json and the manifest; returns the outcome and any notes for the operator. */
+export async function evaluateRun(task: Task, runDir: string, options: EvalOptions = {}): Promise<{ outcome: Outcome; notes: string[] }> {
   const layout = runLayout(runDir);
-  const runner = readJson<RunnerRecordCore>(layout.runnerRecord, 'runner record');
+  const runner = readJson<RunnerRecordCore & { in_progress?: boolean }>(layout.runnerRecord, 'runner record');
   if (runner.task_id !== task.task_id) throw new EvalError(`the run is of task ${runner.task_id}, not ${task.task_id}`);
+  if (runner.in_progress) throw new EvalRefused(`run ${runner.run_id} has not finished; evaluate after the runner exits`);
   if (typeof runner.agent?.pgid === 'number' && groupAlive(runner.agent.pgid)) {
     throw new EvalRefused(`the agent process group ${runner.agent.pgid} is still alive; evaluate after it has exited`);
   }
   const base = readJson<{ files?: ManifestFile[] }>(layout.baseManifest, 'base snapshot').files;
   if (!Array.isArray(base)) throw new EvalError(`${layout.baseManifest} has no file list`);
+  if (options.sandbox === undefined) throw new EvalError('say where to run the evaluator commands: --policy <file> or --unsandboxed');
   checkoutFixtures(task, options, layout.fixtures);
+  const notes: string[] = [];
 
   const logDir = join(layout.raw, 'eval');
   mkdirSync(logDir, { recursive: true });
   const baseCommit = runner.clone_commit ?? git(layout.workspace, ['rev-list', '--max-parents=0', 'HEAD']).trim().split('\n')[0] ?? '';
   const env = { AGENTKIT_WORKSPACE: layout.workspace, AGENTKIT_FIXTURES: layout.fixtures, AGENTKIT_BASE_COMMIT: baseCommit };
 
-  const changed = changedFiles(base, layout.workspace, runner.index_outputs ?? []);
+  // Index outputs (MET-CON-02) are the runner's, not the agent's: listed apart, not judged.
+  const allChanged = changedFiles(base, layout.workspace);
+  const indexGlobs = runner.index_outputs ?? [];
+  const changed = allChanged.filter((p) => !matchesAny(p, indexGlobs));
+  const indexChanges = allChanged.filter((p) => matchesAny(p, indexGlobs));
   const violations = scopeViolations(task, layout.workspace, changed);
   const scopeCount = violations.length;
-  const acceptance = runAcceptance(task, layout.workspace, env, logDir);
+  const reviewInBox = join(layout.runDir, 'eval', 'home', 'review');
+  const executor = executorFor(options, layout.workspace, join(layout.runDir, 'eval'), [layout.fixtures]);
+  const acceptance = await runAcceptance(task, executor, env, logDir, 'eval/');
   const passed = acceptance.filter((a) => a.exit === 0).length;
 
   const checks: Partial<Record<CheckName, CommandResult>> = {};
   for (const [name, command] of Object.entries(options.checks ?? {}) as [CheckName, string][]) {
-    checks[name] = runCommand(command, layout.workspace, env, task.timeout, join(logDir, `check-${name}.log`), `eval/check-${name}.log`);
+    checks[name] = await executor.run(command, env, task.timeout, join(logDir, `check-${name}.log`), `eval/check-${name}.log`);
   }
   const checkDetail = (result: CommandResult) => {
     const line = firstLine(layout.raw, result);
@@ -243,8 +309,13 @@ export function evaluateRun(task: Task, runDir: string, options: EvalOptions = {
   if (task.human_review.required) {
     visualReview = 'PENDING';
     if (options.reviewPacket !== undefined) {
-      mkdirSync(layout.review, { recursive: true });
-      review = runCommand(options.reviewPacket, layout.workspace, { ...env, AGENTKIT_REVIEW_DIR: layout.review }, task.timeout, join(logDir, 'review-packet.log'), 'eval/review-packet.log');
+      // In the sandbox the packet is written inside the evaluator's home, then copied out.
+      const dir = executor.sandboxed ? reviewInBox : layout.review;
+      mkdirSync(dir, { recursive: true });
+      review = await executor.run(options.reviewPacket, { ...env, AGENTKIT_REVIEW_DIR: dir }, task.timeout, join(logDir, 'review-packet.log'), 'eval/review-packet.log');
+      if (executor.sandboxed) cpSync(dir, layout.review, { recursive: true });
+    } else {
+      notes.push('the task needs human review but no review packet was made: give --review-packet <command>');
     }
   }
 
@@ -263,6 +334,7 @@ export function evaluateRun(task: Task, runDir: string, options: EvalOptions = {
     run_id: runner.run_id,
     task_id: task.task_id,
     base_commit: baseCommit,
+    sandboxed: executor.sandboxed,
     outcome,
     measurements: {
       M01: measurement(`${passed}/${acceptance.length}`, 'acceptance commands passed/total', 'agentkit eval'),
@@ -271,13 +343,14 @@ export function evaluateRun(task: Task, runDir: string, options: EvalOptions = {
     },
     gates,
     changed_files: changed,
+    index_output_changes: indexChanges,
     acceptance,
     checks,
     review_packet: review && { ...review, dir: 'review' },
   };
   writeFileSync(layout.evalRecord, `${JSON.stringify(record, null, 2)}\n`);
   writeManifest(runDir, EVIDENCE_FOLDERS, `agentkit run ${runner.run_id}`);
-  return { outcome };
+  return { outcome, notes };
 }
 
 export interface ValidityLine {
@@ -290,13 +363,14 @@ export interface ValidityLine {
  * solved) and the protected files must match their hashes. With a reference commit, every
  * acceptance command must pass on it.
  */
-export function checkValidity(task: Task, repo: string, options: EvalOptions & { reference?: string } = {}): ValidityLine[] {
+export async function checkValidity(task: Task, repo: string, options: EvalOptions & { reference?: string } = {}): Promise<ValidityLine[]> {
   const root = mkdtempSync(join(tmpdir(), 'agentkit-validity-'));
   const lines: ValidityLine[] = [];
   try {
     const fixtures = join(root, 'fixtures');
     checkoutFixtures(task, options, fixtures);
-    const tryAt = (label: string, commit: string) => {
+    // The base and the reference are the task author's code, not an agent's: they run on the host.
+    const tryAt = async (label: string, commit: string) => {
       const workspace = join(root, label, 'workspace');
       const logs = join(root, label, 'logs');
       mkdirSync(workspace, { recursive: true });
@@ -307,11 +381,11 @@ export function checkValidity(task: Task, repo: string, options: EvalOptions & {
         if (error instanceof CloneError) throw new EvalError(`cannot clone ${label} ${commit}: ${error.message}`);
         throw error;
       }
-      const results = runAcceptance(task, workspace, { AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: commit }, logs);
+      const results = await runAcceptance(task, hostExecutor(workspace), { AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: commit }, logs, '');
       return { workspace, failed: results.filter((r) => r.exit !== 0).length, total: results.length };
     };
 
-    const base = tryAt('base', task.base_commit);
+    const base = await tryAt('base', task.base_commit);
     lines.push({ verdict: base.failed > 0 ? 'PASS' : 'FAIL', text: `base: expected failures: ${base.failed} of ${base.total} command(s) fail` });
     const protectedAtBase = scopeViolations(task, base.workspace, []);
     lines.push(
@@ -321,7 +395,7 @@ export function checkValidity(task: Task, repo: string, options: EvalOptions & {
     );
     const reference = options.reference ?? task.reference_commit;
     if (reference !== undefined) {
-      const ref = tryAt('reference', reference);
+      const ref = await tryAt('reference', reference);
       lines.push(
         ref.failed === 0
           ? { verdict: 'PASS', text: `reference: all ${ref.total} command(s) pass` }

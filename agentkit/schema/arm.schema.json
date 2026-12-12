@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "agentkit/src/run/arm.schema.json",
+  "$id": "agentkit/schema/arm.schema.json",
   "title": "Arm manifest",
   "description": "One arm of an experiment (an experiment's control_manifest or treatment_manifest): the agent command and the profile it runs with. The command runs in the sandbox from the workspace; ${PROMPT_FILE}, ${RUN_HOME} and ${WORKSPACE} in its arguments are replaced.",
   "type": "object",

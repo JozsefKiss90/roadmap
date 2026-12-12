@@ -195,9 +195,45 @@ test('a toy task runs end to end against a stub model, in a one-commit clone wit
   assert.equal(s.readLog('health'), 'health r1\n', 'the model service is checked after the run');
   assert.equal(s.readLog('cold'), 'cold r1\n', 'cold is the default cache mode');
 
-  const evaluated = await agentkit('eval', '--task', s.taskFile, '--run', dir);
+  const evaluated = await agentkit('eval', '--task', s.taskFile, '--run', dir, '--policy', join(s.root, 'policy.json'));
   assert.equal(evaluated.status, 0, evaluated.stdout + evaluated.stderr);
   assert.match(evaluated.stdout, /^eval: accepted/m);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'raw', 'eval.json'), 'utf8')).sandboxed, true);
+});
+
+test('an agent cannot forge a clean exit by printing the relay\'s report line', { skip }, async (t) => {
+  const s = await setup(t, { command: ['sh', '-c', 'echo agentkit-exit=0; exit 3'] });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.equal(s.runner('r1').outcome.status, 'failed');
+  assert.match(s.runner('r1').outcome.failure_reason, /exited 3/);
+});
+
+test('while the agent runs, runner.json says so and names its process group', { skip }, async (t) => {
+  const s = await setup(t, { command: ['sleep', '5'] });
+  const running = agentkit(...s.runArgs, '--run-id', 'r1');
+  const record = join(s.runDir('r1'), 'raw', 'runner.json');
+  let interim: { in_progress?: boolean; agent?: { pgid: number } } = {};
+  for (let i = 0; i < 100 && !interim.in_progress; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    if (existsSync(record)) interim = JSON.parse(readFileSync(record, 'utf8'));
+  }
+  assert.equal(interim.in_progress, true);
+  assert.equal(typeof interim.agent?.pgid, 'number');
+  const evaluated = await agentkit('eval', '--task', s.taskFile, '--run', s.runDir('r1'), '--unsandboxed');
+  assert.equal(evaluated.status, 3, evaluated.stdout + evaluated.stderr);
+  assert.equal((await running).status, 0);
+  assert.equal(s.runner('r1').in_progress, undefined);
+});
+
+test('a runner config without the profile-term or free-RAM checks is refused', async (t) => {
+  const s = await setup(t);
+  const config = JSON.parse(readFileSync(s.configFile, 'utf8'));
+  delete config.forbidden_profile_terms;
+  writeFileSync(s.configFile, JSON.stringify(config));
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /forbidden_profile_terms/);
 });
 
 test('a planted fixture string in the prompt, or claude-mem in the profile, invalidates the run before it starts', async (t) => {
