@@ -8,7 +8,7 @@ Wave: W1 (complete)
 Owning repo: roadmap
 Spec: spec-deterministic.md §27–28; spec.md §6–7; ADR 0006
 Requirements: TOK-ARC-01, TOK-ARC-04, TOK-NFR-02, TOK-NFR-05, DET-ACC-02, MET-NFR-03
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 01–02, 2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -69,3 +69,30 @@ Test output in the commit message summary; no run evidence.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+**2026-12-12, built by an agent.** One commit on branch `jarvis-panel-11-20`, not pushed. No dependency added, no package installed, no network used.
+
+Where things are:
+
+- `agentkit/README.md`: the incubation stage (TOK-UPS-01), a stage table per component, the rules, and how to test and type-check.
+- `agentkit/package.json`: private, `"type": "module"`, no dependencies. `agentkit/tsconfig.json`: strict and `erasableSyntaxOnly`, because Node runs the `.ts` files by stripping types (Node 22.23, no build step).
+- `agentkit/schema/` and `agentkit/src/{collect,run,preflight,context,verify,patch,batch,trace}/`: one README each, otherwise empty.
+- `agentkit/src/boundary/lint.ts`: `lintBoundary(packageDir, options)`, with three rules: `import` (a relative import that resolves into a forbidden path, naming the most specific one), `home` (an absolute home path or the tilde-slash prefix in any file) and `term` (a forbidden word in any file, in any case).
+- `agentkit/src/cli.ts`: `agentkit lint-boundary <dir> [--root] [--forbid-path]… [--forbid-term]…`; exit 0 clean, 1 violations, 2 called wrongly.
+- `agentkit/test/`: `node:test` tests at two seams, `lintBoundary` (5) and the command (3).
+- Root `package.json`: one script, `agentkit:test`, which runs the lint and then the tests.
+
+What the boxes do not say, and how I read them:
+
+- **The forbidden paths and words live outside agentkit.** Writing `.scratch/…/prototype` or the consumer's name inside agentkit would itself break TOK-NFR-05. So the lint takes them as arguments, and the root script passes `.scratch`, the prototype path, and the terms `jarvis`, `r9700`, `gfx1201` and `qwen38` (the consumer, the GPU, its ISA and the local model profile). The tests spell their planted values in pieces, so they pass the check they test.
+- **The prototype import is caught twice**, as an `import` of the prototype path and as the term. It lives under `.scratch/`, so `.scratch` alone would catch it; the separate path makes the message name it.
+- **Type check.** agentkit has no dependencies, so `tsc` and `@types/node` come from `framework-map/node_modules`, with the command given in the README. It is not part of `agentkit:test`.
+
+Acceptance tests (2026-12-12):
+
+- `npm run agentkit:test`: `boundary: no violations`, then 8 passed, 0 failed.
+- In a copy of the real tree, `npm run agentkit:test` exits 1 on each plant: an import of `.scratch/token-optimisation/x.ts` (`import .scratch`), an import of the prototype (`import .scratch/jarvis-network-panel-design/prototype` and `term jarvis`), a `/home/<user>` path (`home`) and a `'Jarvis'` constant (`term jarvis`).
+- In a temporary copy holding only `agentkit/` and `package.json` (no `.scratch/`), `unshare -rn npm run agentkit:test` passes: no violations, 8 of 8 tests.
+- The type check passes.

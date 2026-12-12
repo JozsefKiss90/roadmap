@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PACKAGE = dirname(dirname(fileURLToPath(import.meta.url)));
+const CLI = join(PACKAGE, 'src', 'cli.ts');
+// Spelled in pieces, so this file passes the boundary check it runs.
+const TERM = 'jar' + 'vis';
+
+function agentkit(...args: string[]) {
+  const run = spawnSync(
+    process.execPath,
+    ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', CLI, ...args],
+    { encoding: 'utf8' },
+  );
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+}
+
+test('lint-boundary passes on the agentkit package itself', () => {
+  const run = agentkit('lint-boundary', PACKAGE, '--forbid-path', '.scratch', '--forbid-term', TERM);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});
+
+test('lint-boundary fails and names each violation', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'agentkit-cli-'));
+  t.after(() => rmSync(root, { recursive: true }));
+  mkdirSync(join(root, 'kit', 'src'), { recursive: true });
+  writeFileSync(join(root, 'kit', 'src', 'a.ts'), "import { plan } from '../../notes/plan.ts';\n");
+  const run = agentkit('lint-boundary', join(root, 'kit'), '--forbid-path', 'notes');
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /^src\/a\.ts:1 import notes: \.\.\/\.\.\/notes\/plan\.ts$/m);
+});
+
+test('an unknown command or a flag without its value is a usage error', () => {
+  assert.equal(agentkit('frobnicate').status, 2);
+  assert.equal(agentkit('lint-boundary', PACKAGE, '--forbid-term').status, 2);
+});

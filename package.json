@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "agentkit:test": "node --experimental-strip-types --disable-warning=ExperimentalWarning agentkit/src/cli.ts lint-boundary agentkit --forbid-path .scratch --forbid-path .scratch/jarvis-network-panel-design/prototype --forbid-term jarvis --forbid-term r9700 --forbid-term gfx1201 --forbid-term qwen38 && node --experimental-strip-types --disable-warning=ExperimentalWarning --test 'agentkit/test/*.test.ts'"
+  },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
     "@types/three": "^0.187.0",
