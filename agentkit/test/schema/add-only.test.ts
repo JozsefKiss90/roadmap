@@ -65,3 +65,28 @@ test('every archived schema version is add-only against the current schema', () 
     assert.deepEqual(checkAddOnly(loadSchema(join(history, file)), loadSchema(name)), [], file);
   }
 });
+
+test('a tightened or newly added constraint is rejected as narrowing', () => {
+  const base = { properties: { schema_version: { enum: [1] }, n: { type: 'integer', minimum: 1 }, s: { type: 'string' }, o: { type: 'object' } } };
+  const v2 = structuredClone(base) as any;
+  v2.properties.schema_version.enum = [1, 2];
+  v2.properties.n.minimum = 5;
+  v2.properties.s.pattern = '^a';
+  v2.properties.o.additionalProperties = false;
+  v2.allOf = [{ required: ['n'] }];
+  assert.deepEqual(rules(base, v2).sort(), [
+    'narrowed /allOf/0',
+    'narrowed /properties/n/minimum',
+    'narrowed /properties/o/additionalProperties',
+    'narrowed /properties/s/pattern',
+  ]);
+});
+
+test('a loosened constraint is accepted', () => {
+  const base = { properties: { schema_version: { enum: [1] }, n: { type: 'integer', minimum: 5, maximum: 9 } } };
+  const v2 = structuredClone(base) as any;
+  v2.properties.schema_version.enum = [1, 2];
+  v2.properties.n.minimum = 1;
+  delete v2.properties.n.maximum;
+  assert.deepEqual(rules(base, v2), []);
+});

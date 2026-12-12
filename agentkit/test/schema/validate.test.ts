@@ -28,3 +28,8 @@ test('a missing required property is reported at the parent path, naming the pro
   assert.equal(errors[0]?.path, '/id');
   assert.match(errors[0]?.message ?? '', /required/);
 });
+
+test('a required property is present only if the object itself has it', () => {
+  const errors = validate({ type: 'object', required: ['toString'] }, {});
+  assert.deepEqual(errors.map((e) => e.path), ['/toString']);
+});

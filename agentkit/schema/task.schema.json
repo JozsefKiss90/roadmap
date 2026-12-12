@@ -7,7 +7,7 @@
   "required": [
     "schema_version", "task_id", "category", "task_class", "source", "repo", "base_commit", "dependencies",
     "allowed_mutation_scope", "protected_files", "initial_state", "expected_artifacts", "acceptance_criteria",
-    "evaluator", "human_review", "complexity", "expected_context", "resource_envelope", "timeout_seconds",
+    "evaluator", "human_review", "complexity", "expected_context", "resource_envelope", "timeout",
     "failure_conditions", "prompt", "requirement_ids"
   ],
   "additionalProperties": false,
@@ -105,7 +105,7 @@
         "ram_bytes": { "type": "integer", "minimum": 1 }
       }
     },
-    "timeout_seconds": { "type": "integer", "minimum": 1 },
+    "timeout": { "description": "Wall-clock limit in seconds (MET-TSK-01).", "type": "integer", "minimum": 1 },
     "failure_conditions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "prompt": { "description": "The exact text the model is given.", "type": "string", "minLength": 1 },
     "requirement_ids": { "$ref": "#/$defs/requirement_ids" }

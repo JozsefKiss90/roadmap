@@ -13,16 +13,28 @@ export interface AddOnlyViolation {
 }
 
 const MAPS = ['properties', 'patternProperties', '$defs'];
-const SINGLE = ['items', 'additionalProperties', 'propertyNames', 'not', 'if', 'then', 'else'];
-const LISTS = ['allOf', 'anyOf', 'oneOf'];
+/** Subschemas compared field by field. A newly added one is narrowing. */
+const SINGLE = ['items', 'additionalProperties', 'propertyNames', 'then', 'else'];
+/** Subschemas whose effect is not monotone in their content (`not` inverts, `if` selects): any change is narrowing. */
+const OPAQUE = ['not', 'if', 'const', 'pattern'];
+/** Lower bounds narrow when added or raised; upper bounds when added or lowered. */
+const LOWER = ['minimum', 'exclusiveMinimum', 'minLength', 'minItems', 'minProperties'];
+const UPPER = ['maximum', 'maxLength', 'maxItems'];
 
 const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
 const key = (value: unknown) => JSON.stringify(value);
 
+/**
+ * Every way `next` accepts less than `old`. It errs towards reporting: a change it cannot prove
+ * harmless (to `not`, `if`, `const` or `pattern`, or a reordered `anyOf`) counts as narrowing.
+ */
 function compare(old: unknown, next: unknown, path: string, out: AddOnlyViolation[]): void {
+  // An absent subschema constrains nothing, like `true`.
+  if (next === undefined || next === true) return;
+  if (old === undefined || old === true) old = {};
   if (!isObject(old)) return;
   if (!isObject(next)) {
-    if (next !== true) out.push({ rule: 'narrowed', path });
+    out.push({ rule: 'narrowed', path });
     return;
   }
   for (const map of MAPS) {
@@ -35,12 +47,29 @@ function compare(old: unknown, next: unknown, path: string, out: AddOnlyViolatio
     }
   }
   for (const word of SINGLE) {
-    if (old[word] !== undefined) compare(old[word], next[word], pointer(path, word), out);
+    if (next[word] === undefined) continue;
+    if (old[word] === undefined) out.push({ rule: 'narrowed', path: pointer(path, word) });
+    else compare(old[word], next[word], pointer(path, word), out);
   }
-  for (const word of LISTS) {
+  for (const word of OPAQUE) {
+    if (next[word] !== undefined && key(old[word]) !== key(next[word])) out.push({ rule: 'narrowed', path: pointer(path, word) });
+  }
+  for (const word of LOWER) {
+    if (typeof next[word] === 'number' && !(typeof old[word] === 'number' && next[word] <= old[word])) out.push({ rule: 'narrowed', path: pointer(path, word) });
+  }
+  for (const word of UPPER) {
+    if (typeof next[word] === 'number' && !(typeof old[word] === 'number' && next[word] >= old[word])) out.push({ rule: 'narrowed', path: pointer(path, word) });
+  }
+  if (next.uniqueItems === true && old.uniqueItems !== true) out.push({ rule: 'narrowed', path: pointer(path, 'uniqueItems') });
+  // allOf and oneOf narrow with each added entry; anyOf only widens with one, but is compared in place.
+  for (const word of ['allOf', 'anyOf', 'oneOf']) {
     const before = asList(old[word]);
     const after = asList(next[word]);
-    before.forEach((sub, i) => compare(sub, after[i], pointer(pointer(path, word), i), out));
+    after.forEach((sub, i) => {
+      const at = pointer(pointer(path, word), i);
+      if (i < before.length) compare(before[i], sub, at, out);
+      else if (word !== 'anyOf') out.push({ rule: 'narrowed', path: at });
+    });
   }
 
   const oldRequired = new Set(asList(old.required));
@@ -60,7 +89,6 @@ function compare(old: unknown, next: unknown, path: string, out: AddOnlyViolatio
   } else if (next.type !== undefined) {
     out.push({ rule: 'narrowed', path: pointer(path, 'type') });
   }
-  if ('const' in old ? key(old.const) !== key(next.const) : 'const' in next) out.push({ rule: 'narrowed', path: pointer(path, 'const') });
 }
 
 function versions(schema: unknown): number[] {

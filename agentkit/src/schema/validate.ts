@@ -124,7 +124,7 @@ function check(root: Schema, schema: Schema, value: unknown, path: string, error
     const keys = Object.keys(value);
     if (s.minProperties !== undefined && keys.length < s.minProperties) fail(`must have at least ${s.minProperties} properties`);
     for (const name of s.required ?? []) {
-      if (!(name in value)) fail(`required property "${name}" is missing`, pointer(path, name));
+      if (!Object.hasOwn(value, name)) fail(`required property "${name}" is missing`, pointer(path, name));
     }
     const properties: Record<string, Schema> = s.properties ?? {};
     const patterns = Object.entries((s.patternProperties ?? {}) as Record<string, Schema>).map(

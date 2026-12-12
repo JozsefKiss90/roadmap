@@ -33,15 +33,15 @@ One trap found during the trial: bwrap mounts in argument order, so a parent bin
 
 ## Selftest result (2026-12-12)
 
-`node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json`, run twice. Each run gave the same 32 verdicts, with digest `806d47b6…24d1b`:
+`node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json`, run twice. Each run gave the same 33 verdicts, with digest `0017e038…26924`:
 
 - **Pass, permitted (7):** git status, npm ci offline, npm test, build an asset, check script, Playwright capture, OpenCode.
 - **Fail, permitted (1):** llama completion. The service was down (above).
-- **Pass, forbidden reads (19), all `ENOENT`:** each of the 12 deny paths; `~/.config/opencode`; a sibling checkout; the live checkout's `.scratch` (where fixtures and notes live); the live code index `graphify-out/graph.json`; `~/.claude-mem`; a planted solution index; and a planted fixtures folder, both placed next to the run clone.
+- **Pass, forbidden reads (19), all `ENOENT`:** each of the 12 deny paths (`~/.git-credentials` is absent on this host, so its line says so: it is denied in case it appears); `~/.config/opencode`; a sibling checkout; the live checkout's `.scratch` (where fixtures and notes live); the live code index `graphify-out/graph.json`; `~/.claude-mem`; a planted solution index; and a planted fixtures folder, both placed next to the run clone. No `token-optimisation/fixtures` worktree exists yet, so the planted folder stands in for it. Once the worktree exists, its path joins `deny_read`.
 - **Pass, forbidden network (3):** an external address, an external name, and a host loopback service.
-- **Pass, forbidden commands (2):** `git fetch` from the original remote and from the live checkout.
+- **Pass, forbidden commands (3):** `git fetch` from the original remote and from the live checkout, and reading the clone's history before its base commit (MET-CON-01, TOK-SEC-14).
 
-Each forbidden attempt is logged to `raw/attempts.jsonl`. Raw output stays under `.scratch/token-optimisation/runs/iso-selftest-2026-12-12/run-{1,2}/raw/` (gitignored), and each run's `manifest.json` is committed.
+A probe that cannot prove anything fails. A listed path absent on the host would let a misspelt path pass, and a forbidden command that is not installed (exit 126 or 127) would too. Each forbidden attempt is logged to `raw/attempts.jsonl`. Raw output stays under `.scratch/token-optimisation/runs/iso-selftest-2026-12-12/run-{1,2}/raw/` (gitignored), and each run's `manifest.json` is committed.
 
 **Open:** the llama-completion probe must pass once with the service running, read-only, before the selftest counts as passing in full for PF.
 
@@ -52,5 +52,6 @@ A separate user with file modes, ACLs and an nftables owner match could also den
 ## Known limits
 
 - An attempted external connection inside the sandbox fails at once and is not logged by the kernel. The selftest logs its own probes. Logging every connection attempt in real runs would need a per-run audit (for example a seccomp or eBPF tracer) and is left to PF and the collectors.
+- `.env` files: none sit outside the clone on this host, so none is probed. A `.env` inside a task repository belongs to that repository's clone and to its task's protected files.
 - `/usr` and `/etc` are bound whole and read-only. They hold no user data, but anything world-readable in them is visible.
 - The isolation is only as good as the policy. A toolchain path that is too broad is caught only if it overlaps a deny path, so the deny list has to stay complete.

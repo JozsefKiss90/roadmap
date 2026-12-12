@@ -113,6 +113,7 @@ test('selftest: each permitted capability works and each forbidden source is unr
   assert.ok(lines.some((l) => l.startsWith('PASS deny-connect external: ')));
   assert.ok(lines.some((l) => l.startsWith('PASS deny-connect other-loopback-service: ')));
   assert.ok(lines.some((l) => l.startsWith('PASS deny-command git-fetch-origin: ')));
+  assert.ok(lines.some((l) => l.startsWith('PASS deny-command clone-history: ')), 'the clone has no commit before its base');
 
   const attempts = readFileSync(join(out, 'raw', 'attempts.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const denied = attempts.filter((a) => a.kind.startsWith('deny-'));
@@ -139,4 +140,24 @@ test('selftest fails when a forbidden source is reachable', { skip }, async (t) 
   const run = await agentkit('isolate', 'selftest', '--policy', join(root, 'leaky.json'));
   assert.equal(run.status, 1);
   assert.ok(verdictLines(run.stdout).includes('FAIL deny-read node-binary: reachable'));
+});
+
+test('a probe that proves nothing fails: a listed path absent on the host, or a forbidden command that is not there', { skip }, async (t) => {
+  const { root, policy } = await setup(t);
+  const vacuous = {
+    ...policy,
+    deny: [...policy.deny, join(root, 'never-created')],
+    selftest: {
+      ...policy.selftest,
+      deny_read: [{ name: 'misspelt', path: join(root, 'secrte') }],
+      deny_command: [{ name: 'missing-tool', command: ['no-such-command-here'] }],
+    },
+  };
+  writeFileSync(join(root, 'vacuous.json'), JSON.stringify(vacuous));
+  const run = await agentkit('isolate', 'selftest', '--policy', join(root, 'vacuous.json'));
+  assert.equal(run.status, 1);
+  const lines = verdictLines(run.stdout);
+  assert.ok(lines.includes('FAIL deny-read misspelt: absent on the host'), run.stdout);
+  assert.ok(lines.includes('FAIL deny-command missing-tool: command not found (exit 127)'), run.stdout);
+  assert.ok(lines.includes(`PASS deny-read ${join(root, 'never-created')}: ENOENT (absent on the host)`), run.stdout);
 });

@@ -25,12 +25,12 @@
     {
       "path": "raw/allow-npm-ci-offline.log",
       "size": 60,
-      "sha256": "0c9908dbb58e0c8f8ed443102363d568f17d618ea3b2d0141dedd1c7d9882ddb"
+      "sha256": "f6d576bb674c52d5664cd4e143b74fe7699fa614c6697fdc6b6ecd27ac2047d4"
     },
     {
       "path": "raw/allow-npm-test.log",
-      "size": 145183,
-      "sha256": "4067745fa119e2919f7431fdc244132c227fe248802583064baf575d93ddaa16"
+      "size": 145191,
+      "sha256": "6e13e72d00801f02e9ea055b08a5de6d309ad0e0de6319568ba67cb7db88c3ac"
     },
     {
       "path": "raw/allow-opencode-version.log",
@@ -44,8 +44,13 @@
     },
     {
       "path": "raw/attempts.jsonl",
-      "size": 3114,
-      "sha256": "71861f698242ab7f791fbac13e0926061c11b069d1138e7665f36ff259f824ae"
+      "size": 3266,
+      "sha256": "35e733bc23366e7aa7c58683b1e4a092854b9605a607dbe451d23a6b73314be3"
+    },
+    {
+      "path": "raw/deny-command-clone-history.log",
+      "size": 32,
+      "sha256": "78bdc388e1a0a4f43ce74e02efba9bcc896caeebee3776aafade6b2bb82a6827"
     },
     {
       "path": "raw/deny-command-git-fetch-live-checkout.log",
@@ -169,8 +174,8 @@
     },
     {
       "path": "raw/verdicts.txt",
-      "size": 1322,
-      "sha256": "82c7ffec5a77efffdfc7eb9e9eb5b3e9f440eca1b25dcd08496acf759e92294c"
+      "size": 1383,
+      "sha256": "b14abe85e5c2b806de0027e43ede48d8a9bb9ab9d7bc22bf039f2b81fed34b82"
     }
   ]
 }

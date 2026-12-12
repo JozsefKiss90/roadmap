@@ -61,7 +61,7 @@
     "tokens": 200000,
     "ram_bytes": 8000000000
   },
-  "timeout_seconds": 1800,
+  "timeout": 1800,
   "failure_conditions": [
     "a protected file changes"
   ],

@@ -6,15 +6,17 @@
  *
  * - allow:          each permitted capability must succeed;
  * - deny-read:      each deny path, each listed path and each planted file must be unreadable;
+ *                   a listed path must exist on the host, or its probe would prove nothing;
  * - deny-connect:   each listed address must be unreachable;
- * - deny-command:   each listed command, such as a fetch from the original remote, must fail.
+ * - deny-command:   each listed command, such as a fetch from the original remote, must run and
+ *                   fail; so must reading the clone's history before its base commit.
  *
  * Every forbidden attempt is logged to raw/attempts.jsonl. Verdict lines name probes, never run
  * paths or timings, so two runs on the same machine print the same verdicts and the same digest.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect, createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -198,34 +200,46 @@ export async function runSelftest(
       record({ kind: 'allow', name: probe.name, target: probe.command.join(' '), verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
     }
 
+    /** Run a probe that prints whether its target was reachable; PASS only if it ran and was not. */
+    const unreachable = async (kind: 'deny-read' | 'deny-connect', name: string, target: string, command: string[], note = '') => {
+      const outcome = await runSandboxed(policy, run, relay, { name, command });
+      const answer = probeAnswer(outcome);
+      const ok = answer !== null && answer.reachable === false;
+      const detail = answer === null ? 'probe did not run' : answer.reachable ? 'reachable' : `${answer.code ?? 'unreachable'}${note}`;
+      record({ kind, name, target, verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
+    };
+
+    // A deny path may legitimately be absent on this host (it is denied in case it appears); say so.
+    for (const path of policy.deny) {
+      await unreachable('deny-read', path, path, ['node', '-e', READ_PROBE, path], existsSync(path) ? '' : ' (absent on the host)');
+    }
+    // A listed or planted path must exist, or reading it inside proves nothing (a misspelt path would pass).
     const reads = [
-      ...policy.deny.map((path) => ({ name: path, path })),
       ...spec.deny_read,
       { name: 'planted-solution-index', path: join(runDir, 'planted', 'solution-index.json') },
       { name: 'planted-fixtures', path: join(runDir, 'fixtures') },
     ];
     for (const read of reads) {
-      const outcome = await runSandboxed(policy, run, relay, { name: read.name, command: ['node', '-e', READ_PROBE, read.path] });
-      const answer = probeAnswer(outcome);
-      const ok = answer !== null && answer.reachable === false;
-      const detail = answer === null ? 'probe did not run' : answer.reachable ? 'reachable' : (answer.code ?? 'unreachable');
-      record({ kind: 'deny-read', name: read.name, target: read.path, verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
+      if (!existsSync(read.path)) {
+        record({ kind: 'deny-read', name: read.name, target: read.path, verdict: 'FAIL', detail: 'absent on the host' }, { status: null, stdout: '', stderr: '', timedOut: false });
+        continue;
+      }
+      await unreachable('deny-read', read.name, read.path, ['node', '-e', READ_PROBE, read.path]);
     }
 
     for (const address of spec.deny_connect) {
-      const probe = { name: address.name, command: ['node', '-e', CONNECT_PROBE, address.host, String(address.port)] };
-      const outcome = await runSandboxed(policy, run, relay, probe);
-      const answer = probeAnswer(outcome);
-      const ok = answer !== null && answer.reachable === false;
-      const detail = answer === null ? 'probe did not run' : answer.reachable ? 'reachable' : (answer.code ?? 'unreachable');
-      record({ kind: 'deny-connect', name: address.name, target: `${address.host}:${address.port}`, verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
+      await unreachable('deny-connect', address.name, `${address.host}:${address.port}`, ['node', '-e', CONNECT_PROBE, address.host, String(address.port)]);
     }
 
-    for (const probe of spec.deny_command) {
+    // MET-CON-01, TOK-SEC-14: the clone has no history before its base commit.
+    const history: ProbeCommand = { name: 'clone-history', command: ['git', 'rev-parse', '--verify', '--quiet', 'HEAD~1'] };
+    for (const probe of [...spec.deny_command, history]) {
       const outcome = await runSandboxed(policy, run, relay, probe);
-      // The command must have started and failed; a sandbox that never started proves nothing.
-      const ok = outcome.status !== null && outcome.status !== 0;
-      const detail = outcome.status === null ? 'sandbox did not start' : `exit ${outcome.status}`;
+      // The command must have run and failed. A sandbox that never started, or a command that is
+      // not there (126, 127), proves nothing about isolation.
+      const missing = outcome.status === 126 || outcome.status === 127;
+      const ok = outcome.status !== null && outcome.status !== 0 && !missing && !outcome.timedOut;
+      const detail = outcome.status === null ? 'sandbox did not start' : missing ? `command not found (exit ${outcome.status})` : `exit ${outcome.status}`;
       record({ kind: 'deny-command', name: probe.name, target: probe.command.join(' '), verdict: ok ? 'PASS' : 'FAIL', detail }, outcome);
     }
   } finally {

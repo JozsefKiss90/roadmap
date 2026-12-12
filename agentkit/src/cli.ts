@@ -22,7 +22,7 @@ const USAGE = `Usage:
                  forbidden source is unreachable. --out keeps raw output and a manifest; --keep keeps the run folder.
                  A missing or invalid policy fails closed (exit 2) before any probe runs.
 
-Exit status: 0 no violations, 1 violations, 2 called wrongly.`;
+Exit status: 0 no violations, 1 violations, 2 called wrongly (for isolate selftest, also: the policy was refused).`;
 
 class UsageError extends Error {}
 

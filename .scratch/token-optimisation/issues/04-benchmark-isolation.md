@@ -9,7 +9,7 @@ Owning repo: roadmap
 Spec: spec.md §19 (TOK-SEC-03, 11–14); spec-methodology.md §6.3 (MET-CON-04/05)
 Requirements: TOK-SEC-03, TOK-SEC-11…14, MET-CON-04, MET-CON-05
 Authorisation: authorised by the owner (`/implement` of tickets 03–04, 2026-12-12)
-Remaining: the selftest passes 31 of 32 probes. The llama-completion probe needs `llama-qwen38` running, and it was inactive; this ticket may not start it. Rerun `node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json` with the service up, then mark done. See [ADR 0007](../../../docs/adr/0007-benchmark-isolation-uses-bubblewrap.md).
+Remaining: the selftest passes 32 of 33 probes. The llama-completion probe needs `llama-qwen38` running, and it was inactive; this ticket may not start it. Rerun `node agentkit/src/cli.ts isolate selftest --policy .scratch/token-optimisation/isolation/workstation-policy.json` with the service up, then mark done. See [ADR 0007](../../../docs/adr/0007-benchmark-isolation-uses-bubblewrap.md).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
