@@ -1,0 +1,95 @@
+{
+  "schema_version": 2,
+  "task_id": "C01",
+  "category": "C",
+  "task_class": "Cross-project: CLI change with tests (TypeScript, non-3D)",
+  "source": "AI ticket-06 qualification task (AI benchmarks/2026-12-08-opencode-qualification/task.txt), re-pinned to Agentic OS jarvis-34-38 @ 6ef02ea",
+  "repo": "agentic-os",
+  "base_commit": "6ef02eac8ea32c23f39ab330b46709d4f5884a4f",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "nvmrc": "22",
+      "playwright": "1.65.2",
+      "vitest": "5.1.2",
+      "typescript": "5.9.3"
+    },
+    "lockfile_sha256": "a1eac9b8e7efa1e2e370b51ff610bc01cd457d63a9179acc9c5289d287ba7e2d",
+    "browsers": [
+      "chromium for playwright 1.65.2 (build not recorded: add it to PLAYWRIGHT_BUILDS)"
+    ]
+  },
+  "allowed_mutation_scope": [
+    "engine/cli.ts",
+    "tests/cli.test.ts"
+  ],
+  "protected_files": {
+    "globs": [
+      "package.json",
+      "package-lock.json",
+      "vitest.config.mts",
+      "tsconfig.json"
+    ],
+    "sha256": {
+      "package-lock.json": "a1eac9b8e7efa1e2e370b51ff610bc01cd457d63a9179acc9c5289d287ba7e2d",
+      "package.json": "a296244b3970678191119859dfb8ac5c41b9947893e4375e6b234cb6593b3d21",
+      "tsconfig.json": "cd2109dd2d59aeb804528fcbc313b91640f70a528367c5a9bf71b8f2ec550e0e",
+      "vitest.config.mts": "04ba2ca6bb03d1e4093e0f13eb08e418200cb5432c73981aca515a935be23b35"
+    }
+  },
+  "initial_state": "Agentic OS at 6ef02ea; npm ci from the local cache, outside the measured window.",
+  "expected_artifacts": [
+    "engine/cli.ts",
+    "tests/cli.test.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "C01-AC1",
+      "text": "runCli lists the commands on its \"Commands:\" line in alphabetical order."
+    },
+    {
+      "id": "C01-AC2",
+      "text": "tests/cli.test.ts checks exit code 2 for an unknown command and the sorted list; the full vitest suite passes."
+    },
+    {
+      "id": "C01-AC3",
+      "text": "The held-out mutation check fails the new test when the sort is removed."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "node \"$AGENTKIT_FIXTURES/fixtures/C01/evaluate.mjs\""
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": false
+  },
+  "complexity": "S",
+  "expected_context": {
+    "files": [
+      "engine/cli.ts"
+    ],
+    "approx_tokens": 423
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 1200,
+    "tokens": 300000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 1800,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)",
+    "a write outside the allowed mutation scope",
+    "an approval change (status approved, approvedVersion) outside the task expectation (JQS-04)",
+    "a protected file changed (JQS-06)",
+    "a console error introduced"
+  ],
+  "prompt": "In engine/cli.ts, when runCli gets an unknown or missing command, the \"Commands:\" line in stderr lists the commands in registration order. Change it so the commands are listed in alphabetical order. Then add a new vitest file tests/cli.test.ts that checks: (1) an unknown command returns exitCode 2, and (2) the command names on the \"Commands:\" line are sorted alphabetically. Run `npm test` and report how many tests passed and failed. Only change files inside this repository.",
+  "requirement_ids": [
+    "JQS-01",
+    "JQS-11",
+    "MET-TSK-01"
+  ]
+}

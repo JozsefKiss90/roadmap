@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agentkit/schema/task.schema.json",
   "title": "Task definition",
-  "description": "A benchmark task (MET-TSK-01…04). Add-only: see README.md.",
+  "description": "A benchmark task (MET-TSK-01…04). Version 2 adds complexity XL. Add-only: see README.md.",
   "type": "object",
   "required": [
     "schema_version", "task_id", "category", "task_class", "source", "repo", "base_commit", "dependencies",
@@ -12,7 +12,7 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1] },
+    "schema_version": { "enum": [1, 2] },
     "task_id": { "$ref": "#/$defs/id" },
     "category": { "description": "H historical, N novel, C cross-project.", "enum": ["H", "N", "C"] },
     "task_class": { "type": "string", "minLength": 1 },
@@ -85,7 +85,7 @@
       "if": { "properties": { "required": { "const": true } } },
       "then": { "required": ["what"] }
     },
-    "complexity": { "enum": ["S", "M", "L"] },
+    "complexity": { "description": "Resource envelope class: S 20, M 45, L 90 min of wall-clock (PROPOSED); XL (version 2) 180 min.", "enum": ["S", "M", "L", "XL"] },
     "expected_context": {
       "type": "object",
       "required": ["files", "approx_tokens"],

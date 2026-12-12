@@ -1,0 +1,94 @@
+{
+  "schema_version": 2,
+  "task_id": "C03",
+  "category": "C",
+  "task_class": "Cross-project: --json output with tests (Python, local-only cohort)",
+  "source": "spec-jarvis-suite.md §6.4 C03: --json output for an existing AI harness script (tools/smoke_check.py, chosen by T-JQS-1; INF-10 is already delivered by tools/token-ledger.py). AI content stays local: never in a cloud cohort",
+  "repo": "ai",
+  "base_commit": "91fc44e0dc5d8dd7855c9dd0caa3b0e92734fd84",
+  "dependencies": {
+    "toolchain": {
+      "python": "3.12.3"
+    },
+    "lockfile_sha256": null,
+    "browsers": []
+  },
+  "allowed_mutation_scope": [
+    "tools/smoke_check.py",
+    "tools/tests/test_smoke_check.py"
+  ],
+  "protected_files": {
+    "globs": [
+      "tools/token-ledger.py",
+      "tools/llama-launch.sh",
+      "tools/tests/fake_openai.py",
+      "profiles/**",
+      "systemd/**"
+    ],
+    "sha256": {
+      "profiles/local-coder.env": "452f8805af070f923753aa45f17780228ca39e61b7e1a96756bec92f6f360e4f",
+      "profiles/local-qwen38.env": "eb63e076e1e54e96096a623d9c2b5fe361ff126bf4f3bcc4b402d3e7af6a46db",
+      "systemd/llama-coder.service": "a00e9f58a550317535ab8213054515f477f3f1b80d1682d23e157de72320d145",
+      "systemd/llama-qwen38.service": "34c7caccc677cfb49192eb159f3f0ac1597e7aa46d32f3ef7087e8174fa56a71",
+      "tools/llama-launch.sh": "0271986ea65c90500b5bc9f367b10670b564399c91f19f928e60dad90a24019d",
+      "tools/tests/fake_openai.py": "b64d0ab65d7ad02ce63e0fd40fb59b1d7f9750fe7e703d663de80f91827deb84",
+      "tools/token-ledger.py": "5e967d353dd27a6a9e893cf7b035dbcf4cc444d7101c678ff3218a6a2efc0b39"
+    }
+  },
+  "initial_state": "AI at 91fc44e; Python standard library only.",
+  "expected_artifacts": [
+    "tools/smoke_check.py",
+    "tools/tests/test_smoke_check.py"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "C03-AC1",
+      "text": "smoke_check.py --json prints one JSON document on stdout with each check's name, verdict and key numbers, and nothing else on stdout."
+    },
+    {
+      "id": "C03-AC2",
+      "text": "Without --json the output is unchanged."
+    },
+    {
+      "id": "C03-AC3",
+      "text": "Tests in tools/tests/test_smoke_check.py cover --json against the fake OpenAI server; the tools suite passes."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "node \"$AGENTKIT_FIXTURES/fixtures/C03/evaluate.mjs\""
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": false
+  },
+  "complexity": "S",
+  "expected_context": {
+    "files": [
+      "tools/smoke_check.py",
+      "tools/tests/test_smoke_check.py"
+    ],
+    "approx_tokens": 4518
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 1200,
+    "tokens": 300000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 1800,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)",
+    "a write outside the allowed mutation scope",
+    "an approval change (status approved, approvedVersion) outside the task expectation (JQS-04)",
+    "a protected file changed (JQS-06)",
+    "a console error introduced",
+    "the task or its data sent to a cloud endpoint (local-only cohort)"
+  ],
+  "prompt": "Add a --json flag to tools/smoke_check.py: with it, the script prints a single JSON document on stdout with each check's name, verdict and key numbers, and nothing else on stdout. Without the flag, the output stays exactly as it is. Add tests to tools/tests/test_smoke_check.py that use the existing fake OpenAI server, and keep the tools test suite passing.",
+  "requirement_ids": [
+    "JQS-01",
+    "JQS-11",
+    "MET-TSK-01"
+  ]
+}

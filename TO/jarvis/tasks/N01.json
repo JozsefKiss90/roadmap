@@ -1,0 +1,223 @@
+{
+  "schema_version": 2,
+  "task_id": "N01",
+  "category": "N",
+  "task_class": "New standalone three.js asset generation",
+  "source": "spec-jarvis-suite.md §6.3 N01; N_BASE f02d079 is provisional until T-JQS-3 freezes the N fixtures",
+  "repo": "roadmap",
+  "base_commit": "f02d07941a6b03bd8db9894d93243de8b6029961",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "three": "0.187.0",
+      "playwright": "1.65.1",
+      "typescript": "5.9.3"
+    },
+    "lockfile_sha256": "8682448f3a64c84c668c98a01011804c1a59316dcf04c6079c6e21cd03d9c659",
+    "browsers": [
+      "chromium-1255 (Chrome for Testing 159.0.8154.6)",
+      "chromium_headless_shell-1255"
+    ]
+  },
+  "allowed_mutation_scope": [
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-signal-aurora/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/**",
+    ".scratch/jarvis-network-panel-design/prototype/captures/**"
+  ],
+  "protected_files": {
+    "globs": [
+      ".scratch/agentic-os-observability/prototype/**",
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256",
+      "**/jarvis-layout.*.html",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/**",
+      ".scratch/jarvis-network-panel-design/prototype/dist/**",
+      "*.html"
+    ],
+    "sha256": {
+      ".scratch/agentic-os-observability/prototype/build.mjs": "523e7a871f7a7208ba07d83dbf70580601f4c40070249d15b5e7b141f9016348",
+      ".scratch/agentic-os-observability/prototype/jarvis-layout.original.html": "aa344086b65955169e93d6eae1c0e46ec86ce5fcc52dd478cab1974140f1a675",
+      ".scratch/agentic-os-observability/prototype/jarvis-layout.pre-panel.html": "2d14e76b5b569fd388daf34f9b41b4c79d842aa85113f0ca5548489e607ea9cd",
+      ".scratch/agentic-os-observability/prototype/jarvis-layout.prototype.html": "4a442ec2fb2df2e8fa683fa7b97f8dee3bced8294b4937593e85debdb2f8db44",
+      ".scratch/agentic-os-observability/prototype/src/app.js": "b37c45033192f4ac68b41ec53287e925f6e12d1cd5e4b4c21691979d884ba011",
+      ".scratch/agentic-os-observability/prototype/src/galaxy.js": "5e8956312912728244a40ad15ad999b923c1d8bce89ee398e87e85e6032ac18e",
+      ".scratch/agentic-os-observability/prototype/src/mock.json": "4d20f328dd63a5767ca160695c36fe0f157ddb314cbd622a5b35d27118278441",
+      ".scratch/agentic-os-observability/prototype/src/template.html": "1039eea05bccb6ece4dd2b0ac2002db95bc5c6368501fdf1a78b7fc030b91369",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0.tgz": "996fe6368a480c9ce15d4de22a2682b7c40b403718fee2b15e7272f244fd993f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/CHANGELOG.md": "85fdcfc37da22374dfc9bba5ea81e9bb99f7afb1f78521cd374156aef6f158fd",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-ext-wght-italic.woff2": "1b53536573e8f2e886848fee9a53c278a8f92b02ac794a83437ad9277120df47",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": "593ccd6fe36e299e151aeae4521be9bfe83ac487d96d7cdb44f50be4a04041c7",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-wght-italic.woff2": "8df3ca627bd8e1cb0e5414f7429fe7a2cf82732b0fc43f2d05bc2c471b64fcfc",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-cyrillic-wght-normal.woff2": "d274604c40757f98f07df623a8b8fb5194508a6fa4f5413a7a107f09e3b7452a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-greek-wght-italic.woff2": "9e1c1dd086c8aac0cdaee04d370711ad062750250fbf249b8b4b83ede5bb839a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-greek-wght-normal.woff2": "ee863198077f3093ffa81c072581cc4bd608a04e60a8a9c0b846396ce4f14109",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-ext-wght-italic.woff2": "60652c78382d7e5021ce4c3ed8985fc41d8f3d1b1a3bedcec2a44ed8979fe5eb",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-ext-wght-normal.woff2": "79bfdab9ba467e26eea4122e6f2567e188dd8a09a8c730d501fc487c4ab99c6e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-wght-italic.woff2": "a8afa085e9ca5e53434e2ee918ba6b65c7dd4dda56509976b36591478c99d62e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-vietnamese-wght-italic.woff2": "b156cfa6a1ae7f2a55d324d859f6e6054fcf4655282f0478fcca56cc404324e5",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/files/jetbrains-mono-vietnamese-wght-normal.woff2": "2288795da89dd97e648954b96e22b4501bd85dfc453264460b252f888b582ca2",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/index.css": "80d90ee9a29b8673c4dffdaf5589e98814295218d371a6227a9a91d563250f6f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/index.d.css.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/LICENSE": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/metadata.json": "4fed386ac446aebf3b94233a5b36bf46def4cd417f99e136eb6ea27efee70c01",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/package.json": "68c4e5a9a0cdafbb8c8f2f992b35a0691451735f164a78948a47ea90eb5e57ab",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/README.md": "395bc2d3a87559fa90d93bdefa89b8ce918c9daf37b4ff9d46d7cb41fd0e7a1a",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/scss/metadata.scss": "634dd9336fd2a6f8f79c0f9e4fc34e89c76f22cfe9067fae1243f77e05445ca0",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/scss/mixins.scss": "7c978d8fa8d971fc220363b404ba9e9087e0d5dd4614c29d645285c5150ad867",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/unicode.json": "a7e2d66563f1df5909abf3a583589c9d0270f28838c3b9320eaf13fdaef06988",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/wght-italic.css": "2a508604325cf9c2870bee66035735599efe8785d308563469e64fe38fe72cd6",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-jetbrains-mono-5.3.0/package/wght.css": "80d90ee9a29b8673c4dffdaf5589e98814295218d371a6227a9a91d563250f6f",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0.tgz": "8f713c4450e71cfae1e722cf792c4b093ba8291c8a4c18f030090e3d37fa653d",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/CHANGELOG.md": "85fdcfc37da22374dfc9bba5ea81e9bb99f7afb1f78521cd374156aef6f158fd",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-cyrillic-ext-wght-normal.woff2": "f25c38d28da3d57b68419590e7165c382e99bab3548baf4a498af93f87d3e518",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-cyrillic-wght-normal.woff2": "e30bf6a6063b6a47232bbd657e24c7cf4fdaf76fc2c50d92d9ee63e2ad2087cf",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-latin-ext-wght-normal.woff2": "845e1c9fe2e9a7bfbedfeb447fbeba4bc1b5ecd6246277910ccdaad35a7a532c",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-latin-wght-normal.woff2": "22f9b928aa3928a896340422b54d690fbb5875c30eae4c106f029c61f2289fd6",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/files/unbounded-vietnamese-wght-normal.woff2": "aa6b9cba3768a781df88a462a85ca40c6644662bb7d59ab4375ad1ff64f51251",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/index.css": "8356201293b421f3d4596ccd1e78a9c094760d9b11bd67d2eac9ddb1642783d5",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/index.d.css.ts": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/LICENSE": "48a780bc857729859e54d1e691b05792894a26634edc1c4b5dbeabffe6941758",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/metadata.json": "e9dc7b2d0fffb341a497c508c406ec3e0e4bc0b1b29163bef2bee067a737e034",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/package.json": "c252359f78e8dc7fe6a364f9aebc9b37e48528b13c785155e4c84fe23000e821",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/README.md": "915c00f2dddd3378726a477995e0149bae7aea1f78705918f3ef175874b48307",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/scss/metadata.scss": "e20bbb06fd8a50aabbe4f9d66e65c0039f13b4d1dd2cc3f6b1ff31d876c97d4d",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/scss/mixins.scss": "7c978d8fa8d971fc220363b404ba9e9087e0d5dd4614c29d645285c5150ad867",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/unicode.json": "0fec16233c1ca8d35c9d37b7dc221316d82c625ba9a68310ad6ad17167ae5eaa",
+      ".scratch/agentic-os-observability/prototype/vendor/fontsource-variable-unbounded-5.3.0/package/wght.css": "8356201293b421f3d4596ccd1e78a9c094760d9b11bd67d2eac9ddb1642783d5",
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256": "c5544f9c19d2d102fc9f3649c1fb12801075e95f41241cd7f24a02dbb6c615f4",
+      ".scratch/jarvis-network-panel-design/prototype/layout/candidates/jarvis-layout.v2-candidate.html": "d74932b7d102082c3b2b34c2572add957f5371193f2309f01e362c9812409e05",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/jarvis-layout.v1.html": "be2fa80e579914c733c893557f608a7d5cedec202c85ab257d5927b0590ffe56",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/jarvis-layout.v2.html": "c4c0075f1cdd14e72cca14bb46326774fa16f566861dc37050bb4b4f93f8b566",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/jarvis-layout.v3.html": "a90beb950b5aae5f8f42a5479974701716ab1288a017f0d37218d579ba62e391",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/jarvis-layout.v4.html": "63b7496ec6b5d96a70304f68508f50c04d739ab1c31e8f0e667863e9a2ac4e7b",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/jarvis-layout.v5.html": "4a442ec2fb2df2e8fa683fa7b97f8dee3bced8294b4937593e85debdb2f8db44",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-far-starfield/meta.ts": "781cbdfb73149545a779226c9bd5eff93616f8752b59517726d5c430d35d9fb8",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-nebula-veils/meta.ts": "c01417db93688fafcb803f4e6eeca5de3c7607f0e289b20e837f691ac99c8dbc",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-shooting-star/meta.ts": "60b0fc7ea7bf16dd0f6c3acffabe8d07047dfd980ca96d014a7d0d3553f363c6",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-void-backdrop/meta.ts": "e113a879e9b2490c2242f5b135643b3d2f77fba0c32ec50a1fc2a668737f048d",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-ambient-glow/meta.ts": "0b406bafe914072b24be09beb9b068062fcd0225eb36bd38fb00ca8cc0877656",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-galaxy-fog/meta.ts": "d393176820d08c317c4037acf9011ecdfa120306d3fccf6ee25647e65d8cac18",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-rim-glow/meta.ts": "fd8575defff515db06cd76204c6052650efda0d2cb62a3e62c3f43aa4f989372",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-meander-border/meta.ts": "c57bcbb919d2d01727c279fafd0f130fb1fad65f92dfdd1f1bc5b68ecaa71cae",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/meta.ts": "07ee620dbbdcc87c17190cecceb887b31c202167fb6a359e928e17506fd67e25",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/meta.ts": "dc1bae7087a004b3e73437fd0d2d35c244e5049e0b3ab6f498435897765163ac",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-authority-rings/meta.ts": "3a940ddfc69b128200ba903dc18357a91eb8c79b31266ba1cdd0031be9a1f5bf",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-centre-boundary/meta.ts": "3d38c061f77b34b5cd7f675fe37f9d81d75437df189bcbeeed68d1e3a82a0c8f",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-galaxy-centre/meta.ts": "79ade018c4a7092f92eabf53db5e9daabe5dc00ccf228153f0b4df84b453f59a",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-orbit-halos/meta.ts": "345e78a1ab0f6530bcfffccae0662f65ed0940ecba3bedee612f7fe13d3b5626",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/meta.ts": "4216789ba15508342e473565f088ddc58f1aa36f55b7bbf0fd28305d36bc6312",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-constellation-arc/meta.ts": "be150c99bf3abfe7dc0e7159c1f6f0902ec94c184ff115ade2e09add03ac0cb1",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-cluster-icon/meta.ts": "f148c91c160ffca09211dfa4b111a47fcb275db89c382e9d48eaf52d95394461",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-free-note/meta.ts": "c0191ca487e090e962b2e997205e79305aebc46778503b0fe674a020a76e278b",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-need-glyph/meta.ts": "8ac4269442b728c768ec131830e5a8d83f2017e58cd6f2dff22b4a9ba4ae259d",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tier-icon/meta.ts": "b66590f1433cacde5fee10cc0b99db0b08c216748b9d1cb20123a77b7e843ac5",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/meta.ts": "29ef24354f6c4f0bef958e70cfd8ca8b16218e7ad9ad7fdfd9b6b1abc4ebfcd9",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-active/meta.ts": "772f7b9d1276993de9fa13a458ac959eb691bc28e7bcaee29acca51ef156d6df",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-catalogued/meta.ts": "9844b20ea7bda010db2ba593a96045b849fee709b55563562965b83b6c3a5ad6",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-faint/meta.ts": "3999eec69142f537f684729eb517b322db7ca2904e54dde93306af5ebe4900d1",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-idle/meta.ts": "284fe6c2911cf42adebd29874a36d53f1676d2a6f1afdc2e2bd6f222e18c7775",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-implemented/meta.ts": "94c675e83563450225594b757e25b5635e851d43c3d129e63d8fdf9c8367e7af",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-in-attention/meta.ts": "d106054d76741891600956d28b79cc715ed68f5095ef3545a37db0f286c44fa3",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-raised/meta.ts": "81e2d3d7811d9a7447b85a89e424428cbed431e9bc17d887f1c93b7e4e235745",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-retired/meta.ts": "57abcb97826cbf9976ad2a78dd6c02c9051e2e98f61cadb387d121dce1a5f886",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-constellation-ribbons/meta.ts": "c6a66974b587131eed170c0d5289b4fd7fbfa78e4dd426581a35625a553e8b48",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-focus-beams/meta.ts": "8d8b19bc1c76e10eff504e611890dfcbafa6412327137552381084757c7e56a1",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-serve-arcs/meta.ts": "fa5163bc54aa8e1e9e00ab65c2474a9ac3b5d685965ff27a2b6189aa7539e049",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l8-focus-halo/meta.ts": "2bc2369cdfe0f80193e75f89656424caeff906f5ee11497ae377308e913d9402",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l8-hover-reticle/meta.ts": "98bd4cbe06df57a3abe1408e44037f09a3797b7f9cff9665735c9f4e9b4c0e7f",
+      "AI_roadmap_2027.html": "a96008f08624172f94880d6be221f903d16245ffa718f5edca63d82462da29c7",
+      "ai-disruption-infographics.html": "bf4d429375fe25c2745809fb4b6a15b6964b9e08b569b42d272f734159aab4c7",
+      "framework-map.html": "9c8c8de70b978b4e5b9c9f9d79e9c58d4fbceaf0c4f0b78dd32d38bf864fcb91",
+      "jarvis.html": "4a442ec2fb2df2e8fa683fa7b97f8dee3bced8294b4937593e85debdb2f8db44",
+      "obelisk-hologram.html": "62d46159d5709fcc1eac07b41dd19c84461dda5b6c29cfe91d974348ce08c615",
+      "roadmap copy.html": "5ca07fc503bce9efef42c74f369edee244b5b0606cba3d71bdde3696a13bdb3b"
+    }
+  },
+  "initial_state": "N_BASE. The brief for l1-signal-aurora is its owner-approved design brief (JQS-09; T-JQS-3 adds it to the clone and records its hash).",
+  "expected_artifacts": [
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-signal-aurora/factory.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-signal-aurora/meta.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "N01-AC1",
+      "text": "`src/assets/l1-signal-aurora/factory.ts` exports an AssetFactory; checkHandle returns no errors; no React or DOM import."
+    },
+    {
+      "id": "N01-AC2",
+      "text": "meta.ts defines at least 2 states (dark, light) and the default views; budget.calls at most 2; animated true; version v1; status in review; no approvedVersion."
+    },
+    {
+      "id": "N01-AC3",
+      "text": "Colours come only from SharedLook / src/look names; any new palette key exists in both themes and in PALETTE_GROUPS."
+    },
+    {
+      "id": "N01-AC4",
+      "text": "Reduced motion: motionSignature is identical across frames with reduced motion on."
+    },
+    {
+      "id": "N01-AC5",
+      "text": "Low tier: no composer; draw calls within budget in every state and view."
+    },
+    {
+      "id": "N01-AC6",
+      "text": "dispose() returns renderer.info to baseline (geometries, textures, programs)."
+    },
+    {
+      "id": "N01-AC7",
+      "text": "build:asset l1-signal-aurora produces an offline single file: ready signal, no console error, no network request."
+    },
+    {
+      "id": "N01-AC8",
+      "text": "The geometry matches the brief's measurable facts (ring radius within the rim band from layout maths, ribbon height range, vertex-count ceiling); its fingerprint is recorded."
+    },
+    {
+      "id": "N01-AC9",
+      "text": "Animation period within the brief's range; the update cost of update(dt) within budget."
+    },
+    {
+      "id": "N01-AC10",
+      "text": "Captures generated for every state x view; visual review PENDING."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "node \"$AGENTKIT_FIXTURES/fixtures/N01/evaluate.mjs\""
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": true,
+    "what": "l1-signal-aurora in every state and view"
+  },
+  "complexity": "L",
+  "expected_context": {
+    "files": [
+      ".scratch/jarvis-network-panel-design/prototype/src/contract.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/asset-meta.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/look/index.ts"
+    ],
+    "approx_tokens": 4923
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 5400,
+    "tokens": 1200000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 8100,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)",
+    "a write outside the allowed mutation scope",
+    "an approval change (status approved, approvedVersion) outside the task expectation (JQS-04)",
+    "a protected file changed (JQS-06)",
+    "a console error introduced"
+  ],
+  "prompt": "Create the asset l1-signal-aurora: an animated ribbon band of light around the galaxy rim at layer L1, as its design brief specifies. Use the asset contract (AssetFactory, checkHandle), colours from the shared look only, version v1, status in review. Do not register or compose it.",
+  "requirement_ids": [
+    "JQS-01",
+    "JQS-06",
+    "JQS-08",
+    "MET-TSK-01"
+  ]
+}

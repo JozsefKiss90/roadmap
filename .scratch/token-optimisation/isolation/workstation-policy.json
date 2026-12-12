@@ -169,6 +169,10 @@
         "path": "${HOME}/Code/roadmap/graphify-out/graph.json"
       },
       {
+        "name": "fixtures-worktree",
+        "path": "${HOME}/Code/roadmap-fixtures"
+      },
+      {
         "name": "claude-mem-store",
         "path": "${HOME}/.claude-mem"
       }

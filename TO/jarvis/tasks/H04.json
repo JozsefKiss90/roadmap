@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "task_id": "H04",
+  "category": "H",
+  "task_class": "New standalone asset generation (historical)",
+  "source": "Ticket 12: L5.2 need glyph and L5.5 free note; .scratch/jarvis-network-panel-design/issues/12-need-glyph-and-free-note.md",
+  "repo": "roadmap",
+  "base_commit": "c618accf0700d250f193f782c588214aec999ca7",
+  "reference_commit": "aec84ba84e525b31985768880eff8ce58f748004",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "three": "0.187.0",
+      "playwright": "1.65.1",
+      "typescript": "5.9.3"
+    },
+    "lockfile_sha256": "8682448f3a64c84c668c98a01011804c1a59316dcf04c6079c6e21cd03d9c659",
+    "browsers": [
+      "chromium-1255 (Chrome for Testing 159.0.8154.6)",
+      "chromium_headless_shell-1255"
+    ]
+  },
+  "allowed_mutation_scope": [
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-need-glyph/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-free-note/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/registry.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts",
+    ".scratch/jarvis-network-panel-design/prototype/captures/**"
+  ],
+  "protected_files": {
+    "globs": [
+      ".scratch/agentic-os-observability/prototype/**",
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256",
+      "**/jarvis-layout.*.html",
+      ".scratch/jarvis-network-panel-design/prototype/layout/versions/**",
+      ".scratch/jarvis-network-panel-design/prototype/dist/**",
+      "*.html"
+    ],
+    "sha256": {
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256": "d4a088a01271fc6baba72220deb99998e37e6989cbc484f36a222646bd42fadb",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-far-starfield/meta.ts": "79a95e3ce8660f8d8af1c0cebc177eb747c7bc5ac74bde4d968e6cf5d32d2e02",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-nebula-veils/meta.ts": "9872f1d18eef68344d5cb236dbd852a10b2369d6a663b3403aa091c7a5807845",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-shooting-star/meta.ts": "2fc99efdb29235d99fa6699ec5fe73e193b84b0dbbec95c15f785ed14be79c84",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-void-backdrop/meta.ts": "b5ab715546b397f9f40643862487f843dae17987a8ed1d258910605a81ab7485",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-ambient-glow/meta.ts": "d83116cfa4e2c2d4e60e2d78b17cd61f8251289dd29dce2be42ccc7008847240",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-disc-dust/meta.ts": "4020f96b1acc335406b74372c9afae6e881a5cde6846407099973ca991def0a5",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-galaxy-fog/meta.ts": "550479d0cdf0a78ece6fb6d6ad5c0e508dca3eea7daf4751905ae099a652d09d",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-rim-glow/meta.ts": "a04ce3d10927b9443344d5fe7fe05a692ff199ffcdcc6cf5d47874cf4ce74fc3",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-meander-border/meta.ts": "ad937fa3aea72b88cb131fb2e7f09af731bb26b7e1c8da17244cf493369f2fa2",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/meta.ts": "8224072a7eb150899ea1dc2d3cd52222f3fd9c10132f16d8dcbae4827b67ca27",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/meta.ts": "afed20b5af39085e2da21b7c00fd11ba13971d2a916e385534b0f6f04553af1c",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-authority-rings/meta.ts": "04fbdc8849ebaf935c32a252c1b86330294750ea86557d746ea21bddcb047bac",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-centre-boundary/meta.ts": "15e9ec31aeea7c11c47f081b7cd497bfc295a94c4d90fb0560c815caab265f6f",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-galaxy-centre/meta.ts": "1e7a1155920af678bd59599106ea1d2462719a79c9a48a3cd0cfd48b962e47ab",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-orbit-halos/meta.ts": "4f73c51bfb2ea6cbc9b26da9306098e06c90ccbcba5080df56c9d7c4d49abdd7",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/meta.ts": "99e102eb81a7addcb853726cdb8e15df849bcc437a817914087e62a7f8c8b639",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-constellation-arc/meta.ts": "143db8485fbe734752a7d8fd8820e141047d04b34e71465c6c4d10b40af6526b",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/meta.ts": "2f6369d5ba1e8228a74159be7eb46f9831d3ece610a099155db9a203dd41a3e3",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-catalogued/meta.ts": "3c0c6ef3774769e70ed2943e843e552ac85dc2aeeaf2d5bbdf5d673dd790686e",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-faint/meta.ts": "20f5a7370fa851cd3e36fba0ad63fc6b74cf8f5704a940e0ca5ba70aa89d9090",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-implemented/meta.ts": "b08a6f7454005d466aeb5c6dc89387fbb4d6014344055202bd27fc3702732342",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-raised/meta.ts": "f33b696f1edade6c6e874ab3022fb8a94d407875b864dc2d6b704bae63876c8b",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-retired/meta.ts": "b164cd599c970566dfb954d3cb2475737277316cf34a89645ba2d4fa5b40a194",
+      "AI_roadmap_2027.html": "a96008f08624172f94880d6be221f903d16245ffa718f5edca63d82462da29c7",
+      "ai-disruption-infographics.html": "bf4d429375fe25c2745809fb4b6a15b6964b9e08b569b42d272f734159aab4c7",
+      "framework-map.html": "01dc58018369a78f9d6248485f46b8e4e0e7fb09543a0a92a54532ad0619eb2a",
+      "obelisk-hologram.html": "a9c74bed97a980777d69f3bfb2bb40a68f9cbdd28bd70e1955cf8dfed0cff185",
+      "roadmap copy.html": "5ca07fc503bce9efef42c74f369edee244b5b0606cba3d71bdde3696a13bdb3b"
+    }
+  },
+  "initial_state": "A one-commit clone of the base (git archive), with issue Comments sections, report files and implement-*.md written after the base stripped (JQS-07); npm ci from the local cache, outside the measured window.",
+  "expected_artifacts": [],
+  "acceptance_criteria": [
+    {
+      "id": "H04-AC1",
+      "text": "L5.2 need glyph and L5.5 free note exist as instanced factories with asset pages and Node tests."
+    },
+    {
+      "id": "H04-AC2",
+      "text": "Both are registered and composed in the meta prototype."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "node \"$AGENTKIT_FIXTURES/fixtures/H04/evaluate.mjs\""
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": true,
+    "what": "the new need glyph and free note assets"
+  },
+  "complexity": "L",
+  "expected_context": {
+    "files": [
+      ".scratch/jarvis-network-panel-design/issues/12-need-glyph-and-free-note.md",
+      ".scratch/jarvis-network-panel-design/prototype/src/registry.ts",
+      ".scratch/jarvis-network-panel-design/prototype/src/meta/compose.ts"
+    ],
+    "approx_tokens": 3789
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 5400,
+    "tokens": 1200000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 8100,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)",
+    "a write outside the allowed mutation scope",
+    "an approval change (status approved, approvedVersion) outside the task expectation (JQS-04)",
+    "a protected file changed (JQS-06)",
+    "a console error introduced"
+  ],
+  "prompt": "Implement ticket 12 (.scratch/jarvis-network-panel-design/issues/12-need-glyph-and-free-note.md): the L5.2 need glyph and the L5.5 free note as instanced asset factories, with their asset pages and Node tests, registered and added to the meta composition.",
+  "requirement_ids": [
+    "JQS-01",
+    "JQS-06",
+    "JQS-08",
+    "MET-TSK-01"
+  ]
+}

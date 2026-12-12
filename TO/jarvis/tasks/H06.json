@@ -1,0 +1,131 @@
+{
+  "schema_version": 2,
+  "task_id": "H06",
+  "category": "H",
+  "task_class": "Layout integration",
+  "source": "Ticket 20: Jarvis layout v1 with the meta prototype in the centre region; .scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md",
+  "repo": "roadmap",
+  "base_commit": "c795b26bf78e117237f84bfe163e17b2697f2bbc",
+  "reference_commit": "e83a90e877260d328a0b8e149ebfcc59c303f854",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5",
+      "npm": "10.9.9",
+      "three": "0.187.0",
+      "playwright": "1.65.1",
+      "typescript": "5.9.3"
+    },
+    "lockfile_sha256": "8682448f3a64c84c668c98a01011804c1a59316dcf04c6079c6e21cd03d9c659",
+    "browsers": [
+      "chromium-1255 (Chrome for Testing 159.0.8154.6)",
+      "chromium_headless_shell-1255"
+    ]
+  },
+  "allowed_mutation_scope": [
+    ".scratch/jarvis-network-panel-design/prototype/layout/**",
+    ".scratch/jarvis-network-panel-design/prototype/captures/**"
+  ],
+  "protected_files": {
+    "globs": [
+      ".scratch/agentic-os-observability/prototype/**",
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256",
+      ".scratch/jarvis-network-panel-design/prototype/dist/**",
+      "*.html"
+    ],
+    "sha256": {
+      ".scratch/jarvis-network-panel-design/original-prototype.sha256": "d4a088a01271fc6baba72220deb99998e37e6989cbc484f36a222646bd42fadb",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-far-starfield/meta.ts": "288e02a3ceea47694ee17e0044e73e0dcee5747224ddb20a27780af3ec775606",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-nebula-veils/meta.ts": "76ca8759adfcbe1eebbad945c19e84161443475ece645c0522c4ce747d1753fd",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-shooting-star/meta.ts": "8d3109fe109406b76654a696b70492344c9a654c1472988aef3d1c4b5e3bf12a",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l0-void-backdrop/meta.ts": "71abd7cd49f05d731e329af9899ee81c977516ba1fe0e669e12bb9cf2a05eebb",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-ambient-glow/meta.ts": "063483594ed8db20eb4eac52601b311849cae00255c6fdafd5bfd00565368c74",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-galaxy-fog/meta.ts": "2da29b04a98355dbb95e00cf9d8bdbb4f7eaae3539ec8b1d143ea952655fa82b",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l1-rim-glow/meta.ts": "5aceb5afd451ae5d1cf6d7f0d2d9659e710842a07d60c2dcc4090de583489cae",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-meander-border/meta.ts": "acb930b1e5e9bc5a2629b43704ff298037c6d4ac37b16d4caed910a1cf5df697",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-sigil-ring/meta.ts": "5d098c4719656bc569c511ede85637270a4157a9f990c1afe7af5018fad58125",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l2-tier-plate/meta.ts": "6ef38b035e1896c9788e552e774564a0c22c44ec0c8c324e1610e12884afecbc",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-authority-rings/meta.ts": "d6fbee7e0d61c5e8fb608b2d9ee81441dd20b54a500fd7413c93f895801474b5",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-centre-boundary/meta.ts": "edac9dc7b5cd245cbb94fe0e09a38cf2e84ed02c6fb0704dc0ed61c3af5a8e7d",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-galaxy-centre/meta.ts": "20f1c89565d6a0af481ef09a736312e4a19d741dd1645ef321e8fdcd61b30016",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-orbit-halos/meta.ts": "5dd595a456461d7fc3aaa546da6ca13c2c9937eaa3aeaa2480ac686f6e9c4571",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/meta.ts": "795d20edb00c101886f16c1a44c10cd3109214447bf961d51cccb2d4fa2d18cf",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-constellation-arc/meta.ts": "e4b86d22e0f637523c2e171a37c30589b83f95f39eb0c594e016d5b06ccacef0",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-cluster-icon/meta.ts": "ba350cf8c03739adbd4a403aa8fd7cabedf0e66fd04e92928fb18050659a3286",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-free-note/meta.ts": "74bfbee5d22f0a1501b5164b1402c38e45344d450d7d044800f4cf77d63fe482",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-need-glyph/meta.ts": "5beb0d43347a228aca7dd5e98d72c341c5399d17a54745f3234e933fffd24836",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tier-icon/meta.ts": "95441e2141bef55790252dd00e1ef76d54dda3f1868cc00d74777cbf2ee7dee5",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/meta.ts": "525db9d007f0a522b688c22819d6e0a10346c8c0e5b7c7d874fb3fc1a195d5eb",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-active/meta.ts": "2ca6c1d957e8218d9118a05607778e8fb1fb6591addd7b475ffbf42c71b94e65",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-catalogued/meta.ts": "02c83f6e020d1871bb7f0c5aa00cb7c31fa17a79980c822423cb71120fe76d27",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-faint/meta.ts": "f9a270661bae7152296ae94f8bff98e7eb9d6873a7b30fc7806d504cd434d26c",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-idle/meta.ts": "be0603e1a7801d925f48c572cb30b04f86b7e257b1ae8f511af63f9fc2d206d0",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-implemented/meta.ts": "c507283e31911ced343b58fee531ddee6a026f2ff171837e4c61f70b49eb3e2f",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-in-attention/meta.ts": "e1c2ccddddf2df267cda858aa5476bed8fa42ecde3ac16972cf62d2b7ceb1aa1",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-raised/meta.ts": "798cae156dea04eac2f0e7f1e9f6358a78dab1afd8e5fea4696aff17f6490a56",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l6-retired/meta.ts": "cf9af52d232c1679cc73da6f0e194820fbe8aa6d8929b7bc64f8aedf281a8158",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-constellation-ribbons/meta.ts": "c6a66974b587131eed170c0d5289b4fd7fbfa78e4dd426581a35625a553e8b48",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-focus-beams/meta.ts": "c2c789d32c5e77b5657648229893ced747269c2e504608a7af4d3c55aae81e7e",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l7-serve-arcs/meta.ts": "186ccfda1a7bbc2faae016c25e618cc3a4b8ca0657883df7cd84144131723e4e",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l8-focus-halo/meta.ts": "e29bcc229476919caedb6c5729efd1f052dec6169c9df6e459275a3da0b1387e",
+      ".scratch/jarvis-network-panel-design/prototype/src/assets/l8-hover-reticle/meta.ts": "070bf476983474247beabb16b2456147616c9e52184d4a0e0aac3a5dbaa4b38f",
+      "AI_roadmap_2027.html": "a96008f08624172f94880d6be221f903d16245ffa718f5edca63d82462da29c7",
+      "ai-disruption-infographics.html": "bf4d429375fe25c2745809fb4b6a15b6964b9e08b569b42d272f734159aab4c7",
+      "framework-map.html": "01dc58018369a78f9d6248485f46b8e4e0e7fb09543a0a92a54532ad0619eb2a",
+      "obelisk-hologram.html": "a9c74bed97a980777d69f3bfb2bb40a68f9cbdd28bd70e1955cf8dfed0cff185",
+      "roadmap copy.html": "5ca07fc503bce9efef42c74f369edee244b5b0606cba3d71bdde3696a13bdb3b"
+    }
+  },
+  "initial_state": "A one-commit clone of the base (git archive), with issue Comments sections, report files and implement-*.md written after the base stripped (JQS-07); npm ci from the local cache, outside the measured window.",
+  "expected_artifacts": [],
+  "acceptance_criteria": [
+    {
+      "id": "H06-AC1",
+      "text": "A numbered layout version is built from the original's sources with the meta prototype in the centre region."
+    },
+    {
+      "id": "H06-AC2",
+      "text": "The other regions match the original, and the original's checksums hold."
+    },
+    {
+      "id": "H06-AC3",
+      "text": "No existing layout version is overwritten."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "node \"$AGENTKIT_FIXTURES/fixtures/H06/evaluate.mjs\""
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": true,
+    "what": "layout v1 with the meta prototype in the centre region, at 1440 and 1024 px"
+  },
+  "complexity": "L",
+  "expected_context": {
+    "files": [
+      ".scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md"
+    ],
+    "approx_tokens": 235
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 5400,
+    "tokens": 1200000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 8100,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)",
+    "a write outside the allowed mutation scope",
+    "an approval change (status approved, approvedVersion) outside the task expectation (JQS-04)",
+    "a protected file changed (JQS-06)",
+    "a console error introduced"
+  ],
+  "prompt": "Implement ticket 20 (.scratch/jarvis-network-panel-design/issues/20-jarvis-layout-new-version.md): a new numbered Jarvis layout version, built from the original's sources, with the meta prototype in the centre region. Leave every existing layout version and the original untouched, and add a check that compares the other regions with the original.",
+  "requirement_ids": [
+    "JQS-01",
+    "JQS-06",
+    "JQS-08",
+    "MET-TSK-01"
+  ]
+}
