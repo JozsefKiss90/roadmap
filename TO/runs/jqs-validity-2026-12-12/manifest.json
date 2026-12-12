@@ -123,6 +123,11 @@
       "sha256": "dd237af3feb6c546925c00ee633bde507fc9b30c5b38ba64cfbc10a706188611"
     },
     {
+      "path": "raw/N03-ac4-only.txt",
+      "size": 16801,
+      "sha256": "8e21c2e5be9fb1458eaab72df716626033641dc779af355908f9d51ecc055ffc"
+    },
+    {
       "path": "raw/N03-base.txt",
       "size": 962,
       "sha256": "ef0475692620fdd9d646f4db91edcbc6e8a2b0ab31baedf96d36fb24bb955222"

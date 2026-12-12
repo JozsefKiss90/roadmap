@@ -271,7 +271,7 @@
       },
       {
         "path": "fixtures/N03/evaluate.mjs",
-        "sha256": "85dc2962026819b02a6a71323dccd9643a39073b02f47a0d9fdb7a0839eb7158"
+        "sha256": "fce75027e17d4525609fcaa3000a76abfb37a4e4959d5b7ea9fe778a433227f1"
       },
       {
         "path": "fixtures/N03/meta-runs.mjs",
@@ -280,6 +280,14 @@
       {
         "path": "fixtures/N03/node-N03.mjs",
         "sha256": "2c6594bc0ac5ba169e9301c829e1fc30f88e5e6b4d6327a178c9b63cd9994989"
+      },
+      {
+        "path": "fixtures/N03/perf-compare.mjs",
+        "sha256": "2e105009f17e6144dc8e14361b5c8ce3d7dfae7e1f8066260964c8fe7e41388d"
+      },
+      {
+        "path": "fixtures/N03/perf-compare.test.mjs",
+        "sha256": "432f07484daeddd35d0e17af713f8805fd3fa2be4c478cb58a8efb3ae8cab8b9"
       },
       {
         "path": "fixtures/N03/preexisting.json",

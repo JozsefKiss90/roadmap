@@ -56,3 +56,12 @@ N03's list of rows that already fail was re-recorded at its real base: `raw/N03-
 - **Control** (`raw/N03-perf-control-base.txt`): `perf-21` on N03's base alone, on the same GPU minutes later. Work p95 high@1 2.5, high@2 2.6, low@1 2.4, low@2 1.9 ms, against a baseline of 1.6/1.6/1.4/1.3. The base itself is over the stored baseline. The fixture (2.6/2.3/2.4/2.4) is level with it, within noise.
 - **AC4 amended** (owner's decision; fixtures `c98d14b`): the base and the workspace are measured back to back. A run fails if over its base by more than 5% or 0.3 ms.
 - **Rerun** (`raw/N03-fixture.txt`): AC1–AC3 PASS. AC4 measured high@1 2.40 (base 2.30), high@2 2.30 (2.40), low@1 2.30 (2.30), low@2 2.30 (2.00); every interval p95 was within its limit. The evaluator then reported low@2 as over its limit of 2.30, because of floating point (2.0 + 0.3 is a hair under 2.3). Fixed in `c98d14b` by comparing in hundredths of a ms; with that, every run of the rerun's numbers is within its limit. A rerun of the fixed evaluator is still to be done, so N03's recorded verdict stays 3 of 4.
+- **That rerun's AC4 was itself wrong** (found on 2026-12-13): the base copy came from the workspace's HEAD, which is the fixture commit. So it measured the fixture against itself, and its numbers say nothing about base against fixture.
+- **Fixed in fixtures `6ffedc7`:**
+  - the base is the root commit;
+  - the base copy is a one-commit repository;
+  - values are compared in hundredths of a ms;
+  - the owner's limits apply to the medians of five interleaved runs per side, because single samples swung 0.5 ms on an idle GPU.
+
+  The logic is in `fixtures/N03/perf-compare.mjs`, with 7 tests that need no GPU.
+- **AC4 alone on the GPU** (`raw/N03-ac4-only.txt`, the evaluator's module): PASS. Each fixture median is level with its base's or below it: work p95 high@1 2.30 against 2.30, high@2 2.30 against 2.30, low@1 2.10 against 2.20, low@2 2.10 against 2.20, against limits of 2.50–2.60. A full evaluator run with this version is still to be done.
