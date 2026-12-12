@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.3 (JQS-02, 04, 05, 09); MET-TSK-02
 Requirements: JQS-02, JQS-04, JQS-05, JQS-09, JQS-ACC-04, MET-TSK-02
 Tasks: N01, N02, N03, N04, N05, N06, N07
 Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
-Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed (7c0a1cc) before any implementation, each failing at its base for its stated reason; fixtures for N01–N07 frozen on the fixtures branch (dacafe7, as patches in `fixtures/solutions/`); N01, N02 and N04–N07 pass their evaluators on them (`TO/runs/jqs-validity-2026-12-12/`). Open: the owner's acceptance of each fixture; N03's proof (skipped by the owner on 2026-12-12; its performance criterion needs the GPU); N08 on its fixture (T-JQS-6).
+Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed (7c0a1cc) before any implementation, each failing at its base for its stated reason; fixtures for N01–N07 frozen on the fixtures branch (dacafe7, as patches in `fixtures/solutions/`); N01, N02 and N04–N07 pass their evaluators on them (`TO/runs/jqs-validity-2026-12-12/`). N03 on the GPU: AC1–AC3 pass; AC4 was amended to compare against a freshly measured base (owner, fixtures `c98d14b`) after a control showed the stored baseline had drifted, and its last run's numbers are within the amended limits but the fixed evaluator has not been rerun. Open: the owner's acceptance of each fixture; that N03 rerun on the GPU; N08 on its fixture (T-JQS-6).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -98,3 +98,4 @@ None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the 
   - §6.3 says N05 "passes on base", but by the owner's decision it fails the base's low tier.
   - §6.3 calls N07 an "open defect", but it is seeded.
   - §6.3 says "N_BASE = the commit at which T-JQS-3 freezes the N fixtures", but N_BASE is pinned before the fixtures exist, as f02d079 plus the approved briefs. A frozen fixture is a separate commit on top of it, which should become N02's and N03's base.
+- **N03-AC4 amended (owner's decision, fixtures `c98d14b`):** performance is now judged against the base measured in the same session, failing a run that is over its base by more than 5% or 0.3 ms. The reason: on the GPU, the base alone ran about 1 ms over the stored provisional baseline, and a 5% margin on a p95 of about 2 ms is a single 0.1 ms reporting step. Evidence is in `TO/runs/jqs-validity-2026-12-12/`, in the N03-on-the-GPU section.

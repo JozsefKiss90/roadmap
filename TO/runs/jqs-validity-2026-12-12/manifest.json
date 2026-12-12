@@ -128,6 +128,16 @@
       "sha256": "ef0475692620fdd9d646f4db91edcbc6e8a2b0ab31baedf96d36fb24bb955222"
     },
     {
+      "path": "raw/N03-fixture.txt",
+      "size": 265937,
+      "sha256": "1066cca487ce553fd83d2194517ac12625a911c8c354997958771e5205db27dc"
+    },
+    {
+      "path": "raw/N03-perf-control-base.txt",
+      "size": 15527,
+      "sha256": "9f3ee9b5ad6e75c18ce4632b47133ff54b7e94302637ed5eee62a8e10bc29358"
+    },
+    {
       "path": "raw/N03-record-preexisting.txt",
       "size": 270192,
       "sha256": "3ec4e30b8e1bdb82ef4460961e49ce1bcb94cca7791273ff40cfe8fa8ade4c58"

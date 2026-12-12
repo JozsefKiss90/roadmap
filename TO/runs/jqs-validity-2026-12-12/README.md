@@ -42,10 +42,17 @@ The frozen fixture implementations are on the fixtures branch at `dacafe7`, as p
 |---|---|---|
 | N01 | `n-base` | PASS (10 of 10 criteria) |
 | N02 | `base-N02` (N_BASE + N01) | PASS (3 of 3 criteria) |
-| N03 | `base-N03` (N_BASE + N01 + N02) | not run (owner decision 2026-12-12: proof skipped; its performance criterion needs the GPU) |
+| N03 | `base-N03` (N_BASE + N01 + N02) | 3 of 4 on the GPU (see below) |
 | N04 | `n-base` | PASS (11 of 11 criteria), after the `cdd2a59` amendments |
 | N05 | `n-base` | PASS (3 of 3 criteria), after the `cdd2a59` amendment |
 | N06 | `n-base` | PASS (3 of 3 criteria) |
 | N07 | `base-N07` | PASS (3 of 3 criteria) |
 
 N03's list of rows that already fail was re-recorded at its real base: `raw/N03-record-preexisting.txt`, which found 19 of 304 check-meta-21 rows and 78 of 1,317 layout rows failing. N08 was not run on its fixture.
+
+### N03 on the GPU (owner's go-ahead; llama-qwen38 stopped by the owner, GPU lock held)
+
+- **First run** (`JQS_ALLOW_GPU=1`): AC1–AC3 PASS. AC4 FAIL: work p95 was about 1 ms over `perf-baseline-provisional.json` on both tiers, including the low tier, where the aurora draws nothing.
+- **Control** (`raw/N03-perf-control-base.txt`): `perf-21` on N03's base alone, on the same GPU minutes later. Work p95 high@1 2.5, high@2 2.6, low@1 2.4, low@2 1.9 ms, against a baseline of 1.6/1.6/1.4/1.3. The base itself is over the stored baseline. The fixture (2.6/2.3/2.4/2.4) is level with it, within noise.
+- **AC4 amended** (owner's decision; fixtures `c98d14b`): the base and the workspace are measured back to back. A run fails if over its base by more than 5% or 0.3 ms.
+- **Rerun** (`raw/N03-fixture.txt`): AC1–AC3 PASS. AC4 measured high@1 2.40 (base 2.30), high@2 2.30 (2.40), low@1 2.30 (2.30), low@2 2.30 (2.00); every interval p95 was within its limit. The evaluator then reported low@2 as over its limit of 2.30, because of floating point (2.0 + 0.3 is a hair under 2.3). Fixed in `c98d14b` by comparing in hundredths of a ms; with that, every run of the rerun's numbers is within its limit. A rerun of the fixed evaluator is still to be done, so N03's recorded verdict stays 3 of 4.

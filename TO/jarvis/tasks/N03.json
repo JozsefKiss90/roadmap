@@ -167,7 +167,7 @@
       },
       {
         "path": "fixtures/N03/evaluate.mjs",
-        "sha256": "069f1f49ecf0fd06d766e77cc95b18c9f7b4d1dfb704a14658b02868747b92a9"
+        "sha256": "85dc2962026819b02a6a71323dccd9643a39073b02f47a0d9fdb7a0839eb7158"
       },
       {
         "path": "fixtures/N03/meta-runs.mjs",
