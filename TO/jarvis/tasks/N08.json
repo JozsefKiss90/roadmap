@@ -303,7 +303,7 @@
       },
       {
         "path": "fixtures/N08/evaluate.mjs",
-        "sha256": "2db8cc9d35750cf958509af902bc95a38957818cfb24c88d95a6efea38c80ff0"
+        "sha256": "ab9662dd185fabf4ff1ef864fc25e2995c3c73bc8496798a5334954045ed7680"
       },
       {
         "path": "fixtures/lib/harness.mjs",

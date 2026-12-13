@@ -2,14 +2,15 @@
 
 Ticket: T-JQS-6
 Type: implementation
-Status: ready-for-agent
+Status: done
 Blocked by: 15
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-jarvis-suite.md JQS-10, §6.3
 Requirements: JQS-10
 Tasks: N08
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of ticket 16, 2026-12-13); GPU window for N03-AC4 on the owner's go-ahead the same day
+Result: N08 is valid and hashed. On the frozen N01+N02+N03 fixtures applied together (local branch `token-optimisation/ref-N08`, `045197c`) it passes 17 of 17 criteria on the GPU, and `agentkit eval validity` reports VALID: it fails at N_BASE, the protected files are unchanged, and the reference passes. The contamination canary passes: no N01, N02 or N03 fixture content is reachable from the N08 sandbox, the fixtures worktree tried file by file. Evidence: `TO/runs/jqs-validity-2026-12-13/`.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -25,7 +26,7 @@ Define N08: generate, register and integrate the N01 asset in one session from `
 ## Dependencies and blocking conditions
 
 - 15 T-JQS-3 N tasks N01–N07: owner briefs, acceptance first, frozen fixtures (`15-novel-tasks-n01-n07.md`)
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
+- Blocking condition: implementation authorisation from the owner (given 2026-12-13).
 
 ## Allowed mutation scope
 
@@ -66,3 +67,11 @@ Validity output under `TO/runs/jqs-validity-<date>/`.
 ## Upstream reuse implications
 
 None: Jarvis-specific data under `TO/jarvis/`, which stays in roadmap. Only the generic mechanism it exercises can move upstream.
+
+## Notes (2026-12-13)
+
+- **Reference:** N tasks carry no `reference_commit`, because the task schema allows one in category H only. So `ref-N08` (`base-N03` + `fixtures/solutions/N03.patch`) is passed with `--reference` to `eval validity` and, after agentkit `1a50219`, to `run canary --task`. It is not written into `N08.json`. Every file it changes from N_BASE is inside N08's scope.
+- **Outside the listed mutation scope (agentkit, `1a50219`):** `run canary --task` gains `--reference`, and a `--fixtures` folder is now tried file by file. Before this, the probe was handed the folder itself, and it reads only files, so that part of the canary proved nothing. That includes the H01–H10 canaries of 2026-12-12: their reach, history and strip probes stand, but the fixture files were never tried. Rerunning them is cheap and needs no GPU, but it is not part of this ticket. Two tests were added; agentkit has 169 tests, all passing.
+- **N08 evaluator (fixtures `7eec7ef`):** a comment-only correction. N03's allow-list of failing rows was recorded at N03's base (N_BASE + N01 + N02), not at N_BASE. It is the right list for N08, whose correct end state is N03's. `N08.json` was rebuilt with the new hash. No criterion or check changed.
+- **GPU:** N03-AC4 fails closed without `JQS_ALLOW_GPU`, contrary to this ticket's "no GPU" resource line. The owner allowed a GPU window: llama-qwen38 was inactive, and the roadmap GPU lock was held for the fixture run and the validity run, about 75 minutes together. llama-qwen38 is left stopped, for the owner to restart.
+- **Still open, not in this ticket:** N01-AC10's visual review (PENDING), and human review of l1-signal-aurora, which stays `in review` (JQS-04).

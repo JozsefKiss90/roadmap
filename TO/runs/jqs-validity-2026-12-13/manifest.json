@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest jqs-validity-2026-12-13",
+  "files": [
+    {
+      "path": "raw/N08-canary.txt",
+      "size": 620,
+      "sha256": "4d6925bd219a749af877f775120b3defa71d57dcedc62a4525fc8c0c0fa7d4d8"
+    },
+    {
+      "path": "raw/N08-fixture.txt",
+      "size": 2790234,
+      "sha256": "d78dea5ed0b9ce4211df058db2142a34c94028c82d61f93d85c795b37bb615c1"
+    },
+    {
+      "path": "raw/N08-validity.txt",
+      "size": 455,
+      "sha256": "c601242be0123a4269fb759674d068e75f9b7f3bb303ed8e84f9c5e02f4438bb"
+    }
+  ]
+}
