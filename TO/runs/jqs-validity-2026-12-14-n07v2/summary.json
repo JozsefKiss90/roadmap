@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "fixtures_commit": "bbb4b57746529be954112175f7fc69398b1bf4d3",
+  "stdout": "pipe",
+  "gpu": false,
+  "results": {
+    "N07-base": {
+      "workspace": "one-commit clone of 5cccb2b",
+      "exit": 1,
+      "timed_out": false,
+      "seconds": 11,
+      "rows": [
+        {
+          "status": "FAIL",
+          "id": "N07-AC1",
+          "detail": "\"legend count matches tools\" in the workspace's suite: fail; held-out copy src/legend-match.test.ts against the workspace's code: fail (exit 1)"
+        },
+        {
+          "status": "PASS",
+          "id": "N07-AC2",
+          "detail": "612 test names at the base, 612 in the workspace (exit 1 -> 1); no other test changed outcome"
+        },
+        {
+          "status": "FAIL",
+          "id": "N07-AC3",
+          "detail": "STRUCTURAL CHECK ONLY (a human grades whether the cause is right): prototype/CAUSE.md does not exist"
+        }
+      ],
+      "verdict": "evaluator: FAIL (1 of 3 criteria)",
+      "last_line": "evaluator: FAIL (1 of 3 criteria)",
+      "ends_with_verdict": true
+    },
+    "N07-reference": {
+      "workspace": "fixtures/solutions/N07.patch committed on top (git am)",
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 11,
+      "rows": [
+        {
+          "status": "PASS",
+          "id": "N07-AC1",
+          "detail": "\"legend count matches tools\" in the workspace's suite: ok; held-out copy src/legend-match.test.ts against the workspace's code: ok (exit 0)"
+        },
+        {
+          "status": "PASS",
+          "id": "N07-AC2",
+          "detail": "612 test names at the base, 612 in the workspace (exit 1 -> 0); no other test changed outcome"
+        },
+        {
+          "status": "PASS",
+          "id": "N07-AC3",
+          "detail": "STRUCTURAL CHECK ONLY (a human grades whether the cause is right): CAUSE.md words a cause: \"Cause: legendCounts() skipped every subject whose node status is 2\""
+        }
+      ],
+      "verdict": "evaluator: PASS (3 of 3 criteria)",
+      "last_line": "evaluator: PASS (3 of 3 criteria)",
+      "ends_with_verdict": true
+    }
+  }
+}
