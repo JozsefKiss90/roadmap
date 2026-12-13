@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "checks": {
+    "geometry": "sh checks/geometry.sh"
+  }
+}

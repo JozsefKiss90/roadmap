@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "description": "The checks of an example consumer.",
+  "checks": {
+    "approval": "sh checks/approval.sh",
+    "asset-contract": "node \"$AGENTKIT_FIXTURES/gates/asset-contract.mjs\"",
+    "geometry": "node \"$AGENTKIT_FIXTURES/gates/geometry.mjs\"",
+    "prototype": "node \"$AGENTKIT_FIXTURES/gates/prototype.mjs\""
+  },
+  "review_packet": "node \"$AGENTKIT_FIXTURES/gates/review-packet.mjs\""
+}

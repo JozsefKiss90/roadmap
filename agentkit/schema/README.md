@@ -14,9 +14,10 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `arm.schema.json` | one arm of an experiment: agent command, profile, pinned sampling (an experiment's `control_manifest` / `treatment_manifest`) | MET-PRO-02, MET-PRO-07 |
 | `pf.schema.json` | one `pf.json` per security and isolation preflight: items (a)–(g), non-inheritance, probes, selftest, canary, boot id and tool versions (src/preflight/README.md) | TOK-SEC-01, TOK-SEC-10, TOK-SEC-13, MET-PRO-10 |
 | `collect-config.schema.json` | a consumer's settings for `agentkit collect capture`: ledger, OpenCode store, serving, sampling log, tokenizer, rates (src/collect/README.md) | T-MET-2, MET-RUN-06 |
+| `gate-checks.schema.json` | a consumer's check commands for `agentkit eval --gate-checks`: one per check name (`approval`, `asset-contract`, `geometry`, `prototype`) and the review-packet command (src/eval/README.md) | MET-PRO-09, MET-PRO-16 |
 | `thresholds.schema.json` | the gate thresholds `agentkit analyse` judges against: statistics, hard, performance and contention gates; provisional or frozen (src/analyse/README.md) | MET-GAT, MET-STA-06, MET-STA-07 |
 
-Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check), the runner config at version 3 (version 2 adds `sampler` and `preflight`, version 3 `strip`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`) and the task at version 2 (adds complexity `XL`). Each earlier version's file is in `history/` (`<name>.v<N>.schema.json`).
+Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check), the runner config at version 3 (version 2 adds `sampler` and `preflight`, version 3 `strip`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`) and the task at version 3 (version 2 adds complexity `XL`, version 3 `gates`, the applicability of the per-task hard gates G-H3, G-H4, G-H5 and G-H11). Each earlier version's file is in `history/` (`<name>.v<N>.schema.json`).
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

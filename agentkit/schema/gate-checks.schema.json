@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/gate-checks.schema.json",
+  "title": "Gate checks",
+  "description": "The commands `agentkit eval --gate-checks` runs after a run for the gates only a consumer can judge (MET-PRO-09, MET-PRO-16): one per check name, run in the workspace like --check, and the review-packet command. Exit 0 passes; anything else fails. Add-only: see README.md.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        1
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "description": "approval feeds G-H2, asset-contract G-H3, geometry G-H4, prototype G-H5.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approval": {
+          "$ref": "#/$defs/command"
+        },
+        "asset-contract": {
+          "$ref": "#/$defs/command"
+        },
+        "geometry": {
+          "$ref": "#/$defs/command"
+        },
+        "prototype": {
+          "$ref": "#/$defs/command"
+        }
+      }
+    },
+    "review_packet": {
+      "description": "Writes the review packet into $AGENTKIT_REVIEW_DIR (MET-PRO-08).",
+      "$ref": "#/$defs/command"
+    }
+  },
+  "$defs": {
+    "command": {
+      "description": "A shell command.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
