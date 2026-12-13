@@ -93,3 +93,5 @@ None.
   - The cause the Result line calls "not established" is now explained: the three unattributed requests are background compaction summaries that were never applied (`dry-run-diagnostics.md` §2). With them classified, the residual is 0 generated tokens and 36, 65 and 34 input tokens.
   - Decode is 90.6 % of execution time, and summaries 24.8 %. H01, H08 and N02 changed no file.
   - The corrective increment is tickets 49–53, and E0-S is ticket 54. The proposed order of work, budgets and stopping rules are in `sequence-revision-1.md`. E0-S does not run until the increment has passed review.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): the review's direction and the corrective increment (tickets 49–53, with ticket 56 added for the evaluator's G-H3, G-H4 and G-H5) are approved, CPU only. The dry-run evidence stays as it is. E0-S (ticket 54) is not authorised and waits for the increment's review gate.

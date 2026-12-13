@@ -72,3 +72,5 @@ KEEPs become adoption candidates (T-OCO-9) and, for generic components, extracti
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E7h reports N02 apart from the other op-expressible tasks (DET-H-31). In the dry run N02 used 30 minutes and 40,290 generated tokens without one edit. If the owner approves TOK-GOV-10, E5 (ticket 26) is deferred and SEL-4 is SEL-2 carried forward; the `Blocked by` line is updated then.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): N02 is confirmed as the representative workload for deterministic structured-operation qualification (DET-H-31). The targeted run on N02 belongs to this ticket, not to ticket 55.

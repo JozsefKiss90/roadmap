@@ -1,6 +1,6 @@
 # Token-optimisation programme: tickets and dependency graph
 
-Status: Phase 4 ticketing, 2026-12-12. Implementation is **not authorised**. This file is the programme's single cross-repository dependency graph and its requirement → ticket coverage report. **Revision 1 (2026-12-13, PROPOSED)** adds tickets 49–55 after the ticket 19 review; its changes are edited in by hand and summarised in §12.
+Status: Phase 4 ticketing, 2026-12-12. Implementation is **not authorised**. This file is the programme's single cross-repository dependency graph and its requirement → ticket coverage report. **Revision 1 (2026-12-13)** adds tickets 49–58 after the ticket 19 review and the owner's review of it; its changes are edited in by hand and summarised in §12. The owner authorised the CPU-only corrective increment (tickets 49–53 and 56) on 2026-12-13; nothing else is authorised.
 
 - Roadmap tickets: `issues/NN-*.md` (this directory), following `docs/agents/issue-tracker.md` (`Status:` and `Blocked by:` lines).
 - AI tickets: `~/AI/.scratch/local-model-setup/issues/11…19-*.md`, continuing that repo's series (`**Blocked by:**`, `**Status:**`).
@@ -32,17 +32,20 @@ Status: Phase 4 ticketing, 2026-12-12. Implementation is **not authorised**. Thi
 | W2 | [17](issues/17-cross-project-tasks-c01-c03.md) | T-JQS-4 | C tasks C01–C03: pin, held-out evaluators, fixtures (C04 deferred) | implementation | complete |
 | W2 | [18](issues/18-profiles-and-e0-profile.md) | T-OCO-1 | Profile mechanism and the E0 profile; answer the OCO-06 questions | implementation | complete |
 | W2 | [19](issues/19-screening-dry-run.md) | T-TOK-DRY | Screening-suite dry run with a passing PF (W2 exit gate) | qualification | complete |
-| W2c | [49](issues/49-dry-run-diagnostics.md) | T-TOK-DIAG | Dry-run diagnostic investigation (ticket 19 review) | analysis | proposed |
-| W2c | [50](issues/50-request-lifecycle-and-reconciliation.md) | T-MET-8 | Request lifecycle, reconciliation classes and sampling per request | implementation | proposed |
-| W2c | [51](issues/51-run-record-corrections.md) | T-MET-9 | Run-record corrections: time decomposition, provenance, tool-failure classes | implementation | proposed |
-| W2c | [52](issues/52-baseline-analysis-budgets-and-stop-rules.md) | T-MET-10 | Baseline analysis, machine-time budgets and stopping rules | implementation | proposed |
-| W2c | [53](issues/53-evaluator-log-completeness.md) | T-JQS-7 | Evaluator log completeness (`harness.mjs`), with no acceptance change | implementation | proposed |
+| W2c | [49](issues/49-dry-run-diagnostics.md) | T-TOK-DIAG | Dry-run diagnostic investigation (ticket 19 review) | analysis | authorised (CPU only) |
+| W2c | [50](issues/50-request-lifecycle-and-reconciliation.md) | T-MET-8 | Request lifecycle, reconciliation classes and sampling per request | implementation | authorised (CPU only) |
+| W2c | [51](issues/51-run-record-corrections.md) | T-MET-9 | Run-record corrections: time decomposition, provenance, tool-failure classes | implementation | authorised (CPU only) |
+| W2c | [52](issues/52-baseline-analysis-budgets-and-stop-rules.md) | T-MET-10 | Baseline analysis, machine-time budgets and stopping rules | implementation | authorised (CPU only) |
+| W2c | [53](issues/53-evaluator-log-completeness.md) | T-JQS-7 | Evaluator log completeness (`harness.mjs`), with no acceptance change | implementation | authorised (CPU only) |
+| W2c | [56](issues/56-independent-evaluator-gates.md) | T-JQS-8 | Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure | implementation | authorised (CPU only) |
 | W2c | [54](issues/54-run-e0-s.md) | T-OCO-13 | Run E0-S (screening baseline) on JQS-S | qualification | proposed |
 | W3 | [20](issues/20-run-e0.md) | T-OCO-3 | Run E0 (baseline) on JQS-Q and JQS-E2E | qualification | draft |
 | W3 | [21](issues/21-e0-calibration-review.md) | T-JQS-5 | E0 difficulty calibration review | analysis | draft |
 | W3 | [22](issues/22-threshold-calibration-and-freeze.md) | T-MET-7 | Threshold calibration and freeze before treatments | analysis | draft |
 | W3 | [23](issues/23-run-e1.md) | T-OCO-4 | Run E1a–E1d and E1 (repo-config levers) → SEL-1 | qualification | draft |
 | W3 | [55](issues/55-run-e8r-e8o.md) | T-OCO-14 | Run E8r and E8o (reasoning budget, output budget) against CFG-E0 | qualification | draft |
+| W3 | [57](issues/57-run-e8b-compaction-policy.md) | T-OCO-15 | Run E8b (compaction policy) feasibility probes against CFG-E0 | qualification | draft |
+| W3 | [58](issues/58-cfg-mve-recovery-path.md) | T-OCO-16 | Capability-floor recovery: the CFG-MVE feasibility workstream | analysis | draft (conditional) |
 | W4 | [24](issues/24-run-e2-e3-e3h.md) | T-OCO-5 | Admission and E2 / E3 / E3h (E3r conditional) → SEL-2 | qualification | provisional |
 | W4 | [25](issues/25-run-e4-e4c.md) | T-OCO-6 | Admission and E4 / E4c (retrieval) → SEL-3 | qualification | provisional |
 | W4 | [26](issues/26-run-e5.md) | T-OCO-7 | Admission and E5 (Serena) → SEL-4 | qualification | provisional |
@@ -83,8 +86,8 @@ Status: Phase 4 ticketing, 2026-12-12. Implementation is **not authorised**. Thi
 | W5 | AI 17 | AI-17 | Thread-pinning test profile (for RES-I-12) | qualification | provisional |
 | W6 | AI 15 | AI-15 | Speculative test-profile handoff for E9b | implementation | provisional |
 
-Totals: 64 tickets. roadmap 55 (complete 19, proposed 6, draft 5, provisional 25); AI 9 (complete 4, draft 1, provisional 4).
-By type: analysis 5, implementation 35, operational 1, qualification 23.
+Totals: 67 tickets. roadmap 58 (complete 19, authorised 6, proposed 1, draft 7, provisional 25); AI 9 (complete 4, draft 1, provisional 4).
+By type: analysis 6, implementation 36, operational 1, qualification 24.
 
 ## 2. Cross-repository dependency graph
 
@@ -121,12 +124,13 @@ flowchart LR
     T_TOK_DRY["T-TOK-DRY"]
     AI_12[["AI-12"]]
   end
-  subgraph W2c["W2c (corrective increment, proposed)"]
+  subgraph W2c["W2c (corrective increment)"]
     T_TOK_DIAG["T-TOK-DIAG"]
     T_MET_8["T-MET-8"]
     T_MET_9["T-MET-9"]
     T_MET_10["T-MET-10"]
     T_JQS_7["T-JQS-7"]
+    T_JQS_8["T-JQS-8"]
     T_OCO_13["T-OCO-13"]
   end
   subgraph W3["W3 (draft)"]
@@ -135,6 +139,8 @@ flowchart LR
     T_MET_7["T-MET-7"]
     T_OCO_4["T-OCO-4"]
     T_OCO_14["T-OCO-14"]
+    T_OCO_15["T-OCO-15"]
+    T_OCO_16["T-OCO-16"]
     AI_13[["AI-13"]]
   end
   subgraph W4["W4 (provisional)"]
@@ -222,11 +228,18 @@ flowchart LR
   T_MET_9 --> T_OCO_13
   T_MET_10 --> T_OCO_13
   T_JQS_7 --> T_OCO_13
+  T_JQS_7 --> T_JQS_8
+  T_JQS_8 --> T_OCO_13
+  T_JQS_8 --> T_OCO_3
   AI_19 --> T_OCO_13
   T_OCO_13 --> T_OCO_3
   T_OCO_13 --> T_OCO_14
   T_MET_7 --> T_OCO_14
   T_OCO_14 --> T_OCO_8
+  T_TOK_DIAG --> T_OCO_15
+  T_OCO_13 --> T_OCO_15
+  T_OCO_15 --> T_OCO_8
+  T_OCO_13 --> T_OCO_16
   T_OCO_3 --> T_JQS_5
   T_JQS_5 --> T_MET_7
   T_MET_7 --> T_OCO_4
@@ -320,18 +333,21 @@ Text form (ticket ← prerequisites):
 | T-JQS-4 | W2 | T-JQS-1, T-MET-4 | — |
 | T-OCO-1 | W2 | T-MET-3, T-TOK-PF | — |
 | T-TOK-DRY | W2 | T-TOK-PF, T-OCO-1, T-JQS-2, T-JQS-3, T-JQS-6, T-JQS-4, T-MET-2, T-MET-5, T-MET-6, T-TOK-EVD | — |
-| T-TOK-DIAG | W2c | T-TOK-DRY | The owner chooses who reads the reasoning text. |
+| T-TOK-DIAG | W2c | T-TOK-DRY | The independent second pass over the reasoning waits for the owner's reviewer: raw session content stays local. |
 | T-MET-8 | W2c | T-TOK-DRY | — |
 | T-MET-9 | W2c | T-MET-8 | — |
 | T-MET-10 | W2c | T-MET-9 | — |
 | T-JQS-7 | W2c | T-TOK-DRY | — |
-| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, AI-19 | The corrective increment has passed its review gate.; A passing PF in the same boot.; GPU-exclusive window (INF-38), or the stand-in lock recorded as a deviation. |
+| T-JQS-8 | W2c | T-JQS-7 | — |
+| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8, AI-19 | The corrective increment has passed its review gate.; Configuration provenance, reconciliation and request coverage in place.; Every applicable hard gate operational.; The permanent GPU lock qualified (INF-38).; A passing PF in the same boot.; Resource exclusivity.; The owner authorises the execution window. |
 | AI-12 | W2 | AI-11, AI-19 | — |
-| T-OCO-3 | W3 | T-TOK-DRY, T-OCO-13 | A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).; GPU-exclusive window; no AI E9a ticket running (INF-38).; The K-4 trim decided at the E0-S review. |
+| T-OCO-3 | W3 | T-TOK-DRY, T-OCO-13, T-JQS-8 | A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).; GPU-exclusive window; no AI E9a ticket running (INF-38).; The trim decided at the E0-S review (OCO-17); never the 100-run design.; No severe floor in E0-S, or the CFG-MVE path first. |
 | T-JQS-5 | W3 | T-OCO-3 | — |
 | T-MET-7 | W3 | T-JQS-5 | — |
 | T-OCO-4 | W3 | T-MET-7 | A passing PF in the same boot.; GPU-exclusive window (INF-38). |
 | T-OCO-14 | W3 | T-OCO-13, T-MET-7 | A passing PF in the same boot.; GPU-exclusive window (INF-38). |
+| T-OCO-15 | W3 | T-TOK-DIAG, T-OCO-13 | A passing PF in the same boot.; GPU-exclusive window (INF-38).; Each arm verified as supported by OpenCode 2.4.5. |
+| T-OCO-16 | W3 | T-OCO-13 | A severe floor in E0-S (SR-4), or the owner's request.; The owner's authorisation. |
 | AI-13 | W3 | AI-12 | E0 dependency: none (TOK-ARC-03; the prompt set is built in this repo).; Preflight: AI ticket 12's COMPATIBLE verdicts are the pre-gate; INCOMPATIBLE modes are not measured.; GPU-exclusive window (INF-37/38). |
 | T-OCO-5 | W4 | T-OCO-4, T-OCO-2 | Third-party admission record before any install (TOK-SEC-05); MCP audit (TOK-SEC-06); installs only into the arm prefix, after separate install approval. |
 | T-OCO-6 | W4 | T-OCO-5 | Third-party admission record before any install (TOK-SEC-05); MCP audit (TOK-SEC-06); installs only into the arm prefix, after separate install approval. |
@@ -348,7 +364,7 @@ Text form (ticket ← prerequisites):
 | T-DET-11 | W5 | T-DET-8, T-DET-9, T-DET-10 | — |
 | T-RES-1 | W5 | T-DET-1, T-MET-1 | — |
 | T-RES-2 | W5 | T-RES-1, T-DET-3, T-DET-5, T-DET-11, AI-17 | — |
-| T-OCO-8 | W5 | T-DET-11, T-OCO-14, AI-16 | Third-party admission record before any install (TOK-SEC-05); MCP audit (TOK-SEC-06); installs only into the arm prefix, after separate install approval. |
+| T-OCO-8 | W5 | T-DET-11, T-OCO-14, T-OCO-15, AI-16 | Third-party admission record before any install (TOK-SEC-05); MCP audit (TOK-SEC-06); installs only into the arm prefix, after separate install approval. |
 | T-OCO-11 | W5 | T-OCO-8, T-RES-2 | — |
 | AI-14 | W5 | AI-13 | Triggered only if INF-31…33 all give < 15% (calibrated) gain at 16–48K or are INCOMPATIBLE; otherwise closed as 'not triggered'.; Any download needs a manifest entry, sha256 and licence, and the tokenizer check first. |
 | AI-16 | W5 | AI-11, AI-19 | The Qwen3-8B re-download needs a manifest entry and sha256 (deleted in ticket 08 cleanup). |
@@ -418,7 +434,10 @@ Every link is a hard dependency. The path runs through the instrument (agentkit,
 | T-MET-7 | roadmap | W3 | draft | refined after E0. |
 | T-OCO-4 | roadmap | W3 | draft | refined after E0 and the threshold freeze. |
 | T-OCO-14 | roadmap | W3 | draft | refined after E0-S, ticket 49's candidate values and the threshold freeze. |
-| T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-OCO-13 | roadmap | W2c | proposed | written in full; they await the owner's review of `sequence-revision-1.md`. |
+| T-OCO-15 | roadmap | W3 | draft | its arms are fixed by ticket 49's verification of OpenCode 2.4.5. |
+| T-OCO-16 | roadmap | W3 | draft, conditional | prepared only after a severe floor in E0-S. |
+| T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8 | roadmap | W2c | authorised (CPU only) | written in full; authorised by the owner's review of 2026-12-13. |
+| T-OCO-13 | roadmap | W2c | proposed | scope approved; the execution window is authorised only after the increment's review gate. |
 | T-OCO-5 | roadmap | W4 | provisional | assumptions depend on earlier outcomes (SEL-k contents, E0 timing, threshold freeze) and are refined before the ticket is promoted to complete. |
 | T-OCO-6 | roadmap | W4 | provisional | assumptions depend on earlier outcomes (SEL-k contents, E0 timing, threshold freeze) and are refined before the ticket is promoted to complete. |
 | T-OCO-7 | roadmap | W4 | provisional | assumptions depend on earlier outcomes (SEL-k contents, E0 timing, threshold freeze) and are refined before the ticket is promoted to complete. |
@@ -475,7 +494,8 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | TOK-GOV-07 | AI-13 |
 | TOK-GOV-08 | AI-12, AI-13, AI-18 |
 | TOK-GOV-09 | T-TOK-EVD |
-| TOK-GOV-10 | T-OCO-5, T-OCO-6, T-OCO-7, T-DET-9 (the deferred experiments; applies only if the owner approves OD-1) |
+| TOK-GOV-10 | T-OCO-5, T-OCO-6, T-OCO-7, T-DET-9 (the deferred experiments; approved, OD-1) |
+| TOK-GOV-11 | T-OCO-14, T-OCO-15, T-OCO-16 |
 | TOK-ARC-01 | T-DET-1 |
 | TOK-ARC-02 | T-MET-1 |
 | TOK-ARC-03 | AI-19, T-TOK-LEDGER |
@@ -541,6 +561,10 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | MET-PRO-13 | T-MET-8 |
 | MET-PRO-14 | T-MET-10, T-OCO-13, T-OCO-14 |
 | MET-PRO-15 | T-MET-10, T-OCO-13 |
+| MET-PRO-16 | T-JQS-8, T-MET-10, T-OCO-13, T-OCO-3 |
+| MET-PRO-17 | T-MET-10, T-OCO-13 |
+| MET-PRO-18 | T-MET-9, T-MET-10, T-OCO-13 |
+| MET-PRO-19 | T-OCO-14, T-OCO-15, T-OCO-16 |
 | MET-PRO-20 | T-TOK-E11 |
 | MET-CON-01 | T-MET-3 |
 | MET-CON-02 | T-MET-3 |
@@ -562,6 +586,9 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | MET-RUN-07 | T-MET-8 |
 | MET-RUN-08 | T-MET-8, T-TOK-DIAG |
 | MET-RUN-09 | T-MET-9 |
+| MET-RUN-10 | T-MET-8, T-MET-9, T-OCO-13 |
+| MET-RUN-11 | T-MET-9, T-OCO-13 |
+| MET-RUN-12 | T-MET-9 |
 | MET-OUT-01 | T-MET-5 |
 | MET-OUT-02 | T-MET-5 |
 | MET-OUT-03 | T-MET-5 |
@@ -605,6 +632,7 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | OCO-14 | T-OCO-4 |
 | OCO-15 | T-OCO-4 |
 | OCO-16 | T-OCO-13 |
+| OCO-17 | T-OCO-3, T-OCO-13 |
 | OCO-20 | T-OCO-5 |
 | OCO-21 | T-OCO-5 |
 | OCO-22 | T-OCO-5 |
@@ -620,6 +648,8 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | OCO-53 | T-OCO-8 |
 | OCO-54 | T-OCO-14 |
 | OCO-55 | T-OCO-14 |
+| OCO-56 | T-TOK-DIAG, T-OCO-15 |
+| OCO-57 | T-OCO-16 |
 | OCO-60 | T-OCO-10 |
 | OCO-NFR-01 | T-OCO-1 |
 | OCO-NFR-02 | T-OCO-1, T-TOK-PF |
@@ -726,6 +756,7 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | JQS-10 | T-JQS-6, T-TOK-E11 |
 | JQS-11 | T-JQS-4 |
 | JQS-12 | T-JQS-7 |
+| JQS-13 | T-JQS-8, T-OCO-13, T-OCO-3 |
 | JQS-ACC-01 | T-JQS-2, T-JQS-4, T-TOK-DRY |
 | JQS-ACC-02 | T-JQS-5 |
 | JQS-ACC-03 | T-JQS-2, T-TOK-DRY |
@@ -781,6 +812,8 @@ Requirements met by the ticket structure itself, also mapped to a concrete ticke
 | E8 | T-OCO-8 |
 | E8r | T-OCO-14 |
 | E8o | T-OCO-14 |
+| E8b.1–E8b.4 | T-OCO-15 |
+| CFG-MVE | T-OCO-16 |
 | E8t | T-OCO-8 |
 | E8m | T-OCO-8 |
 | E8c | T-OCO-8 |
@@ -858,15 +891,17 @@ Steps on the same line are independent of each other and can run in parallel. Wi
 
 A draft or provisional ticket is promoted to complete only when: its prerequisites are resolved; its assumptions (listed in §6) are checked against their results; its scope, benchmark size and resource numbers are replaced by concrete values; and this file's validation (§8) passes again. Promotion is a ticket edit recorded under its `## Comments`.
 
-## 12. Revision 1 (2026-12-13, PROPOSED)
+## 12. Revision 1 (2026-12-13)
 
-The ticket 19 review added a corrective increment (W2c) between W2 and W3. `sequence-revision-1.md` holds the order of work, the machine-time budgets, the stopping rules and the owner's open decisions. This file was edited by hand for it: the generator that wrote §1–§11 is not in the repository.
+The ticket 19 review added a corrective increment (W2c) between W2 and W3, and the owner reviewed it the same day. `sequence-revision-1.md` holds the order of work, the machine-time budgets, the stopping rules and the owner's decisions. This file was edited by hand for both: the generator that wrote §1–§11 is not in the repository.
 
-- **New tickets:** T-TOK-DIAG (49), T-MET-8 (50), T-MET-9 (51), T-MET-10 (52), T-JQS-7 (53), T-OCO-13 (54, E0-S) and T-OCO-14 (55, E8r and E8o).
-- **Changed edges:** T-OCO-3 (E0) now also needs T-OCO-13; T-OCO-8 (E8) now also needs T-OCO-14. T-OCO-13 needs AI-19, or records the stand-in lock as a deviation. No AI ticket depends on a roadmap ticket (TOK-ARC-03).
-- **Critical path:** it now runs T-TOK-DRY → T-MET-8 → T-MET-9 → T-MET-10 → T-OCO-13 → T-OCO-3, which makes it 25 tickets long. The §3 text shows the path before the revision.
-- **Requirements:** 15 new IDs, all PROPOSED and add-only (MET-PRO-13…15, MET-RUN-07…09, MET-STA-08, MET-STA-09, MET-OUT-07, OCO-16, OCO-54, OCO-55, DET-H-31, JQS-12, TOK-GOV-10), each covered in §7. That makes 257 defined, 239 of them in the roadmap specs.
-- **Experiments:** E0-S, E8r and E8o are added. No identifier, control or requirement that existed before is changed.
-- **Promoted work (S6 and others):** T-DET-2…7 (Profiles F, G and H) and the admission records of T-OCO-5 may start with the corrective increment, on the CPU. They stay provisional until refined under §11.
-- **Not edited:** the AI repository's tickets 13 and 19. Promoting them is the owner's decision OD-6.
-- **Checks after the edit:** `npm run trace-check` (defined, missing and undefined counts) and a manual check that every new ticket has the fourteen required fields and no dependency on a later wave.
+- **New tickets:** T-TOK-DIAG (49), T-MET-8 (50), T-MET-9 (51), T-MET-10 (52), T-JQS-7 (53), T-OCO-13 (54, E0-S) and T-OCO-14 (55, E8r and E8o) from the review; T-JQS-8 (56, the independent evaluator's gates), T-OCO-15 (57, E8b) and T-OCO-16 (58, CFG-MVE) from the owner's review.
+- **Authorised:** tickets 49–53 and 56, CPU only, and AI-19 in its own repository. E0-S (54) is approved in scope and not authorised to run. Tickets 55, 57 and 58 are drafts.
+- **Changed edges:** T-OCO-3 (E0) now also needs T-OCO-13 and T-JQS-8; T-OCO-8 (E8) now also needs T-OCO-14 and T-OCO-15. T-OCO-13 needs T-JQS-8 and AI-19: the permanent lock, with no stand-in deviation. T-JQS-8 follows T-JQS-7, because both pin the fixture references. No AI ticket depends on a roadmap ticket (TOK-ARC-03).
+- **Critical path:** it runs T-TOK-DRY → T-MET-8 → T-MET-9 → T-MET-10 → T-OCO-13 → T-OCO-3, which makes it 25 tickets long. T-JQS-7 → T-JQS-8 → T-OCO-13 is two tickets and stays off it. The §3 text shows the path before the revision.
+- **Requirements:** 27 revision-1 IDs, all add-only. From the review: MET-PRO-13…15, MET-RUN-07…09, MET-STA-08, MET-STA-09, MET-OUT-07, OCO-16, OCO-54, OCO-55, DET-H-31, JQS-12, TOK-GOV-10. From the owner's review: MET-PRO-16…19, MET-RUN-10…12, OCO-17, OCO-56, OCO-57, JQS-13, TOK-GOV-11. Each is covered in §7. That makes 269 defined, 251 of them in the roadmap specs.
+- **Experiments:** E0-S, E8r, E8o, E8b.1–E8b.4 and the CFG-MVE feasibility workstream are added. E8b.5 names the feasibility probe of E8c's mechanism and adds no experiment. No identifier, control or requirement that existed before is changed.
+- **Deferred (TOK-GOV-10, OD-1):** E3h, E3r, E4, E4c, E5 and E6r. Their tickets (24, 25, 26, 34) keep their edges and their controls.
+- **Promoted work:** T-DET-2…7 (Profiles F, G and H) and the admission records of T-OCO-5 may start with the corrective increment, on the CPU, each on its own authorisation. They stay provisional until refined under §11.
+- **AI repository:** the owner approved AI-19 as a prerequisite of E0-S and AI-13 for preparation and implementation, subject to its prerequisites (OD-6).
+- **Checks after the edit:** `npm run trace-check` (251 defined, 0 missing, 0 undefined); every `Blocked by:` number names an existing ticket; no ticket depends on a later wave; the mermaid block parses; every new ticket has the fourteen required fields.

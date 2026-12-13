@@ -67,3 +67,7 @@ Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deletin
 ## Upstream reuse implications
 
 KEEPs become adoption candidates (T-OCO-9) and, for generic components, extraction candidates (T-TOK-X1).
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-1: E5 is DEFERRED under TOK-GOV-10, not REJECTED. It keeps its control (SEL-3). If it later qualifies there, its incremental contribution to the then-current selected architecture is evaluated before adoption, where necessary.

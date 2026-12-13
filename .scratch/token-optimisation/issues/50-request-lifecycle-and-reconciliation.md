@@ -2,13 +2,13 @@
 
 Ticket: T-MET-8
 Type: implementation
-Status: needs-triage
+Status: ready-for-agent
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
 Spec: spec-methodology.md MET-RUN-07, MET-RUN-08, MET-PRO-13; dry-run-diagnostics.md §2, §6
-Requirements: MET-RUN-07, MET-RUN-08, MET-PRO-13, MET-ACC-03, MET-NFR-01, MET-NFR-02
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Requirements: MET-RUN-07, MET-RUN-08, MET-RUN-10, MET-PRO-13, MET-ACC-03, MET-NFR-01, MET-NFR-02
+Authorisation: authorised by the owner's review of 2026-12-13, CPU only (`sequence-revision-1.md` §9). No model run, no GPU use
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 > Corrective increment: the dry run flagged three requests it could not attribute. This ticket makes every request's fate observable and classifies the consumption that has no agent message.
@@ -19,19 +19,19 @@ Record the lifecycle of every model request, classify server consumption that ha
 
 ## Deliverables
 
-- **Relay request log.** The run's loopback relay (`agentkit/src/run/isolate-relay.ts`) writes one line per model request to `raw/requests.jsonl`: start; first response byte; end; how it ended (complete, client closed, upstream error); HTTP status; byte counts; the sampling and limit fields of the request body; and a sha256 of the system prompt. It stores no prompt and no completion text.
+- **Relay request log.** The run's loopback relay (`agentkit/src/run/isolate-relay.ts`) writes one line per model request to `raw/requests.jsonl`: start; first response byte; end; how it ended (complete, client closed, upstream error); HTTP status; byte counts; the sampling and limit fields the request body declares; a request sequence number; the message and tool counts; and a sha256 of the system prompt. It stores no prompt and no completion text.
 - **Lifecycle (MET-RUN-07).** The collector matches each ledger row to a relay line and to an OpenCode message, and sets the stages: started, completed on the server, delivered, persisted, cancelled. A stage it cannot observe is `null` with its reason.
-- **Classes (MET-RUN-08):** agent message; compaction summary applied; compaction summary not applied; cancelled in flight; unexplained. A summary is recognised by its system-prompt hash. Where a run has no relay log, the class is inferred from the request's shape and marked `inferred`.
-- **Reconciliation.** Totals per class. The run is flagged only when the unexplained residual exceeds 2%. The tolerance is not changed.
+- **Classes (MET-RUN-08):** agent message; compaction summary applied; compaction summary not applied; cancelled in flight; unexplained. Each stage and each class is marked `observed` or `inferred`, and the totals keep the two apart.
+- **Matching.** Requests are matched across the relay log, the ledger and the OpenCode database by request sequence, timestamps and token counts. The system-prompt hash supports a match and is never the only evidence for a class. Where a run has no relay log, the class is inferred from the request's shape (no tools, its position against the database's compaction markers, its token counts) and is marked `inferred`.
+- **Reconciliation and completeness (MET-RUN-10),** four measures reported apart: reconciliation accuracy (the unexplained residual; the run is flagged only when it exceeds 2%, and the tolerance is not changed); request coverage (started requests that have a ledger row); token-accounting completeness (started requests whose tokens are known); time-accounting completeness (the share of M04 attributed, completed by ticket 51's M28). A cancelled request whose tokens cannot be observed stays incomplete. A zero residual is never reported as complete accounting.
 - **M13** reports summaries written and summaries applied apart, with tokens and seconds for each.
-- **Sampling (MET-PRO-13).** Each distinct set of values with its request count, from the relay log. The `/slots` reading stays as a cross-check.
+- **Sampling (MET-PRO-13),** three headings kept apart: the values each request declares (each distinct set with its request count, from the relay log); the effective values the runtime reports (`/slots`, the last request only, recorded with that limit); and the defaults a request inherits when it declares nothing (the serving profile's values, from the capture).
 - **Cancelled in flight.** Recorded with its duration, and with `null` tokens and a reason when the ledger has no row. A note for the owner says whether the ledger could report such requests; that would be a change in the AI repository and is not part of this ticket.
 - Add-only schema fields, synthetic fixtures (an applied summary, a summary not applied, a cancelled request, a request with no relay line) and README updates.
 
 ## Dependencies and blocking conditions
 
 - 19 T-TOK-DRY Screening-suite dry run with a passing PF (W2 exit gate) (`19-screening-dry-run.md`)
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
 
 ## Allowed mutation scope
 
@@ -49,7 +49,8 @@ Record the lifecycle of every model request, classify server consumption that ha
 ## Acceptance tests
 
 - Unit tests pass on the fixtures for every class.
-- The four dry-run records, rebuilt from copies of their raw evidence, classify the three unattributed requests as summaries not applied (inferred) and leave an unexplained residual within 2%.
+- The four dry-run records, rebuilt from copies of their raw evidence, classify the three unattributed requests as summaries not applied (inferred) and leave an unexplained residual within 2%. Their request coverage and completeness measures are reported, and the three timed-out runs do not claim complete accounting.
+- A fixture whose summary has an unfamiliar system-prompt hash is still classified from its sequence and shape, and a fixture where only the hash matches is not.
 - The end-to-end test on the toy repository with the fake endpoint covers a cancelled request and a summary that is not applied.
 - M10 is identical with the relay log on and off (MET-NFR-01).
 - A rebuild from raw is byte-identical (MET-NFR-02).
@@ -79,3 +80,7 @@ Code and tests in `agentkit/`. The rebuilt dry-run records go to a scratch direc
 ## Upstream reuse implications
 
 Generic: the lifecycle record and the classes leave with agentkit's collectors.
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §3 asks: observed and inferred classes kept apart; matching by sequence, timestamps and token counts, never by the system-prompt hash alone; four measures apart (accuracy, request coverage, token completeness, time completeness); cancelled requests stay incomplete; declared, effective and inherited sampling values kept apart. The 2% tolerance is retained.

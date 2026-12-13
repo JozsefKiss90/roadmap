@@ -7,12 +7,12 @@ Blocked by: 54, 22
 Wave: W3 (draft)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-54, OCO-55; sequence-revision-1.md §5, §6
-Requirements: OCO-54, OCO-55, MET-PRO-12, MET-PRO-14, TOK-GOV-05, TOK-GOV-08
+Requirements: OCO-54, OCO-55, MET-PRO-12, MET-PRO-14, MET-PRO-19, TOK-GOV-05, TOK-GOV-08, TOK-GOV-11
 Experiments: E8r, E8o
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Authorisation: not authorised. The routing is approved (owner review, 2026-12-13, OD-2): a successful value feeds E8. Each probe and each screening window needs its own authorisation
 Graph: [ticket-graph.md](../ticket-graph.md)
 
-> Draft: refined after E0-S and ticket 49 (the candidate values) and after the threshold freeze.
+> Draft: refined after E0-S and ticket 49 (the candidate values). Feasibility probes come before any screening, and the threshold freeze before any comparative decision.
 
 ## Objective
 
@@ -20,12 +20,11 @@ Measure the individual contribution of a reasoning budget and of an output budge
 
 ## Deliverables
 
-- A feasibility probe: which per-request reasoning controls the pinned runtime (b13070) and the Qwen3.8 template honour, shown on the stub and with one short real request.
-- Arm profiles `TO/profiles/E8r-*/` and `TO/profiles/E8o-*/`, each a child of E0 that adds one request setting. CFG-E0 is untouched.
-- The E8r and E8o experiment definitions, with budgets and stopping rules.
-- Screening on JQS-S, 3 repetitions per arm, with one interleaved CFG-E0 control arm.
-- A GATE with an outcome for each experiment.
-- For a KEEP or CONDITIONAL: the value recorded as E8's candidate (ticket 39). Qualification on JQS-Q is a separate, separately authorised step.
+- E8r and E8o stay separate mechanisms, each against the unchanged CFG-E0.
+- **Stage 1, compatibility (CPU, stub):** which per-request reasoning controls the pinned runtime (b13070) and the Qwen3.8 template honour, and whether a lower `limit.output` reaches the request as sent.
+- **Stage 2, feasibility probes (MET-PRO-19), before any 36-run design:** one bounded run per candidate value on a targeted task, with the E0-S runs of that task as the reference. H01 for the reasoning budget. The compaction policy is probed on H08 by ticket 57, and deterministic structured operations are qualified on N02 by ticket 35 (DET-H-31). A probe ends `viable` or `not viable`. It is not a KEEP decision.
+- **Stage 3, matched comparative screening,** only for mechanisms found viable and only after the threshold freeze (MET-STA-07): arm profiles `TO/profiles/E8r-*/` and `TO/profiles/E8o-*/`, each a child of E0 that adds one request setting; the experiment definitions with budgets and stopping rules; JQS-S, 3 repetitions per arm, with one interleaved CFG-E0 control arm; a GATE with an outcome for each experiment.
+- For a KEEP or CONDITIONAL: the value recorded as E8's candidate (ticket 39). It does not change SEL-1 or SEL-2. Qualification on JQS-Q is a separate, separately authorised step.
 
 ## Dependencies and blocking conditions
 
@@ -48,13 +47,14 @@ Measure the individual contribution of a reasoning budget and of an output budge
 
 ## Acceptance tests
 
-- Each GATE cites the frozen threshold hash and a same-boot PF.
+- Each probe record is marked as a feasibility run and carries no outcome of MET-OUT-01…05.
+- Each screening GATE cites the frozen threshold hash and a same-boot PF.
 - Every arm's manifest names CFG-E0 as its control (TOK-GOV-02).
 - The profile hash of E0 is the same before and after.
 
 ## Benchmark requirements
 
-36 runs: 3 arms × JQS-S × 3 repetitions. Worst case 105,300 s (29.25 h). Cap 108,000 s (30 h), in windows of at most 8 h. Stopping rules SR-1 to SR-3 and SR-5 to SR-7.
+Probes: one run per candidate value on H01, each at most the task's timeout (4,050 s), in a window of at most 2 h. Screening, only if both mechanisms are viable: at most 36 runs, 3 arms × JQS-S × 3 repetitions; worst case 105,300 s (29.25 h) of agent execution time; M04 cap 108,000 s (30 h); windows of at most 8 h, all-inclusive. One viable mechanism: at most 24 runs, 19.5 h. Stopping rules SR-1 to SR-3 and SR-5 to SR-7.
 
 ## Resource constraints
 
@@ -76,3 +76,7 @@ Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deletin
 ## Upstream reuse implications
 
 A KEEP becomes E8's candidate value, and later an adoption candidate (T-OCO-9).
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-2 and the review's §9: E8r and E8o stay separate mechanisms against CFG-E0. Bounded compatibility and feasibility probes come before the 36-run screening design; screening follows only for viable mechanisms, after the threshold freeze. A successful value feeds E8.

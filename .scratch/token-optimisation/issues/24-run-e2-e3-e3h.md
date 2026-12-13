@@ -73,3 +73,5 @@ KEEPs become adoption candidates (T-OCO-9) and, for generic components, extracti
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): Chisle (E2) and context-mode (E3) are promoted. Their admission records (TOK-SEC-05, TOK-SEC-06) are prepared on the CPU during the corrective increment; the runs keep SEL-1 as their control. E3h and E3r are deferred under TOK-GOV-10, if the owner approves it (OD-1). Each arm reports the MET-STA-08 block: logical and uncached input, the cache-hit ratio, prefix stability, prompt-evaluation time, peak context, and compaction count and duration. A cut in logical input alone supports no gate, and MET-OUT-07 rejects a mechanism that damages the cache without a gain in verified output. Evidence: tool output was 75.9 % of context growth, and the cache already reuses 93.5 %.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-1: E3h and E3r are DEFERRED under TOK-GOV-10, not REJECTED. Their controls and traceability stay as written. E2 and E3 keep their place.

@@ -184,7 +184,7 @@ Setting `approved` or `approvedVersion` is **not** an op. Only the owner sets ap
 | ID | Exp. | Hypothesis | Control → treatment | Primary metrics | Gates |
 |---|---|---|---|---|---|
 | DET-H-30 | E7h | On tasks expressible as ops (H01, H02, H09, N02, part of N03), ops cut generated tokens and repair iterations; on other tasks the `UNSUPPORTED` fallback costs ≤ 5% wall-clock | SEL-4 → SEL-4 + patch tools | M06, M18, M15, P3, M05 | G-H*, G-P2/P6 |
-| DET-H-31 | E7h | (PROPOSED, ticket 19 review, 2026-12-13.) N02 is E7h's representative workload for constrained deterministic operations: a registry update, a metadata transformation and the verification that goes with them. E7h reports N02 apart from the other op-expressible tasks. Model-written code stays available for novel implementation through the `UNSUPPORTED` fallback | as DET-H-30 | as DET-H-30, and M04 | as DET-H-30 |
+| DET-H-31 | E7h | (Revision 1, owner review 2026-12-13.) N02 is E7h's representative workload for constrained deterministic operations: a registry update, a metadata transformation and the verification that goes with them. E7h reports N02 apart from the other op-expressible tasks. Model-written code stays available for novel implementation through the `UNSUPPORTED` fallback | as DET-H-30 | as DET-H-30, and M04 | as DET-H-30 |
 
 ---
 

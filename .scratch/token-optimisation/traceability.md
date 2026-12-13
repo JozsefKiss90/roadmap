@@ -20,7 +20,7 @@ Tickets (T-*) are the formal Phase 4 tickets in `issues/` (INF tickets use the A
 |---|---|---|---|---|---|
 | PF | TOK-SEC-01, TOK-SEC-02, TOK-SEC-03, TOK-SEC-10…14 | MET-PRO-10, MET-CON-04, MET-CON-05 | G-H7 | canary + isolation tests | T-TOK-ISO, T-TOK-PF, T-TOK-DRY |
 | E0 | OCO-10, OCO-01 | MET-PRO-01…12, MET-STA-01…07 | G-H* (evaluated, no decision) | JQS-Q + JQS-E2E | T-OCO-1, T-OCO-3, T-JQS-5, T-MET-7 |
-| E0-S | OCO-16 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14, MET-PRO-15, MET-STA-01 | G-H* (evaluated, no decision) | JQS-S | T-OCO-13 |
+| E0-S | OCO-16, OCO-17 (revision 1) | MET-PRO-12, MET-PRO-14…18, MET-RUN-10, MET-RUN-11, MET-STA-01 | G-H* (evaluated, no decision; applicability fixed, MET-PRO-16) | JQS-S | T-OCO-13 |
 | E1a | OCO-11 | MET-PRO-05 | G-H*, G-P1, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1b | OCO-12 | MET-PRO-02 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1c | OCO-13 | MET-PRO-05 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
@@ -39,8 +39,10 @@ Tickets (T-*) are the formal Phase 4 tickets in `issues/` (INF tickets use the A
 | E7h | DET-H-30, DET-H-01…10 | MET-MTR (M05) | G-H*, G-P2, G-P6 | H01, H02, H09, N02, N03 + JQS-Q | T-DET-6, T-DET-7, T-DET-10 |
 | E7i | RES-I-30, RES-I-01…12 | MET-MTR (M21) | G-H*, G-C1, G-P4 | JQS-SEQ | T-RES-1, T-RES-2 |
 | E8 | OCO-50 | MET-MTR (M06, M07, M18) | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-8 |
-| E8r | OCO-54 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14 | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-14 |
-| E8o | OCO-55 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14 | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-14 |
+| E8r | OCO-54 (revision 1) | MET-PRO-12, MET-PRO-14, MET-PRO-19 | G-H*, G-P1, G-P2 | probe on H01, then JQS-S → JQS-Q | T-OCO-14 |
+| E8o | OCO-55 (revision 1) | MET-PRO-12, MET-PRO-14, MET-PRO-19 | G-H*, G-P1, G-P2 | probe, then JQS-S → JQS-Q | T-OCO-14 |
+| E8b.1–E8b.4 | OCO-56 (revision 1) | MET-PRO-14, MET-PRO-19, MET-STA-08, MET-OUT-07 | G-H*, G-P1, G-P2 | probe on H08, then JQS-S → JQS-Q | T-OCO-15 (E8b.5 is the feasibility probe of E8c, T-OCO-8) |
+| CFG-MVE | OCO-57, TOK-GOV-11 (revision 1) | MET-PRO-19 | G-H* (evaluated, no decision) | JQS-S, feasibility only | T-OCO-16 |
 | E8t | OCO-51 | — | G-H*, G-P* | as E8 | T-OCO-8 |
 | E8m | OCO-52 | MET-CON-03 | G-H*, G-H7 | as E8 | T-OCO-8 |
 | E8c | OCO-53 | MET-MTR (M13, M21) | G-H*, G-P1, G-C1 | L tasks with compaction | T-OCO-8 |
@@ -196,26 +198,38 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 | TOK-ACC-02 | §2 row has ≥ 1 outcome | E11 report |
 | TOK-ACC-04 | PF record per run; MET-COH-01 cohort labels | T-TOK-PF, T-MET-5 |
 
-## 6b. Revision 1: requirements added by the ticket 19 review (PROPOSED, 2026-12-13)
+## 6b. Revision 1: requirements added by the ticket 19 review and by the owner's review of it (2026-12-13)
 
-All are add-only. `sequence-revision-1.md` gives the reasons and `dry-run-diagnostics.md` the evidence.
+The owner approved the review's direction on 2026-12-13 and added or reworded the rows from MET-PRO-16 on. All are add-only. `sequence-revision-1.md` gives the reasons and `dry-run-diagnostics.md` the evidence.
 
 | Requirement | Verified by | Ticket |
 |---|---|---|
-| MET-PRO-13 | Distinct sampling sets and their request counts in the run record, from the relay's request log | T-MET-8 |
+| MET-PRO-13 | Distinct sampling sets and their request counts in the run record, from the relay's request log; declared, effective and inherited values under separate headings | T-MET-8 |
 | MET-PRO-14 | Budget and stopping-rule fixtures; each stop and each run not executed is in the GATE | T-MET-10, T-OCO-13, T-OCO-14 |
 | MET-PRO-15 | A one-arm baseline fixture analysed with no placeholder arm | T-MET-10, T-OCO-13 |
-| MET-RUN-07 | Lifecycle stages and attribution per request, on fixtures and on the rebuilt dry-run records | T-MET-8 |
+| MET-PRO-16 | Each task file declares G-H3, G-H4, G-H5 and G-H11 as applicable or not, with a justification; the evaluator and the preflight item enforce it | T-JQS-8, T-MET-10, T-OCO-13, T-OCO-3 |
+| MET-PRO-17 | Safety fixtures: a contamination marker and a failed health check each end a run in flight, with the supervising component named in the experiment definition | T-MET-10, T-OCO-13 |
+| MET-PRO-18 | Agent execution time, GPU reservation time, window time and operator time apart in the record and the GATE; SR-6 tests for the window limit and the M04 cap | T-MET-9, T-MET-10, T-OCO-13 |
+| MET-PRO-19 | Probe records carry `viable` or `not viable` and no outcome of MET-OUT-01…05 | T-OCO-14, T-OCO-15, T-OCO-16 |
+| MET-RUN-07 | Lifecycle stages and attribution per request, each marked observed or inferred, on fixtures and on the rebuilt dry-run records; a fixture where only the prompt hash matches is not classified by it | T-MET-8 |
 | MET-RUN-08 | Class totals; the unexplained residual within 2% on the rebuilt dry-run records | T-MET-8, T-TOK-DIAG |
-| MET-RUN-09 | `dirty` and the diff hash in the pins; a refusal test for a dirty ledger command | T-MET-9 |
+| MET-RUN-09 | `dirty`, the diff hash and the untracked-file inventory in the pins; a refusal test for a dirty ledger command | T-MET-9 |
+| MET-RUN-10 | Reconciliation accuracy, request coverage, token completeness and time completeness reported apart; a cancelled-request fixture stays incomplete | T-MET-8, T-MET-9, T-OCO-13 |
+| MET-RUN-11 | The runner configuration's bytes in the raw evidence and its hashes in the record; a test that an edit after the start is detected | T-MET-9, T-OCO-13 |
+| MET-RUN-12 | A fixture with a verification pattern match and no established result reports the candidate count and a `null` M15 and M18 | T-MET-9 |
 | MET-STA-08 | The cache and context block in the GATE of every experiment that changes the prompt or the context | T-MET-10, T-OCO-4, T-OCO-5 |
 | MET-STA-09 | Agreement reported as "not assessed" below three repetitions | T-MET-10 |
 | MET-OUT-07 | The cache-damage rule evaluated from the MET-STA-08 block | T-MET-10, T-OCO-5 |
-| OCO-16 | The E0-S GATE (baseline, no decision) | T-OCO-13 |
-| OCO-54, OCO-55 | The E8r and E8o GATEs, each with CFG-E0 as its control | T-OCO-14 |
+| OCO-16 | The E0-S GATE (baseline, no decision); at most 12 runs, the first repetition before SR-4 | T-OCO-13 |
+| OCO-17 | E0's trimmed definition, recorded after the E0-S review and before E0's first run | T-OCO-3, T-OCO-13 |
+| OCO-54, OCO-55 | The E8r and E8o probe records and GATEs, each with CFG-E0 as its control | T-OCO-14 |
+| OCO-56 | Ticket 49's verified behaviour of 2.4.5; the E8b probe records, each citing the probe that verified its setting | T-TOK-DIAG, T-OCO-15 |
+| OCO-57 | The CFG-MVE plan and manifest, feasibility only, with CFG-E0's profile hash unchanged | T-OCO-16 |
 | DET-H-31 | N02 reported apart in the E7h GATE | T-DET-10 |
 | JQS-12 | The before-and-after verdict table for every task's evaluator | T-JQS-7 |
-| TOK-GOV-10 | A recorded deferral per deferred experiment, if the owner approves OD-1 | T-OCO-5, T-OCO-6, T-OCO-7, T-DET-9 |
+| JQS-13 | Each applicable gate passes at base and at reference and fails on its seeded failing fixture; a workspace with replaced check scripts still fails | T-JQS-8 |
+| TOK-GOV-10 | A recorded deferral per deferred experiment (approved, OD-1): DEFERRED, not REJECTED | T-OCO-5, T-OCO-6, T-OCO-7, T-DET-9 |
+| TOK-GOV-11 | Feasibility runs recorded apart from treatment runs; no `SEL-k` manifest and no CFG-E0 file changed by one | T-OCO-14, T-OCO-15, T-OCO-16 |
 
 ## 7. Requirement → ticket index
 
@@ -235,11 +249,11 @@ Family-level summary (the per-ID report is `ticket-graph.md` §7):
 | RES-I-01…30, RES-J-01…30, RES-ACC-01…02 | T-RES-1…4 |
 | JQS-01…11, JQS-ACC-01…04 | T-JQS-1…6, T-TOK-DRY |
 | INF-10…70 | AI 11…19 |
-| Revision 1 IDs (§6b) | T-TOK-DIAG, T-MET-8…10, T-JQS-7, T-OCO-13, T-OCO-14 |
+| Revision 1 IDs (§6b) | T-TOK-DIAG, T-MET-8…10, T-JQS-7, T-JQS-8, T-OCO-13…16 |
 
 ## 8. Consistency check
 
-Revision 1 (2026-12-13): 239 defined, 0 missing, 0 undefined, with the 15 PROPOSED IDs of §6b.
+Revision 1 (2026-12-13): 251 defined, 0 missing, 0 undefined, with the 27 revision-1 IDs of §6b: 15 from the ticket 19 review and 12 from the owner's review of it.
 
 `npm run trace-check` runs `agentkit trace-check` over the six specs and this file (T-TOK-EVD, 2026-12-12: 224 defined, 0 missing, 0 undefined; INF IDs are defined in the inference repository and not checked here). It replaced the one-off script the readiness review used, which:
 

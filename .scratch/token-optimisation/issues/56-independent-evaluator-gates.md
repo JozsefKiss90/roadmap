@@ -1,0 +1,81 @@
+# 56: Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure
+
+Ticket: T-JQS-8
+Type: implementation
+Status: ready-for-agent
+Blocked by: 53
+Wave: W2c (corrective increment)
+Owning repo: roadmap
+Spec: spec-jarvis-suite.md JQS-13; spec-methodology.md MET-PRO-16, §6.6 (G-H3, G-H4, G-H5, G-H11)
+Requirements: JQS-13, MET-PRO-16, MET-PRO-09, JQS-05, JQS-ACC-01, MET-TSK-03
+Authorisation: authorised by the owner's review of 2026-12-13, CPU only (`sequence-revision-1.md` §9). No model run, no GPU use
+Graph: [ticket-graph.md](../ticket-graph.md)
+
+> Corrective increment: the dry run reported G-H3, G-H4 and G-H5 as UNAVAILABLE on every run, because the evaluator had no check for them. The owner's review makes an applicable but unavailable hard gate a blocker of E0-S.
+
+## Objective
+
+Give the independent, post-run evaluator its own asset-contract, geometry-fingerprint and existing-prototype regression checks, fix each gate's applicability per task before any run, and qualify the checks on known passing and failing fixtures. No task acceptance requirement changes.
+
+## Deliverables
+
+- **Held-out gate checks** on the fixtures branch (`fixtures/gates/`): G-H3 asset contract; G-H4 geometry fingerprint against base-pinned data, with the task's declared targets excluded; G-H5 regression of the existing prototype over the areas the task does not touch. Each prints one line per finding and a verdict line, and exits 0 only on a pass (fail closed).
+- **Independence.** The checks run code and data pinned at the task's base, held on the fixtures branch and bound read-only. They never run the workspace's own check scripts, which the agent may have edited. They are not Profile G's agent-facing verification (DET-G, tickets 27 and 28) and share no state with it. They run unchanged for CFG-E0 and for every treatment arm.
+- **Applicability (MET-PRO-16).** Task schema, add-only: `gates` maps each of G-H3, G-H4, G-H5 and G-H11 to `applicable` or `not_applicable` with a justification. `build.mjs` writes it for every task. `agentkit eval` reads it: an applicable gate with no check configured is UNAVAILABLE; a `not_applicable` gate is reported as NOT_APPLICABLE with the task's justification; nothing else can produce NOT_APPLICABLE.
+- **Runner wiring.** The measured runner config names the gate checks, so `agentkit eval` runs them after every run without a hand-typed `--check`. A preflight item refuses to start an experiment when an applicable hard gate of one of its tasks has no check.
+- **Qualification on fixtures.** For each of H01, H08, N02 and N07: every applicable gate passes at the base and at the reference (or the accepted fixture implementation), and fails on a seeded failing fixture made for that gate (a broken asset contract, a fingerprint change outside the targets, a regression in an untouched area). The remaining 17 tasks get the same before E0 (ticket 20).
+- **Human visual review (G-H11, JQS-05).** For each screening task that needs it (H01): the review-packet command, exercised at the reference, and the written procedure by which the owner records the verdict. Agents never set approval.
+- A before-and-after table: the acceptance verdict of every task at base and at reference is unchanged by this ticket.
+
+## Dependencies and blocking conditions
+
+- 53 T-JQS-7 Evaluator log completeness (`53-evaluator-log-completeness.md`): both change the fixtures branch and the fixture references, so they are pinned once, together.
+
+## Allowed mutation scope
+
+- The local-only branch `token-optimisation/fixtures` (never pushed): `fixtures/gates/**`
+- `TO/jarvis/tasks/build.mjs`, `TO/jarvis/tasks/*.json` (`gates`, `evaluator.fixture_refs`), `TO/jarvis/tasks/README.md`
+- `agentkit/src/eval/**`, `agentkit/src/run/**` (config wiring), `agentkit/src/analyse/**` (NOT_APPLICABLE in the gate table), `agentkit/schema/**`, `agentkit/test/**`
+- No file under `TO/profiles/E0/home/`: the profile hash, and with it CFG-E0, stays as it is.
+- Commits on a roadmap feature branch (never `main`, never pushed). No `graphify-out/` in any commit.
+
+## Non-goals
+
+- Any acceptance criterion, assertion, threshold, envelope or task prompt.
+- Profile G's orchestrator or check catalogue (tickets 27 and 28).
+- Setting any approval, or deciding a visual review.
+- Marking a gate NOT_APPLICABLE after a run to avoid a failure.
+
+## Acceptance tests
+
+- Every screening task has, for each of G-H3, G-H4, G-H5 and G-H11, either a verdict at base and at reference or a NOT_APPLICABLE fixed in its task file with a justification.
+- Each applicable gate fails on its seeded failing fixture and passes on the reference.
+- A workspace whose own check scripts were replaced by ones that always pass still fails the gate on the seeded defect.
+- An experiment whose task has an applicable gate with no check is refused by the preflight item.
+- The acceptance verdict of every task is unchanged at base and at reference (JQS-ACC-01).
+- Every task file validates, and `npm run agentkit:test` passes.
+
+## Benchmark requirements
+
+None (validity runs only, with no model).
+
+## Resource constraints
+
+CPU only. The llama services are neither used nor restarted and the GPU is not touched. No network beyond loopback. RAM within the AI admission policy (≥ 25 GiB free). No package installs: a new dependency needs TOK-SEC-05 admission and owner approval first. Browser checks run one at a time.
+
+## Evidence destination
+
+The qualification table in this ticket's `## Comments`; a validity record under `TO/runs/jqs-validity-<date>/`. The task files carry the gate declarations and the new fixture hashes.
+
+## Rollback
+
+`git revert` on the feature branch and on the fixtures branch. The task files return to their previous fixture references.
+
+## Definition of done
+
+- JQS-13 and MET-PRO-16 hold for H01, H08, N02 and N07.
+- The other 17 tasks are listed with their state, as a condition of ticket 20.
+
+## Upstream reuse implications
+
+The applicability field, the UNAVAILABLE and NOT_APPLICABLE rules and the preflight item are generic and leave with agentkit. The Jarvis checks stay in roadmap.

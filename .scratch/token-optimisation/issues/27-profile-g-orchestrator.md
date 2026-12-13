@@ -71,3 +71,5 @@ Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only af
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): Profile G is promoted. Implementation (this ticket and 28) can start with the corrective increment, on the CPU. E7 runs ahead of E4, E4c and E5 if the owner approves TOK-GOV-10. Evidence: three of the four dry runs ran no check at all, and N07's one `tsc` call took 70 s.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): Profile G is the agent-facing verification orchestration. The independent post-run evaluator's G-H3, G-H4 and G-H5 checks are a separate thing, built by ticket 56 (JQS-13): they share no code path or state with the orchestrator and run for every arm, CFG-E0 included.

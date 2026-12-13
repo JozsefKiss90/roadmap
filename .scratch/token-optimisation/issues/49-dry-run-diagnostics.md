@@ -2,14 +2,14 @@
 
 Ticket: T-TOK-DIAG
 Type: analysis
-Status: needs-triage
+Status: ready-for-agent
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
 Spec: sequence-revision-1.md §4; dry-run-diagnostics.md
-Requirements: MET-PRO-11, MET-RUN-08, JQS-ACC-02, TOK-EVD-03
+Requirements: MET-PRO-11, MET-RUN-08, JQS-ACC-02, TOK-EVD-03, TOK-SEC-04, OCO-56, MET-PRO-16
 Experiments: PF (dry run), read only
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Authorisation: authorised by the owner's review of 2026-12-13, CPU only (`sequence-revision-1.md` §9). No model run, no GPU use
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 > Corrective increment: completes the first-pass diagnostics from the dry run's existing raw evidence. No new run.
@@ -20,20 +20,23 @@ Finish the diagnosis of the dry run, so that E0-S and the E8r and E8o arms rest 
 
 ## Deliverables
 
-- **Reasoning function.** A rubric with six classes, committed before the first pass: necessary planning, productive diagnosis, repeated reasoning, redundant exploration, unsuccessful repair, unclassifiable. Every assistant request of the four runs with more than 200 reasoning tokens is classified. The report gives tokens and decode seconds per class and per run.
-- A second, independent pass over a 20% sample, with the agreement between the two passes reported.
+- **Reasoning function.** A rubric with six classes, committed before the first pass: necessary planning, productive diagnosis, repeated reasoning, redundant exploration, unsuccessful repair, unclassifiable. Requests with more than 200 reasoning tokens are assessed. Reasoning in requests at or under that threshold is its own row, "below the assessment threshold", and is not classified. The rows, with the unclassifiable row and the below-threshold row, sum to M07 for each run.
+- The report gives, per run and in total: reasoning tokens by class; decode time by class; unclassifiable reasoning; reasoning below the assessment threshold.
+- **Independent review.** A second pass over a sample, by a reviewer who does not see the first pass. The report states: the sampling procedure (a seeded draw, stratified by run and by reasoning-token tercile, with the seed and the request indices recorded); the agreement between the two passes (raw and Cohen's kappa); the token-weighted agreement; and how each disagreement was resolved.
+- **Who reads the text.** Raw reasoning, prompts and session content stay on the machine. A cloud-based assessment of raw session content needs separate, explicit authorisation from the owner (TOK-SEC-04). Without it, the first pass is a deterministic local classifier that reads the text on the machine and emits counts only, and the second pass is the owner's, or a local reviewer's, with the review kit this ticket provides.
+- Reasoning is not classified as wasteful merely because the task failed: the rubric judges each request's function, not the run's outcome.
 - **Missing attribution.** The 67,662 summary tokens have no stored reasoning. The report states that share as unclassifiable and does not estimate it.
-- **Compaction behaviour confirmed on the stub endpoint** (`TO/profiles/E0/probes/stub_openai.py`, CPU only): when the summary is requested; when it is applied; what the database records in each case; and whether a queued request times out at 300 s and is retried.
+- **Compaction on OpenCode 2.4.5, verified on the pinned version** (the stub endpoint, `TO/profiles/E0/probes/stub_openai.py`, CPU only; current-version documentation is not proof): which settings 2.4.5 accepts; when a summary is requested, completed, applied and never applied; what the database records in each case; staleness at application; what is retained and discarded; repeated exploration after a compaction; queueing and retries. The 300 s retry stays a hypothesis until it is reproduced. A feasibility verdict for each of E8b.1–E8b.5 (OCO-56).
 - **Context growth.** The first-pass attribution checked (tool output, kept reasoning, other output), with repeat reads split into before and after an applied compaction.
-- **A validity verdict for each of H01, H08, N02 and N07:** valid, or invalid with the defect named. Evidence: the evaluator at base and at reference (JQS-ACC-01); the size of the reference change against the envelope; and whether an allow-list rejection blocked a verification the task needs.
+- **Rejected operations (OD-4).** Each allow-list rejection classified as one of: unnecessary; contradictory repository or task instructions; required for a legitimate verification; agent misunderstanding; invalid benchmark environment. Where contradictory instructions invalidate a fixture, a proposed explicit, versioned correction that applies to every comparison arm alike. No security boundary is weakened, and CFG-E0 is unchanged.
+- **A validity verdict for each of H01, H08, N02 and N07:** valid, or invalid with the defect named. Evidence: the evaluator at base and at reference (JQS-ACC-01); the size of the reference change against the envelope; and the classification of the rejections.
 - Candidate values for E8r and E8o (ticket 55), with the evidence for each.
-- `dry-run-diagnostics.md` in its final form, and answers with evidence to OD-3 and OD-4 of `sequence-revision-1.md`.
+- `dry-run-diagnostics.md` in its final form.
 
 ## Dependencies and blocking conditions
 
 - 19 T-TOK-DRY Screening-suite dry run with a passing PF (W2 exit gate) (`19-screening-dry-run.md`)
-- Blocking condition: the owner chooses who reads the reasoning text for the classification. It is raw session text and stays local unless the owner says otherwise.
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
+- The owner decided (2026-12-13): raw session content stays local; a cloud-based assessment needs separate explicit authorisation. The independent second pass therefore waits for the owner or a local reviewer.
 
 ## Allowed mutation scope
 
@@ -51,7 +54,10 @@ Finish the diagnosis of the dry run, so that E0-S and the E8r and E8o arms rest 
 ## Acceptance tests
 
 - The script reproduces every number in the report.
-- The class totals equal M07 for each run.
+- For each run, the class rows, the unclassifiable row and the below-threshold row sum to M07.
+- The sampling procedure is reproducible from its seed.
+- Every statement about OpenCode 2.4.5 names the probe that showed it, or is marked not verified.
+- Every rejected operation has a class.
 - No prompt, reasoning or tool text is in any committed file (`npm run evidence:scan` and a manual check of `diagnostics/`).
 - Each of the four tasks has a verdict.
 
@@ -76,7 +82,12 @@ CPU only. The llama services are neither used nor restarted and the GPU is not t
 - The report is final and reproducible.
 - The four verdicts are recorded. The tasks stay in JQS-S unless a verdict is invalid.
 - OD-3 and OD-4 have evidence-based answers for the owner.
+- The independent second pass is done, or is recorded as waiting for the owner's reviewer, with the review kit ready.
 
 ## Upstream reuse implications
 
 The rubric is generic and can move to agentkit with the methodology.
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §2 asks: reasoning below the assessment threshold has its own row, so the rows sum to M07; the report gives tokens and decode time by class, the sampling procedure, the agreement and the token-weighted agreement, and how disagreements were resolved. Raw session content stays local, and a cloud-based assessment needs separate explicit authorisation. OD-3 and OD-4 add the 2.4.5 compaction verification and the classification of the rejected operations.

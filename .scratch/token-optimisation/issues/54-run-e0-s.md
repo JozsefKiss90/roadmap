@@ -3,31 +3,31 @@
 Ticket: T-OCO-13
 Type: qualification
 Status: needs-triage
-Blocked by: 49, 50, 51, 52, 53
-Also blocked by: AI ticket 19 (or the stand-in lock recorded as a deviation)
+Blocked by: 49, 50, 51, 52, 53, 56
+Also blocked by: AI ticket 19 (the permanent GPU lock, qualified)
 Wave: W2c (corrective increment, exit gate)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-16, OCO-10; sequence-revision-1.md §5, §7, §8
-Requirements: OCO-16, OCO-10, MET-PRO-12, MET-PRO-14, MET-PRO-15, MET-STA-01, JQS-ACC-02
+Requirements: OCO-16, OCO-17, OCO-10, MET-PRO-12, MET-PRO-14, MET-PRO-15, MET-PRO-16, MET-PRO-17, MET-PRO-18, MET-RUN-10, MET-RUN-11, MET-STA-01, JQS-13, JQS-ACC-02
 Experiments: E0-S
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Authorisation: not authorised. The four tasks, CFG-E0 and at most three repetitions are approved (owner review, 2026-12-13); the execution window is authorised by the owner only after the corrective increment's review gate
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 > Does not run until the corrective increment has passed review (`sequence-revision-1.md` §4).
 
 ## Objective
 
-Establish the baseline on the four screening tasks with the corrected instrument: acceptance, cost, variance and the time decomposition for CFG-E0, 3 runs per task. It decides how E0 is trimmed.
+Establish the baseline on the four screening tasks with the corrected instrument: acceptance, cost, variance and the time decomposition for CFG-E0, at most 3 runs per task. It informs how E0 is trimmed (OCO-17).
 
 ## Deliverables
 
-- `TO/experiments/E0-S.json`: no control (MET-PRO-15); task set H01, H08, N02, N07; 3 repetitions; cache mode `session_switch`, as in the dry run; cap 39,600 s; window 14,400 s; stopping rules SR-1 to SR-4, SR-6 and SR-7.
+- `TO/experiments/E0-S.json`: no control (MET-PRO-15); task set H01, H08, N02, N07; at most 3 repetitions; cache mode `session_switch`, as in the dry run; M04 cap 39,600 s; window limit 14,400 s, all-inclusive; stopping rules SR-1 to SR-4, SR-6 and SR-7; gate applicability per task (MET-PRO-16).
 - A fresh PF in the same boot, the runner canary and the four task canaries.
-- 12 runs in three windows, one repetition each. The task order rotates between repetitions, so drift does not fall on the same task.
+- At most 12 runs: the maximum planned scope, not an obligation to finish every repetition despite clear failure. The first repetition runs, then the revised floor rule (SR-4) and the safety rules apply before repetition 2. The task order rotates between repetitions, so drift does not fall on the same task.
 - The E0-S `GATE.md` (BASELINE, NOT A DECISION) and `results.json`: per task, acceptance counts, M04, M06, M07, M28, summaries written and applied, peak context and M17 by class.
 - A floor verdict per task from three runs (preliminary JQS-ACC-02).
 - Decode and prefill rates per depth bucket, as a preliminary reference.
-- A revised E0 forecast and a K-4 trim recommendation for the owner (OD-5).
+- A revised E0 forecast and a trim recommendation for the owner (OD-5, OCO-17). After a severe floor, a recommendation on the CFG-MVE path (ticket 58) and no automatic E0.
 
 ## Dependencies and blocking conditions
 
@@ -36,10 +36,18 @@ Establish the baseline on the four screening tasks with the corrected instrument
 - 51 T-MET-9 Run-record corrections: time decomposition, provenance, tool-failure classes (`51-run-record-corrections.md`)
 - 52 T-MET-10 Baseline analysis, budgets and stopping rules (`52-baseline-analysis-budgets-and-stop-rules.md`)
 - 53 T-JQS-7 Evaluator log completeness (`53-evaluator-log-completeness.md`)
-- Blocking condition: the corrective increment has passed its review gate.
-- Blocking condition: A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).
-- Blocking condition: GPU-exclusive window through AI ticket 19's lock (INF-38). If that ticket is not done, the stand-in lock is used and recorded as a deviation in the GATE.
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
+- 56 T-JQS-8 Independent evaluator gate coverage (`56-independent-evaluator-gates.md`)
+
+E0-S stays blocked until every one of these holds (owner review, 2026-12-13):
+
+- Tickets 49–53 and 56 have passed the corrective increment's review gate.
+- Exact configuration provenance is implemented (MET-RUN-11).
+- Reconciliation and request coverage are adequately reported (MET-RUN-08, MET-RUN-10).
+- Every applicable hard evaluator gate is operational (JQS-13, MET-PRO-16). An applicable gate that is unavailable blocks the run.
+- The permanent GPU lock of AI ticket 19 is qualified (INF-38). A stand-in lock is not used.
+- A fresh security and isolation preflight passes in the same boot as the runs (MET-PRO-10, TOK-SEC-13).
+- Resource exclusivity is established: no browser, no other GPU or CPU-heavy job (MET-PRO-06).
+- The owner authorises the execution window.
 
 ## Allowed mutation scope
 
@@ -58,11 +66,12 @@ Establish the baseline on the four screening tasks with the corrected instrument
 - Every record validates and rebuilds byte-identical from raw.
 - The unexplained reconciliation residual is within 2% on every run (MET-RUN-08).
 - No canary or contamination failure.
-- The GATE lists machine time against the cap, every stop with its rule, and every run not executed.
+- The GATE lists agent execution time, GPU reservation time, window time and operator time apart, each against its limit, with every stop and its rule and every run not executed.
+- Every run record carries its configuration hashes (MET-RUN-11) and a verdict or a fixed NOT_APPLICABLE for G-H3, G-H4 and G-H5.
 
 ## Benchmark requirements
 
-12 runs: JQS-S × 3 repetitions. Worst case 35,100 s (9.75 h), the sum of the timeouts. Cap 39,600 s (11 h) of agent wall clock. No browser is open during a window (MET-PRO-06), which the dry run did not hold.
+At most 12 runs: JQS-S × 3 repetitions. Worst case 35,100 s (9.75 h) of agent execution time, the sum of the timeouts. M04 cap 39,600 s (11 h). Window limit 14,400 s (4 h), which includes setup, preflight, canaries, execution, evaluation, capture and cleanup. No browser is open during a window (MET-PRO-06), which the dry run did not hold.
 
 ## Resource constraints
 
@@ -84,3 +93,7 @@ Records only; nothing to roll back.
 ## Upstream reuse implications
 
 None.
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): the four screening tasks, CFG-E0 and at most three repetitions are approved. The 12 runs are the maximum planned scope. The first repetition runs, then the revised floor and safety rules apply. E0-S stays blocked on the eight conditions listed above and is not launched during the corrective increment. OD-6: the permanent GPU lock of AI ticket 19 is required; another stand-in deviation is not used.

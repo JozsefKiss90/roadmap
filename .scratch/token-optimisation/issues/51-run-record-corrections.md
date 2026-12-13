@@ -2,13 +2,13 @@
 
 Ticket: T-MET-9
 Type: implementation
-Status: needs-triage
+Status: ready-for-agent
 Blocked by: 50
 Wave: W2c (corrective increment)
 Owning repo: roadmap
 Spec: spec-methodology.md §6.4 (M28, M29), MET-RUN-09; dry-run-diagnostics.md §1, §6
-Requirements: MET-RUN-03, MET-RUN-09, MET-PRO-11, MET-NFR-02
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Requirements: MET-RUN-03, MET-RUN-09, MET-RUN-11, MET-RUN-12, MET-PRO-18, MET-PRO-11, MET-NFR-02
+Authorisation: authorised by the owner's review of 2026-12-13, CPU only (`sequence-revision-1.md` §9). No model run, no GPU use
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 > Corrective increment: the measurements and pins the dry-run review found missing from `run.json`.
@@ -22,10 +22,12 @@ Put into the run record what the dry-run review had to rebuild by hand or could 
 - **M28, time decomposition:** prompt evaluation, decode, summaries applied and not applied, model-request overhead, tool execution, cancellation and cleanup, and unattributed time, as a partition of M04 with overlaps counted once. Verification by the evaluator is reported beside it, outside M04.
 - **Evaluator duration.** `agentkit eval` records its start, its end and the duration of each acceptance command.
 - **M29, prefix stability:** cache breaks, their count and the tokens evaluated again; the collapse at an applied compaction reported apart.
-- **Provenance (MET-RUN-09).** Each pinned commit carries `dirty` and, when dirty, the sha256 of the diff. The runner refuses a measured run when the dirty paths include the ledger command, the serving profile or agentkit. A dirty path elsewhere is recorded and allowed.
+- **Provenance (MET-RUN-09).** Each pinned commit carries `dirty`, and when dirty the sha256 of the diff and an inventory of the relevant untracked files (path and sha256). The runner refuses a measured run when the dirty paths include the ledger command, the serving profile or agentkit. A dirty path elsewhere is recorded and allowed.
+- **Execution-time configuration (MET-RUN-11).** The runner copies the exact bytes of its configuration into `raw/config/` before the agent starts, with the arm, the collector config and the isolation policy. The record carries the sha256 of each, the hash of the effective resolved configuration (every path resolved), and the hashes of the executable scripts and dependencies the run used: the hooks, the measuring code's tree and the lockfile. Every hash is bound to the run identifier.
 - **M17 by class:** permission rejected, execution error, malformed call, timeout.
-- **M15 and M18 from the transcript:** verification commands are recognised by patterns in the runner config. Each is `null` with its reason when the agent ran no verification command.
+- **M15 and M18 (MET-RUN-12).** A command-name pattern alone establishes neither. The record counts verification candidates (commands that match the runner config's patterns) as a diagnostic beside the metrics. M15 and M18 stay `null`, with the reason, unless the evidence shows a verification, its result and the edit that followed.
 - **M22, operator time:** a timer command in the runner (the MET-Q3 default) writes `raw/operator.jsonl`. M22 is the sum.
+- **GPU reservation time (MET-PRO-18):** the lock acquired to the lock released, from the lock's log, recorded beside M04.
 - **M07:** the record states the generated tokens that have no reasoning attribution (summaries).
 - Decode and prefill rates per depth bucket in the capture. M27 stays unavailable until E0 gives the reference rates.
 - Add-only schema fields, fixtures and README updates.
@@ -33,7 +35,6 @@ Put into the run record what the dry-run review had to rebuild by hand or could 
 ## Dependencies and blocking conditions
 
 - 50 T-MET-8 Request lifecycle, reconciliation classes and sampling per request (`50-request-lifecycle-and-reconciliation.md`)
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
 
 ## Allowed mutation scope
 
@@ -50,7 +51,9 @@ Put into the run record what the dry-run review had to rebuild by hand or could 
 
 - The rebuilt dry-run records give an M28 that agrees with `dry-run-diagnostics.md` §1 to within one second per row.
 - Their M17 shows 19 permission rejections and no other failure.
-- Their inference commit is marked dirty, as `capture.json` recorded.
+- Their inference commit is marked dirty, as `capture.json` recorded. Their configuration hashes are `null` with the reason: the dry run preserved no configuration bytes.
+- A run whose configuration file is edited after it started still records the bytes that ran, and a rebuild detects the difference.
+- A fixture with a verification pattern match and no established result reports the candidate count and a `null` M15 and M18.
 - A measured run with a dirty ledger command is refused, and one with an unrelated dirty path starts and records it.
 - Every record validates, and a rebuild from raw is byte-identical (MET-NFR-02).
 - `npm run agentkit:test` passes.
@@ -74,8 +77,12 @@ Code and tests in `agentkit/`. Rebuilt records are compared in a scratch directo
 ## Definition of done
 
 - M15, M17 (by class), M18, M22, M28 and M29 are in the run record, or are `null` with a justified reason.
-- MET-RUN-09 holds.
+- MET-RUN-09, MET-RUN-11 and MET-RUN-12 hold.
 
 ## Upstream reuse implications
 
 Generic: the metrics and the provenance rule leave with agentkit.
+
+## Comments
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §4 asks: the runner configuration's exact bytes, the effective configuration hashes bound to each run, script and dependency hashes, and the untracked-file inventory (MET-RUN-11); M15 and M18 are not inferred from command-name patterns alone (MET-RUN-12).

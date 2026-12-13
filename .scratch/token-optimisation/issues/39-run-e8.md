@@ -3,7 +3,7 @@
 Ticket: T-OCO-8
 Type: qualification
 Status: needs-triage
-Blocked by: 36, 55
+Blocked by: 36, 55, 57
 Also blocked by: AI ticket 16
 Wave: W5 (provisional)
 Owning repo: roadmap
@@ -74,3 +74,5 @@ KEEPs become adoption candidates (T-OCO-9) and, for generic components, extracti
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E8 keeps its identifier, its control (SEL-5) and OCO-50. The reasoning budget and the output budget are measured first, as E8r and E8o against CFG-E0 (ticket 55); E8 then tests the selected values with the loop controls. Evidence for the loop controls: N07 spent about three of its ten minutes on nine denied commit attempts after its fix. Whether a compaction-policy arm is added is the owner's decision OD-3.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-2 and OD-3: a successful E8r, E8o or E8b value feeds this experiment as the value to test and does not change SEL-1 or SEL-2. The compaction-policy subgroup E8b is ticket 57 (OCO-56). E8c stays as OCO-53 defines it; E8b.5 names only its feasibility probe.

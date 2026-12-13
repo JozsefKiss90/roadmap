@@ -2,13 +2,13 @@
 
 Ticket: T-JQS-7
 Type: implementation
-Status: needs-triage
+Status: ready-for-agent
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
 Spec: spec-jarvis-suite.md JQS-12; TO/jarvis/tasks/README.md (known issue)
 Requirements: JQS-12, JQS-ACC-01, MET-TSK-03
-Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Authorisation: authorised by the owner's review of 2026-12-13, CPU only (`sequence-revision-1.md` §9). No model run, no GPU use
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 > Corrective increment: N07's evaluator log was cut short in the dry run, so the failing check could not be read from its end.
@@ -30,7 +30,6 @@ Make every evaluator's log complete, without changing what any task requires.
 ## Dependencies and blocking conditions
 
 - 19 T-TOK-DRY Screening-suite dry run with a passing PF (W2 exit gate) (`19-screening-dry-run.md`)
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
 
 ## Allowed mutation scope
 
@@ -74,3 +73,5 @@ The before-and-after table in this ticket's `## Comments`. The task files carry 
 ## Upstream reuse implications
 
 None.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. The missing G-H3, G-H4 and G-H5 checks are not in this ticket's scope: they are ticket 56. Both tickets pin the fixture references once, together.

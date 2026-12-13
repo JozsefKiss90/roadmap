@@ -3,11 +3,11 @@
 Ticket: T-OCO-3
 Type: qualification
 Status: needs-triage
-Blocked by: 19, 54
+Blocked by: 19, 54, 56
 Wave: W3 (draft)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-10, OCO-ACC-01; spec-methodology.md §6.1
-Requirements: OCO-10, OCO-ACC-01, MET-PRO-12
+Requirements: OCO-10, OCO-17, OCO-ACC-01, MET-PRO-12, MET-PRO-16, JQS-13
 Experiments: E0
 Authorisation: implementation not authorised (2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
@@ -77,3 +77,5 @@ None.
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E0 follows E0-S (ticket 54) and its review. The K-4 trim is decided there (OD-5): untrimmed, one repetition of JQS-Q and N08 is up to 29.6 h and five are up to 148 h. The definition gains a machine-time budget and stopping rules (MET-PRO-14) and has no control arm (MET-PRO-15). CFG-E0 is unchanged.
+
+- 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-5: the trim of E0 is decided after the E0-S review, or after a stopping rule establishes a floor case. The original 100-run design (20 tasks × 5 repetitions) is not run (OCO-17). After a severe floor in E0-S, E0 does not follow automatically: the CFG-MVE path (ticket 58) comes first. The other 17 tasks need their independent gate checks before E0 (ticket 56, JQS-13).
