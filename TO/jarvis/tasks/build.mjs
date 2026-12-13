@@ -443,6 +443,51 @@ function fixtureRefs(taskId, uses = []) {
     .map((path) => ({ path, sha256: sha256(blob('roadmap', FIXTURES_REF, path)) }));
 }
 
+/**
+ * JQS-13 (T-JQS-8): the independent evaluator gates, held out under fixtures/gates/ and named by
+ * TO/jarvis/gate-checks.json. A Jarvis task uses the gate scripts; once its base-pinned data is recorded
+ * (fixtures/gates/data/<task>.json) it also uses that data and the pinned measuring code the data names,
+ * and, where the data plans a visual review, the review-packet scripts.
+ */
+const GATE_SCRIPTS = ['asset-contract.mjs', 'catalogue.mjs', 'geometry.mjs', 'lib.mjs', 'probe-assets.mjs', 'prototype.mjs', 'test-rows.mjs'];
+const REVIEW_SCRIPTS = ['review-capture.mjs', 'review-packet.mjs'];
+function gateRefs(taskId) {
+  const tree = filesAt('roadmap', FIXTURES_REF);
+  const paths = GATE_SCRIPTS.map((f) => `fixtures/gates/${f}`);
+  if (!paths.every((p) => tree.includes(p))) return [];
+  const data = `fixtures/gates/data/${taskId}.json`;
+  if (tree.includes(data)) {
+    const recorded = JSON.parse(blob('roadmap', FIXTURES_REF, data).toString('utf8'));
+    paths.push(data, `fixtures/gates/${recorded.pinned.archive}`);
+    if (recorded.review) paths.push(...REVIEW_SCRIPTS.map((f) => `fixtures/gates/${f}`));
+  }
+  return paths.sort().map((path) => ({ path, sha256: sha256(blob('roadmap', FIXTURES_REF, path)) }));
+}
+
+/**
+ * MET-PRO-16: which hard gates apply to a task, fixed here before any run. A gate is applicable unless
+ * its subject does not exist for the task; "not applicable" is never a way round a check or a failure.
+ *
+ *   G-H3, G-H4, G-H5   the Jarvis prototype's asset contract, asset geometry and check catalogue. Every
+ *                      task in this repository has them. A task in another repository has none of the three.
+ *   G-H11              the owner's visual acceptance: applicable exactly when the task needs human review.
+ */
+const NO_JARVIS = {
+  'G-H3': (repo) => `The task's repository (${repo}) holds no Jarvis asset: there is no asset contract to regress.`,
+  'G-H4': (repo) => `The task's repository (${repo}) holds no Jarvis asset: there is no asset geometry and no fingerprint to compare.`,
+  'G-H5': (repo) => `The task's repository (${repo}) holds no Jarvis prototype: there is no prototype check catalogue to regress. The target's own tests are judged by the task's acceptance criteria.`,
+};
+function gates(repo, review) {
+  const jarvis = repo === 'roadmap';
+  const checked = Object.fromEntries(Object.entries(NO_JARVIS).map(([gate, why]) => [gate, jarvis ? { applicable: true } : { applicable: false, justification: why(repo) }]));
+  return {
+    ...checked,
+    'G-H11': review.required
+      ? { applicable: true }
+      : { applicable: false, justification: 'The task changes nothing the owner has to judge by eye: it needs no human visual review (human_review.required is false).' },
+  };
+}
+
 /** The same glob rules as agentkit's evaluator (agentkit/src/eval/glob.ts). */
 function globToRegExp(glob) {
   let out = '';
@@ -527,7 +572,7 @@ function build(def, category) {
   // A task that changes the look may re-take its captures (the references did): captures are evidence, not scope creep.
   const scope = repo === 'roadmap' && def.review.required ? [...def.scope, `${P}/captures/**`] : def.scope;
   return {
-    schema_version: 2,
+    schema_version: 3,
     task_id: def.task_id,
     category,
     task_class: def.task_class,
@@ -543,8 +588,9 @@ function build(def, category) {
       : def.initial,
     expected_artifacts: def.expected ?? [],
     acceptance_criteria: typeof def.criteria[0] === 'string' ? def.criteria.map((text, i) => ({ id: `${def.task_id}-AC${i + 1}`, text })) : def.criteria,
-    evaluator: { commands: [fixture(def.task_id)], fixture_refs: fixtureRefs(def.task_id, def.fixtureUses) },
+    evaluator: { commands: [fixture(def.task_id)], fixture_refs: [...fixtureRefs(def.task_id, def.fixtureUses), ...(repo === 'roadmap' ? gateRefs(def.task_id) : [])].sort((a, b) => (a.path < b.path ? -1 : 1)) },
     human_review: def.review,
+    gates: gates(repo, def.review),
     complexity: def.complexity,
     expected_context: { files: def.context, approx_tokens: contextTokens(repo, base, def.context) },
     resource_envelope: { wall_clock_seconds: minutes * 60, tokens: TOKENS[def.complexity], ram_bytes: RAM_BYTES },

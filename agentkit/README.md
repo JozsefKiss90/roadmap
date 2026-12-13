@@ -20,7 +20,7 @@ Generic mechanisms for agent workflows: the experiment runner and run recorder, 
 | boundary lint | `src/boundary/` | incubation |
 | schema validator and add-only check | `src/schema/` | incubation |
 
-`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, arm, runner config, isolation policy, results, thresholds, preflight record and collect config. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
+`schema/` holds the versioned interface schemas (TOK-ARC-02): run record, task, experiment, arm, runner config, isolation policy, results, thresholds, preflight record, collect config and gate checks. `schema/README.md` describes them, the `validate` and `schema-check` commands, and the add-only evolution rule.
 
 ## Rules
 
@@ -36,11 +36,13 @@ One run is one attempt at one task under one arm (MET-PRO-01). `agentkit run` ma
 agentkit run task --config <runner.json> --task <task.json> --arm <arm.json> [--run-id <id>] [--cache-mode cold|warm|session_switch] [--unmeasured] ...
 agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir>
 agentkit run canary --config <runner.json> [--keep]
-agentkit eval --task <task.json> --run <run-dir> (--policy <policy.json> | --unsandboxed) [--fixtures-repo <repo> --fixtures-ref <ref>] [--check <name>=<command>]... [--review-packet <command>]
+agentkit eval --task <task.json> --run <run-dir> (--policy <policy.json> | --unsandboxed) [--fixtures-repo <repo> --fixtures-ref <ref>] [--gate-checks <file.json>] [--check <name>=<command>]... [--review-packet <command>]
 agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [--fixtures-repo <repo> --fixtures-ref <ref>]
 ```
 
 Everything machine-specific is the consumer's data: the runner config (`schema/runner-config.schema.json`) names the isolation policy, the task repositories, the run folder, the GPU-lock, health-check and cache-reset commands, the index builders, the fixture markers and the forbidden profile terms. An arm manifest (`schema/arm.schema.json`) names the agent command, its profile directory and its pinned sampling values; an experiment's `control_manifest` and `treatment_manifest` are arm manifests.
+
+The checks only a consumer can write (its asset contract, geometry and regression checks, and its review packet) are named once in a gate checks file (`schema/gate-checks.schema.json`) and given to `agentkit eval --gate-checks`. Each task declares which of those gates apply (`gates`, task schema version 3; MET-PRO-16): an applicable gate with no check ends a run `unavailable`, and only the task can make a gate `not_applicable`.
 
 Exit status of `run task`: 0 the agent exited cleanly (evaluate next), 1 the run ended any other way (its status is in `raw/runner.json`), 2 unusable input, 3 refused before anything started (GPU lock held, RAM short, no covering PF record). `run canary` prints one `PASS|FAIL canary <probe>: <detail>` line per probe and `canary: PASS|FAIL`; exit 0 only if every probe passes.
 

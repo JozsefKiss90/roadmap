@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "task_id": "N02",
+  "category": "N",
+  "task_class": "ui-component",
+  "source": "ticket 14",
+  "repo": "example-app",
+  "base_commit": "cccccccccccccccccccccccccccccccccccccccc",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5",
+      "npm": "10"
+    },
+    "lockfile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "browsers": [
+      "chromium"
+    ]
+  },
+  "allowed_mutation_scope": [
+    "src/panel/**"
+  ],
+  "protected_files": {
+    "globs": [
+      "test/**",
+      "package-lock.json"
+    ],
+    "sha256": {
+      "package-lock.json": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  },
+  "initial_state": "The panel renders without its legend.",
+  "expected_artifacts": [
+    "src/panel/legend.ts"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "text": "The legend lists every series."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "npm test"
+    ],
+    "fixture_refs": [
+      {
+        "path": "fixtures/H01/legend.test.ts",
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      }
+    ]
+  },
+  "human_review": {
+    "required": false
+  },
+  "complexity": "M",
+  "expected_context": {
+    "files": [
+      "src/panel/index.ts"
+    ],
+    "approx_tokens": 12000
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 1800,
+    "tokens": 200000,
+    "ram_bytes": 8000000000
+  },
+  "timeout": 1800,
+  "failure_conditions": [
+    "a protected file changes"
+  ],
+  "prompt": "Add a legend to the panel that lists every series.",
+  "requirement_ids": [
+    "MET-TSK-01"
+  ],
+  "gates": {
+    "G-H3": {
+      "applicable": true
+    },
+    "G-H4": {
+      "applicable": false
+    },
+    "G-H5": {
+      "applicable": true
+    },
+    "G-H11": {
+      "applicable": false,
+      "justification": "Nothing the task changes is looked at: human_review.required is false."
+    }
+  }
+}

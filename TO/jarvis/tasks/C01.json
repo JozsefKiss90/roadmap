@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "task_id": "C01",
   "category": "C",
   "task_class": "Cross-project: CLI change with tests (TypeScript, non-3D)",
@@ -88,12 +88,30 @@
       },
       {
         "path": "fixtures/lib/harness.mjs",
-        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+        "sha256": "6efc336c79c9f473403efaffe0bde5f569f2a9e768abf6f90d7404df49a45e8f"
       }
     ]
   },
   "human_review": {
     "required": false
+  },
+  "gates": {
+    "G-H3": {
+      "applicable": false,
+      "justification": "The task's repository (agentic-os) holds no Jarvis asset: there is no asset contract to regress."
+    },
+    "G-H4": {
+      "applicable": false,
+      "justification": "The task's repository (agentic-os) holds no Jarvis asset: there is no asset geometry and no fingerprint to compare."
+    },
+    "G-H5": {
+      "applicable": false,
+      "justification": "The task's repository (agentic-os) holds no Jarvis prototype: there is no prototype check catalogue to regress. The target's own tests are judged by the task's acceptance criteria."
+    },
+    "G-H11": {
+      "applicable": false,
+      "justification": "The task changes nothing the owner has to judge by eye: it needs no human visual review (human_review.required is false)."
+    }
   },
   "complexity": "S",
   "expected_context": {

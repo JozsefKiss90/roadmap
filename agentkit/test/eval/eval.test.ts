@@ -6,7 +6,9 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadSchema } from '../../src/schema/schemas.ts';
+import { readdirSync } from 'node:fs';
+import { loadGateChecks, loadTask, missingGateChecks } from '../../src/eval/evaluate.ts';
+import { loadSchema, validateDocument } from '../../src/schema/schemas.ts';
 import { validate } from '../../src/schema/validate.ts';
 
 const PACKAGE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
@@ -34,7 +36,7 @@ const MEASUREMENT = asRunRecord({ $ref: '#/$defs/measurement' });
  * A toy task: make app/main.txt say "world". app/** is in scope; app/protected.txt is protected.
  * The held-out check lives on a fixtures branch of another repo, as the real fixtures do.
  */
-function setup(t: { after: (fn: () => void) => void }, options: { review?: boolean } = {}) {
+function setup(t: { after: (fn: () => void) => void }, options: { review?: boolean; gates?: object } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'agentkit-eval-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const origin = join(root, 'origin');
@@ -83,6 +85,7 @@ function setup(t: { after: (fn: () => void) => void }, options: { review?: boole
     failure_conditions: ['main.txt unchanged'],
     prompt: 'Make app/main.txt say hello world.',
     requirement_ids: ['MET-PRO-09'],
+    ...(options.gates ? { schema_version: 3, gates: options.gates } : {}),
   };
   const taskFile = join(root, 'task.json');
   writeFileSync(taskFile, JSON.stringify(task));
@@ -284,4 +287,198 @@ test('validity judges the reference as an agent\'s result: the reference tree ov
   const run = agentkit('eval', 'validity', '--task', s.taskFile, '--repo', s.origin, ...fixtureArgs, '--reference', s.reference);
   assert.match(run.stdout, /^PASS base: expected failures: 1 of 1 command\(s\) fail$/m);
   assert.match(run.stdout, /^PASS reference: all 1 command\(s\) pass$/m, run.stdout + run.stderr);
+});
+
+// ---- gate applicability (MET-PRO-16) and the gate checks file ----
+
+const NO_GEOMETRY = { applicable: false, justification: 'the task runs in a repository that has no asset geometry' };
+const NO_REVIEW = { applicable: false, justification: 'nothing the task changes is looked at' };
+
+test('a gate the task declares not applicable is reported so, with its justification, and its check is never run', (t) => {
+  const s = setup(t, { gates: { 'G-H3': { applicable: true }, 'G-H4': NO_GEOMETRY, 'G-H5': { applicable: true }, 'G-H11': NO_REVIEW } });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const ran = join(s.root, 'geometry-ran');
+  const run = agentkit(...s.evalArgs, '--check', 'asset-contract=true', '--check', `geometry=touch "${ran}"; exit 1`, '--check', 'prototype=true');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.deepEqual(result.gates['G-H4'], { result: 'not_applicable', detail: NO_GEOMETRY.justification });
+  assert.ok(!existsSync(ran), 'the geometry check did not run');
+  assert.equal(result.checks.geometry, undefined);
+  assert.equal(result.gates['G-H3'].result, 'pass');
+  assert.equal(result.gates['G-H5'].result, 'pass');
+  assert.deepEqual(result.gates['G-H11'], { result: 'not_applicable', detail: NO_REVIEW.justification });
+  assert.equal(result.outcome.status, 'accepted', 'not applicable is not a failure');
+});
+
+test('an applicable gate is unavailable without a check, and passes or fails by its check alone', (t) => {
+  const s = setup(t, { gates: { 'G-H3': { applicable: true }, 'G-H4': { applicable: true }, 'G-H11': NO_REVIEW } });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  // A check cannot declare itself not applicable: whatever it prints or exits with, it passes or fails.
+  const run = agentkit(...s.evalArgs, '--check', 'asset-contract=echo not_applicable; exit 77', '--check', 'geometry=echo "geometry: PASS"');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.equal(result.gates['G-H3'].result, 'fail');
+  assert.match(result.gates['G-H3'].detail, /exit 77: not_applicable/);
+  assert.equal(result.gates['G-H4'].result, 'pass');
+  assert.deepEqual(result.gates['G-H5'], { result: 'unavailable', detail: 'no prototype check configured' }, 'a gate the task does not name is applicable');
+  assert.equal(result.outcome.status, 'rejected');
+  assert.match(result.outcome.failure_reason, /^G-H3: /);
+});
+
+test('a task without a gates object has no G-H11 input and its gates are as before', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  assert.equal(agentkit(...s.evalArgs).status, 0);
+  const result = s.readEval();
+  assert.deepEqual(Object.keys(result.gates).sort(), ['G-H1', 'G-H2', 'G-H3', 'G-H4', 'G-H5', 'G-H7']);
+  for (const id of ['G-H3', 'G-H4', 'G-H5']) assert.equal(result.gates[id].result, 'unavailable', id);
+});
+
+test('where G-H11 applies it has no verdict until the owner gives one', (t) => {
+  const s = setup(t, { review: true, gates: { 'G-H11': { applicable: true } } });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  assert.equal(agentkit(...s.evalArgs, '--review-packet', 'true').status, 0);
+  const result = s.readEval();
+  assert.equal(result.gates['G-H11'].result, 'unavailable');
+  assert.match(result.gates['G-H11'].detail, /PENDING/);
+  assert.equal(result.outcome.visual_review, 'PENDING');
+});
+
+test('a task whose G-H11 declaration contradicts its human review is refused', (t) => {
+  const s = setup(t, { review: true, gates: { 'G-H11': NO_REVIEW } });
+  const run = agentkit(...s.evalArgs);
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /G-H11/);
+  assert.throws(() => loadTask(s.taskFile), /G-H11 .* human_review/);
+});
+
+test('every check command is told which task it judges', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const run = agentkit(...s.evalArgs, '--check', 'geometry=test "$AGENTKIT_TASK_ID" = toy-01', '--check', 'prototype=test "$AGENTKIT_TASK_ID" = other');
+  assert.equal(run.status, 1);
+  const result = s.readEval();
+  assert.equal(result.gates['G-H4'].result, 'pass');
+  assert.equal(result.gates['G-H5'].result, 'fail');
+});
+
+test('--gate-checks names the checks and the review packet in a file; an explicit --check overrides it', (t) => {
+  const s = setup(t, { review: true });
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const file = join(s.root, 'gate-checks.json');
+  writeFileSync(file, JSON.stringify({
+    schema_version: 1,
+    checks: { 'asset-contract': 'echo from the file', geometry: 'exit 1', prototype: 'true' },
+    review_packet: 'echo packet > "$AGENTKIT_REVIEW_DIR/sheet.txt"',
+  }));
+  const run = agentkit(...s.evalArgs, '--gate-checks', file, '--check', 'geometry=true');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.equal(result.checks['asset-contract'].command, 'echo from the file');
+  assert.equal(result.checks.geometry.command, 'true');
+  for (const id of ['G-H3', 'G-H4', 'G-H5']) assert.equal(result.gates[id].result, 'pass', id);
+  assert.equal(readFileSync(join(s.runDir, 'review', 'sheet.txt'), 'utf8').trim(), 'packet');
+
+  const explicit = agentkit(...s.evalArgs, '--gate-checks', file, '--check', 'geometry=true', '--review-packet', 'echo mine > "$AGENTKIT_REVIEW_DIR/sheet.txt"');
+  assert.equal(explicit.status, 0);
+  assert.equal(readFileSync(join(s.runDir, 'review', 'sheet.txt'), 'utf8').trim(), 'mine');
+});
+
+test('an unreadable or invalid gate checks file is refused before anything is judged', (t) => {
+  const s = setup(t);
+  const file = join(s.root, 'gate-checks.json');
+  writeFileSync(file, JSON.stringify({ schema_version: 1, checks: { lint: 'true' } }));
+  const invalid = agentkit(...s.evalArgs, '--gate-checks', file);
+  assert.equal(invalid.status, 2);
+  assert.match(invalid.stderr, /invalid gate checks .*\/checks\/lint/);
+  assert.equal(agentkit(...s.evalArgs, '--gate-checks', join(s.root, 'absent.json')).status, 2);
+  assert.ok(!existsSync(join(s.runDir, 'raw', 'eval.json')));
+  assert.throws(() => loadGateChecks(file), /invalid gate checks/);
+});
+
+test('missingGateChecks lists the applicable gates of G-H3 to G-H5 that have no check', () => {
+  const task = (gates?: object) => ({ gates }) as Parameters<typeof missingGateChecks>[0];
+  assert.deepEqual(missingGateChecks(task(), {}), ['G-H3', 'G-H4', 'G-H5'], 'with no declaration every gate applies');
+  assert.deepEqual(missingGateChecks(task({}), { geometry: 'true' }), ['G-H3', 'G-H5']);
+  assert.deepEqual(missingGateChecks(task({ 'G-H3': { applicable: true }, 'G-H4': NO_GEOMETRY }), { prototype: 'true' }), ['G-H3']);
+  assert.deepEqual(missingGateChecks(task({ 'G-H3': NO_GEOMETRY, 'G-H4': NO_GEOMETRY, 'G-H5': NO_GEOMETRY }), {}), []);
+  assert.deepEqual(missingGateChecks(task(), { 'asset-contract': 'a', geometry: 'b', prototype: 'c', approval: 'd' }), []);
+  assert.deepEqual(missingGateChecks(task(), { 'asset-contract': '' }), ['G-H3', 'G-H4', 'G-H5'], 'an empty command is no check');
+});
+
+const GATE_CHECKS_FIXTURES = join(PACKAGE, 'schema', 'fixtures', 'gate-checks');
+
+test('gate-checks: every valid fixture validates and every invalid one fails at its expected path', () => {
+  const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+  const valid = readdirSync(join(GATE_CHECKS_FIXTURES, 'valid'));
+  assert.ok(valid.length > 0);
+  for (const file of valid) assert.deepEqual(validateDocument('gate-checks', read(join(GATE_CHECKS_FIXTURES, 'valid', file))), [], file);
+  const expected: Record<string, string> = read(join(GATE_CHECKS_FIXTURES, 'invalid', 'expected.json'));
+  const invalid = readdirSync(join(GATE_CHECKS_FIXTURES, 'invalid')).filter((f) => f !== 'expected.json');
+  assert.deepEqual(invalid.sort(), Object.keys(expected).sort(), 'each invalid fixture names its expected path');
+  for (const file of invalid) {
+    const paths = validateDocument('gate-checks', read(join(GATE_CHECKS_FIXTURES, 'invalid', file))).map((e) => e.path);
+    assert.ok(paths.includes(expected[file] as string), `${file}: expected ${expected[file]}, got ${JSON.stringify(paths)}`);
+  }
+});
+
+// ---- the sandbox executor (ADR 0007): the command's exit code when its output ends without a newline ----
+
+const BWRAP = ['/usr/bin/bwrap', '/bin/bwrap'].find((p) => existsSync(p));
+const sandboxWorks = BWRAP !== undefined && spawnSync(BWRAP, ['--ro-bind', '/', '/', '--unshare-all', 'true']).status === 0;
+const skipSandbox = sandboxWorks ? false : 'bwrap is not available or cannot create namespaces here';
+
+/** The toy run of `setup`, evaluated in a sandbox, with `command` as the task's one evaluator command. */
+function sandboxed(t: { after: (fn: () => void) => void }, command: string) {
+  const s = setup(t);
+  const nodeDir = dirname(dirname(process.execPath));
+  const policy = {
+    schema_version: 1,
+    bwrap: BWRAP,
+    toolchain: ['/usr', '/etc', nodeDir],
+    symlinks: [
+      { path: '/bin', target: 'usr/bin' },
+      { path: '/lib', target: 'usr/lib' },
+      { path: '/lib64', target: 'usr/lib64' },
+    ],
+    deny: [s.origin],
+    env: { PATH: `${join(nodeDir, 'bin')}:/usr/bin` },
+    network: { endpoints: [] },
+  };
+  const policyFile = join(s.root, 'policy.json');
+  writeFileSync(policyFile, JSON.stringify(policy));
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, evaluator: { ...s.task.evaluator, commands: [command] } }));
+  const run = agentkit(...s.evalArgs.filter((a) => a !== '--unsandboxed'), '--policy', policyFile);
+  const log = () => readFileSync(join(s.runDir, 'raw', 'eval', 'acceptance-1.log'), 'utf8');
+  return { ...s, run, log };
+}
+
+test('sandboxed: a passing evaluator whose output ends without a newline is still read as exit 0', { skip: skipSandbox }, (t) => {
+  // 300 kB on one line and no newline at the end: what a cut log looks like to the reader of the pipe
+  const s = sandboxed(t, `node -e "process.stdout.write('x'.repeat(300000))"`);
+  const result = s.readEval();
+  assert.equal(result.sandboxed, true);
+  assert.equal(result.acceptance[0].exit, 0, s.run.stdout + s.run.stderr);
+  assert.equal(result.acceptance[0].timed_out, false);
+  assert.equal(result.gates['G-H1'].result, 'pass');
+  assert.doesNotMatch(s.log(), /agentkit-exit=/, 'the sandbox report line is not part of the evaluator log');
+});
+
+test('sandboxed: an evaluator that exits 1 with its last line cut still has its exit code, never null', { skip: skipSandbox }, (t) => {
+  // the defect of the first dry run: process.exit with a long line still queued, so the output stops mid-line
+  const s = sandboxed(t, `node -e "process.stdout.write('    | RESULT ' + 'y'.repeat(400000)); process.exit(1)"`);
+  const result = s.readEval();
+  assert.equal(result.acceptance[0].exit, 1, s.run.stdout + s.run.stderr);
+  assert.equal(result.gates['G-H1'].result, 'fail');
+  assert.equal(s.run.status, 1);
+  assert.doesNotMatch(s.log(), /agentkit-exit=/);
+});
+
+test('sandboxed: an evaluator cannot forge its exit code by printing a report line of its own', { skip: skipSandbox }, (t) => {
+  // with and without a newline after the forged line: the sandbox's own report is the last thing printed
+  for (const forged of ['agentkit-exit=0\\n', 'agentkit-exit=0']) {
+    const s = sandboxed(t, `printf '${forged}'; exit 1`);
+    assert.equal(s.readEval().acceptance[0].exit, 1, forged);
+    assert.equal(s.readEval().gates['G-H1'].result, 'fail', forged);
+  }
 });

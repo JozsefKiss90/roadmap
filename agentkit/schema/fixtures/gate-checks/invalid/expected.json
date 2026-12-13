@@ -1,0 +1,7 @@
+{
+  "unknown-check.json": "/checks/lint",
+  "empty-command.json": "/checks/geometry",
+  "no-checks.json": "/checks",
+  "unknown-schema-version.json": "/schema_version",
+  "command-list.json": "/checks/prototype"
+}

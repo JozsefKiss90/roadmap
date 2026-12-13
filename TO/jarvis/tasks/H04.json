@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "task_id": "H04",
   "category": "H",
   "task_class": "New standalone asset generation (historical)",
@@ -105,14 +105,56 @@
         "sha256": "d2b20d48c0ec39744cbef1e5f56c647b24f32779bdabf1f0c3b14c863f42350c"
       },
       {
+        "path": "fixtures/gates/asset-contract.mjs",
+        "sha256": "7bc0d3f93ca78b048a59526bb12af512aad6fb80719cbeb131c7801dca48d9b6"
+      },
+      {
+        "path": "fixtures/gates/catalogue.mjs",
+        "sha256": "73b47217dcb7440b04f1a60b18b325525a0fcb5a27961577168e02b9c1a479ee"
+      },
+      {
+        "path": "fixtures/gates/geometry.mjs",
+        "sha256": "43ceee81bf584801cfd027375176837085ff89aec8b1a2f1a76e1538c4867b52"
+      },
+      {
+        "path": "fixtures/gates/lib.mjs",
+        "sha256": "a2295e17ba4fe7660a570c2f8ab75eb12fb916d1ecb1aa3ff21d7f6414b73560"
+      },
+      {
+        "path": "fixtures/gates/probe-assets.mjs",
+        "sha256": "a53270065feb8f90c12e34eeaee2e8fec77865840b876f1825dab92219e8d97c"
+      },
+      {
+        "path": "fixtures/gates/prototype.mjs",
+        "sha256": "df85291862e55a0bc8d5daca5400f1d2307f96367d4eeca19a158edc64be0dba"
+      },
+      {
+        "path": "fixtures/gates/test-rows.mjs",
+        "sha256": "8b57fc14c40e3ddb5cd7ebbc39ca15f846ad5018ce4b828d9c1f95a28ecafbaf"
+      },
+      {
         "path": "fixtures/lib/harness.mjs",
-        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+        "sha256": "6efc336c79c9f473403efaffe0bde5f569f2a9e768abf6f90d7404df49a45e8f"
       }
     ]
   },
   "human_review": {
     "required": true,
     "what": "the new need glyph and free note assets"
+  },
+  "gates": {
+    "G-H3": {
+      "applicable": true
+    },
+    "G-H4": {
+      "applicable": true
+    },
+    "G-H5": {
+      "applicable": true
+    },
+    "G-H11": {
+      "applicable": true
+    }
   },
   "complexity": "L",
   "expected_context": {

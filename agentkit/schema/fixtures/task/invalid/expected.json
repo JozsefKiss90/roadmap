@@ -4,5 +4,8 @@
   "unknown-category.json": "/category",
   "review-without-what.json": "/human_review/what",
   "no-acceptance-criteria.json": "/acceptance_criteria",
-  "missing-prompt.json": "/prompt"
+  "missing-prompt.json": "/prompt",
+  "not-applicable-without-justification.json": "/gates/G-H4/justification",
+  "applicable-with-justification.json": "/gates/G-H3",
+  "unknown-gate.json": "/gates/G-H9"
 }

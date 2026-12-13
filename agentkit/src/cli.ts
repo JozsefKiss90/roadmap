@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { lintBoundary } from './boundary/lint.ts';
 import { AnalyseRefused } from './analyse/analyse.ts';
 import { analyseExperiment } from './analyse/load.ts';
-import { CHECK_GATES, EvalError, EvalRefused, checkValidity, evaluateRun, loadTask, type CheckName, type EvalOptions } from './eval/evaluate.ts';
+import { CHECK_GATES, EvalError, EvalRefused, checkValidity, evaluateRun, loadGateChecks, loadTask, type CheckName, type EvalOptions } from './eval/evaluate.ts';
 import { LedgerError, readLedger, resolveLedgerCommand } from './collect/ledger.ts';
 import { EvidenceError, archiveRun, ensureRetentionLog, loadScanRules, logVerification, retain, scanEvidence, verifyManifest, type Outcomes } from './evidence/evidence.ts';
 import { writeManifest } from './run/evidence.ts';
@@ -33,7 +33,7 @@ const USAGE = `Usage:
   agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir> [--window-started-at <time>] [--resume]
   agentkit run canary --config <runner.json> [--task <task.json> [--reference <commit>] [--fixtures <path>]] [--keep]
   agentkit eval --task <task.json> --run <run-dir> (--policy <policy.json> | --unsandboxed) [--fixtures-repo <repo> --fixtures-ref <ref>]
-                [--check <name>=<command>]... [--review-packet <command>]
+                [--gate-checks <file.json>] [--check <name>=<command>]... [--review-packet <command>]
   agentkit eval validity --task <task.json> --repo <repo> [--reference <commit>] [--fixtures-repo <repo> --fixtures-ref <ref>]
   agentkit ledger path [--config <config.json>]
   agentkit ledger read [--config <config.json>] [-- <ledger arguments>...]
@@ -73,6 +73,9 @@ const USAGE = `Usage:
                  under --fixtures tried, history and strip (JQS-ACC-03)
   eval           judges a finished run (after its agent exited): held-out acceptance, scope, protected files and
                  adapter checks (approval, asset-contract, geometry, prototype); writes raw/eval.json.
+                 --gate-checks names the checks and the review packet in a file (schema gate-checks); --check and
+                 --review-packet override it. A gate the task declares not applicable is reported so and not
+                 checked; an applicable gate with no check is unavailable, never a pass (MET-PRO-16).
                  Commands run in the policy's sandbox (fixtures read-only, no endpoints); --unsandboxed runs them on the host.
                  Exit 0 accepted, 1 not accepted, 2 unusable input, 3 refused (the agent is still alive)
   eval validity  checks a task (MET-TSK-03): failures at the base, protected files intact, a reference passes
@@ -313,7 +316,7 @@ async function evalCommand(args: string[]): Promise<number> {
   const rest = validity ? args.slice(1) : args;
   const values: Record<string, string> = {};
   const checks: Partial<Record<CheckName, string>> = {};
-  const single = validity ? ['--task', '--repo', '--reference', '--fixtures-repo', '--fixtures-ref'] : ['--task', '--run', '--fixtures-repo', '--fixtures-ref', '--review-packet', '--policy'];
+  const single = validity ? ['--task', '--repo', '--reference', '--fixtures-repo', '--fixtures-ref'] : ['--task', '--run', '--fixtures-repo', '--fixtures-ref', '--review-packet', '--policy', '--gate-checks'];
   let unsandboxed = false;
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i] as string;
@@ -336,8 +339,16 @@ async function evalCommand(args: string[]): Promise<number> {
   for (const flag of need) if (values[flag] === undefined) throw new UsageError(`Give ${flag}.`);
   if (unsandboxed && values['--policy'] !== undefined) throw new UsageError('Give --policy or --unsandboxed, not both.');
   const sandbox = unsandboxed ? 'host' : values['--policy'] === undefined ? undefined : { policyFile: values['--policy'] };
-  const evalOptions: EvalOptions = { sandbox, fixturesRepo: values['--fixtures-repo'], fixturesRef: values['--fixtures-ref'], checks, reviewPacket: values['--review-packet'] };
   try {
+    // The file names the defaults; a --check or --review-packet on the command line overrides it.
+    const named = values['--gate-checks'] === undefined ? { checks: {} } : loadGateChecks(values['--gate-checks']);
+    const evalOptions: EvalOptions = {
+      sandbox,
+      fixturesRepo: values['--fixtures-repo'],
+      fixturesRef: values['--fixtures-ref'],
+      checks: { ...named.checks, ...checks },
+      reviewPacket: values['--review-packet'] ?? named.reviewPacket,
+    };
     const task = loadTask(values['--task'] as string);
     if (validity) {
       const lines = await checkValidity(task, values['--repo'] as string, { ...evalOptions, reference: values['--reference'] });

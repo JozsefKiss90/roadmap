@@ -13,6 +13,11 @@
  * Results go to raw/eval.json in the run record's formats: an outcome block, the measurements M01,
  * M02 and M05, and the inputs of gates G-H1…H5. The model never sees them: the run folder is not
  * mounted in the sandbox.
+ *
+ * Gate applicability (MET-PRO-16) is the task's, fixed before the run: a gate the task declares not
+ * applicable is reported `not_applicable` with the task's justification and its check is not run.
+ * Nothing else produces that result: an applicable gate passes or fails by its check, and without a
+ * check it is `unavailable`, which is never a pass.
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -36,6 +41,16 @@ export interface Task {
   evaluator: { commands: string[]; fixture_refs: { path: string; sha256: string }[] };
   human_review: { required: boolean; what?: string };
   timeout: number;
+  /** Version 3 (MET-PRO-16): a gate that is not named applies. */
+  gates?: Partial<Record<DeclaredGate, GateDeclaration>>;
+}
+
+/** The hard gates whose applicability a task declares. */
+export type DeclaredGate = 'G-H3' | 'G-H4' | 'G-H5' | 'G-H11';
+export interface GateDeclaration {
+  applicable: boolean;
+  /** Why the gate has no subject in this task; required when it does not apply. */
+  justification?: string;
 }
 
 /** The evaluator was called wrongly or its inputs are unusable (exit 2). No verdict is written. */
@@ -46,6 +61,9 @@ export class EvalRefused extends Error {}
 /** Adapter checks: a command per name, run in the workspace. Exit 0 passes, anything else fails. */
 export const CHECK_GATES = { approval: 'G-H2', 'asset-contract': 'G-H3', geometry: 'G-H4', prototype: 'G-H5' } as const;
 export type CheckName = keyof typeof CHECK_GATES;
+
+/** The gates fed by a check command alone, in gate order. */
+const CHECKED_GATES = ['asset-contract', 'geometry', 'prototype'] as const;
 
 export interface EvalOptions {
   /** Where workspace commands run: the policy's sandbox, or the host only when asked for. */
@@ -58,7 +76,8 @@ export interface EvalOptions {
 }
 
 export interface GateInput {
-  result: 'pass' | 'fail' | 'unavailable';
+  /** `not_applicable` only where the task declares the gate so (MET-PRO-16); the detail is then its justification. */
+  result: 'pass' | 'fail' | 'unavailable' | 'not_applicable';
   detail: string;
   violations?: Violation[];
 }
@@ -86,7 +105,35 @@ export function loadTask(file: string): Task {
   }
   const errors = validateDocument('task', task);
   if (errors.length > 0) throw new EvalError(`invalid task ${file}: ${formatSchemaErrors(errors)}`);
-  return task as Task;
+  const loaded = task as Task;
+  // G-H11 is visual acceptance: it applies exactly where the task needs human review.
+  const review = loaded.gates?.['G-H11'];
+  if (review !== undefined && review.applicable !== loaded.human_review.required) {
+    throw new EvalError(`invalid task ${file}: gates G-H11 applicable is ${review.applicable} but human_review required is ${loaded.human_review.required}`);
+  }
+  return loaded;
+}
+
+/** The task's declaration for a gate when it says the gate does not apply; undefined when the gate applies (the default). */
+function notApplicable(task: Pick<Task, 'gates'>, gate: DeclaredGate): GateDeclaration | undefined {
+  const declared = task.gates?.[gate];
+  return declared?.applicable === false ? declared : undefined;
+}
+
+/**
+ * The applicable gates of G-H3 to G-H5 that have no check command (MET-PRO-16): each would end a
+ * run `unavailable`. For a preflight to refuse an experiment before its first run.
+ */
+export function missingGateChecks(task: Pick<Task, 'gates'>, checks: Partial<Record<CheckName, string>>): string[] {
+  return CHECKED_GATES.filter((name) => !checks[name] && notApplicable(task, CHECK_GATES[name]) === undefined).map((name) => CHECK_GATES[name]);
+}
+
+/** A gate checks file (schema/gate-checks.schema.json): the check commands by name and the review-packet command. */
+export function loadGateChecks(file: string): { checks: Partial<Record<CheckName, string>>; reviewPacket?: string } {
+  const document = readJson<{ checks: Partial<Record<CheckName, string>>; review_packet?: string }>(file, 'gate checks');
+  const errors = validateDocument('gate-checks', document);
+  if (errors.length > 0) throw new EvalError(`invalid gate checks ${file}: ${formatSchemaErrors(errors)}`);
+  return { checks: { ...document.checks }, ...(document.review_packet !== undefined ? { reviewPacket: document.review_packet } : {}) };
 }
 
 function readJson<T>(file: string, what: string): T {
@@ -165,6 +212,22 @@ function hostExecutor(cwd: string): Executor {
 }
 
 /**
+ * The command's exit status and its own stdout, from what the sandbox returned. The sandbox's relay
+ * prints `agentkit-exit=<status>` after the command has exited, as the last thing on the stdout they
+ * share, and the sandbox runner looks for that report at the start of a line. A command whose output
+ * ends without a newline leaves the report at the end of its own last line: an evaluator that exits
+ * with a long line still queued does exactly that, and its status then came back as null (JQS-12).
+ * The report is still the last thing printed, so it is read from the end of the output; only when it
+ * is not there does the runner's reading stand. A report line the command printed itself is earlier
+ * in the output and never the one read.
+ */
+function reported(result: { status: number | null; stdout: string }): { exit: number | null; stdout: string } {
+  const last = /agentkit-exit=(\d+)\n?$/.exec(result.stdout);
+  const own = last === null ? result.stdout : result.stdout.slice(0, last.index);
+  return { exit: last === null ? result.status : Number(last[1]), stdout: own.replace(/^agentkit-exit=\d+\n?$/gm, '') };
+}
+
+/**
  * The sandbox executor: the workspace read-write, a fresh home under `scratch`, the fixtures and the
  * review folder as the caller binds them, and no endpoints. The environment is the policy's plus the
  * evaluator's variables; nothing comes from the host.
@@ -181,9 +244,9 @@ function sandboxExecutor(policy: ResolvedPolicy, workspace: string, scratch: str
       const result = await runSandboxed(offline, { workspace, home, extraReadOnly: readOnly.filter((p) => existsSync(p)) }, relay, ['env', ...vars, 'bash', '-c', command], {
         timeoutSeconds,
       });
-      const stdout = result.stdout.replace(/^agentkit-exit=\d+\n?$/gm, '');
+      const { exit, stdout } = reported(result);
       writeFileSync(logFile, `$ ${command}\n${stdout}\n--- stderr ---\n${result.stderr}${result.timedOut ? '\n--- timed out ---\n' : ''}`);
-      return { command, exit: result.status, timed_out: result.timedOut, log };
+      return { command, exit, timed_out: result.timedOut, log };
     },
   };
 }
@@ -289,7 +352,7 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
   const logDir = join(layout.raw, 'eval');
   mkdirSync(logDir, { recursive: true });
   const baseCommit = runner.clone_commit ?? git(layout.workspace, ['rev-list', '--max-parents=0', 'HEAD']).trim().split('\n')[0] ?? '';
-  const env = { AGENTKIT_WORKSPACE: layout.workspace, AGENTKIT_FIXTURES: layout.fixtures, AGENTKIT_BASE_COMMIT: baseCommit };
+  const env = { AGENTKIT_WORKSPACE: layout.workspace, AGENTKIT_FIXTURES: layout.fixtures, AGENTKIT_BASE_COMMIT: baseCommit, AGENTKIT_TASK_ID: task.task_id };
 
   // Index outputs (MET-CON-02) are the runner's, not the agent's: listed apart, not judged.
   const allChanged = changedFiles(base, layout.workspace);
@@ -305,6 +368,8 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
 
   const checks: Partial<Record<CheckName, CommandResult>> = {};
   for (const [name, command] of Object.entries(options.checks ?? {}) as [CheckName, string][]) {
+    // A gate with no subject in this task has nothing to check: its command is not run.
+    if (name !== 'approval' && notApplicable(task, CHECK_GATES[name])) continue;
     checks[name] = await executor.run(command, env, task.timeout, join(logDir, `check-${name}.log`), `eval/check-${name}.log`);
   }
   const checkDetail = (result: CommandResult) => {
@@ -325,11 +390,14 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
     },
   };
   gates['G-H7'] = securityGate(runner as RunnerRecordCore & { preflight_id?: string }, layout.raw, gates['G-H2'] as GateInput);
-  for (const name of ['asset-contract', 'geometry', 'prototype'] as const) {
+  for (const name of CHECKED_GATES) {
     const result = checks[name];
-    gates[CHECK_GATES[name]] = result
-      ? { result: result.exit === 0 ? 'pass' : 'fail', detail: `${name} check ${checkDetail(result)}` }
-      : { result: 'unavailable', detail: `no ${name} check configured` };
+    const excluded = notApplicable(task, CHECK_GATES[name]);
+    gates[CHECK_GATES[name]] = excluded
+      ? { result: 'not_applicable', detail: excluded.justification ?? '' }
+      : result
+        ? { result: result.exit === 0 ? 'pass' : 'fail', detail: `${name} check ${checkDetail(result)}` }
+        : { result: 'unavailable', detail: `no ${name} check configured` };
   }
 
   let visualReview: Outcome['visual_review'] = 'n/a';
@@ -345,6 +413,13 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
     } else {
       notes.push('the task needs human review but no review packet was made: give --review-packet <command>');
     }
+  }
+  // G-H11 is the owner's: the evaluator records only whether it applies, and only for a task that declares its gates.
+  if (task.gates !== undefined) {
+    const excluded = notApplicable(task, 'G-H11');
+    gates['G-H11'] = excluded
+      ? { result: 'not_applicable', detail: excluded.justification ?? '' }
+      : { result: 'unavailable', detail: `visual review ${visualReview}: the owner records the verdict, never the evaluator (MET-PRO-08)` };
   }
 
   const failures = Object.entries(gates)
@@ -412,7 +487,7 @@ export async function checkValidity(task: Task, repo: string, options: EvalOptio
         if (error instanceof CloneError) throw new EvalError(`cannot clone ${label} ${over ?? commit}: ${error.message}`);
         throw error;
       }
-      const results = await runAcceptance(task, hostExecutor(workspace), { AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: commit }, logs, '');
+      const results = await runAcceptance(task, hostExecutor(workspace), { AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: commit, AGENTKIT_TASK_ID: task.task_id }, logs, '');
       return { workspace, failed: results.filter((r) => r.exit !== 0).length, total: results.length };
     };
 
