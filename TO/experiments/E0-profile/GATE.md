@@ -8,7 +8,7 @@ Pins: thresholds `TO/thresholds.json` sha256 `11f6ee4f0588f23e9bfde73627b5816468
 
 | Acceptance test (ticket 18) | Result |
 |---|---|
-| Delete and recreate the E0 directory, and get an identical manifest hash (OCO-NFR-01) | See the ticket's Comments for the run made after the commit. `TO/profiles/profile.test.mjs` also proves the manifest is byte-identical when the folder is deleted and recreated elsewhere. |
+| Delete and recreate the E0 directory, and get an identical manifest hash (OCO-NFR-01) | **PASS.** After commit `12992b8`, the folder was deleted, restored from git and its manifest rebuilt. The manifest sha256 is `44ab3cbd…06fc5` before and after, and the profile sha256 is unchanged. `TO/profiles/profile.test.mjs` also proves it for a copy made elsewhere. |
 | PF passes with E0 | **PASS**, `TO/runs/pf-E0-2026-12-13/pf.json`: items (a)–(g), selftest 34 of 34, runner canary PASS. (a) The only configuration source is the run's `home/.config/opencode/opencode.json`. (b) 48 rules; none allows everything, push or any shell command; 3 push and mutation probes denied. (c) No plugin and no MCP server. (d), (e) One model, one provider, at 127.0.0.1:8081. It ran under the workstation isolation policy itself, against the live llama-qwen38 service, so the record admits measured E0 runs. |
 | The fixed-prefix measurement is repeatable within 1 % | **0 %.** Runs r1 and r2: `prompt_total` of the first request 3,623 and 3,623 (token ledger), OpenCode `tokens.input` 3,623 and 3,623. |
 

@@ -90,4 +90,4 @@ The profile mechanism is generic (agentkit run); the E0 content is workstation d
 - **No `run.json` or `results.json`.** The ledger has no `--json` (AI ticket 11), and this qualification has no arms. See the GATE.
 - **Finding for later tickets:** no warm reuse across OpenCode runs. The environment block names each run's own workspace path, so llama.cpp cannot reuse r1's prefix in r2.
 - **Finding for E5:** E0 has no `execute` at all. Code Mode exists only when an MCP server does. With one, Qwen3.8 used it correctly in one probe.
-
+- **Delete and recreate (OCO-NFR-01): PASS.** After commit `12992b8`, `TO/profiles/E0/` was deleted with `rm -rf` and restored with `git checkout`. Its `manifest.json` was then removed and rebuilt. The rebuilt manifest is byte-identical: sha256 `44ab3cbd0fafe42df1907f1e3ad8401ffb07f5213702fea0d3848f14ee706fc5` before and after. The profile sha256 is unchanged (`42c5f792…262b5`), and `check --host` passes.
