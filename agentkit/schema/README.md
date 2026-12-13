@@ -4,7 +4,7 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 
 | Schema | Contract | Requirements |
 |---|---|---|
-| `run-record.schema.json` | one `run.json` per run: pins, M01–M27 measurements, outcome, evidence pointer | MET-RUN-01…06, TOK-NFR-01 |
+| `run-record.schema.json` | one `run.json` per run: pins, M01–M29 measurements, outcome, evidence pointer, request lifecycle, accounting and provenance | MET-RUN-01…12, MET-PRO-13, TOK-NFR-01 |
 | `task.schema.json` | a benchmark task definition, with `reference_commit` for category H only | MET-TSK-01…04 |
 | `experiment.schema.json` | an experiment definition, committed before its first run | MET-PRO-03, MET-PRO-05 |
 | `manifest.schema.json` | the file list of an evidence folder: relative path, size, sha256 | MET-RUN-05, TOK-EVD |
@@ -16,7 +16,7 @@ Versioned JSON Schema 2020-12 files for the interfaces other tickets and reposit
 | `collect-config.schema.json` | a consumer's settings for `agentkit collect capture`: ledger, OpenCode store, serving, sampling log, tokenizer, rates (src/collect/README.md) | T-MET-2, MET-RUN-06 |
 | `thresholds.schema.json` | the gate thresholds `agentkit analyse` judges against: statistics, hard, performance and contention gates; provisional or frozen (src/analyse/README.md) | MET-GAT, MET-STA-06, MET-STA-07 |
 
-Versions: the run record is at version 2 (adds `reconciliation`, the ledger-against-OpenCode token check), the runner config at version 3 (version 2 adds `sampler` and `preflight`, version 3 `strip`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`) and the task at version 2 (adds complexity `XL`). Each earlier version's file is in `history/` (`<name>.v<N>.schema.json`).
+Versions: the run record is at version 3 (version 2 adds `reconciliation`, the ledger-against-OpenCode token check; version 3 adds M28, M29, `requests`, `accounting`, `time_decomposition`, `prefix_stability`, `tool_failures`, `verification`, `sampling_evidence`, `provenance` and `rates_by_depth`, and makes the reconciliation's `difference` the unexplained residual), the runner config at version 4 (version 2 adds `sampler` and `preflight`, version 3 `strip`, version 4 `provenance`, `collect_config`, `lockfiles`, `verification_patterns` and `request_markers`), the results at version 2 (adds `control`, `treatment`, `mechanisms`, `decided_at` and the `UNAVAILABLE` verdict), the arm manifest at version 2 (adds `mechanisms`), the collect config at version 2 (adds `sampling_defaults` and `primary_endpoint`) and the task at version 2 (adds complexity `XL`). Each earlier version's file is in `history/` (`<name>.v<N>.schema.json`).
 
 Every document carries `schema_version`, and each schema lists the versions it accepts in `properties.schema_version.enum`.
 

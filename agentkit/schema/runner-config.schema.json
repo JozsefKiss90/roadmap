@@ -7,7 +7,7 @@
   "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip.", "enum": [1, 2, 3] },
+    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip; version 4 adds provenance, collect_config, lockfiles, verification_patterns and request_markers.", "enum": [1, 2, 3, 4] },
     "description": { "type": "string" },
     "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
     "repos": {
@@ -85,6 +85,43 @@
       "description": "Version 2. MET-PRO-10: the PF record (pf.json) that covers these runs. A measured run is refused unless it passed, in this boot, with the same tool versions.",
       "type": "string",
       "minLength": 1
+    },
+    "provenance": {
+      "description": "Version 4. MET-RUN-09: per repository (a key of repos), the repository-relative paths a measurement depends on: the ledger command, the serving profile, the measuring code. A measured run does not start while one of them has uncommitted changes or untracked files. Dirty paths elsewhere are recorded and allowed.",
+      "type": "object",
+      "required": ["watched"],
+      "additionalProperties": false,
+      "properties": {
+        "watched": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["repo", "paths"],
+            "additionalProperties": false,
+            "properties": { "repo": { "type": "string", "minLength": 1 }, "paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }
+          }
+        }
+      }
+    },
+    "collect_config": {
+      "description": "Version 4. MET-RUN-11: the collector config the run will be captured with, relative to this file. Its bytes are preserved in raw/config/ before the agent starts.",
+      "type": "string",
+      "minLength": 1
+    },
+    "lockfiles": {
+      "description": "Version 4. MET-RUN-11: dependency lockfiles the run depends on, relative to this file. Each is hashed into the run's provenance.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "request_markers": {
+      "description": "Version 4. MET-RUN-07: named pieces of text. The request log records a marker's name when its text occurs in the last message of a request, and never the text. The collector reads the name `summary` as a compaction summary request.",
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 8 }
+    },
+    "verification_patterns": {
+      "description": "Version 4. MET-RUN-12: regular expressions. A shell command of the agent that matches one is counted as a verification candidate beside M15 and M18. A match alone establishes neither.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
     }
   },
   "$defs": {

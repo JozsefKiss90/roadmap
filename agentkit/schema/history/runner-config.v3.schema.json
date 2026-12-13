@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/runner-config.schema.json",
+  "title": "Runner configuration",
+  "description": "A consumer's machine-specific runner settings (T-MET-3). Relative paths are relative to this file. Hook commands are argument lists run on the host; ${RUN_ID} in any argument is replaced with the run id. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip.", "enum": [1, 2, 3] },
+    "description": { "type": "string" },
+    "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
+    "repos": {
+      "description": "Task repo name (a task's `repo`) to the local repository it is archived from.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "runs_dir": { "description": "Where run folders are made, one per run id.", "type": "string", "minLength": 1 },
+    "gpu_lock": {
+      "description": "INF-38: taken before every measured run and released after it. A non-zero exit from acquire refuses the run.",
+      "type": "object",
+      "required": ["acquire", "release"],
+      "additionalProperties": false,
+      "properties": { "acquire": { "$ref": "#/$defs/command" }, "release": { "$ref": "#/$defs/command" } }
+    },
+    "health": {
+      "description": "TOK-SEC-07: the model service health check, run after every measured run. A non-zero exit makes the run an infrastructure failure.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "cold_reset": {
+      "description": "MET-PRO-05: empties the host prompt cache (restarts the model service) before each measured cold run. Required for cold runs.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "indexers": {
+      "description": "MET-CON-02: index builders run in the sandbox inside the fresh clone before the agent. Their outputs (globs) are not the agent's changes.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command", "outputs"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "command": { "$ref": "#/$defs/command" },
+          "outputs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "timeout_seconds": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "fixture_markers": {
+      "description": "MET-CON-06: identifying substrings of the held-out fixtures. Any in the prompt, Context Pack or profile invalidates the run.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "forbidden_profile_terms": {
+      "description": "MET-CON-03: words that may not appear in an arm's profile, in any case, such as a session-memory plugin's name. Required, so the check cannot be left out by accident; an empty list is a stated choice.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "min_free_ram_bytes": { "description": "TOK-NFR-03: the run is refused below this much available RAM. Required; 0 is a stated choice.", "type": "integer", "minimum": 0 },
+    "gpu_device_index": { "description": "Recorded in the host snapshot.", "type": ["integer", "null"], "minimum": 0 },
+    "sampler": {
+      "description": "Version 2. T-MET-2: the resource sampler that runs on the host while the agent runs (raw/samples.jsonl). Without it, samples are taken every 500 ms with no GPU fields.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": { "type": "integer", "minimum": 50 },
+        "gpu_device": { "description": "The GPU's sysfs device directory, with mem_info_vram_used and hwmon/.", "type": "string", "minLength": 1 }
+      }
+    },
+    "strip": {
+      "description": "Version 3. JQS-07, MET-CON-01: after the clone, every clone file matching these globs must be in the base commit with the same content; any other is a contaminated clone and the run is invalid. The run record lists the matching paths a task's reference commit or the source repository's HEAD wrote after the base.",
+      "type": "object",
+      "required": ["globs"],
+      "additionalProperties": false,
+      "properties": { "globs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }
+    },
+    "preflight": {
+      "description": "Version 2. MET-PRO-10: the PF record (pf.json) that covers these runs. A measured run is refused unless it passed, in this boot, with the same tool versions.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "command": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

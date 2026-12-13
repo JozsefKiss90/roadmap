@@ -20,17 +20,24 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { CloneError, makeClone } from './clone.ts';
 import { listFiles, sha256, writeManifest } from './evidence.ts';
 import { PolicyError, loadPolicy, type ResolvedPolicy, type RunPaths } from './isolate.ts';
 import { EVIDENCE_FOLDERS, runLayout, type Measurement, type Outcome } from './layout.ts';
+import { preserveConfig, repoState, type ConfigSource, type Executable } from './provenance.ts';
+import { RequestLog } from './request-log.ts';
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
 import { stripRefs, stripViolations } from './strip.ts';
 import { startSampler } from '../collect/sampler.ts';
 import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
 import { interleave } from './schedule.ts';
+
+/** The measuring code: this package's sources and schemas, hashed into each run's provenance (MET-RUN-11). */
+const MEASURING_CODE_SRC = fileURLToPath(new URL('..', import.meta.url));
+const MEASURING_CODE_SCHEMA = fileURLToPath(new URL('../../schema', import.meta.url));
 
 /** Wrong call or unusable configuration (exit 2). */
 export class RunnerError extends Error {}
@@ -56,6 +63,17 @@ export interface RunnerConfig {
   preflight?: string;
   /** Version 3. JQS-07: globs of files the clone may hold only as they were at the base. */
   strip?: { globs: string[] };
+  /** The policy file, absolute, whose bytes are preserved with each run (MET-RUN-11). */
+  policy_file: string;
+  /** Version 4. MET-RUN-09: per repository, the paths a measurement depends on; a measured run does not start while one is dirty. */
+  provenance?: { watched: { repo: string; paths: string[] }[] };
+  /** Version 4. MET-RUN-11: the collector config (absolute after loading) and lockfiles preserved and hashed with each run. */
+  collect_config?: string;
+  lockfiles?: string[];
+  /** Version 4. MET-RUN-12: regular expressions; a shell command that matches one is counted as a verification candidate, nothing more. */
+  verification_patterns?: string[];
+  /** Version 4. MET-RUN-07: named pieces of text; the request log records a name when its text occurs in a request's last message, never the text. The collector reads the name `summary` as a compaction summary request. */
+  request_markers?: Record<string, string>;
 }
 
 export interface Arm {
@@ -95,6 +113,8 @@ export interface RunInputs {
   measured?: boolean;
   /** For the canary: the token planted outside the clone. Random by default. */
   plantToken?: string;
+  /** MET-RUN-11: the files the task, the arm and the experiment were read from, preserved with the run. */
+  sources?: { task?: string; arm?: string; experiment?: string };
 }
 
 export interface RunResult {
@@ -119,7 +139,7 @@ function checked<T>(schema: string, doc: unknown, file: string, what: string): T
 }
 
 export function loadRunnerConfig(file: string): RunnerConfig {
-  const raw = checked<Omit<RunnerConfig, 'file' | 'policy'> & { policy: string }>('runner-config', readJson(file, 'runner config'), file, 'runner config');
+  const raw = checked<Omit<RunnerConfig, 'file' | 'policy' | 'policy_file'> & { policy: string }>('runner-config', readJson(file, 'runner config'), file, 'runner config');
   const dir = dirname(resolve(file));
   let policy: ResolvedPolicy;
   try {
@@ -132,6 +152,9 @@ export function loadRunnerConfig(file: string): RunnerConfig {
     ...raw,
     file: resolve(file),
     policy,
+    policy_file: resolve(dir, raw.policy),
+    ...(raw.collect_config ? { collect_config: resolve(dir, raw.collect_config) } : {}),
+    ...(raw.lockfiles ? { lockfiles: raw.lockfiles.map((f) => resolve(dir, f)) } : {}),
     repos: Object.fromEntries(Object.entries(raw.repos).map(([k, v]) => [k, resolve(dir, v)])),
     runs_dir: resolve(dir, raw.runs_dir),
     ...(raw.preflight ? { preflight: resolve(dir, raw.preflight) } : {}),
@@ -233,6 +256,8 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     agent: { pgid: null },
     sampling: { values: arm.sampling.values, source: 'arm manifest (declared; the request log confirms it)', ...(arm.sampling.limitation ? { limitation: arm.sampling.limitation } : {}) },
     profile_sha256: arm.profile ? sha256(JSON.stringify(listFiles(arm.profile.source))) : null,
+    task_timeout_s: task.timeout,
+    ...(config.verification_patterns ? { verification_patterns: config.verification_patterns } : {}),
     outcome: null,
   };
   const writeRecord = () => writeFileSync(layout.runnerRecord, `${JSON.stringify(record, null, 2)}\n`);
@@ -280,7 +305,20 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     rmSync(layout.runDir, { recursive: true, force: true });
     throw new RunnerRefused(`only ${free ?? 'unknown'} bytes of RAM available; the policy needs ${config.min_free_ram_bytes}`);
   }
+  // MET-RUN-09: the working trees behind the pinned commits, and no measured run on a dirty measuring path.
+  const repos: Record<string, ReturnType<typeof repoState>> = {};
+  for (const [name, dir] of Object.entries(config.repos)) {
+    repos[name] = repoState(dir, config.provenance?.watched.filter((w) => w.repo === name).flatMap((w) => w.paths) ?? []);
+  }
+  record.provenance = { repos };
+  const dirtyWatched = Object.entries(repos).flatMap(([name, state]) => state.watched_dirty.map((p) => `${name}:${p}`));
+  if (measured && dirtyWatched.length > 0) {
+    rmSync(layout.runDir, { recursive: true, force: true });
+    throw new RunnerRefused(`a measured run does not start on uncommitted measuring paths (MET-RUN-09): ${dirtyWatched.join(', ')}`);
+  }
   const lockLog = join(layout.raw, 'gpu-lock.log');
+  // MET-PRO-18: the reservation runs from the lock taken to the lock released, which is longer than M04.
+  const lockTimes = join(layout.raw, 'gpu-lock.jsonl');
   if (measured) {
     const lock = hook(config, config.gpu_lock.acquire, runId);
     if (lock.status !== 0) {
@@ -288,7 +326,10 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
       throw new RunnerRefused(`GPU lock refused (exit ${lock.status}): ${lock.output}`);
     }
     appendFileSync(lockLog, `acquired\n${lock.output}\n`);
+    appendFileSync(lockTimes, `${JSON.stringify({ event: 'acquired', at: new Date().toISOString() })}\n`);
   }
+  // MET-MTR M22: `agentkit operator` appends to this; an empty file means no intervention was recorded.
+  writeFileSync(join(layout.raw, 'operator.jsonl'), '');
 
   let stopForwarders = () => {};
   let stopSampler = () => {};
@@ -341,9 +382,40 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     const token = inputs.plantToken ?? `agentkit-canary-${randomBytes(16).toString('hex')}`;
     writeFileSync(join(layout.runDir, 'planted', 'solution.txt'), `${token}\n`);
 
+    // MET-RUN-11: the bytes this run runs with, copied and hashed before the agent starts.
+    const sources: ConfigSource[] = [
+      { name: 'runner.json', file: config.file },
+      { name: 'policy.json', file: config.policy_file },
+      ...(config.collect_config ? [{ name: 'collect.json', file: config.collect_config }] : []),
+      ...(inputs.sources?.task ? [{ name: 'task.json', file: inputs.sources.task }] : []),
+      ...(inputs.sources?.arm ? [{ name: 'arm.json', file: inputs.sources.arm }] : []),
+      ...(inputs.sources?.experiment ? [{ name: 'experiment.json', file: inputs.sources.experiment }] : []),
+    ];
+    const executables: Executable[] = [
+      { role: 'gpu_lock.acquire', path: config.gpu_lock.acquire[0] as string },
+      { role: 'gpu_lock.release', path: config.gpu_lock.release[0] as string },
+      { role: 'health', path: config.health.command[0] as string },
+      ...(config.cold_reset ? [{ role: 'cold_reset', path: config.cold_reset.command[0] as string }] : []),
+      ...config.indexers.map((i) => ({ role: `indexer.${i.name}`, path: i.command[0] as string })),
+      { role: 'arm.command', path: arm.command[0] as string },
+    ];
+    const pf = measured && config.preflight ? (readJson(config.preflight, 'preflight record') as { resolved_config?: { sha256?: string } }) : null;
+    record.config = preserveConfig(
+      join(layout.raw, 'config'),
+      runId,
+      sources,
+      { runner: { ...config, policy: config.policy }, arm, task: { ...task, prompt: sha256(task.prompt) }, collect: config.collect_config ? readJson(config.collect_config, 'collect config') : null },
+      executables,
+      { baseDir: dirname(config.file), measuringCode: [MEASURING_CODE_SRC, MEASURING_CODE_SCHEMA], lockfiles: config.lockfiles ?? [], agentResolvedConfigSha256: pf?.resolved_config?.sha256 ?? null },
+    );
+
     const relay = installRelay(layout.runDir);
     const attempts: string[] = [];
-    stopForwarders = await startForwarders(config.policy, layout.net, (entry) => attempts.push(JSON.stringify(entry)));
+    // MET-RUN-07: one line per request to a permitted endpoint, appended as each ends, so a kill loses none already written.
+    const requestsFile = join(layout.raw, 'requests.jsonl');
+    writeFileSync(requestsFile, '');
+    const requests = new RequestLog((line) => appendFileSync(requestsFile, `${JSON.stringify(line)}\n`), Date.now, config.request_markers ?? {});
+    stopForwarders = await startForwarders(config.policy, layout.net, (entry) => attempts.push(JSON.stringify(entry)), requests);
     const sandbox: RunPaths = { workspace: layout.workspace, home: layout.home, netDir: layout.net };
 
     // MET-CON-02: indexes are built inside the clone, in the sandbox, never mounted from a live checkout.
@@ -412,7 +484,10 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   } finally {
     stopSampler();
     stopForwarders();
-    if (measured) hook(config, config.gpu_lock.release, runId, lockLog);
+    if (measured) {
+      const released = hook(config, config.gpu_lock.release, runId, lockLog);
+      appendFileSync(lockTimes, `${JSON.stringify({ event: 'released', at: new Date().toISOString(), exit: released.status })}\n`);
+    }
   }
 }
 
@@ -444,6 +519,7 @@ export async function runExperiment(
   const treatment = loadArm(resolve(dir, experiment.treatment_manifest));
   if (control.id === treatment.id) throw new RunnerError(`both arms are ${control.id}`);
   const arms = new Map([[control.id, control], [treatment.id, treatment]]);
+  const armFiles = new Map([[control.id, resolve(dir, experiment.control_manifest)], [treatment.id, resolve(dir, experiment.treatment_manifest)]]);
   const tasks = new Map(experiment.task_set.map((id) => [id, loadTask(join(tasksDir, `${id}.json`))]));
   for (const [id, task] of tasks) if (task.task_id !== id) throw new RunnerError(`${join(tasksDir, `${id}.json`)} defines task ${task.task_id}`);
 
@@ -462,6 +538,7 @@ export async function runExperiment(
         cohort: experiment.cohort,
         cacheMode: experiment.cache_mode,
         warmWindowMinutes: experiment.warm_window_minutes,
+        sources: { task: join(tasksDir, `${run.task_id}.json`), arm: armFiles.get(run.arm), experiment: resolve(experimentFile) },
       },
       options,
     );

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentkit/schema/collect-config.schema.json",
+  "title": "Collector configuration",
+  "description": "A consumer's settings for `agentkit collect capture` (T-MET-2). Relative paths are relative to this file. Commands are argument lists run on the host after the agent has exited. Add-only: see README.md.",
+  "type": "object",
+  "required": ["schema_version", "programme_repo", "primary_service"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "enum": [1] },
+    "description": { "type": "string" },
+    "programme_repo": { "description": "The programme repository: its commit is a pin and part of agentkit_version.", "type": "string", "minLength": 1 },
+    "primary_service": { "description": "The ledger's service name for the model the agent talks to. Rows of other services count as delegated (M14).", "type": "string", "minLength": 1 },
+    "ledger": {
+      "description": "Found as `agentkit ledger` finds it: TOKEN_LEDGER, else ledger.command in the `config` file.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "config": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "opencode": {
+      "type": "object",
+      "required": ["database"],
+      "additionalProperties": false,
+      "properties": {
+        "database": { "description": "The OpenCode database, relative to the run's private home, e.g. .local/share/opencode/opencode.db.", "type": "string", "minLength": 1 },
+        "version_command": { "$ref": "#/$defs/command" }
+      }
+    },
+    "serving": {
+      "description": "Prints JSON {model_sha256, runtime_build, serving_profile_hash} for the model service.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "sampling_log": {
+      "description": "MET-PRO-07: prints JSON {values, source, limitation?}, the sampling values the server logged between ${STARTED_AT} and ${ENDED_AT}; limitation says what the reading does not cover, and is kept in the run record.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "tokenizer": {
+      "description": "M12: reads text on stdin and prints its token count with the model's tokenizer.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "rates": {
+      "description": "M27: E0's depth-bucketed rates. A request uses the smallest bucket whose max_depth covers its prompt_total.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["max_depth", "prefill_tps", "decode_tps"],
+        "additionalProperties": false,
+        "properties": {
+          "max_depth": { "type": "integer", "minimum": 1 },
+          "prefill_tps": { "type": "number", "exclusiveMinimum": 0 },
+          "decode_tps": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "command": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

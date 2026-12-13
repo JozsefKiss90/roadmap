@@ -24,7 +24,10 @@ import { validateDocument, formatSchemaErrors } from '../schema/schemas.ts';
 import { listFiles, sha256, writeManifest } from '../run/evidence.ts';
 import { EVIDENCE_FOLDERS, type Measurement, type Outcome } from '../run/layout.ts';
 import { LedgerError, readLedger, resolveLedgerCommand, type LedgerRow } from './ledger.ts';
-import { copyDatabase, readOpenCode, reasoningTexts, toolOutputs, type OpenCodeSummary } from './opencode.ts';
+import { changedSinceRun, configMismatches, repoState, type ConfigProvenance, type RepoState } from '../run/provenance.ts';
+import { readRequestLog, type RequestLine } from '../run/request-log.ts';
+import { copyDatabase, readAgentLog, readOpenCode, reasoningTexts, shellCommands, toolOutputs, type AgentTool, type OpenCodeSummary } from './opencode.ts';
+import { TIME_ROWS, analyseRequests, type RequestAnalysis } from './requests.ts';
 import { summariseSamples } from './sampler.ts';
 
 /** The run folder or the config cannot be used (exit 2). */
@@ -32,10 +35,12 @@ export class CollectError extends Error {}
 /** The agent is still running: collectors must wait (exit 3). */
 export class CollectRefused extends Error {}
 
-/** spec-methodology §13–14: a ledger/DB difference above this is flagged (PROPOSED value). */
+/** MET-RUN-08: an unexplained residual between the ledger and the agent's counts above this is flagged. No class is absorbed into it. */
 export const RECONCILE_TOLERANCE = 0.02;
 /** The run-record schema version this collector writes. */
-const RECORD_VERSION = 2;
+const RECORD_VERSION = 3;
+/** Depth buckets for the observed rates, when the capture names none. */
+const DEFAULT_DEPTHS = [16_000, 48_000, 96_000];
 
 /** What capture leaves in raw/capture.json. */
 export interface Capture {
@@ -58,6 +63,14 @@ export interface Capture {
   reasoning_tokens?: { value: number; source: string } | { unavailable_reason: string };
   /** E0's depth-bucketed rates for M27, if known. */
   rates?: { max_depth: number; prefill_tps: number; decode_tps: number }[];
+  /** The relay target ("host:port") of the primary service, when the run's policy has more than one endpoint. */
+  primary_endpoint?: string;
+  /** MET-PRO-13: the sampling defaults a request inherits when it declares nothing, as the serving profile or the runtime reports them. */
+  sampling_defaults?: { values: Record<string, unknown>; source: string } | { unavailable_reason: string };
+  /** MET-RUN-09: the programme repository's working tree at capture, used when the runner recorded none for it. */
+  programme_tree?: RepoState;
+  /** MET-RUN-11: the preserved configuration files whose originals no longer have the bytes that ran. */
+  config_changed_since_run?: string[];
   /** Pins capture could not collect, with the reason; rebuild reports each as an error. */
   failures?: string[];
   /** Tool-native counters and vendor claims (MET-RUN-06). */
@@ -76,7 +89,11 @@ interface RunnerRecord {
   started_at: string;
   ended_at?: string;
   in_progress?: boolean;
-  agent: { pgid: number | null };
+  agent: { pgid: number | null; timed_out?: boolean };
+  task_timeout_s?: number;
+  verification_patterns?: string[];
+  provenance?: { repos: Record<string, RepoState> };
+  config?: ConfigProvenance;
   sampling: { values: Record<string, unknown>; source: string; limitation?: string };
   profile_sha256: string | null;
   preflight_id?: string | null;
@@ -88,6 +105,8 @@ interface RunnerRecord {
 interface EvalRecord {
   outcome: Outcome;
   measurements: Record<string, Measurement>;
+  /** Ticket 51: how long the evaluation took, outside M04. */
+  duration_s?: number;
 }
 
 function readJson<T>(file: string): T {
@@ -166,6 +185,128 @@ function tokenMetrics(capture: Capture, runner: RunnerRecord): Record<string, Me
   return m;
 }
 
+/** The requests of the run as the relay logged them, for the primary endpoint; null with the reason when they cannot be used. */
+function readRelay(rawDir: string, capture: Capture): { relay: { lines: RequestLine[]; unreadable: number } | null; reason?: string } {
+  const file = join(rawDir, 'requests.jsonl');
+  if (!existsSync(file)) return { relay: null, reason: 'raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests' };
+  const log = readRequestLog(readFileSync(file, 'utf8'));
+  const targets = [...new Set(log.lines.map((l) => l.target))];
+  const target = capture.primary_endpoint ?? (targets.length <= 1 ? targets[0] : undefined);
+  if (targets.length > 1 && target === undefined) return { relay: null, reason: `the relay log has ${targets.length} targets and capture.json names no primary_endpoint` };
+  return { relay: { lines: log.lines.filter((l) => l.target === target), unreadable: log.unreadable } };
+}
+
+/** M17 by class, from each failed call's own error type tag. The tags are kept, so the mapping can be checked. */
+function toolFailures(tools: AgentTool[]) {
+  const failed = tools.filter((t) => t.status === 'error');
+  const by_error_type: Record<string, number> = {};
+  const classes = { permission_rejected: 0, execution_error: 0, malformed_call: 0, timeout: 0 };
+  for (const t of failed) {
+    const tag = t.error_type ?? 'none';
+    by_error_type[tag] = (by_error_type[tag] ?? 0) + 1;
+    if (/^permission\b/i.test(tag)) classes.permission_rejected += 1;
+    else if (/timeout|timed.?out/i.test(tag)) classes.timeout += 1;
+    else if (/invalid|schema|parse|validation|argument|malformed|unknown.?tool/i.test(tag)) classes.malformed_call += 1;
+    else classes.execution_error += 1;
+  }
+  return { calls: tools.length, failed: failed.length, ...classes, by_error_type: Object.fromEntries(Object.keys(by_error_type).sort().map((k) => [k, by_error_type[k] as number])) };
+}
+
+/** M22: the minutes between each `start` and its `stop` in raw/operator.jsonl. */
+function operatorMinutes(rawDir: string): Measurement {
+  const LOG = 'operator log (raw/operator.jsonl)';
+  const file = join(rawDir, 'operator.jsonl');
+  if (!existsSync(file)) return unavailable('min', LOG, 'raw/operator.jsonl is not in the raw folder: the run was made before the operator timer');
+  let open: number | null = null;
+  let total = 0;
+  let interventions = 0;
+  for (const line of readFileSync(file, 'utf8').split('\n').filter((l) => l.trim() !== '')) {
+    const entry = JSON.parse(line) as { event: string; at: string };
+    if (entry.event === 'start' && open === null) open = Date.parse(entry.at);
+    else if (entry.event === 'stop' && open !== null) {
+      total += Date.parse(entry.at) - open;
+      interventions += 1;
+      open = null;
+    } else return unavailable('min', LOG, `the log is out of order at a ${entry.event} event`);
+  }
+  if (open !== null) return unavailable('min', LOG, 'an intervention was started and never stopped');
+  return measured(round(total / 60_000, 2), 'min', `${LOG}: ${interventions} intervention(s) timed with agentkit operator`);
+}
+
+/** MET-PRO-13: three headings that are never merged: what requests declare, what the runtime reports, what a silent request inherits. */
+function samplingEvidence(rawDir: string, capture: Capture) {
+  const { relay, reason } = readRelay(rawDir, capture);
+  let declared: Record<string, unknown>;
+  if (!relay) declared = { sets: null, reason };
+  else {
+    const sets = new Map<string, number>();
+    for (const l of relay.lines) if (l.body && l.body.messages !== null) sets.set(JSON.stringify(l.body.declared), (sets.get(JSON.stringify(l.body.declared)) ?? 0) + 1);
+    declared = { sets: [...sets].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([values, requests]) => ({ values: JSON.parse(values), requests })), source: 'relay request log (raw/requests.jsonl): the sampling and limit fields each request body declares' };
+  }
+  const effective = capture.sampling_sent
+    ? { ...capture.sampling_sent }
+    : { values: null, reason: 'capture.json has no reading of the runtime\'s effective values' };
+  const defaults = capture.sampling_defaults === undefined
+    ? { values: null, reason: 'capture.json has no sampling_defaults: the collect config names no command for them' }
+    : 'unavailable_reason' in capture.sampling_defaults
+      ? { values: null, reason: capture.sampling_defaults.unavailable_reason }
+      : capture.sampling_defaults;
+  return { declared, effective, inherited_defaults: defaults };
+}
+
+/** MET-RUN-09, MET-RUN-11: the working trees behind the pinned commits, and the configuration bytes the run ran with. */
+function provenance(rawDir: string, runner: RunnerRecord, capture: Capture, errors: string[]) {
+  const trees = Object.values(runner.provenance?.repos ?? {});
+  const tree = (commit: string | null | undefined, fallback: () => Record<string, unknown>) => {
+    const state = commit ? trees.find((t) => t.commit === commit) : undefined;
+    return state ? { dirty: state.dirty, diff_sha256: state.diff_sha256, untracked: state.untracked, untracked_elsewhere: state.untracked_elsewhere, source: 'agentkit run: the working tree when the run started' } : fallback();
+  };
+  const commits = {
+    programme: tree(capture.commits.programme, () =>
+      capture.programme_tree
+        ? { dirty: capture.programme_tree.dirty, diff_sha256: capture.programme_tree.diff_sha256, untracked: capture.programme_tree.untracked, untracked_elsewhere: capture.programme_tree.untracked_elsewhere, source: 'agentkit collect capture: the working tree at capture, after the run' }
+        : { dirty: null, reason: 'neither the runner nor the capture recorded the state of the programme working tree' }),
+    inference: tree(capture.commits.inference, () =>
+      'unavailable_reason' in capture.ledger
+        ? { dirty: null, reason: `ledger: ${capture.ledger.unavailable_reason}` }
+        : { dirty: capture.ledger.dirty, diff_sha256: null, reason: 'the ledger reading carries the flag only: the diff and the untracked files were not recorded' }),
+    task: { dirty: false, source: 'agentkit run: the workspace is a fresh clone at the base commit' },
+  };
+  if (!runner.config) return { commits, config: null, config_unavailable_reason: 'the run preserved no configuration bytes: it was made before raw/config/ existed' };
+  const mismatches = configMismatches(join(rawDir, 'config'), runner.config);
+  if (mismatches.length > 0) errors.push(`raw/config/ no longer holds the bytes the run recorded: ${mismatches.join(', ')}`);
+  const { origins: _origins, ...config } = runner.config;
+  return { commits, config: { ...config, changed_since_run: capture.config_changed_since_run ?? null } };
+}
+
+/** Observed prompt-evaluation and decode rates of the primary service, by prompt depth. They are this run's own, not E0's reference rates (M27). */
+function ratesByDepth(capture: Capture, runner: RunnerRecord): Record<string, unknown> {
+  if ('unavailable_reason' in capture.ledger) return {};
+  const rows = inWindow(capture.ledger.rows, runner).filter((r) => r.service === capture.primary_service);
+  const bounds: (number | null)[] = [...(capture.rates?.length ? capture.rates.map((r) => r.max_depth).sort((a, b) => a - b) : DEFAULT_DEPTHS), null];
+  let lower = 0;
+  const buckets = bounds.flatMap((max) => {
+    const inside = rows.filter((r) => (r.prompt_total as number) > lower && (max === null || (r.prompt_total as number) <= max));
+    if (max !== null) lower = max;
+    if (inside.length === 0) return [];
+    const prefill = sum(inside, 'prefill_s');
+    const decode = sum(inside, 'decode_s');
+    return [{ max_depth: max, requests: inside.length, prefill_tps: prefill > 0 ? round(sum(inside, 'evaluated') / prefill, 2) : null, decode_tps: decode > 0 ? round(sum(inside, 'generated') / decode, 2) : null }];
+  });
+  return { rates_by_depth: buckets };
+}
+
+/** MET-PRO-18: the lock taken to the lock released, from raw/gpu-lock.jsonl. */
+function gpuReservation(rawDir: string): { value: number; source: string } | { value: null; reason: string } {
+  const file = join(rawDir, 'gpu-lock.jsonl');
+  if (!existsSync(file)) return { value: null, reason: 'raw/gpu-lock.jsonl is not in the raw folder: the run took no lock, or was made before the lock was timed' };
+  const events = readFileSync(file, 'utf8').split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as { event: string; at: string });
+  const acquired = events.find((e) => e.event === 'acquired');
+  const released = events.find((e) => e.event === 'released');
+  if (!acquired || !released) return { value: null, reason: `the lock log has no ${acquired ? 'released' : 'acquired'} event` };
+  return { value: round((Date.parse(released.at) - Date.parse(acquired.at)) / 1000, 3), source: 'raw/gpu-lock.jsonl: acquired to released' };
+}
+
 /** Build the run record from `rawDir`. Returns the record and the reasons it is incomplete, if any. */
 export function rebuildRunRecord(rawDir: string): { record: Record<string, unknown> & { measurements: Record<string, Measurement> }; errors: string[] } {
   const runner = readJson<RunnerRecord>(join(rawDir, 'runner.json'));
@@ -195,6 +336,27 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
   m.M04 = runner.measurements?.M04 ?? unavailable('s', 'agentkit run', 'runner.json has no M04');
   m.M05 = fromEval('M05', 'count');
   Object.assign(m, tokenMetrics(capture, runner));
+  // MET-RUN-07, MET-RUN-08, MET-RUN-10, M28, M29: every request, matched across the relay log, the ledger and the agent's database.
+  const agentLog = db && !('unavailable_reason' in capture.opencode) ? readAgentLog(join(rawDir, capture.opencode.database)) : null;
+  let analysis: RequestAnalysis | null = null;
+  let analysisReason = '';
+  if ('unavailable_reason' in capture.ledger) analysisReason = `ledger: ${capture.ledger.unavailable_reason}`;
+  else if (!runner.ended_at) analysisReason = 'the run has no end time';
+  else {
+    const { relay, reason } = readRelay(rawDir, capture);
+    const limit = runner.agent.timed_out ?? /^wall-clock timeout/.test(runner.outcome?.failure_reason ?? '');
+    analysis = analyseRequests({
+      rows: inWindow(capture.ledger.rows, runner).filter((r) => r.service === capture.primary_service),
+      agent: agentLog,
+      agentReason: dbReason || undefined,
+      relay,
+      relayReason: reason,
+      startedAt: runner.started_at,
+      endedAt: runner.ended_at,
+      timeoutSeconds: limit ? (runner.task_timeout_s ?? Number(/timeout after (\d+) s/.exec(runner.outcome?.failure_reason ?? '')?.[1] ?? Number.NaN)) : null,
+      tolerance: RECONCILE_TOLERANCE,
+    });
+  }
   // C-17 (T-MET-6): cloud providers fill tokens.reasoning apart from output; llama.cpp leaves it 0,
   // counts reasoning inside output and keeps the text as reasoning parts, which capture tokenises.
   const dbReasoning = db ? db.assistant.reasoning + db.compaction.reasoning : 0;
@@ -205,17 +367,42 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
       ? measured(dbReasoning, 'tokens', `${DB}: tokens.reasoning of assistant and compaction messages, apart from M06's output`)
       : 'unavailable_reason' in counted
         ? unavailable('tokens', 'OpenCode DB reasoning parts, tokenised', `tokens.reasoning is 0 and the reasoning parts were not counted: ${counted.unavailable_reason}`)
-        : measured(counted.value, 'tokens', `${counted.source}; tokens.reasoning is 0, so these tokens are inside M06's output, not added to it`);
+        : measured(counted.value, 'tokens', `${counted.source}; tokens.reasoning is 0, so these tokens are inside M06's output, not added to it${analysis ? `; ${analysis.requests.generated_without_reasoning_attribution} generated tokens of requests that are not agent messages (summaries, cancelled, unexplained) have no reasoning attribution` : ''}`);
   m.M11 = unavailable('tokens', 'OpenCode DB message parts', "the DB keeps each tool call's input as parsed JSON, not the text the model generated, and llama-server logs only per-request totals (C-17, T-MET-6)");
   m.M12 = 'unavailable_reason' in capture.tool_output_tokens
     ? unavailable('tokens', 'OpenCode DB tool parts, tokenised', capture.tool_output_tokens.unavailable_reason)
     : measured(capture.tool_output_tokens.value, 'tokens', capture.tool_output_tokens.source);
-  m.M13 = db
-    ? measured(`${db.compaction.input + db.compaction.cache_read}/${db.compaction.output}/${db.compaction.count}`, 'tokens in/out, count', `${DB}: compaction messages (type compaction, tokens as on assistant messages; C-17, T-MET-6)`)
-    : dbUnavailable('tokens in/out, count');
-  m.M15 = unavailable('boolean', 'runner + evaluator', 'needs the verification report sequence (Profile G); not recorded by this runner');
-  m.M17 = db ? measured(`${db.tools.calls}/${db.tools.failed}`, 'tool calls total/failed', `${DB}: tool parts, failed = state.status error`) : dbUnavailable('tool calls total/failed');
-  m.M18 = unavailable('count', 'Profile G report sequence', 'needs the verification report sequence (Profile G); not recorded by this runner');
+  const REQUESTS = 'requests (ledger rows matched with the relay log and the OpenCode DB)';
+  if (analysis) {
+    const { written, applied } = analysis.summaries;
+    const part = (x: typeof written) => `${x.prompt_tokens}/${x.generated_tokens}/${x.requests}/${round(x.server_seconds, 1)}`;
+    m.M13 = measured(`${part(written)} written; ${part(applied)} applied`, 'tokens in/out, count, s; written and applied', `${REQUESTS}: a summary is written by its request and applied when the agent's database records the compaction`);
+    m.M28 = measured(TIME_ROWS.map((row) => analysis.time.rows[row]).join('/'), `s: ${TIME_ROWS.map((row) => row.replace(/_s$/, '')).join('/')}`, `${REQUESTS}, tool and message times from the OpenCode DB, start and end from the runner: a partition of M04 (time_decomposition)`);
+    const b = analysis.prefix.breaks;
+    m.M29 = measured(
+      `${b.other.count + b.after_summary_request.count}/${b.other.tokens_evaluated_again + b.after_summary_request.tokens_evaluated_again}; ${b.after_applied_compaction.count}/${b.after_applied_compaction.tokens_evaluated_again} at applied compactions`,
+      'cache breaks count/tokens evaluated again; collapses count/tokens',
+      `${REQUESTS}: each answer's reused prefix against the previous answer's prompt (prefix_stability)`,
+    );
+  } else {
+    m.M13 = db
+      ? measured(`${db.compaction.input + db.compaction.cache_read}/${db.compaction.output}/${db.compaction.count}`, 'tokens in/out, count', `${DB}: compaction messages (applied summaries only; the requests could not be analysed: ${analysisReason})`)
+      : dbUnavailable('tokens in/out, count');
+    m.M28 = unavailable('s', REQUESTS, analysisReason);
+    m.M29 = unavailable('cache breaks count/tokens evaluated again; collapses count/tokens', REQUESTS, analysisReason);
+  }
+  // MET-RUN-12: a command that looks like a verification is a candidate; it establishes neither metric.
+  const patterns = runner.verification_patterns ?? [];
+  const commands = patterns.length > 0 && db && !('unavailable_reason' in capture.opencode) ? shellCommands(join(rawDir, capture.opencode.database)) : null;
+  const candidates = commands ? commands.filter((c) => patterns.some((p) => new RegExp(p).test(c))).length : null;
+  const verification = candidates !== null
+    ? { patterns: patterns.length, candidates }
+    : { patterns: patterns.length, candidates: null, reason: patterns.length === 0 ? 'the runner config names no verification_patterns' : dbReason };
+  const notEstablished = `a verification, its result and the edit that followed are not established by this evidence (MET-RUN-12)${candidates !== null ? `; ${candidates} command(s) match a verification pattern and are counted as candidates only` : ''}`;
+  m.M15 = unavailable('boolean', 'verification evidence', notEstablished);
+  const failures = agentLog ? toolFailures(agentLog.tools) : null;
+  m.M17 = db ? measured(`${db.tools.calls}/${db.tools.failed}`, 'tool calls total/failed', `${DB}: tool parts, failed = state.status error (by class in tool_failures)`) : dbUnavailable('tool calls total/failed');
+  m.M18 = unavailable('count', 'verification evidence', notEstablished);
 
   const samplesFile = join(rawDir, 'samples.jsonl');
   const samples = existsSync(samplesFile) ? summariseSamples(readFileSync(samplesFile, 'utf8')) : null;
@@ -229,7 +416,7 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
       ? measured(`${round(median(primary.map((r) => r.decode_tps as number)), 2)}/${samples.cpu_percent}`, 't/s / CPU %', `ledger decode_tps median; ${SAMPLER} CPU busy share (compare with E0's depth-matched reference)`)
       : unavailable('t/s / CPU %', `ledger + ${SAMPLER}`, primary.length ? 'no CPU samples were recorded' : 'no request in the run window');
   }
-  m.M22 = unavailable('min', 'operator log', 'manual: the operator records intervention minutes');
+  m.M22 = operatorMinutes(rawDir);
   m.M23 = unavailable('agreement', 'results', 'computed across repetitions in results.json, not per run');
   m.M24 = runner.measurements?.M24 ?? unavailable('count', 'agentkit run', 'runner.json has no M24');
   m.M25 = samples?.energy_j != null
@@ -274,9 +461,15 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
       const difference = ledger === 0 ? (opencode === 0 ? 0 : 1) : round(Math.abs(ledger - opencode) / ledger);
       return { ledger, opencode, difference, flagged: difference > RECONCILE_TOLERANCE };
     };
-    const generated = compare(sum(primary, 'generated'), db.assistant.output + db.assistant.reasoning + db.compaction.output + db.compaction.reasoning);
-    const input = compare(sum(primary, 'prompt_total'), db.assistant.input + db.assistant.cache_read + db.compaction.input + db.compaction.cache_read);
-    reconciliation = { tolerance: RECONCILE_TOLERANCE, generated, input, flagged: generated.flagged || input.flagged };
+    const raw = { generated: compare(sum(primary, 'generated'), db.assistant.output + db.assistant.reasoning + db.compaction.output + db.compaction.reasoning), input: compare(sum(primary, 'prompt_total'), db.assistant.input + db.assistant.cache_read + db.compaction.input + db.compaction.cache_read) };
+    // MET-RUN-08: the tolerance applies to the unexplained residual alone. The whole difference stays visible as raw_difference.
+    const residual = (counter: 'generated' | 'input') => {
+      const r = (analysis as RequestAnalysis).accounting.reconciliation_accuracy[counter];
+      return { ledger: raw[counter].ledger, opencode: raw[counter].opencode, difference: r.residual, flagged: r.flagged, raw_difference: raw[counter].difference, classified: r.classified, unexplained: r.unexplained };
+    };
+    const generated = analysis ? residual('generated') : raw.generated;
+    const input = analysis ? residual('input') : raw.input;
+    reconciliation = { tolerance: RECONCILE_TOLERANCE, generated, input, flagged: generated.flagged || input.flagged, ...(analysis ? { basis: 'unexplained_residual' } : {}) };
   } else {
     reconciliation = { tolerance: RECONCILE_TOLERANCE, generated: null, input: null, flagged: false, unavailable_reason: db ? 'no ledger reading' : dbReason };
   }
@@ -298,6 +491,25 @@ export function rebuildRunRecord(rawDir: string): { record: Record<string, unkno
     },
     secondary_evidence: secondary,
     reconciliation,
+    ...(analysis
+      ? {
+          requests: analysis.requests,
+          accounting: analysis.accounting,
+          time_decomposition: {
+            ...analysis.time,
+            outside_m04: {
+              evaluator_s: evaluation?.duration_s !== undefined ? { value: evaluation.duration_s, source: 'agentkit eval (raw/eval.json): start to end of the evaluation' } : { value: null, reason: evaluation ? 'raw/eval.json records no duration: it was written before the evaluator was timed' : 'the run was not evaluated' },
+              gpu_reservation_s: gpuReservation(rawDir),
+            },
+          },
+          prefix_stability: analysis.prefix,
+        }
+      : {}),
+    ...(failures ? { tool_failures: failures } : {}),
+    verification,
+    sampling_evidence: samplingEvidence(rawDir, capture),
+    provenance: provenance(rawDir, runner, capture, errors),
+    ...ratesByDepth(capture, runner),
   };
   if (!outcome) errors.push('the run has no outcome: evaluate it first (agentkit eval)');
   if (errors.length === 0) {
@@ -322,7 +534,7 @@ export function writeRunRecord(rawDir: string, out?: string): { file: string | n
 // ---------------------------------------------------------------- capture
 
 export interface CollectConfig {
-  schema_version: 1;
+  schema_version: 1 | 2;
   /** The programme repository (relative to the config file): its commit is a pin, and agentkit's version. */
   programme_repo: string;
   /** The ledger's name for the model service the agent talks to; others count as delegated (M14). */
@@ -337,6 +549,10 @@ export interface CollectConfig {
   sampling_log?: { command: string[] };
   /** Reads text on stdin and prints its token count with the model's tokenizer (M12). */
   tokenizer?: { command: string[] };
+  /** Prints JSON {values, source}: the sampling defaults a request inherits when it declares nothing (MET-PRO-13). */
+  sampling_defaults?: { command: string[] };
+  /** The relay target ("host:port") of the primary service; needed only when the policy has several endpoints. */
+  primary_endpoint?: string;
   rates?: Capture['rates'];
 }
 
@@ -441,6 +657,11 @@ export async function captureRun(runDir: string, configFile: string, env: Record
     }
   };
   const version = config.opencode?.version_command && run(config.opencode.version_command, config.dir);
+  const defaults = json('sampling_defaults', config.sampling_defaults?.command);
+  // MET-RUN-11: the collector config in use must be the one the run preserved; say so when it is not.
+  const preserved = join(raw, 'config', 'collect.json');
+  const otherCollector = existsSync(preserved) && sha256(readFileSync(preserved)) !== sha256(readFileSync(configFile));
+  const changed = runner.config ? [...new Set([...changedSinceRun(runner.config), ...(otherCollector ? ['collect.json'] : [])])].sort() : null;
   const previous = existsSync(join(raw, 'capture.json')) ? readJson<Capture>(join(raw, 'capture.json')) : null;
 
   const capture: Capture = {
@@ -456,6 +677,10 @@ export async function captureRun(runDir: string, configFile: string, env: Record
     opencode,
     tool_output_tokens: toolTokens,
     reasoning_tokens: reasoningTokens,
+    ...(config.primary_endpoint ? { primary_endpoint: config.primary_endpoint } : {}),
+    ...(config.sampling_defaults ? { sampling_defaults: defaults ?? { unavailable_reason: 'the sampling_defaults command failed' } } : {}),
+    ...(programme ? { programme_tree: repoState(resolve(config.dir, config.programme_repo)) } : {}),
+    ...(changed ? { config_changed_since_run: changed } : {}),
     ...(config.rates ? { rates: config.rates } : {}),
     ...(failures.length ? { failures } : {}),
     secondary: previous?.secondary ?? [],

@@ -11,11 +11,18 @@ export interface SyntheticMessage {
   type: 'user' | 'assistant' | 'compaction';
   tokens?: { input: number; cache_read: number; output: number; reasoning: number };
   cost?: number;
+  /** Seconds after 10:00:00 at which the message was created and completed. Default: its index, in milliseconds, never completed. */
+  at?: number;
+  completed?: number;
 }
 
 export interface SyntheticTool {
   status: 'completed' | 'error';
   output: string;
+  /** The error's type tag, for a failed call. */
+  error_type?: string;
+  /** For a shell call: its command. */
+  command?: string;
 }
 
 export interface SyntheticSpec {
@@ -28,15 +35,17 @@ export interface SyntheticSpec {
 /** The fixture the recorded raw folder uses: two answers and one compaction, three tool calls (one failed). */
 export const STANDARD: SyntheticSpec = {
   messages: [
-    { type: 'user' },
-    { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 5 }, cost: 0 },
-    { type: 'assistant', tokens: { input: 400, cache_read: 1100, output: 190, reasoning: 8 }, cost: 0 },
-    { type: 'compaction', tokens: { input: 300, cache_read: 1700, output: 100, reasoning: 0 }, cost: 0 },
+    // The times follow the recorded ledger rows: answers end at 10:00:10 and 10:01:00, and the
+    // compaction is applied at 10:03:00, when its summary request ends.
+    { type: 'user', at: 1 },
+    { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 5 }, cost: 0, at: 4, completed: 14 },
+    { type: 'assistant', tokens: { input: 400, cache_read: 1100, output: 190, reasoning: 8 }, cost: 0, at: 50, completed: 60 },
+    { type: 'compaction', tokens: { input: 300, cache_read: 1700, output: 100, reasoning: 0 }, cost: 0, at: 180 },
   ],
   tools: [
     { status: 'completed', output: 'synthetic tool output one' },
-    { status: 'completed', output: 'synthetic tool output two' },
-    { status: 'error', output: 'synthetic tool error' },
+    { status: 'completed', output: 'synthetic tool output two', command: 'npm test' },
+    { status: 'error', output: 'synthetic tool error', error_type: 'permission.rejected', command: 'git commit -m x' },
   ],
 };
 
@@ -46,9 +55,9 @@ export const STANDARD: SyntheticSpec = {
  */
 export const LOCAL_REASONING: SyntheticSpec = {
   messages: [
-    { type: 'user' },
-    { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 0 }, cost: 0 },
-    { type: 'assistant', tokens: { input: 400, cache_read: 1100, output: 190, reasoning: 0 }, cost: 0 },
+    { type: 'user', at: 1 },
+    { type: 'assistant', tokens: { input: 1000, cache_read: 0, output: 90, reasoning: 0 }, cost: 0, at: 4, completed: 14 },
+    { type: 'assistant', tokens: { input: 400, cache_read: 1100, output: 190, reasoning: 0 }, cost: 0, at: 50, completed: 60 },
   ],
   tools: [{ status: 'completed', output: 'synthetic tool output one' }],
   reasoning: ['synthetic reasoning one two', 'synthetic reasoning three'],
@@ -69,14 +78,18 @@ export function makeOpenCodeDb(file: string, spec: SyntheticSpec = STANDARD): vo
   db.prepare('INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?)').run('ses_1', 'prj_1', 'synthetic', '/workspace', '2.4.5', t0, t0);
   const message = db.prepare('INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)');
   spec.messages.forEach((m, i) => {
+    const time = { created: m.at === undefined ? t0 + i : t0 + m.at * 1000, ...(m.completed === undefined ? {} : { completed: t0 + m.completed * 1000 }) };
     const data = m.tokens
-      ? { tokens: { input: m.tokens.input, output: m.tokens.output, reasoning: m.tokens.reasoning, cache: { read: m.tokens.cache_read, write: 0 } }, cost: m.cost ?? 0, time: { created: t0 + i } }
-      : { time: { created: t0 + i } };
+      ? { tokens: { input: m.tokens.input, output: m.tokens.output, reasoning: m.tokens.reasoning, cache: { read: m.tokens.cache_read, write: 0 } }, cost: m.cost ?? 0, time }
+      : { time };
     message.run(`msg_${i}`, 'ses_1', m.type, i, t0 + i * 1000, t0 + i * 1000, JSON.stringify(data));
   });
   const part = db.prepare('INSERT INTO session_part VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   spec.tools.forEach((tool, i) => {
-    const data = { type: 'tool', name: 'shell', state: { status: tool.status, content: [{ type: 'text', text: tool.output }] } };
+    // Each call runs for one second, from 10:00:10 on, after the first answer's request has ended.
+    const ran = t0 + (10 + i) * 1000;
+    const state = { status: tool.status, input: tool.command ? { command: tool.command } : {}, content: [{ type: 'text', text: tool.output }], ...(tool.error_type ? { error: { type: tool.error_type, message: tool.output } } : {}) };
+    const data = { type: 'tool', name: 'shell', time: { created: ran, ran, completed: ran + 1000 }, state };
     part.run('msg_1', 'ses_1', i, 'tool', `call_${i}`, t0 + i, t0 + i, JSON.stringify(data));
   });
   (spec.reasoning ?? []).forEach((text, i) => {

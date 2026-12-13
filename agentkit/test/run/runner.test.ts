@@ -36,7 +36,7 @@ function git(repo: string, ...args: string[]): string {
   return spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8' }).stdout.trim();
 }
 
-/** A stub OpenAI-compatible endpoint on loopback that answers every completion with "hello world". */
+/** A stub OpenAI-compatible endpoint on loopback that answers every completion with "hello world"; a body with `hang` is never answered. */
 async function stubModel(t: { after: (fn: () => void) => void }) {
   const requests: unknown[] = [];
   const server: Server = createServer((req, res) => {
@@ -44,12 +44,14 @@ async function stubModel(t: { after: (fn: () => void) => void }) {
     req.on('data', (d) => (body += d));
     req.on('end', () => {
       requests.push(JSON.parse(body || 'null'));
+      if ((JSON.parse(body || 'null') as { hang?: boolean } | null)?.hang) return;
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'hello world' } }] }));
     });
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   t.after(() => server.close());
+  t.after(() => server.closeAllConnections());
   return { port: (server.address() as { port: number }).port, requests };
 }
 
@@ -72,6 +74,10 @@ interface SetupOptions {
   command?: string[];
   profileNote?: string;
   policy?: Record<string, unknown>;
+  /** Fields added to the runner config. */
+  config?: Record<string, unknown>;
+  /** The agent's source, in place of the one-request agent. */
+  agent?: string;
   /** Fields that replace those of the passing PF record the setup writes; null writes none. */
   preflight?: Record<string, unknown> | null;
 }
@@ -146,12 +152,13 @@ async function setup(t: { after: (fn: () => void) => void }, options: SetupOptio
     forbidden_profile_terms: ['claude-mem'],
     min_free_ram_bytes: 1,
     ...(options.preflight === null ? {} : { preflight: 'pf.json' }),
+    ...options.config,
   };
   const configFile = join(root, 'runner.json');
   writeFileSync(configFile, JSON.stringify(config));
 
   mkdirSync(join(root, 'profile'));
-  writeFileSync(join(root, 'profile', 'agent.mjs'), AGENT);
+  writeFileSync(join(root, 'profile', 'agent.mjs'), options.agent ?? AGENT);
   writeFileSync(join(root, 'profile', 'notes.md'), options.profileNote ?? 'A plain profile.\n');
   const arm = {
     schema_version: 1,
@@ -542,4 +549,87 @@ test('a task canary on a repository the runner config does not name is a usage e
   const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile);
   assert.equal(run.status, 2, run.stdout + run.stderr);
   assert.match(run.stderr, /^run: .*no repository elsewhere/m);
+});
+
+test('the run preserves the exact bytes it ran with, bound to its run id, and times the lock (MET-RUN-11, MET-PRO-18)', { skip }, async (t) => {
+  const s = await setup(t);
+  const before = readFileSync(s.configFile);
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const raw = join(s.runDir('r1'), 'raw');
+  // The config is edited after the run: the run's own copy is what ran.
+  writeFileSync(s.configFile, JSON.stringify({ ...JSON.parse(before.toString()), min_free_ram_bytes: 2 }));
+  assert.deepEqual(readFileSync(join(raw, 'config', 'runner.json')), before);
+  const config = s.runner('r1').config;
+  assert.equal(config.run_id, 'r1');
+  assert.equal(config.files['runner.json'], sha256(before));
+  assert.deepEqual(Object.keys(config.files).sort(), ['arm.json', 'policy.json', 'runner.json', 'task.json']);
+  assert.match(config.resolved_sha256, /^[0-9a-f]{64}$/);
+  assert.match(config.measuring_code_sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(config.executables.map((e: { role: string }) => e.role), ['gpu_lock.acquire', 'gpu_lock.release', 'health', 'cold_reset', 'arm.command']);
+  assert.deepEqual(JSON.parse(readFileSync(join(raw, 'config', 'hashes.json'), 'utf8')), config);
+  assert.equal(s.runner('r1').task_timeout_s, 60);
+  const lock = readFileSync(join(raw, 'gpu-lock.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lock.map((e) => e.event), ['acquired', 'released']);
+  assert.ok(Date.parse(lock[1].at) >= Date.parse(lock[0].at));
+  assert.equal(readFileSync(join(raw, 'operator.jsonl'), 'utf8'), '', 'no intervention recorded');
+
+  // The operator timer: a stop with no start is refused; a start and a stop are appended.
+  assert.equal((await agentkit('operator', 'stop', s.runDir('r1'))).status, 2);
+  assert.equal((await agentkit('operator', 'start', s.runDir('r1'), '--note', 'restarted the service')).status, 0);
+  assert.equal((await agentkit('operator', 'start', s.runDir('r1'))).status, 2);
+  assert.equal((await agentkit('operator', 'stop', s.runDir('r1'))).status, 0);
+  assert.deepEqual(readFileSync(join(raw, 'operator.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l).event), ['start', 'stop']);
+});
+
+test('a measured run does not start on an uncommitted measuring path; a dirty path elsewhere is recorded and allowed (MET-RUN-09)', { skip }, async (t) => {
+  const s = await setup(t, { config: { schema_version: 4, provenance: { watched: [{ repo: 'origin', paths: ['app'] }] } } });
+  // Elsewhere: an untracked file outside the watched path.
+  writeFileSync(join(s.origin, 'scratch.txt'), 'notes\n');
+  const allowed = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(allowed.status, 0, allowed.stdout + allowed.stderr);
+  const state = s.runner('r1').provenance.repos.origin;
+  assert.deepEqual({ commit: state.commit, dirty: state.dirty, diff_sha256: state.diff_sha256, watched_dirty: state.watched_dirty, untracked_elsewhere: state.untracked_elsewhere }, { commit: s.base, dirty: false, diff_sha256: null, watched_dirty: [], untracked_elsewhere: 1 });
+
+  // The measuring path itself: a tracked file changed, and an untracked file beside it.
+  writeFileSync(join(s.origin, 'app', 'main.txt'), 'changed\n');
+  writeFileSync(join(s.origin, 'app', 'new.txt'), 'new\n');
+  const refused = await agentkit(...s.runArgs, '--run-id', 'r2');
+  assert.equal(refused.status, 3, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /MET-RUN-09.*origin:app\/main\.txt, origin:app\/new\.txt/);
+  assert.equal(existsSync(s.runDir('r2')), false, 'nothing started');
+  // An unmeasured run is not refused, and records the tree: dirty, with the diff's hash and the untracked file's.
+  const unmeasured = await agentkit(...s.runArgs, '--run-id', 'r3', '--unmeasured');
+  assert.equal(unmeasured.status, 0, unmeasured.stdout + unmeasured.stderr);
+  const dirty = s.runner('r3').provenance.repos.origin;
+  assert.equal(dirty.dirty, true);
+  assert.match(dirty.diff_sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(dirty.untracked, [{ path: 'app/new.txt', sha256: sha256('new\n') }]);
+});
+
+const THREE_REQUESTS = `import { writeFileSync } from 'node:fs';
+const port = process.argv[3];
+const call = (body, signal) => fetch('http://127.0.0.1:' + port + '/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
+// An answer; a summary whose result is never used; and a request given up on after a moment.
+const reply = await call({ temperature: 0.6, messages: [{ role: 'user', content: 'go' }] }).then((r) => r.json());
+await call({ temperature: 0.6, messages: [{ role: 'user', content: 'go' }, { role: 'user', content: 'Summarise now. Do not continue the task.' }] }).then((r) => r.text());
+await call({ temperature: 0.6, hang: true, messages: [{ role: 'user', content: 'again' }] }, AbortSignal.timeout(300)).catch(() => {});
+writeFileSync('app/main.txt', reply.choices[0].message.content + '\\n');
+`;
+
+test('the request log of a run: an answer, a marked summary request and a request cancelled in flight (MET-RUN-07)', { skip }, async (t) => {
+  const s = await setup(t, { agent: THREE_REQUESTS, config: { schema_version: 4, request_markers: { summary: 'Do not continue the task' } } });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const text = readFileSync(join(s.runDir('r1'), 'raw', 'requests.jsonl'), 'utf8');
+  const lines = text.trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lines.map((l) => [l.seq, l.ended, l.status, l.body.markers, l.body.messages]), [
+    [1, 'complete', 200, [], 1],
+    [2, 'complete', 200, ['summary'], 2],
+    [3, 'client_closed', null, [], 1],
+  ]);
+  assert.deepEqual(lines[0].body.declared, { temperature: 0.6 });
+  assert.doesNotMatch(text, /Summarise|again/, 'no message text is logged');
+  // MET-NFR-01: the endpoint received what the agent sent, byte for byte as parsed.
+  assert.deepEqual(s.model.requests[1], { temperature: 0.6, messages: [{ role: 'user', content: 'go' }, { role: 'user', content: 'Summarise now. Do not continue the task.' }] });
 });

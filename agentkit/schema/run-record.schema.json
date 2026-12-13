@@ -7,7 +7,7 @@
   "required": ["schema_version", "pins", "measurements", "outcome", "evidence"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "The schema version the record was written against. Version 2 adds reconciliation.", "enum": [1, 2] },
+    "schema_version": { "description": "The schema version the record was written against. Version 2 adds reconciliation. Version 3 adds M28 and M29, requests, accounting, time_decomposition, prefix_stability, tool_failures, verification, sampling_evidence, provenance and rates_by_depth, and makes the reconciliation's difference the unexplained residual.", "enum": [1, 2, 3] },
     "pins": {
       "description": "MET-RUN-02: everything needed to rerun the run. A record missing any pin is invalid (TOK-NFR-01).",
       "type": "object",
@@ -82,6 +82,7 @@
       "additionalProperties": false,
       "patternProperties": {
         "^M(0[1-9]|1[0-9]|2[0-7])$": { "$ref": "#/$defs/measurement" },
+        "^M2[89]$": { "description": "Version 3. M28 time decomposition and M29 prefix stability; their parts are in time_decomposition and prefix_stability.", "$ref": "#/$defs/measurement" },
         "^P[1-5]$": { "$ref": "#/$defs/measurement" }
       }
     },
@@ -135,7 +136,301 @@
         "generated": { "$ref": "#/$defs/reconciled" },
         "input": { "$ref": "#/$defs/reconciled" },
         "flagged": { "type": "boolean" },
-        "unavailable_reason": { "description": "Why the counters could not be compared (then generated and input are null).", "type": "string", "minLength": 1 }
+        "unavailable_reason": { "description": "Why the counters could not be compared (then generated and input are null).", "type": "string", "minLength": 1 },
+        "basis": { "description": "Version 3. MET-RUN-08: unexplained_residual means each counter's difference is its unexplained residual, and flagged follows that alone.", "enum": ["unexplained_residual"] }
+      }
+    },
+    "requests": {
+      "description": "Version 3. MET-RUN-07: every model request with the lifecycle stages that could be observed and its class. Each stage and class is observed or inferred, and the totals keep the two apart.",
+      "type": "object",
+      "required": ["sources", "list", "classes", "generated_without_reasoning_attribution", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "type": "object",
+          "required": ["relay_log", "ledger_rows", "agent_log"],
+          "additionalProperties": false,
+          "properties": {
+            "relay_log": { "type": "boolean" },
+            "relay_unavailable_reason": { "type": "string", "minLength": 1 },
+            "relay_unreadable_lines": { "type": "integer", "minimum": 1 },
+            "ledger_rows": { "type": "integer", "minimum": 0 },
+            "agent_log": { "type": "boolean" },
+            "agent_unavailable_reason": { "type": "string", "minLength": 1 }
+          }
+        },
+        "list": { "type": "array", "items": { "$ref": "#/$defs/request" } },
+        "classes": {
+          "description": "MET-RUN-08: per class, the requests whose class was observed and those whose class was inferred.",
+          "type": "object",
+          "required": ["agent_message", "summary_applied", "summary_not_applied", "cancelled_in_flight", "unexplained"],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(agent_message|summary_applied|summary_not_applied|cancelled_in_flight|unexplained)$": {
+              "type": "object",
+              "required": ["observed", "inferred"],
+              "additionalProperties": false,
+              "properties": { "observed": { "$ref": "#/$defs/class_total" }, "inferred": { "$ref": "#/$defs/class_total" } }
+            }
+          }
+        },
+        "generated_without_reasoning_attribution": { "description": "Generated tokens of requests that are not agent messages: M07 cannot attribute reasoning in them.", "type": "integer", "minimum": 0 },
+        "relay_counts": {
+          "description": "From the relay log alone: requests carrying the summary marker (requested, delivered whole, cut short), and requests whose body repeats an earlier request's bytes (re-sent after a timeout).",
+          "type": "object",
+          "required": ["summary_requested", "summary_delivered", "summary_cut_short", "resent"],
+          "additionalProperties": false,
+          "properties": {
+            "summary_requested": { "type": "integer", "minimum": 0 },
+            "summary_delivered": { "type": "integer", "minimum": 0 },
+            "summary_cut_short": { "type": "integer", "minimum": 0 },
+            "resent": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "accounting": {
+      "description": "Version 3. MET-RUN-10: four measures reported apart. A zero residual never makes the accounting complete.",
+      "type": "object",
+      "required": ["reconciliation_accuracy", "request_coverage", "token_completeness", "time_completeness", "complete", "incomplete_reasons"],
+      "additionalProperties": false,
+      "properties": {
+        "reconciliation_accuracy": {
+          "type": "object",
+          "required": ["generated", "input", "tolerance", "flagged"],
+          "additionalProperties": false,
+          "properties": {
+            "generated": { "$ref": "#/$defs/residual" },
+            "input": { "$ref": "#/$defs/residual" },
+            "tolerance": { "type": "number", "minimum": 0 },
+            "flagged": { "type": "boolean" }
+          }
+        },
+        "request_coverage": {
+          "description": "Started requests that have a ledger row. Inferred when the starts were not observed: the count is then a lower bound.",
+          "type": "object",
+          "required": ["started", "with_ledger_row", "value", "basis"],
+          "additionalProperties": false,
+          "properties": {
+            "started": { "type": "integer", "minimum": 0 },
+            "with_ledger_row": { "type": "integer", "minimum": 0 },
+            "value": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "basis": { "$ref": "#/$defs/basis" },
+            "note": { "type": "string", "minLength": 1 }
+          }
+        },
+        "token_completeness": {
+          "description": "Started requests whose token consumption is known.",
+          "type": "object",
+          "required": ["started", "tokens_known", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "started": { "type": "integer", "minimum": 0 },
+            "tokens_known": { "type": "integer", "minimum": 0 },
+            "value": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+          }
+        },
+        "time_completeness": {
+          "description": "The share of M04 that M28 attributes.",
+          "type": ["object", "null"],
+          "required": ["m04_s", "attributed_s", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "m04_s": { "type": "number", "minimum": 0 },
+            "attributed_s": { "type": "number", "minimum": 0 },
+            "value": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+          }
+        },
+        "complete": { "description": "True only when every started request was observed and each has known tokens and a class.", "type": "boolean" },
+        "incomplete_reasons": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "time_decomposition": {
+      "description": "Version 3. M28: a partition of M04. Each second is in one row only, in the rows' order of precedence. Evaluator and GPU reservation time are beside it, outside M04 (MET-PRO-18).",
+      "type": "object",
+      "required": ["m04_s", "rows", "attributed_s", "attributed_share", "notes", "outside_m04"],
+      "additionalProperties": false,
+      "properties": {
+        "m04_s": { "type": "number", "minimum": 0 },
+        "rows": {
+          "type": "object",
+          "required": ["decode_s", "prompt_evaluation_s", "summaries_applied_s", "summaries_not_applied_s", "unexplained_requests_s", "cancelled_requests_s", "cancelled_in_flight_s", "tool_execution_s", "startup_s", "cancellation_and_cleanup_s", "request_overhead_s", "teardown_s", "unattributed_s"],
+          "additionalProperties": false,
+          "patternProperties": { "^[a-z_]+_s$": { "type": "number", "minimum": 0 } }
+        },
+        "attributed_s": { "type": "number", "minimum": 0 },
+        "attributed_share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "notes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "outside_m04": {
+          "type": "object",
+          "required": ["evaluator_s", "gpu_reservation_s"],
+          "additionalProperties": false,
+          "properties": { "evaluator_s": { "$ref": "#/$defs/sourced_number" }, "gpu_reservation_s": { "$ref": "#/$defs/sourced_number" } }
+        }
+      }
+    },
+    "prefix_stability": {
+      "description": "Version 3. M29: each answer's reused prefix against the previous answer's prompt. A break counts the tokens evaluated again, never more than the request evaluated. The collapse at an applied compaction is apart.",
+      "type": "object",
+      "required": ["requests", "breaks"],
+      "additionalProperties": false,
+      "properties": {
+        "requests": { "type": "integer", "minimum": 0 },
+        "breaks": {
+          "type": "object",
+          "required": ["after_applied_compaction", "after_summary_request", "other"],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(after_applied_compaction|after_summary_request|other)$": {
+              "type": "object",
+              "required": ["count", "tokens_evaluated_again"],
+              "additionalProperties": false,
+              "properties": { "count": { "type": "integer", "minimum": 0 }, "tokens_evaluated_again": { "type": "integer", "minimum": 0 } }
+            }
+          }
+        }
+      }
+    },
+    "tool_failures": {
+      "description": "Version 3. M17 by class, from each failed call's own error type tag; by_error_type keeps the tags.",
+      "type": "object",
+      "required": ["calls", "failed", "permission_rejected", "execution_error", "malformed_call", "timeout", "by_error_type"],
+      "additionalProperties": false,
+      "properties": {
+        "calls": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "permission_rejected": { "type": "integer", "minimum": 0 },
+        "execution_error": { "type": "integer", "minimum": 0 },
+        "malformed_call": { "type": "integer", "minimum": 0 },
+        "timeout": { "type": "integer", "minimum": 0 },
+        "by_error_type": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "verification": {
+      "description": "Version 3. MET-RUN-12: commands that match a verification pattern are candidates. They establish neither M15 nor M18.",
+      "type": "object",
+      "required": ["patterns", "candidates"],
+      "additionalProperties": false,
+      "properties": {
+        "patterns": { "type": "integer", "minimum": 0 },
+        "candidates": { "type": ["integer", "null"], "minimum": 0 },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "candidates": { "type": "null" } } },
+      "then": { "required": ["reason"] }
+    },
+    "sampling_evidence": {
+      "description": "Version 3. MET-PRO-13: three headings kept apart. A value known under one is never promoted to another.",
+      "type": "object",
+      "required": ["declared", "effective", "inherited_defaults"],
+      "additionalProperties": false,
+      "properties": {
+        "declared": {
+          "description": "What each request body declares: every distinct set with its request count.",
+          "type": "object",
+          "required": ["sets"],
+          "additionalProperties": false,
+          "properties": {
+            "sets": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["values", "requests"],
+                "additionalProperties": false,
+                "properties": { "values": { "type": "object" }, "requests": { "type": "integer", "minimum": 1 } }
+              }
+            },
+            "source": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        },
+        "effective": {
+          "description": "What the runtime reports it used, with the limit of that reading.",
+          "type": "object",
+          "required": ["values"],
+          "additionalProperties": false,
+          "properties": {
+            "values": { "type": ["object", "null"] },
+            "source": { "type": "string", "minLength": 1 },
+            "limitation": { "type": "string" },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        },
+        "inherited_defaults": {
+          "description": "What a request inherits when it declares nothing.",
+          "type": "object",
+          "required": ["values"],
+          "additionalProperties": false,
+          "properties": {
+            "values": { "type": ["object", "null"] },
+            "source": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "description": "Version 3. MET-RUN-09: the working tree behind each pinned commit. MET-RUN-11: the hashes of the configuration bytes, the resolved configuration and the executables the run ran with, bound to its run identifier.",
+      "type": "object",
+      "required": ["commits", "config"],
+      "additionalProperties": false,
+      "properties": {
+        "commits": {
+          "type": "object",
+          "required": ["programme", "inference", "task"],
+          "additionalProperties": false,
+          "properties": { "programme": { "$ref": "#/$defs/tree" }, "inference": { "$ref": "#/$defs/tree" }, "task": { "$ref": "#/$defs/tree" } }
+        },
+        "config": {
+          "type": ["object", "null"],
+          "required": ["run_id", "files", "resolved_sha256", "agent_resolved_config_sha256", "executables", "measuring_code_sha256", "lockfiles", "changed_since_run"],
+          "additionalProperties": false,
+          "properties": {
+            "run_id": { "$ref": "#/$defs/id" },
+            "files": { "description": "sha256 of each file preserved in raw/config/, by name.", "type": "object", "additionalProperties": { "$ref": "#/$defs/sha256" } },
+            "resolved_sha256": { "$ref": "#/$defs/sha256" },
+            "agent_resolved_config_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "executables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["role", "name", "sha256"],
+                "additionalProperties": false,
+                "properties": { "role": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 }, "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" } }
+              }
+            },
+            "measuring_code_sha256": { "$ref": "#/$defs/sha256" },
+            "lockfiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "sha256"],
+                "additionalProperties": false,
+                "properties": { "name": { "type": "string", "minLength": 1 }, "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" } }
+              }
+            },
+            "changed_since_run": { "description": "Preserved files whose original no longer had the bytes that ran when the run was captured.", "type": ["array", "null"], "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "config_unavailable_reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "config": { "type": "null" } } },
+      "then": { "required": ["config_unavailable_reason"] }
+    },
+    "rates_by_depth": {
+      "description": "Version 3. The run's own observed prompt-evaluation and decode rates by prompt depth. They are not E0's reference rates (M27).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["max_depth", "requests", "prefill_tps", "decode_tps"],
+        "additionalProperties": false,
+        "properties": {
+          "max_depth": { "type": ["integer", "null"], "minimum": 1 },
+          "requests": { "type": "integer", "minimum": 1 },
+          "prefill_tps": { "type": ["number", "null"], "minimum": 0 },
+          "decode_tps": { "type": ["number", "null"], "minimum": 0 }
+        }
       }
     }
   },
@@ -149,7 +444,100 @@
         "ledger": { "type": "number", "minimum": 0 },
         "opencode": { "type": "number", "minimum": 0 },
         "difference": { "type": "number", "minimum": 0 },
+        "flagged": { "type": "boolean" },
+        "raw_difference": { "description": "Version 3: |ledger − opencode| / ledger, before any class explains a part of it.", "type": "number", "minimum": 0 },
+        "classified": { "description": "Version 3: ledger tokens a class explains without an agent message.", "type": "number", "minimum": 0 },
+        "unexplained": { "description": "Version 3: tokens no class explains, counted per request.", "type": "number", "minimum": 0 }
+      }
+    },
+    "basis": { "enum": ["observed", "inferred"] },
+    "stage": {
+      "description": "A lifecycle stage: a value with its basis, or null with the reason it could not be observed.",
+      "type": "object",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["string", "boolean", "null"] },
+        "basis": { "$ref": "#/$defs/basis" },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "value": { "type": "null" } } },
+      "then": { "required": ["reason"], "not": { "required": ["basis"] } },
+      "else": { "required": ["basis"], "not": { "required": ["reason"] } }
+    },
+    "request": {
+      "type": "object",
+      "required": ["n", "class", "class_basis", "evidence", "started", "server_completed", "delivered", "persisted", "cancelled", "prompt_tokens", "generated_tokens", "server_seconds", "seconds", "relay_seq", "agent_seq"],
+      "additionalProperties": false,
+      "properties": {
+        "n": { "type": "integer", "minimum": 1 },
+        "class": { "enum": ["agent_message", "summary_applied", "summary_not_applied", "cancelled_in_flight", "unexplained"] },
+        "class_basis": { "$ref": "#/$defs/basis" },
+        "evidence": { "description": "What the matches and the class rest on. A hash alone never decides a class.", "type": "array", "items": { "enum": ["tokens", "time", "sequence", "shape:tokens", "shape:side-request", "shape:request", "hash"] } },
+        "started": { "$ref": "#/$defs/stage" },
+        "server_completed": { "$ref": "#/$defs/stage" },
+        "delivered": { "$ref": "#/$defs/stage" },
+        "persisted": { "$ref": "#/$defs/stage" },
+        "cancelled": { "$ref": "#/$defs/stage" },
+        "prompt_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "generated_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_unavailable_reason": { "type": "string", "minLength": 1 },
+        "server_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "seconds": { "type": ["number", "null"], "minimum": 0 },
+        "relay_seq": { "type": ["integer", "null"], "minimum": 1 },
+        "agent_seq": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "if": { "properties": { "generated_tokens": { "type": "null" } } },
+      "then": { "required": ["tokens_unavailable_reason"] }
+    },
+    "class_total": {
+      "type": "object",
+      "required": ["requests", "prompt_tokens", "generated_tokens", "server_seconds", "tokens_unknown"],
+      "additionalProperties": false,
+      "properties": {
+        "requests": { "type": "integer", "minimum": 0 },
+        "prompt_tokens": { "type": "integer", "minimum": 0 },
+        "generated_tokens": { "type": "integer", "minimum": 0 },
+        "server_seconds": { "type": "number", "minimum": 0 },
+        "tokens_unknown": { "description": "Requests of the class whose tokens are not known, so not in the sums.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "residual": {
+      "type": "object",
+      "required": ["ledger", "classified", "unexplained", "residual", "flagged"],
+      "additionalProperties": false,
+      "properties": {
+        "ledger": { "type": "number", "minimum": 0 },
+        "classified": { "type": "number", "minimum": 0 },
+        "unexplained": { "type": "number", "minimum": 0 },
+        "residual": { "type": "number", "minimum": 0 },
         "flagged": { "type": "boolean" }
+      }
+    },
+    "sourced_number": {
+      "type": "object",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": ["number", "null"], "minimum": 0 }, "source": { "type": "string", "minLength": 1 }, "reason": { "type": "string", "minLength": 1 } },
+      "if": { "properties": { "value": { "type": "null" } } },
+      "then": { "required": ["reason"] },
+      "else": { "required": ["source"] }
+    },
+    "tree": {
+      "description": "MET-RUN-09: a working tree behind a pinned commit. dirty is null with a reason when its state was not recorded.",
+      "type": "object",
+      "required": ["dirty"],
+      "additionalProperties": false,
+      "properties": {
+        "dirty": { "type": ["boolean", "null"] },
+        "diff_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "untracked": {
+          "type": "array",
+          "items": { "type": "object", "required": ["path", "sha256"], "additionalProperties": false, "properties": { "path": { "$ref": "#/$defs/relative_path" }, "sha256": { "$ref": "#/$defs/sha256" } } }
+        },
+        "untracked_elsewhere": { "type": "integer", "minimum": 0 },
+        "source": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
       }
     },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },

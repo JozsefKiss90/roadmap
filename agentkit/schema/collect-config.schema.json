@@ -7,7 +7,7 @@
   "required": ["schema_version", "programme_repo", "primary_service"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1] },
+    "schema_version": { "description": "Version 2 adds sampling_defaults and primary_endpoint.", "enum": [1, 2] },
     "description": { "type": "string" },
     "programme_repo": { "description": "The programme repository: its commit is a pin and part of agentkit_version.", "type": "string", "minLength": 1 },
     "primary_service": { "description": "The ledger's service name for the model the agent talks to. Rows of other services count as delegated (M14).", "type": "string", "minLength": 1 },
@@ -63,6 +63,18 @@
           "decode_tps": { "type": "number", "exclusiveMinimum": 0 }
         }
       }
+    },
+    "sampling_defaults": {
+      "description": "Version 2. MET-PRO-13: prints JSON {values, source}: the sampling defaults a request inherits when it declares nothing, as the serving profile or the runtime reports them.",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "$ref": "#/$defs/command" } }
+    },
+    "primary_endpoint": {
+      "description": "Version 2. The relay target (host:port) of the primary service. Needed only when the isolation policy permits several endpoints.",
+      "type": "string",
+      "minLength": 3
     }
   },
   "$defs": {

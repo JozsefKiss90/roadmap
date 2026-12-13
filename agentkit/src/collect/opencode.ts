@@ -109,3 +109,70 @@ export function copyDatabase(source: string, target: string): void {
     db.close();
   }
 }
+
+/** One message of the agent's log: its kind, its times and its token counts. No text. */
+export interface AgentMessage {
+  seq: number;
+  type: string;
+  /** Milliseconds since the epoch. */
+  created: number;
+  completed: number | null;
+  tokens: { input: number; cache_read: number; cache_write: number; output: number; reasoning: number } | null;
+}
+
+/** One tool call: its name, its times, how it ended and the error's type tag. No input or output text. */
+export interface AgentTool {
+  name: string;
+  ran: number | null;
+  completed: number | null;
+  status: string;
+  /** The error's own type identifier (for example `permission.rejected`), when the call failed. */
+  error_type: string | null;
+}
+
+const number = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** The messages and tool calls of an OpenCode database, in order, without any of their text (MET-RUN-07, M28). */
+export function readAgentLog(file: string): { messages: AgentMessage[]; tools: AgentTool[] } {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const messages = (db.prepare('SELECT type, seq, time_created, data FROM session_message ORDER BY seq, id').all() as { type: string; seq: number; time_created: number; data: string }[]).map((r) => {
+      const data = JSON.parse(r.data) as { time?: { created?: unknown; completed?: unknown }; tokens?: { input?: unknown; output?: unknown; reasoning?: unknown; cache?: { read?: unknown; write?: unknown } } };
+      const t = data.tokens;
+      return {
+        seq: r.seq,
+        type: r.type,
+        created: number(data.time?.created) ?? r.time_created,
+        completed: number(data.time?.completed),
+        tokens: t ? { input: number(t.input) ?? 0, cache_read: number(t.cache?.read) ?? 0, cache_write: number(t.cache?.write) ?? 0, output: number(t.output) ?? 0, reasoning: number(t.reasoning) ?? 0 } : null,
+      };
+    });
+    const tools = (db.prepare(`SELECT data FROM session_part WHERE type = 'tool' ORDER BY time_created, message_id, ordinal`).all() as { data: string }[]).map((r) => {
+      const data = JSON.parse(r.data) as { name?: unknown; time?: { ran?: unknown; completed?: unknown }; state?: { status?: unknown; error?: { type?: unknown } } };
+      return {
+        name: typeof data.name === 'string' ? data.name : '',
+        ran: number(data.time?.ran),
+        completed: number(data.time?.completed),
+        status: typeof data.state?.status === 'string' ? data.state.status : '',
+        error_type: typeof data.state?.error?.type === 'string' ? data.state.error.type : null,
+      };
+    });
+    return { messages, tools };
+  } finally {
+    db.close();
+  }
+}
+
+/** The command text of each shell tool call, in order: read locally to count pattern matches, never stored (MET-RUN-12). */
+export function shellCommands(file: string): string[] {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const rows = db.prepare(`SELECT data FROM session_part WHERE type = 'tool' ORDER BY time_created, message_id, ordinal`).all() as { data: string }[];
+    return rows.flatMap((r) => {
+      const command = (JSON.parse(r.data) as { state?: { input?: { command?: unknown } } }).state?.input?.command;
+      return typeof command === 'string' ? [command] : [];
+    });
+  } finally {
+    db.close();
+  }
+}

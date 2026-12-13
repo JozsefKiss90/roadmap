@@ -1,0 +1,578 @@
+{
+  "schema_version": 3,
+  "pins": {
+    "run_id": "exp1-t1-control-r1",
+    "experiment_id": "exp1",
+    "arm": "control",
+    "task_id": "t1",
+    "repetition": 1,
+    "cohort": "local",
+    "cache_mode": "cold",
+    "commits": {
+      "programme": "3333333333333333333333333333333333333333",
+      "inference": "4444444444444444444444444444444444444444",
+      "task": "1111111111111111111111111111111111111111"
+    },
+    "agentkit_version": "0.0.0+333333333333",
+    "opencode_version": "2.4.5",
+    "profile_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+    "model_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "runtime_build": "b9999",
+    "serving_profile_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+    "sampling": {
+      "values": {
+        "temperature": 0
+      },
+      "source": "arm manifest (declared; the request log confirms it)",
+      "limitation": "the values actually sent were not read from the request log; these are the declared values"
+    },
+    "preflight_id": "pf-2026-12-12",
+    "host_snapshot": {
+      "kernel": "6.0.0-test",
+      "gpu_device_index": 0,
+      "free_ram_bytes": 42949672960,
+      "free_vram_bytes": null,
+      "background_processes": "background-processes.txt"
+    }
+  },
+  "measurements": {
+    "M01": {
+      "value": "3/3",
+      "unit": "acceptance commands passed/total",
+      "source": "agentkit eval"
+    },
+    "M02": {
+      "value": true,
+      "unit": "boolean",
+      "source": "agentkit eval"
+    },
+    "M03": {
+      "value": "n/a",
+      "unit": "verdict",
+      "source": "task definition: no human review"
+    },
+    "M04": {
+      "value": 300,
+      "unit": "s",
+      "source": "agentkit run: wall clock from start to end of the run"
+    },
+    "M05": {
+      "value": 0,
+      "unit": "count",
+      "source": "agentkit eval: workspace against the base snapshot, protected sha256"
+    },
+    "M06": {
+      "value": 450,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: generated, all services"
+    },
+    "M07": {
+      "value": 13,
+      "unit": "tokens",
+      "source": "OpenCode DB (raw/opencode.db): tokens.reasoning of assistant and compaction messages, apart from M06's output"
+    },
+    "M08": {
+      "value": 1700,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: evaluated, llama-main"
+    },
+    "M09": {
+      "value": 2800,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: reused, llama-main (hit ratio = M09 / M10)"
+    },
+    "M10": {
+      "value": 4500,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: prompt_total, llama-main"
+    },
+    "M11": {
+      "value": null,
+      "unit": "tokens",
+      "source": "OpenCode DB message parts",
+      "unavailable_reason": "the DB keeps each tool call's input as parsed JSON, not the text the model generated, and llama-server logs only per-request totals (C-17, T-MET-6)"
+    },
+    "M12": {
+      "value": 42,
+      "unit": "tokens",
+      "source": "tokenizer: llama-tokenize over each tool output in the OpenCode DB"
+    },
+    "M13": {
+      "value": "2000/100/1/4.4 written; 2000/100/1/4.4 applied",
+      "unit": "tokens in/out, count, s; written and applied",
+      "source": "requests (ledger rows matched with the relay log and the OpenCode DB): a summary is written by its request and applied when the agent's database records the compaction"
+    },
+    "M14": {
+      "value": "300/50",
+      "unit": "tokens in/out",
+      "source": "token ledger token-ledger at 444444444444: prompt_total/generated of services other than llama-main"
+    },
+    "M15": {
+      "value": null,
+      "unit": "boolean",
+      "source": "verification evidence",
+      "unavailable_reason": "a verification, its result and the edit that followed are not established by this evidence (MET-RUN-12)"
+    },
+    "M16": {
+      "value": 3,
+      "unit": "requests",
+      "source": "token ledger token-ledger at 444444444444: requests to llama-main"
+    },
+    "M17": {
+      "value": "3/1",
+      "unit": "tool calls total/failed",
+      "source": "OpenCode DB (raw/opencode.db): tool parts, failed = state.status error (by class in tool_failures)"
+    },
+    "M18": {
+      "value": null,
+      "unit": "count",
+      "source": "verification evidence",
+      "unavailable_reason": "a verification, its result and the edit that followed are not established by this evidence (MET-RUN-12)"
+    },
+    "M19": {
+      "value": 2000,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: largest prompt_total"
+    },
+    "M20": {
+      "value": "27917287424/12884901888",
+      "unit": "bytes RAM/VRAM",
+      "source": "agentkit sampler (raw/samples.jsonl): peak MemTotal - MemAvailable; peak mem_info_vram_used"
+    },
+    "M21": {
+      "value": "28/60",
+      "unit": "t/s / CPU %",
+      "source": "ledger decode_tps median; agentkit sampler (raw/samples.jsonl) CPU busy share (compare with E0's depth-matched reference)"
+    },
+    "M22": {
+      "value": null,
+      "unit": "min",
+      "source": "operator log (raw/operator.jsonl)",
+      "unavailable_reason": "raw/operator.jsonl is not in the raw folder: the run was made before the operator timer"
+    },
+    "M23": {
+      "value": null,
+      "unit": "agreement",
+      "source": "results",
+      "unavailable_reason": "computed across repetitions in results.json, not per run"
+    },
+    "M24": {
+      "value": 0,
+      "unit": "count",
+      "source": "agentkit run"
+    },
+    "M25": {
+      "value": 150,
+      "unit": "J",
+      "source": "agentkit sampler (raw/samples.jsonl): GPU board power (hwmon power1_average) x time; CPU package energy (RAPL) is not read"
+    },
+    "M26": {
+      "value": 1000,
+      "unit": "tokens",
+      "source": "token ledger token-ledger at 444444444444: prompt_total of the first request"
+    },
+    "M27": {
+      "value": 19.4,
+      "unit": "s",
+      "source": "derived: evaluated / prefill rate + generated / decode rate per request, token ledger token-ledger at 444444444444, rates from capture.json"
+    },
+    "M28": {
+      "value": "10.4/2.8/4.4/0/0/0/0/3/1/0/3.8/120/154.6",
+      "unit": "s: decode/prompt_evaluation/summaries_applied/summaries_not_applied/unexplained_requests/cancelled_requests/cancelled_in_flight/tool_execution/startup/cancellation_and_cleanup/request_overhead/teardown/unattributed",
+      "source": "requests (ledger rows matched with the relay log and the OpenCode DB), tool and message times from the OpenCode DB, start and end from the runner: a partition of M04 (time_decomposition)"
+    },
+    "M29": {
+      "value": "0/0; 0/0 at applied compactions",
+      "unit": "cache breaks count/tokens evaluated again; collapses count/tokens",
+      "source": "requests (ledger rows matched with the relay log and the OpenCode DB): each answer's reused prefix against the previous answer's prompt (prefix_stability)"
+    }
+  },
+  "outcome": {
+    "status": "accepted",
+    "failure_reason": null,
+    "visual_review": "n/a"
+  },
+  "evidence": {
+    "raw_manifest_sha256": "ac6788e8db67856d609c68bb0f7bc4d6addab2a66fd3aed3dc5fa27b1fdcb73d",
+    "raw_path": "exp1-t1-control-r1/raw"
+  },
+  "secondary_evidence": [
+    {
+      "tool": "opencode",
+      "claim": "session cost",
+      "value": 0,
+      "unit": "USD",
+      "source": "OpenCode DB (raw/opencode.db): summed message cost"
+    }
+  ],
+  "reconciliation": {
+    "tolerance": 0.02,
+    "generated": {
+      "ledger": 400,
+      "opencode": 393,
+      "difference": 0.0175,
+      "flagged": false,
+      "raw_difference": 0.0175,
+      "classified": 0,
+      "unexplained": 7
+    },
+    "input": {
+      "ledger": 4500,
+      "opencode": 4500,
+      "difference": 0,
+      "flagged": false,
+      "raw_difference": 0,
+      "classified": 0,
+      "unexplained": 0
+    },
+    "flagged": false,
+    "basis": "unexplained_residual"
+  },
+  "requests": {
+    "sources": {
+      "relay_log": false,
+      "relay_unavailable_reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests",
+      "ledger_rows": 3,
+      "agent_log": true
+    },
+    "list": [
+      {
+        "n": 1,
+        "class": "agent_message",
+        "class_basis": "inferred",
+        "evidence": [
+          "time"
+        ],
+        "started": {
+          "value": "2026-12-12T10:00:04.670Z",
+          "basis": "inferred"
+        },
+        "server_completed": {
+          "value": "2026-12-12T10:00:10.000Z",
+          "basis": "observed"
+        },
+        "delivered": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "persisted": {
+          "value": true,
+          "basis": "inferred"
+        },
+        "cancelled": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "prompt_tokens": 1000,
+        "generated_tokens": 100,
+        "server_seconds": 5.33,
+        "seconds": null,
+        "relay_seq": null,
+        "agent_seq": 1
+      },
+      {
+        "n": 2,
+        "class": "agent_message",
+        "class_basis": "inferred",
+        "evidence": [
+          "time"
+        ],
+        "started": {
+          "value": "2026-12-12T10:00:52.100Z",
+          "basis": "inferred"
+        },
+        "server_completed": {
+          "value": "2026-12-12T10:01:00.000Z",
+          "basis": "observed"
+        },
+        "delivered": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "persisted": {
+          "value": true,
+          "basis": "inferred"
+        },
+        "cancelled": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "prompt_tokens": 1500,
+        "generated_tokens": 200,
+        "server_seconds": 7.9,
+        "seconds": null,
+        "relay_seq": null,
+        "agent_seq": 2
+      },
+      {
+        "n": 3,
+        "class": "summary_applied",
+        "class_basis": "observed",
+        "evidence": [
+          "tokens",
+          "time"
+        ],
+        "started": {
+          "value": "2026-12-12T10:02:55.600Z",
+          "basis": "inferred"
+        },
+        "server_completed": {
+          "value": "2026-12-12T10:03:00.000Z",
+          "basis": "observed"
+        },
+        "delivered": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "persisted": {
+          "value": true,
+          "basis": "observed"
+        },
+        "cancelled": {
+          "value": null,
+          "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+        },
+        "prompt_tokens": 2000,
+        "generated_tokens": 100,
+        "server_seconds": 4.4,
+        "seconds": null,
+        "relay_seq": null,
+        "agent_seq": 3
+      }
+    ],
+    "classes": {
+      "agent_message": {
+        "observed": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        },
+        "inferred": {
+          "requests": 2,
+          "prompt_tokens": 2500,
+          "generated_tokens": 300,
+          "server_seconds": 13.23,
+          "tokens_unknown": 0
+        }
+      },
+      "summary_applied": {
+        "observed": {
+          "requests": 1,
+          "prompt_tokens": 2000,
+          "generated_tokens": 100,
+          "server_seconds": 4.4,
+          "tokens_unknown": 0
+        },
+        "inferred": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        }
+      },
+      "summary_not_applied": {
+        "observed": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        },
+        "inferred": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        }
+      },
+      "cancelled_in_flight": {
+        "observed": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        },
+        "inferred": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        }
+      },
+      "unexplained": {
+        "observed": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        },
+        "inferred": {
+          "requests": 0,
+          "prompt_tokens": 0,
+          "generated_tokens": 0,
+          "server_seconds": 0,
+          "tokens_unknown": 0
+        }
+      }
+    },
+    "generated_without_reasoning_attribution": 100,
+    "notes": [
+      "no relay log (raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests): started requests are known only from the ledger and the agent's database, delivery and cancellation were not observed, and a request that left no trace in either is not counted"
+    ]
+  },
+  "accounting": {
+    "reconciliation_accuracy": {
+      "generated": {
+        "ledger": 400,
+        "classified": 0,
+        "unexplained": 7,
+        "residual": 0.0175,
+        "flagged": false
+      },
+      "input": {
+        "ledger": 4500,
+        "classified": 0,
+        "unexplained": 0,
+        "residual": 0,
+        "flagged": false
+      },
+      "tolerance": 0.02,
+      "flagged": false
+    },
+    "request_coverage": {
+      "started": 3,
+      "with_ledger_row": 3,
+      "value": 1,
+      "basis": "inferred",
+      "note": "the count of started requests is a lower bound"
+    },
+    "token_completeness": {
+      "started": 3,
+      "tokens_known": 3,
+      "value": 1
+    },
+    "time_completeness": {
+      "m04_s": 300,
+      "attributed_s": 145.4,
+      "value": 0.4847
+    },
+    "complete": false,
+    "incomplete_reasons": [
+      "started requests were not observed: raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+    ]
+  },
+  "time_decomposition": {
+    "m04_s": 300,
+    "rows": {
+      "decode_s": 10.4,
+      "prompt_evaluation_s": 2.8,
+      "summaries_applied_s": 4.4,
+      "summaries_not_applied_s": 0,
+      "unexplained_requests_s": 0,
+      "cancelled_requests_s": 0,
+      "cancelled_in_flight_s": 0,
+      "tool_execution_s": 3,
+      "startup_s": 1,
+      "cancellation_and_cleanup_s": 0,
+      "request_overhead_s": 3.8,
+      "teardown_s": 120,
+      "unattributed_s": 154.6
+    },
+    "attributed_s": 145.4,
+    "attributed_share": 0.4847,
+    "notes": [
+      "a request in flight when the run was cut off has no ledger row and no relay line, so its time is in unattributed_s"
+    ],
+    "outside_m04": {
+      "evaluator_s": {
+        "value": null,
+        "reason": "raw/eval.json records no duration: it was written before the evaluator was timed"
+      },
+      "gpu_reservation_s": {
+        "value": null,
+        "reason": "raw/gpu-lock.jsonl is not in the raw folder: the run took no lock, or was made before the lock was timed"
+      }
+    }
+  },
+  "prefix_stability": {
+    "requests": 3,
+    "breaks": {
+      "after_applied_compaction": {
+        "count": 0,
+        "tokens_evaluated_again": 0
+      },
+      "after_summary_request": {
+        "count": 0,
+        "tokens_evaluated_again": 0
+      },
+      "other": {
+        "count": 0,
+        "tokens_evaluated_again": 0
+      }
+    }
+  },
+  "tool_failures": {
+    "calls": 3,
+    "failed": 1,
+    "permission_rejected": 1,
+    "execution_error": 0,
+    "malformed_call": 0,
+    "timeout": 0,
+    "by_error_type": {
+      "permission.rejected": 1
+    }
+  },
+  "verification": {
+    "patterns": 0,
+    "candidates": null,
+    "reason": "the runner config names no verification_patterns"
+  },
+  "sampling_evidence": {
+    "declared": {
+      "sets": null,
+      "reason": "raw/requests.jsonl is not in the raw folder: the run was made before the relay logged requests"
+    },
+    "effective": {
+      "values": null,
+      "reason": "capture.json has no reading of the runtime's effective values"
+    },
+    "inherited_defaults": {
+      "values": null,
+      "reason": "capture.json has no sampling_defaults: the collect config names no command for them"
+    }
+  },
+  "provenance": {
+    "commits": {
+      "programme": {
+        "dirty": null,
+        "reason": "neither the runner nor the capture recorded the state of the programme working tree"
+      },
+      "inference": {
+        "dirty": false,
+        "diff_sha256": null,
+        "reason": "the ledger reading carries the flag only: the diff and the untracked files were not recorded"
+      },
+      "task": {
+        "dirty": false,
+        "source": "agentkit run: the workspace is a fresh clone at the base commit"
+      }
+    },
+    "config": null,
+    "config_unavailable_reason": "the run preserved no configuration bytes: it was made before raw/config/ existed"
+  },
+  "rates_by_depth": [
+    {
+      "max_depth": 4096,
+      "requests": 3,
+      "prefill_tps": 500,
+      "decode_tps": 28.11
+    }
+  ]
+}

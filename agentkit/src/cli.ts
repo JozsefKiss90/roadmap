@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { lintBoundary } from './boundary/lint.ts';
 import { AnalyseRefused } from './analyse/analyse.ts';
 import { analyseExperiment } from './analyse/load.ts';
@@ -39,6 +39,7 @@ const USAGE = `Usage:
   agentkit ledger read [--config <config.json>] [-- <ledger arguments>...]
   agentkit collect capture <run-dir> --config <collect.json>
   agentkit collect rebuild <raw-dir> [--out <run.json>]
+  agentkit operator start|stop <run-dir> [--note <text>]
   agentkit evidence manifest <run-dir>
   agentkit evidence verify <dir> [--manifest <manifest.json>] [--log <integrity.log>]
   agentkit evidence archive <run-dir> --to <archive-root> --class screening|qualification|integrated|cross-project
@@ -70,6 +71,8 @@ const USAGE = `Usage:
                  Commands run in the policy's sandbox (fixtures read-only, no endpoints); --unsandboxed runs them on the host.
                  Exit 0 accepted, 1 not accepted, 2 unusable input, 3 refused (the agent is still alive)
   eval validity  checks a task (MET-TSK-03): failures at the base, protected files intact, a reference passes
+  operator       times an operator intervention on a run (M22): start when you begin, stop when you are done.
+                 Appends to <run-dir>/raw/operator.jsonl; collect rebuild sums the minutes
   ledger path    prints the configured token-ledger command: TOKEN_LEDGER, else ledger.command in the config
   ledger read    runs the ledger with --json and prints {command, ledger_format, commit, dirty, rows} as JSON;
                  an unknown ledger_format major version, a missing field or a ledger outside git fails (exit 1)
@@ -240,7 +243,7 @@ async function runCommand(args: string[]): Promise<number> {
       const runId = (o['--run-id'] as string | undefined) ?? `${task.task_id}-${arm.id}-${new Date().toISOString().replace(/[:.]/g, '-')}`;
       const result = await runTask(
         config,
-        { task, arm, runId, experimentId: o['--experiment'] as string | undefined, repetition: number('--repetition'), cohort, cacheMode, warmWindowMinutes: number('--warm-window-minutes'), contextPack, measured: o['--unmeasured'] !== true },
+        { task, arm, runId, experimentId: o['--experiment'] as string | undefined, repetition: number('--repetition'), cohort, cacheMode, warmWindowMinutes: number('--warm-window-minutes'), contextPack, measured: o['--unmeasured'] !== true, sources: { task: resolve(o['--task'] as string), arm: resolve(o['--arm'] as string) } },
         { signal: controller.signal },
       );
       console.log(runLine(runId, result));
@@ -372,6 +375,22 @@ function ledgerCommand(args: string[]): number {
     console.error(`ledger: ${error.message}`);
     return 1;
   }
+}
+
+/** M22: one line per start or stop of an operator intervention, in the run's raw folder. */
+function operatorCommand(args: string[]): number {
+  const [event, runDir, ...rest] = args;
+  if ((event !== 'start' && event !== 'stop') || !runDir) throw new UsageError('Give start or stop, and the run folder.');
+  const o = options(rest, ['--note']);
+  const file = join(runDir, 'raw', 'operator.jsonl');
+  if (!existsSync(join(runDir, 'raw'))) throw new UsageError(`${runDir} has no raw folder.`);
+  const events = existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((l) => l.trim() !== '').map((l) => (JSON.parse(l) as { event: string }).event) : [];
+  const open = events.filter((e) => e === 'start').length > events.filter((e) => e === 'stop').length;
+  if (event === 'start' && open) throw new UsageError('An intervention is already being timed: stop it first.');
+  if (event === 'stop' && !open) throw new UsageError('No intervention is being timed: start one first.');
+  appendFileSync(file, `${JSON.stringify({ event, at: new Date().toISOString(), ...(typeof o['--note'] === 'string' ? { note: o['--note'] } : {}) })}\n`);
+  console.log(`operator: ${event} recorded in ${file}`);
+  return 0;
 }
 
 async function collectCommand(args: string[]): Promise<number> {
@@ -603,6 +622,7 @@ async function main(argv: string[]): Promise<number> {
     if (command === 'eval') return await evalCommand(args);
     if (command === 'ledger') return ledgerCommand(args);
     if (command === 'collect') return await collectCommand(args);
+    if (command === 'operator') return operatorCommand(args);
     if (command === 'evidence') return evidenceCommand(args);
     if (command === 'trace-check') return traceCheckCommand(args);
     if (command === 'analyse') return analyseCommand(args);

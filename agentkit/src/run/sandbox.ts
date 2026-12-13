@@ -12,6 +12,7 @@ import { connect, createServer, type Server, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSandboxArgs, type ResolvedPolicy, type RunPaths } from './isolate.ts';
+import type { RequestLog } from './request-log.ts';
 
 const RELAY_SOURCE = fileURLToPath(new URL('./isolate-relay.ts', import.meta.url));
 const NODE_FLAGS = ['--experimental-strip-types', '--disable-warning=ExperimentalWarning'];
@@ -24,7 +25,7 @@ export function installRelay(dir: string): string {
 }
 
 /** Host side of each permitted endpoint: a Unix socket in the run's socket directory that forwards to the endpoint. */
-export async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void): Promise<() => void> {
+export async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void, requests?: RequestLog): Promise<() => void> {
   const servers: Server[] = [];
   const open = new Set<Socket>();
   for (const endpoint of policy.network.endpoints) {
@@ -34,6 +35,14 @@ export async function startForwarders(policy: ResolvedPolicy, netDir: string, lo
       for (const s of [inner, outer]) {
         open.add(s);
         s.on('close', () => open.delete(s));
+      }
+      // The request log listens beside the pipe: it is handed the same chunks and writes to neither socket.
+      const tap = requests?.connection(`${endpoint.host}:${endpoint.port}`);
+      if (tap) {
+        inner.on('data', (chunk: Buffer) => tap.clientData(chunk));
+        outer.on('data', (chunk: Buffer) => tap.upstreamData(chunk));
+        inner.on('close', () => tap.end('client_closed'));
+        outer.on('close', () => tap.end('upstream_closed'));
       }
       inner.pipe(outer).pipe(inner);
       inner.on('error', () => outer.destroy());
@@ -46,6 +55,8 @@ export async function startForwarders(policy: ResolvedPolicy, netDir: string, lo
     servers.push(server);
   }
   return () => {
+    // Exchanges still open are the run's interrupted requests: they are written before the sockets go.
+    requests?.close();
     for (const s of open) s.destroy();
     for (const s of servers) s.close();
   };
