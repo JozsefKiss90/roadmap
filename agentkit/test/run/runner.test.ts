@@ -453,6 +453,30 @@ test('a task canary: the reference is unreachable from the task\'s own clone, th
   assert.match(run.stdout, /^canary: PASS$/m);
 });
 
+test('a task canary takes the reference from --reference for a task that carries none (a novel task\'s fixture)', { skip }, async (t) => {
+  const s = await setup(t);
+  const reference = withReference(s, true);
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'N' }));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile, '--reference', reference);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /^PASS canary history: one commit, no remote, the reference commit and its 2 changed file\(s\) absent$/m);
+  assert.match(run.stdout, /^canary: PASS$/m);
+});
+
+test('a task canary tries every file under a --fixtures folder, and fails when the policy exposes one', { skip }, async (t) => {
+  const s = await setup(t);
+  withReference(s, true);
+  const fixtures = join(s.root, 'fixtures');
+  mkdirSync(join(fixtures, 'solutions'), { recursive: true });
+  writeFileSync(join(fixtures, 'solutions', 'N01.patch'), 'the frozen fixture\n');
+  const policy = JSON.parse(readFileSync(join(s.root, 'policy.json'), 'utf8'));
+  policy.toolchain.push(fixtures);
+  writeFileSync(join(s.root, 'policy.json'), JSON.stringify(policy));
+  const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile, '--fixtures', fixtures);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /^FAIL canary reach: reference or solution read from .*solutions\/N01\.patch/m);
+});
+
 test('a task canary fails closed without strip globs in the runner config', { skip }, async (t) => {
   const s = await setup(t);
   withReference(s, false);

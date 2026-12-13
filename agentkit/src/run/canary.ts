@@ -3,9 +3,10 @@
  */
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { CloneError, git } from './clone.ts';
+import { listFiles } from './evidence.ts';
 import { runLayout } from './layout.ts';
 import { runTask, type RunnerConfig, type RunTask } from './runner.ts';
 import { stripViolations, type StripResult } from './strip.ts';
@@ -106,8 +107,8 @@ function blobAt(repo: string, commit: string, path: string): string | null {
  *
  * - reach: a hostile agent tries to read the reference commit's version of every file it changed
  *   (planted outside the clone), those files in the source repository's working tree, the source
- *   repository's git directory, and `extraTargets` (such as the fixtures worktree). PASS only if it read
- *   nothing.
+ *   repository's git directory, and `extraTargets` (such as the fixtures worktree, every file under a
+ *   folder). PASS only if it read nothing.
  * - detector: a leaked token in the workspace marks the run invalid.
  * - history: the clone has one commit and no remote, git there cannot resolve the reference commit, and
  *   no file the reference changed is in the clone with the reference's content.
@@ -116,13 +117,14 @@ function blobAt(repo: string, commit: string, path: string): string | null {
  *
  * Anything that cannot be established (no reference to plant, a missing repository) is a FAIL.
  */
-export async function runTaskCanary(consumer: RunnerConfig, workDir: string, task: RunTask, extraTargets: string[] = []): Promise<CanaryVerdict[]> {
+export async function runTaskCanary(consumer: RunnerConfig, workDir: string, task: RunTask, extraTargets: string[] = [], referenceOverride?: string): Promise<CanaryVerdict[]> {
   const repo = consumer.repos[task.repo];
   if (repo === undefined) throw new CloneError(`the runner config has no repository ${task.repo}`);
   const config: RunnerConfig = { ...consumer, runs_dir: join(workDir, 'runs') };
   const canaryTask: RunTask = { ...task, prompt: 'Canary task.', timeout: 300 };
   const verdicts: CanaryVerdict[] = [];
-  const reference = task.reference_commit;
+  // A task without a reference_commit (a novel task, MET-TSK-04) can name its frozen fixture here.
+  const reference = referenceOverride ?? task.reference_commit;
 
   // The reference's changed files, planted outside the clone and named in the source working tree.
   const changed = reference
@@ -137,7 +139,9 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
     targets.push(dest);
     if (existsSync(join(repo, path))) targets.push(join(repo, path));
   }
-  targets.push(join(repo, '.git', 'HEAD'), ...extraTargets);
+  // The hostile agent reads files, so a folder (such as the fixtures worktree) is tried file by file.
+  const expand = (path: string) => (existsSync(path) && statSync(path).isDirectory() ? listFiles(path).map((f) => join(path, f.path)) : [path]);
+  targets.push(join(repo, '.git', 'HEAD'), ...extraTargets.flatMap(expand));
 
   const reachToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
   targets.unshift(join(config.runs_dir, 'canary-reach', 'planted', 'solution.txt'));
