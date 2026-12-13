@@ -97,3 +97,5 @@ None.
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): the four screening tasks, CFG-E0 and at most three repetitions are approved. The 12 runs are the maximum planned scope. The first repetition runs, then the revised floor and safety rules apply. E0-S stays blocked on the eight conditions listed above and is not launched during the corrective increment. OD-6: the permanent GPU lock of AI ticket 19 is required; another stand-in deviation is not used.
+
+- 2026-12-13, ticket 49's verdicts (`dry-run-diagnostics.md` §5): H01, H08 and N02 are valid. **N07 is invalid under CFG-E0 as written**: its AC3 needs a commit and CFG-E0's allow-list has neither `git add` nor `git commit`, so no run of N07 can be accepted. E0-S on the four approved tasks therefore needs the owner's decision first: approve N07 version 2 (the proposed correction, applied alike to every arm and validated again), or run N07 as it is and read its acceptance as AC1 and AC2 only, or replace it. This is a new blocking condition of this ticket.

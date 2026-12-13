@@ -75,3 +75,15 @@ Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deletin
 ## Upstream reuse implications
 
 A viable policy becomes E8's candidate value, and later an adoption candidate (T-OCO-9).
+
+## Comments
+
+- 2026-12-13, ticket 49's verdicts on OpenCode 2.4.5 (`dry-run-diagnostics.md` §2, probes in `diagnostics/compaction-probes/`):
+  - **E8b.1: supported by configuration**, `compaction.background: false` (probes bg-off, real131k-bg-off). It is the first probe.
+  - **E8b.2 is the same setting as E8b.1 on 2.4.5.** With background off the only summary is synchronous, at the threshold. It gets no arm of its own. Its parameters are `compaction.buffer` and `compaction.keep.tokens`, which stay with E1a.
+  - **E8b.3: work-around only** (a second model entry through `agents.compaction.model`). Under this ticket's rule it is DEFER unless the owner accepts the work-around as an arm.
+  - **E8b.4: work-around only and not reliable** (an instruction file read again at a compaction; no hook in 2.4.5). DEFER.
+  - **E8b.5: supported by configuration** (`agents.compaction.model`, probe agent-model). Conditional, as decided.
+  - **To check in the E8b.1 probe:** what a synchronous summary keeps. With the default `keep.tokens` the stub probes kept no recent context at all, and after any compaction the original user prompt is no longer a message.
+  - **Read the config back** with `opencode debug config --standalone` in the arm's preflight: 2.4.5 drops an unknown or mistyped compaction key without a message.
+  - Not verified, and for this ticket's first real run to observe: whether llama.cpp sends headers before a request has its slot, and what it does with a request whose client has gone.

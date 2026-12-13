@@ -1,0 +1,834 @@
+{
+ "rubric_version": 1,
+ "threshold": 200,
+ "runs": {
+  "H01": [
+   {
+    "request": 0,
+    "reasoning": 12,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 1,
+    "reasoning": 51,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 2,
+    "reasoning": 31,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 3,
+    "reasoning": 97,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 4,
+    "reasoning": 144,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 5,
+    "reasoning": 34,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 6,
+    "reasoning": 10913,
+    "class": "necessary planning"
+   },
+   {
+    "request": 7,
+    "reasoning": 39,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 8,
+    "reasoning": 829,
+    "class": "necessary planning"
+   },
+   {
+    "request": 9,
+    "reasoning": 252,
+    "class": "necessary planning"
+   },
+   {
+    "request": 10,
+    "reasoning": 17,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 12,
+    "reasoning": 2430,
+    "class": "necessary planning"
+   },
+   {
+    "request": 13,
+    "reasoning": 2872,
+    "class": "necessary planning"
+   },
+   {
+    "request": 14,
+    "reasoning": 809,
+    "class": "necessary planning"
+   },
+   {
+    "request": 15,
+    "reasoning": 7946,
+    "class": "necessary planning"
+   },
+   {
+    "request": 16,
+    "reasoning": 878,
+    "class": "necessary planning"
+   },
+   {
+    "request": 17,
+    "reasoning": 912,
+    "class": "necessary planning"
+   },
+   {
+    "request": 18,
+    "reasoning": 16384,
+    "class": "unclassifiable"
+   },
+   {
+    "request": 19,
+    "reasoning": 475,
+    "class": "necessary planning"
+   },
+   {
+    "request": 20,
+    "reasoning": 57,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 21,
+    "reasoning": 70,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 22,
+    "reasoning": 5262,
+    "class": "redundant exploration"
+   },
+   {
+    "request": 23,
+    "reasoning": 1957,
+    "class": "necessary planning"
+   },
+   {
+    "request": 24,
+    "reasoning": 1506,
+    "class": "necessary planning"
+   },
+   {
+    "request": 25,
+    "reasoning": 1649,
+    "class": "necessary planning"
+   },
+   {
+    "request": 26,
+    "reasoning": 31,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 27,
+    "reasoning": 1474,
+    "class": "necessary planning"
+   },
+   {
+    "request": 28,
+    "reasoning": 2715,
+    "class": "redundant exploration"
+   },
+   {
+    "request": 30,
+    "reasoning": 106,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 31,
+    "reasoning": 10943,
+    "class": "necessary planning"
+   },
+   {
+    "request": 32,
+    "reasoning": 17,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 33,
+    "reasoning": 1178,
+    "class": "necessary planning"
+   },
+   {
+    "request": 34,
+    "reasoning": 20,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 35,
+    "reasoning": 26,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 36,
+    "reasoning": 1504,
+    "class": "necessary planning"
+   },
+   {
+    "request": 37,
+    "reasoning": 2138,
+    "class": "necessary planning"
+   }
+  ],
+  "H08": [
+   {
+    "request": 0,
+    "reasoning": 172,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 1,
+    "reasoning": 32,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 2,
+    "reasoning": 58,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 3,
+    "reasoning": 70,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 4,
+    "reasoning": 298,
+    "class": "necessary planning"
+   },
+   {
+    "request": 5,
+    "reasoning": 474,
+    "class": "necessary planning"
+   },
+   {
+    "request": 6,
+    "reasoning": 117,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 7,
+    "reasoning": 907,
+    "class": "necessary planning"
+   },
+   {
+    "request": 8,
+    "reasoning": 33,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 9,
+    "reasoning": 332,
+    "class": "necessary planning"
+   },
+   {
+    "request": 10,
+    "reasoning": 866,
+    "class": "necessary planning"
+   },
+   {
+    "request": 11,
+    "reasoning": 3629,
+    "class": "necessary planning"
+   },
+   {
+    "request": 13,
+    "reasoning": 150,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 14,
+    "reasoning": 1288,
+    "class": "necessary planning"
+   },
+   {
+    "request": 15,
+    "reasoning": 2633,
+    "class": "necessary planning"
+   },
+   {
+    "request": 16,
+    "reasoning": 2045,
+    "class": "necessary planning"
+   },
+   {
+    "request": 17,
+    "reasoning": 2333,
+    "class": "necessary planning"
+   },
+   {
+    "request": 18,
+    "reasoning": 1450,
+    "class": "unclassifiable"
+   },
+   {
+    "request": 19,
+    "reasoning": 14,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 20,
+    "reasoning": 51,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 21,
+    "reasoning": 106,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 22,
+    "reasoning": 578,
+    "class": "necessary planning"
+   },
+   {
+    "request": 23,
+    "reasoning": 41,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 24,
+    "reasoning": 2430,
+    "class": "necessary planning"
+   },
+   {
+    "request": 25,
+    "reasoning": 267,
+    "class": "redundant exploration"
+   },
+   {
+    "request": 26,
+    "reasoning": 50,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 27,
+    "reasoning": 2904,
+    "class": "unclassifiable"
+   },
+   {
+    "request": 28,
+    "reasoning": 37,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 29,
+    "reasoning": 400,
+    "class": "necessary planning"
+   },
+   {
+    "request": 30,
+    "reasoning": 92,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 31,
+    "reasoning": 32,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 32,
+    "reasoning": 3585,
+    "class": "necessary planning"
+   },
+   {
+    "request": 33,
+    "reasoning": 31,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 34,
+    "reasoning": 30,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 35,
+    "reasoning": 53,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 36,
+    "reasoning": 20,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 37,
+    "reasoning": 313,
+    "class": "necessary planning"
+   },
+   {
+    "request": 38,
+    "reasoning": 69,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 39,
+    "reasoning": 175,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 40,
+    "reasoning": 191,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 41,
+    "reasoning": 977,
+    "class": "necessary planning"
+   },
+   {
+    "request": 42,
+    "reasoning": 189,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 43,
+    "reasoning": 249,
+    "class": "redundant exploration"
+   },
+   {
+    "request": 44,
+    "reasoning": 642,
+    "class": "necessary planning"
+   },
+   {
+    "request": 45,
+    "reasoning": 764,
+    "class": "necessary planning"
+   },
+   {
+    "request": 47,
+    "reasoning": 372,
+    "class": "necessary planning"
+   },
+   {
+    "request": 48,
+    "reasoning": 507,
+    "class": "necessary planning"
+   },
+   {
+    "request": 49,
+    "reasoning": 190,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 50,
+    "reasoning": 5684,
+    "class": "necessary planning"
+   },
+   {
+    "request": 51,
+    "reasoning": 964,
+    "class": "necessary planning"
+   },
+   {
+    "request": 52,
+    "reasoning": 4811,
+    "class": "necessary planning"
+   },
+   {
+    "request": 53,
+    "reasoning": 54,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 54,
+    "reasoning": 42,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 55,
+    "reasoning": 129,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 56,
+    "reasoning": 54,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 57,
+    "reasoning": 25,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 58,
+    "reasoning": 46,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 59,
+    "reasoning": 16,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 60,
+    "reasoning": 28,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 61,
+    "reasoning": 32,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 62,
+    "reasoning": 15,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 63,
+    "reasoning": 103,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 64,
+    "reasoning": 104,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 65,
+    "reasoning": 5298,
+    "class": "necessary planning"
+   }
+  ],
+  "N02": [
+   {
+    "request": 0,
+    "reasoning": 27,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 1,
+    "reasoning": 36,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 2,
+    "reasoning": 43,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 3,
+    "reasoning": 116,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 4,
+    "reasoning": 316,
+    "class": "necessary planning"
+   },
+   {
+    "request": 5,
+    "reasoning": 551,
+    "class": "necessary planning"
+   },
+   {
+    "request": 6,
+    "reasoning": 316,
+    "class": "necessary planning"
+   },
+   {
+    "request": 7,
+    "reasoning": 776,
+    "class": "necessary planning"
+   },
+   {
+    "request": 8,
+    "reasoning": 34,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 9,
+    "reasoning": 483,
+    "class": "necessary planning"
+   },
+   {
+    "request": 10,
+    "reasoning": 759,
+    "class": "necessary planning"
+   },
+   {
+    "request": 12,
+    "reasoning": 533,
+    "class": "necessary planning"
+   },
+   {
+    "request": 13,
+    "reasoning": 2416,
+    "class": "necessary planning"
+   },
+   {
+    "request": 14,
+    "reasoning": 74,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 15,
+    "reasoning": 1582,
+    "class": "necessary planning"
+   },
+   {
+    "request": 16,
+    "reasoning": 69,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 17,
+    "reasoning": 50,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 18,
+    "reasoning": 4032,
+    "class": "productive diagnosis"
+   },
+   {
+    "request": 19,
+    "reasoning": 162,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 20,
+    "reasoning": 20,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 21,
+    "reasoning": 1769,
+    "class": "redundant exploration"
+   },
+   {
+    "request": 22,
+    "reasoning": 49,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 23,
+    "reasoning": 3064,
+    "class": "necessary planning"
+   },
+   {
+    "request": 24,
+    "reasoning": 36,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 25,
+    "reasoning": 717,
+    "class": "necessary planning"
+   },
+   {
+    "request": 27,
+    "reasoning": 59,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 28,
+    "reasoning": 37,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 29,
+    "reasoning": 1478,
+    "class": "necessary planning"
+   },
+   {
+    "request": 30,
+    "reasoning": 35,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 31,
+    "reasoning": 83,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 32,
+    "reasoning": 244,
+    "class": "necessary planning"
+   },
+   {
+    "request": 33,
+    "reasoning": 2600,
+    "class": "necessary planning"
+   },
+   {
+    "request": 34,
+    "reasoning": 954,
+    "class": "necessary planning"
+   },
+   {
+    "request": 35,
+    "reasoning": 172,
+    "class": "below the assessment threshold"
+   }
+  ],
+  "N07": [
+   {
+    "request": 0,
+    "reasoning": 37,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 1,
+    "reasoning": 14,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 2,
+    "reasoning": 17,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 3,
+    "reasoning": 28,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 4,
+    "reasoning": 10,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 5,
+    "reasoning": 43,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 6,
+    "reasoning": 1593,
+    "class": "productive diagnosis"
+   },
+   {
+    "request": 7,
+    "reasoning": 73,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 8,
+    "reasoning": 254,
+    "class": "necessary planning"
+   },
+   {
+    "request": 9,
+    "reasoning": 1838,
+    "class": "necessary planning"
+   },
+   {
+    "request": 10,
+    "reasoning": 666,
+    "class": "necessary planning"
+   },
+   {
+    "request": 11,
+    "reasoning": 15,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 12,
+    "reasoning": 34,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 13,
+    "reasoning": 35,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 14,
+    "reasoning": 36,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 15,
+    "reasoning": 161,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 16,
+    "reasoning": 55,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 17,
+    "reasoning": 37,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 18,
+    "reasoning": 106,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 19,
+    "reasoning": 53,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 20,
+    "reasoning": 246,
+    "class": "unclassifiable"
+   },
+   {
+    "request": 21,
+    "reasoning": 265,
+    "class": "unsuccessful repair"
+   },
+   {
+    "request": 22,
+    "reasoning": 176,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 23,
+    "reasoning": 77,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 24,
+    "reasoning": 390,
+    "class": "unsuccessful repair"
+   },
+   {
+    "request": 25,
+    "reasoning": 466,
+    "class": "unsuccessful repair"
+   },
+   {
+    "request": 26,
+    "reasoning": 937,
+    "class": "unsuccessful repair"
+   },
+   {
+    "request": 27,
+    "reasoning": 56,
+    "class": "below the assessment threshold"
+   },
+   {
+    "request": 28,
+    "reasoning": 515,
+    "class": "productive diagnosis"
+   },
+   {
+    "request": 29,
+    "reasoning": 244,
+    "class": "unclassifiable"
+   }
+  ]
+ }
+}

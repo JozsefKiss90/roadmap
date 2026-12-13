@@ -1,0 +1,36 @@
+INPUT  {"compaction":{"auto":false,"background":false,"buffer":"20%","keep":{"tokens":1000}}}
+PARSED {"compaction": {"auto": false, "background": false, "keep": {"tokens": 1000}, "buffer": "20%"}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"buffer":12000}}
+PARSED {"compaction": {"buffer": 12000}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"auto":false,"buffer":"100%"}}
+PARSED {"compaction": {"auto": false}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"auto":"off","background":false}}
+PARSED {"compaction": {"background": false}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"background":false,"keep":{"tokens":"many"}}}
+PARSED {"compaction": {"background": false}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"auto":false,"prune":true}}
+PARSED {"compaction": {"auto": false}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"auto":false,"tail_turns":3}}
+PARSED {"compaction": {"auto": false}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"reserved":10000}}
+PARSED {"compaction": {"buffer": 10000}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"preserve_recent_tokens":1234}}
+PARSED {"compaction": {"keep": {"tokens": 1234}}}   exit=0 stderr=''
+
+INPUT  {"compaction":{"auto":false,"model":"local-qwen38/qwen38-27b","prompt":"x","threshold":0.5,"bogus":1}}
+PARSED {"compaction": {"auto": false}}   exit=0 stderr=''
+
+INPUT  {"agents":{"compaction":{"model":"local-qwen38/qwen38-27b","system":"x","request":{"headers":{"x-a":"1"},"body":{"max_tokens":5}},"steps":1}}}
+PARSED {"agents": {"compaction": {"model": {"providerID": "local-qwen38", "model": "qwen38-27b"}, "request": {"headers": {"x-a": "***"}, "body": {"max_tokens": 5}}, "system": "x", "steps": 1}}}   exit=0 stderr=''
+
+INPUT  {"agents":{"compaction":{"maxTokens":5,"prompt":"x","reasoningEffort":"low","temperature":0.1}}}
+PARSED {"agents": {"compaction": {}}}   exit=0 stderr=''
+

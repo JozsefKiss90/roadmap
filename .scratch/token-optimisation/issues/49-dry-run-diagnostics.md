@@ -2,7 +2,7 @@
 
 Ticket: T-TOK-DIAG
 Type: analysis
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -91,3 +91,13 @@ The rubric is generic and can move to agentkit with the methodology.
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §2 asks: reasoning below the assessment threshold has its own row, so the rows sum to M07; the report gives tokens and decode time by class, the sampling procedure, the agreement and the token-weighted agreement, and how disagreements were resolved. Raw session content stays local, and a cloud-based assessment needs separate explicit authorisation. OD-3 and OD-4 add the 2.4.5 compaction verification and the classification of the rejected operations.
+
+- 2026-12-13, done except the second pass (`dry-run-diagnostics.md`, final; `diagnostics/`):
+  - **Reasoning.** Rubric version 1 was committed before the first pass (`24472ae`, amended in `eeae9cf`, also before it). The first pass is the script's local classifier. The rows sum to M07 in every run. Necessary planning 71.3 %, unclassifiable 13.5 %, redundant exploration 6.5 %, productive diagnosis 3.9 %, below the threshold 3.5 %, unsuccessful repair 1.3 %, repeated reasoning none. The 67,662 summary tokens are unclassifiable and not estimated.
+  - **Second pass: waiting for the owner or a local reviewer.** The sample (24 of 77 assessed requests, seed 20261213) and the kit (`diagnostics/review-kit.py`) are ready. Agreement is not reported until it exists. The class counts are a structural first pass until then.
+  - **Compaction on 2.4.5: verified on the stub** (`diagnostics/compaction-probes/`, 39 probes, eight re-run by the reporting session). The 300 s pattern is a header timeout with a retry. Not verified: how the real server treats queued and abandoned requests. E8b.1 and E8b.5 are supported by configuration, E8b.2 is the same setting as E8b.1, E8b.3 and E8b.4 are work-arounds only.
+  - **Rejected operations (OD-4).** All 19 have a class: contradictory task instructions 10 (8 observed, 2 inferred), unnecessary 6, agent misunderstanding 3, required for a legitimate verification 0, invalid benchmark environment 0. No security boundary needs to change. CFG-E0 is unchanged.
+  - **Verdicts.** H01, H08 and N02 valid. **N07 invalid under CFG-E0 as written:** AC3 needs a commit and the allow-list has neither `git add` nor `git commit`. The dry run's N07 change passes AC1 and AC2 on a re-run of the evaluator. A versioned correction (N07 version 2) is proposed in the report for the owner to decide. Nothing is applied.
+  - **Candidates for ticket 55.** E8r 4,096 and 2,048. E8o 8,192 and 4,096, with the finding that E8o cannot be lowered alone: a summary takes the entry's output limit and fails the session when it reaches it.
+  - **Departures.** `opencode --version` ran three times with the normal home. An early listing printed five words of command arguments; the script now prints program names only. N07's evaluator was re-run on a copy outside the sandbox.
+  - Ready for the owner: the second pass, and the decision on N07 version 2.

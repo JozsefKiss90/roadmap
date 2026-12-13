@@ -80,3 +80,10 @@ A KEEP becomes E8's candidate value, and later an adoption candidate (T-OCO-9).
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-2 and the review's §9: E8r and E8o stay separate mechanisms against CFG-E0. Bounded compatibility and feasibility probes come before the 36-run screening design; screening follows only for viable mechanisms, after the threshold freeze. A successful value feeds E8.
+
+- 2026-12-13, ticket 49's findings (`dry-run-diagnostics.md` §7):
+  - **E8r candidates:** 4,096 and 2,048 reasoning tokens per request. Neither would have touched a request of N07, the one run that made a correct change. 1,024 is not a first value.
+  - **E8o candidates:** 8,192 and 4,096 output tokens per chat request. Output other than reasoning never exceeded 726 tokens in a request.
+  - **E8o cannot be lowered alone.** On OpenCode 2.4.5 the summary request takes the model entry's `limit.output`, and a summary that ends at its limit fails the session (probes real131k, summary-length). Five of the dry run's seven summaries exceed 8,192 and all exceed 4,096.
+  - **Arm definition this ticket must settle before stage 2:** the chat entry gets the lower limit and summaries go to a second entry of the same model that keeps 16,384 (`agents.compaction.model`, probe agent-model-same), declared as a second config key of the arm; or E8o waits for ticket 57. This is the owner's choice.
+  - Stage 1 still has to show which reasoning control the pinned runtime and the template honour. The candidate values are budget sizes and assume a control that takes one.

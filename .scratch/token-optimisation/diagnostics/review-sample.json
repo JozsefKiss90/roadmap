@@ -1,0 +1,163 @@
+{
+ "seed": 20261213,
+ "per_stratum": 2,
+ "rubric_version": 1,
+ "strata": [
+  {
+   "run": "H01",
+   "tercile": 1,
+   "population": 7,
+   "reasoning_range": [
+    252,
+    1178
+   ],
+   "drawn": [
+    14,
+    33
+   ]
+  },
+  {
+   "run": "H01",
+   "tercile": 2,
+   "population": 7,
+   "reasoning_range": [
+    1474,
+    2430
+   ],
+   "drawn": [
+    23,
+    24
+   ]
+  },
+  {
+   "run": "H01",
+   "tercile": 3,
+   "population": 7,
+   "reasoning_range": [
+    2715,
+    16384
+   ],
+   "drawn": [
+    6,
+    15
+   ]
+  },
+  {
+   "run": "H08",
+   "tercile": 1,
+   "population": 10,
+   "reasoning_range": [
+    249,
+    578
+   ],
+   "drawn": [
+    5,
+    25
+   ]
+  },
+  {
+   "run": "H08",
+   "tercile": 2,
+   "population": 9,
+   "reasoning_range": [
+    642,
+    2045
+   ],
+   "drawn": [
+    41,
+    44
+   ]
+  },
+  {
+   "run": "H08",
+   "tercile": 3,
+   "population": 9,
+   "reasoning_range": [
+    2333,
+    5684
+   ],
+   "drawn": [
+    11,
+    27
+   ]
+  },
+  {
+   "run": "N02",
+   "tercile": 1,
+   "population": 6,
+   "reasoning_range": [
+    244,
+    551
+   ],
+   "drawn": [
+    12,
+    32
+   ]
+  },
+  {
+   "run": "N02",
+   "tercile": 2,
+   "population": 6,
+   "reasoning_range": [
+    717,
+    1582
+   ],
+   "drawn": [
+    15,
+    25
+   ]
+  },
+  {
+   "run": "N02",
+   "tercile": 3,
+   "population": 5,
+   "reasoning_range": [
+    1769,
+    4032
+   ],
+   "drawn": [
+    18,
+    21
+   ]
+  },
+  {
+   "run": "N07",
+   "tercile": 1,
+   "population": 4,
+   "reasoning_range": [
+    244,
+    265
+   ],
+   "drawn": [
+    20,
+    21
+   ]
+  },
+  {
+   "run": "N07",
+   "tercile": 2,
+   "population": 4,
+   "reasoning_range": [
+    390,
+    666
+   ],
+   "drawn": [
+    24,
+    25
+   ]
+  },
+  {
+   "run": "N07",
+   "tercile": 3,
+   "population": 3,
+   "reasoning_range": [
+    937,
+    1838
+   ],
+   "drawn": [
+    9,
+    26
+   ]
+  }
+ ]
+}
