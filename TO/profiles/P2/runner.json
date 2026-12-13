@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "description": "CFG-P0 runner (practical feasibility, programme reset 2026-12-14): E0 runner.json plus (1) the deps indexer: offline npm ci of the Jarvis prototype inside the policy sandbox, before the base snapshot and before the agent starts (JQS-08); (2) the AI GPU exclusivity lock (~/AI/tools/gpu-lock.sh, AI ticket 19), with the probe serving unit declared as the run's own; (3) gate_checks names the practical gate file (G-H3, G-H4; G-H5 deferred for probes). Policy, network allow-list and permissions are unchanged.",
+  "description": "CFG-P0 runner (practical feasibility, programme reset 2026-12-14): E0 runner.json plus (1) the deps indexer: offline npm ci of the Jarvis prototype inside the policy sandbox, before the base snapshot and before the agent starts (JQS-08); (2) the AI GPU exclusivity lock (~/AI/tools/gpu-lock.sh, AI ticket 19), with the llama-qwen38 unit (stock or with a runtime drop-in, TO/practical/serve.sh) declared as the run's own; (3) gate_checks names the practical gate file (G-H3, G-H4; G-H5 deferred for probes). Policy, network allow-list and permissions are unchanged.",
   "policy": "../../../.scratch/token-optimisation/isolation/workstation-policy.json",
   "repos": {
     "roadmap": "../../..",
@@ -14,7 +14,7 @@
       "acquire",
       "${RUN_ID}",
       "--own-unit",
-      "llama-qwen38-p"
+      "llama-qwen38"
     ],
     "release": [
       "/home/jozsef/AI/tools/gpu-lock.sh",
