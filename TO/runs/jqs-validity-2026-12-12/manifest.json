@@ -134,8 +134,8 @@
     },
     {
       "path": "raw/N03-fixture.txt",
-      "size": 265937,
-      "sha256": "1066cca487ce553fd83d2194517ac12625a911c8c354997958771e5205db27dc"
+      "size": 279237,
+      "sha256": "0d684c2abb1bebbc1dc604287fe31bedb6ced8bc0105bad22294d3ccad58b295"
     },
     {
       "path": "raw/N03-perf-control-base.txt",

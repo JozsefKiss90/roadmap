@@ -42,7 +42,7 @@ The frozen fixture implementations are on the fixtures branch at `dacafe7`, as p
 |---|---|---|
 | N01 | `n-base` | PASS (10 of 10 criteria) |
 | N02 | `base-N02` (N_BASE + N01) | PASS (3 of 3 criteria) |
-| N03 | `base-N03` (N_BASE + N01 + N02) | 3 of 4 on the GPU (see below) |
+| N03 | `base-N03` (N_BASE + N01 + N02) | PASS (4 of 4 criteria), on the GPU (see below) |
 | N04 | `n-base` | PASS (11 of 11 criteria), after the `cdd2a59` amendments |
 | N05 | `n-base` | PASS (3 of 3 criteria), after the `cdd2a59` amendment |
 | N06 | `n-base` | PASS (3 of 3 criteria) |
@@ -65,3 +65,4 @@ N03's list of rows that already fail was re-recorded at its real base: `raw/N03-
 
   The logic is in `fixtures/N03/perf-compare.mjs`, with 7 tests that need no GPU.
 - **AC4 alone on the GPU** (`raw/N03-ac4-only.txt`, the evaluator's module): PASS. Each fixture median is level with its base's or below it: work p95 high@1 2.30 against 2.30, high@2 2.30 against 2.30, low@1 2.10 against 2.20, low@2 2.10 against 2.20, against limits of 2.50–2.60. A full evaluator run with this version is still to be done.
+- **Full run with fixtures `6ffedc7`** (`raw/N03-fixture.txt`): **PASS, 4 of 4.** AC4 medians of five interleaved runs each, for example high@1 work p95 2.60 against the base's 2.50, every run within its limit.
