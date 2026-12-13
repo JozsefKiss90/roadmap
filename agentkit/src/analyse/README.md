@@ -70,7 +70,16 @@ Not checked yet:
 
 ## Output
 
-`<out>/results.json` (results schema version 2) and `<out>/GATE.md`, or `GATE-cloud.md` for the cloud cohort (MET-COH-02). The GATE file follows the AI GATE layout: a title with the verdict, a line of pins (cohort, arms, mechanisms, thresholds sha256), the verdict paragraph, the criteria table, exact counts, primary-metric statistics, every failed run, caveats and files. A negative result gets the same sections as a positive one (MET-OUT-06).
+`<out>/results.json` (results schema version 3) and `<out>/GATE.md`, or `GATE-cloud.md` for the cloud cohort (MET-COH-02). The GATE file follows the AI GATE layout: a title with the verdict, a line of pins (cohort, arms, mechanisms, thresholds sha256), the verdict paragraph, the criteria table, exact counts, primary-metric statistics, every failed run, caveats and files. A negative result gets the same sections as a positive one (MET-OUT-06).
+
+## Revision 1
+
+- **Baselines (MET-PRO-15).** A definition with `control_manifest: null` is analysed as one arm: its distribution, exact acceptance counts, hard gates and agreement, with no performance gate, no comparative statistic and no `outcome`. The GATE file is headed `BASELINE, NOT A DECISION`. G-H1, G-H9 and G-H10 are `n/a` with the reason.
+- **Agreement (MET-STA-09).** M23 is reported only from three or more runs of one arm and task. With fewer it is "not assessed", and G-H8 is UNAVAILABLE.
+- **Gate applicability (MET-PRO-16).** A hard gate the definition's `gate_applicability` declares not applicable to a task, with its justification, is not judged on that task's runs, and neither is a run whose evaluation says `not_applicable`. An applicable gate with no verdict stays UNAVAILABLE. An exemption never hides a failure on another task.
+- **Machine time (MET-PRO-18).** `times` and the GATE table give agent execution (M04), GPU reservation, the experimental window and operator time apart, each from its own source: the run records, `raw/gpu-lock.jsonl` through the record, the scheduler's `window.jsonl`, and M22. A time no source recorded is "not recorded". `agent_cap_seconds` is shown as a cap on agent execution time only.
+- **Stops (MET-PRO-14).** `stops` and `not_executed` come from the scheduler's `stops.jsonl` (`<runs>/_experiment-<id>/`). Every declared run with no record is listed with the rule that stopped it, or "no stop recorded". None is imputed.
+- **Cache and context (MET-STA-08, MET-OUT-07).** When the definition sets `changes_context`, `cache_context` gives per arm the medians of logical input, uncached input, cache-hit ratio, cache breaks, tokens evaluated again, prompt-evaluation time, peak context, and compaction count and time. When the thresholds file has `cache_damage` (version 2), a treatment whose hit ratio is lower or whose prompt-evaluation time is higher by at least those values is REJECT, unless G-P1, G-P4 or G-P6 passes. Without those values the rule is not judged and the GATE says so.
 
 ## Not done here
 

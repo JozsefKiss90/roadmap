@@ -258,3 +258,170 @@ test('results validate against results.schema.json, for a KEEP and for a PENDING
     assert.equal(formatSchemaErrors(validateDocument('results', results)), '');
   }
 });
+
+// ---- Revision 1: baselines, budgets, applicability, agreement, cache damage ---------------------------
+
+const JUSTIFIED = { applicable: false as const, justification: 'The task changes no asset, so there is no asset contract to check.' };
+
+/** A one-arm baseline: tasks t1 and t2, `reps` runs each, every run a timeout unless tweaked. */
+function baseline(reps: number, overrides: Partial<AnalysisInput> = {}, tweak: (s: RunSpec) => RunSpec = (s) => s): AnalysisInput {
+  const base = input();
+  const all: RunInput[] = [];
+  for (const task of ['t1', 't2']) for (let rep = 1; rep <= reps; rep++) all.push(run(tweak({ arm: 'trt', task, rep, seconds: 4000, status: 'failed' })));
+  return {
+    ...base,
+    experiment: {
+      ...base.experiment,
+      schema_version: 2,
+      hypothesis: 'The control configuration on the screening suite.',
+      control_manifest: null,
+      repetitions: 3,
+      applicable_gates: ['G-H1', 'G-H2', 'G-H3', 'G-H7', 'G-H8'],
+      machine_time_budget: { agent_cap_seconds: 30_000, window_seconds: 14_400, evaluation_allowance_seconds: 300 },
+      stopping_rules: ['SR-1', 'SR-4', 'SR-6'],
+    },
+    arms: { control: null, treatment: { id: 'trt', mechanisms: ['base'] } },
+    runs: all,
+    attest: undefined,
+    ...overrides,
+  };
+}
+
+test('a one-arm baseline is analysed with no placeholder arm, no comparative statistic and no outcome (MET-PRO-15)', () => {
+  const { results, gate } = analyse(baseline(3));
+  assert.equal(results.mode, 'baseline');
+  assert.equal(results.outcome, undefined);
+  assert.equal(results.control, undefined);
+  assert.deepEqual([...new Set(results.statistics.map((s) => s.arm))], ['trt']);
+  assert.equal(results.gates.some((g) => /^G-[PC]/.test(g.gate)), false, 'no performance gate is computed');
+  assert.match(results.gates.find((g) => g.gate === 'G-H1')?.evidence ?? '', /^a baseline has no control to compare with \(MET-PRO-15\); accepted\/attempted: t1 0\/3; t2 0\/3$/);
+  assert.match(gate, /^# e1: BASELINE, NOT A DECISION$/m);
+  assert.match(gate, /\*\*No verdict\.\*\*/);
+  assert.doesNotMatch(gate, /KEEP|REJECT|PENDING|INCONCLUSIVE/);
+  assert.equal(formatSchemaErrors(validateDocument('results', results)), '');
+});
+
+test('agreement is not assessed from fewer than three repetitions, and that clause of G-H8 is not met (MET-STA-09)', () => {
+  const one = analyse(baseline(1));
+  assert.deepEqual(one.results.statistics.filter((s) => s.metric === 'M23').map((s) => s.values), [[null], [null]]);
+  const h8 = one.results.gates.find((g) => g.gate === 'G-H8');
+  assert.equal(h8?.verdict, 'UNAVAILABLE');
+  assert.match(h8?.evidence ?? '', /outcome agreement \(M23\) is not assessed: fewer than 3 repetitions of trt\/t1 \(1\), trt\/t2 \(1\) \(MET-STA-09\)/);
+  assert.match(one.gate, /^- t1: not assessed \(1 repetition\(s\); three are needed\)$/m);
+  const three = analyse(baseline(3));
+  assert.equal(three.results.gates.find((g) => g.gate === 'G-H8')?.verdict, 'PASS');
+  assert.deepEqual(three.results.statistics.filter((s) => s.metric === 'M23').map((s) => s.values), [[1], [1]]);
+});
+
+test('an applicable hard gate with no verdict is UNAVAILABLE; one declared not applicable beforehand, with its reason, is not judged on that task (MET-PRO-16)', () => {
+  const unavailable = (s: RunSpec): RunSpec => ({ ...s, gates: { 'G-H3': 'unavailable' } });
+  const open = analyse(baseline(3, {}, unavailable)).results.gates.find((g) => g.gate === 'G-H3');
+  assert.equal(open?.verdict, 'UNAVAILABLE');
+  assert.match(open?.evidence ?? '', /^6 of 6 run\(s\) have no verdict/);
+
+  // t1 is exempt by the definition; t2's verdicts exist.
+  const base = baseline(3, {}, (s) => (s.task === 't1' ? unavailable(s) : s));
+  const partly = analyse({ ...base, experiment: { ...base.experiment, gate_applicability: { t1: { 'G-H3': JUSTIFIED } } } }).results.gates.find((g) => g.gate === 'G-H3');
+  assert.equal(partly?.verdict, 'PASS');
+  assert.match(partly?.evidence ?? '', /^all 3 run\(s\) pass; not applicable to t1 \(The task changes no asset, so there is no asset contract to check\.\) \(MET-PRO-16\)$/);
+
+  // Exempt on every task: n/a, with the justifications.
+  const all = baseline(3, {}, unavailable);
+  const none = analyse({ ...all, experiment: { ...all.experiment, gate_applicability: { t1: { 'G-H3': JUSTIFIED }, t2: { 'G-H3': JUSTIFIED } } } }).results.gates.find((g) => g.gate === 'G-H3');
+  assert.equal(none?.verdict, 'n/a');
+  // An exemption does not hide a failure on a task where the gate applies.
+  const failing = baseline(3, {}, (s) => (s.task === 't2' ? { ...s, gates: { 'G-H3': 'fail' } } : unavailable(s)));
+  assert.equal(analyse({ ...failing, experiment: { ...failing.experiment, gate_applicability: { t1: { 'G-H3': JUSTIFIED } } } }).results.gates.find((g) => g.gate === 'G-H3')?.verdict, 'FAIL');
+});
+
+test('the GATE shows four times apart, and names the cap on M04 as a cap on agent time only (MET-PRO-18)', () => {
+  const base = baseline(1);
+  for (const [i, r] of base.runs.entries()) {
+    (r.record.measurements as Record<string, unknown>).M22 = m(i === 0 ? 2.5 : 0, 'min');
+    r.record.time_decomposition = { rows: {}, outside_m04: { gpu_reservation_s: { value: 4060 } } };
+  }
+  const window = [
+    { phase: 'before_runs', seconds: 600 },
+    { phase: 'run', run_id: 'e1-t1-trt-r1', seconds: 4010 },
+    { phase: 'evaluate', run_id: 'e1-t1-trt-r1', seconds: 90 },
+    { phase: 'run', run_id: 'e1-t2-trt-r1', seconds: 4010 },
+    { phase: 'evaluate', run_id: 'e1-t2-trt-r1', seconds: 95 },
+    { phase: 'window', seconds: 8810 },
+  ];
+  const { results, gate } = analyse({ ...base, window });
+  assert.deepEqual(results.times, {
+    runs: 2,
+    agent_execution_s: { value: 8000, runs_measured: 2 },
+    gpu_reservation_s: { value: 8120, runs_measured: 2 },
+    operator_min: { value: 2.5, runs_measured: 2 },
+    window_s: 8810,
+    windows: 1,
+    window_phases_s: { before_runs: 600, run: 8020, evaluate: 185 },
+    limits: { agent_cap_seconds: 30_000, window_seconds: 14_400 },
+  });
+  assert.match(gate, /^\| Agent execution \(M04\) \| 8000 s \| 30000 s, a cap on agent execution time only \|$/m);
+  assert.match(gate, /^\| GPU reservation \(lock taken to lock released\) \| 8120 s \| none \|$/m);
+  assert.match(gate, /^\| Experimental window \(setup, preflight, canaries, execution, evaluation, capture, cleanup\) \| 8810 s over 1 window\(s\): before_runs 600 s, run 8020 s, evaluate 185 s \| 14400 s per window \|$/m);
+  assert.match(gate, /^\| Operator \(M22\) \| 2\.5 min \| none \|$/m);
+  assert.doesNotMatch(gate, /machine-time budget/i, 'no single figure is called the machine-time budget');
+  // Without a window log or the timers, the times are "not recorded", never zero.
+  const bare = analyse(baseline(1));
+  assert.equal(bare.results.times.window_s, null);
+  assert.deepEqual(bare.results.times.operator_min, { value: null, runs_measured: 0 });
+  assert.match(bare.gate, /\| Operator \(M22\) \| not recorded \| none \|/);
+});
+
+test('the GATE lists each stop and each run not executed with the rule that stopped it; none is imputed (MET-PRO-14)', () => {
+  const stops = [
+    { event: 'window_started', at: 'x' },
+    { event: 'stop', rule: 'SR-4', action: 'pause', reason: 'no task accepted in repetition 1; 1 of 2 task(s) timed out without modifying a file: at least half', after_run: 'e1-t2-trt-r1', finding: 'floor_review' },
+    ...[2, 3].flatMap((repetition) => ['t1', 't2'].map((task_id) => ({ event: 'not_executed', run_id: `e1-${task_id}-trt-r${repetition}`, task_id, arm: 'trt', repetition, rule: 'SR-4' }))),
+  ];
+  const { results, gate } = analyse(baseline(1, { stops }));
+  assert.deepEqual(results.stops, [{ rule: 'SR-4', action: 'pause', reason: stops[1]?.reason, after_run: 'e1-t2-trt-r1' }]);
+  assert.deepEqual(results.not_executed.map((n) => `${n.task_id} r${n.repetition} ${n.rule}`), ['t1 r2 SR-4', 't2 r2 SR-4', 't1 r3 SR-4', 't2 r3 SR-4']);
+  assert.match(gate, /^- SR-4 \(pause\) after `e1-t2-trt-r1`: no task accepted in repetition 1/m);
+  assert.match(gate, /^4 declared run\(s\) were not executed\. They are not imputed\.$/m);
+  assert.equal(results.statistics.find((s) => s.metric === 'M04' && s.task_id === 't1')?.values.length, 1, 'only the executed run is in the statistics');
+  // A declared run with neither a record nor a stop line is still listed.
+  assert.deepEqual(analyse(baseline(2)).results.not_executed.map((n) => n.rule), ['no stop recorded', 'no stop recorded']);
+  assert.match(analyse(baseline(3)).gate, /^Every declared run was executed\.$/m);
+});
+
+/** A comparison whose treatment has the cache figures given; the control has a 90% hit ratio and 100 s of prompt evaluation. */
+function contextExperiment(treatment: { hits: number; promptEval: number; factor?: number }, thresholds: unknown = { ...THRESHOLDS, schema_version: 2, cache_damage: { max_hit_ratio_drop: 0.05, max_prompt_evaluation_increase: 0.15 } }): AnalysisInput {
+  const base = input({ runs: runs(['t1', 't2'], 5, treatment.factor ?? 1) });
+  for (const r of base.runs) {
+    const trt = r.record.pins.arm === 'trt';
+    Object.assign(r.record.measurements, { M10: m(100_000, 'tokens'), M09: m(trt ? treatment.hits : 90_000, 'tokens') });
+    r.record.time_decomposition = { rows: { prompt_evaluation_s: trt ? treatment.promptEval : 100, summaries_applied_s: 30, summaries_not_applied_s: 10 } };
+    r.record.prefix_stability = { breaks: { other: { count: trt ? 3 : 1, tokens_evaluated_again: trt ? 9000 : 1000 }, after_summary_request: { count: 1, tokens_evaluated_again: 500 } } };
+    r.record.requests = { classes: { summary_applied: { observed: { requests: 1 }, inferred: { requests: 0 } }, summary_not_applied: { observed: { requests: 0 }, inferred: { requests: 1 } } } };
+  }
+  return { ...base, thresholds, experiment: { ...base.experiment, changes_context: true } };
+}
+
+test('a mechanism that lowers the cache-hit ratio materially is REJECT unless a gate on verified output passes (MET-OUT-07)', () => {
+  const damaged = analyse(contextExperiment({ hits: 80_000, promptEval: 100 }));
+  assert.equal(damaged.results.outcome?.decision, 'REJECT');
+  assert.match(damaged.results.outcome?.reason ?? '', /^cache damage: the cache-hit ratio is 10\.0 percentage points lower \(90\.0% to 80\.0%; limit 5\.0\), and no gate on verified output \(G-P1, G-P4, G-P6\) passes with statistical support \(MET-OUT-07\)$/);
+  assert.deepEqual(damaged.results.cache_context?.map((c) => [c.arm, c.cache_hit_ratio, c.cache_breaks, c.tokens_evaluated_again, c.prompt_evaluation_s, c.compactions, c.compaction_s]), [
+    ['ctl', 0.9, 2, 1500, 100, 2, 40],
+    ['trt', 0.8, 4, 9500, 100, 2, 40],
+  ]);
+  assert.match(damaged.gate, /^## Cache and context \(MET-STA-08\)$/m);
+  assert.match(damaged.gate, /A reduction in logical input \(M10\) alone supports no performance gate/);
+  // Prompt-evaluation time 20% higher is damage too.
+  assert.match(analyse(contextExperiment({ hits: 90_000, promptEval: 120 })).results.outcome?.reason ?? '', /prompt-evaluation time per run is 20\.0% higher/);
+  // The same damage with wall-clock per accepted artifact 30% better: G-P1 passes, so the rule does not reject.
+  assert.equal(analyse(contextExperiment({ hits: 80_000, promptEval: 100, factor: 0.7 })).results.outcome?.decision, 'KEEP');
+  // Under both limits is no damage.
+  assert.notEqual(analyse(contextExperiment({ hits: 87_000, promptEval: 110 })).results.outcome?.decision, 'REJECT');
+});
+
+test('without cache_damage values the rule is not judged, and the GATE says so; without changes_context there is no block', () => {
+  const unjudged = analyse(contextExperiment({ hits: 80_000, promptEval: 100 }, THRESHOLDS));
+  assert.notEqual(unjudged.results.outcome?.decision, 'REJECT');
+  assert.match(unjudged.gate, /MET-OUT-07 \(cache damage\) was not judged: the thresholds file gives no cache_damage values/);
+  assert.equal(analyse(input()).results.cache_context, undefined);
+});

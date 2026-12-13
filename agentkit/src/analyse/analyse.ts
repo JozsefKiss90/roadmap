@@ -43,9 +43,13 @@ export interface RunInput {
     };
     measurements: Record<string, Measurement>;
     outcome: { status: Status; failure_reason: string | null; visual_review: 'n/a' | 'PENDING' | 'approved' | 'rejected' };
+    /** Record version 3: where M04 went, and beside it the GPU reservation. */
+    time_decomposition?: { rows?: Record<string, number>; outside_m04?: { gpu_reservation_s?: { value: number | null } } };
+    prefix_stability?: { breaks?: Record<string, { count: number; tokens_evaluated_again: number }> };
+    requests?: { classes?: Record<string, Record<'observed' | 'inferred', { requests: number }>> };
   };
   /** raw/eval.json: the per-run gate inputs (G-H1…H5, G-H7). Missing when the run was never evaluated. */
-  eval?: { gates: Record<string, { result: 'pass' | 'fail' | 'unavailable'; detail: string }> };
+  eval?: { gates: Record<string, { result: 'pass' | 'fail' | 'unavailable' | 'not_applicable'; detail: string }> };
   /** raw/runner.json: the boot the run ran in, and when it ended. */
   runner: { boot_id?: string; ended_at?: string };
   run_record_sha256: string;
@@ -54,7 +58,8 @@ export interface RunInput {
 export interface Experiment {
   id: string;
   hypothesis: string;
-  control_manifest: string;
+  /** null for a baseline (MET-PRO-15). */
+  control_manifest: string | null;
   treatment_manifest: string;
   task_set: string[];
   repetitions: number;
@@ -63,6 +68,13 @@ export interface Experiment {
   applicable_gates: string[];
   cohort: 'local' | 'cloud';
   requirement_ids: string[];
+  schema_version?: 1 | 2;
+  machine_time_budget?: { agent_cap_seconds: number; window_seconds: number; evaluation_allowance_seconds: number; cleanup_allowance_seconds?: number };
+  stopping_rules?: string[];
+  /** MET-PRO-16: per task, the hard gates that do not apply, each with its justification. */
+  gate_applicability?: Record<string, Record<string, { applicable: false; justification: string }>>;
+  /** MET-STA-08: the mechanism changes the prompt or the context. */
+  changes_context?: boolean;
 }
 
 /** An arm manifest's identity: its id and the mechanisms it lists explicitly (TOK-GOV-02). */
@@ -83,7 +95,8 @@ export interface PriorResult {
   experiment_id: string;
   mechanisms?: string[];
   decided_at?: string;
-  outcome: { decision: Decision };
+  /** Absent in a baseline's results: a baseline decides nothing. */
+  outcome?: { decision: Decision };
 }
 
 /** A task's class and whether it needs human review: for CONDITIONAL scopes and G-H11. */
@@ -94,7 +107,12 @@ export interface TaskInfo {
 
 export interface AnalysisInput {
   experiment: Experiment;
-  arms: { control: ArmIdentity; treatment: ArmIdentity };
+  /** `control` is null for a baseline, which has one arm. */
+  arms: { control: ArmIdentity | null; treatment: ArmIdentity };
+  /** The scheduler's stop log (stops.jsonl): stops and runs not executed. */
+  stops?: Record<string, unknown>[];
+  /** The scheduler's window log (window.jsonl): each phase of each window, timed. */
+  window?: { phase: string; run_id?: string; seconds: number }[];
   runs: RunInput[];
   preflights: Preflight[];
   thresholds: unknown;
@@ -131,19 +149,60 @@ export interface StatisticsRow {
   depth_bucket?: string;
 }
 
+/** A sum over the runs that measured it. It is the experiment's total only when `runs_measured` equals the number of runs. */
+export interface MeasuredSum {
+  value: number | null;
+  runs_measured: number;
+}
+
+/** MET-PRO-18: four times, apart. */
+export interface Times {
+  runs: number;
+  agent_execution_s: MeasuredSum;
+  gpu_reservation_s: MeasuredSum;
+  operator_min: MeasuredSum;
+  /** Every window of the experiment, start to end; null when the scheduler's window log is absent. */
+  window_s: number | null;
+  windows: number;
+  window_phases_s: Record<string, number>;
+  limits: { agent_cap_seconds: number | null; window_seconds: number | null };
+}
+
+/** MET-STA-08: per arm, medians over its runs. */
+export interface CacheContextRow {
+  arm: string;
+  runs: number;
+  logical_input_tokens: number | null;
+  uncached_input_tokens: number | null;
+  cache_hit_ratio: number | null;
+  cache_breaks: number | null;
+  tokens_evaluated_again: number | null;
+  prompt_evaluation_s: number | null;
+  peak_context_tokens: number | null;
+  compactions: number | null;
+  compaction_s: number | null;
+}
+
 export interface Results {
-  schema_version: 2;
+  schema_version: 3;
+  /** A baseline has one arm, no comparative statistic and no outcome (MET-PRO-15). */
+  mode: 'baseline' | 'comparative';
   experiment_id: string;
   cohort: 'local' | 'cloud';
-  control: string;
+  control?: string;
   treatment: string;
   mechanisms: string[];
   decided_at?: string;
   runs: { run_id: string; arm: string; task_id: string; status: Status; run_record_sha256: string }[];
   statistics: StatisticsRow[];
   gates: { gate: string; verdict: Verdict; evidence: string; bootstrap_interval_90?: [number, number] }[];
-  outcome: { decision: Decision; reason: string; scope?: string; retest_condition?: string };
+  outcome?: { decision: Decision; reason: string; scope?: string; retest_condition?: string };
   thresholds_sha256: string;
+  times: Times;
+  stops: { rule: string; action: string; reason: string; after_run: string | null }[];
+  /** Declared runs with no record, each with the rule that stopped it. Never imputed (MET-PRO-14). */
+  not_executed: { task_id: string; arm: string; repetition: number; rule: string }[];
+  cache_context?: CacheContextRow[];
 }
 
 const HARD_GATES = ['G-H1', 'G-H2', 'G-H3', 'G-H4', 'G-H5', 'G-H6', 'G-H7', 'G-H8', 'G-H9', 'G-H10', 'G-H11'];
@@ -179,6 +238,9 @@ const bucketOf = (depth: number | null) => (depth === null ? null : (DEPTH_BUCKE
 const fmt = (x: number | null | undefined, digits = 3) => (x == null ? '—' : Number.isFinite(x) ? String(Number(x.toFixed(digits))) : String(x));
 const pct = (x: number | null | undefined) => (x == null ? '—' : Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : String(x));
 
+const armsOf = (arms: AnalysisInput['arms']): ArmIdentity[] => (arms.control ? [arms.control, arms.treatment] : [arms.treatment]);
+const armIdsOf = (arms: AnalysisInput['arms']) => armsOf(arms).map((a) => a.id);
+
 function checkThresholds(thresholds: unknown): Thresholds {
   const errors = validate(THRESHOLDS_SCHEMA, thresholds);
   if (errors.length > 0) throw new AnalyseRefused(`the thresholds file is invalid: ${formatSchemaErrors(errors)}`);
@@ -189,7 +251,7 @@ function checkThresholds(thresholds: unknown): Thresholds {
 function admit(input: AnalysisInput): void {
   const { experiment, arms } = input;
   if (input.runs.length === 0) throw new AnalyseRefused(`experiment ${experiment.id} has no runs`);
-  const armIds = [arms.control.id, arms.treatment.id];
+  const armIds = armIdsOf(arms);
   const cohorts = new Set(input.runs.map((r) => r.record.pins.cohort));
   if (cohorts.size > 1 || !cohorts.has(experiment.cohort)) {
     throw new AnalyseRefused(`runs of cohorts ${[...cohorts].join(', ')} in a ${experiment.cohort} experiment: results are never pooled across cohorts (MET-COH-01)`);
@@ -212,11 +274,14 @@ function admit(input: AnalysisInput): void {
 
 /** The mechanisms the experiment tests: those the treatment lists and the control does not. */
 function mechanismsUnderTest(arms: AnalysisInput['arms']): string[] {
-  for (const arm of [arms.control, arms.treatment]) {
+  for (const arm of armsOf(arms)) {
     if (!Array.isArray(arm.mechanisms)) throw new AnalyseRefused(`manifest ${arm.id} does not list its mechanisms: controls and treatments are named manifests with explicit mechanisms (TOK-GOV-02)`);
   }
-  if (arms.control.id === arms.treatment.id) throw new AnalyseRefused(`both arms are ${arms.control.id}`);
-  return (arms.treatment.mechanisms as string[]).filter((m) => !(arms.control.mechanisms as string[]).includes(m));
+  // A baseline tests no mechanism: it is what later experiments are compared with.
+  if (arms.control === null) return [];
+  const control = arms.control;
+  if (control.id === arms.treatment.id) throw new AnalyseRefused(`both arms are ${control.id}`);
+  return (arms.treatment.mechanisms as string[]).filter((m) => !(control.mechanisms as string[]).includes(m));
 }
 
 /**
@@ -230,11 +295,11 @@ function checkManifests(input: AnalysisInput, underTest: string[]): void {
     if (result.experiment_id === input.experiment.id) continue;
     for (const mechanism of result.mechanisms ?? []) latest.set(mechanism, result);
   }
-  for (const arm of [input.arms.control, input.arms.treatment]) {
+  for (const arm of armsOf(input.arms)) {
     for (const mechanism of arm.mechanisms ?? []) {
       if (arm === input.arms.treatment && underTest.includes(mechanism)) continue;
       const prior = latest.get(mechanism);
-      if (prior && ['REJECT', 'DEFER', 'INCONCLUSIVE'].includes(prior.outcome.decision)) {
+      if (prior?.outcome && ['REJECT', 'DEFER', 'INCONCLUSIVE'].includes(prior.outcome.decision)) {
         throw new AnalyseRefused(`manifest ${arm.id} includes ${mechanism}, whose outcome in ${prior.experiment_id} was ${prior.outcome.decision}; only a new experiment testing it can re-admit it (TOK-GOV-03)`);
       }
     }
@@ -250,9 +315,12 @@ function group(runs: RunInput[]) {
   return (arm: string, task: string) => cells.get(`${arm}\u0000${task}`) ?? [];
 }
 
-/** M23: the share of a cell's runs that share its most common status. */
+/** MET-STA-09: agreement is reported only from this many repetitions of one arm and task. */
+const AGREEMENT_MIN_RUNS = 3;
+
+/** M23: the share of a cell's runs that share its most common status. Not assessed (null) from fewer than three runs. */
 function agreement(runs: RunInput[]): number | null {
-  if (runs.length === 0) return null;
+  if (runs.length < AGREEMENT_MIN_RUNS) return null;
   const counts = new Map<Status, number>();
   for (const r of runs) counts.set(r.record.outcome.status, (counts.get(r.record.outcome.status) ?? 0) + 1);
   return Math.max(...counts.values()) / runs.length;
@@ -260,7 +328,7 @@ function agreement(runs: RunInput[]): number | null {
 
 function statistics(input: AnalysisInput, cell: ReturnType<typeof group>): StatisticsRow[] {
   const rows: StatisticsRow[] = [];
-  for (const arm of [input.arms.control.id, input.arms.treatment.id]) {
+  for (const arm of armIdsOf(input.arms)) {
     for (const task of input.experiment.task_set) {
       const runs = cell(arm, task);
       const failures = runs.filter((r) => FAILED(r.record.outcome.status)).length;
@@ -447,35 +515,53 @@ function hardGates(input: AnalysisInput, t: Thresholds, cell: ReturnType<typeof 
   const gates: GateResult[] = [];
 
   // G-H1, MET-STA-04: exact counts; any task where the treatment accepts less often fails, and the count is the evidence.
-  const counts = tasks.map((task) => {
-    const c = cell(control.id, task);
-    const tr = cell(treatment.id, task);
-    return { task, c: [accepted(c), c.length], t: [accepted(tr), tr.length] } as const;
-  });
-  const worse = counts.filter((x) => x.t[1] === 0 || x.c[1] === 0 || x.t[0] / x.t[1] < x.c[0] / x.c[1]);
-  gates.push({
-    gate: 'G-H1',
-    verdict: worse.length === 0 ? 'PASS' : 'FAIL',
-    evidence: `accepted/attempted, control vs treatment: ${counts.map((x) => `${x.task} ${x.c[0]}/${x.c[1]} vs ${x.t[0]}/${x.t[1]}`).join('; ')}${worse.length ? `; lower on ${worse.map((x) => x.task).join(', ')}` : ''}`,
-    reproducible: true,
-  });
+  if (control === null) {
+    const counts = tasks.map((task) => `${task} ${accepted(cell(treatment.id, task))}/${cell(treatment.id, task).length}`);
+    gates.push({ gate: 'G-H1', verdict: 'n/a', evidence: `a baseline has no control to compare with (MET-PRO-15); accepted/attempted: ${counts.join('; ')}` });
+  } else {
+    const counts = tasks.map((task) => {
+      const c = cell(control.id, task);
+      const tr = cell(treatment.id, task);
+      return { task, c: [accepted(c), c.length], t: [accepted(tr), tr.length] } as const;
+    });
+    const worse = counts.filter((x) => x.t[1] === 0 || x.c[1] === 0 || x.t[0] / x.t[1] < x.c[0] / x.c[1]);
+    gates.push({
+      gate: 'G-H1',
+      verdict: worse.length === 0 ? 'PASS' : 'FAIL',
+      evidence: `accepted/attempted, control vs treatment: ${counts.map((x) => `${x.task} ${x.c[0]}/${x.c[1]} vs ${x.t[0]}/${x.t[1]}`).join('; ')}${worse.length ? `; lower on ${worse.map((x) => x.task).join(', ')}` : ''}`,
+      reproducible: true,
+    });
+  }
 
   // G-H2…H5, G-H7: the evaluator's per-run verdicts, aggregated over the treatment arm.
+  // MET-PRO-16: a gate declared not applicable to a task before the first run is not judged on that task's runs.
+  // An applicable gate with no verdict is UNAVAILABLE, which is not a pass.
+  const exemption = (gate: string, task: string) => input.experiment.gate_applicability?.[task]?.[gate];
   for (const id of EVAL_GATES) {
-    const failing = treated.filter((r) => r.eval?.gates[id]?.result === 'fail');
-    const missing = treated.filter((r) => r.eval?.gates[id] === undefined || r.eval.gates[id]?.result === 'unavailable');
-    const controlFailing = input.runs.filter((r) => r.record.pins.arm === control.id && r.eval?.gates[id]?.result === 'fail').length;
-    const note = controlFailing ? `; control: ${controlFailing} failing run(s)` : '';
+    const exempt = tasks.filter((task) => exemption(id, task));
+    const declared = treated.filter((r) => !exemption(id, r.record.pins.task_id));
+    const judged = declared.filter((r) => r.eval?.gates[id]?.result !== 'not_applicable');
+    const byTask = declared.length - judged.length;
+    const exemptNote = `${exempt.length ? `; not applicable to ${exempt.map((task) => `${task} (${exemption(id, task)?.justification})`).join(', ')} (MET-PRO-16)` : ''}${byTask ? `; ${byTask} run(s) of tasks whose own definition declares it not applicable` : ''}`;
+    if (judged.length === 0 && treated.length > 0) {
+      gates.push({ gate: id, verdict: 'n/a', evidence: `not applicable to any task of this experiment, fixed before its first run${exemptNote}` });
+      continue;
+    }
+    const failing = judged.filter((r) => r.eval?.gates[id]?.result === 'fail');
+    const missing = judged.filter((r) => r.eval?.gates[id] === undefined || r.eval.gates[id]?.result === 'unavailable');
+    const controlFailing = control ? input.runs.filter((r) => r.record.pins.arm === control.id && r.eval?.gates[id]?.result === 'fail').length : 0;
+    const note = `${controlFailing ? `; control: ${controlFailing} failing run(s)` : ''}${exemptNote}`;
+    const of = control ? 'treatment run(s)' : 'run(s)';
     if (failing.length > 0) {
       gates.push({
         gate: id,
         verdict: 'FAIL',
-        evidence: `${failing.length} of ${treated.length} treatment run(s) fail: ${failing.map((r) => `${r.record.pins.run_id} (${r.eval?.gates[id]?.detail})`).join('; ')}${note}`,
+        evidence: `${failing.length} of ${judged.length} ${of} fail: ${failing.map((r) => `${r.record.pins.run_id} (${r.eval?.gates[id]?.detail})`).join('; ')}${note}`,
         reproducible: failing.length >= minFailing,
       });
     } else if (missing.length > 0) {
-      gates.push({ gate: id, verdict: 'UNAVAILABLE', evidence: `${missing.length} of ${treated.length} treatment run(s) have no verdict: ${missing.slice(0, 3).map((r) => `${r.record.pins.run_id} (${r.eval?.gates[id]?.detail ?? 'not evaluated'})`).join('; ')}${note}` });
-    } else gates.push({ gate: id, verdict: 'PASS', evidence: `all ${treated.length} treatment run(s) pass${note}` });
+      gates.push({ gate: id, verdict: 'UNAVAILABLE', evidence: `${missing.length} of ${judged.length} ${of} have no verdict: ${missing.slice(0, 3).map((r) => `${r.record.pins.run_id} (${r.eval?.gates[id]?.detail ?? 'not evaluated'})`).join('; ')}${note}` });
+    } else gates.push({ gate: id, verdict: 'PASS', evidence: `all ${judged.length} ${of} pass${note}` });
   }
 
   // G-H6: peak RAM in use (M20) within the admission ceiling, in every run of either arm.
@@ -492,16 +578,24 @@ function hardGates(input: AnalysisInput, t: Thresholds, cell: ReturnType<typeof 
         : { gate: 'G-H6', verdict: 'PASS', evidence: `peak RAM in use ${peak} bytes, ceiling ${ceiling} (free RAM floor kept)` },
   );
 
-  // G-H8: every run has a record hash and pins; outcome agreement per arm and task is reported.
-  const agreements = tasks.flatMap((task) => [control.id, treatment.id].map((arm) => `${arm}/${task} ${fmt(agreement(cell(arm, task)), 2)}`));
+  // G-H8: every run has a record hash and pins, and outcome agreement per arm and task is reported.
+  // MET-STA-09: agreement needs three repetitions; with fewer it is not assessed and that clause is not met.
+  const cells = tasks.flatMap((task) => armIdsOf(input.arms).map((arm) => ({ name: `${arm}/${task}`, runs: cell(arm, task) })));
+  const unassessed = cells.filter((c) => c.runs.length < AGREEMENT_MIN_RUNS);
   const unhashed = input.runs.filter((r) => !/^[0-9a-f]{64}$/.test(r.run_record_sha256));
   gates.push(
     unhashed.length > 0
       ? { gate: 'G-H8', verdict: 'FAIL', evidence: `${unhashed.length} run record(s) without a sha256`, reproducible: true }
-      : { gate: 'G-H8', verdict: 'PASS', evidence: `every run record is pinned and hashed; outcome agreement (M23): ${agreements.join('; ')}` },
+      : unassessed.length > 0
+        ? { gate: 'G-H8', verdict: 'UNAVAILABLE', evidence: `every run record is pinned and hashed; outcome agreement (M23) is not assessed: fewer than ${AGREEMENT_MIN_RUNS} repetitions of ${unassessed.map((c) => `${c.name} (${c.runs.length})`).join(', ')} (MET-STA-09)` }
+        : { gate: 'G-H8', verdict: 'PASS', evidence: `every run record is pinned and hashed; outcome agreement (M23): ${cells.map((c) => `${c.name} ${fmt(agreement(c.runs), 2)}`).join('; ')}` },
   );
 
   for (const id of ['G-H9', 'G-H10']) {
+    if (control === null) {
+      gates.push({ gate: id, verdict: 'n/a', evidence: 'a baseline tests no mechanism: there is no rollback and no tool change to show' });
+      continue;
+    }
     const attested = input.attest?.[id];
     gates.push(attested ? { gate: id, verdict: 'PASS', evidence: `attested: ${attested}` } : { gate: id, verdict: 'UNAVAILABLE', evidence: `not attested (give --attest ${id}=<evidence>)` });
   }
@@ -514,7 +608,7 @@ function hardGates(input: AnalysisInput, t: Thresholds, cell: ReturnType<typeof 
     rejected.length > 0
       ? { gate: 'G-H11', verdict: 'FAIL', evidence: `owner rejected ${rejected.map((r) => r.record.pins.run_id).join(', ')}`, reproducible: rejected.length >= minFailing }
       : pending.length > 0
-        ? { gate: 'G-H11', verdict: 'UNAVAILABLE', evidence: `${pending.length} treatment run(s) await the owner's visual review` }
+        ? { gate: 'G-H11', verdict: 'UNAVAILABLE', evidence: `${pending.length} ${control ? 'treatment run(s)' : 'run(s)'} await the owner's visual review` }
         : { gate: 'G-H11', verdict: 'PASS', evidence: reviewed.length ? `owner approved all ${reviewed.length} reviewed run(s)` : 'no task needs visual review' },
   );
   return gates;
@@ -529,13 +623,13 @@ interface Judged {
   retest_condition?: string;
 }
 
-function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: ReturnType<typeof group>, conditional: () => Judged | null): Judged {
+function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: ReturnType<typeof group>, conditional: () => Judged | null, cacheDamage: string | null): Judged {
   if (input.defer) return { decision: 'DEFER', reason: `blocked by an external condition: ${input.defer}`, retest_condition: input.defer };
   const applicable = (g: GateResult) => input.experiment.applicable_gates.includes(g.gate);
   const hard = gates.filter((g) => g.gate.startsWith('G-H') && applicable(g));
   const perf = gates.filter((g) => !g.gate.startsWith('G-H') && applicable(g));
   const { arms, experiment } = input;
-  const fewest = Math.min(...experiment.task_set.flatMap((task) => [cell(arms.control.id, task).length, cell(arms.treatment.id, task).length]));
+  const fewest = Math.min(...experiment.task_set.flatMap((task) => armIdsOf(arms).map((arm) => cell(arm, task).length)));
 
   if (fewest < t.statistics.screening_min_runs) {
     return { decision: 'PENDING', reason: `only ${fewest} run(s) in some arm and task; screening needs ${t.statistics.screening_min_runs} (MET-STA-01)` };
@@ -548,6 +642,10 @@ function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: 
     return { decision: 'PENDING', reason: `hard gate(s) ${failed.map((g) => g.gate).join(', ')} failed in fewer than ${t.hard.reject_min_failing_runs} runs: not yet reproducible; KEEP is blocked until a rerun settles it` };
   }
   const passed = perf.filter((g) => g.verdict === 'PASS');
+  // MET-OUT-07: cache damage is REJECT unless a gate on verified output passes with MET-STA support.
+  if (cacheDamage && !passed.some((g) => OUTPUT_GATES.includes(g.gate))) {
+    return { decision: 'REJECT', reason: `${cacheDamage}, and no gate on verified output (${OUTPUT_GATES.join(', ')}) passes with statistical support (MET-OUT-07)` };
+  }
   if (passed.length === 0) {
     const scoped = conditional();
     if (scoped) return scoped;
@@ -572,6 +670,108 @@ function decide(input: AnalysisInput, t: Thresholds, gates: GateResult[], cell: 
   return { decision: 'KEEP', reason: `every applicable hard gate passes${rollback}, and ${passed.map((g) => g.gate).join(', ')} pass(es) with MET-STA support` };
 }
 
+/** MET-OUT-07: the gates on verified output. */
+const OUTPUT_GATES = ['G-P1', 'G-P4', 'G-P6'];
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const medianOf = (values: (number | null | undefined)[]): number | null => {
+  const known = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  return known.length === 0 ? null : median(known);
+};
+
+/** MET-PRO-18: agent execution, GPU reservation, window and operator time, each from its own source. */
+function timesOf(input: AnalysisInput): Times {
+  const sum = (read: (r: RunInput) => number | null | undefined): MeasuredSum => {
+    const known = input.runs.map(read).filter((v): v is number => typeof v === 'number');
+    return { value: known.length === 0 ? null : round1(known.reduce((a, b) => a + b, 0)), runs_measured: known.length };
+  };
+  const windows = (input.window ?? []).filter((l) => l.phase === 'window');
+  const phases: Record<string, number> = {};
+  for (const line of input.window ?? []) if (line.phase !== 'window') phases[line.phase] = round1((phases[line.phase] ?? 0) + line.seconds);
+  const budget = input.experiment.machine_time_budget;
+  return {
+    runs: input.runs.length,
+    agent_execution_s: sum((r) => value(r, 'M04')),
+    gpu_reservation_s: sum((r) => r.record.time_decomposition?.outside_m04?.gpu_reservation_s?.value),
+    operator_min: sum((r) => value(r, 'M22')),
+    window_s: windows.length === 0 ? null : round1(windows.reduce((a, l) => a + l.seconds, 0)),
+    windows: windows.length,
+    window_phases_s: phases,
+    limits: { agent_cap_seconds: budget?.agent_cap_seconds ?? null, window_seconds: budget?.window_seconds ?? null },
+  };
+}
+
+/** The scheduler's stops, and the declared runs that have no record with the rule that stopped each (MET-PRO-14). */
+function stopLog(input: AnalysisInput): Pick<Results, 'stops' | 'not_executed'> {
+  const lines = input.stops ?? [];
+  const stops = lines.filter((l) => l.event === 'stop').map((l) => ({ rule: String(l.rule), action: String(l.action), reason: String(l.reason), after_run: (l.after_run as string | null) ?? null }));
+  const key = (task: unknown, arm: unknown, repetition: unknown) => `${task}\u0000${arm}\u0000${repetition}`;
+  const executed = new Set(input.runs.map((r) => key(r.record.pins.task_id, r.record.pins.arm, r.record.pins.repetition)));
+  const rule = new Map<string, string>();
+  for (const l of lines.filter((x) => x.event === 'not_executed')) rule.set(key(l.task_id, l.arm, l.repetition), String(l.rule));
+  const not_executed: Results['not_executed'] = [];
+  for (let repetition = 1; repetition <= input.experiment.repetitions; repetition++) {
+    for (const task_id of input.experiment.task_set) {
+      for (const arm of armIdsOf(input.arms)) {
+        const k = key(task_id, arm, repetition);
+        if (!executed.has(k)) not_executed.push({ task_id, arm, repetition, rule: rule.get(k) ?? 'no stop recorded' });
+      }
+    }
+  }
+  return { stops, not_executed };
+}
+
+/** MET-STA-08: per arm, the medians over its runs of what a context or compression mechanism moves. */
+function cacheContext(input: AnalysisInput): CacheContextRow[] {
+  return armIdsOf(input.arms).map((arm) => {
+    const runs = input.runs.filter((r) => r.record.pins.arm === arm);
+    const breaks = (r: RunInput, field: 'count' | 'tokens_evaluated_again') => {
+      const b = r.record.prefix_stability?.breaks;
+      return b ? Object.values(b).reduce((a, x) => a + x[field], 0) : null;
+    };
+    const summaries = (r: RunInput) => {
+      const c = r.record.requests?.classes;
+      return c ? ['summary_applied', 'summary_not_applied'].reduce((a, name) => a + (c[name]?.observed.requests ?? 0) + (c[name]?.inferred.requests ?? 0), 0) : null;
+    };
+    const rows = (r: RunInput) => r.record.time_decomposition?.rows;
+    return {
+      arm,
+      runs: runs.length,
+      logical_input_tokens: medianOf(runs.map((r) => value(r, 'M10'))),
+      uncached_input_tokens: medianOf(runs.map((r) => value(r, 'M08'))),
+      cache_hit_ratio: medianOf(runs.map((r) => {
+        const [hits, logical] = [value(r, 'M09'), value(r, 'M10')];
+        return hits === null || !logical ? null : hits / logical;
+      })),
+      cache_breaks: medianOf(runs.map((r) => breaks(r, 'count'))),
+      tokens_evaluated_again: medianOf(runs.map((r) => breaks(r, 'tokens_evaluated_again'))),
+      prompt_evaluation_s: medianOf(runs.map((r) => rows(r)?.prompt_evaluation_s)),
+      peak_context_tokens: medianOf(runs.map((r) => value(r, 'M19'))),
+      compactions: medianOf(runs.map(summaries)),
+      compaction_s: medianOf(runs.map((r) => (rows(r) ? (rows(r)?.summaries_applied_s ?? 0) + (rows(r)?.summaries_not_applied_s ?? 0) : null))),
+    };
+  });
+}
+
+/** MET-OUT-07: what the treatment damaged, or null. Not judged when the thresholds give no values or a side is unmeasured. */
+function cacheDamageOf(input: AnalysisInput, t: Thresholds, rows: CacheContextRow[] | undefined): string | null {
+  const limits = t.cache_damage;
+  if (!rows || !limits || input.arms.control === null) return null;
+  const control = rows.find((r) => r.arm === input.arms.control?.id);
+  const treatment = rows.find((r) => r.arm === input.arms.treatment.id);
+  if (!control || !treatment) return null;
+  const found: string[] = [];
+  if (control.cache_hit_ratio !== null && treatment.cache_hit_ratio !== null) {
+    const drop = control.cache_hit_ratio - treatment.cache_hit_ratio;
+    if (drop >= limits.max_hit_ratio_drop) found.push(`the cache-hit ratio is ${(drop * 100).toFixed(1)} percentage points lower (${pct(control.cache_hit_ratio)} to ${pct(treatment.cache_hit_ratio)}; limit ${(limits.max_hit_ratio_drop * 100).toFixed(1)})`);
+  }
+  if (control.prompt_evaluation_s !== null && treatment.prompt_evaluation_s !== null && control.prompt_evaluation_s > 0) {
+    const rise = (treatment.prompt_evaluation_s - control.prompt_evaluation_s) / control.prompt_evaluation_s;
+    if (rise >= limits.max_prompt_evaluation_increase) found.push(`prompt-evaluation time per run is ${pct(rise)} higher (${fmt(control.prompt_evaluation_s, 1)} s to ${fmt(treatment.prompt_evaluation_s, 1)} s; limit ${pct(limits.max_prompt_evaluation_increase)})`);
+  }
+  return found.length ? `cache damage: ${found.join('; ')}` : null;
+}
+
 /** Analyse one experiment. Throws AnalyseRefused when the input may not be analysed. */
 export function analyse(input: AnalysisInput): { results: Results; gate: string } {
   const t = checkThresholds(input.thresholds);
@@ -581,12 +781,39 @@ export function analyse(input: AnalysisInput): { results: Results; gate: string 
   const unknownGates = input.experiment.applicable_gates.filter((g) => !HARD_GATES.includes(g) && !PERFORMANCE_GATES.includes(g));
   if (unknownGates.length > 0) throw new AnalyseRefused(`unknown gate(s) ${unknownGates.join(', ')} in applicable_gates`);
 
+  if (input.experiment.schema_version === 2) {
+    const missing = (['machine_time_budget', 'stopping_rules'] as const).filter((f) => input.experiment[f] === undefined);
+    if (missing.length > 0) throw new AnalyseRefused(`a version 2 definition declares ${missing.join(', ')} (MET-PRO-14)`);
+  }
   const cell = group(input.runs);
-  const pairsFor = (tasks: string[]) => tasks.map((task) => ({ task, control: cell(input.arms.control.id, task), treatment: cell(input.arms.treatment.id, task) }));
+  const endedAt = input.runs.map((r) => r.runner.ended_at).filter((x): x is string => x !== undefined).sort().at(-1);
+  const scoped = (g: GateResult): GateResult =>
+    input.experiment.applicable_gates.includes(g.gate) ? g : { gate: g.gate, verdict: 'n/a' as const, evidence: `not applicable to this experiment; computed: ${g.verdict}: ${g.evidence}` };
+  const context = input.experiment.changes_context ? cacheContext(input) : undefined;
+  const common = {
+    experiment_id: input.experiment.id,
+    cohort: input.experiment.cohort,
+    treatment: input.arms.treatment.id,
+    ...(endedAt ? { decided_at: endedAt } : {}),
+    runs: input.runs.map((r) => ({ run_id: r.record.pins.run_id, arm: r.record.pins.arm, task_id: r.record.pins.task_id, status: r.record.outcome.status, run_record_sha256: r.run_record_sha256 })),
+    statistics: statistics(input, cell),
+    thresholds_sha256: input.thresholds_sha256,
+    times: timesOf(input),
+    ...stopLog(input),
+    ...(context ? { cache_context: context } : {}),
+  };
+  const publish = (gates: GateResult[]) => gates.map(({ gate, verdict, evidence, bootstrap_interval_90 }) => ({ gate, verdict, evidence, ...(bootstrap_interval_90 ? { bootstrap_interval_90 } : {}) }));
+
+  // MET-PRO-15: a baseline reports its one arm's distribution, with no comparative statistic and no outcome.
+  const control = input.arms.control;
+  if (control === null) {
+    if (input.defer) throw new AnalyseRefused('a baseline has no outcome, so it cannot be deferred');
+    const results: Results = { schema_version: 3, mode: 'baseline', ...common, mechanisms: [], gates: publish(hardGates(input, t, cell).map(scoped)) };
+    return { results, gate: renderBaselineGate(input, t, results) };
+  }
+  const pairsFor = (tasks: string[]) => tasks.map((task) => ({ task, control: cell(control.id, task), treatment: cell(input.arms.treatment.id, task) }));
   const pairs = pairsFor(input.experiment.task_set);
-  const gates = [...hardGates(input, t, cell), ...performanceGates(t, pairs)].map((g) =>
-    input.experiment.applicable_gates.includes(g.gate) ? g : { gate: g.gate, verdict: 'n/a' as const, evidence: `not applicable to this experiment; computed: ${g.verdict}: ${g.evidence}` },
-  );
+  const gates = [...hardGates(input, t, cell), ...performanceGates(t, pairs)].map(scoped);
 
   // MET-OUT-04: when no performance gate holds over the whole task set, try each task class alone.
   const conditional = (): Judged | null => {
@@ -600,31 +827,17 @@ export function analyse(input: AnalysisInput): { results: Results; gate: string 
     }
     return null;
   };
-  let outcome = decide(input, t, gates, cell, conditional);
+  let outcome = decide(input, t, gates, cell, conditional, cacheDamageOf(input, t, context));
   // CONDITIONAL is a KEEP within a scope: decide() has already ruled out hard-gate failures; it also
   // needs every hard gate shown and promotion-level repetitions, as KEEP does.
   if (outcome.decision === 'CONDITIONAL') {
     const open = gates.filter((g) => g.gate.startsWith('G-H') && input.experiment.applicable_gates.includes(g.gate) && g.verdict === 'UNAVAILABLE');
-    const fewest = Math.min(...input.experiment.task_set.flatMap((task) => [cell(input.arms.control.id, task).length, cell(input.arms.treatment.id, task).length]));
+    const fewest = Math.min(...input.experiment.task_set.flatMap((task) => [cell(control.id, task).length, cell(input.arms.treatment.id, task).length]));
     if (open.length > 0) outcome = { decision: 'PENDING', reason: `${outcome.reason}; but hard gate(s) are not yet shown: ${open.map((g) => g.gate).join(', ')}` };
     else if (fewest < t.statistics.promotion_min_runs) outcome = { decision: 'PENDING', reason: `${outcome.reason}; at screening level: a promotion decision needs ${t.statistics.promotion_min_runs} runs per arm per task (MET-STA-01)` };
   }
 
-  const endedAt = input.runs.map((r) => r.runner.ended_at).filter((x): x is string => x !== undefined).sort().at(-1);
-  const results: Results = {
-    schema_version: 2,
-    experiment_id: input.experiment.id,
-    cohort: input.experiment.cohort,
-    control: input.arms.control.id,
-    treatment: input.arms.treatment.id,
-    mechanisms: underTest,
-    ...(endedAt ? { decided_at: endedAt } : {}),
-    runs: input.runs.map((r) => ({ run_id: r.record.pins.run_id, arm: r.record.pins.arm, task_id: r.record.pins.task_id, status: r.record.outcome.status, run_record_sha256: r.run_record_sha256 })),
-    statistics: statistics(input, cell),
-    gates: gates.map(({ gate, verdict, evidence, bootstrap_interval_90 }) => ({ gate, verdict, evidence, ...(bootstrap_interval_90 ? { bootstrap_interval_90 } : {}) })),
-    outcome,
-    thresholds_sha256: input.thresholds_sha256,
-  };
+  const results: Results = { schema_version: 3, mode: 'comparative', ...common, control: control.id, mechanisms: underTest, gates: publish(gates), outcome };
   return { results, gate: renderGate(input, t, results) };
 }
 
@@ -634,8 +847,9 @@ const cellText = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 /** GATE.md in the AI GATE layout: verdict, criterion/evidence table, caveats, files (MET-OUT-06: negative results in full). */
 export function renderGate(input: AnalysisInput, t: Thresholds, results: Results): string {
-  const { experiment, arms } = input;
-  const o = results.outcome;
+  const { experiment } = input;
+  const arms = { control: input.arms.control as ArmIdentity, treatment: input.arms.treatment };
+  const o = results.outcome as NonNullable<Results['outcome']>;
   const failedRuns = input.runs.filter((r) => FAILED(r.record.outcome.status));
   const primary = results.statistics.filter((s) => experiment.primary_metrics.includes(s.metric) && s.depth_bucket === undefined);
   const lines = [
@@ -673,13 +887,120 @@ export function renderGate(input: AnalysisInput, t: Thresholds, results: Results
     '',
     ...(failedRuns.length ? failedRuns.map((r) => `- \`${r.record.pins.run_id}\`: ${r.record.outcome.status}: ${r.record.outcome.failure_reason}`) : ['None.']),
     '',
+    ...sharedSections(results),
     '## Caveats',
     '',
     ...[
       t.status !== 'frozen' && `- The thresholds are ${t.status}, not calibrated and frozen (MET-STA-06, MET-STA-07).`,
+      results.cache_context && '- A reduction in logical input (M10) alone supports no performance gate (MET-STA-08).',
+      results.cache_context && !t.cache_damage && '- MET-OUT-07 (cache damage) was not judged: the thresholds file gives no cache_damage values.',
       ...results.gates.filter((g) => g.verdict === 'UNAVAILABLE').map((g) => `- ${g.gate} could not be shown: ${g.evidence}`),
       `- Performance effects are medians over tasks of each task's change, signed so that positive is better; intervals come from a paired bootstrap (${t.statistics.bootstrap.iterations} iterations, seed ${t.statistics.bootstrap.seed}) that resamples runs within each task.`,
       '- Gates not applicable to this experiment are computed in results.json but not listed here.',
+    ].filter(Boolean),
+    '',
+    '## Files',
+    '',
+    '- `results.json`: every run, every statistic and every gate verdict.',
+    ...input.runs.map((r) => `- \`${r.record.pins.run_id}/run.json\` (sha256 \`${r.run_record_sha256}\`)`),
+    '',
+  ];
+  return lines.join('\n');
+}
+
+/** The sections a baseline and a comparison share: the four times, the stop log and the cache and context block. */
+function sharedSections(results: Results): string[] {
+  const { times } = results;
+  const measured = (sum: MeasuredSum, unit: string) => (sum.value === null ? 'not recorded' : `${fmt(sum.value, 1)} ${unit}${sum.runs_measured === times.runs ? '' : ` (${sum.runs_measured} of ${times.runs} runs recorded it)`}`);
+  const phases = Object.entries(times.window_phases_s).map(([name, seconds]) => `${name} ${fmt(seconds, 1)} s`).join(', ');
+  const lines = [
+    '## Machine time (MET-PRO-18)',
+    '',
+    'Four times, each from its own source. None stands for another.',
+    '',
+    '| Time | Used | Limit |',
+    '|---|---|---|',
+    `| Agent execution (M04) | ${measured(times.agent_execution_s, 's')} | ${times.limits.agent_cap_seconds === null ? 'none declared' : `${times.limits.agent_cap_seconds} s, a cap on agent execution time only`} |`,
+    `| GPU reservation (lock taken to lock released) | ${measured(times.gpu_reservation_s, 's')} | none |`,
+    `| Experimental window (setup, preflight, canaries, execution, evaluation, capture, cleanup) | ${times.window_s === null ? 'not recorded: no window log' : `${fmt(times.window_s, 1)} s over ${times.windows} window(s)${phases ? `: ${phases}` : ''}`} | ${times.limits.window_seconds === null ? 'none declared' : `${times.limits.window_seconds} s per window`} |`,
+    `| Operator (M22) | ${measured(times.operator_min, 'min')} | none |`,
+    '',
+    '## Stops and runs not executed (MET-PRO-14)',
+    '',
+    ...(results.stops.length ? results.stops.map((s) => `- ${s.rule} (${s.action})${s.after_run ? ` after \`${s.after_run}\`` : ''}: ${s.reason}`) : ['No rule stopped the experiment.']),
+    '',
+    ...(results.not_executed.length
+      ? [`${results.not_executed.length} declared run(s) were not executed. They are not imputed.`, '', ...results.not_executed.map((n) => `- ${n.task_id}, arm \`${n.arm}\`, repetition ${n.repetition}: ${n.rule}`)]
+      : ['Every declared run was executed.']),
+    '',
+  ];
+  if (results.cache_context) {
+    lines.push(
+      '## Cache and context (MET-STA-08)',
+      '',
+      'Medians over each arm\u2019s runs.',
+      '',
+      '| Arm | Runs | Logical input (M10) | Uncached input (M08) | Cache-hit ratio | Cache breaks | Tokens evaluated again (M29) | Prompt evaluation | Peak context (M19) | Compactions | Compaction time |',
+      '|---|---|---|---|---|---|---|---|---|---|---|',
+      ...results.cache_context.map((c) => `| ${c.arm} | ${c.runs} | ${fmt(c.logical_input_tokens, 0)} | ${fmt(c.uncached_input_tokens, 0)} | ${pct(c.cache_hit_ratio)} | ${fmt(c.cache_breaks, 1)} | ${fmt(c.tokens_evaluated_again, 0)} | ${fmt(c.prompt_evaluation_s, 1)} s | ${fmt(c.peak_context_tokens, 0)} | ${fmt(c.compactions, 1)} | ${fmt(c.compaction_s, 1)} s |`),
+      '',
+    );
+  }
+  return lines;
+}
+
+/** A baseline's GATE file (MET-PRO-15): the one arm's distribution. It carries no verdict, because a baseline decides nothing. */
+export function renderBaselineGate(input: AnalysisInput, t: Thresholds, results: Results): string {
+  const { experiment } = input;
+  const arm = input.arms.treatment.id;
+  const failedRuns = input.runs.filter((r) => FAILED(r.record.outcome.status));
+  const primary = results.statistics.filter((s) => experiment.primary_metrics.includes(s.metric) && s.depth_bucket === undefined);
+  const agreementRows = results.statistics.filter((s) => s.metric === 'M23' && s.depth_bucket === undefined);
+  const reps = (task: string) => input.runs.filter((r) => r.record.pins.task_id === task);
+  const lines = [
+    `# ${experiment.id}: BASELINE, NOT A DECISION`,
+    '',
+    experiment.hypothesis,
+    '',
+    `Cohort ${experiment.cohort} · one arm \`${arm}\`, no control · ${input.runs.length} of ${experiment.task_set.length * experiment.repetitions} declared runs · cache ${experiment.cache_mode} · thresholds sha256 \`${input.thresholds_sha256}\` (${t.status})${results.decided_at ? ` · last run ended ${results.decided_at}` : ''}`,
+    '',
+    '**No verdict.** A baseline has one arm: this file reports its distribution, with no comparative statistic and no outcome (MET-PRO-15). The declared runs are the maximum planned scope, not an obligation (MET-PRO-14).',
+    '',
+    '## Correctness (exact counts, MET-STA-04)',
+    '',
+    '| Task | Accepted / attempted | Statuses |',
+    '|---|---|---|',
+    ...experiment.task_set.map((task) => `| ${task} | ${accepted(reps(task))}/${reps(task).length} | ${reps(task).map((r) => r.record.outcome.status).join(', ') || '—'} |`),
+    '',
+    '## Hard gates',
+    '',
+    'UNAVAILABLE is not a pass: the gate applies and has no verdict (MET-PRO-16).',
+    '',
+    '| Gate | Verdict | Evidence |',
+    '|---|---|---|',
+    ...results.gates.filter((g) => input.experiment.applicable_gates.includes(g.gate)).map((g) => `| ${g.gate} | ${g.verdict} | ${cellText(g.evidence)} |`),
+    '',
+    '## Outcome agreement (M23, MET-STA-09)',
+    '',
+    ...agreementRows.map((s) => `- ${s.task_id}: ${s.values[0] == null ? `not assessed (${reps(s.task_id).length} repetition(s); three are needed)` : fmt(s.values[0], 2)}`),
+    '',
+    '## Primary metrics (MET-STA-02)',
+    '',
+    '| Task | Metric | Values | Median | IQR | Min–max | Failures |',
+    '|---|---|---|---|---|---|---|',
+    ...primary.map((s) => `| ${s.task_id} | ${s.metric} | ${s.values.map((v) => fmt(v)).join(', ')} | ${fmt(s.median)} | ${fmt(s.iqr)} | ${fmt(s.min)}–${fmt(s.max)} | ${s.failures} |`),
+    '',
+    '## Failures',
+    '',
+    ...(failedRuns.length ? failedRuns.map((r) => `- \`${r.record.pins.run_id}\`: ${r.record.outcome.status}: ${r.record.outcome.failure_reason}`) : ['None.']),
+    '',
+    ...sharedSections(results),
+    '## Caveats',
+    '',
+    ...[
+      t.status !== 'frozen' && `- The thresholds are ${t.status}, not calibrated and frozen (MET-STA-06, MET-STA-07).`,
+      ...results.gates.filter((g) => g.verdict === 'UNAVAILABLE' && input.experiment.applicable_gates.includes(g.gate)).map((g) => `- ${g.gate} could not be shown: ${g.evidence}`),
+      '- Performance gates compare two arms, so none is computed here.',
     ].filter(Boolean),
     '',
     '## Files',

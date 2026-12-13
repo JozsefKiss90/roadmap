@@ -7,7 +7,7 @@
   "required": ["schema_version", "status", "statistics", "hard", "performance", "contention"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1] },
+    "schema_version": { "description": "Version 2 adds cache_damage.", "enum": [1, 2] },
     "status": { "description": "provisional: from the specs, not calibrated; frozen: calibrated and committed before the first treatment experiment.", "enum": ["provisional", "frozen"] },
     "source": { "type": "string" },
     "statistics": {
@@ -64,6 +64,16 @@
         "G-C1": { "type": "object", "required": ["max_slowdown"], "additionalProperties": false, "properties": { "max_slowdown": { "$ref": "#/$defs/fraction" } } },
         "G-C2": { "$ref": "#/$defs/improvement" },
         "G-C3": { "type": "object", "required": ["max_latency_ratio"], "additionalProperties": false, "properties": { "max_latency_ratio": { "type": "number", "minimum": 1 } } }
+      }
+    },
+    "cache_damage": {
+      "description": "Version 2. MET-OUT-07: what counts as material cache damage. A treatment at or past either value is REJECT unless a gate on verified output passes. Not judged when absent.",
+      "type": "object",
+      "required": ["max_hit_ratio_drop", "max_prompt_evaluation_increase"],
+      "additionalProperties": false,
+      "properties": {
+        "max_hit_ratio_drop": { "description": "Cache-hit ratio (M09 / M10), control minus treatment, as a fraction: 0.05 is 5 percentage points.", "$ref": "#/$defs/fraction" },
+        "max_prompt_evaluation_increase": { "description": "Prompt-evaluation time per run, treatment over control, as a fraction.", "type": "number", "minimum": 0 }
       }
     }
   },

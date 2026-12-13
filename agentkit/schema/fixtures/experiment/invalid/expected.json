@@ -3,5 +3,9 @@
   "too-few-repetitions.json": "/repetitions",
   "unknown-gate.json": "/applicable_gates/0",
   "unknown-cache-mode.json": "/cache_mode",
-  "missing-hypothesis.json": "/hypothesis"
+  "missing-hypothesis.json": "/hypothesis",
+  "v2-budget-without-window.json": "/machine_time_budget/window_seconds",
+  "v2-unknown-rule.json": "/stopping_rules/0",
+  "v2-not-applicable-without-justification.json": "/gate_applicability/N01/G-H3/justification",
+  "v2-unknown-supervisor.json": "/supervision/ram"
 }

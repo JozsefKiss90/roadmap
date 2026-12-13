@@ -1,0 +1,58 @@
+{
+  "schema_version": 2,
+  "id": "E0-S",
+  "hypothesis": "BASELINE, NOT A DECISION. The control configuration on the screening suite.",
+  "control_manifest": null,
+  "treatment_manifest": "manifests/CFG-E0.json",
+  "task_set": [
+    "H01",
+    "N01"
+  ],
+  "repetitions": 3,
+  "cache_mode": "cold",
+  "primary_metrics": [
+    "M08",
+    "P4"
+  ],
+  "applicable_gates": [
+    "G-H1",
+    "G-H2",
+    "G-H3"
+  ],
+  "cohort": "local",
+  "requirement_ids": [
+    "MET-PRO-14",
+    "MET-PRO-15"
+  ],
+  "machine_time_budget": {
+    "agent_cap_seconds": 10800,
+    "window_seconds": 14400,
+    "evaluation_allowance_seconds": 300,
+    "cleanup_allowance_seconds": 120
+  },
+  "stopping_rules": [
+    "SR-1",
+    "SR-1b",
+    "SR-2",
+    "SR-3",
+    "SR-4",
+    "SR-6",
+    "SR-7"
+  ],
+  "gate_applicability": {
+    "N01": {
+      "G-H3": {
+        "applicable": false,
+        "justification": "The task changes no asset: there is no asset contract to check."
+      }
+    }
+  },
+  "supervision": {
+    "network": "sandbox",
+    "filesystem": "sandbox",
+    "contamination": "runner_watchdog",
+    "ram": "operator",
+    "health": "runner_watchdog"
+  },
+  "changes_context": false
+}

@@ -30,7 +30,7 @@ const USAGE = `Usage:
   agentkit run task --config <runner.json> --task <task.json> --arm <arm.json> [--run-id <id>] [--experiment <id>]
                 [--repetition <n>] [--cohort local|cloud] [--cache-mode cold|warm|session_switch]
                 [--warm-window-minutes <n>] [--context-pack <file>] [--unmeasured]
-  agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir>
+  agentkit run experiment --config <runner.json> --experiment <experiment.json> --tasks-dir <dir> [--window-started-at <time>] [--resume]
   agentkit run canary --config <runner.json> [--task <task.json> [--reference <commit>] [--fixtures <path>]] [--keep]
   agentkit eval --task <task.json> --run <run-dir> (--policy <policy.json> | --unsandboxed) [--fixtures-repo <repo> --fixtures-ref <ref>]
                 [--check <name>=<command>]... [--review-packet <command>]
@@ -63,6 +63,11 @@ const USAGE = `Usage:
                  Exit 0 the agent exited cleanly (evaluate next), 1 the run ended otherwise (status in
                  raw/runner.json), 2 unusable input, 3 refused before starting (GPU lock held, RAM short)
   run experiment every task and repetition of an experiment, arms interleaved ABBA; one line per run
+                 A baseline (control_manifest null) has one arm. Before each run the window limit and the cap on
+                 agent time are checked; after each run and the runner config's post_run steps the experiment's
+                 stopping rules are applied. Stops and runs not executed go to <runs>/_experiment-<id>/stops.jsonl,
+                 phase times to window.jsonl. --window-started-at counts setup, preflight and canaries done
+                 before this call against the window. Exit 4 when a rule ended the experiment early
   run canary     plants a solution outside the clone: PASS only if it is unreachable and a leak is caught
                  with --task: the task's own clone, its reference commit (or --reference) planted outside, every file
                  under --fixtures tried, history and strip (JQS-ACC-03)
@@ -250,13 +255,18 @@ async function runCommand(args: string[]): Promise<number> {
       return result.exit;
     }
     if (sub === 'experiment') {
-      const o = options(rest, ['--config', '--experiment', '--tasks-dir']);
+      const o = options(rest, ['--config', '--experiment', '--tasks-dir', '--window-started-at'], ['--resume']);
       for (const flag of ['--config', '--experiment', '--tasks-dir']) if (typeof o[flag] !== 'string') throw new UsageError(`Give ${flag}.`);
-      await runExperiment(loadRunnerConfig(o['--config'] as string), o['--experiment'] as string, o['--tasks-dir'] as string, {
+      const outcome = await runExperiment(loadRunnerConfig(o['--config'] as string), o['--experiment'] as string, o['--tasks-dir'] as string, {
         signal: controller.signal,
         onRun: (runId, result) => console.log(runLine(runId, result)),
+        onStop: (stop) => console.log(`stop ${stop.rule} (${stop.action}): ${stop.reason}`),
+        windowStartedAt: o['--window-started-at'] as string | undefined,
+        resume: o['--resume'] === true,
       });
-      return 0;
+      for (const run of outcome.notExecuted) console.log(`not executed ${run.run_id}: ${run.rule}`);
+      // 4: a rule ended the experiment before its declared scope. The runs that were executed are kept.
+      return outcome.stops.some((s) => s.action !== 'stop_arm') ? 4 : 0;
     }
     if (sub === 'canary') {
       const o = options(rest, ['--config', '--task', '--reference', '--fixtures'], ['--keep']);
@@ -579,7 +589,7 @@ function analyseCommand(args: string[]): number {
       defer: values['--defer'],
     });
     for (const g of results.gates.filter((x) => x.verdict !== 'n/a')) console.log(`${g.verdict} ${g.gate}`);
-    console.log(`analyse ${results.experiment_id}: ${results.outcome.decision}: ${results.outcome.reason}`);
+    console.log(results.outcome ? `analyse ${results.experiment_id}: ${results.outcome.decision}: ${results.outcome.reason}` : `analyse ${results.experiment_id}: BASELINE, NOT A DECISION: ${results.runs.length} run(s), ${results.not_executed.length} not executed`);
     for (const f of files) console.log(`wrote ${f}`);
     return 0;
   } catch (error) {

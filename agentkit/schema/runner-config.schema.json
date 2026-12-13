@@ -7,7 +7,7 @@
   "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip; version 4 adds provenance, collect_config, lockfiles, verification_patterns and request_markers.", "enum": [1, 2, 3, 4] },
+    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip; version 4 adds provenance, collect_config, lockfiles, verification_patterns and request_markers; version 5 adds watchdog and post_run.", "enum": [1, 2, 3, 4, 5] },
     "description": { "type": "string" },
     "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
     "repos": {
@@ -112,6 +112,32 @@
       "description": "Version 4. MET-RUN-11: dependency lockfiles the run depends on, relative to this file. Each is hashed into the run's provenance.",
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
+    },
+    "watchdog": {
+      "description": "Version 5. MET-PRO-17: what the runner supervises while the agent runs. The planted canary token in the agent's output always ends the run. A violation ends the agent's process group at once and marks the run with SR-1.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": { "description": "How often the available RAM is read. Default 2000.", "type": "integer", "minimum": 50 },
+        "ram_floor_bytes": { "description": "End the run when the host's available RAM falls under this. Not supervised when absent.", "type": "integer", "minimum": 0 },
+        "health_interval_ms": { "description": "Run the health hook this often during a measured run; a failure ends the run. Not supervised when absent.", "type": "integer", "minimum": 50 },
+        "output_markers": { "description": "Text that must never appear in the agent's output.", "type": "array", "items": { "type": "string", "minLength": 8 } }
+      }
+    },
+    "post_run": {
+      "description": "Version 5. Steps `run experiment` takes after each run, in order, on the host: capture, evaluation, the run record. ${RUN_DIR} and ${RUN_ID} are replaced. Their time counts against the window (MET-PRO-18); a step that fails is an instrument failure.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+          "command": { "$ref": "#/$defs/command" },
+          "timeout_seconds": { "type": "integer", "minimum": 1 },
+          "may_fail": { "description": "The step's exit status reports a verdict, not a failure of the step: an evaluator that exits 1 for a rejected run.", "type": "boolean" }
+        }
+      }
     },
     "request_markers": {
       "description": "Version 4. MET-RUN-07: named pieces of text. The request log records a marker's name when its text occurs in the last message of a request, and never the text. The collector reads the name `summary` as a compaction summary request.",

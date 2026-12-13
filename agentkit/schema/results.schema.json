@@ -4,10 +4,10 @@
   "title": "Experiment results",
   "description": "The analysed results of one experiment: per arm and task statistics (MET-STA-02), gate verdicts (MET-GAT) and the outcome (MET-OUT). Version 2 adds the arms, the mechanisms under test, decided_at and the UNAVAILABLE verdict. Add-only: see README.md.",
   "type": "object",
-  "required": ["schema_version", "experiment_id", "cohort", "runs", "statistics", "gates", "outcome"],
+  "required": ["schema_version", "experiment_id", "cohort", "runs", "statistics", "gates"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "enum": [1, 2] },
+    "schema_version": { "description": "Version 3 adds mode, times, stops, not_executed and cache_context, and no longer requires outcome: a baseline has none (MET-PRO-15).", "enum": [1, 2, 3] },
     "experiment_id": { "$ref": "#/$defs/id" },
     "cohort": { "enum": ["local", "cloud"] },
     "control": { "description": "Version 2: the control manifest's id.", "$ref": "#/$defs/id" },
@@ -92,9 +92,80 @@
         }
       ]
     },
-    "thresholds_sha256": { "description": "Hash of the frozen thresholds file the gates were judged against (MET-STA-07).", "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    "thresholds_sha256": { "description": "Hash of the frozen thresholds file the gates were judged against (MET-STA-07).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "mode": { "description": "Version 3. baseline: one arm, no control, no comparative statistic and no outcome (MET-PRO-15).", "enum": ["baseline", "comparative"] },
+    "times": {
+      "description": "Version 3. MET-PRO-18: four times, each from its own source. agent_cap_seconds limits agent execution time only.",
+      "type": "object",
+      "required": ["runs", "agent_execution_s", "gpu_reservation_s", "operator_min", "window_s", "windows", "window_phases_s", "limits"],
+      "additionalProperties": false,
+      "properties": {
+        "runs": { "type": "integer", "minimum": 0 },
+        "agent_execution_s": { "$ref": "#/$defs/measured_sum" },
+        "gpu_reservation_s": { "$ref": "#/$defs/measured_sum" },
+        "operator_min": { "$ref": "#/$defs/measured_sum" },
+        "window_s": { "description": "null when the scheduler's window log is absent.", "type": ["number", "null"], "minimum": 0 },
+        "windows": { "type": "integer", "minimum": 0 },
+        "window_phases_s": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "limits": {
+          "type": "object",
+          "required": ["agent_cap_seconds", "window_seconds"],
+          "additionalProperties": false,
+          "properties": { "agent_cap_seconds": { "type": ["integer", "null"] }, "window_seconds": { "type": ["integer", "null"] } }
+        }
+      }
+    },
+    "stops": {
+      "description": "Version 3. MET-PRO-14: each stop a rule caused.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "action", "reason", "after_run"],
+        "additionalProperties": false,
+        "properties": { "rule": { "type": "string", "minLength": 1 }, "action": { "type": "string", "minLength": 1 }, "reason": { "type": "string", "minLength": 1 }, "after_run": { "type": ["string", "null"] } }
+      }
+    },
+    "not_executed": {
+      "description": "Version 3. Declared runs with no record, each with the rule that stopped it. Never imputed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task_id", "arm", "repetition", "rule"],
+        "additionalProperties": false,
+        "properties": { "task_id": { "$ref": "#/$defs/id" }, "arm": { "$ref": "#/$defs/id" }, "repetition": { "type": "integer", "minimum": 1 }, "rule": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "cache_context": {
+      "description": "Version 3. MET-STA-08: per arm, medians over its runs. Present when the experiment declares changes_context.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["arm", "runs", "logical_input_tokens", "uncached_input_tokens", "cache_hit_ratio", "cache_breaks", "tokens_evaluated_again", "prompt_evaluation_s", "peak_context_tokens", "compactions", "compaction_s"],
+        "additionalProperties": false,
+        "properties": {
+          "arm": { "$ref": "#/$defs/id" },
+          "runs": { "type": "integer", "minimum": 0 },
+          "logical_input_tokens": { "type": ["number", "null"] },
+          "uncached_input_tokens": { "type": ["number", "null"] },
+          "cache_hit_ratio": { "type": ["number", "null"] },
+          "cache_breaks": { "type": ["number", "null"] },
+          "tokens_evaluated_again": { "type": ["number", "null"] },
+          "prompt_evaluation_s": { "type": ["number", "null"] },
+          "peak_context_tokens": { "type": ["number", "null"] },
+          "compactions": { "type": ["number", "null"] },
+          "compaction_s": { "type": ["number", "null"] }
+        }
+      }
+    }
   },
   "$defs": {
+    "measured_sum": {
+      "description": "A sum over the runs that measured it: the experiment's total only when runs_measured equals the number of runs.",
+      "type": "object",
+      "required": ["value", "runs_measured"],
+      "additionalProperties": false,
+      "properties": { "value": { "type": ["number", "null"] }, "runs_measured": { "type": "integer", "minimum": 0 } }
+    },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
   }
 }

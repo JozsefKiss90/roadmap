@@ -69,6 +69,8 @@ export interface SandboxResult {
   stderr: string;
   timedOut: boolean;
   cancelled: boolean;
+  /** Ended through `terminate`: a safety stop, not the user's cancellation. */
+  terminated: boolean;
   /** The sandbox's process group; gone by the time this resolves. */
   pgid: number | null;
 }
@@ -79,6 +81,10 @@ export interface SandboxOptions {
   signal?: AbortSignal;
   /** Called once the sandbox has started, with its process group. */
   onStart?: (pgid: number) => void;
+  /** Aborting kills the process group at once and marks the result `terminated` (MET-PRO-17). */
+  terminate?: AbortSignal;
+  /** Sees each chunk the command prints, as it arrives. */
+  onOutput?: (text: string) => void;
 }
 
 /** Run `command` in the sandbox `run` under `policy`, through the relay at `relay`. Never rejects. */
@@ -113,18 +119,32 @@ export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: strin
     };
     if (options.signal?.aborted) onAbort();
     options.signal?.addEventListener('abort', onAbort, { once: true });
-    child.stdout.on('data', (d) => (stdout += d));
-    child.stderr.on('data', (d) => (stderr += d));
+    let terminated = false;
+    const onTerminate = () => {
+      terminated = true;
+      kill();
+    };
+    if (options.terminate?.aborted) onTerminate();
+    options.terminate?.addEventListener('abort', onTerminate, { once: true });
+    child.stdout.on('data', (d) => {
+      stdout += d;
+      options.onOutput?.(String(d));
+    });
+    child.stderr.on('data', (d) => {
+      stderr += d;
+      options.onOutput?.(String(d));
+    });
     child.on('error', (error) => (stderr += `\nspawn ${policy.bwrap}: ${error.message}`));
     child.on('close', () => {
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onAbort);
+      options.terminate?.removeEventListener('abort', onTerminate);
       kill();
       // The relay prints its report after the command has exited, so the last one is the relay's:
       // the command shares stdout and could print a forged one earlier.
       const reports = [...stdout.matchAll(/^agentkit-exit=(\d+)$/gm)];
       const report = reports[reports.length - 1];
-      done({ status: report ? Number(report[1]) : null, stdout, stderr, timedOut, cancelled, pgid });
+      done({ status: report ? Number(report[1]) : null, stdout, stderr, timedOut, cancelled, terminated, pgid });
     });
   });
 }

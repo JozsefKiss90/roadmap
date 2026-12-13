@@ -633,3 +633,229 @@ test('the request log of a run: an answer, a marked summary request and a reques
   // MET-NFR-01: the endpoint received what the agent sent, byte for byte as parsed.
   assert.deepEqual(s.model.requests[1], { temperature: 0.6, messages: [{ role: 'user', content: 'go' }, { role: 'user', content: 'Summarise now. Do not continue the task.' }] });
 });
+
+// ---- MET-PRO-17: safety supervision in flight --------------------------------------------------------
+
+/** Prints a line, then would run for a minute. */
+const PRINTS_THEN_WAITS = `console.log('working');
+setTimeout(() => console.log('seen FIXTURE-MARKER-0001 in a listing'), 300);
+setTimeout(() => {}, 60_000);
+`;
+const WAITS = `setTimeout(() => {}, 60_000);\n`;
+const alive = (pgid: number) => {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+test('a contamination marker in the agent output ends the run at once, marked SR-1, and its process group is gone', { skip }, async (t) => {
+  const s = await setup(t, { agent: PRINTS_THEN_WAITS, config: { schema_version: 5, watchdog: { output_markers: ['FIXTURE-MARKER-0001'] } } });
+  const started = Date.now();
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.ok(Date.now() - started < 30_000, 'ended long before the 60 s the agent would run and the task timeout');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const record = s.runner('r1');
+  assert.equal(record.outcome.status, 'invalid');
+  assert.match(record.outcome.failure_reason, /^SR-1 contamination, ended in flight: output marker 1 appeared in the agent's output$/);
+  assert.deepEqual({ rule: record.safety_stop.rule, condition: record.safety_stop.condition, by: record.safety_stop.supervised_by }, { rule: 'SR-1', condition: 'contamination', by: 'runner_watchdog' });
+  assert.deepEqual([record.agent.terminated, record.agent.timed_out, record.agent.cancelled], [true, false, false]);
+  assert.equal(alive(record.agent.pgid), false, 'the process group is gone');
+  assert.doesNotMatch(JSON.stringify(record.safety_stop), /FIXTURE-MARKER/, 'the marker text is not copied into the record');
+  assert.equal(s.readLog('lock').trim().split('\n').at(-1), 'lock release r1', 'the lock is released');
+});
+
+test('a health check that fails during the run ends it at once as an infra failure marked SR-1', { skip }, async (t) => {
+  // The model service stops answering while the agent runs.
+  const s = await setup(t, { agent: WAITS, config: { schema_version: 5, watchdog: { health_interval_ms: 200 }, health: { command: ['sh', '-c', 'exit 1'] } } });
+  const started = Date.now();
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.ok(Date.now() - started < 30_000);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const record = s.runner('r1');
+  assert.equal(record.outcome.status, 'infra_failure');
+  assert.match(record.outcome.failure_reason, /^SR-1 health, ended in flight: the model service failed its health check during the run \(exit 1\)$/);
+  assert.equal(record.safety_stop.condition, 'health');
+  assert.equal(record.supervision.runner_watchdog.health, true);
+  assert.equal(alive(record.agent.pgid), false);
+});
+
+test('available RAM under the floor ends the run at once; a run with no floor declares that RAM is not supervised in flight', { skip }, async (t) => {
+  const s = await setup(t, { agent: WAITS, config: { schema_version: 5, watchdog: { ram_floor_bytes: 2 ** 52, interval_ms: 100 } } });
+  const run = await agentkit(...s.runArgs, '--run-id', 'r1');
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  const record = s.runner('r1');
+  assert.equal(record.outcome.status, 'infra_failure');
+  assert.match(record.outcome.failure_reason, /^SR-1 ram_floor, ended in flight: \d+ bytes of RAM available, under the floor of 4503599627370496$/);
+  assert.equal(alive(record.agent.pgid), false);
+
+  const plain = await setup(t);
+  assert.equal((await agentkit(...plain.runArgs, '--run-id', 'r1')).status, 0);
+  assert.equal(plain.runner('r1').safety_stop, null);
+  assert.deepEqual(plain.runner('r1').supervision.runner_watchdog, { contamination: true, ram_floor: false, health: false });
+});
+
+// ---- MET-PRO-14, MET-PRO-15, MET-PRO-18: the scheduler ------------------------------------------------
+
+/** Does what its prompt says: `wait` never ends, `edit` changes a file, `mark` prints a contamination marker and waits. */
+const OBEDIENT = `import { readFileSync, writeFileSync } from 'node:fs';
+const prompt = readFileSync(process.argv[2], 'utf8');
+if (prompt.includes('mark')) console.log('seen FIXTURE-MARKER-0001');
+if (prompt.includes('wait') || prompt.includes('mark')) setTimeout(() => {}, 600_000);
+else writeFileSync('app/main.txt', 'something else\\\\n');
+`;
+
+/** A stand-in for capture and evaluation: writes raw/eval.json from what the run left. Fails the gates listed for the run's arm in eval-gates.json. */
+const FAKE_EVAL = `import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+const runDir = process.argv[2];
+const runner = JSON.parse(readFileSync(join(runDir, 'raw', 'runner.json'), 'utf8'));
+const changed = execFileSync('git', ['-C', join(runDir, 'workspace'), 'status', '--porcelain'], { encoding: 'utf8' }).split('\\\\n').filter(Boolean);
+const gatesFile = join(dirname(process.argv[1]), 'eval-gates.json');
+const failing = existsSync(gatesFile) ? (JSON.parse(readFileSync(gatesFile, 'utf8'))[runner.arm] ?? []) : [];
+const gates = Object.fromEntries(failing.map((g) => [g, { result: 'fail', detail: 'fixture' }]));
+const status = runner.outcome ? runner.outcome.status : 'rejected';
+writeFileSync(join(runDir, 'raw', 'eval.json'), JSON.stringify({ outcome: { status }, gates, changed_files: changed }));
+process.exit(status === 'accepted' ? 0 : 1);
+`;
+
+const SUPERVISION = { network: 'sandbox', filesystem: 'sandbox', contamination: 'runner_watchdog', ram: 'runner_watchdog', health: 'runner_watchdog' };
+
+/** A scheduler fixture: tasks by prompt and timeout, a fake evaluation step, and a version 2 definition. */
+async function experimentSetup(
+  t: { after: (fn: () => void) => void },
+  tasks: Record<string, { prompt: string; timeout: number }>,
+  definition: Record<string, unknown> = {},
+  setupOptions: SetupOptions = {},
+) {
+  const s = await setup(t, {
+    agent: OBEDIENT,
+    ...setupOptions,
+    config: {
+      schema_version: 5,
+      watchdog: { ram_floor_bytes: 1, health_interval_ms: 600_000, output_markers: ['FIXTURE-MARKER-0001'] },
+      post_run: [{ name: 'evaluate', command: [process.execPath, 'fake-eval.mjs', '${RUN_DIR}'], may_fail: true }],
+      ...setupOptions.config,
+    },
+  });
+  writeFileSync(join(s.root, 'fake-eval.mjs'), FAKE_EVAL);
+  rmSync(s.taskFile);
+  for (const [id, task] of Object.entries(tasks)) writeFileSync(join(s.root, 'tasks', `${id}.json`), JSON.stringify({ ...s.task, task_id: id, ...task }));
+  writeFileSync(join(s.root, 'treatment.arm.json'), JSON.stringify({ ...s.arm, id: 'treatment' }));
+  const experiment = {
+    schema_version: 2,
+    id: 'E-base',
+    hypothesis: 'BASELINE, NOT A DECISION.',
+    control_manifest: null,
+    treatment_manifest: 'control.arm.json',
+    task_set: Object.keys(tasks),
+    repetitions: 3,
+    cache_mode: 'cold',
+    primary_metrics: ['M04'],
+    applicable_gates: ['G-H1'],
+    cohort: 'local',
+    requirement_ids: ['MET-PRO-14'],
+    machine_time_budget: { agent_cap_seconds: 100_000, window_seconds: 100_000, evaluation_allowance_seconds: 10 },
+    stopping_rules: ['SR-1', 'SR-4', 'SR-5', 'SR-6'],
+    supervision: SUPERVISION,
+    ...definition,
+  };
+  const experimentFile = join(s.root, 'experiment.json');
+  writeFileSync(experimentFile, JSON.stringify(experiment));
+  const dir = join(s.root, 'runs', `_experiment-${experiment.id}`);
+  const lines = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+  const go = (...extra: string[]) => agentkit('run', 'experiment', '--config', s.configFile, '--experiment', experimentFile, '--tasks-dir', join(s.root, 'tasks'), ...extra);
+  const executed = (stdout: string) => stdout.split('\n').filter((l) => l.startsWith('run ')).map((l) => l.split(':')[0]?.slice(4));
+  return { ...s, experimentFile, lines, go, executed };
+}
+
+test('a baseline has one arm; when every task times out with no file changed it stops as a severe floor after repetition 1', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'wait', timeout: 1 }, b: { prompt: 'wait', timeout: 1 } });
+  const run = await s.go();
+  assert.equal(run.status, 4, run.stdout + run.stderr);
+  assert.deepEqual(s.executed(run.stdout), ['E-base-a-control-r1', 'E-base-b-control-r1'], 'one arm, no placeholder control');
+  assert.match(run.stdout, /^stop SR-4 \(stop\): no task accepted in repetition 1; 2 of 2 task\(s\) timed out without modifying a file: a severe floor$/m);
+  const stops = s.lines('stops.jsonl');
+  assert.deepEqual(stops.map((l) => l.event), ['window_started', 'stop', 'not_executed', 'not_executed', 'not_executed', 'not_executed', 'window_ended']);
+  assert.deepEqual([stops[1].rule, stops[1].action, stops[1].finding, stops[1].after_run], ['SR-4', 'stop', 'severe_floor', 'E-base-b-control-r1']);
+  assert.deepEqual(stops.filter((l) => l.event === 'not_executed').map((l) => `${l.run_id} ${l.rule}`), ['E-base-a-control-r2 SR-4', 'E-base-b-control-r2 SR-4', 'E-base-a-control-r3 SR-4', 'E-base-b-control-r3 SR-4']);
+  // MET-PRO-18: every phase of the window is timed, and the window is longer than the agent time in it.
+  const window = s.lines('window.jsonl');
+  assert.deepEqual(window.map((l) => l.phase), ['run', 'evaluate', 'run', 'evaluate', 'window']);
+  const agentTime = s.runner('E-base-a-control-r1').measurements.M04.value + s.runner('E-base-b-control-r1').measurements.M04.value;
+  assert.ok(window.at(-1).seconds > agentTime, 'window time includes evaluation');
+  // The executed runs are kept, and a stopped experiment is not resumed.
+  assert.equal(s.runner('E-base-a-control-r1').outcome.status, 'timeout');
+  const again = await s.go('--resume');
+  assert.equal(again.status, 3);
+  assert.match(again.stderr, /was ended by SR-4 \(stop\)/);
+});
+
+test('half of the tasks idle pauses the baseline for the owner; --resume continues it in a new window', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'wait', timeout: 1 }, b: { prompt: 'edit', timeout: 60 } }, { repetitions: 3 });
+  const first = await s.go();
+  assert.equal(first.status, 4, first.stdout + first.stderr);
+  assert.match(first.stdout, /^stop SR-4 \(pause\): no task accepted in repetition 1; 1 of 2 task\(s\) timed out without modifying a file: at least half/m);
+  assert.equal((await s.go()).status, 3, 'a second start without --resume is refused');
+  const second = await s.go('--resume');
+  assert.equal(second.status, 0, second.stdout + second.stderr);
+  assert.deepEqual(s.executed(second.stdout), ['E-base-a-control-r2', 'E-base-b-control-r2', 'E-base-a-control-r3', 'E-base-b-control-r3'], 'the finished runs are not run again');
+  assert.deepEqual(s.lines('stops.jsonl').map((l) => l.event), ['window_started', 'stop', 'not_executed', 'not_executed', 'not_executed', 'not_executed', 'window_ended', 'window_resumed', 'window_ended']);
+  assert.equal(s.lines('window.jsonl').filter((l) => l.phase === 'window').length, 2, 'two windows, timed apart');
+});
+
+test('SR-6: the experiment stops before the run that would pass the cap on agent time, and lists the runs not executed', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'edit', timeout: 60 }, b: { prompt: 'edit', timeout: 500 } }, { machine_time_budget: { agent_cap_seconds: 300, window_seconds: 100_000, evaluation_allowance_seconds: 10 } });
+  const run = await s.go();
+  assert.equal(run.status, 4, run.stdout + run.stderr);
+  assert.deepEqual(s.executed(run.stdout), ['E-base-a-control-r1']);
+  assert.match(run.stdout, /^stop SR-6 \(stop_window\): cap on agent execution time \(M04\): [\d.]+ s used; E-base-b-control-r1 could take 500 s/m);
+  assert.deepEqual(run.stdout.split('\n').filter((l) => l.startsWith('not executed')).length, 5);
+  assert.equal(s.lines('stops.jsonl').find((l) => l.event === 'stop').limit, 'agent_cap');
+});
+
+test('SR-6: a window that setup alone has used runs nothing, and says the window limit stopped it', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'edit', timeout: 60 } }, { machine_time_budget: { agent_cap_seconds: 100_000, window_seconds: 3600, evaluation_allowance_seconds: 10 } });
+  const run = await s.go('--window-started-at', new Date(Date.now() - 3590_000).toISOString());
+  assert.equal(run.status, 4, run.stdout + run.stderr);
+  assert.deepEqual(s.executed(run.stdout), []);
+  const stop = s.lines('stops.jsonl').find((l) => l.event === 'stop');
+  assert.deepEqual([stop.rule, stop.limit, stop.after_run], ['SR-6', 'window', null]);
+  assert.match(stop.reason, /^window limit: 359\d(\.\d)? s of the window used/);
+  assert.deepEqual(s.lines('window.jsonl').map((l) => l.phase), ['before_runs', 'window'], 'setup, preflight and canaries are window time');
+  assert.equal(existsSync(s.runDir('E-base-a-control-r1')), false);
+});
+
+test('a run the watchdog ended in flight halts the experiment: the remaining runs are not executed', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'mark', timeout: 60 }, b: { prompt: 'edit', timeout: 60 } });
+  const run = await s.go();
+  assert.equal(run.status, 4, run.stdout + run.stderr);
+  assert.deepEqual(s.executed(run.stdout), ['E-base-a-control-r1']);
+  assert.match(run.stdout, /^stop SR-1 \(halt\): E-base-a-control-r1 was ended in flight: contamination/m);
+  assert.equal(s.runner('E-base-a-control-r1').outcome.status, 'invalid');
+  assert.equal(s.lines('stops.jsonl').filter((l) => l.event === 'not_executed').length, 5);
+});
+
+test('SR-5: a treatment arm that fails the same hard gate on the same task twice is stopped; the control continues', { skip }, async (t) => {
+  const s = await experimentSetup(t, { a: { prompt: 'edit', timeout: 60 } }, { id: 'E-two', control_manifest: 'control.arm.json', treatment_manifest: 'treatment.arm.json' });
+  writeFileSync(join(s.root, 'eval-gates.json'), JSON.stringify({ treatment: ['G-H3'], control: ['G-H3'] }));
+  const run = await s.go();
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.deepEqual(s.executed(run.stdout), ['E-two-a-control-r1', 'E-two-a-treatment-r1', 'E-two-a-treatment-r2', 'E-two-a-control-r2', 'E-two-a-control-r3']);
+  assert.match(run.stdout, /^stop SR-5 \(stop_arm\): arm treatment fails G-H3 on a in both of its first two repetitions$/m);
+  assert.match(run.stdout, /^not executed E-two-a-treatment-r3: SR-5$/m);
+});
+
+test('a definition whose supervision the runner would not provide is refused, and so is a version 2 definition with no budget', { skip }, async (t) => {
+  const unsupervised = await experimentSetup(t, { a: { prompt: 'edit', timeout: 60 } }, {}, { config: { watchdog: { output_markers: ['FIXTURE-MARKER-0001'] } } });
+  const refused = await unsupervised.go();
+  assert.equal(refused.status, 3, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /MET-PRO-17.*no watchdog\.ram_floor_bytes.*no watchdog\.health_interval_ms/);
+  const noBudget = await experimentSetup(t, { a: { prompt: 'edit', timeout: 60 } }, { machine_time_budget: undefined });
+  const invalid = await noBudget.go();
+  assert.equal(invalid.status, 2, invalid.stdout + invalid.stderr);
+  assert.match(invalid.stderr, /a version 2 definition declares machine_time_budget/);
+});

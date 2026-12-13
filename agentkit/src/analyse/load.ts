@@ -66,7 +66,8 @@ export function loadInput(options: LoadOptions): { input: AnalysisInput; outDir:
     const doc = checked<ArmIdentity>('arm', resolve(base, file), 'arm manifest');
     return { id: doc.id, ...(doc.mechanisms ? { mechanisms: doc.mechanisms } : {}) };
   };
-  const arms = { control: arm(experiment.control_manifest), treatment: arm(experiment.treatment_manifest) };
+  if (experiment.control_manifest === null && experiment.schema_version !== 2) throw new AnalyseRefused(`${options.experimentFile}: a baseline (control_manifest null) is a version 2 definition`);
+  const arms = { control: experiment.control_manifest === null ? null : arm(experiment.control_manifest), treatment: arm(experiment.treatment_manifest) };
 
   const runs: RunInput[] = [];
   for (const name of subdirs(options.runsDir)) {
@@ -85,6 +86,16 @@ export function loadInput(options: LoadOptions): { input: AnalysisInput; outDir:
       run_record_sha256: sha256(bytes),
     });
   }
+
+  // The scheduler's logs, beside the run folders: stops and runs not executed, and the phases of each window.
+  const logDir = join(options.runsDir, `_experiment-${experiment.id}`);
+  const logLines = <T,>(name: string): T[] | undefined => {
+    const file = join(logDir, name);
+    if (!existsSync(file)) return undefined;
+    return readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => parseJson<T>(line, file, 'scheduler log'));
+  };
+  const stops = logLines<Record<string, unknown>>('stops.jsonl');
+  const window = logLines<NonNullable<AnalysisInput['window']>[number]>('window.jsonl');
 
   const pfDir = options.pfDir ?? options.runsDir;
   const preflights: Preflight[] = [];
@@ -123,6 +134,8 @@ export function loadInput(options: LoadOptions): { input: AnalysisInput; outDir:
       thresholds: parseJson(thresholdBytes, options.thresholdsFile, 'thresholds'),
       thresholds_sha256: sha256(thresholdBytes),
       prior,
+      ...(stops ? { stops } : {}),
+      ...(window ? { window } : {}),
       ...(tasks ? { tasks } : {}),
       ...(options.attest ? { attest: options.attest } : {}),
       ...(options.defer ? { defer: options.defer } : {}),

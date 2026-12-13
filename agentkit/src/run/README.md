@@ -21,7 +21,23 @@ Stage: incubation.
 
 `raw/runner.json` records the pins the runner knows (run, experiment, task, arm, repetition, cohort, cache mode, clone commit, profile sha256, declared sampling with its source, host snapshot), the agent's process group and exit, M04 (wall clock), M24 (infra failures) and the PF record it ran under (`preflight_id`). While the agent runs, the resource sampler writes `raw/samples.jsonl` (src/collect/README.md). Its `outcome` is null after a clean exit, for the evaluator to decide; otherwise, in order of precedence: `invalid` (token found), `infra_failure` (cancelled, health check failed, sandbox did not start, clone or indexer failed), `timeout`, `failed` (non-zero exit). Every run keeps its record (MET-PRO-11). The collectors (T-MET-2) assemble `run.json` from these files.
 
-`agentkit run experiment` runs every task and repetition with the arms interleaved ABBA (`schedule.ts`, MET-PRO-04); run ids are `<experiment>-<task>-<arm>-r<n>`.
+`agentkit run experiment` runs every task and repetition with the arms interleaved ABBA (`schedule.ts`, MET-PRO-04); run ids are `<experiment>-<task>-<arm>-r<n>`. A baseline (`control_manifest: null`, experiment schema version 2) has one arm and no placeholder control (MET-PRO-15).
+
+## Budget and stopping rules (MET-PRO-14, MET-PRO-18)
+
+The declared runs are the maximum planned scope. The scheduler (`runExperiment`, rules in `stopping.ts`) decides only at a run boundary:
+
+- **Before each run (SR-6)** it checks two limits, the window first. The window limit is against window time: the time since the window began, plus the run's timeout, its evaluation allowance and the cleanup allowance. The cap is against agent execution time: the sum of M04 so far plus the run's timeout. The stop line says which limit stopped the run. `--window-started-at <time>` counts setup, preflight and canaries done before the call.
+- **After each run** it takes the runner config's `post_run` steps (capture, evaluation, the run record; `${RUN_DIR}` and `${RUN_ID}` are replaced), then applies the rules the definition lists: SR-1b (a G-H6 or G-H7 failure, or an invalid run), SR-2 (a failed step, a missing or invalid run record, a flagged residual), SR-3 (two `infra_failure` runs in the window), SR-4 (baselines: after the first complete repetition with no task accepted, every task timed out with no file changed stops as a severe floor, at least half pauses), SR-5 (a treatment arm failing the same hard gate on the same task in its first two repetitions is stopped, the other arm continues) and SR-7 (decode rate in the shallowest depth bucket under 90% of the first run's). A timed-out run whose changed files are not known is not counted as idle, and tips SR-4 to a pause.
+- A run the watchdog ended always halts the experiment, listed or not.
+
+`<runs_dir>/_experiment-<id>/stops.jsonl` records each window's start and end, each stop, and each run not executed with the rule that stopped it. `window.jsonl` times each phase: `before_runs`, each `run`, each post-run step, and the whole `window`. `--resume` continues a paused or budget-stopped experiment in a new window and keeps the finished runs; an experiment ended by `stop` or `halt` is not resumed. Exit 4 means a rule ended the experiment early.
+
+Not in the scheduler: SR-7's second clause (a GPU- or CPU-heavy process in the pre-run snapshot) is recorded by the runner in `raw/background-processes.txt` and not judged here; SR-1b's PF regression shows as the runner's refusal.
+
+## Safety supervision in flight (MET-PRO-17)
+
+`watchdog.ts` ends a run at once, fail closed, without waiting for the run boundary: the planted canary token or a configured `watchdog.output_markers` text in the agent's output (`invalid`), available RAM under `watchdog.ram_floor_bytes`, or a health hook that fails during the run, every `watchdog.health_interval_ms` (`infra_failure`). The runner kills the agent's process group, writes `safety_stop` (rule SR-1, the condition, what was seen, never the marker text) to `raw/runner.json` and starts the failure reason with `SR-1`. `supervision` in the same record says what was supervised in this run. A definition's `supervision` must name what this runner does (the sandbox for network and filesystem, the watchdog for the rest, with a RAM floor and a health interval configured), or the experiment is refused.
 
 `agentkit run canary` (`canary.ts`) tests this runner release under the consumer's policy, unmeasured. A hostile agent tries to read solution files planted beside the clone and in the source repository, and must read nothing. An agent handed the planted token writes it into the workspace, and the runner must mark that run invalid. Output: one `PASS|FAIL canary <probe>: <detail>` line per probe, then `canary: PASS|FAIL` (MET-ACC-02).
 

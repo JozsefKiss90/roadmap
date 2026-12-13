@@ -6,7 +6,7 @@ export const THRESHOLDS_SCHEMA = loadSchema('thresholds');
 type Improvement = { min_improvement: number };
 
 export interface Thresholds {
-  schema_version: 1;
+  schema_version: 1 | 2;
   status: 'provisional' | 'frozen';
   source?: string;
   statistics: { screening_min_runs: number; promotion_min_runs: number; bootstrap: { iterations: number; seed: number; interval: number } };
@@ -20,4 +20,6 @@ export interface Thresholds {
     'G-P6': { min_points: number; max_wallclock_regression: number };
   };
   contention: { 'G-C1': { max_slowdown: number }; 'G-C2': Improvement; 'G-C3': { max_latency_ratio: number } };
+  /** Version 2, MET-OUT-07: what counts as material cache damage. Not judged when absent. */
+  cache_damage?: { max_hit_ratio_drop: number; max_prompt_evaluation_increase: number };
 }

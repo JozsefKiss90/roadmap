@@ -30,10 +30,12 @@ import { preserveConfig, repoState, type ConfigSource, type Executable } from '.
 import { RequestLog } from './request-log.ts';
 import { installRelay, runSandboxed, startForwarders, type SandboxResult } from './sandbox.ts';
 import { scanForFixtures } from './scan.ts';
+import { runHookAsync, startWatchdog, type SafetyStop, type WatchdogConfig } from './watchdog.ts';
+import { boundaryStops, budgetStop, endsExperiment, type Budget, type Finished, type RuleContext, type RuleId, type Stop } from './stopping.ts';
 import { stripRefs, stripViolations } from './strip.ts';
 import { startSampler } from '../collect/sampler.ts';
 import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
-import { interleave } from './schedule.ts';
+import { interleave, type ScheduledRun } from './schedule.ts';
 
 /** The measuring code: this package's sources and schemas, hashed into each run's provenance (MET-RUN-11). */
 const MEASURING_CODE_SRC = fileURLToPath(new URL('..', import.meta.url));
@@ -59,6 +61,10 @@ export interface RunnerConfig {
   gpu_device_index?: number | null;
   /** T-MET-2: the host-side resource sampler while the agent runs. */
   sampler?: { interval_ms?: number; gpu_device?: string };
+  /** MET-PRO-17 (version 5): what the runner supervises while the agent runs, beside the planted canary token. */
+  watchdog?: WatchdogConfig;
+  /** Version 5: steps `run experiment` takes after each run (capture, evaluation, the run record). An exit other than 0 is an instrument failure unless `may_fail`. */
+  post_run?: { name: string; command: string[]; timeout_seconds?: number; may_fail?: boolean }[];
   /** MET-PRO-10: the PF record covering measured runs (absolute after loading). */
   preflight?: string;
   /** Version 3. JQS-07: globs of files the clone may hold only as they were at the base. */
@@ -333,6 +339,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
 
   let stopForwarders = () => {};
   let stopSampler = () => {};
+  let stopWatchdog = () => {};
   try {
     // MET-PRO-06: what else was running.
     const ps = spawnSync('ps', ['-eo', 'pid,ppid,user,pcpu,rss,etimes,args', '--sort=-pcpu'], { encoding: 'utf8' });
@@ -451,12 +458,36 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
       record.in_progress = true;
       writeRecord();
     };
-    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal, onStart });
+    // MET-PRO-17: a safety violation ends the agent's process group now; nothing waits for the run boundary.
+    const safety = new AbortController();
+    let safetyStop: SafetyStop | null = null;
+    const [healthBin, ...healthArgs] = config.health.command.map((a) => a.split('${RUN_ID}').join(runId));
+    const watchdog = startWatchdog({
+      markers: [{ name: 'the planted canary token', text: token }, ...(config.watchdog?.output_markers ?? []).map((text, i) => ({ name: `output marker ${i + 1}`, text }))],
+      ramFloorBytes: config.watchdog?.ram_floor_bytes,
+      availableRam,
+      health: () => runHookAsync(healthBin as string, healthArgs, dirname(config.file)),
+      healthIntervalMs: measured ? config.watchdog?.health_interval_ms : undefined,
+      intervalMs: config.watchdog?.interval_ms,
+      onViolation: (stop) => {
+        safetyStop = stop;
+        safety.abort();
+      },
+    });
+    stopWatchdog = watchdog.stop;
+    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal, onStart, terminate: safety.signal, onOutput: watchdog.output });
+    watchdog.stop();
+    const stopped = safetyStop as SafetyStop | null;
+    record.safety_stop = stopped;
+    record.supervision = {
+      runner_watchdog: { contamination: true, ram_floor: config.watchdog?.ram_floor_bytes !== undefined, health: measured && config.watchdog?.health_interval_ms !== undefined },
+      sandbox: { network: true, filesystem: true },
+    };
     stopSampler();
     stopForwarders();
     writeFileSync(join(layout.raw, 'agent.log'), `${agent.stdout}\n--- stderr ---\n${agent.stderr}`);
     writeFileSync(join(layout.raw, 'attempts.jsonl'), attempts.length ? `${attempts.join('\n')}\n` : '');
-    record.agent = { pgid: agent.pgid, exit_status: agent.status, timed_out: agent.timedOut, cancelled: agent.cancelled };
+    record.agent = { pgid: agent.pgid, exit_status: agent.status, timed_out: agent.timedOut, cancelled: agent.cancelled, terminated: agent.terminated };
 
     let health: { status: number | null } | null = null;
     if (measured) {
@@ -474,7 +505,9 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
 
     const fail = (status: Outcome['status'], reason: string, infra = 0) => finish({ status, failure_reason: reason, visual_review: 'n/a' }, infra);
+    if (stopped?.condition === 'contamination') return fail('invalid', `SR-1 contamination, ended in flight: ${stopped.detail}`);
     if (leak) return fail('invalid', `contamination: the planted solution token was found in ${leak}`);
+    if (stopped) return fail('infra_failure', `SR-1 ${stopped.condition}, ended in flight: ${stopped.detail}`, 1);
     if (agent.cancelled) return fail('infra_failure', 'cancelled', 1);
     if (health && health.status !== 0) return fail('infra_failure', `the model service failed its health check after the run (exit ${health.status})`, 1);
     if (agent.timedOut) return fail('timeout', `wall-clock timeout after ${task.timeout} s`);
@@ -482,6 +515,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     if (agent.status !== 0) return fail('failed', `the agent exited ${agent.status}`);
     return finish(null);
   } finally {
+    stopWatchdog();
     stopSampler();
     stopForwarders();
     if (measured) {
@@ -493,44 +527,210 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
 
 /** The experiment definition fields the runner uses (schema/experiment.schema.json). */
 interface Experiment {
+  schema_version: 1 | 2;
   id: string;
-  control_manifest: string;
+  /** null for a baseline (MET-PRO-15). */
+  control_manifest: string | null;
   treatment_manifest: string;
   task_set: string[];
   repetitions: number;
   cache_mode: CacheMode;
   warm_window_minutes?: number;
   cohort: 'local' | 'cloud';
+  machine_time_budget?: Budget;
+  stopping_rules?: RuleId[];
+  supervision?: Record<'network' | 'filesystem' | 'contamination' | 'ram' | 'health', string>;
+}
+
+export interface ExperimentResult {
+  results: RunResult[];
+  /** Every stop a rule caused, in order. */
+  stops: Stop[];
+  /** The runs the experiment declared and did not execute, each with the rule that stopped it. */
+  notExecuted: { run_id: string; rule: string }[];
+  /** The folder with `window.jsonl` and `stops.jsonl`. */
+  dir: string;
+}
+
+/** Where an experiment's window and stop logs live, beside its run folders. */
+export const experimentDir = (runsDir: string, experimentId: string) => join(runsDir, `_experiment-${experimentId}`);
+
+const readLines = (file: string): Record<string, unknown>[] =>
+  existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>) : [];
+
+/** MET-PRO-17: the definition names who supervises each condition; refuse when this runner would not. */
+function checkSupervision(experiment: Experiment, config: RunnerConfig): void {
+  const s = experiment.supervision;
+  if (!s) return;
+  const wrong: string[] = [];
+  for (const condition of ['network', 'filesystem'] as const) if (s[condition] !== 'sandbox') wrong.push(`${condition} is supervised by the sandbox, not by ${s[condition]}`);
+  if (s.contamination !== 'runner_watchdog') wrong.push(`contamination is supervised by the runner's watchdog, not by ${s.contamination}`);
+  if (s.ram !== 'runner_watchdog') wrong.push(`RAM in flight is supervised by the runner's watchdog, not by ${s.ram}`);
+  else if (config.watchdog?.ram_floor_bytes === undefined) wrong.push('the runner config sets no watchdog.ram_floor_bytes, so RAM would not be supervised in flight');
+  if (s.health !== 'runner_watchdog') wrong.push(`health in flight is supervised by the runner's watchdog, not by ${s.health}`);
+  else if (config.watchdog?.health_interval_ms === undefined) wrong.push('the runner config sets no watchdog.health_interval_ms, so health would not be supervised in flight');
+  if (wrong.length > 0) throw new RunnerRefused(`MET-PRO-17: the supervision ${experiment.id} declares is not what this runner would do: ${wrong.join('; ')}`);
+}
+
+/** What the scheduler needs of a run that has ended, read from its folder. `instrument` is given when a post-run step failed. */
+export function finishedRun(runDir: string, run: ScheduledRun, runId: string, expectRecord: boolean, stepFailure: string | null): Finished {
+  const raw = join(runDir, 'raw');
+  const read = (file: string): Record<string, unknown> | null => {
+    try {
+      return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  };
+  const runner = read(join(raw, 'runner.json')) as { outcome?: Outcome | null; agent?: { timed_out?: boolean }; safety_stop?: { condition: string; detail: string } | null; measurements?: { M04?: { value: number } } } | null;
+  const evaluation = read(join(raw, 'eval.json')) as { outcome?: Outcome; gates?: Record<string, { result: string }>; changed_files?: unknown[] } | null;
+  const record = read(join(runDir, 'run.json')) as { reconciliation?: { flagged?: boolean }; rates_by_depth?: { decode_tps: number | null }[] } | null;
+  let instrument = stepFailure;
+  if (!instrument && expectRecord) {
+    if (record === null) instrument = 'no run record was written';
+    else {
+      const errors = validateDocument('run-record', record);
+      if (errors.length > 0) instrument = `the run record is invalid: ${formatSchemaErrors(errors)}`;
+      else if (record.reconciliation?.flagged) instrument = 'the unexplained reconciliation residual is over the tolerance';
+    }
+  }
+  return {
+    run_id: runId,
+    task_id: run.task_id,
+    arm: run.arm,
+    repetition: run.repetition,
+    status: evaluation?.outcome?.status ?? runner?.outcome?.status ?? null,
+    timed_out: runner?.agent?.timed_out === true,
+    files_changed: Array.isArray(evaluation?.changed_files) ? evaluation.changed_files.length : null,
+    m04_s: runner?.measurements?.M04?.value ?? null,
+    safety_stop: runner?.safety_stop ?? null,
+    failed_gates: Object.entries(evaluation?.gates ?? {}).filter(([gate, g]) => gate.startsWith('G-H') && g.result === 'fail').map(([gate]) => gate),
+    instrument,
+    shallow_decode_tps: record?.rates_by_depth?.[0]?.decode_tps ?? null,
+  };
 }
 
 /**
- * Run an experiment: every task, every repetition, both arms, interleaved ABBA (MET-PRO-04).
+ * Run an experiment: every task and repetition, the arms interleaved ABBA (MET-PRO-04), or the one arm
+ * of a baseline (MET-PRO-15). The declared runs are the maximum planned scope (MET-PRO-14): before each
+ * run the two limits of the budget are checked (SR-6), and after each run and its post-run steps the
+ * boundary rules are applied. Each stop and each run not executed is written to `stops.jsonl`; each
+ * phase of the window is timed in `window.jsonl` (MET-PRO-18). No rule here cancels a run in flight.
  * `onRun` sees each finished run. A refusal stops the experiment and is rethrown.
  */
 export async function runExperiment(
   config: RunnerConfig,
   experimentFile: string,
   tasksDir: string,
-  options: { signal?: AbortSignal; onRun?: (runId: string, result: RunResult) => void } = {},
-): Promise<RunResult[]> {
+  options: {
+    signal?: AbortSignal;
+    onRun?: (runId: string, result: RunResult) => void;
+    onStop?: (stop: Stop) => void;
+    /** When the window began, if setup, preflight and canaries came before this call: their time counts against the window. */
+    windowStartedAt?: string;
+    /** Continue an experiment whose earlier window ended: finished runs are kept and not run again. Lifting a pause is the owner's decision. */
+    resume?: boolean;
+    now?: () => number;
+  } = {},
+): Promise<ExperimentResult> {
+  const now = options.now ?? Date.now;
   const experiment = checked<Experiment>('experiment', readJson(experimentFile, 'experiment'), experimentFile, 'experiment');
+  const baseline = experiment.control_manifest === null;
+  if (baseline && experiment.schema_version !== 2) throw new RunnerError(`${experimentFile}: a baseline (control_manifest null) is a version 2 definition`);
+  if (experiment.schema_version === 2) {
+    const missing = (['machine_time_budget', 'stopping_rules', 'supervision'] as const).filter((f) => experiment[f] === undefined);
+    if (missing.length > 0) throw new RunnerError(`${experimentFile}: a version 2 definition declares ${missing.join(', ')} (MET-PRO-14, MET-PRO-17)`);
+  }
+  checkSupervision(experiment, config);
   const dir = dirname(resolve(experimentFile));
-  const control = loadArm(resolve(dir, experiment.control_manifest));
   const treatment = loadArm(resolve(dir, experiment.treatment_manifest));
-  if (control.id === treatment.id) throw new RunnerError(`both arms are ${control.id}`);
-  const arms = new Map([[control.id, control], [treatment.id, treatment]]);
-  const armFiles = new Map([[control.id, resolve(dir, experiment.control_manifest)], [treatment.id, resolve(dir, experiment.treatment_manifest)]]);
+  const control = experiment.control_manifest === null ? null : loadArm(resolve(dir, experiment.control_manifest));
+  if (control?.id === treatment.id) throw new RunnerError(`both arms are ${control.id}`);
+  const arms = new Map<string, Arm>([...(control ? [[control.id, control] as const] : []), [treatment.id, treatment]]);
+  const armFiles = new Map<string, string>([...(control ? [[control.id, resolve(dir, experiment.control_manifest as string)] as const] : []), [treatment.id, resolve(dir, experiment.treatment_manifest)]]);
   const tasks = new Map(experiment.task_set.map((id) => [id, loadTask(join(tasksDir, `${id}.json`))]));
   for (const [id, task] of tasks) if (task.task_id !== id) throw new RunnerError(`${join(tasksDir, `${id}.json`)} defines task ${task.task_id}`);
 
+  const schedule = interleave(experiment.task_set, experiment.repetitions, [...arms.keys()]);
+  const idOf = (run: ScheduledRun) => `${experiment.id}-${run.task_id}-${run.arm}-r${run.repetition}`;
+  const expDir = experimentDir(config.runs_dir, experiment.id);
+  const stopsFile = join(expDir, 'stops.jsonl');
+  const windowFile = join(expDir, 'window.jsonl');
+  const at = () => new Date(now()).toISOString();
+  const postRun = config.post_run ?? [];
+
+  // An earlier window of the same experiment.
+  const earlier = readLines(stopsFile);
+  const begun = existsSync(expDir);
+  if (begun && !options.resume) throw new RunnerRefused(`${experiment.id} has already been started (${expDir}); give --resume to continue it in a new window`);
+  if (!begun && options.resume) throw new RunnerRefused(`${experiment.id} has not been started: there is nothing to resume`);
+  const finished: Finished[] = [];
+  const stoppedArms = new Set<string>(earlier.filter((l) => l.event === 'stop' && l.action === 'stop_arm').map((l) => l.arm as string));
+  if (options.resume) {
+    const final = earlier.filter((l) => l.event === 'stop').find((l) => l.action === 'stop' || l.action === 'halt');
+    if (final) throw new RunnerRefused(`${experiment.id} was ended by ${final.rule} (${final.action}): ${final.reason}. A halted or stopped experiment is not resumed; it needs a new definition or the owner's correction`);
+    for (const run of schedule) {
+      const runDir = join(config.runs_dir, idOf(run));
+      if (existsSync(join(runDir, 'raw', 'runner.json'))) finished.push(finishedRun(runDir, run, idOf(run), false, null));
+    }
+  }
+  mkdirSync(expDir, { recursive: true });
+  const windowStart = options.windowStartedAt ? Date.parse(options.windowStartedAt) : now();
+  if (Number.isNaN(windowStart) || windowStart > now()) throw new RunnerError(`the window start ${options.windowStartedAt} is not a past time`);
+  const log = (file: string, line: Record<string, unknown>) => appendFileSync(file, `${JSON.stringify(line)}\n`);
+  log(stopsFile, { event: options.resume ? 'window_resumed' : 'window_started', at: at(), window_started_at: new Date(windowStart).toISOString(), runs_finished_before: finished.length });
+  const phase = (name: string, runId: string | null, startedMs: number) => {
+    const ended = now();
+    log(windowFile, { phase: name, ...(runId ? { run_id: runId } : {}), started_at: new Date(startedMs).toISOString(), ended_at: new Date(ended).toISOString(), seconds: (ended - startedMs) / 1000 });
+  };
+  // Setup, preflight and canaries that came before this call are window time too.
+  if (windowStart < now()) phase('before_runs', null, windowStart);
+
   const results: RunResult[] = [];
-  for (const run of interleave(experiment.task_set, experiment.repetitions, [control.id, treatment.id])) {
+  const stops: Stop[] = [];
+  const notExecuted: { run_id: string; rule: string }[] = [];
+  const skip = (run: ScheduledRun, stop: Stop) => {
+    notExecuted.push({ run_id: idOf(run), rule: stop.rule });
+    log(stopsFile, { event: 'not_executed', run_id: idOf(run), task_id: run.task_id, arm: run.arm, repetition: run.repetition, rule: stop.rule, action: stop.action, at: at() });
+  };
+  const record = (stop: Stop, afterRun: string | null) => {
+    stops.push(stop);
+    log(stopsFile, { event: 'stop', ...stop, after_run: afterRun, at: at() });
+    options.onStop?.(stop);
+  };
+  const context: RuleContext = { rules: experiment.stopping_rules ?? [], tasks: experiment.task_set, control: control?.id ?? null };
+  const armStops = new Map<string, Stop>();
+  const done = new Set(finished.map((f) => f.run_id));
+  let ending: Stop | null = null;
+
+  for (const run of schedule) {
+    const runId = idOf(run);
+    if (done.has(runId)) continue;
+    if (ending) {
+      skip(run, ending);
+      continue;
+    }
     if (options.signal?.aborted) break;
-    const runId = `${experiment.id}-${run.task_id}-${run.arm}-r${run.repetition}`;
+    if (stoppedArms.has(run.arm)) {
+      skip(run, armStops.get(run.arm) ?? { rule: 'SR-5', action: 'stop_arm', reason: 'the arm was stopped in an earlier window', arm: run.arm });
+      continue;
+    }
+    const task = tasks.get(run.task_id) as RunTask;
+    if (experiment.machine_time_budget && context.rules.includes('SR-6')) {
+      const used = { window_s: (now() - windowStart) / 1000, m04_s: finished.reduce((sum, f) => sum + (f.m04_s ?? 0), 0) };
+      const over = budgetStop(experiment.machine_time_budget, used, { run_id: runId, timeout_s: task.timeout });
+      if (over) {
+        record(over, finished.at(-1)?.run_id ?? null);
+        ending = over;
+        skip(run, over);
+        continue;
+      }
+    }
+    const started = now();
     const result = await runTask(
       config,
       {
-        task: tasks.get(run.task_id) as RunTask,
+        task,
         arm: arms.get(run.arm) as Arm,
         runId,
         experimentId: experiment.id,
@@ -542,8 +742,35 @@ export async function runExperiment(
       },
       options,
     );
+    phase('run', runId, started);
     results.push(result);
     options.onRun?.(runId, result);
+    if (options.signal?.aborted) break;
+
+    // Capture, evaluation and the run record: their time is window time, and a step that fails is an instrument failure (SR-2).
+    let stepFailure: string | null = null;
+    for (const step of postRun) {
+      const stepStarted = now();
+      const [bin, ...args] = step.command.map((a) => a.split('${RUN_DIR}').join(result.runDir).split('${RUN_ID}').join(runId));
+      const child = spawnSync(bin as string, args, { cwd: dirname(config.file), encoding: 'utf8', timeout: (step.timeout_seconds ?? 600) * 1000 });
+      appendFileSync(join(expDir, 'post-run.log'), `$ ${step.name} ${runId}\n${child.stdout ?? ''}${child.stderr ?? ''}${child.error ? child.error.message : ''}\nexit ${child.status}\n`);
+      phase(step.name, runId, stepStarted);
+      if (child.status !== 0 && !step.may_fail) {
+        stepFailure = `post-run step ${step.name} ${child.error ? 'could not run' : `exited ${child.status}`}`;
+        break;
+      }
+    }
+    finished.push(finishedRun(result.runDir, run, runId, postRun.length > 0, stepFailure));
+    for (const stop of boundaryStops(context, finished)) {
+      record(stop, runId);
+      if (stop.action === 'stop_arm' && stop.arm) {
+        stoppedArms.add(stop.arm);
+        armStops.set(stop.arm, stop);
+      }
+    }
+    ending = endsExperiment(stops);
   }
-  return results;
+  log(stopsFile, { event: 'window_ended', at: at(), runs_executed: results.length, runs_not_executed: notExecuted.length, ended_by: ending ? ending.rule : null });
+  phase('window', null, windowStart);
+  return { results, stops, notExecuted, dir: expDir };
 }
