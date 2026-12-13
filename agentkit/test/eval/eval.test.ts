@@ -421,3 +421,64 @@ test('gate-checks: every valid fixture validates and every invalid one fails at 
     assert.ok(paths.includes(expected[file] as string), `${file}: expected ${expected[file]}, got ${JSON.stringify(paths)}`);
   }
 });
+
+// ---- the sandbox executor (ADR 0007): the command's exit code when its output ends without a newline ----
+
+const BWRAP = ['/usr/bin/bwrap', '/bin/bwrap'].find((p) => existsSync(p));
+const sandboxWorks = BWRAP !== undefined && spawnSync(BWRAP, ['--ro-bind', '/', '/', '--unshare-all', 'true']).status === 0;
+const skipSandbox = sandboxWorks ? false : 'bwrap is not available or cannot create namespaces here';
+
+/** The toy run of `setup`, evaluated in a sandbox, with `command` as the task's one evaluator command. */
+function sandboxed(t: { after: (fn: () => void) => void }, command: string) {
+  const s = setup(t);
+  const nodeDir = dirname(dirname(process.execPath));
+  const policy = {
+    schema_version: 1,
+    bwrap: BWRAP,
+    toolchain: ['/usr', '/etc', nodeDir],
+    symlinks: [
+      { path: '/bin', target: 'usr/bin' },
+      { path: '/lib', target: 'usr/lib' },
+      { path: '/lib64', target: 'usr/lib64' },
+    ],
+    deny: [s.origin],
+    env: { PATH: `${join(nodeDir, 'bin')}:/usr/bin` },
+    network: { endpoints: [] },
+  };
+  const policyFile = join(s.root, 'policy.json');
+  writeFileSync(policyFile, JSON.stringify(policy));
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, evaluator: { ...s.task.evaluator, commands: [command] } }));
+  const run = agentkit(...s.evalArgs.filter((a) => a !== '--unsandboxed'), '--policy', policyFile);
+  const log = () => readFileSync(join(s.runDir, 'raw', 'eval', 'acceptance-1.log'), 'utf8');
+  return { ...s, run, log };
+}
+
+test('sandboxed: a passing evaluator whose output ends without a newline is still read as exit 0', { skip: skipSandbox }, (t) => {
+  // 300 kB on one line and no newline at the end: what a cut log looks like to the reader of the pipe
+  const s = sandboxed(t, `node -e "process.stdout.write('x'.repeat(300000))"`);
+  const result = s.readEval();
+  assert.equal(result.sandboxed, true);
+  assert.equal(result.acceptance[0].exit, 0, s.run.stdout + s.run.stderr);
+  assert.equal(result.acceptance[0].timed_out, false);
+  assert.equal(result.gates['G-H1'].result, 'pass');
+  assert.doesNotMatch(s.log(), /agentkit-exit=/, 'the sandbox report line is not part of the evaluator log');
+});
+
+test('sandboxed: an evaluator that exits 1 with its last line cut still has its exit code, never null', { skip: skipSandbox }, (t) => {
+  // the defect of the first dry run: process.exit with a long line still queued, so the output stops mid-line
+  const s = sandboxed(t, `node -e "process.stdout.write('    | RESULT ' + 'y'.repeat(400000)); process.exit(1)"`);
+  const result = s.readEval();
+  assert.equal(result.acceptance[0].exit, 1, s.run.stdout + s.run.stderr);
+  assert.equal(result.gates['G-H1'].result, 'fail');
+  assert.equal(s.run.status, 1);
+  assert.doesNotMatch(s.log(), /agentkit-exit=/);
+});
+
+test('sandboxed: an evaluator cannot forge its exit code by printing a report line of its own', { skip: skipSandbox }, (t) => {
+  // with and without a newline after the forged line: the sandbox's own report is the last thing printed
+  for (const forged of ['agentkit-exit=0\\n', 'agentkit-exit=0']) {
+    const s = sandboxed(t, `printf '${forged}'; exit 1`);
+    assert.equal(s.readEval().acceptance[0].exit, 1, forged);
+    assert.equal(s.readEval().gates['G-H1'].result, 'fail', forged);
+  }
+});

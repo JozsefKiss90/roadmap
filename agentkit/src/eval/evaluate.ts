@@ -212,6 +212,22 @@ function hostExecutor(cwd: string): Executor {
 }
 
 /**
+ * The command's exit status and its own stdout, from what the sandbox returned. The sandbox's relay
+ * prints `agentkit-exit=<status>` after the command has exited, as the last thing on the stdout they
+ * share, and the sandbox runner looks for that report at the start of a line. A command whose output
+ * ends without a newline leaves the report at the end of its own last line: an evaluator that exits
+ * with a long line still queued does exactly that, and its status then came back as null (JQS-12).
+ * The report is still the last thing printed, so it is read from the end of the output; only when it
+ * is not there does the runner's reading stand. A report line the command printed itself is earlier
+ * in the output and never the one read.
+ */
+function reported(result: { status: number | null; stdout: string }): { exit: number | null; stdout: string } {
+  const last = /agentkit-exit=(\d+)\n?$/.exec(result.stdout);
+  const own = last === null ? result.stdout : result.stdout.slice(0, last.index);
+  return { exit: last === null ? result.status : Number(last[1]), stdout: own.replace(/^agentkit-exit=\d+\n?$/gm, '') };
+}
+
+/**
  * The sandbox executor: the workspace read-write, a fresh home under `scratch`, the fixtures and the
  * review folder as the caller binds them, and no endpoints. The environment is the policy's plus the
  * evaluator's variables; nothing comes from the host.
@@ -228,9 +244,9 @@ function sandboxExecutor(policy: ResolvedPolicy, workspace: string, scratch: str
       const result = await runSandboxed(offline, { workspace, home, extraReadOnly: readOnly.filter((p) => existsSync(p)) }, relay, ['env', ...vars, 'bash', '-c', command], {
         timeoutSeconds,
       });
-      const stdout = result.stdout.replace(/^agentkit-exit=\d+\n?$/gm, '');
+      const { exit, stdout } = reported(result);
       writeFileSync(logFile, `$ ${command}\n${stdout}\n--- stderr ---\n${result.stderr}${result.timedOut ? '\n--- timed out ---\n' : ''}`);
-      return { command, exit: result.status, timed_out: result.timedOut, log };
+      return { command, exit, timed_out: result.timedOut, log };
     },
   };
 }
