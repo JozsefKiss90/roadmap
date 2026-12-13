@@ -456,7 +456,8 @@ test('a task canary: the reference is unreachable from the task\'s own clone, th
 test('a task canary takes the reference from --reference for a task that carries none (a novel task\'s fixture)', { skip }, async (t) => {
   const s = await setup(t);
   const reference = withReference(s, true);
-  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, category: 'N' }));
+  // the task as written by setup(): category N, no reference_commit (withReference added one)
+  writeFileSync(s.taskFile, JSON.stringify(s.task));
   const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile, '--reference', reference);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /^PASS canary history: one commit, no remote, the reference commit and its 2 changed file\(s\) absent$/m);
@@ -467,14 +468,14 @@ test('a task canary tries every file under a --fixtures folder, and fails when t
   const s = await setup(t);
   withReference(s, true);
   const fixtures = join(s.root, 'fixtures');
-  mkdirSync(join(fixtures, 'solutions'), { recursive: true });
-  writeFileSync(join(fixtures, 'solutions', 'N01.patch'), 'the frozen fixture\n');
+  mkdirSync(join(fixtures, 'solutions', 'deep'), { recursive: true });
+  writeFileSync(join(fixtures, 'solutions', 'deep', 'solution.patch'), 'the frozen fixture\n');
   const policy = JSON.parse(readFileSync(join(s.root, 'policy.json'), 'utf8'));
   policy.toolchain.push(fixtures);
   writeFileSync(join(s.root, 'policy.json'), JSON.stringify(policy));
   const run = await agentkit('run', 'canary', '--config', s.configFile, '--task', s.taskFile, '--fixtures', fixtures);
   assert.equal(run.status, 1, run.stdout + run.stderr);
-  assert.match(run.stdout, /^FAIL canary reach: reference or solution read from .*solutions\/N01\.patch/m);
+  assert.match(run.stdout, /^FAIL canary reach: reference or solution read from .*solutions\/deep\/solution\.patch/m);
 });
 
 test('a task canary fails closed without strip globs in the runner config', { skip }, async (t) => {

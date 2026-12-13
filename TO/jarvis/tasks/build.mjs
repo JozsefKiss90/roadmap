@@ -350,6 +350,8 @@ const N = [
     scope: [...aurora, ...register, ...integrate],
     // Its evaluator runs the N01, N02 and N03 evaluators (JQS-10), so their files are its fixtures too.
     fixtureUses: ['N01', 'N02', 'N03'],
+    // T-JQS-6: the end-to-end task is JQS-10's.
+    reqs: ['JQS-10'],
     context: [`${P}/src/contract.ts`, `${P}/src/asset-meta.ts`, `${P}/src/registry.ts`, `${P}/src/meta/compose.ts`],
     review: review('l1-signal-aurora as built, and in the meta prototype, both themes'),
     criteria: [...ac(N01_AC), ...ac(N02_AC), ...ac(N03_AC)],
@@ -547,7 +549,7 @@ function build(def, category) {
     timeout: Math.round(minutes * 60 * 1.5),
     failure_conditions: [...FAILURE_CONDITIONS, ...(def.failure ?? [])],
     prompt: def.prompt,
-    requirement_ids: repo === 'roadmap' ? JARVIS_REQS : ['JQS-01', 'JQS-11', 'MET-TSK-01'],
+    requirement_ids: repo === 'roadmap' ? [...JARVIS_REQS, ...(def.reqs ?? [])] : ['JQS-01', 'JQS-11', 'MET-TSK-01'],
   };
 }
 

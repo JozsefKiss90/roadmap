@@ -258,13 +258,18 @@ async function runCommand(args: string[]): Promise<number> {
     if (sub === 'canary') {
       const o = options(rest, ['--config', '--task', '--reference', '--fixtures'], ['--keep']);
       if (typeof o['--config'] !== 'string') throw new UsageError('Give --config.');
-      for (const flag of ['--reference', '--fixtures']) if (o[flag] !== undefined && o['--task'] === undefined) throw new UsageError(`${flag} needs --task.`);
+      for (const flag of ['--reference', '--fixtures']) {
+        if (o[flag] !== undefined && o['--task'] === undefined) throw new UsageError(`${flag} needs --task.`);
+      }
       const config = loadRunnerConfig(o['--config']);
       const task = typeof o['--task'] === 'string' ? loadRunTask(o['--task']) : undefined;
       const workDir = mkdtempSync(join(tmpdir(), 'agentkit-canary-'));
       try {
         const verdicts = task
-          ? await runTaskCanary(config, workDir, task, typeof o['--fixtures'] === 'string' ? [o['--fixtures']] : [], o['--reference'] as string | undefined)
+          ? await runTaskCanary(config, workDir, task, {
+              extraTargets: typeof o['--fixtures'] === 'string' ? [o['--fixtures']] : [],
+              reference: typeof o['--reference'] === 'string' ? o['--reference'] : undefined,
+            })
           : await runCanary(config, workDir);
         for (const v of verdicts) console.log(formatCanary(v));
         const pass = verdicts.every((v) => v.verdict === 'PASS');

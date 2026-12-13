@@ -10,7 +10,7 @@ N08 (JQS-10) is judged on the frozen N01, N02 and N03 fixtures applied together,
 |---|---|---|
 | Canary (isolation) | `agentkit run canary --config TO/jarvis/runner.canary.json --task TO/jarvis/tasks/N08.json --reference <ref-N08> --fixtures ~/Code/roadmap-fixtures` | **PASS** (`raw/N08-canary.txt`) |
 | Fixture, per criterion | `node fixtures/N08/evaluate.mjs` on a one-commit clone of N_BASE with `ref-N08` overlaid, uncommitted | **PASS, 17 of 17** (`raw/N08-fixture.txt`) |
-| Validity (MET-TSK-03) | `agentkit eval validity --task TO/jarvis/tasks/N08.json --repo . --reference <ref-N08> --fixtures-repo . --fixtures-ref token-optimisation/fixtures` | **VALID** (`raw/N08-validity.txt`): fails at the base, protected files unchanged, the reference passes |
+| Validity (MET-TSK-03) | `agentkit eval validity --task TO/jarvis/tasks/N08.json --repo . --reference <ref-N08> --fixtures-repo . --fixtures-ref token-optimisation/fixtures` | **VALID** (`raw/N08-validity.txt`): fails at the base, protected files unchanged, the reference passes. Per criterion, N08 fails 17 of 17 at the base (`../jqs-validity-2026-12-12/raw/N08-base.txt`, with the evaluator before the comment-only change). |
 
 ## Isolation (the ticket's negative test)
 

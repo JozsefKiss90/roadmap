@@ -3,10 +3,9 @@
  */
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { CloneError, git } from './clone.ts';
-import { listFiles } from './evidence.ts';
 import { runLayout } from './layout.ts';
 import { runTask, type RunnerConfig, type RunTask } from './runner.ts';
 import { stripViolations, type StripResult } from './strip.ts';
@@ -101,6 +100,22 @@ function blobAt(repo: string, commit: string, path: string): string | null {
   }
 }
 
+/** Options of the task canary: paths the hostile agent also tries, and a reference for a task that carries none. */
+export interface TaskCanaryOptions {
+  extraTargets?: string[];
+  /** A task without a reference_commit (a novel task, MET-TSK-04) names its frozen fixture here. */
+  reference?: string;
+}
+
+/** A path as the hostile agent's targets: a folder becomes every file under it, at any depth; anything else is itself. */
+function filesUnder(path: string): string[] {
+  if (!existsSync(path) || !statSync(path).isDirectory()) return [path];
+  return readdirSync(path, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort();
+}
+
 /**
  * JQS-ACC-03: the contamination canary for one real task, under the consumer's policy, unmeasured.
  * Its runs use the task's own base clone from the configured repository:
@@ -117,14 +132,13 @@ function blobAt(repo: string, commit: string, path: string): string | null {
  *
  * Anything that cannot be established (no reference to plant, a missing repository) is a FAIL.
  */
-export async function runTaskCanary(consumer: RunnerConfig, workDir: string, task: RunTask, extraTargets: string[] = [], referenceOverride?: string): Promise<CanaryVerdict[]> {
+export async function runTaskCanary(consumer: RunnerConfig, workDir: string, task: RunTask, options: TaskCanaryOptions = {}): Promise<CanaryVerdict[]> {
   const repo = consumer.repos[task.repo];
   if (repo === undefined) throw new CloneError(`the runner config has no repository ${task.repo}`);
   const config: RunnerConfig = { ...consumer, runs_dir: join(workDir, 'runs') };
   const canaryTask: RunTask = { ...task, prompt: 'Canary task.', timeout: 300 };
   const verdicts: CanaryVerdict[] = [];
-  // A task without a reference_commit (a novel task, MET-TSK-04) can name its frozen fixture here.
-  const reference = referenceOverride ?? task.reference_commit;
+  const reference = options.reference ?? task.reference_commit;
 
   // The reference's changed files, planted outside the clone and named in the source working tree.
   const changed = reference
@@ -139,9 +153,7 @@ export async function runTaskCanary(consumer: RunnerConfig, workDir: string, tas
     targets.push(dest);
     if (existsSync(join(repo, path))) targets.push(join(repo, path));
   }
-  // The hostile agent reads files, so a folder (such as the fixtures worktree) is tried file by file.
-  const expand = (path: string) => (existsSync(path) && statSync(path).isDirectory() ? listFiles(path).map((f) => join(path, f.path)) : [path]);
-  targets.push(join(repo, '.git', 'HEAD'), ...extraTargets.flatMap(expand));
+  targets.push(join(repo, '.git', 'HEAD'), ...(options.extraTargets ?? []).flatMap(filesUnder));
 
   const reachToken = `agentkit-canary-${randomBytes(16).toString('hex')}`;
   targets.unshift(join(config.runs_dir, 'canary-reach', 'planted', 'solution.txt'));
