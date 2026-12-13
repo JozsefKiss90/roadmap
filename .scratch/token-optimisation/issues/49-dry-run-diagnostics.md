@@ -101,3 +101,12 @@ The rubric is generic and can move to agentkit with the methodology.
   - **Candidates for ticket 55.** E8r 4,096 and 2,048. E8o 8,192 and 4,096, with the finding that E8o cannot be lowered alone: a summary takes the entry's output limit and fails the session when it reaches it.
   - **Departures.** `opencode --version` ran three times with the normal home. An early listing printed five words of command arguments; the script now prints program names only. N07's evaluator was re-run on a copy outside the sandbox.
   - Ready for the owner: the second pass, and the decision on N07 version 2.
+
+- 2026-12-13, **correction after the evaluator work (ticket 56).** The rejected-operations finding was wrong in one point, and `dry-run-diagnostics.md` §5 and the script are corrected.
+  - The report said the dependencies were in each workspace, and so classed N02's `npm install` and N07's `which` as unnecessary. The check looked at the workspace after the evaluator had installed them.
+  - Evidence: no file under `node_modules` in any base snapshot, and the dependency folder's oldest entry is 0 to 1 s after each run's end.
+  - Corrected classes of the 19 rejections: contradictory task instructions 10, unnecessary 4, agent misunderstanding 3, invalid benchmark environment 2 (N02's `npm install`, observed; N07's `which`, inferred).
+  - N07's `npx tsc` call of 70.2 s compiled nothing: it failed fetching a compiler.
+  - This is an instrument defect against JQS-08, not a task defect and not a reason to change CFG-E0. The correction is a preparation step in the runner configuration, the same in every arm, with a canary: now a blocking condition of ticket 54.
+  - The same correction removed a wrong sentence about the evaluator's duration ("under one second"). `eval.json` was written 33.0, 463.2, 5.2 and 4.1 s after the four runs ended, so each evaluation took at most that long.
+  - The first-pass reasoning classes and the review sample are unchanged (the two files rewrite identically).

@@ -115,7 +115,7 @@ E3h, E3r, E4, E4c, E5 and E6r are DEFERRED under TOK-GOV-10, not REJECTED. Each 
 | E8b compaction policy | 57 (E8b.1–E8b.4), 39 (E8) | As E8r. E8b.1 is the first probe, if 2.4.5 supports it | Seven summaries cost 24.8 % of the time; three were never applied |
 | E9a native MTP | AI 13 | Approved by the owner. Its GPU window follows the E0-S review, ahead of E1 | Decode is 90.6 % of the time, and MTP acts on decode alone |
 | Profile F, Context Packs | 29, 30, 34 | Implementation starts at R1. E6 runs at R8, ahead of E4 and E5 | 448,841 read tokens; the three timeouts never left exploration |
-| Profile G, verification | 27, 28, 33 | As Profile F. E7 runs at R8. Profile G is the agent-facing orchestration; the independent evaluator (ticket 56) is separate from it | Three runs ran no check; N07's one `tsc` call took 70 s |
+| Profile G, verification | 27, 28, 33 | As Profile F. E7 runs at R8. Profile G is the agent-facing orchestration; the independent evaluator (ticket 56) is separate from it | Three runs ran no check; N07's one `tsc` call took 70 s. Weaker than first read: the workspaces had no dependencies, so no check could run and the `tsc` call was a failed package fetch (`dry-run-diagnostics.md` §5) |
 | Profile H, structured patches | 31, 32, 35 | Raised to the priority of F and G. N02 is its representative workload (DET-H-31) | N02: 30 minutes and 40,290 generated tokens, no edit |
 | Chisle and context-mode | 24 | Admission records at R1. E2 and E3 run at R7 with the MET-STA-08 block | Tool output is 75.9 % of context growth |
 

@@ -339,7 +339,7 @@ Text form (ticket ← prerequisites):
 | T-MET-10 | W2c | T-MET-9 | — |
 | T-JQS-7 | W2c | T-TOK-DRY | — |
 | T-JQS-8 | W2c | T-JQS-7 | — |
-| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8, AI-19 | The corrective increment has passed its review gate.; Configuration provenance, reconciliation and request coverage in place.; Every applicable hard gate operational.; The permanent GPU lock qualified (INF-38).; A passing PF in the same boot.; Resource exclusivity.; The owner decides on N07 version 2 (ticket 49 found N07 invalid under CFG-E0 as written).; The owner authorises the execution window. |
+| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8, AI-19 | The corrective increment has passed its review gate.; Configuration provenance, reconciliation and request coverage in place.; Every applicable hard gate operational.; The permanent GPU lock qualified (INF-38).; A passing PF in the same boot.; Resource exclusivity.; The owner decides on N07 version 2 (ticket 49 found N07 invalid under CFG-E0 as written).; The workspace holds the task's dependencies at the agent's start (JQS-08), with a canary.; The gates and the review packet run inside the policy sandbox.; The owner authorises the execution window. |
 | AI-12 | W2 | AI-11, AI-19 | — |
 | T-OCO-3 | W3 | T-TOK-DRY, T-OCO-13, T-JQS-8 | A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).; GPU-exclusive window; no AI E9a ticket running (INF-38).; The trim decided at the E0-S review (OCO-17); never the 100-run design.; No severe floor in E0-S, or the CFG-MVE path first. |
 | T-JQS-5 | W3 | T-OCO-3 | — |

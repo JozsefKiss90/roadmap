@@ -46,6 +46,15 @@ BELOW = 'below the assessment threshold'
 CHANGING = {'edit', 'write', 'patch', 'multiedit', 'apply_patch'}
 CHECKS = ('node --test', 'npm test', 'npm run', 'npx tsc', 'npx vitest', 'npx tsx')
 SUBCOMMAND = {'git', 'npm', 'npx', 'node'}
+# What a toolchain command's output shows, by fixed patterns; the first that matches names the outcome. No output text is kept.
+TOOLCHAIN = re.compile(r'^(timeout )?(npm|npx|node|vitest|tsc|playwright)\b')
+OUTCOMES = [
+    ('package fetch failed', r'ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNREFUSED|ENETUNREACH|registry\.npmjs|network request|npm (ERR!|error) (code|network)'),
+    ('a module, command or file was not found', r'Cannot find (module|package)|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|command not found|could not determine executable|not the tsc command|: not found|Missing script|No such file or directory'),
+    ('type errors reported', r'error TS\d+'),
+    ('test results reported', r'^# (pass|fail) \d+|Tests?\s+\d+ (passed|failed)|\d+ (passed|failed)'),
+]
+DEPENDENCIES = '.scratch/jarvis-network-panel-design/prototype/node_modules'
 
 
 def ntok(text):
@@ -166,7 +175,9 @@ def call_facts(part):
         path = inp.get('path') or inp.get('filePath') or ''
         target = 'workspace' if '/workspace/' in path or not path.startswith('/') else 'tmp' if path.startswith('/tmp') else 'outside'
     tm = d.get('time', {})
-    return dict(name=name, key=hashlib.sha256((str(name) + json.dumps(inp, sort_keys=True)).encode()).hexdigest(),
+    output = part_text(st.get('content')) + json.dumps(st.get('error') or '')
+    outcome = next((n for n, rx in OUTCOMES if re.search(rx, output, re.M)), 'none of the patterns')
+    return dict(outcome=outcome, seconds=round(((tm.get('completed') or 0) - (tm.get('ran') or tm.get('created') or 0)) / 1000, 1), name=name, key=hashlib.sha256((str(name) + json.dumps(inp, sort_keys=True)).encode()).hexdigest(),
                 done=st.get('status') == 'completed', error=(st.get('error') or {}).get('type'), heads=heads, target=target,
                 check=any(h.replace('timeout ', '').startswith(CHECKS) for h in heads), created=(tm.get('created') or 0) / 1000,
                 out_tokens=ntok(part_text(st.get('content'))))
@@ -264,13 +275,15 @@ def agreement(first_pass, second):
 REJECTION_RULES = [
     (r'^git (add|commit|update-index|write-tree)$', 'contradictory task instructions', 'observed',
      'the task asks for a commit and CFG-E0 allows neither git add nor git commit'),
-    (r'^(timeout )?npm (install|i|ci)$', 'unnecessary', 'observed',
-     'the dependencies were already in the workspace; installing stays denied (TOK-SEC-05)'),
+    (r'^(timeout )?npm (install|i|ci)$', 'invalid benchmark environment', 'observed',
+     'the workspace had no dependencies: the preparation of JQS-08 did not run; installing stays denied (TOK-SEC-05)'),
     (r'^git (branch|stash|tag|reflog)$', 'agent misunderstanding', 'observed',
      'the workspace is a one-commit clone: one branch, no tag, no stash'),
     (r'^sed$', 'unnecessary', 'observed', 'the read tool returns the same lines'),
     (r'^which$', 'unnecessary', 'observed', 'the compiler is reached through npx tsc, which is allowed'),
 ]
+AFTER_FAILED_FETCH = ('invalid benchmark environment', 'inferred',
+                      'follows a compile call that could not fetch a compiler, in a workspace with no dependencies; its purpose is not read')
 IN_COMMIT_SEQUENCE = ('contradictory task instructions', 'inferred',
                       'lies inside the sequence of commit attempts; its purpose is not read')
 
@@ -285,7 +298,10 @@ def classify_rejections(req):
         out.append(dict(request=e['index'], created=c['created'], tool=c['name'], error=c['error'], heads=c['heads'], target=c['target'],
                         cls=hit[0] if hit else None, basis=hit[1] if hit else None, why=hit[2] if hit else None))
     commits = [x['created'] for x in out if x['cls'] == 'contradictory task instructions']
+    fetches = [c['created'] for e in req if e['kind'] == 'assistant' for c in e['calls'] if c['outcome'] == 'package fetch failed']
     for x in out:
+        if 'which' in x['heads'] and fetches and min(fetches) <= x['created']:
+            x['cls'], x['basis'], x['why'] = AFTER_FAILED_FETCH
         if x['cls'] is None and commits and min(commits) <= x['created']:
             x['cls'], x['basis'], x['why'] = IN_COMMIT_SEQUENCE
         elif x['cls'] is None:
@@ -584,7 +600,7 @@ def ticket49(ALL):
         if os.path.isdir(ws):
             count = lambda *a: len([l for l in (git(*a, cwd=ws) or '').splitlines() if l.strip()])
             facts = (f'commits {(git("rev-list", "--count", "HEAD", cwd=ws) or "?").strip()}, branches {count("branch", "-a")}, tags {count("tag")}, '
-                     f'stashes {count("stash", "list")}, dependencies installed {os.path.isdir(os.path.join(ws, ".scratch/jarvis-network-panel-design/prototype/node_modules"))}')
+                     f'stashes {count("stash", "list")}')
         print(f'  {task}: {len(rej)} failed calls; workspace: {facts}')
         for x in rej:
             by_class[x['cls'], x['basis']] += 1
@@ -597,6 +613,22 @@ def ticket49(ALL):
     for (cls, basis), n in sorted(by_class.items(), key=lambda kv: -kv[1]):
         print(f'  {cls} ({basis}): {n}')
     assert not any(cls == 'not classified' for cls, _ in by_class), 'a rejection has no class'
+
+    # ----- dependencies at the agent's start (JQS-08) and what the toolchain commands met
+    print('\n===== DEPENDENCIES IN THE WORKSPACE (JQS-08) AND TOOLCHAIN CALLS (program names, state and outcome class only)')
+    for task, R in ALL.items():
+        base = json.load(open(os.path.join(R['raw'], 'base-manifest.json')))['files']
+        in_base = sum('node_modules/' in f['path'] for f in base)
+        folder = os.path.join(os.path.dirname(R['raw']), 'workspace', DEPENDENCIES)
+        made = 'no dependency folder now'
+        if os.path.isdir(folder):
+            first = min(os.stat(os.path.join(folder, k)).st_mtime for k in os.listdir(folder))
+            made = f'the dependency folder\'s oldest entry is {first - R["end"]:+.0f} s from the run\'s end'
+        calls = [(e['index'], c) for e in R['req'] if e['kind'] == 'assistant' for c in e['calls'] if any(TOOLCHAIN.match(h) for h in c['heads'])]
+        print(f'  {task}: base snapshot {len(base)} files, {in_base} under node_modules; {made}; toolchain calls {len(calls)}')
+        for index, c in calls:
+            state = 'completed' if c['done'] else c['error'] or 'not completed'
+            print(f'    request {index:3d} {" && ".join(h for h in c["heads"] if TOOLCHAIN.match(h))}: {state}, {c["seconds"]} s, {c["outcome"]}{", a check call" if c["check"] else ""}')
 
     # ----- task evidence
     print('\n===== TASK EVIDENCE')

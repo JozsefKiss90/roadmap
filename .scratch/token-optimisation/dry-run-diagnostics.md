@@ -25,10 +25,11 @@ The ledger gives each request's completion time, prompt-evaluation seconds and d
 | **Wall clock (M04)** | 4,054.6 | 4,056.8 | 1,807.9 | 586.6 | 10,505.9 | 100 % |
 
 - **Decode is 90.6 % of execution time**, not the estimated 87.5 %: 9,519.2 s of decode over all 171 ledger requests (H01 94.6 %, H08 90.3 %, N02 85.6 %, N07 80.7 %). Prompt evaluation is 757.9 s, 7.2 %.
-- **The server was busy for 97.8 % of the time.** Tool execution is under one second in H01, H08 and N02. Only N07 ran anything slow: one `npx tsc` call of 70.2 s.
+- **The server was busy for 97.8 % of the time.** Tool execution is under one second in H01, H08 and N02. Only N07 ran anything slow: one `npx tsc` call of 70.2 s. That call compiled nothing: it failed fetching a compiler, because the workspace had no dependencies (§5).
 - **Unattributed time is the request in flight at cancellation.** In the three timeouts the last ledger row ends 11.8 s, 68.5 s and 11.3 s before the timeout, and the server had been busy without a gap until then. That request has no ledger row, so its tokens are unknown (§6).
 - **Overlaps.** Tool calls never overlap a server request. The one real overlap is queueing: six times OpenCode created the next assistant message while the single server slot was still writing a summary (34–239 s each), and a seventh was still queued when H08 timed out. The table counts those seconds once, as summary time.
-- **Verification.** The held-out evaluator runs after the agent exits, outside M04. Its duration is not recorded. By the birth and change times of its log it took under one second in each run. Verification by the agent itself is in tool execution: none in H01, H08 or N02, and four `node --test` calls and one `tsc` call in N07.
+- **Verification.** The held-out evaluator runs after the agent exits, outside M04. Its duration is not recorded. `eval.json` was written 33.0, 463.2, 5.2 and 4.1 s after the end of H01, H08, N02 and N07, so each evaluation took at most that long, its dependency install included. Verification by the agent itself is in tool execution: none in H01, H08 or N02, and four `node --test` calls and one `tsc` call in N07. No check that needs an installed package could have run, because the workspace had no dependencies (§5).
+- **Correction.** An earlier version said the evaluator took under one second, from the times of its log. The log is written once, when the command ends, so its times say nothing about the duration.
 
 ## 2. Compaction: a quarter of the time, verified on OpenCode 2.4.5
 
@@ -141,7 +142,7 @@ Verified by experiment on the pinned binary against a stub endpoint, CPU only. E
 - **Reasoning is concentrated.** In H01, five requests hold two thirds of the reasoning and half of the run.
 - **Output-cap exhaustion.** One H01 request, at a depth of 105,152, generated 16,384 tokens of reasoning, hit `n_predict`, and produced no tool call and no text. It took 713 s, 17.6 % of the run.
 - **Reasoning stays in the context.** Each request's reasoning is sent again with every later request (§4). It is cached, so it costs little prompt evaluation, but it fills the window.
-- **What the reasoning achieved.** H01, H08 and N02 changed no file and ran no test or build. All of their reasoning accompanied reading. N07 changed one file.
+- **What the reasoning achieved.** H01, H08 and N02 changed no file and ran no test or build. None could have run a check that needs an installed package: the workspace had no dependencies (§5). All of their reasoning accompanied reading. N07 changed one file.
 
 ### Reasoning by function (first pass)
 
@@ -239,17 +240,39 @@ All 19 failed tool calls are rejections by CFG-E0's allow-list (`permission.reje
 |---|---:|---|---|---|
 | H08 | 3 | `git branch`, `git stash`, `git tag`, `git reflog` | Agent misunderstanding | The workspace is a one-commit clone with one branch, no tag and no stash (checked by the script). Nothing these return could help |
 | H08 | 3 | `sed` | Unnecessary | The read tool returns the same lines |
-| N02 | 1 | `npm install`, under `timeout` | Unnecessary | The dependencies were in the workspace (checked). Installing stays denied (TOK-SEC-05) |
+| N02 | 1 | `npm install`, under `timeout` | Invalid benchmark environment | The workspace had no dependencies (below). Installing stays denied (TOK-SEC-05) |
 | N02 | 1 | `sed` | Unnecessary | The read tool returns the same lines |
-| N07 | 1 | `which` | Unnecessary | The compiler is reached through `npx tsc`, which is allowed and was used |
+| N07 | 1 | `which` | Invalid benchmark environment, inferred | It follows the `npx tsc` call that could not fetch a compiler. Its purpose was not read |
 | N07 | 8 | `git add`, `git commit`, `git update-index`, `git write-tree` | Contradictory task instructions | The task asks for a commit, and CFG-E0 allows neither `git add` nor `git commit` |
 | N07 | 2 | a write outside the workspace; `rm` with `echo` | Contradictory task instructions, inferred | They lie inside the sequence of commit attempts. Their purpose was not read |
 
-- **Totals.** Contradictory task instructions 10 (8 observed, 2 inferred). Unnecessary 6. Agent misunderstanding 3. Required for a legitimate verification 0. Invalid benchmark environment 0.
-- **No rejection blocked a legitimate verification.** The test and build commands the tasks need are allowed, and N07 ran five of them.
-- **No security boundary needs to change, and CFG-E0 is unchanged.**
+- **Totals.** Contradictory task instructions 10 (8 observed, 2 inferred). Unnecessary 4. Agent misunderstanding 3. Invalid benchmark environment 2 (1 observed, 1 inferred). Required for a legitimate verification 0.
+- **The allow-list blocked no legitimate verification. The environment did.** The test and build commands the tasks need are allowed, but the workspace had nothing for them to run with (next section).
+- **No security boundary needs to change, and CFG-E0 is unchanged.** Refusing `npm install` is right. The defect is the missing preparation.
 - **N07 spent 228 of its 587 s** between the first refused commit and its last request.
 - **Correction.** The first pass said N02's rejection was the `timeout` prefix. The refused operation was `npm install`.
+- **Correction (after the evaluator work of ticket 56).** An earlier version of this section called the `npm install` and `which` rejections unnecessary, because the dependency folder was found in each workspace. The folder was put there by the evaluator after the agent had exited.
+
+### The workspaces had no dependencies (JQS-08 not met)
+
+JQS-08 requires `npm ci` in preparation, outside the measured window. The dry run's runner configuration had no such step.
+
+- **Evidence.** Each run's base snapshot lists 3,817 to 4,322 files and none under `node_modules`. In each workspace the dependency folder's oldest entry is 0 to 1 s after the run's end: the evaluator's harness installs the dependencies when they are missing.
+- **Effect on verification.** The type check could not run (observed in N07). Any other check that needs an installed package would have failed the same way; none was tried. The toolchain commands of the four runs, by program name and outcome class:
+
+| Run | Request | Command | State | Seconds | Outcome class |
+|---|---:|---|---|---:|---|
+| N02 | 17 | `npm install`, under `timeout` | Refused | 0.0 | — |
+| N07 | 4 | `node --test` | Completed | 0.5 | A module, command or file was not found |
+| N07 | 5, 11, 28 | `node --test` | Completed | 0.1 each | Test results reported |
+| N07 | 8 | `node -e` | Completed | 0.0 | None of the patterns |
+| N07 | 12 | `npx tsc` | Completed | 70.2 | Package fetch failed |
+
+- H01 and H08 ran no toolchain command at all, so the missing dependencies changed nothing they did. N02 tried to install once (request 17). N07's compile check spent 70.2 s failing to fetch a compiler: 12 % of its wall time.
+- The outcome class comes from fixed patterns over each command's output (`OUTCOMES` in the script). The output itself was not read by the reporting session.
+- **This is an instrument defect, not a task defect and not a change to CFG-E0.** The four tasks stay valid. The dry run's records stay as executed.
+- **Correction for E0-S (ticket 54), the same in every arm.** The runner configuration gains the preparation step JQS-08 names: `npm ci --offline` in the prototype folder, before the agent starts, outside M04, with the dependency folder declared as the runner's output so that it is not the agent's change. A canary run asserts that the folder exists at the agent's start and that the lockfile hash is the task's. agentkit already has the mechanism (`indexers`: commands run in the sandbox inside the fresh clone before the agent).
+- **What this does not change.** Time, compaction, reasoning and context findings (§1 to §4) are measurements of what ran. The reading of them changes in one place: "three runs ran no check" is no evidence about the agent's willingness to verify, since no check could have run.
 
 ### N07: the task asks for what CFG-E0 forbids
 
@@ -273,14 +296,14 @@ All 19 failed tool calls are rejections by CFG-E0's allow-list (`permission.reje
 |---|---|---|---|---|---|
 | H01 | **Valid** | Fails at `30b9c64`, passes at `783cc6d` | 4 text files, +191 −55 lines, 5,833 tokens of changed lines, and 60 regenerated captures | 2,700 s, 69,693 generated tokens: 12 times the changed lines | None |
 | H08 | **Valid** | Fails at `6872fe3`, passes at `173f636` | 7 text files, +108 −54 lines, 4,769 tokens | 2,700 s, 69,999 tokens: 15 times | 6, none needed |
-| N02 | **Valid** | Fails at its base (0 of 3 criteria), passes on its fixture (3 of 3) | 7 text files, +32 −12 lines, 1,626 tokens | 1,200 s, 31,236 tokens: 19 times | 2, none needed |
-| N07 | **Invalid under CFG-E0 as written.** Defect: AC3 cannot be met | The evaluator is sound: fails at its base (1 of 3), passes on its fixture (3 of 3) | 1 file, 1 deleted line | 1,200 s, 35,112 tokens | 11, of which 10 come from the defect |
+| N02 | **Valid** | Fails at its base (0 of 3 criteria), passes on its fixture (3 of 3) | 7 text files, +32 −12 lines, 1,626 tokens | 1,200 s, 31,236 tokens: 19 times | 2: one unnecessary, one from the missing dependencies |
+| N07 | **Invalid under CFG-E0 as written.** Defect: AC3 cannot be met | The evaluator is sound: fails at its base (1 of 3), passes on its fixture (3 of 3) | 1 file, 1 deleted line | 1,200 s, 35,112 tokens | 11: 10 from the defect, one from the missing dependencies |
 
 - The validity runs are `TO/runs/jqs-validity-2026-12-12/` (JQS-ACC-01).
-- **No defect was found in H01, H08 or N02.** Their runs read 6.9, 4.8 and 34.9 times the expected context and timed out without a change. As far as one repetition shows, that is the configuration's behaviour, not the fixture's.
+- **No defect was found in the definitions of H01, H08 or N02.** All four runs were made in a workspace without dependencies, which JQS-08 does not allow (above). Their runs read 6.9, 4.8 and 34.9 times the expected context and timed out without a change. As far as one repetition shows, that is the configuration's behaviour, not the fixture's.
 - **A floor that is not a task defect.** At each run's own reasoning share, the envelope leaves little for anything else: H01 3,197 tokens that are not reasoning, half of its reference's changed lines; H08 10,510, 2.2 times; N02 5,482, 3.4 times. At 95.4 % reasoning the H01 envelope could not hold the reference change, however good the plan.
 - **Two evaluator defects, both for ticket 53.** N07's log ended after AC1. N02's evaluator returned no exit code (`exit: null`) and its log ends after its first line. That run had timed out, so its verdict did not depend on the evaluator.
-- **E0-S uses these four tasks.** N07 needs the owner's decision on version 2 first.
+- **E0-S uses these four tasks.** N07 needs the owner's decision on version 2 first, and the runner needs the JQS-08 preparation step with its canary.
 
 ## 6. What the dry run's instrument did not record, and where that stands
 
@@ -291,7 +314,8 @@ All 19 failed tool calls are rejections by CFG-E0's allow-list (`permission.reje
 | Sampling is read from the last request only | 50 | The runner's request log records each request's declared sampling. The dry runs have no such log, so theirs stays inferred |
 | `run.json` lacks the inference commit's `dirty` flag | 51 | In the record. The dry runs: dirty |
 | No time decomposition | 51 | M28, with the same rows as §1 |
-| No evaluator duration | 53 | Recorded by the evaluator from the next run on |
+| No evaluator duration | 53 | Recorded by the evaluator from the next run on: start, end and duration of the evaluation and of each command |
+| No dependencies in the workspace at the agent's start (JQS-08) | 54 | Not corrected yet. A blocking condition of E0-S: the preparation step and a canary that asserts it |
 | Failed tool calls are not classified | 51 | M17 separates permission rejections |
 | M15, M18 and M22 are unavailable | 51 | M22 comes from an operator timer. M15 and M18 stay unavailable where the evidence does not establish them |
 | `analyse` needs two arms | 52 | Baseline mode: no control, no decision |
@@ -339,6 +363,7 @@ A value that qualifies feeds E8's qualification experiment. It does not change S
 ## 8. Limits and departures
 
 - **One repetition of four tasks.** Nothing here is a baseline.
+- **The runs had no dependencies in the workspace** (§5). This report first said they had: the check looked at the workspace after the evaluator had installed them. The evaluator agent of ticket 56 found it.
 - **The reasoning classes have no second pass.** They are a structural first pass (§3).
 - **Compaction is verified against a stub.** How the real server treats queued and abandoned requests is not verified (§2).
 - **Command fragments seen by the reporting session.** An early listing of the rejected operations split commands inside quoted text and printed two fragments of command arguments, five words in all. The script now treats quoted text as one token and prints program names only. No reasoning, prompt or tool output was read.
