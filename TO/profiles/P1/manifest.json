@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "arm_id": "P1",
+  "parent_manifest": "P0/manifest.json@4b0c3617b7ed3463fbd8746fb5784d98233e33bfe9e2894dcd1261eb79f3d2a3",
+  "description": "CFG-P1, PRACTICAL FEASIBILITY ONLY (programme reset 2026-12-14; no KEEP): CFG-P0 plus one change, native tool-output cap: tool_output max_lines 250, max_bytes 12288 (about 3K tokens), applied before the model sees a shell result (OCO-06 Q1). The cut part is saved outside the workspace and is not readable by the agent.",
+  "mechanisms": {
+    "added": [
+      "tool_output: {\"max_lines\": 250, \"max_bytes\": 12288}"
+    ],
+    "removed": []
+  },
+  "tools": [
+    {
+      "name": "opencode",
+      "version": "2.4.5",
+      "path": "~/.opencode/bin/opencode",
+      "sha256": "2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181",
+      "role": "the agent harness, from the policy's toolchain"
+    },
+    {
+      "name": "node",
+      "version": "22.23.5",
+      "path": "~/.local/share/fnm/node-versions/v22.23.5/installation/bin/node",
+      "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+      "role": "the task toolchain (JQS-08)"
+    },
+    {
+      "name": "bubblewrap",
+      "version": "0.9.0",
+      "path": "/usr/bin/bwrap",
+      "sha256": "e318903862396f96de3df57264e0158682b952fd3fb53ac23d876413e7b30f71",
+      "role": "the run sandbox (ADR 0007)"
+    },
+    {
+      "name": "llama.cpp llama-server",
+      "version": "b13070",
+      "path": "~/AI/runtimes/llama.cpp/b13070/llama-server",
+      "sha256": "c5e292d7a254946416cb82693f8b5a90d51962d5966788c0a79a94a790b98934",
+      "role": "serving, the llama-qwen38 service (AI ticket 07)"
+    },
+    {
+      "name": "Qwen3.8 27B UD-Q4_K_M",
+      "version": "unsloth/Qwen3.8-27B-GGUF@4af51b35",
+      "path": "~/AI/models/unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
+      "role": "the model; the AI launcher also checks its hash at start"
+    },
+    {
+      "name": "local-qwen38 serving profile",
+      "version": "AI profiles/local-qwen38.env",
+      "path": "~/AI/profiles/local-qwen38.env",
+      "sha256": "eb63e076e1e54e96096a623d9c2b5fe361ff126bf4f3bcc4b402d3e7af6a46db",
+      "role": "llama-server flags, context 131072"
+    }
+  ],
+  "install_prefix": "home/prefix",
+  "prefix_tools": [],
+  "environment": {
+    "set_by_runner": [
+      "HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "XDG_STATE_HOME"
+    ],
+    "set_by_policy": "PATH and the rest of the workstation policy's env (.scratch/token-optimisation/isolation/workstation-policy.json)",
+    "passed_by_name": [
+      "LLAMA_API_KEY"
+    ],
+    "set_by_arm": {
+      "PATH": "$RUN_HOME/prefix/bin first (empty for E0)"
+    },
+    "opencode_flags": [
+      "--standalone",
+      "--archived",
+      "--format json",
+      "--title agentkit-run"
+    ]
+  },
+  "profile": {
+    "source": "home",
+    "target": ".",
+    "sha256": "48a219f52b28157ad358c4dc3ec23f18ce6310f39388722295d1f26955b92741"
+  },
+  "fixed_prefix": {
+    "metric": "M26",
+    "tokens": 3623,
+    "definition": "prompt_total of the session's first request, from the token ledger; OpenCode's tokens.input of the first assistant message agrees",
+    "includes": "the system prompt, the tool schemas, the environment block and the 20-token probe prompt (probes/prefix-task.json)",
+    "workspace": "roadmap at N_BASE 4f71b89 (token-optimisation/n-base), the base of most Jarvis suite tasks; the prefix depends on the workspace",
+    "runs": [
+      "oco1-prefix-2026-12-13-r1",
+      "oco1-prefix-2026-12-13-r2"
+    ],
+    "values": [
+      3623,
+      3623
+    ],
+    "spread_percent": 0,
+    "pf": "pf-E0-2026-12-13",
+    "measured_on": "2026-12-13"
+  },
+  "requirement_ids": [
+    "OCO-01",
+    "OCO-03",
+    "OCO-04",
+    "OCO-05",
+    "OCO-06",
+    "OCO-NFR-01",
+    "OCO-NFR-02"
+  ],
+  "files": [
+    {
+      "path": "DEVIATIONS.md",
+      "size": 4133,
+      "sha256": "9f1d969ba60f26ac84f61dad220aa1a7e0820c0e73d9c6bdeaac38de42420eaf"
+    },
+    {
+      "path": "README.md",
+      "size": 438,
+      "sha256": "31bc76645fc6998898e76ac22aa9487a4df7267303d526257b3c426c30c410cd"
+    },
+    {
+      "path": "arm.json",
+      "size": 589,
+      "sha256": "76097d0560ac60075fd2fc0394762efa7edbc923fcf7b690fdcecc480864c40b"
+    },
+    {
+      "path": "collect.json",
+      "size": 484,
+      "sha256": "45825bd68f1bd0d520730f4e4dd706075140c08ea11c0cb3212dc427285db6b7"
+    },
+    {
+      "path": "home/.config/opencode/opencode.json",
+      "size": 5363,
+      "sha256": "5ca70715efa254f6b1cb33e2de9271f2f47f4be09bb4686e7aefc732d8a5d1ef"
+    },
+    {
+      "path": "hooks/gpu-lock.sh",
+      "size": 929,
+      "sha256": "841fcef8408f7d9f372f1a3ace9ef44dbc987c75d8741cd87b6f7e2c7f481998"
+    },
+    {
+      "path": "hooks/sampling-log.sh",
+      "size": 1060,
+      "sha256": "8ce666eca1b1141d47ef59a392a7be5cdade2c47acb9afb14ab2c2016a9b0b9d"
+    },
+    {
+      "path": "hooks/serving.sh",
+      "size": 674,
+      "sha256": "ae238e357ee494ce9c80bec323395a1e2596975d39dc808fc40bc9e43fd59d25"
+    },
+    {
+      "path": "hooks/tokenize.sh",
+      "size": 602,
+      "sha256": "6d3ef8bdf735a745d46efc57d698acdb529b2ffe1da55e7712965b748a232d03"
+    },
+    {
+      "path": "preflight.json",
+      "size": 357,
+      "sha256": "61664916106daf3c24797fab00a0a7bc77010252378cd924dc67317e3991cdc7"
+    },
+    {
+      "path": "profile.json",
+      "size": 3730,
+      "sha256": "a10d628dda8c6a2b2e6d02c30a34ce2a0e22508f592468d2f6f53a99297ac7fe"
+    },
+    {
+      "path": "runner.json",
+      "size": 2259,
+      "sha256": "aeb1bdc8365c528cdc0f97fdf6256aa6dd824206162b80162b2dbd6838887313"
+    }
+  ],
+  "tree_sha256": "bc8b1898610c928a1ddb03bbd70ba789ef96f0e74c882525dd12a2c698362ccf"
+}

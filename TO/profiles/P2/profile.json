@@ -1,0 +1,105 @@
+{
+  "arm_id": "P2",
+  "parent_manifest": "P0/manifest.json@4b0c3617b7ed3463fbd8746fb5784d98233e33bfe9e2894dcd1261eb79f3d2a3",
+  "description": "CFG-P2, PRACTICAL FEASIBILITY ONLY (programme reset 2026-12-14; no KEEP): CFG-P0 plus one change, background compaction disabled: compaction.background false (ticket 49 probes bg-off, real131k-bg-off; E8b.1). The only summary is synchronous, at the threshold.",
+  "mechanisms": {
+    "added": [
+      "compaction: {\"background\": false}"
+    ],
+    "removed": []
+  },
+  "tools": [
+    {
+      "name": "opencode",
+      "version": "2.4.5",
+      "path": "~/.opencode/bin/opencode",
+      "sha256": "2447043d446e3de367d76f2b9b46983d317c53ec058e020178b13ec096c02181",
+      "role": "the agent harness, from the policy's toolchain"
+    },
+    {
+      "name": "node",
+      "version": "22.23.5",
+      "path": "~/.local/share/fnm/node-versions/v22.23.5/installation/bin/node",
+      "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+      "role": "the task toolchain (JQS-08)"
+    },
+    {
+      "name": "bubblewrap",
+      "version": "0.9.0",
+      "path": "/usr/bin/bwrap",
+      "sha256": "e318903862396f96de3df57264e0158682b952fd3fb53ac23d876413e7b30f71",
+      "role": "the run sandbox (ADR 0007)"
+    },
+    {
+      "name": "llama.cpp llama-server",
+      "version": "b13070",
+      "path": "~/AI/runtimes/llama.cpp/b13070/llama-server",
+      "sha256": "c5e292d7a254946416cb82693f8b5a90d51962d5966788c0a79a94a790b98934",
+      "role": "serving, the llama-qwen38 service (AI ticket 07)"
+    },
+    {
+      "name": "Qwen3.8 27B UD-Q4_K_M",
+      "version": "unsloth/Qwen3.8-27B-GGUF@4af51b35",
+      "path": "~/AI/models/unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
+      "role": "the model; the AI launcher also checks its hash at start"
+    },
+    {
+      "name": "local-qwen38 serving profile",
+      "version": "AI profiles/local-qwen38.env",
+      "path": "~/AI/profiles/local-qwen38.env",
+      "sha256": "eb63e076e1e54e96096a623d9c2b5fe361ff126bf4f3bcc4b402d3e7af6a46db",
+      "role": "llama-server flags, context 131072"
+    }
+  ],
+  "prefix_tools": [],
+  "environment": {
+    "set_by_runner": [
+      "HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "XDG_STATE_HOME"
+    ],
+    "set_by_policy": "PATH and the rest of the workstation policy's env (.scratch/token-optimisation/isolation/workstation-policy.json)",
+    "passed_by_name": [
+      "LLAMA_API_KEY"
+    ],
+    "set_by_arm": {
+      "PATH": "$RUN_HOME/prefix/bin first (empty for E0)"
+    },
+    "opencode_flags": [
+      "--standalone",
+      "--archived",
+      "--format json",
+      "--title agentkit-run"
+    ]
+  },
+  "fixed_prefix": {
+    "metric": "M26",
+    "tokens": 3623,
+    "definition": "prompt_total of the session's first request, from the token ledger; OpenCode's tokens.input of the first assistant message agrees",
+    "includes": "the system prompt, the tool schemas, the environment block and the 20-token probe prompt (probes/prefix-task.json)",
+    "workspace": "roadmap at N_BASE 4f71b89 (token-optimisation/n-base), the base of most Jarvis suite tasks; the prefix depends on the workspace",
+    "runs": [
+      "oco1-prefix-2026-12-13-r1",
+      "oco1-prefix-2026-12-13-r2"
+    ],
+    "values": [
+      3623,
+      3623
+    ],
+    "spread_percent": 0.0,
+    "pf": "pf-E0-2026-12-13",
+    "measured_on": "2026-12-13"
+  },
+  "requirement_ids": [
+    "OCO-01",
+    "OCO-03",
+    "OCO-04",
+    "OCO-05",
+    "OCO-06",
+    "OCO-NFR-01",
+    "OCO-NFR-02"
+  ]
+}

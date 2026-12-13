@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "description": "CFG-P0 runner (practical feasibility, programme reset 2026-12-14): E0 runner.json plus (1) the deps indexer: offline npm ci of the Jarvis prototype inside the policy sandbox, before the base snapshot and before the agent starts (JQS-08); (2) the AI GPU exclusivity lock (~/AI/tools/gpu-lock.sh, AI ticket 19), with the probe serving unit declared as the run's own; (3) gate_checks names the practical gate file (G-H3, G-H4; G-H5 deferred for probes). Policy, network allow-list and permissions are unchanged.",
+  "policy": "../../../.scratch/token-optimisation/isolation/workstation-policy.json",
+  "repos": {
+    "roadmap": "../../..",
+    "agentic-os": "/home/jozsef/Code/agentic-os",
+    "ai": "/home/jozsef/AI"
+  },
+  "runs_dir": "/home/jozsef/.local/state/token-optimisation/runs",
+  "gpu_lock": {
+    "acquire": [
+      "/home/jozsef/AI/tools/gpu-lock.sh",
+      "acquire",
+      "${RUN_ID}",
+      "--own-unit",
+      "llama-qwen38-p"
+    ],
+    "release": [
+      "/home/jozsef/AI/tools/gpu-lock.sh",
+      "release",
+      "${RUN_ID}"
+    ]
+  },
+  "health": {
+    "command": [
+      "/home/jozsef/AI/tools/llama-health.sh",
+      "/home/jozsef/AI/profiles/local-qwen38.env",
+      "60"
+    ]
+  },
+  "fixture_markers": [
+    "fixtures/lib/harness.mjs",
+    "AGENTKIT_FIXTURES/fixtures",
+    "fixtures/C-lib/aos.mjs"
+  ],
+  "forbidden_profile_terms": [
+    "claude-mem"
+  ],
+  "min_free_ram_bytes": 26843545600,
+  "gpu_device_index": 1,
+  "sampler": {
+    "interval_ms": 500,
+    "gpu_device": "/sys/bus/pci/devices/0000:03:00.0"
+  },
+  "strip": {
+    "globs": [
+      "**/issues/??-*.md",
+      "**/40-report*",
+      "**/40-report*/**",
+      "**/implement-*.md"
+    ]
+  },
+  "preflight": "../../runs/pf-P1-2026-12-14/pf.json",
+  "indexers": [
+    {
+      "name": "deps",
+      "command": [
+        "sh",
+        "-c",
+        "cd .scratch/jarvis-network-panel-design/prototype && npm ci --offline --no-audit --no-fund --loglevel=error && test -f node_modules/.package-lock.json && echo deps-ready"
+      ],
+      "outputs": [
+        ".scratch/jarvis-network-panel-design/prototype/node_modules"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "gate_checks": "../../jarvis/gate-checks.practical.json"
+}

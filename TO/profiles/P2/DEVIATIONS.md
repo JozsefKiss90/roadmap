@@ -1,0 +1,20 @@
+# CFG-E0: deviations from the literal ticket-07 setup (OCO-01)
+
+**What ticket 07 ran with.** AI ticket 07 qualified `local-qwen38` on 2026-12-09. Its OpenCode runs on the ticket-06 task are in `AI:benchmarks/2026-12-09-model-compare/` (ticket 08's comparison, `qwen38-r1…r3`, about 20:58–21:21). Each was `opencode run --auto --archived --format json -m local-qwen38/qwen38-27b "<task>"` on the host, in a clone whose parent folder held the ticket-06 guard `opencode.jsonc`. It read the global `~/.config/opencode/opencode.jsonc` (providers `local` and `local-qwen38`; shell, edit and `external_directory` ask; `git push*` denied). By file birth time, `plugins/claude-mem.js` existed from 2026-12-09 19:26. `plugins/graphify.js`, the graphify skill and the global commands did not exist until 2026-12-10 16:47–16:51. The service ran with the server's default sampling.
+
+Each difference in E0, and why:
+
+| # | Ticket 07 | E0 | Why |
+|---|---|---|---|
+| 1 | Providers `local` (coder) and `local-qwen38` | `local-qwen38` only, 131072 / 16384 | OCO-01. The coder model is not in the experiment. |
+| 2 | `claude-mem.js` plugin in the global folder | No plugin, no MCP server | OCO-01: no cloud component. MET-CON-03: no session memory. PF item (c) and the runner's `forbidden_profile_terms` enforce it. |
+| 3 | Shell and edit `ask`, approved by `--auto`. In effect everything was allowed except the guard's denies (`external_directory`, `git push*`, `git remote*`, `sudo*`). | No `--auto`. The first rule denies everything, then an explicit allow-list follows: read (not `.env`), glob, grep, edit, subagent, and named shell commands (listing and reading, `git status/diff/log/show`, `node`, `npm test`, `npm run`, `npx vitest/tsc/tsx`, `python3`). Denies after the list: push, remote, fetch, pull, clone, sudo, curl, wget, ssh, npm install, webfetch, websearch, execute, `external_directory`. | OCO-01: an allow-list for unattended runs. PF item (b) forbids allowing shell on `*`. `opencode run` rejects every `ask` (ticket 12). A command not on the list is rejected, so a task that needs another one needs a child arm, which is a mechanism. |
+| 4 | Key from `{file:~/.config/llama/api-key}` | `{env:LLAMA_API_KEY}`, which the workstation policy passes by name | The run's private home has no `~/.config/llama`. The key is never stored in the profile. |
+| 5 | Server-default sampling (temperature 1.0, min_p 0.05, random seed, as ticket 12 read from `/slots`) | Pinned in the model's `body`: temperature 0.6, top_p 0.95, top_k 20, min_p 0, seed 1234 | MET-PRO-07 and MET-Q1 (ticket 12). Runs are comparable only if every arm sends the same sampling. |
+| 6 | The shared OpenCode service. A restart of it killed the first qwen38-r1. | `--standalone`: a private server per run | Every run is independent. The ticket-08 reruns used `--standalone` for the same reason. |
+| 7 | A session-title request to the model before the first turn | `--title agentkit-run`: no title request | The ledger and the OpenCode DB then agree on the number of requests (ticket 12's caveat). Verified: 1 request per probe run, and 2 chat requests and no title request with the stub. |
+| 8 | On the host, with the global folder and a guard file in the clone's parent | In the run's Bubblewrap sandbox, with a private home holding only this profile | TOK-SEC-01, TOK-SEC-10 and TOK-GOV-08: the arm never reads `~/.config/opencode`. PF item (a) shows the only configuration source is `home/.config/opencode/opencode.json`. |
+| 9 | `-m local-qwen38/qwen38-27b` | The same model, set by `model` in the config | Equivalent. |
+| 10 | Code Mode on by default | `execute` denied | Not a change in behaviour. With no MCP server, OpenCode 2.4.5 offers no `execute` tool at all (probe `oco1-codemode-2026-12-13-r1`), so the deny removes nothing. It is kept so that a child arm adding an MCP server has to allow Code Mode explicitly: its `fetch` is a network tool. |
+
+**Not deviations.** Ticket 07 had no graphify plugin, no global skills and no global commands: they came a day later (OCO-Q1). E0 sets no `OPENCODE_*` variable, and neither did ticket 07's `run-one.sh`.
