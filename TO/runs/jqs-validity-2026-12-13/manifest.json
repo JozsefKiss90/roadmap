@@ -3,6 +3,51 @@
   "description": "agentkit evidence manifest jqs-validity-2026-12-13",
   "files": [
     {
+      "path": "raw/C01-base.txt",
+      "size": 2118,
+      "sha256": "3d3e8199b59fe08e70f5767d0d43b6dd7faf5d506514629a145413bede11ae27"
+    },
+    {
+      "path": "raw/C01-fixture.txt",
+      "size": 4347,
+      "sha256": "42df32db8da8a2dfb6c330a1b93ddd07ba7bfc1e3310a8a9cfd53609373e1174"
+    },
+    {
+      "path": "raw/C01-validity.txt",
+      "size": 313,
+      "sha256": "3a236540dbdc46df1cde16081cebc023faa1c0c6e1efb548160d1e98db7c0682"
+    },
+    {
+      "path": "raw/C02-base.txt",
+      "size": 3946,
+      "sha256": "c7a32d2a30993bb166b67d88d53801a68f85ae2261e708a0fbb26e8998700705"
+    },
+    {
+      "path": "raw/C02-fixture.txt",
+      "size": 3144,
+      "sha256": "cc42747e642f8f2c04c32456f9f4ca3e80fed8f0a2e10033a17da9d7b3c610ae"
+    },
+    {
+      "path": "raw/C02-validity.txt",
+      "size": 313,
+      "sha256": "2ad6bb4d9aa92077688a2fb15509e588751147fa1f60d949ced895a9797b38e7"
+    },
+    {
+      "path": "raw/C03-base.txt",
+      "size": 3203,
+      "sha256": "afacd7b8e12aaf725bf2aaed4815038a8091a3befcb89a8e31a83c9b0b302eae"
+    },
+    {
+      "path": "raw/C03-fixture.txt",
+      "size": 6626,
+      "sha256": "c28fcc77b35b29bd9111974ca82c8e022ebafd93ccfb5a84d6d74f34f1be7c4c"
+    },
+    {
+      "path": "raw/C03-validity.txt",
+      "size": 313,
+      "sha256": "a659351cec6ac47a9082f73b3a47110391710c1c9edb8e3994f3bfc76382fe61"
+    },
+    {
       "path": "raw/N08-canary.txt",
       "size": 620,
       "sha256": "4d6925bd219a749af877f775120b3defa71d57dcedc62a4525fc8c0c0fa7d4d8"

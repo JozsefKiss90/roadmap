@@ -58,7 +58,36 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/C03/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/C03/__pycache__/fake_openai.cpython-312.pyc",
+        "sha256": "0477b50cc9bbf0b7d7a53aeb10b0915ef01899463460321f9a226ef8d01ec71e"
+      },
+      {
+        "path": "fixtures/C03/base-test_smoke_check.sha256",
+        "sha256": "03f03dd65156f4119aae98d92205cd09859729a26aefb4ca1e238dcb150139b4"
+      },
+      {
+        "path": "fixtures/C03/base_smoke_check.py",
+        "sha256": "3b3609894028a0f05c13df8bd7df08c2d26fbf1c1051d33a9dfd3800f86c8c49"
+      },
+      {
+        "path": "fixtures/C03/evaluate.mjs",
+        "sha256": "105ca3836274510dba236016ae567aaf5a9311e393be2630f30f2d7ff339df0f"
+      },
+      {
+        "path": "fixtures/C03/fake_openai.py",
+        "sha256": "b64d0ab65d7ad02ce63e0fd40fb59b1d7f9750fe7e703d663de80f91827deb84"
+      },
+      {
+        "path": "fixtures/C03/probe.py",
+        "sha256": "1865f4d47802354308c4fe27354973442a05e173831b455b49d5900250087c0c"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": false

@@ -3,7 +3,7 @@
   "task_id": "C02",
   "category": "C",
   "task_class": "Cross-project: engine change with an ADR-style acceptance list",
-  "source": "spec-jarvis-suite.md §6.4 C02: a candidate written by T-JQS-1; T-JQS-4 authors the held-out test and may replace it",
+  "source": "spec-jarvis-suite.md §6.4 C02: the T-JQS-1 candidate, kept by T-JQS-4, which authored its held-out test",
   "repo": "agentic-os",
   "base_commit": "6ef02eac8ea32c23f39ab330b46709d4f5884a4f",
   "dependencies": {
@@ -60,7 +60,40 @@
     "commands": [
       "node \"$AGENTKIT_FIXTURES/fixtures/C02/evaluate.mjs\""
     ],
-    "fixture_refs": []
+    "fixture_refs": [
+      {
+        "path": "fixtures/C-lib/aos.mjs",
+        "sha256": "7b81379b3a66560c70575d850852422fae05e0af1ba35c7a1bc666588d728edf"
+      },
+      {
+        "path": "fixtures/C02/base-tests.sha256.json",
+        "sha256": "e1bc2fcd1490e2beff9d6bc568116c38a16596d5ef9ea18aa4017c02ac4e6c4b"
+      },
+      {
+        "path": "fixtures/C02/engine-base.tar.gz",
+        "sha256": "266c10cbf22ead14639fdb639659525ca788a9b3ee3c1f59bb28301c9e922d84"
+      },
+      {
+        "path": "fixtures/C02/evaluate.mjs",
+        "sha256": "c18325fbfb6e5204d613ad82db708747b5936ece47bbb94021fea86094c0090e"
+      },
+      {
+        "path": "fixtures/C02/heldout-fixture-roadmap.ts",
+        "sha256": "97d1e9b89de4a72ae3c6d2afdf12e369aa5e2526c81cdf1a19dd92829d75dd0b"
+      },
+      {
+        "path": "fixtures/C02/heldout-fixture-vault.ts",
+        "sha256": "3ffa911a9f03377925501da56b5b6c4611b6a027af9558b7480e40b752bb2a58"
+      },
+      {
+        "path": "fixtures/C02/heldout-lint-http.test.ts",
+        "sha256": "6ae36a19bcb2d122aa7c300ec9d578f4b50b30950553a6d40128278712e9bd66"
+      },
+      {
+        "path": "fixtures/lib/harness.mjs",
+        "sha256": "fce9a72150f336d40a5977813165b41374d5303c47860c2e41de2a522b6de8fa"
+      }
+    ]
   },
   "human_review": {
     "required": false

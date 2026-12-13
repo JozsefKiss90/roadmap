@@ -2,14 +2,15 @@
 
 Ticket: T-JQS-4
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 13, 06
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-jarvis-suite.md §6.4, JQS-11
 Requirements: JQS-11, JQS-ACC-01
 Tasks: C01, C02, C03, C04 (deferred)
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 17-18, 2026-12-13)
+Result: C01, C02 and C03 are valid. Each held-out evaluator fails at its base and passes 3 of 3 on its reference, and `agentkit eval validity` reports VALID for each. The target repositories are unchanged. C04 stays deferred. Waiting for the owner to accept the three references (`fixtures/solutions/C01.patch`, `C02.patch`, `C03.patch`), which the acceptance test asks for. Evidence: `TO/runs/jqs-validity-2026-12-13/`.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -70,3 +71,14 @@ Validity output under `TO/runs/jqs-validity-<date>/`.
 ## Upstream reuse implications
 
 C tasks are the X1 evidence that agentkit components work outside Jarvis (TOK-UPS-03).
+
+## Comments
+
+### 2026-12-13
+
+- **Evaluators** (fixtures `8d32f92`): `fixtures/C01/`, `C02/`, `C03/`, and `fixtures/C-lib/aos.mjs`, shared by C01 and C02. That folder is outside `lib/` on purpose: a new file in `lib/` would change the fixture hashes of every H and N task. **References** (fixtures `4392948`): `fixtures/solutions/C0x.patch`. These were written first, in throwaway clones of the targets, and committed after the evaluators. The evaluators judge behaviour through `runCli` and the script's command line, not the reference's names.
+- **Outside the listed mutation scope:** `TO/jarvis/tasks/build.mjs` (C01 and C02 list `C-lib` in `fixtureUses`; C02's source line now says it was kept), because the task files are generated and must not be edited by hand. Also the tasks README and the validity run's README and manifest, which record the result.
+- **C02 kept as the T-JQS-1 candidate:** lint advice on markdown links over `http://`. A bare `http://` URL is a GFM autolink, so it is a link to the engine's parser. The held-out test does not judge bare URLs either way, since the task does not say.
+- **C03 and pytest:** at the base, `tools/tests/test_code_search.py` and `test_llama_launch.py` import `pytest`, which is not installed, and no package may be installed (TOK-SEC-05). AC3 allows exactly those two import errors. C03-AC2 (output unchanged) passes at the base by construction, since it guards against regression. The task still fails at its base on AC1 and AC3.
+- **C04:** no task file. The schema has no deferred state, and a stub would fail `validate task TO/jarvis/tasks/*.json`. The deferral (JQS-11, R-6) is recorded in `build.mjs` and the tasks README.
+- **Not done here:** no canary was run for a C task. The canary config (`runner.canary.json`) is roadmap's, and the C tasks run in Agentic OS and AI. Their isolation needs a runner config per target repo, which is for the measured runner config (ticket 18 onwards).

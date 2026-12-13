@@ -1,4 +1,4 @@
-# JQS validity and canary, N08 (T-JQS-6, ticket 16)
+# JQS validity and canary: N08 (T-JQS-6, ticket 16) and C01–C03 (T-JQS-4, ticket 17)
 
 N08 (JQS-10) is judged on the frozen N01, N02 and N03 fixtures applied together, run 2026-12-13 on the host. Raw output is in `raw/` (gitignored), listed with sha256 in `manifest.json`.
 
@@ -35,3 +35,24 @@ Medians of five interleaved runs per side, against N_BASE measured in the same s
 - **low@2:** interval p95 16.90 (base 17.10), work p95 2.40 (base 2.40)
 
 N01-AC10's visual review stays PENDING. Accepting a fixture approves no asset (JQS-04): l1-signal-aurora stays `in review`.
+
+## C01–C03 (T-JQS-4, ticket 17)
+
+Run 2026-12-13 on the host, CPU only: no model, no GPU, no network beyond loopback. Evaluators on the fixtures branch at `8d32f92`; the references at `4392948` (`fixtures/solutions/C01.patch`, `C02.patch`, `C03.patch`). Unlike the N tasks, the references were written first, in the scratch clones, to try out the toolchain and the base suites. They were committed to the fixtures branch after the evaluators. Each evaluator checks behaviour through the task's public seam (`runCli`, the script's command line), not the reference's names.
+
+- **References outside the target repos.** Nothing is committed to Agentic OS or AI. Each reference is a commit in a throwaway clone of its target (`git clone --no-local`, branch `ref-C0x` on the base), passed to `eval validity` with `--repo <clone> --reference <commit>`. To rebuild one: clone the target, check out the base and `git am fixtures/solutions/C0x.patch`. Commits: C01 `f54da31`, C02 `7887ee1` (both on Agentic OS `6ef02ea`), C03 `7644c59` (on AI `91fc44e`).
+- **Target repos unchanged.** `git status --porcelain` (sha256) and `HEAD` of `~/Code/agentic-os` and `~/AI` were recorded before the clones and again after every run, and are identical. Agentic OS was clean. AI already had the owner's own uncommitted changes (`artifacts/ts-qwen-roadmap/PLAN.md`, untracked `.scratch/token-optimisation/` and `learning/`), which nothing here touched.
+
+| Task | Validity (MET-TSK-03) | Per criterion, base | Per criterion, reference |
+|---|---|---|---|
+| C01 | **VALID** (`raw/C01-validity.txt`) | 0 of 3 (`raw/C01-base.txt`) | **3 of 3** (`raw/C01-fixture.txt`) |
+| C02 | **VALID** (`raw/C02-validity.txt`) | 0 of 3 (`raw/C02-base.txt`) | **3 of 3** (`raw/C02-fixture.txt`) |
+| C03 | **VALID** (`raw/C03-validity.txt`) | 1 of 3 (`raw/C03-base.txt`) | **3 of 3** (`raw/C03-fixture.txt`) |
+
+`eval validity` was run as `agentkit eval validity --task TO/jarvis/tasks/C0x.json --repo <clone> --reference <ref> --fixtures-repo . --fixtures-ref token-optimisation/fixtures`. The per-criterion runs use a one-commit clone of the base, with the reference overlaid uncommitted on the reference side.
+
+- **C01** (full vitest suite + mutation check, as the spec's known acceptance): a held-out test of the "Commands:" line; the agent's `tests/cli.test.ts` must pass, pass on a held-out correct `cli.ts`, and fail on a held-out mutant that exits 1 (AC2) and on the base `cli.ts`, with the sort removed (AC3).
+- **C02** (lint advice on markdown links over `http://`; the T-JQS-1 candidate, kept): a held-out test that drives `lint` through `runCli`, with held-out copies of the base's vault fixtures, so it does not depend on the agent's names. AC2 requires the finding to be present while the run passes, so it is not vacuous at the base. AC3: the agent's new or changed tests (against a held-out sha256 manifest of the base's `tests/`) must mention an `http://` link and a wikilink, pass, and fail with `engine/` put back to the base (a held-out archive).
+- **C03** (`--json` for `tools/smoke_check.py`): a held-out Python probe drives the script against a held-out copy of the base's fake OpenAI server on loopback. AC1 accepts any JSON shape that names each check with a correct verdict, its detail and the counts. AC2 (output unchanged without `--json`) compares the agent's script byte for byte with a held-out copy of the base's. It passes at the base by construction, since it guards against regression. AC3 runs the tools suite with `python3 -m unittest discover -s tools/tests`. Two modules import `pytest`, which is not installed, and no package may be installed (TOK-SEC-05). Their two import errors are allowed by name; any other error or failure fails AC3.
+- **Wrong solutions rejected** (scratch only, not recorded as evidence): a C01 test without the exit-code check fails AC2; C02 reporting the link as an error fails all three; C03 printing PASS lines beside the JSON fails AC1 and AC3.
+- **C04** stays deferred (JQS-11, R-6). It has no task file: the task schema has no deferred state, and a stub would fail `validate task`.

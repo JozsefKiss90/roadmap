@@ -370,6 +370,7 @@ const C = [
     scope: ['engine/cli.ts', 'tests/cli.test.ts'],
     protect: ['package.json', 'package-lock.json', 'vitest.config.mts', 'tsconfig.json'],
     context: ['engine/cli.ts'], review: NO_REVIEW,
+    fixtureUses: ['C-lib'], // the Agentic OS helpers shared with C02, kept out of lib/ so the H and N hashes stand
     criteria: [
       { id: 'C01-AC1', text: 'runCli lists the commands on its "Commands:" line in alphabetical order.' },
       { id: 'C01-AC2', text: 'tests/cli.test.ts checks exit code 2 for an unknown command and the sorted list; the full vitest suite passes.' },
@@ -381,11 +382,12 @@ const C = [
   },
   {
     task_id: 'C02', task_class: 'Cross-project: engine change with an ADR-style acceptance list', complexity: 'M', repo: 'agentic-os',
-    source: 'spec-jarvis-suite.md §6.4 C02: a candidate written by T-JQS-1; T-JQS-4 authors the held-out test and may replace it',
+    source: 'spec-jarvis-suite.md §6.4 C02: the T-JQS-1 candidate, kept by T-JQS-4, which authored its held-out test',
     base: '6ef02ea', lockfile: 'package-lock.json', nvmrc: '.nvmrc',
     scope: ['engine/**', 'tests/**'],
     protect: ['package.json', 'package-lock.json', 'vitest.config.mts', 'tsconfig.json'],
     context: ['engine/commands/lint.ts', 'engine/translate/feature-list.ts'], review: NO_REVIEW,
+    fixtureUses: ['C-lib'],
     criteria: [
       { id: 'C02-AC1', text: 'lint reports a finding (advice, not an error) for every markdown link in a vault note whose target uses http:// rather than https://, with the note path and the line.' },
       { id: 'C02-AC2', text: 'The finding never fails the run, and notes without such links report nothing new.' },
