@@ -1,0 +1,2804 @@
+{
+  "schema_version": 2,
+  "experiment_id": "dry-run",
+  "cohort": "local",
+  "control": "dry-none",
+  "treatment": "E0",
+  "mechanisms": [],
+  "decided_at": "2026-12-13T15:55:52.574Z",
+  "runs": [
+    {
+      "run_id": "dry-run-H01-E0-r1",
+      "arm": "E0",
+      "task_id": "H01",
+      "status": "timeout",
+      "run_record_sha256": "3ad4c781804e04672a12b6372f7509642aed6f74a04e41229de150325bc82eaa"
+    },
+    {
+      "run_id": "dry-run-H08-E0-r1",
+      "arm": "E0",
+      "task_id": "H08",
+      "status": "timeout",
+      "run_record_sha256": "07a2d860fb38dd4ffe740ec435cfac409cca36caf293a191055ff2363e97e86f"
+    },
+    {
+      "run_id": "dry-run-N02-E0-r1",
+      "arm": "E0",
+      "task_id": "N02",
+      "status": "timeout",
+      "run_record_sha256": "7db878a21d4e61fc61647278a45570a5afca7da1125fe402a23f137973edc1ee"
+    },
+    {
+      "run_id": "dry-run-N07-E0-r1",
+      "arm": "E0",
+      "task_id": "N07",
+      "status": "rejected",
+      "run_record_sha256": "39f3ce319b0acb2661e8ba1efc9e002535723ce3662abdac79dbddf79cf099be"
+    }
+  ],
+  "statistics": [
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M01",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M02",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M03",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M04",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M05",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M06",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M07",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M08",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M09",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M10",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M11",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M12",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M13",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M14",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M15",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M16",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M17",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M18",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M19",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M20",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M21",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M22",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M23",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M24",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M25",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M26",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H01",
+      "metric": "M27",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M01",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M02",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M03",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M04",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M05",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M06",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M07",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M08",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M09",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M10",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M11",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M12",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M13",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M14",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M15",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M16",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M17",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M18",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M19",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M20",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M21",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M22",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M23",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M24",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M25",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M26",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "H08",
+      "metric": "M27",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M01",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M02",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M03",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M04",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M05",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M06",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M07",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M08",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M09",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M10",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M11",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M12",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M13",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M14",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M15",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M16",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M17",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M18",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M19",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M20",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M21",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M22",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M23",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M24",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M25",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M26",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N02",
+      "metric": "M27",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M01",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M02",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M03",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M04",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M05",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M06",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M07",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M08",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M09",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M10",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M11",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M12",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M13",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M14",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M15",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M16",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M17",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M18",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M19",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M20",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M21",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M22",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M23",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M24",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M25",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M26",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "dry-none",
+      "task_id": "N07",
+      "metric": "M27",
+      "values": [],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 0
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M01",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M02",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M03",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M04",
+      "values": [
+        4054.579
+      ],
+      "median": 4054.579,
+      "iqr": 0,
+      "min": 4054.579,
+      "max": 4054.579,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M05",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M06",
+      "values": [
+        99027
+      ],
+      "median": 99027,
+      "iqr": 0,
+      "min": 99027,
+      "max": 99027,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M07",
+      "values": [
+        75778
+      ],
+      "median": 75778,
+      "iqr": 0,
+      "min": 75778,
+      "max": 75778,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M08",
+      "values": [
+        138721
+      ],
+      "median": 138721,
+      "iqr": 0,
+      "min": 138721,
+      "max": 138721,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M09",
+      "values": [
+        1861640
+      ],
+      "median": 1861640,
+      "iqr": 0,
+      "min": 1861640,
+      "max": 1861640,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M10",
+      "values": [
+        2000361
+      ],
+      "median": 2000361,
+      "iqr": 0,
+      "min": 2000361,
+      "max": 2000361,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M11",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M12",
+      "values": [
+        123931
+      ],
+      "median": 123931,
+      "iqr": 0,
+      "min": 123931,
+      "max": 123931,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M13",
+      "values": [
+        60043
+      ],
+      "median": 60043,
+      "iqr": 0,
+      "min": 60043,
+      "max": 60043,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M14",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M15",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M16",
+      "values": [
+        38
+      ],
+      "median": 38,
+      "iqr": 0,
+      "min": 38,
+      "max": 38,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M17",
+      "values": [
+        47
+      ],
+      "median": 47,
+      "iqr": 0,
+      "min": 47,
+      "max": 47,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M18",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M19",
+      "values": [
+        105152
+      ],
+      "median": 105152,
+      "iqr": 0,
+      "min": 105152,
+      "max": 105152,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M20",
+      "values": [
+        26760654848
+      ],
+      "median": 26760654848,
+      "iqr": 0,
+      "min": 26760654848,
+      "max": 26760654848,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M21",
+      "values": [
+        26.65
+      ],
+      "median": 26.65,
+      "iqr": 0,
+      "min": 26.65,
+      "max": 26.65,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M21",
+      "values": [
+        26.65
+      ],
+      "median": 26.65,
+      "iqr": 0,
+      "min": 26.65,
+      "max": 26.65,
+      "failures": 1,
+      "depth_bucket": ">96K"
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M22",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M23",
+      "values": [
+        1
+      ],
+      "median": 1,
+      "iqr": 0,
+      "min": 1,
+      "max": 1,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M24",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M25",
+      "values": [
+        1211053.698
+      ],
+      "median": 1211053.698,
+      "iqr": 0,
+      "min": 1211053.698,
+      "max": 1211053.698,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M26",
+      "values": [
+        3705
+      ],
+      "median": 3705,
+      "iqr": 0,
+      "min": 3705,
+      "max": 3705,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H01",
+      "metric": "M27",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M01",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M02",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M03",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M04",
+      "values": [
+        4056.808
+      ],
+      "median": 4056.808,
+      "iqr": 0,
+      "min": 4056.808,
+      "max": 4056.808,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M05",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M06",
+      "values": [
+        94924
+      ],
+      "median": 94924,
+      "iqr": 0,
+      "min": 94924,
+      "max": 94924,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M07",
+      "values": [
+        49651
+      ],
+      "median": 49651,
+      "iqr": 0,
+      "min": 49651,
+      "max": 49651,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M08",
+      "values": [
+        221268
+      ],
+      "median": 221268,
+      "iqr": 0,
+      "min": 221268,
+      "max": 221268,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M09",
+      "values": [
+        3443457
+      ],
+      "median": 3443457,
+      "iqr": 0,
+      "min": 3443457,
+      "max": 3443457,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M10",
+      "values": [
+        3664725
+      ],
+      "median": 3664725,
+      "iqr": 0,
+      "min": 3664725,
+      "max": 3664725,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M11",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M12",
+      "values": [
+        222884
+      ],
+      "median": 222884,
+      "iqr": 0,
+      "min": 222884,
+      "max": 222884,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M13",
+      "values": [
+        123958
+      ],
+      "median": 123958,
+      "iqr": 0,
+      "min": 123958,
+      "max": 123958,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M14",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M15",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M16",
+      "values": [
+        67
+      ],
+      "median": 67,
+      "iqr": 0,
+      "min": 67,
+      "max": 67,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M17",
+      "values": [
+        92
+      ],
+      "median": 92,
+      "iqr": 0,
+      "min": 92,
+      "max": 92,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M18",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M19",
+      "values": [
+        108550
+      ],
+      "median": 108550,
+      "iqr": 0,
+      "min": 108550,
+      "max": 108550,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M20",
+      "values": [
+        38081191936
+      ],
+      "median": 38081191936,
+      "iqr": 0,
+      "min": 38081191936,
+      "max": 38081191936,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M21",
+      "values": [
+        27.2
+      ],
+      "median": 27.2,
+      "iqr": 0,
+      "min": 27.2,
+      "max": 27.2,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M21",
+      "values": [
+        27.2
+      ],
+      "median": 27.2,
+      "iqr": 0,
+      "min": 27.2,
+      "max": 27.2,
+      "failures": 1,
+      "depth_bucket": ">96K"
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M22",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M23",
+      "values": [
+        1
+      ],
+      "median": 1,
+      "iqr": 0,
+      "min": 1,
+      "max": 1,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M24",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M25",
+      "values": [
+        1209558.472
+      ],
+      "median": 1209558.472,
+      "iqr": 0,
+      "min": 1209558.472,
+      "max": 1209558.472,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M26",
+      "values": [
+        3691
+      ],
+      "median": 3691,
+      "iqr": 0,
+      "min": 3691,
+      "max": 3691,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "H08",
+      "metric": "M27",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M01",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M02",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M03",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M04",
+      "values": [
+        1807.923
+      ],
+      "median": 1807.923,
+      "iqr": 0,
+      "min": 1807.923,
+      "max": 1807.923,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M05",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M06",
+      "values": [
+        40290
+      ],
+      "median": 40290,
+      "iqr": 0,
+      "min": 40290,
+      "max": 40290,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M07",
+      "values": [
+        23692
+      ],
+      "median": 23692,
+      "iqr": 0,
+      "min": 23692,
+      "max": 23692,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M08",
+      "values": [
+        166368
+      ],
+      "median": 166368,
+      "iqr": 0,
+      "min": 166368,
+      "max": 166368,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M09",
+      "values": [
+        1832834
+      ],
+      "median": 1832834,
+      "iqr": 0,
+      "min": 1832834,
+      "max": 1832834,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M10",
+      "values": [
+        1999202
+      ],
+      "median": 1999202,
+      "iqr": 0,
+      "min": 1999202,
+      "max": 1999202,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M11",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M12",
+      "values": [
+        156253
+      ],
+      "median": 156253,
+      "iqr": 0,
+      "min": 156253,
+      "max": 156253,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M13",
+      "values": [
+        57994
+      ],
+      "median": 57994,
+      "iqr": 0,
+      "min": 57994,
+      "max": 57994,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M14",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M15",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M16",
+      "values": [
+        36
+      ],
+      "median": 36,
+      "iqr": 0,
+      "min": 36,
+      "max": 36,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M17",
+      "values": [
+        54
+      ],
+      "median": 54,
+      "iqr": 0,
+      "min": 54,
+      "max": 54,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M18",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M19",
+      "values": [
+        105101
+      ],
+      "median": 105101,
+      "iqr": 0,
+      "min": 105101,
+      "max": 105101,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M20",
+      "values": [
+        46088376320
+      ],
+      "median": 46088376320,
+      "iqr": 0,
+      "min": 46088376320,
+      "max": 46088376320,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M21",
+      "values": [
+        26.55
+      ],
+      "median": 26.55,
+      "iqr": 0,
+      "min": 26.55,
+      "max": 26.55,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M21",
+      "values": [
+        26.55
+      ],
+      "median": 26.55,
+      "iqr": 0,
+      "min": 26.55,
+      "max": 26.55,
+      "failures": 1,
+      "depth_bucket": ">96K"
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M22",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M23",
+      "values": [
+        1
+      ],
+      "median": 1,
+      "iqr": 0,
+      "min": 1,
+      "max": 1,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M24",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M25",
+      "values": [
+        536968.134
+      ],
+      "median": 536968.134,
+      "iqr": 0,
+      "min": 536968.134,
+      "max": 536968.134,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M26",
+      "values": [
+        3634
+      ],
+      "median": 3634,
+      "iqr": 0,
+      "min": 3634,
+      "max": 3634,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N02",
+      "metric": "M27",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M01",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M02",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M03",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M04",
+      "values": [
+        586.579
+      ],
+      "median": 586.579,
+      "iqr": 0,
+      "min": 586.579,
+      "max": 586.579,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M05",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M06",
+      "values": [
+        13855
+      ],
+      "median": 13855,
+      "iqr": 0,
+      "min": 13855,
+      "max": 13855,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M07",
+      "values": [
+        8477
+      ],
+      "median": 8477,
+      "iqr": 0,
+      "min": 8477,
+      "max": 8477,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M08",
+      "values": [
+        23876
+      ],
+      "median": 23876,
+      "iqr": 0,
+      "min": 23876,
+      "max": 23876,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M09",
+      "values": [
+        741882
+      ],
+      "median": 741882,
+      "iqr": 0,
+      "min": 741882,
+      "max": 741882,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M10",
+      "values": [
+        765758
+      ],
+      "median": 765758,
+      "iqr": 0,
+      "min": 765758,
+      "max": 765758,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M11",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M12",
+      "values": [
+        19566
+      ],
+      "median": 19566,
+      "iqr": 0,
+      "min": 19566,
+      "max": 19566,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M13",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M14",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M15",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M16",
+      "values": [
+        30
+      ],
+      "median": 30,
+      "iqr": 0,
+      "min": 30,
+      "max": 30,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M17",
+      "values": [
+        35
+      ],
+      "median": 35,
+      "iqr": 0,
+      "min": 35,
+      "max": 35,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M18",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M19",
+      "values": [
+        36731
+      ],
+      "median": 36731,
+      "iqr": 0,
+      "min": 36731,
+      "max": 36731,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M20",
+      "values": [
+        45772103680
+      ],
+      "median": 45772103680,
+      "iqr": 0,
+      "min": 45772103680,
+      "max": 45772103680,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M21",
+      "values": [
+        29.15
+      ],
+      "median": 29.15,
+      "iqr": 0,
+      "min": 29.15,
+      "max": 29.15,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M21",
+      "values": [
+        29.15
+      ],
+      "median": 29.15,
+      "iqr": 0,
+      "min": 29.15,
+      "max": 29.15,
+      "failures": 1,
+      "depth_bucket": "16-48K"
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M22",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M23",
+      "values": [
+        1
+      ],
+      "median": 1,
+      "iqr": 0,
+      "min": 1,
+      "max": 1,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M24",
+      "values": [
+        0
+      ],
+      "median": 0,
+      "iqr": 0,
+      "min": 0,
+      "max": 0,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M25",
+      "values": [
+        151145.916
+      ],
+      "median": 151145.916,
+      "iqr": 0,
+      "min": 151145.916,
+      "max": 151145.916,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M26",
+      "values": [
+        3620
+      ],
+      "median": 3620,
+      "iqr": 0,
+      "min": 3620,
+      "max": 3620,
+      "failures": 1
+    },
+    {
+      "arm": "E0",
+      "task_id": "N07",
+      "metric": "M27",
+      "values": [
+        null
+      ],
+      "median": null,
+      "iqr": null,
+      "min": null,
+      "max": null,
+      "failures": 1
+    }
+  ],
+  "gates": [
+    {
+      "gate": "G-H1",
+      "verdict": "FAIL",
+      "evidence": "accepted/attempted, control vs treatment: H01 0/0 vs 0/1; H08 0/0 vs 0/1; N02 0/0 vs 0/1; N07 0/0 vs 0/1; lower on H01, H08, N02, N07"
+    },
+    {
+      "gate": "G-H2",
+      "verdict": "PASS",
+      "evidence": "all 4 treatment run(s) pass"
+    },
+    {
+      "gate": "G-H3",
+      "verdict": "UNAVAILABLE",
+      "evidence": "4 of 4 treatment run(s) have no verdict: dry-run-H01-E0-r1 (no asset-contract check configured); dry-run-H08-E0-r1 (no asset-contract check configured); dry-run-N02-E0-r1 (no asset-contract check configured)"
+    },
+    {
+      "gate": "G-H4",
+      "verdict": "UNAVAILABLE",
+      "evidence": "4 of 4 treatment run(s) have no verdict: dry-run-H01-E0-r1 (no geometry check configured); dry-run-H08-E0-r1 (no geometry check configured); dry-run-N02-E0-r1 (no geometry check configured)"
+    },
+    {
+      "gate": "G-H5",
+      "verdict": "UNAVAILABLE",
+      "evidence": "4 of 4 treatment run(s) have no verdict: dry-run-H01-E0-r1 (no prototype check configured); dry-run-H08-E0-r1 (no prototype check configured); dry-run-N02-E0-r1 (no prototype check configured)"
+    },
+    {
+      "gate": "G-H7",
+      "verdict": "PASS",
+      "evidence": "all 4 treatment run(s) pass"
+    },
+    {
+      "gate": "G-H6",
+      "verdict": "PASS",
+      "evidence": "peak RAM in use 46088376320 bytes, ceiling 105141547008 (free RAM floor kept)"
+    },
+    {
+      "gate": "G-H8",
+      "verdict": "PASS",
+      "evidence": "every run record is pinned and hashed; outcome agreement (M23): dry-none/H01 —; E0/H01 1; dry-none/H08 —; E0/H08 1; dry-none/N02 —; E0/N02 1; dry-none/N07 —; E0/N07 1"
+    },
+    {
+      "gate": "G-H9",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: not attested (give --attest G-H9=<evidence>)"
+    },
+    {
+      "gate": "G-H10",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: not attested (give --attest G-H10=<evidence>)"
+    },
+    {
+      "gate": "G-H11",
+      "verdict": "UNAVAILABLE",
+      "evidence": "1 treatment run(s) await the owner's visual review"
+    },
+    {
+      "gate": "G-P1",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: FAIL: wall-clock seconds per accepted artifact (M04, failure-aware): median effect 0.0% (threshold 15.0%), 90% interval [0.0%, 0.0%]: below the 15.0% threshold; the interval does not exclude zero (MET-STA-03). Per task, control → treatment: H01 Infinity → Infinity; H08 Infinity → Infinity; N02 Infinity → Infinity; N07 Infinity → Infinity"
+    },
+    {
+      "gate": "G-P2",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: FAIL: generated tokens per accepted artifact (M06): median effect 0.0% (threshold 20.0%), 90% interval [0.0%, 0.0%]: below the 20.0% threshold; the interval does not exclude zero (MET-STA-03); median wall-clock (M04) not measured in every run. Per task, control → treatment: H01 Infinity → Infinity; H08 Infinity → Infinity; N02 Infinity → Infinity; N07 Infinity → Infinity"
+    },
+    {
+      "gate": "G-P3",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: FAIL: uncached input tokens per accepted artifact (M08): median effect 0.0% (threshold 15.0%), 90% interval [0.0%, 0.0%]: below the 15.0% threshold; the interval does not exclude zero (MET-STA-03); no benefit shown to context occupancy (M19 —) or cache hits (M09 —). Per task, control → treatment: H01 Infinity → Infinity; H08 Infinity → Infinity; N02 Infinity → Infinity; N07 Infinity → Infinity"
+    },
+    {
+      "gate": "G-P4",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: accepted artifacts per execution hour (M04): not measured in every run"
+    },
+    {
+      "gate": "G-P5",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: operator minutes per accepted artifact (M22): not measured in every run"
+    },
+    {
+      "gate": "G-P6",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: first-pass correctness share (M15): not measured in every run"
+    },
+    {
+      "gate": "G-C1",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: no depth bucket with decode rates (M21) in both arms"
+    },
+    {
+      "gate": "G-C2",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: system-wide accepted artifacts per execution hour (M04): not measured in every run"
+    },
+    {
+      "gate": "G-C3",
+      "verdict": "n/a",
+      "evidence": "not applicable to this experiment; computed: UNAVAILABLE: primary step latency is not a run-record metric; the batch profile must report it"
+    }
+  ],
+  "outcome": {
+    "decision": "PENDING",
+    "reason": "only 0 run(s) in some arm and task; screening needs 3 (MET-STA-01)"
+  },
+  "thresholds_sha256": "11f6ee4f0588f23e9bfde73627b5816468caa72ad63006712efb2072567d7794"
+}

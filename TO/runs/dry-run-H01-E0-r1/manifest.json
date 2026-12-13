@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest dry-run-H01-E0-r1",
+  "files": [
+    {
+      "path": "raw/agent.log",
+      "size": 809661,
+      "sha256": "efbc98f0d8d068a67cb12a41527d54ac589a86d5110ced51970a7fcea95a39fc"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 225,
+      "sha256": "5174aa697277ea622758c107748d05dd14aee3c4e7191593d1deb316ae9ef404"
+    },
+    {
+      "path": "raw/background-processes.txt",
+      "size": 65471,
+      "sha256": "049904648708c2fe8560c1d02bd1656ee4dbfeef9763c313264d48d9fca64984"
+    },
+    {
+      "path": "raw/base-manifest.json",
+      "size": 866416,
+      "sha256": "8428314073aa90eb1f341679745c1b33c88eee8f3ccda4858ab8e6ce22d12407"
+    },
+    {
+      "path": "raw/capture.json",
+      "size": 15008,
+      "sha256": "5b81acebf0903231691521d1e1761ccf70b6b6c7d019b918b7649801be3da110"
+    },
+    {
+      "path": "raw/eval/acceptance-1.log",
+      "size": 7896,
+      "sha256": "14c8aa0aa3f1170b91c960225d79e726dbf33a0f156cf4aa69b356d426a4678c"
+    },
+    {
+      "path": "raw/eval.json",
+      "size": 1777,
+      "sha256": "bf04862a0160360fe56706a1158ccb027763f780357f2b1af993f728a0a3fb81"
+    },
+    {
+      "path": "raw/gpu-lock.log",
+      "size": 184,
+      "sha256": "875ddabab4e9c391f7d6022e9d8c097deafa09727812fd2a0e7828a10bf824e3"
+    },
+    {
+      "path": "raw/health.log",
+      "size": 161,
+      "sha256": "849bd3cb839de0eac7b74f16fb4ab3f99d76337998cbe1b56e9ff93119bc7ec9"
+    },
+    {
+      "path": "raw/opencode.db",
+      "size": 1134592,
+      "sha256": "b267bdefecab95b3d2d8e455b9f739e3242882da2a434050f5dad2204b9f86f4"
+    },
+    {
+      "path": "raw/prompt.txt",
+      "size": 475,
+      "sha256": "39edcd2de8fec05a4421488d64b5c3608b9314459cf2674063769479f4051c75"
+    },
+    {
+      "path": "raw/runner.json",
+      "size": 9060,
+      "sha256": "49e86351e67fed4fd8468b11ed718f1ab2bf29fcd33b2b97740a5170afe9e34c"
+    },
+    {
+      "path": "raw/samples.jsonl",
+      "size": 2009601,
+      "sha256": "36c798f605c326c9fd160e6c9eaa7acafc56fd90e0d5384365e3bb3169b48263"
+    }
+  ]
+}

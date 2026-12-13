@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "dry-none",
+  "description": "Placeholder control of the dry run (ticket 19): never run. It exists only because analyse compares two named arms.",
+  "mechanisms": [],
+  "command": [
+    "false"
+  ],
+  "sampling": {
+    "values": {}
+  }
+}

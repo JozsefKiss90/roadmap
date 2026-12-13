@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest dry-run-canary-2026-12-13",
+  "files": [
+    {
+      "path": "raw/H01-canary.txt",
+      "size": 329,
+      "sha256": "eae7b450d49b22324df6eafd9332a75742857cc34cef4c0b564bd828b5c0d5c6"
+    },
+    {
+      "path": "raw/H08-canary.txt",
+      "size": 328,
+      "sha256": "e0f5a25a4f736a25ebf4d551b4506b80631d32ba13f9ffea7869601a0784fa33"
+    },
+    {
+      "path": "raw/N02-canary.txt",
+      "size": 328,
+      "sha256": "f94440b1ab7a4359bd35c433d416322f3fa55f56e4c622febeb8037d85243f9d"
+    },
+    {
+      "path": "raw/N07-canary.txt",
+      "size": 328,
+      "sha256": "324462c066d39e8ceb399dfeeaaa79158bddd6a93cdca38f0d1d334cb518e6c6"
+    },
+    {
+      "path": "raw/runner-canary.txt",
+      "size": 139,
+      "sha256": "de0298ba0cc203c7255ef61100214912a215a40f0bcbc515427997bb712b8eb0"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest dry-run-H08-E0-r1",
+  "files": [
+    {
+      "path": "raw/agent.log",
+      "size": 1425207,
+      "sha256": "fd97a95ac5dfa974b9a7b1c434f67f3f9c8108e815d4242c7809d7468d5efd8b"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 315,
+      "sha256": "5d17d17140c99ef8256503ec18cf13deab6d9eaa2f56a37807219dce3297f6da"
+    },
+    {
+      "path": "raw/background-processes.txt",
+      "size": 62973,
+      "sha256": "ab997b90f8f8660a8d471e485ec207ff5d0397f692c0842255d17e553c756b69"
+    },
+    {
+      "path": "raw/base-manifest.json",
+      "size": 939729,
+      "sha256": "4d31fc6aae3ddfd859c503b8d1fe6e7d206ed8725fe35e8f69ca75b55b63e2a3"
+    },
+    {
+      "path": "raw/capture.json",
+      "size": 25034,
+      "sha256": "bc0645a78bd7e5911e7e132828a7487aafa9e5cb6f1f2b2c2b4da859e7e2bbd9"
+    },
+    {
+      "path": "raw/eval/acceptance-1.log",
+      "size": 197691,
+      "sha256": "4094038993701248c9a307d3c5ee50b2a505f25954eeca58101c614f64fe4d9f"
+    },
+    {
+      "path": "raw/eval.json",
+      "size": 1773,
+      "sha256": "7ff48ee3d0ab43ee156bd62f8a4adbd58a79147d32acf8550a616bb671a3a723"
+    },
+    {
+      "path": "raw/gpu-lock.log",
+      "size": 184,
+      "sha256": "c4a12d94eb4137611ca10cd8c716b6bd2bd040c4a5cc3a096c96b3c4555e25e9"
+    },
+    {
+      "path": "raw/health.log",
+      "size": 161,
+      "sha256": "849bd3cb839de0eac7b74f16fb4ab3f99d76337998cbe1b56e9ff93119bc7ec9"
+    },
+    {
+      "path": "raw/opencode.db",
+      "size": 1396736,
+      "sha256": "4dd51578011ad77f3f81c797cbdea4d089e5a67da91d47b26798e6de88aca5bb"
+    },
+    {
+      "path": "raw/prompt.txt",
+      "size": 410,
+      "sha256": "5ac943444923f54543cf6339f19a56fed39b6e30a826bec50bc56b26aca91fe8"
+    },
+    {
+      "path": "raw/runner.json",
+      "size": 6229,
+      "sha256": "1aceaa9e4841cc0cba1c1d614bbf6d95c9a8c4263f1cd77343ace98e4c91c630"
+    },
+    {
+      "path": "raw/samples.jsonl",
+      "size": 2005827,
+      "sha256": "83108382a2ca9ede4c176cdd6a26f6eba90da56e47c2fef0aa50774adecb704c"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "dry-run",
+  "hypothesis": "NOT A DECISION. Screening-suite dry run (T-TOK-DRY, ticket 19): the instrument works end to end before E0. One E0 run of each JQS-S task (H01, H08, N02, N07), not the 3 repetitions the schema's minimum forces this field to declare. E0 is put in the treatment position so the evaluator-fed gates aggregate real runs; the control `dry-none` is an empty placeholder with no runs, so every comparative gate is expected to fail or be unavailable.",
+  "control_manifest": "manifests/dry-none.json",
+  "treatment_manifest": "../profiles/E0/arm.json",
+  "task_set": [
+    "H01",
+    "H08",
+    "N02",
+    "N07"
+  ],
+  "repetitions": 3,
+  "cache_mode": "session_switch",
+  "primary_metrics": [
+    "M01",
+    "M06",
+    "M10",
+    "M04"
+  ],
+  "applicable_gates": [
+    "G-H1",
+    "G-H2",
+    "G-H3",
+    "G-H4",
+    "G-H5",
+    "G-H6",
+    "G-H7",
+    "G-H8",
+    "G-H11"
+  ],
+  "cohort": "local",
+  "requirement_ids": [
+    "MET-ACC-01",
+    "MET-ACC-02",
+    "MET-ACC-03",
+    "JQS-ACC-01",
+    "JQS-ACC-03"
+  ]
+}

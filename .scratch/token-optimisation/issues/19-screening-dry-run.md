@@ -2,14 +2,15 @@
 
 Ticket: T-TOK-DRY
 Type: qualification
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 10, 18, 14, 15, 16, 17, 08, 11, 12, 09
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-methodology.md MET-ACC-01…03; spec-jarvis-suite.md JQS-ACC-01, 03
 Requirements: MET-ACC-01, MET-ACC-02, JQS-ACC-01, JQS-ACC-03
 Experiments: PF (dry run)
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of ticket 19, 2026-12-13), with the GPU window and AI ticket 11 (token-ledger `--json`, AI `b016f60`) the same day
+Result: dry run done, NOT A DECISION: `TO/experiments/dry-run/GATE.md`. PF `pf-dry-2026-12-13-2` PASS in the same boot; the runner canary and the H01, H08, N02 and N07 canaries PASS; 4 complete, valid `run.json` (MET-ACC-01). Reconciliation works and is within 2 % on N07 (0 %). It is FLAGGED on H01, H08 and N02 (generated 11–16 %): one compaction-related request per compacting run is missing from the OpenCode DB. E0 forecast: about 152 h at 5 repetitions, over K-4's one day. Awaiting the owner's review.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -36,7 +37,7 @@ Prove the whole instrument works before E0: one E0-profile run of each JQS-S tas
 - 11 T-MET-5 Analysis: results.json, statistics and GATE.md generator (`11-analysis-and-gate-generator.md`)
 - 12 T-MET-6 Verify the C-17 measurement unknowns (qualification) (`12-verify-c17-unknowns.md`)
 - 09 T-TOK-EVD Evidence manifests, retention, archive, recovery and trace-check (`09-evidence-archive-and-trace-check.md`)
-- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
+- Blocking condition: implementation authorisation from the owner (given 2026-12-13).
 
 ## Allowed mutation scope
 

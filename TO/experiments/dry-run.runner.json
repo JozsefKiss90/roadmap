@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "description": "The dry run's runner config (T-TOK-DRY, ticket 19): TO/profiles/E0/runner.json with the hooks' paths made relative to this file (it ran as TO/experiments/dry-run/runner.json, moved here unchanged but for the relative paths, because the evidence allow-list admits only top-level experiment JSON) and `preflight` naming the dry run's own PF record (pf-dry-2026-12-13-2, same boot; the first attempt, pf-dry-2026-12-13, failed closed without the API key). Everything else, including the policy, strip globs and fixture markers, is E0's unchanged.",
+  "policy": "../../.scratch/token-optimisation/isolation/workstation-policy.json",
+  "repos": {
+    "roadmap": "../..",
+    "agentic-os": "../../../agentic-os",
+    "ai": "../../../../AI"
+  },
+  "runs_dir": "../../../../.local/state/token-optimisation/runs",
+  "gpu_lock": {
+    "acquire": [
+      "../profiles/E0/hooks/gpu-lock.sh",
+      "acquire",
+      "${RUN_ID}"
+    ],
+    "release": [
+      "../profiles/E0/hooks/gpu-lock.sh",
+      "release",
+      "${RUN_ID}"
+    ]
+  },
+  "health": {
+    "command": [
+      "../../../../AI/tools/llama-health.sh",
+      "../../../../AI/profiles/local-qwen38.env",
+      "60"
+    ]
+  },
+  "fixture_markers": [
+    "fixtures/lib/harness.mjs",
+    "AGENTKIT_FIXTURES/fixtures",
+    "fixtures/C-lib/aos.mjs"
+  ],
+  "forbidden_profile_terms": [
+    "claude-mem"
+  ],
+  "min_free_ram_bytes": 26843545600,
+  "gpu_device_index": 1,
+  "sampler": {
+    "interval_ms": 500,
+    "gpu_device": "/sys/bus/pci/devices/0000:03:00.0"
+  },
+  "strip": {
+    "globs": [
+      "**/issues/??-*.md",
+      "**/40-report*",
+      "**/40-report*/**",
+      "**/implement-*.md"
+    ]
+  },
+  "preflight": "../runs/pf-dry-2026-12-13-2/pf.json"
+}
