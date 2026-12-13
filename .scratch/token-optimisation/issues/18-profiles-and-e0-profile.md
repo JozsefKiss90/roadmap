@@ -2,14 +2,14 @@
 
 Ticket: T-OCO-1
 Type: implementation
-Status: ready-for-human
+Status: done
 Blocked by: 05, 10
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-opencode.md §6.1 (OCO-01, 03–06), §7
 Requirements: OCO-01, OCO-03…06, OCO-NFR-01, OCO-NFR-02
 Authorisation: authorised by the owner (`/implement` of tickets 17-18, 2026-12-13)
-Result: E0 built (`TO/profiles/E0/`, mechanism `TO/profiles/profile.mjs`). PF `pf-E0-2026-12-13` PASS. Fixed prefix M26 = 3,623 tokens, r1 = r2. OCO-06 and OCO-Q1 answered in `TO/profiles/E0/README.md`. Gate: `TO/experiments/E0-profile/GATE.md`.
+Result: E0 built (`TO/profiles/E0/`, mechanism `TO/profiles/profile.mjs`). PF `pf-E0-2026-12-13` PASS. Fixed prefix M26 = 3,623 tokens, r1 = r2. OCO-06 and OCO-Q1 answered in `TO/profiles/E0/README.md`. Gate: `TO/experiments/E0-profile/GATE.md`. The owner reviewed and accepted the ticket on 2026-12-13, after the review fixes (`5004ebc`).
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective

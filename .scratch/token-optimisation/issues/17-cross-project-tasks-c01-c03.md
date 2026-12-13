@@ -2,7 +2,7 @@
 
 Ticket: T-JQS-4
 Type: implementation
-Status: ready-for-human
+Status: done
 Blocked by: 13, 06
 Wave: W2 (complete)
 Owning repo: roadmap
@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.4, JQS-11
 Requirements: JQS-11, JQS-ACC-01
 Tasks: C01, C02, C03, C04 (deferred)
 Authorisation: authorised by the owner (`/implement` of tickets 17-18, 2026-12-13)
-Result: C01, C02 and C03 are valid. Each held-out evaluator fails at its base and passes 3 of 3 on its reference, and `agentkit eval validity` reports VALID for each. The target repositories are unchanged. C04 stays deferred. Waiting for the owner to accept the three references (`fixtures/solutions/C01.patch`, `C02.patch`, `C03.patch`), which the acceptance test asks for. Evidence: `TO/runs/jqs-validity-2026-12-13/`.
+Result: C01, C02 and C03 are valid. Each held-out evaluator fails at its base and passes 3 of 3 on its reference, and `agentkit eval validity` reports VALID for each. The target repositories are unchanged. C04 stays deferred. The owner reviewed and accepted the three references (`fixtures/solutions/C01.patch`, `C02.patch`, `C03.patch`) and the ticket on 2026-12-13, after the review fixes (fixtures `46834c7`). Evidence: `TO/runs/jqs-validity-2026-12-13/`.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
