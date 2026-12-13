@@ -310,7 +310,7 @@ JQS-08 requires `npm ci` in preparation, outside the measured window. The dry ru
 | Gap in the dry run | Ticket | After the corrective increment |
 |---|---|---|
 | A ledger request is not matched to its OpenCode message, and a summary that is never applied has no message | 50 | Request classes with an observed or inferred basis. The four records, rebuilt, reconcile within the 2 % tolerance |
-| A request cancelled in flight has no ledger row | 50 | Stays explicitly incomplete: accounting is marked not complete in the three timeouts |
+| A request cancelled in flight has no ledger row | 50 | Stays explicitly incomplete. Accounting is marked not complete in all four records: no dry run has a request log, so the count of started requests is a lower bound, and each of the three timeouts has a cancelled request |
 | Sampling is read from the last request only | 50 | The runner's request log records each request's declared sampling. The dry runs have no such log, so theirs stays inferred |
 | `run.json` lacks the inference commit's `dirty` flag | 51 | In the record. The dry runs: dirty |
 | No time decomposition | 51 | M28, with the same rows as §1 |
