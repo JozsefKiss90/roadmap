@@ -859,3 +859,48 @@ test('a definition whose supervision the runner would not provide is refused, an
   assert.equal(invalid.status, 2, invalid.stdout + invalid.stderr);
   assert.match(invalid.stderr, /a version 2 definition declares machine_time_budget/);
 });
+
+test('an experiment with an applicable hard gate that has no check is refused before its first run (MET-PRO-16)', { skip }, async (t) => {
+  const gates = { 'G-H3': { applicable: false, justification: 'The task changes no asset: the asset contract has no subject.' }, 'G-H4': { applicable: true }, 'G-H5': { applicable: true } };
+  const tasks = { a: { prompt: 'wait', timeout: 1, schema_version: 3, gates }, b: { prompt: 'wait', timeout: 1 } };
+  const definition = { applicable_gates: ['G-H1', 'G-H3', 'G-H4', 'G-H5'] };
+  const noRuns = (s: { root: string }) => assert.equal(existsSync(join(s.root, 'runs', '_experiment-E-base')), false, 'nothing was started');
+
+  // No gate checks named: every applicable gate of G-H3 to G-H5 would end each run unavailable. A task without a gates object declares nothing, so all three apply.
+  const none = await experimentSetup(t, tasks, definition);
+  const refused = await none.go();
+  assert.equal(refused.status, 3, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /MET-PRO-16.*no check for a: G-H4, G-H5; b: G-H3, G-H4, G-H5/);
+  noRuns(none);
+
+  // A checks file that names one of them, and a definition that exempts task b from the asset contract.
+  const exempt = { b: { 'G-H3': { applicable: false, justification: 'Task b changes no asset either, fixed before the first run.' } } };
+  const config = { schema_version: 6, gate_checks: 'gate-checks.json', post_run: [{ name: 'evaluate', command: [process.execPath, '-e', "require('fs').writeFileSync('seen.txt', process.argv[1])", '${GATE_CHECKS}'] }] };
+  const partial = await experimentSetup(t, tasks, { ...definition, gate_applicability: exempt }, { config });
+  writeFileSync(join(partial.root, 'gate-checks.json'), JSON.stringify({ schema_version: 1, checks: { geometry: 'true' } }));
+  const stillRefused = await partial.go();
+  assert.equal(stillRefused.status, 3, stillRefused.stdout + stillRefused.stderr);
+  assert.match(stillRefused.stderr, /no check for a: G-H5; b: G-H5 \(/);
+  noRuns(partial);
+
+  // With every applicable gate checked the experiment starts, and its post-run steps are given the same file.
+  writeFileSync(join(partial.root, 'gate-checks.json'), JSON.stringify({ schema_version: 1, checks: { geometry: 'true', prototype: 'true' } }));
+  const started = await partial.go();
+  assert.notEqual(started.status, 3, started.stdout + started.stderr);
+  assert.equal(partial.executed(started.stdout)[0], 'E-base-a-control-r1');
+  assert.equal(readFileSync(join(partial.root, 'seen.txt'), 'utf8'), join(partial.root, 'gate-checks.json'));
+
+  // A post-run step that asks for the file needs the config to name it.
+  const unnamed = await experimentSetup(t, tasks, { applicable_gates: ['G-H1'] }, { config: { post_run: config.post_run } });
+  const noFile = await unnamed.go();
+  assert.equal(noFile.status, 2, noFile.stdout + noFile.stderr);
+  assert.match(noFile.stderr, /post-run step evaluate uses \$\{GATE_CHECKS\} but the runner config names no gate_checks file/);
+
+  // The definition cannot exempt a gate the task's own definition declares applicable.
+  const contradiction = await experimentSetup(t, tasks, { ...definition, gate_applicability: { a: { 'G-H5': { applicable: false, justification: 'Contradicts the task definition, which says it applies.' } } } }, { config });
+  writeFileSync(join(contradiction.root, 'gate-checks.json'), JSON.stringify({ schema_version: 1, checks: { 'asset-contract': 'true', geometry: 'true' } }));
+  const invalid = await contradiction.go();
+  assert.equal(invalid.status, 2, invalid.stdout + invalid.stderr);
+  assert.match(invalid.stderr, /gate_applicability exempts a from G-H5, which the task's own definition declares applicable/);
+  noRuns(contradiction);
+});

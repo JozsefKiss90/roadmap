@@ -94,6 +94,8 @@ export interface CommandResult {
   timed_out: boolean;
   /** The command's output, relative to raw/. */
   log: string;
+  /** Wall-clock seconds the command took, as the evaluator timed it. */
+  duration_s?: number;
 }
 
 export function loadTask(file: string): Task {
@@ -244,9 +246,23 @@ function sandboxExecutor(policy: ResolvedPolicy, workspace: string, scratch: str
       const result = await runSandboxed(offline, { workspace, home, extraReadOnly: readOnly.filter((p) => existsSync(p)) }, relay, ['env', ...vars, 'bash', '-c', command], {
         timeoutSeconds,
       });
-      const { exit, stdout } = reported(result);
+      const { exit: reportedExit, stdout } = reported(result);
+      // Killed at the limit, the relay never reports: a report in the output is then the command's own, so there is no exit code.
+      const exit = result.timedOut ? null : reportedExit;
       writeFileSync(logFile, `$ ${command}\n${stdout}\n--- stderr ---\n${result.stderr}${result.timedOut ? '\n--- timed out ---\n' : ''}`);
       return { command, exit, timed_out: result.timedOut, log };
+    },
+  };
+}
+
+/** The same executor, with each command's wall-clock duration on its result. */
+function timed(executor: Executor): Executor {
+  return {
+    sandboxed: executor.sandboxed,
+    async run(...args) {
+      const from = performance.now();
+      const result = await executor.run(...args);
+      return { ...result, duration_s: Math.round(performance.now() - from) / 1000 };
     },
   };
 }
@@ -362,7 +378,9 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
   const violations = scopeViolations(task, layout.workspace, changed);
   const scopeCount = violations.length;
   const reviewInBox = join(layout.runDir, 'eval', 'home', 'review');
-  const executor = executorFor(options, layout.workspace, join(layout.runDir, 'eval'), [layout.fixtures]);
+  // The evaluation's own time is outside M04: it is timed here, from the first command to the record (M28).
+  const startedAt = Date.now();
+  const executor = timed(executorFor(options, layout.workspace, join(layout.runDir, 'eval'), [layout.fixtures]));
   const acceptance = await runAcceptance(task, executor, env, logDir, 'eval/');
   const passed = acceptance.filter((a) => a.exit === 0).length;
 
@@ -432,12 +450,16 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
       ? { status: 'rejected', failure_reason: failures.join('; '), visual_review: visualReview }
       : { status: 'accepted', failure_reason: null, visual_review: visualReview };
 
+  const endedAt = Date.now();
   const record = {
     schema_version: 1,
     run_id: runner.run_id,
     task_id: task.task_id,
     base_commit: baseCommit,
     sandboxed: executor.sandboxed,
+    started_at: new Date(startedAt).toISOString(),
+    ended_at: new Date(endedAt).toISOString(),
+    duration_s: (endedAt - startedAt) / 1000,
     outcome,
     measurements: {
       M01: measurement(`${passed}/${acceptance.length}`, 'acceptance commands passed/total', 'agentkit eval'),

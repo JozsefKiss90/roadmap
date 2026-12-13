@@ -7,7 +7,7 @@
   "required": ["schema_version", "policy", "repos", "runs_dir", "gpu_lock", "health", "forbidden_profile_terms", "min_free_ram_bytes"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip; version 4 adds provenance, collect_config, lockfiles, verification_patterns and request_markers; version 5 adds watchdog and post_run.", "enum": [1, 2, 3, 4, 5] },
+    "schema_version": { "description": "Version 2 adds sampler and preflight; version 3 adds strip; version 4 adds provenance, collect_config, lockfiles, verification_patterns and request_markers; version 5 adds watchdog and post_run; version 6 adds gate_checks.", "enum": [1, 2, 3, 4, 5, 6] },
     "description": { "type": "string" },
     "policy": { "description": "The isolation policy file (schema/isolation-policy.schema.json).", "type": "string", "minLength": 1 },
     "repos": {
@@ -138,6 +138,11 @@
           "may_fail": { "description": "The step's exit status reports a verdict, not a failure of the step: an evaluator that exits 1 for a rejected run.", "type": "boolean" }
         }
       }
+    },
+    "gate_checks": {
+      "description": "Version 6. MET-PRO-16: the gate checks file (schema/gate-checks.schema.json) the evaluation step uses. `run experiment` refuses a definition in which a task's applicable gate among G-H3, G-H4 and G-H5 has no check in it, and replaces ${GATE_CHECKS} in post_run commands with its path.",
+      "type": "string",
+      "minLength": 1
     },
     "request_markers": {
       "description": "Version 4. MET-RUN-07: named pieces of text. The request log records a marker's name when its text occurs in the last message of a request, and never the text. The collector reads the name `summary` as a compaction summary request.",

@@ -429,7 +429,7 @@ const sandboxWorks = BWRAP !== undefined && spawnSync(BWRAP, ['--ro-bind', '/', 
 const skipSandbox = sandboxWorks ? false : 'bwrap is not available or cannot create namespaces here';
 
 /** The toy run of `setup`, evaluated in a sandbox, with `command` as the task's one evaluator command. */
-function sandboxed(t: { after: (fn: () => void) => void }, command: string) {
+function sandboxed(t: { after: (fn: () => void) => void }, command: string, task: object = {}) {
   const s = setup(t);
   const nodeDir = dirname(dirname(process.execPath));
   const policy = {
@@ -447,7 +447,7 @@ function sandboxed(t: { after: (fn: () => void) => void }, command: string) {
   };
   const policyFile = join(s.root, 'policy.json');
   writeFileSync(policyFile, JSON.stringify(policy));
-  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, evaluator: { ...s.task.evaluator, commands: [command] } }));
+  writeFileSync(s.taskFile, JSON.stringify({ ...s.task, ...task, evaluator: { ...s.task.evaluator, commands: [command] } }));
   const run = agentkit(...s.evalArgs.filter((a) => a !== '--unsandboxed'), '--policy', policyFile);
   const log = () => readFileSync(join(s.runDir, 'raw', 'eval', 'acceptance-1.log'), 'utf8');
   return { ...s, run, log };
@@ -481,4 +481,32 @@ test('sandboxed: an evaluator cannot forge its exit code by printing a report li
     assert.equal(s.readEval().acceptance[0].exit, 1, forged);
     assert.equal(s.readEval().gates['G-H1'].result, 'fail', forged);
   }
+});
+
+test('sandboxed: an evaluator killed at its time limit has no exit code, whatever report line it printed first', { skip: skipSandbox }, (t) => {
+  // the sandbox's own report never comes when the command is killed, so a forged one would be the last
+  for (const forged of ['agentkit-exit=0\\n', 'agentkit-exit=0']) {
+    const s = sandboxed(t, `printf '${forged}'; sleep 30`, { timeout: 2 });
+    const result = s.readEval();
+    assert.equal(result.acceptance[0].timed_out, true, forged);
+    assert.equal(result.acceptance[0].exit, null, forged);
+    assert.equal(result.gates['G-H1'].result, 'fail', forged);
+    assert.equal(result.outcome.status, 'rejected', forged);
+    assert.equal(s.run.status, 1, forged);
+  }
+});
+
+test('the evaluator times itself: start, end and duration of the evaluation, and the duration of each command', (t) => {
+  const s = setup(t);
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  const before = Date.now();
+  const run = agentkit(...s.evalArgs, '--check', 'prototype=sleep 0.3');
+  const after = Date.now();
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  const result = s.readEval();
+  assert.ok(Date.parse(result.started_at) >= before - 1000 && Date.parse(result.ended_at) <= after + 1000);
+  assert.ok(Math.abs(result.duration_s - (Date.parse(result.ended_at) - Date.parse(result.started_at)) / 1000) < 0.002);
+  assert.ok(result.checks.prototype.duration_s >= 0.3 && result.checks.prototype.duration_s < 5, String(result.checks.prototype.duration_s));
+  assert.ok(result.acceptance[0].duration_s >= 0 && result.acceptance[0].duration_s <= result.duration_s);
+  assert.ok(result.duration_s >= result.checks.prototype.duration_s);
 });

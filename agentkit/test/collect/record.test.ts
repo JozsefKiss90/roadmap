@@ -342,3 +342,15 @@ test('a run made before the configuration was preserved says so: its hashes are 
   assert.equal(provenance.commits.inference.dirty, false); // the flag the ledger reading carried
   assert.match(provenance.commits.inference.reason, /flag only/);
 });
+
+test("the evaluator's own time is outside M04: taken from raw/eval.json, and null with the reason when the evaluator did not time itself", (t) => {
+  type Timed = { time_decomposition: { outside_m04: { evaluator_s: { value: number | null; reason?: string } } } };
+  const run = copyFixture(t);
+  const before = (rebuildRunRecord(join(run, 'raw')).record as unknown as Timed).time_decomposition.outside_m04.evaluator_s;
+  assert.equal(before.value, null);
+  assert.match(before.reason ?? '', /before the evaluator was timed/);
+  const evalFile = join(run, 'raw', 'eval.json');
+  writeFileSync(evalFile, JSON.stringify({ ...JSON.parse(readFileSync(evalFile, 'utf8')), started_at: '2026-01-01T00:00:00.000Z', ended_at: '2026-01-01T00:00:41.250Z', duration_s: 41.25 }));
+  const after = (rebuildRunRecord(join(run, 'raw')).record as unknown as Timed).time_decomposition.outside_m04.evaluator_s;
+  assert.equal(after.value, 41.25);
+});

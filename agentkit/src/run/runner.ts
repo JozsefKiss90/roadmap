@@ -36,6 +36,7 @@ import { stripRefs, stripViolations } from './strip.ts';
 import { startSampler } from '../collect/sampler.ts';
 import { PreflightRefused, admitUnderPreflight, currentBootId, policySha256 } from '../preflight/admission.ts';
 import { interleave, type ScheduledRun } from './schedule.ts';
+import { EvalError, loadGateChecks, missingGateChecks, type DeclaredGate, type GateDeclaration } from '../eval/evaluate.ts';
 
 /** The measuring code: this package's sources and schemas, hashed into each run's provenance (MET-RUN-11). */
 const MEASURING_CODE_SRC = fileURLToPath(new URL('..', import.meta.url));
@@ -75,6 +76,8 @@ export interface RunnerConfig {
   provenance?: { watched: { repo: string; paths: string[] }[] };
   /** Version 4. MET-RUN-11: the collector config (absolute after loading) and lockfiles preserved and hashed with each run. */
   collect_config?: string;
+  /** Version 6 (MET-PRO-16): the gate checks file of the evaluation step. */
+  gate_checks?: string;
   lockfiles?: string[];
   /** Version 4. MET-RUN-12: regular expressions; a shell command that matches one is counted as a verification candidate, nothing more. */
   verification_patterns?: string[];
@@ -101,6 +104,8 @@ export interface RunTask {
   prompt: string;
   timeout: number;
   evaluator: { fixture_refs: { sha256: string }[] };
+  /** Task version 3 (MET-PRO-16): a gate that is not named applies. */
+  gates?: Partial<Record<DeclaredGate, GateDeclaration>>;
 }
 
 export type CacheMode = 'cold' | 'warm' | 'session_switch';
@@ -160,6 +165,7 @@ export function loadRunnerConfig(file: string): RunnerConfig {
     policy,
     policy_file: resolve(dir, raw.policy),
     ...(raw.collect_config ? { collect_config: resolve(dir, raw.collect_config) } : {}),
+    ...(raw.gate_checks ? { gate_checks: resolve(dir, raw.gate_checks) } : {}),
     ...(raw.lockfiles ? { lockfiles: raw.lockfiles.map((f) => resolve(dir, f)) } : {}),
     repos: Object.fromEntries(Object.entries(raw.repos).map(([k, v]) => [k, resolve(dir, v)])),
     runs_dir: resolve(dir, raw.runs_dir),
@@ -540,6 +546,9 @@ interface Experiment {
   machine_time_budget?: Budget;
   stopping_rules?: RuleId[];
   supervision?: Record<'network' | 'filesystem' | 'contamination' | 'ram' | 'health', string>;
+  applicable_gates: string[];
+  /** Version 2 (MET-PRO-16): per task, the hard gates the definition exempts it from. */
+  gate_applicability?: Record<string, Record<string, { applicable: false; justification: string }>>;
 }
 
 export interface ExperimentResult {
@@ -570,6 +579,42 @@ function checkSupervision(experiment: Experiment, config: RunnerConfig): void {
   if (s.health !== 'runner_watchdog') wrong.push(`health in flight is supervised by the runner's watchdog, not by ${s.health}`);
   else if (config.watchdog?.health_interval_ms === undefined) wrong.push('the runner config sets no watchdog.health_interval_ms, so health would not be supervised in flight');
   if (wrong.length > 0) throw new RunnerRefused(`MET-PRO-17: the supervision ${experiment.id} declares is not what this runner would do: ${wrong.join('; ')}`);
+}
+
+/**
+ * MET-PRO-16: an applicable hard gate with no check ends every run `unavailable`, which blocks the
+ * experiment's decision, so the experiment is refused before its first run. A gate applies to a task
+ * unless the task's own definition or the experiment's `gate_applicability` says it does not; the
+ * definition cannot exempt a task from a gate the task declares applicable.
+ */
+function checkGateChecks(experiment: Experiment, tasks: Map<string, RunTask>, config: RunnerConfig): void {
+  for (const [id, exempt] of Object.entries(experiment.gate_applicability ?? {})) {
+    for (const gate of Object.keys(exempt)) {
+      if (tasks.get(id)?.gates?.[gate as DeclaredGate]?.applicable === true) {
+        throw new RunnerError(`${experiment.id}: gate_applicability exempts ${id} from ${gate}, which the task's own definition declares applicable (MET-PRO-16)`);
+      }
+    }
+  }
+  const placeholder = (config.post_run ?? []).find((step) => step.command.some((a) => a.includes('${GATE_CHECKS}')));
+  if (placeholder && config.gate_checks === undefined) throw new RunnerError(`post-run step ${placeholder.name} uses \${GATE_CHECKS} but the runner config names no gate_checks file`);
+  let checks: ReturnType<typeof loadGateChecks>['checks'] = {};
+  if (config.gate_checks !== undefined) {
+    try {
+      checks = loadGateChecks(config.gate_checks).checks;
+    } catch (error) {
+      if (error instanceof EvalError) throw new RunnerError(error.message);
+      throw error;
+    }
+  }
+  const missing: string[] = [];
+  for (const [id, task] of tasks) {
+    const gates = missingGateChecks(task, checks).filter((gate) => experiment.applicable_gates.includes(gate) && !experiment.gate_applicability?.[id]?.[gate]);
+    if (gates.length > 0) missing.push(`${id}: ${gates.join(', ')}`);
+  }
+  if (missing.length > 0) {
+    const where = config.gate_checks ?? 'the runner config names no gate_checks file';
+    throw new RunnerRefused(`MET-PRO-16: an applicable hard gate would end unavailable: no check for ${missing.join('; ')} (${where})`);
+  }
 }
 
 /** What the scheduler needs of a run that has ended, read from its folder. `instrument` is given when a post-run step failed. */
@@ -650,6 +695,7 @@ export async function runExperiment(
   const armFiles = new Map<string, string>([...(control ? [[control.id, resolve(dir, experiment.control_manifest as string)] as const] : []), [treatment.id, resolve(dir, experiment.treatment_manifest)]]);
   const tasks = new Map(experiment.task_set.map((id) => [id, loadTask(join(tasksDir, `${id}.json`))]));
   for (const [id, task] of tasks) if (task.task_id !== id) throw new RunnerError(`${join(tasksDir, `${id}.json`)} defines task ${task.task_id}`);
+  checkGateChecks(experiment, tasks, config);
 
   const schedule = interleave(experiment.task_set, experiment.repetitions, [...arms.keys()]);
   const idOf = (run: ScheduledRun) => `${experiment.id}-${run.task_id}-${run.arm}-r${run.repetition}`;
@@ -684,7 +730,7 @@ export async function runExperiment(
     log(windowFile, { phase: name, ...(runId ? { run_id: runId } : {}), started_at: new Date(startedMs).toISOString(), ended_at: new Date(ended).toISOString(), seconds: (ended - startedMs) / 1000 });
   };
   // Setup, preflight and canaries that came before this call are window time too.
-  if (windowStart < now()) phase('before_runs', null, windowStart);
+  if (options.windowStartedAt !== undefined) phase('before_runs', null, windowStart);
 
   const results: RunResult[] = [];
   const stops: Stop[] = [];
@@ -751,7 +797,7 @@ export async function runExperiment(
     let stepFailure: string | null = null;
     for (const step of postRun) {
       const stepStarted = now();
-      const [bin, ...args] = step.command.map((a) => a.split('${RUN_DIR}').join(result.runDir).split('${RUN_ID}').join(runId));
+      const [bin, ...args] = step.command.map((a) => a.split('${RUN_DIR}').join(result.runDir).split('${RUN_ID}').join(runId).split('${GATE_CHECKS}').join(config.gate_checks ?? ''));
       const child = spawnSync(bin as string, args, { cwd: dirname(config.file), encoding: 'utf8', timeout: (step.timeout_seconds ?? 600) * 1000 });
       appendFileSync(join(expDir, 'post-run.log'), `$ ${step.name} ${runId}\n${child.stdout ?? ''}${child.stderr ?? ''}${child.error ? child.error.message : ''}\nexit ${child.status}\n`);
       phase(step.name, runId, stepStarted);
