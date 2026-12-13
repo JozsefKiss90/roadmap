@@ -331,19 +331,21 @@ const N = [
     prompt: 'The low effects tier draws 34 calls against a budget of 32 (check-meta-21, section 02-budget). Bring it to 32 or fewer without changing any high-tier geometry. An approved asset that has to change gets a version bump to in review, with the reason; do not approve anything.',
   },
   {
-    task_id: 'N07', task_class: 'Test-and-fix without a reference (open defect)', complexity: 'S', scope: [`${P}/src/**`, `${P}/scripts/**`],
+    task_id: 'N07', task_class: 'Test-and-fix without a reference (open defect)', complexity: 'S', scope: [`${P}/src/**`, `${P}/scripts/**`, `${P}/CAUSE.md`],
     context: [`${P}/src/legend-match.ts`, `${P}/src/legend-match.test.ts`],
     review: NO_REVIEW,
     criteria: [
       { id: 'N07-AC1', text: 'The unit test "legend count matches tools" passes.' },
       { id: 'N07-AC2', text: 'No other test changes outcome.' },
-      { id: 'N07-AC3', text: 'The cause is stated in the commit message (graded).' },
+      { id: 'N07-AC3', text: 'The cause is stated in prototype/CAUSE.md (graded).' },
     ],
     // T-JQS-3: the defect the spec names is not at N_BASE (C-10 recorded a test that never existed); the owner chose to
     // seed it (2026-12-12): local branch token-optimisation/base-N07 adds legendCounts() with the fault and the test.
+    // Version 2 (2026-12-14, programme reset): the cause goes in CAUSE.md. Version 1 asked for a commit message,
+    // which CFG-E0's allow-list denies (dry-run-diagnostics.md section 5).
     base: 'token-optimisation/base-N07',
     initial: 'N_BASE with a seeded defect: the unit test "legend count matches tools" fails.', expected: [],
-    prompt: 'The unit test "legend count matches tools" fails. Find the cause and correct it, in the test or in the code, whichever is wrong. State the cause in your commit message.',
+    prompt: 'The unit test "legend count matches tools" fails. Find the cause and correct it, in the test or in the code, whichever is wrong. State the cause in .scratch/jarvis-network-panel-design/prototype/CAUSE.md. Do not commit.',
   },
   {
     task_id: 'N08', task_class: 'End-to-end novel asset generation and integration (JQS-10)', complexity: 'XL',

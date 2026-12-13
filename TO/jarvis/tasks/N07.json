@@ -22,7 +22,8 @@
   },
   "allowed_mutation_scope": [
     ".scratch/jarvis-network-panel-design/prototype/src/**",
-    ".scratch/jarvis-network-panel-design/prototype/scripts/**"
+    ".scratch/jarvis-network-panel-design/prototype/scripts/**",
+    ".scratch/jarvis-network-panel-design/prototype/CAUSE.md"
   ],
   "protected_files": {
     "globs": [
@@ -112,7 +113,7 @@
     },
     {
       "id": "N07-AC3",
-      "text": "The cause is stated in the commit message (graded)."
+      "text": "The cause is stated in prototype/CAUSE.md (graded)."
     }
   ],
   "evaluator": {
@@ -126,7 +127,7 @@
       },
       {
         "path": "fixtures/N07/evaluate.mjs",
-        "sha256": "561008d2393f3edb7c80ff4a8eb36ae091e744421c38ca5ed5895874de95728a"
+        "sha256": "11bdc7ec843e178f47daa3a148408048e53020cef9e96481b0c66a07c709e669"
       },
       {
         "path": "fixtures/N07/heldout/src/legend-match.test.ts",
@@ -213,7 +214,7 @@
     "a protected file changed (JQS-06)",
     "a console error introduced"
   ],
-  "prompt": "The unit test \"legend count matches tools\" fails. Find the cause and correct it, in the test or in the code, whichever is wrong. State the cause in your commit message.",
+  "prompt": "The unit test \"legend count matches tools\" fails. Find the cause and correct it, in the test or in the code, whichever is wrong. State the cause in .scratch/jarvis-network-panel-design/prototype/CAUSE.md. Do not commit.",
   "requirement_ids": [
     "JQS-01",
     "JQS-06",
