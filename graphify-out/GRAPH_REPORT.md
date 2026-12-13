@@ -1,27 +1,27 @@
 # Graph Report - roadmap  (2026-12-13)
 
 ## Corpus Check
-- 1504 files · ~3,065,326 words
+- 1630 files · ~3,173,914 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 88 file(s) not represented in the graph (top: .csv 38, .woff2 17, (none) 9)
+- Unclassified: 89 file(s) not represented in the graph (top: .csv 38, .woff2 17, (none) 10)
 
 ## Summary
-- 16365 nodes · 28940 edges · 936 communities (749 shown, 187 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 870 edges (avg confidence: 0.87)
+- 17435 nodes · 30360 edges · 1064 communities (836 shown, 228 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 884 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `608641d0`
+- Built from commit: `df04b1f2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - live-browser.js
-- stage.ts
-- AssetPage.tsx
+- labels.ts
+- contract.ts
 - l4-cluster-cartouche/factory.ts
 - no-acceptance-criteria.json
-- data.ts
+- requests.ts
 - resumeSession
 - setLiveState
 - sloplint.mjs
@@ -32,16 +32,16 @@
 - cli.ts
 - ref_three
 - expected.mjs
-- createVectorLine
+- request-log.ts
 - ticket.mjs
 - evaluate.ts
 - frame.tsx
-- design_system.py
+- preview.py
 - capture-redesign-21.mjs
 - infographics/scripts/check.mjs
 - el
 - modern-screenshot.umd.js
-- panels.ts
+- state.ts
 - unknown-category.json
 - refcheck.mjs
 - theme.mjs
@@ -55,8 +55,8 @@
 - search
 - contrast.ts
 - draw-plan.ts
-- addLabels
-- ref_node_child_process
+- l5-need-glyph/factory.ts
+- GraphIndex
 - scope.mjs
 - ref_node_fs
 - teach/SKILL.md
@@ -73,11 +73,11 @@
 - Implementation Decisions
 - macrostructures.md
 - resolveVars
-- search-box.ts
+- detail-card.ts
 - createLegendIcons
 - parseColor
 - 12-check-how-obsidian-writes-lists.md
-- capture-baseline.mjs
+- layout/build.mjs
 - Spec: deterministic engineering: Profiles F, G and H
 - audit.native.md
 - new-work-world.md
@@ -103,7 +103,7 @@
 - document.md
 - Three.js Shaders
 - spec-jarvis.md
-- sloplint-render.mjs
+- prototype/scripts/page.mjs
 - sha256
 - onboard.md
 - draw-frame.ts
@@ -127,7 +127,7 @@
 - onAnnotDown
 - Spec: token-efficient agentic execution programme (master)
 - Three.js Textures
-- TestThresholdGate
+- review-kit.py
 - UI/UX Pro Max - Design Intelligence
 - Hermes OS — Local AI Workstation and Model Serving Specification
 - standins.ts
@@ -135,7 +135,7 @@
 - blast.mjs
 - sha256
 - compilerOptions
-- framework-map/src/tokens.ts
+- scene.ts
 - 2026-11-17: built, for the Architect to look at
 - infographics/src/tokens.ts
 - compilerOptions
@@ -147,8 +147,8 @@
 - Three.js React Three Fiber
 - compilerOptions
 - Spec: OpenCode optimisation (configuration, compression, retrieval, symbol tools, output and loop controls)
-- src/main.ts
-- Bay.tsx
+- createStage
+- Scene.tsx
 - Ask Matt
 - 4. The gates
 - clsLits
@@ -173,7 +173,7 @@
 - novel-with-reference.json
 - text-faults.test.ts
 - Answer
-- obelisk-r3f/scripts/page.mjs
+- l5-free-note/factory.ts
 - User Stories
 - Framework map, dark skin: design properties
 - Craft
@@ -254,7 +254,7 @@
 - clarify.md
 - Generate Combined Critique Report
 - Nielsen's 10 Heuristics
-- l5-tool-star/factory.ts
+- valueOf
 - polish.md
 - quieter.md
 - Three.js Performance
@@ -264,7 +264,7 @@
 - effort-scope/spec.md
 - 2026-11-17: built, waiting for the Architect's sign-off
 - 2026-11-18: built, with two checks still to run
-- legend-icons.ts
+- src/main.ts
 - look/index.ts
 - Imagery
 - Layout
@@ -284,9 +284,9 @@
 - Custom: a page of its own
 - Fonts
 - Redesign
-- perf-21.mjs
+- Cubes.tsx
 - Common Cognitive Load Violations
-- row
+- generate_graph.py
 - Operate mode depth (and Read notes)
 - Shape
 - Scaffold Exercises
@@ -299,14 +299,14 @@
 - Answer
 - Language
 - AI disruption infographics: a multi-page planning atlas
-- generate_graph.py
+- main
 - 2026-11-17: built, waiting for the Architect to look
 - 2026-11-18: built, for the Architect to look at
 - Agent skills
 - Process
 - interface
 - Comp before build: composing in pixels before composing in CSS
-- l1-galaxy-fog/factory.ts
+- AssetPage.tsx
 - fingerprint.ts
 - Persona-Based Design Testing
 - sha256
@@ -316,12 +316,12 @@
 - writing-shape/SKILL.md
 - Figma blueprint
 - Comments
-- check-meta-21.mjs
+- canary.ts
 - package.json
 - 2026-11-17: built, for the Architect to look at
 - 2026-11-17: built, for the Architect to look at
 - search_stack
-- ref_node_assert
+- l3-galaxy-centre/factory.test.ts
 - Grill brief: interactive 3D map of the Hermes OS tool framework
 - chief-of-staff/SKILL.md
 - Writing a theme file
@@ -329,11 +329,11 @@
 - Column.tsx
 - Impeccable Manual Edit Applier
 - live-browser-ignores.js
-- test_skill_script_paths.py
+- centre.ts
 - pages
 - l7.test.ts
-- l0-far-starfield/factory.ts
-- state.ts
+- animate.md
+- sloplint-render.mjs
 - Obsidian Obelisk: proposed map tables
 - tool-discovery
 - interface
@@ -367,7 +367,7 @@
 - interface
 - prototype/package.json
 - createPanel
-- plan.ts
+- eval.test.ts
 - interface
 - interface
 - interface
@@ -377,7 +377,7 @@
 - Domain Docs
 - Issue tracker: Local Markdown
 - Map: Agentic OS observability increment
-- valueOf
+- stopping.test.ts
 - Implementation Decisions
 - Spec: scope pages for an effort
 - Designer brief · The Obsidian Obelisk
@@ -394,9 +394,9 @@
 - Ticket scope page
 - codemode-task.json
 - polar
-- TestStackFlagWithDesignSystem
+- Command
 - sampler.ts
-- data.ts
+- readGraph
 - Comments
 - Comments
 - 24: One 3D obelisk in place of the tier titles (later)
@@ -515,10 +515,10 @@
 - sha256
 - create
 - 01: Tool-matrix rows and overlap groups before any trial
-- 02: agentkit skeleton and boundary lint
+- imagegen.mjs
 - prefix-task.json
 - Spec: Galaxy Centre and Network Panel, a layered 3D asset set for Jarvis
-- contact-sheet-21.mjs
+- record.test.ts
 - AssetPageHook
 - facets.ts
 - Technical Specification: Bioluminescent Volumetric Particle Sphere (Rez Infinite Area X Replica)
@@ -535,14 +535,14 @@
 - Comments
 - Comments
 - Comments
-- src/validate.ts
+- framework-map
 - Ticket 40 report: post, balance, scaffold removal and the layout v2 candidate (S5)
 - JARVIS — Network Panel Visual Redesign
 - Responsive
 - Fontsource JetBrains Mono
 - Fontsource Unbounded
 - 26-metrics-and-stack-findings-in-the-graph-route.md
-- motionSignature
+- mountOutline
 - 02: Promotion conventions in the reference templates
 - 04: Benchmark isolation: implement and qualify (Bubblewrap preferred)
 - 32-timeline-section.md
@@ -552,15 +552,15 @@
 - sha256
 - sha256
 - 05: Experiment runner: archive clone, isolation, profiles, interleaving, canary
-- layout.test.ts
+- analyse
 - 22-the-tool-state-file-and-the-json-schema-export.md
 - 23-the-two-read-only-routes.md
 - 24-g-kit-and-obelisk-tokens-on-the-empty-grid.md
 - 06: Evaluator harness with scope, protected-file and asset-contract checks
-- fingerprint.test.ts
+- capture-baseline.mjs
 - 29-top-strip-and-tier-cards.md
 - sha256
-- 00-coherence.mjs
+- Faces
 - 07: Consume the AI token-ledger JSON through a configured path
 - 08: Collectors: OpenCode DB and export, ledger, resource sampler
 - 09: Markets pages
@@ -572,7 +572,7 @@
 - Comments
 - Comments
 - Comments
-- TokenCliTest
+- design_system.py
 - 09: Evidence manifests, retention, archive, recovery and trace-check
 - timeline.ts
 - createEffects
@@ -582,10 +582,10 @@
 - manifest.json
 - sha256
 - runner.test.ts
-- Spec: the Markdown Engine
+- mountRailCollapse
 - label-faults.mjs
-- panel-faults.test.ts
-- prototypeDir
+- json
+- applicable-with-justification.json
 - 12: Verify the C-17 measurement unknowns (qualification)
 - 13: Task schema instances, protected-file manifests and fixture storage
 - targets
@@ -596,7 +596,7 @@
 - check-meta-11.mjs
 - impeccable/SKILL.md
 - 14: H tasks H01–H10: bases, evaluators, contamination strip, validity
-- load.ts
+- dry-run: NOT A DECISION. Screening-suite dry run (T-TOK-DRY, ticket 19): the instrument works end to end before E0. One E0 run of each JQS-S task (H01, H08, N02, N07), not the 3 repetitions the schema's minimum forces this field to declare. E0 is put in the treatment position so the evaluator-fed gates aggregate real runs; the control `dry-none` is an empty placeholder with no runs, so every comparative gate is expected to fail or be unavailable.: PENDING
 - E0/manifest.json
 - 15: N tasks N01–N07: owner briefs, acceptance first, frozen fixtures
 - registry
@@ -689,21 +689,21 @@
 - dist/l7-constellation-ribbons.html
 - dist/l8-hover-reticle.html
 - dist/meta.approve-test.html
-- D14. Asset matrix
+- 49: Dry-run diagnostic investigation (ticket 19 review)
 - 37-needs-and-free-notes.md
 - 39-hud.md
 - Brief: <NN> <ticket title>
-- prototype/scripts/page.mjs
+- load.ts
 - 22: Threshold calibration and freeze before treatments
 - 23: Run E1a–E1d and E1 (repo-config levers) → SEL-1
 - 24: Admission and E2 / E3 / E3h (E3r conditional) → SEL-2
 - sha256
 - Agent rules (OpenCode, local models)
 - 25: Admission and E4 / E4c (retrieval) → SEL-3
-- profile.test.mjs
+- 50: Request lifecycle, reconciliation classes and sampling per request
 - 26: Admission and E5 (Serena) → SEL-4
 - 27: Profile G: generic verification orchestrator
-- contentionDecode
+- 51: Run-record corrections: time decomposition, provenance, tool-failure classes
 - 35-holographic-obsidian-crystals-and-bands.md
 - 38-relations-and-targeting.md
 - 28: Profile G: Jarvis check catalogue and parsers
@@ -711,7 +711,7 @@
 - 30: Profile F: Jarvis context adapter
 - 31: Profile H: generic structured patch runner
 - 32: Profile H: Jarvis patch-op catalogue
-- check-meta-07.mjs
+- not-applicable-without-justification.json
 - 33: Qualify E7 (Profile G)
 - 34: Qualify E6 and E6r (Profile F)
 - opencode.json
@@ -734,43 +734,43 @@
 - ticket-graph.md
 - runner.ts
 - Phase 1: repository ownership decision (proposal for the decision gate)
-- analyse.test.ts
-- check-meta-14.mjs
+- 52: Baseline analysis, machine-time budgets and stopping rules
+- unknown-gate.json
 - sha256
 - qwen38-27b
 - overlays.ts
 - Specification-readiness review: token-optimisation programme
 - Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2)
-- scripts
+- with-gates.json
 - qwen38-27b
-- stats.ts
+- 53: Evaluator log completeness (`harness.mjs`), with no acceptance change
 - Requirements traceability matrix
-- skill-chain.test.mjs
-- meta/main.ts
+- 54: Run E0-S (screening baseline) on JQS-S
+- legend-icons.ts
 - Phase 0: source inventory and reconciliation
 - Comments
-- check-glsl-21.mjs
+- sha256
 - agentkit/package.json
-- Comments
+- 55: Run E8r and E8o (reasoning budget, output budget) against CFG-E0
 - run-3/manifest.json
 - The token-optimisation programme is specified in roadmap, measures inference in AI, incubates generic tools in agentkit, and only references Agentic OS
 - Galaxy Centre and Network Panel prototype
-- CatalogSummaryLineEndingsTest
+- l2-sigil-ring/factory.test.ts
 - agentkit
-- imagegen.mjs
+- 36-voxel-tools.mjs
 - C01.json
 - eval/README.md
-- analyse
-- TestMetricMath
-- performanceGates
-- analyse/cli.test.ts
+- analyse.test.ts
+- Sequence revision 1: the ticket 19 review
+- 2026-11-17: built
+- stats.ts
 - schema
 - batch/README.md
 - record.ts
 - context/README.md
 - patch/README.md
-- skills.test.mjs
-- TestFixtureValidation
+- Dry-run diagnostics (tickets 19 and 49)
+- 56: Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure
 - trace/README.md
 - verify/README.md
 - C02.json
@@ -783,11 +783,11 @@
 - tasks/build.mjs
 - Comments
 - iOS platform
-- Comments
+- 57: Run E8b (compaction policy) feasibility probes against CFG-E0
 - 2026-11-17: built, for the Architect to look at
 - Comments
 - pf-2026-12-12-2/manifest.json
-- check-meta-09.mjs
+- screenshots.mjs
 - User Stories
 - run-1/manifest.json
 - run-2/manifest.json
@@ -801,7 +801,7 @@
 - N01.json
 - N03.json
 - evidence/README.md
-- Design brief: L1 `l1-signal-aurora` (task N01; also N02, N03 and N08)
+- 58: Capability-floor recovery: the CFG-MVE feasibility workstream
 - RETENTION.md
 - installLegend
 - N04.json
@@ -814,7 +814,7 @@
 - H05.json
 - H07.json
 - 20-normal-form-and-the-spliced-body-edit.md
-- animate.md
+- fmt
 - N06.json
 - analyse.ts
 - N07.json
@@ -822,16 +822,16 @@
 - 30-stack-findings-panel-and-section.md
 - H04.json
 - H09.json
-- 21-prune-and-the-snapshot-guard.md
-- 28-opened-note-and-the-two-links-out.md
+- observe.mjs
+- validity.mjs
 - E0-profile: the CFG-E0 profile and its fixed prefix (T-OCO-1): PASS (qualification)
-- Comments
-- 13. Visual quality and acceptance criteria
+- PanelInner
+- Spec: the Markdown Engine
 - 2026-11-17: built, for the Architect to look at
 - Impeccable Finish Reviewer
 - trace.ts
 - 2026-11-17: built, for the Architect to look at
-- createDrift
+- performanceGates
 - toolchain
 - toolchain
 - toolchain
@@ -851,14 +851,14 @@
 - Probe
 - jqs-validity-2026-12-12/manifest.json
 - analyse
-- launch-browser.mjs
+- ref_three
 - sha256
-- ref_node_os
+- gates
 - 27-network-section-and-the-focus-panel.md
 - setup.sh
 - toolchain
 - toolchain
-- Jarvis qualification suite: task definitions
+- mkspecial.py
 - jqs-validity-2026-12-12/README.md
 - headings
 - resource_envelope
@@ -883,26 +883,27 @@
 - pf-c17-2026-12-12-2/manifest.json
 - pf-c17-2026-12-12/manifest.json
 - tailwind-pass/Hero.tsx
-- run
+- gates
 - walk
-- human_review
-- evaluator
-- human_review
+- gates
+- gates
+- gates
+- imagegen.mjs
 - evaluator
 - expected_context
 - human_review
-- human_review
+- gates
 - $impeccable hooks
-- expected_context
-- model
-- expected_context
+- obelisk/main.tsx
+- D14. Asset matrix
+- toolchain
 - evaluator
 - expected_context
 - human_review
 - evaluator
 - expected_context
 - human_review
-- evaluator
+- toolchain
 - expected_context
 - serving.sh
 - protected_files
@@ -911,8 +912,12 @@
 - tokenize.sh
 - jqs-validity-2026-12-13/manifest.json
 - JQS validity and canary, N08 (T-JQS-6, ticket 16)
-- prototype/scripts/check.mjs
+- dry-run-canary-2026-12-13/manifest.json
+- dry-run-H01-E0-r1/manifest.json
+- playwright
+- dry-run-H08-E0-r1/manifest.json
 - probe-server.mjs
+- dry-run-N02-E0-r1/manifest.json
 - oco1-codemode-2026-12-13-r1/manifest.json
 - oco1-codemode-2026-12-13-r2/manifest.json
 - oco1-prefix-2026-12-13-r1/manifest.json
@@ -921,6 +926,7 @@
 - pf-E0-2026-12-13/manifest.json
 - Jarvis is built from the G kit alone and wears the Obelisk tokens
 - 33-ranking-section.md
+- dry-run-N07-E0-r1/manifest.json
 - E0/hooks/serving.sh
 - config-precedence.sh
 - DEVIATIONS.md
@@ -928,6 +934,128 @@
 - E0/hooks/sampling-log.sh
 - E0/hooks/tokenize.sh
 - tool-output.sh
+- pf-dry-2026-12-13-2/manifest.json
+- pf-dry-2026-12-13/manifest.json
+- panel-faults.test.ts
+- gates
+- PageLayout
+- install-hook.mjs
+- skill-chain.test.mjs
+- sha256
+- gates
+- single-keys.ts
+- gates
+- gates
+- gates
+- gates
+- skills.test.mjs
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- gates
+- preflight.test.ts
+- dependencies
+- dependencies
+- dependencies
+- dependencies
+- test_skill_script_paths.py
+- mountSearchBox
+- Reasoning-function rubric (ticket 49)
+- c17: C-17 measurement unknowns (MET-Q1): PASS (qualification)
+- sha256
+- sha256
+- TokenCliTest
+- Compaction probes for OpenCode 2.4.5 (ticket 49)
+- TestStackFlagWithDesignSystem
+- RtlCliTest
+- 5. Non-negotiable constraints
+- dependencies
+- protected_files
+- resource_envelope
+- protected_files
+- resource_envelope
+- protected_files
+- resource_envelope
+- protected_files
+- resource_envelope
+- resource_envelope
+- resource_envelope
+- resource_envelope
+- evaluator
+- expected_context
+- evaluator
+- expected_context
+- evaluator
+- expected_context
+- evaluator
+- expected_context
+- HoverLabel
+- 21-prune-and-the-snapshot-guard.md
+- 28-opened-note-and-the-two-links-out.md
+- run-config-validation.sh
+- evaluator
+- expected_context
+- evaluator
+- expected_context
+- evaluator
+- expected_context
+- evaluator
+- evaluator
+- evaluator
+- evaluator
+- human_review
+- human_review
+- human_review
+- human_review
+- run-a20k.sh
+- run-a20k-out16k.sh
+- run-a40k.sh
+- run-agent-model.sh
+- run-agent-model-same.sh
+- run-agent-request.sh
+- run-auto-off.sh
+- run-bg-off.sh
+- run-bg-off-keep.sh
+- run-binary-facts.sh
+- run-buffer-num.sh
+- run-buffer-pct.sh
+- run-cache-ttl.sh
+- run-cache-ttl-control.sh
+- run-cancel-on-exit.sh
+- run-ends-first.sh
+- run-fell-behind.sh
+- run-fell-behind-default-log.sh
+- run-fell-behind-inflight.sh
+- run-header-timeout-setting.sh
+- run-keep-small.sh
+- run-keep-zero.sh
+- run-overflow.sh
+- run-overflow-auto-off.sh
+- run-parallel-short.sh
+- run-real131k.sh
+- run-real131k-bg-off.sh
+- run-serial-short.sh
+- run-statefile.sh
+- run-statefile2.sh
+- run-statefile3.sh
+- run-statefile-pre.sh
+- run-statefile-slow.sh
+- run-summary-bad-template.sh
+- run-summary-length.sh
+- run-tail-too-long.sh
+- run-turn-end.sh
+- human_review
+- human_review
+- human_review
 
 ## God Nodes (most connected - your core abstractions)
 1. `sha256` - 99 edges
@@ -942,45 +1070,45 @@
 10. `sha256` - 91 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Geometry` --references--> `StarPlace`  [INFERRED]
+  TO/jarvis/briefs/l5-probe-relay.md → .scratch/jarvis-network-panel-design/prototype/src/assets/l5-tool-star/factory.ts
 - `Comments` --references--> `Unanswerable`  [INFERRED]
   .scratch/effort-scope/issues/08-skill-chain-page.md → .claude/skills/scope/scripts/common.mjs
 - `Pitfalls` --references--> `Layout`  [INFERRED]
   .claude/skills/impeccable/reference/document.md → .scratch/jarvis-network-panel-design/prototype/src/layout/existing.ts
 - `What was checked, and how` --references--> `GraphRejected`  [INFERRED]
   .scratch/framework-map/issues/06-stack-at-rest.md → framework-map/src/data.ts
-- `Pointer Events` --references--> `onClick()`  [INFERRED]
-  .claude/skills/threejs-react-three-fiber/SKILL.md → framework-map/prototypes/obelisk-r3f/src/Scene.tsx
-- `After code review` --references--> `scrubbedPhaseOf()`  [INFERRED]
-  .scratch/framework-map/issues/13-phase-scrub.md → framework-map/src/state.ts
+- `Implementation notes (2026-12-12)` --references--> `listFiles()`  [INFERRED]
+  .scratch/token-optimisation/issues/08-collectors.md → agentkit/src/run/evidence.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (936 total, 187 thin omitted)
+## Communities (1064 total, 228 thin omitted)
 
 ### Community 0 - "live-browser.js"
 Cohesion: 0.03
 Nodes (150): absolutizeUrls(), addManualContextText(), applyGlobalBarLabelState(), applyOriginalAttrsToSvelteAnchor(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64() (+142 more)
 
-### Community 1 - "stage.ts"
-Cohesion: 0.03
-Nodes (140): Rig(), Scene(), TierTitles(), frameAt(), insetsAt(), labelSizesAt(), Limits, namesShownAt() (+132 more)
+### Community 1 - "labels.ts"
+Cohesion: 0.05
+Nodes (43): Frame, drawKindIcon(), KIND_ICON_NODES, numberOf(), outlineOf(), TIER_NAME_LINE_HEIGHT, addLabels(), boxTierLabels() (+35 more)
 
-### Community 2 - "AssetPage.tsx"
-Cohesion: 0.14
-Nodes (17): AssetPage(), go(), disposed, frames(), Hud(), kebab(), LayerBloom(), memoryOf() (+9 more)
+### Community 2 - "contract.ts"
+Cohesion: 0.03
+Nodes (92): postprocessing, 03: Direction pass: fill the shared look and its direction sheet, Comments, PageSettings, createFarStarfield(), setTheme(), DEFAULT_RADII, FarStarfieldProps (+84 more)
 
 ### Community 3 - "l4-cluster-cartouche/factory.ts"
-Cohesion: 0.03
-Nodes (100): crystals(), expectedLit, fixed(), hull(), implemented, OVERLAP_MOST_PX, POLAR, separation() (+92 more)
+Cohesion: 0.04
+Nodes (79): crystals(), expectedLit, fixed(), hull(), implemented, OVERLAP_MOST_PX, POLAR, separation() (+71 more)
 
 ### Community 4 - "no-acceptance-criteria.json"
 Cohesion: 0.05
 Nodes (41): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555... (+33 more)
 
-### Community 5 - "data.ts"
-Cohesion: 0.09
-Nodes (15): announcementOf(), countSentence(), lensSentence(), reasonInReach(), reasonsAtFullStrength(), selectionSentence(), traceSentence(), GraphIndex (+7 more)
+### Community 5 - "requests.ts"
+Cohesion: 0.06
+Nodes (47): LedgerRow, AgentMessage, AgentTool, Capture, Accounting, analyseRequests(), residual(), sideRequest() (+39 more)
 
 ### Community 6 - "resumeSession"
 Cohesion: 0.05
@@ -995,56 +1123,56 @@ Cohesion: 0.03
 Nodes (77): ANSWERED, APP_SKIP, args, BUILD_DIRS, check25(), check28(), check33(), check62() (+69 more)
 
 ### Community 9 - "draw.ts"
-Cohesion: 0.08
-Nodes (53): escape(), featureDir, coefficient(), educationOverExposure(), cell(), escape(), featureDir, gradeTag() (+45 more)
+Cohesion: 0.06
+Nodes (54): escape(), featureDir, coefficient(), educationOverExposure(), cell(), escape(), featureDir, gradeTag() (+46 more)
 
 ### Community 10 - "DesignSystemGenerator"
-Cohesion: 0.06
-Nodes (11): DesignSystemGenerator, _resolve_dial(), TestReasoningMatch, read_rows(), split_values(), style_identities(), TestLandingAndStackContract, TestReasoningContract (+3 more)
+Cohesion: 0.05
+Nodes (16): DesignSystemGenerator, apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows(), split_values() (+8 more)
 
 ### Community 11 - "core.py"
 Cohesion: 0.04
 Nodes (30): BM25, _contains_phrase(), detect_domain(), _domain_keywords(), _exact_match_diagnostic(), _exact_row_identity(), _file_signature(), _get_bm25() (+22 more)
 
 ### Community 12 - "validate_data.py"
-Cohesion: 0.05
-Nodes (49): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance (+41 more)
+Cohesion: 0.08
+Nodes (42): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+34 more)
 
 ### Community 13 - "cli.ts"
 Cohesion: 0.07
-Nodes (59): analyseExperiment(), analyseCommand(), collectCommand(), EVIDENCE_FLAGS, evidenceCommand(), isolateCommand(), ledgerCommand(), lintBoundaryCommand() (+51 more)
+Nodes (64): analyseCommand(), collectCommand(), evalCommand(), EVIDENCE_FLAGS, evidenceCommand(), isolateCommand(), ledgerCommand(), lintBoundaryCommand() (+56 more)
 
 ### Community 14 - "ref_three"
-Cohesion: 0.02
-Nodes (128): postprocessing, PreviewState, PageSettings, drawInks(), inkHandle(), InkOptions, SettleWatch, settleWatch() (+120 more)
+Cohesion: 0.03
+Nodes (104): CRYSTAL_POINT_COUNT, crystalPointList(), crystalPoints(), pointSet(), PointSetOptions, RingParticleOptions, ringParticles(), SIZE_CLASS_THRESHOLDS (+96 more)
 
 ### Community 15 - "expected.mjs"
-Cohesion: 0.06
-Nodes (36): 04: Meta prototype shell: registry-driven panel with stand-ins and every existing behaviour, Comments, CODES, r1(), read(), structure(), TALLY, title (+28 more)
+Cohesion: 0.04
+Nodes (43): 04: Meta prototype shell: registry-driven panel with stand-ins and every existing behaviour, Comments, CODES, r1(), read(), structure(), TALLY, title (+35 more)
 
-### Community 16 - "createVectorLine"
-Cohesion: 0.20
-Nodes (4): blendsEncoded(), createVectorLine(), material(), mesh()
+### Community 16 - "request-log.ts"
+Cohesion: 0.09
+Nodes (13): ConnectionTap, DECLARED_FIELDS, DECLARED_OBJECTS, Exchange, Framing, iso(), messageText(), RequestEnd (+5 more)
 
 ### Community 17 - "ticket.mjs"
 Cohesion: 0.14
 Nodes (39): blast(), check(), parseArgs(), readJson(), Unanswerable, lineOf(), readGraph(), blockersOf() (+31 more)
 
 ### Community 18 - "evaluate.ts"
-Cohesion: 0.07
-Nodes (41): evalCommand(), EvalRecord, RunnerRecord, changedFiles(), CHECK_GATES, CheckName, checkoutFixtures(), checkValidity() (+33 more)
+Cohesion: 0.04
+Nodes (64): changedFiles(), CHECK_GATES, CHECKED_GATES, CheckName, checkoutFixtures(), CommandResult, EvalError, EvalOptions (+56 more)
 
 ### Community 19 - "frame.tsx"
-Cohesion: 0.06
-Nodes (42): ActMarker(), GRADE_NAMES, ledger, LedgerMark(), Pager(), Placeholder(), RelatedMark(), unstopped() (+34 more)
+Cohesion: 0.04
+Nodes (55): ActMarker(), GRADE_NAMES, ledger, LedgerMark(), Pager(), FRAME_PAGES, Placeholder(), RelatedMark() (+47 more)
 
-### Community 20 - "design_system.py"
-Cohesion: 0.03
-Nodes (48): build_design_tokens(), _button_outline_text_color(), _contrast_ratio(), _css_font_family(), _derive_dark_palette(), _detect_page_type(), _flatten_tokens(), format_master_md() (+40 more)
+### Community 20 - "preview.py"
+Cohesion: 0.05
+Nodes (25): _button_outline_text_color(), _contrast_ratio(), format_master_md(), _write_persisted_file(), _attr(), _css_color(), _css_font(), format_preview_html() (+17 more)
 
 ### Community 21 - "capture-redesign-21.mjs"
-Cohesion: 0.05
-Nodes (54): argv, atRest(), captureCommits(), capturePanel(), captureRep(), commit, COPIED, copyLevel() (+46 more)
+Cohesion: 0.03
+Nodes (112): argv, atRest(), captureCommits(), capturePanel(), captureRep(), commit, COPIED, copyLevel() (+104 more)
 
 ### Community 22 - "infographics/scripts/check.mjs"
 Cohesion: 0.05
@@ -1058,9 +1186,9 @@ Nodes (57): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTool
 Cohesion: 0.09
 Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
 
-### Community 25 - "panels.ts"
-Cohesion: 0.03
-Nodes (65): mountAnnouncer(), hintSingleKey(), iconButton(), offerSingleKeys(), mountFilterPanel(), mountKeyList(), mountLegend(), show() (+57 more)
+### Community 25 - "state.ts"
+Cohesion: 0.02
+Nodes (146): View, announcementOf(), countSentence(), lensSentence(), mountAnnouncer(), reasonInReach(), reasonsAtFullStrength(), buildStamp() (+138 more)
 
 ### Community 26 - "unknown-category.json"
 Cohesion: 0.05
@@ -1088,7 +1216,7 @@ Nodes (45): blastRadiusFindings(), conceptFindings(), DIRECTION_NOTE, faultsFind
 
 ### Community 32 - "direction-sheet/main.ts"
 Cohesion: 0.05
-Nodes (49): GlyphCell, annularSector(), apply(), DECISION_CLASSES, DirectionSheetHook, drawGlyphs(), drawMeander(), drawPalette() (+41 more)
+Nodes (56): GlyphCell, annularSector(), apply(), DECISION_CLASSES, DirectionSheetHook, drawGlyphs(), drawMeander(), drawPalette() (+48 more)
 
 ### Community 33 - "historical-without-reference.json"
 Cohesion: 0.05
@@ -1103,8 +1231,8 @@ Cohesion: 0.06
 Nodes (46): dependencies, react@^19.3.1, react-dom@^19.3.1, @react-three/fiber@^9.8.2, three@^0.187.0, description, devDependencies, @fontsource/marcellus@^5.3.0 (+38 more)
 
 ### Community 36 - "search"
-Cohesion: 0.05
-Nodes (19): _normalize_rtl_level(), _rtl_row_filter(), search(), _style_search_destination(), TestSearchDomains, TestImeGuidance, read_rows(), RtlCliTest (+11 more)
+Cohesion: 0.06
+Nodes (16): _normalize_rtl_level(), _rtl_row_filter(), search(), _style_search_destination(), TestSearchDomains, TestImeGuidance, RtlFilterTest, TestStyleTaxonomy (+8 more)
 
 ### Community 37 - "contrast.ts"
 Cohesion: 0.06
@@ -1114,13 +1242,13 @@ Nodes (39): { rows, findings }, channelLuminance(), checkMapContrast(), checkSki
 Cohesion: 0.09
 Nodes (29): arrowDefs(), drawPlanAct(), at(), escape(), gaps(), gradeLegend(), Item, ItemSpec (+21 more)
 
-### Community 39 - "addLabels"
-Cohesion: 0.05
-Nodes (54): canvasOf(), ClusterNames(), cut(), FACE, Names(), Plaque, Plaques(), textureOf() (+46 more)
+### Community 39 - "l5-need-glyph/factory.ts"
+Cohesion: 0.07
+Nodes (38): CODES, SERVED, title, byCluster, centre, Data, data, layout (+30 more)
 
-### Community 40 - "ref_node_child_process"
-Cohesion: 0.14
-Nodes (21): blobAt(), blobBytes(), CanaryVerdict, filesUnder(), runTaskCanary(), gitIn(), TaskCanaryOptions, CloneError (+13 more)
+### Community 40 - "GraphIndex"
+Cohesion: 0.06
+Nodes (24): selectionSentence(), traceSentence(), GraphIndex, OverlapGroup, ClusterNode, EdgeType, Graph, GraphEdge (+16 more)
 
 ### Community 41 - "scope.mjs"
 Cohesion: 0.11
@@ -1128,7 +1256,7 @@ Nodes (38): anchorsOf(), blockersOf(), blockingCycles(), checklistOf(), CLOSING_
 
 ### Community 42 - "ref_node_fs"
 Cohesion: 0.02
-Nodes (76): CLI, PACKAGE, BWRAP, CLI, listen(), PACKAGE, setup(), script (+68 more)
+Nodes (85): CLI, PACKAGE, FIXTURE, NODE_FLAGS, PACKAGE, REPO, stubLedger(), CLI (+77 more)
 
 ### Community 43 - "teach/SKILL.md"
 Cohesion: 0.05
@@ -1139,8 +1267,8 @@ Cohesion: 0.05
 Nodes (40): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555... (+32 more)
 
 ### Community 45 - "Stack3D.tsx"
-Cohesion: 0.11
-Nodes (33): f(), fewInputsUnderEverything(), point(), prism(), back(), front(), left(), p() (+25 more)
+Cohesion: 0.10
+Nodes (34): f(), fewInputsUnderEverything(), point(), prism(), back(), front(), left(), p() (+26 more)
 
 ### Community 46 - "report"
 Cohesion: 0.08
@@ -1186,9 +1314,9 @@ Nodes (17): 01 · Bento Grid, 03 · Marquee Hero, 05 · Workbench, 06 · Convers
 Cohesion: 0.14
 Nodes (35): baseSelector(), check1(), check11Lift(), check12(), check23(), check24a(), check37(), check40_41() (+27 more)
 
-### Community 57 - "search-box.ts"
-Cohesion: 0.13
-Nodes (17): Group, GROUPS, MOST_IN_GROUP, mountSearchBox(), choose(), close(), optionFor(), render() (+9 more)
+### Community 57 - "detail-card.ts"
+Cohesion: 0.06
+Nodes (61): inToolDiscovery(), obeliskData(), attributes(), roleNames(), said(), ADR-0002, DetailCard, fields() (+53 more)
 
 ### Community 58 - "createLegendIcons"
 Cohesion: 0.19
@@ -1198,9 +1326,9 @@ Nodes (10): createLegendIcons(), build(), draw(), frame(), stop(), tick(), stand
 Cohesion: 0.12
 Nodes (28): bannedGradient(), check2(), check29Glow(), check65(), check7(), gradientHues(), gradientTextRules(), hueIn() (+20 more)
 
-### Community 61 - "capture-baseline.mjs"
-Cohesion: 0.11
-Nodes (15): built, builtPath, captures, graph, graphPath, graphText, hooks, patched (+7 more)
+### Community 61 - "layout/build.mjs"
+Cohesion: 0.08
+Nodes (26): blocks(), buildLayout(), candidatesDir, dist, DROP, here, KEEP, originalDir() (+18 more)
 
 ### Community 62 - "Spec: deterministic engineering: Profiles F, G and H"
 Cohesion: 0.06
@@ -1240,7 +1368,7 @@ Nodes (30): 11–12. Ownership and dependencies, 13–14. Alternatives and decis
 
 ### Community 71 - "19-what-keeps-it-in-balance.ts"
 Cohesion: 0.07
-Nodes (53): f(), grid(), icon(), iconRow(), ICONS, person(), Plan, ringGate() (+45 more)
+Nodes (52): f(), grid(), icon(), iconRow(), ICONS, person(), Plan, ringGate() (+44 more)
 
 ### Community 72 - "updatePendingCounter"
 Cohesion: 0.17
@@ -1279,8 +1407,8 @@ Cohesion: 0.10
 Nodes (25): dependencies, react@^19.2.0, react-dom@^19.2.0, @react-three/fiber@^9.8.0, description, devDependencies, @fontsource/marcellus@^5.3.0, @types/react@^19.2.0 (+17 more)
 
 ### Community 81 - "screenshots.mjs"
-Cohesion: 0.09
-Nodes (18): value(), BAR, COMPACT, FULL, LARGE_TABLET, MOST_LABELS, NARROW, SMALL_WINDOW (+10 more)
+Cohesion: 0.14
+Nodes (12): BAR, COMPACT, FULL, LARGE_TABLET, MOST_LABELS, NARROW, SMALL_WINDOW, SMALLEST_LAPTOP (+4 more)
 
 ### Community 82 - "Outside search for the five gaps"
 Cohesion: 0.06
@@ -1302,9 +1430,9 @@ Nodes (23): Common Mistakes, Common Shader Patterns, Debugging, Debugging, Disso
 Cohesion: 0.06
 Nodes (18): 10: Outside search for the five gaps, Answer, Question, 11: Roadmap repo guard for the tool state file, 13: Agentic OS repo and the matrix snapshot, 14: Round-trip proof for the translate functions, Comments, 15: Tool notes generated from the snapshot (+10 more)
 
-### Community 87 - "sloplint-render.mjs"
-Cohesion: 0.18
-Nodes (21): CHROMES, contrast(), focusRing(), frames(), hideStyles(), inventory(), isUrl(), lineBreaks() (+13 more)
+### Community 87 - "prototype/scripts/page.mjs"
+Cohesion: 0.03
+Nodes (70): W(), width(), Shared-file edits, asked, CAPTURE_SIZES, ids, out, VIEWS (+62 more)
 
 ### Community 88 - "sha256"
 Cohesion: 0.02
@@ -1315,8 +1443,8 @@ Cohesion: 0.09
 Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Design Onboarding Experiences, Documentation & Help, Empty State Design, Feature Discovery & Adoption, Guided Tours & Walkthroughs (+14 more)
 
 ### Community 90 - "draw-frame.ts"
-Cohesion: 0.11
-Nodes (26): acts(), arcMap(), assertNoAvoidedWord(), avoided, escape(), featureDir, frameDrawings(), GRADE_NAMES (+18 more)
+Cohesion: 0.10
+Nodes (27): acts(), arcMap(), assertNoAvoidedWord(), avoided, escape(), featureDir, frameDrawings(), GRADE_NAMES (+19 more)
 
 ### Community 91 - "During the session"
 Cohesion: 0.09
@@ -1383,8 +1511,8 @@ Cohesion: 0.10
 Nodes (19): Additive Animation, AnimationAction, AnimationClip and Keyframe Tracks, AnimationMixer, Blending Clips by Weight, Clip Utilities, Common Mistakes, Fades and Crossfades (+11 more)
 
 ### Community 107 - "param.ts"
-Cohesion: 0.05
-Nodes (79): hud39(), parse(), survey(), title, ANCHORS, hud(), layout, near() (+71 more)
+Cohesion: 0.07
+Nodes (54): chosen(), chosen(), dir, files, removedIds, EMISSIVE, EmissiveLevel, LAYERS (+46 more)
 
 ### Community 108 - "onAnnotDown"
 Cohesion: 0.18
@@ -1398,6 +1526,10 @@ Nodes (27): 10. Profile catalogue, 11. Interfaces and data contracts (index), 12
 Cohesion: 0.11
 Nodes (18): Color Space, Common Mistakes, Compressed Textures (KTX2), Disposal and Memory, Dynamic Reflections, Environment Maps, Filtering, Mipmaps, Anisotropy, Loading (+10 more)
 
+### Community 111 - "review-kit.py"
+Cohesion: 0.10
+Nodes (7): TestFixtureValidation, TestMetricMath, TestThresholdGate, ask(), choose_class(), main(), show()
+
 ### Community 112 - "UI/UX Pro Max - Design Intelligence"
 Cohesion: 0.11
 Nodes (18): Before Delivering App UI, Example Workflow, If a search returns 0 results, Output Formats, Query Contract, Rule Categories by Priority, Running the search tool, Step 1: Analyze User Requirements (+10 more)
@@ -1407,8 +1539,8 @@ Cohesion: 0.11
 Nodes (17): 10\. Decisions to settle before implementation, 11\. Sources and evidence limits, 1\. Design conclusion, 2\. Final ordered hardware, 3\. Hardware capacity classes, 4\. Model catalogue and intended roles, 5\. Residency, context and concurrency, 6\. Operating system and serving stack (+9 more)
 
 ### Community 114 - "standins.ts"
-Cohesion: 0.07
-Nodes (66): 08: L3 reference rings and the empty Galaxy Centre, Commands, Comments, Open points, Shared-file edits, Waiting on the owner, What was built, createMountPoint() (+58 more)
+Cohesion: 0.06
+Nodes (72): 08: L3 reference rings and the empty Galaxy Centre, Commands, Comments, Open points, Shared-file edits, Waiting on the owner, What was built, 16: Live legend: 3D icon renders, highlight and isolate (+64 more)
 
 ### Community 115 - "sha256"
 Cohesion: 0.02
@@ -1426,9 +1558,9 @@ Nodes (98): sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, frame
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowImportingTsExtensions, allowJs, checkJs, lib, module, moduleResolution, noEmit (+9 more)
 
-### Community 119 - "framework-map/src/tokens.ts"
-Cohesion: 0.05
-Nodes (52): Form, CellLayout, MarkLayout, DRAWN_OVER_ITS_PLATE, MARK_LIFT, MARK_SHARE_OF_QUAD, markMaterial(), OVER_THE_MARKS (+44 more)
+### Community 119 - "scene.ts"
+Cohesion: 0.03
+Nodes (86): Form, Slab, Stage, Box, createDepthBlur(), DepthBlur, DECISION_STEPS, createFold() (+78 more)
 
 ### Community 120 - "2026-11-17: built, for the Architect to look at"
 Cohesion: 0.29
@@ -1451,8 +1583,8 @@ Cohesion: 0.12
 Nodes (14): Dark discipline (the rules that change), Dark mode: parity, never inversion, Emission, The stance, Token re-derivation (per token, from the light value), Verification, Colour, Construction (inline SVG written for the data, no chart library) (+6 more)
 
 ### Community 125 - "baseline-21.mjs"
-Cohesion: 0.07
-Nodes (19): argv, ASSET_PAGE, assetAtRest(), changed, DRAWING, FIELDS, format(), ids (+11 more)
+Cohesion: 0.05
+Nodes (32): argv, ASSET_PAGE, assetAtRest(), changed, DRAWING, FIELDS, format(), ids (+24 more)
 
 ### Community 126 - "actOnAgentTarget"
 Cohesion: 0.29
@@ -1463,8 +1595,8 @@ Cohesion: 0.20
 Nodes (14): AGAINST, cardFindings(), CARDS, decisionTraceFindings(), eventFindings(), LANE_OF, laneFindings(), LANES (+6 more)
 
 ### Community 128 - "Three.js React Three Fiber"
-Cohesion: 0.11
-Nodes (15): Canvas Props, Common Mistakes, Disposal, drei Helpers, Hooks, Loading Assets, Performance, Pointer Events (+7 more)
+Cohesion: 0.12
+Nodes (14): Common Mistakes, Disposal, drei Helpers, Hooks, Loading Assets, Performance, Pointer Events, Quick Start (+6 more)
 
 ### Community 129 - "compilerOptions"
 Cohesion: 0.12
@@ -1474,13 +1606,13 @@ Nodes (16): compilerOptions, allowImportingTsExtensions, jsx, lib, module, modul
 Cohesion: 0.08
 Nodes (24): 11–12. Ownership and dependencies, 13–14. Alternatives and decisions, 15–17. Hypotheses, arms and measurement, 18. Acceptance criteria (for this spec's work), 19. Security, 1. Purpose and scope, 20. Resources, 21–22. Failures and rollback (+16 more)
 
-### Community 131 - "src/main.ts"
+### Community 131 - "createStage"
 Cohesion: 0.05
-Nodes (50): clusterCamera, constants, Constants, stackCamera, tierCamera, hasWebGL(), loadGraph(), vocabulary (+42 more)
+Nodes (97): insetsAt(), restAngleOf(), How the stack is drawn, Page layouts, the fallback page and the build stamp, acrossAndUp(), cornersOf(), dot(), FitOptions (+89 more)
 
-### Community 132 - "Bay.tsx"
-Cohesion: 0.06
-Nodes (86): allNeeds, attributes(), Bay(), close(), clusterOfTool, ClusterPanel(), Count(), counted() (+78 more)
+### Community 132 - "Scene.tsx"
+Cohesion: 0.03
+Nodes (171): allNeeds, attributes(), Bay(), close(), clusterOfTool, ClusterPanel(), Count(), counted() (+163 more)
 
 ### Community 133 - "Ask Matt"
 Cohesion: 0.12
@@ -1523,8 +1655,8 @@ Cohesion: 0.13
 Nodes (15): 1. Decide what is already true, 2. Ask what will change the work, 3. Choose the right amount of invention, 4. Commit the world, 5. Record the decision, 6. Build with full commitment, 7. Inspect and finish, Both paths (+7 more)
 
 ### Community 143 - "trace.test.mjs"
-Cohesion: 0.10
-Nodes (24): BoundaryOptions, Entry, lintBoundary(), forbiddenPathOf(), posix(), real(), target(), Violation (+16 more)
+Cohesion: 0.17
+Nodes (12): repo(), altered(), ANSWER, checkTrace(), cite(), commit(), helper, here (+4 more)
 
 ### Community 144 - "Three.js Interaction"
 Cohesion: 0.10
@@ -1560,7 +1692,7 @@ Nodes (24): ArrayCamera, Cameras, Cleanup, Color, Common Mistakes, Coordinate Sy
 
 ### Community 153 - "accessibility-check.mjs"
 Cohesion: 0.11
-Nodes (20): builtFileUrl, { check, failed }, COMPACT, errors, FULL, goTo(), measure(), NARROW (+12 more)
+Nodes (21): builtFileUrl, { check, failed }, COMPACT, errors, FULL, goTo(), measure(), NARROW (+13 more)
 
 ### Community 154 - "novel-with-reference.json"
 Cohesion: 0.05
@@ -1574,9 +1706,9 @@ Nodes (11): channelLuminance(), contrastOf(), luminance(), INK, MUTED, PAPER, PA
 Cohesion: 0.15
 Nodes (13): 05: Vault note schema and layout, Answer, Generator and lint, Left to later tickets, Markdown features, Move log, Note bodies, Notes and layout (+5 more)
 
-### Community 157 - "obelisk-r3f/scripts/page.mjs"
-Cohesion: 0.06
-Nodes (37): [out = 'captures/obsidian-asset-1600x1000-2x.png', fragment = '', size = '1600x1000', scale = '2'], url, [width, height], args, force, named, outDir, [from, to, box] (+29 more)
+### Community 157 - "l5-free-note/factory.ts"
+Cohesion: 0.07
+Nodes (34): reveal(), c, data, DEMO_NOTE_IDS, DEMO_NOTES, l, layout, NOTE_VIEWS (+26 more)
 
 ### Community 158 - "User Stories"
 Cohesion: 0.14
@@ -1898,9 +2030,9 @@ Nodes (11): Design Health Score, Design Specificity Verdict, Generate Combined C
 Cohesion: 0.18
 Nodes (11): 10. Help and Documentation, 1. Visibility of System Status, 2. Match Between System and Real World, 3. User Control and Freedom, 4. Consistency and Standards, 5. Error Prevention, 6. Recognition Rather Than Recall, 7. Flexibility and Efficiency of Use (+3 more)
 
-### Community 238 - "l5-tool-star/factory.ts"
-Cohesion: 0.04
-Nodes (78): shadedCube(), clamp01(), createToolStar(), colour(), DIM_S, DrawnForm, ENTRY_LOOK, ENTRY_STATE (+70 more)
+### Community 238 - "valueOf"
+Cohesion: 0.03
+Nodes (99): 01: Asset pipeline tracer bullet: the void backdrop end to end, Comments, CameraView, defineAsset(), PreviewState, ease(), shadedCube(), meta (+91 more)
 
 ### Community 239 - "polish.md"
 Cohesion: 0.18
@@ -1931,20 +2063,20 @@ Cohesion: 0.18
 Nodes (7): 01: Glossary terms for scope pages, Comments, 05: A graph for one effort, 2026-12-01: done, Comments, 09: Glossary drift list, Comments
 
 ### Community 247 - "2026-11-17: built, waiting for the Architect's sign-off"
-Cohesion: 0.17
-Nodes (11): 03: Vocabulary file and graph validator, 2026-11-17: built, waiting for the Architect's sign-off, 2026-11-17: signed off, Choices made, for sign-off, Comments, Decisions later tickets inherit, Gate values: every raw value, Gate values: families (+3 more)
+Cohesion: 0.18
+Nodes (10): 03: Vocabulary file and graph validator, 2026-11-17: built, waiting for the Architect's sign-off, 2026-11-17: signed off, Choices made, for sign-off, Comments, Gate values: every raw value, Gate values: families, Kind values: every raw value (+2 more)
 
 ### Community 248 - "2026-11-18: built, with two checks still to run"
 Cohesion: 0.18
 Nodes (10): 15b: The map at every window width, and by touch, 2026-11-18: built, with two checks still to run, A phone's notch and home bar, Comments, Decisions for the Architect, Found on the way, How the panels are arranged in a small window, Touch (+2 more)
 
-### Community 249 - "legend-icons.ts"
-Cohesion: 0.12
-Nodes (8): AssetHandle, CODES, GEM_FACE_EMISSION, Icon, LegendIcons, LegendIconsInfo, RECIPES, LegendSelection
+### Community 249 - "src/main.ts"
+Cohesion: 0.08
+Nodes (30): clusterCamera, constants, Constants, stackCamera, tierCamera, hasWebGL(), LabelRect, TAG_FONT (+22 more)
 
 ### Community 250 - "look/index.ts"
 Cohesion: 0.03
-Nodes (109): 03: Direction pass: fill the shared look and its direction sheet, Comments, CODES, environment(), fix(), read(), title, Y() (+101 more)
+Nodes (97): CODES, environment(), fix(), read(), title, Y(), hud39(), parse() (+89 more)
 
 ### Community 251 - "Imagery"
 Cohesion: 0.20
@@ -1979,12 +2111,12 @@ Cohesion: 0.20
 Nodes (9): `as Type` → `fromPartial()`, `as unknown as Type` → `fromAny()`, Install, Large objects with few needed properties, Migrate to Shoehorn, Migration patterns, When to use each, Why shoehorn? (+1 more)
 
 ### Community 259 - "check-meta-16.mjs"
-Cohesion: 0.15
-Nodes (11): expectedAll(), IDS, kindOf, KINDS, liveOf(), names(), PARTS, STATUSES (+3 more)
+Cohesion: 0.16
+Nodes (10): expectedAll(), IDS, kindOf, KINDS, liveOf(), names(), PARTS, STATUSES (+2 more)
 
 ### Community 260 - "registry.ts"
-Cohesion: 0.03
-Nodes (115): 01: Asset pipeline tracer bullet: the void backdrop end to end, Comments, Still open, for the owner, Layout, ApprovalStatus, AssetMeta, CameraView, DEFAULT_VIEWS (+107 more)
+Cohesion: 0.04
+Nodes (65): Layout, APPROVAL_STATUSES, ApprovalStatus, AssetMeta, DEFAULT_VIEWS, meta, { wedges }, layout (+57 more)
 
 ### Community 261 - "framework-map/package.json"
 Cohesion: 0.20
@@ -2018,17 +2150,17 @@ Nodes (8): Banned as a default, Body faces, Display faces the catalog does not u
 Cohesion: 0.22
 Nodes (8): After, Before, Build, Depth, Redesign, The ask, The plan, What a redesign keeps
 
-### Community 269 - "perf-21.mjs"
-Cohesion: 0.09
-Nodes (36): argv, atRest(), drawCallsOf(), firstLine(), given, gpus, hasHook(), hasTotals (+28 more)
+### Community 269 - "Cubes.tsx"
+Cohesion: 0.11
+Nodes (31): Accents(), Contacts(), CubeEvents, cubeGeometry(), CubePlace, Cubes(), floorOf(), LookCubes() (+23 more)
 
 ### Community 270 - "Common Cognitive Load Violations"
 Cohesion: 0.22
 Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigation, 4. The Jargon Barrier, 5. The Visual Noise Floor, 6. The Inconsistent Pattern, 7. The Multi-Task Demand, 8. The Context Switch (+1 more)
 
-### Community 271 - "row"
-Cohesion: 0.09
-Nodes (13): BadInputs, build(), ClusterNodes, Command, edges(), Edges, load(), Metadata (+5 more)
+### Community 271 - "generate_graph.py"
+Cohesion: 0.06
+Nodes (26): 2026-12-02: cross-check against ticket 14 after both merged, Comments, axes(), build_graph(), check_tool_state(), GeneratorError, iso_date(), main() (+18 more)
 
 ### Community 272 - "Operate mode depth (and Read notes)"
 Cohesion: 0.22
@@ -2078,9 +2210,9 @@ Nodes (8): Agents and markets, AI disruption infographics, Evidence, Exposure an
 Cohesion: 0.22
 Nodes (8): AI disruption infographics: a multi-page planning atlas, Further Notes, Implementation Decisions, Out of Scope, Problem Statement, Solution, Testing Decisions, User Stories
 
-### Community 284 - "generate_graph.py"
-Cohesion: 0.06
-Nodes (28): 2026-12-02: cross-check against ticket 14 after both merged, Comments, 04: Generator from the tool matrix CSV, 2026-11-17: after review, 2026-11-17: built, Checks made, Choices made, Comments (+20 more)
+### Community 284 - "main"
+Cohesion: 0.13
+Nodes (14): classify(), main(), _closed(), do_GET(), do_POST(), event(), _reply(), _send() (+6 more)
 
 ### Community 285 - "2026-11-17: built, waiting for the Architect to look"
 Cohesion: 0.22
@@ -2106,13 +2238,13 @@ Nodes (7): dependencies, interface, default_prompts, display_name, short_descrip
 Cohesion: 0.25
 Nodes (7): Comp before build: composing in pixels before composing in CSS, § Generated stills, § Reproduction discipline, § The approval point, § The call, § The medium inventory, § What the comp is, and is not
 
-### Community 291 - "l1-galaxy-fog/factory.ts"
-Cohesion: 0.06
-Nodes (32): breathOf(), FOG_BREATH_DEPTH, FOG_BREATH_PERIOD_S, FOG_PROFILE, fogDensity(), smoothstep(), CARD_Y, createGalaxyFog() (+24 more)
+### Community 291 - "AssetPage.tsx"
+Cohesion: 0.12
+Nodes (18): AssetPage(), go(), disposed, frames(), Hud(), kebab(), LayerBloom(), memoryOf() (+10 more)
 
 ### Community 292 - "fingerprint.ts"
-Cohesion: 0.07
-Nodes (45): DRAWS, fix(), lum(), OURS, readRest(), title, voxelTools(), BLENDING (+37 more)
+Cohesion: 0.06
+Nodes (47): BLENDING, bytesShown(), canonical(), combine(), component(), displayLuminance(), Drawable, drawableOf() (+39 more)
 
 ### Community 293 - "Persona-Based Design Testing"
 Cohesion: 0.25
@@ -2146,9 +2278,9 @@ Nodes (7): Before handing off, Figma blueprint, Layout, Names, Pages, Scene spec
 Cohesion: 0.25
 Nodes (7): Hover, 2026-11-28: done, for a person to judge the wireframes, 2026-11-28: review, 2026-11-28: the tier index is dropped, and the file is not yet corrected, 2026-11-28: the wireframes are made as HTML, because Figma takes no calls, 22: Figma file with the overview, Comments
 
-### Community 301 - "check-meta-21.mjs"
-Cohesion: 0.11
-Nodes (14): focusOn(), IDS, L7, SERVES, argv, BASELINE, d11(), ids (+6 more)
+### Community 301 - "canary.ts"
+Cohesion: 0.17
+Nodes (22): blobAt(), blobBytes(), CanaryVerdict, filesUnder(), runCanary(), runTaskCanary(), gitIn(), TaskCanaryOptions (+14 more)
 
 ### Community 302 - "package.json"
 Cohesion: 0.21
@@ -2163,12 +2295,12 @@ Cohesion: 0.25
 Nodes (7): 09: Outline, search and keyboard, 2026-11-17: built, for the Architect to look at, After code review, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 305 - "search_stack"
-Cohesion: 0.06
-Nodes (10): _exact_stack_identifier(), search_stack(), TestDiagnosticsContracts, _rows(), TestNativeDesktopStackFreshness, read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval (+2 more)
+Cohesion: 0.07
+Nodes (8): _exact_stack_identifier(), search_stack(), TestDiagnosticsContracts, _rows(), TestNativeDesktopStackFreshness, TestTextLayoutRetrieval, _rows(), TestWebStackFreshness
 
-### Community 306 - "ref_node_assert"
-Cohesion: 0.02
-Nodes (73): pairs, relative(), schema, 32: Kit, palette, inventory and seams (S1), Comments, voidBackdrop, draw(), shells() (+65 more)
+### Community 306 - "l3-galaxy-centre/factory.test.ts"
+Cohesion: 0.06
+Nodes (40): 32: Kit, palette, inventory and seams (S1), Comments, createShootingStar(), gap(), newGlide(), place(), GAP_S, Glide (+32 more)
 
 ### Community 307 - "Grill brief: interactive 3D map of the Hermes OS tool framework"
 Cohesion: 0.25
@@ -2187,8 +2319,8 @@ Cohesion: 0.33
 Nodes (3): badge, Hero(), HeroProps
 
 ### Community 311 - "Column.tsx"
-Cohesion: 0.03
-Nodes (143): Accents(), Contacts(), CubeEvents, cubeGeometry(), CubePlace, Cubes(), floorOf(), LookCubes() (+135 more)
+Cohesion: 0.06
+Nodes (47): CRYSTAL, LOOK_HUES, studio(), aim(), Column(), always(), reachable(), toneOf() (+39 more)
 
 ### Community 312 - "Impeccable Manual Edit Applier"
 Cohesion: 0.29
@@ -2198,9 +2330,9 @@ Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contra
 Cohesion: 0.52
 Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnoreValue(), pageCandidates(), resolveDetectIgnores()
 
-### Community 315 - "test_skill_script_paths.py"
-Cohesion: 0.38
-Nodes (3): resolve(), shipped_invocations(), SkillScriptPathsTest
+### Community 315 - "centre.ts"
+Cohesion: 0.10
+Nodes (14): Adapter, APPROVE, AppView, create(), PANEL_KEYS, params(), installHook(), partOf() (+6 more)
 
 ### Community 316 - "pages"
 Cohesion: 0.06
@@ -2208,15 +2340,15 @@ Nodes (31): sha256, sha256, sha256, sha256, sha256, sha256, sha256, sha256 (+23 
 
 ### Community 317 - "l7.test.ts"
 Cohesion: 0.03
-Nodes (66): clusterOf(), CODES, ctx, D6_HEX, NODES, relations(), SERVED_CLUSTER, SERVES (+58 more)
+Nodes (76): clusterOf(), CODES, ctx, D6_HEX, NODES, relations(), SERVED_CLUSTER, SERVES (+68 more)
 
-### Community 318 - "l0-far-starfield/factory.ts"
-Cohesion: 0.16
-Nodes (10): createFarStarfield(), setTheme(), DEFAULT_RADII, FarStarfieldProps, seeded(), shellGeometry(), SHELLS, ShellSpec (+2 more)
+### Community 318 - "animate.md"
+Cohesion: 0.09
+Nodes (20): Accessibility and control, Choose material by meaning, Find the job, Hover, Implement to the runtime, Set the motion thesis, Timing and easing, Verify (+12 more)
 
-### Community 319 - "state.ts"
-Cohesion: 0.03
-Nodes (66): designer, hub, index, say(), state(), tracing, vocabulary, familyOfValue() (+58 more)
+### Community 319 - "sloplint-render.mjs"
+Cohesion: 0.18
+Nodes (21): CHROMES, contrast(), focusRing(), frames(), hideStyles(), inventory(), isUrl(), lineBreaks() (+13 more)
 
 ### Community 320 - "Obsidian Obelisk: proposed map tables"
 Cohesion: 0.29
@@ -2343,16 +2475,16 @@ Cohesion: 0.33
 Nodes (5): interface, display_name, short_description, policy, allow_implicit_invocation
 
 ### Community 351 - "prototype/package.json"
-Cohesion: 0.08
-Nodes (36): @react-three/drei, @react-three/postprocessing, dependencies, postprocessing@6.39.6, react@19.2.0, react-dom@19.2.0, @react-three/drei@10.7.9, @react-three/fiber@9.8.2 (+28 more)
+Cohesion: 0.05
+Nodes (48): @react-three/drei, @react-three/postprocessing, dependencies, postprocessing@6.39.6, react@19.2.0, react-dom@19.2.0, @react-three/drei@10.7.9, @react-three/fiber@9.8.2 (+40 more)
 
 ### Community 352 - "createPanel"
-Cohesion: 0.12
-Nodes (21): createPanel(), driftLive(), flyTo(), apply(), invalidate(), metaState(), pick(), consider() (+13 more)
+Cohesion: 0.09
+Nodes (28): Canvas Props, 40: Post, balance, scaffold removal and layout v2 candidate (S5), Comments, 4. The scaffold removed, insideCentre(), composeScene(), createPanel(), driftLive() (+20 more)
 
-### Community 353 - "plan.ts"
-Cohesion: 0.05
-Nodes (16): FRAME_PAGES, INSIDE_WORK_ADDRESSES, INSIDE_WORK_PAGES, fewInputsUnderEverything, MARKETS_PAGES, SHIFT_PAGES, whatKeepsItInBalance, ACTS (+8 more)
+### Community 353 - "eval.test.ts"
+Cohesion: 0.11
+Nodes (16): agentkit(), BWRAP, CLI, GATE_CHECKS_FIXTURES, git(), MEASUREMENT, NO_GEOMETRY, NO_REVIEW (+8 more)
 
 ### Community 354 - "interface"
 Cohesion: 0.33
@@ -2390,9 +2522,9 @@ Nodes (5): Conventions, Issue tracker: Local Markdown, Wayfinding operations, Wh
 Cohesion: 0.33
 Nodes (6): Decisions so far, Destination, Map: Agentic OS observability increment, Not yet specified, Notes, Out of scope
 
-### Community 363 - "valueOf"
-Cohesion: 0.03
-Nodes (79): CODES, SERVED, title, ease(), reveal(), c, data, DEMO_NOTES (+71 more)
+### Community 363 - "stopping.test.ts"
+Cohesion: 0.08
+Nodes (30): Budget and stopping rules (MET-PRO-14, MET-PRO-18), Isolation (TOK-SEC-11…14, ADR 0007), run, Safety supervision in flight (MET-PRO-17), checkSupervision(), Experiment, experimentDir(), readLines() (+22 more)
 
 ### Community 364 - "Implementation Decisions"
 Cohesion: 0.33
@@ -2456,15 +2588,19 @@ Nodes (36): acceptance_criteria, allowed_mutation_scope, base_commit, category, 
 
 ### Community 379 - "polar"
 Cohesion: 0.02
-Nodes (116): Shared-file edits, 40: Post, balance, scaffold removal and layout v2 candidate (S5), Comments, APPROVE, AppView, PANEL_KEYS, STACK_HEIGHT, STACK_R (+108 more)
+Nodes (145): schema, breathOf(), FOG_BREATH_DEPTH, FOG_BREATH_PERIOD_S, FOG_PROFILE, fogDensity(), smoothstep(), createGalaxyFog() (+137 more)
+
+### Community 380 - "Command"
+Cohesion: 0.22
+Nodes (3): Command, load(), run_generator()
 
 ### Community 381 - "sampler.ts"
-Cohesion: 0.17
-Nodes (14): collect, cpu(), gpuPower(), groupRss(), meminfo(), readNumber(), readText(), Sample (+6 more)
+Cohesion: 0.23
+Nodes (12): cpu(), gpuPower(), groupRss(), meminfo(), readNumber(), readText(), Sample, sample() (+4 more)
 
-### Community 382 - "data.ts"
-Cohesion: 0.03
-Nodes (141): inToolDiscovery(), obeliskData(), attributes(), roleNames(), said(), ADR-0002, buildIdOf(), buildStamp() (+133 more)
+### Community 382 - "readGraph"
+Cohesion: 0.02
+Nodes (93): faults, graph, vocabulary, vocabularyPath, designer, hub, index, say() (+85 more)
 
 ### Community 383 - "Comments"
 Cohesion: 0.40
@@ -2643,8 +2779,8 @@ Cohesion: 0.05
 Nodes (36): author, default, sass, description, exports, ./*.css, ./files/*, ./files/*.woff (+28 more)
 
 ### Community 431 - "touch-check.mjs"
-Cohesion: 0.12
-Nodes (16): builtFileUrlFrom(), createChecks(), repositoryRoot, builtFileUrl, { check, failed }, drag(), errors, fromLabel() (+8 more)
+Cohesion: 0.13
+Nodes (15): firstLine(), launchBrowser(), builtFileUrl, { check, failed }, drag(), errors, fromLabel(), labelAt() (+7 more)
 
 ### Community 453 - "sha256"
 Cohesion: 0.02
@@ -2666,9 +2802,9 @@ Nodes (24): annulus(), C, col(), create(), arc(), flyTo(), nodeY(), pick() (+16 
 Cohesion: 0.13
 Nodes (14): 01: Tool-matrix rows and overlap groups before any trial, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
-### Community 513 - "02: agentkit skeleton and boundary lint"
-Cohesion: 0.14
-Nodes (13): 02: agentkit skeleton and boundary lint, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+### Community 513 - "imagegen.mjs"
+Cohesion: 0.09
+Nodes (25): BoundaryOptions, Entry, lintBoundary(), forbiddenPathOf(), posix(), real(), target(), Violation (+17 more)
 
 ### Community 514 - "prefix-task.json"
 Cohesion: 0.05
@@ -2678,13 +2814,13 @@ Nodes (36): acceptance_criteria, allowed_mutation_scope, base_commit, category, 
 Cohesion: 0.09
 Nodes (22): A real galaxy, Comfort and fallback, Designing and approving the assets, Existing elements to preserve, Further Notes, Implementation Decisions, Interaction and motion, Layers and the full asset list (+14 more)
 
-### Community 516 - "contact-sheet-21.mjs"
+### Community 516 - "record.test.ts"
 Cohesion: 0.13
-Nodes (22): assetIds, drawnBy(), esc(), formFolders, GROUPS, howTaken(), manifests, ms() (+14 more)
+Nodes (15): LOCAL_REASONING, makeOpenCodeDb(), STANDARD, SyntheticMessage, SyntheticSpec, SyntheticTool, CLI, FIXTURE (+7 more)
 
 ### Community 517 - "AssetPageHook"
-Cohesion: 0.10
-Nodes (6): AssetPageHook, MemoryCounts, SceneEntry, Window, GeometryFingerprint, MaterialFacts
+Cohesion: 0.07
+Nodes (13): 05: L0 void: far starfield, nebula veils, shooting star, Commands, Comments, Notes, Shared-file edits, Waiting on the owner, What was built, AssetPageHook (+5 more)
 
 ### Community 518 - "facets.ts"
 Cohesion: 0.13
@@ -2708,15 +2844,15 @@ Nodes (14): Day-one state, Design loop, Drawing status, Ground, Implementation D
 
 ### Community 523 - "Implementation Decisions"
 Cohesion: 0.12
-Nodes (17): D0. Design authority, D10. Stars, needs, notes and statuses [S0 where shown], D11. Relations and targeting, D12. HUD (L2.4, L2.5, L8.3 to L8.8) [S0 for colours and chips], D13. Process, D15. Reuse ledger, D16. Performance, D17. Owner rulings register (+9 more)
+Nodes (16): D0. Design authority, D10. Stars, needs, notes and statuses [S0 where shown], D11. Relations and targeting, D12. HUD (L2.4, L2.5, L8.3 to L8.8) [S0 for colours and chips], D13. Process, D16. Performance, D17. Owner rulings register, D1. The map is frozen (+8 more)
 
 ### Community 524 - "lastRun"
 Cohesion: 0.13
 Nodes (15): lastRun, approved, browser, build, commit, failed, halted, kept (+7 more)
 
 ### Community 525 - "schemas.ts"
-Cohesion: 0.06
-Nodes (49): AddOnlyViolation, asList(), checkAddOnly(), compare(), key(), LOWER, MAPS, OPAQUE (+41 more)
+Cohesion: 0.08
+Nodes (39): AddOnlyViolation, asList(), checkAddOnly(), compare(), key(), LOWER, MAPS, OPAQUE (+31 more)
 
 ### Community 526 - "Implementation prompt: Jarvis network panel tickets 01 to 10"
 Cohesion: 0.22
@@ -2746,17 +2882,17 @@ Nodes (7): 09: L4 constellations at the rim: cluster cartouches and constellatio
 Cohesion: 0.25
 Nodes (7): 10: Tool star with its standing statuses (L5.1, L6.1 to L6.5), Commands, Comments, Open problem, Shared-file edits, Waiting on the owner, What was built
 
-### Community 533 - "src/validate.ts"
-Cohesion: 0.05
-Nodes (44): Accessibility, Adding a screenshot state, Commands, Filters and the legend, framework-map, How the build stays one file, How the stack is drawn, Motion and depth blur (+36 more)
+### Community 533 - "framework-map"
+Cohesion: 0.12
+Nodes (16): Accessibility, Adding a screenshot state, Commands, Filters and the legend, framework-map, How the build stays one file, Motion and depth blur, Selection and the detail card (+8 more)
 
 ### Community 534 - "Ticket 40 report: post, balance, scaffold removal and the layout v2 candidate (S5)"
-Cohesion: 0.11
-Nodes (18): 1. The composed panel beside the direction frame, 2. Post-processing (L9.1, L9.2), 3. AC-8 hierarchy, measured per entry at rest (not the composed panel), 4. The scaffold removed, 4b. check-meta 04 to 18 rewritten (AC-4), 5. Deviations from the frame, 5b. Out of the ticket's scope, 6. Every `[designed: N]` state (grep of `src/look/`) (+10 more)
+Cohesion: 0.12
+Nodes (17): 1. The composed panel beside the direction frame, 2. Post-processing (L9.1, L9.2), 3. AC-8 hierarchy, measured per entry at rest (not the composed panel), 4b. check-meta 04 to 18 rewritten (AC-4), 5. Deviations from the frame, 5b. Out of the ticket's scope, 6. Every `[designed: N]` state (grep of `src/look/`), 7. Rulings R1 to R6, each taken as recommended (D17, accepted 2026-12-06) (+9 more)
 
 ### Community 535 - "JARVIS — Network Panel Visual Redesign"
-Cohesion: 0.09
-Nodes (23): 10. Post-processing and rendering, 11. Motion and interaction, 12. Asset redesign specification matrix, 14. Required specification deliverables, 15. Final instruction, 1. Role and objective, 2. Repository and source material, 3. Visual references (+15 more)
+Cohesion: 0.08
+Nodes (24): 10. Post-processing and rendering, 11. Motion and interaction, 12. Asset redesign specification matrix, 13. Visual quality and acceptance criteria, 14. Required specification deliverables, 15. Final instruction, 1. Role and objective, 2. Repository and source material (+16 more)
 
 ### Community 536 - "Responsive"
 Cohesion: 0.08
@@ -2770,9 +2906,9 @@ Nodes (4): Fontsource JetBrains Mono, Licensing, Other Notes, Quick Installation
 Cohesion: 0.40
 Nodes (4): Fontsource Unbounded, Licensing, Other Notes, Quick Installation
 
-### Community 540 - "motionSignature"
-Cohesion: 0.15
-Nodes (14): checkHandle(), EffectsBudget, motionSignature(), 3. Existing implementation and baseline, 6.3 Category N: novel tasks (no reference implementation exists), Acceptance criteria, Animation, Acceptance criteria (+6 more)
+### Community 540 - "mountOutline"
+Cohesion: 0.22
+Nodes (16): mountOutline(), branch(), chevron(), clusterItem(), follow(), groupOf(), isOpen(), item() (+8 more)
 
 ### Community 541 - "02: Promotion conventions in the reference templates"
 Cohesion: 0.50
@@ -2787,8 +2923,8 @@ Cohesion: 0.02
 Nodes (91): sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, framework-map.html, obelisk-hologram.html, roadmap copy.html, .scratch/agentic-os-observability/prototype/build.mjs, .scratch/agentic-os-observability/prototype/jarvis-layout.original.html (+83 more)
 
 ### Community 545 - "test_design_system_mode.py"
-Cohesion: 0.06
-Nodes (19): ansi_ljust(), _filter_anti_patterns_for_mode(), format_ascii_box(), add_wrapped(), wrap_text(), format_markdown(), hex_to_ansi(), _mode_support_labels() (+11 more)
+Cohesion: 0.08
+Nodes (12): _derive_dark_palette(), _filter_anti_patterns_for_mode(), _palette_is_dark(), _query_wants_dark(), _relative_luminance(), _resolve_color_mode(), _select_palette_for_mode(), _style_is_dark_primary() (+4 more)
 
 ### Community 546 - "6. Asset-level redesign requirements"
 Cohesion: 0.17
@@ -2806,25 +2942,25 @@ Nodes (84): sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, frame
 Cohesion: 0.12
 Nodes (16): 05: Experiment runner: archive clone, isolation, profiles, interleaving, canary, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+8 more)
 
-### Community 550 - "layout.test.ts"
-Cohesion: 0.06
-Nodes (36): copy(), makeStage(), createFold(), between(), Fold, folds(), rowsInStack(), index (+28 more)
+### Community 550 - "analyse"
+Cohesion: 0.17
+Nodes (12): admit(), analyse(), conditional(), pairsFor(), armIdsOf(), armsOf(), checkManifests(), checkThresholds() (+4 more)
 
 ### Community 554 - "06: Evaluator harness with scope, protected-file and asset-contract checks"
 Cohesion: 0.12
 Nodes (16): 06: Evaluator harness with scope, protected-file and asset-contract checks, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+8 more)
 
-### Community 555 - "fingerprint.test.ts"
-Cohesion: 0.15
-Nodes (11): LIT_ABOVE, sha256Words(), asset(), BLACK, fatStrip(), flat(), gemGeometry(), GEMS (+3 more)
+### Community 555 - "capture-baseline.mjs"
+Cohesion: 0.11
+Nodes (15): built, builtPath, captures, graph, graphPath, graphText, hooks, patched (+7 more)
 
 ### Community 557 - "sha256"
 Cohesion: 0.02
 Nodes (84): sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, framework-map.html, obelisk-hologram.html, roadmap copy.html, .scratch/agentic-os-observability/prototype/build.mjs, .scratch/agentic-os-observability/prototype/jarvis-layout.original.html (+76 more)
 
-### Community 558 - "00-coherence.mjs"
-Cohesion: 0.11
-Nodes (21): codeOf(), coherence(), PENDING, ported(), retired, RETIRED_READ, sourcesOf(), STATIC_RULES (+13 more)
+### Community 558 - "Faces"
+Cohesion: 0.23
+Nodes (15): outlineGeometry(), Faces, boxOf(), floorGeometry(), plateGeometry(), capHalfAt(), cutCorners(), cutGeometry() (+7 more)
 
 ### Community 559 - "07: Consume the AI token-ledger JSON through a configured path"
 Cohesion: 0.12
@@ -2851,16 +2987,20 @@ Cohesion: 0.25
 Nodes (7): 14: 3D interaction overlays: hover reticle and focus halo (L8.1, L8.2), Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built
 
 ### Community 569 - "Comments"
-Cohesion: 0.33
-Nodes (5): 15: HUD restyle of the DOM overlays, Commands, Comments, For the owner to rule on, What was built
+Cohesion: 0.29
+Nodes (6): 15: HUD restyle of the DOM overlays, Commands, Comments, For the owner to rule on, Shared-file edits, What was built
+
+### Community 570 - "design_system.py"
+Cohesion: 0.04
+Nodes (31): ansi_ljust(), build_design_tokens(), _css_font_family(), _detect_page_type(), _flatten_tokens(), format_ascii_box(), add_wrapped(), wrap_text() (+23 more)
 
 ### Community 571 - "09: Evidence manifests, retention, archive, recovery and trace-check"
 Cohesion: 0.12
 Nodes (16): 09: Evidence manifests, retention, archive, recovery and trace-check, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+8 more)
 
 ### Community 572 - "timeline.ts"
-Cohesion: 0.13
-Nodes (25): What was built, clamp01(), easeOutCubic(), easeOutExpo(), igniteStart(), PHASES, plateSettle(), progressOf() (+17 more)
+Cohesion: 0.12
+Nodes (28): What was built, clamp01(), easeOutCubic(), easeOutExpo(), igniteStart(), PHASES, plateSettle(), progressOf() (+20 more)
 
 ### Community 573 - "createEffects"
 Cohesion: 0.16
@@ -2887,24 +3027,24 @@ Cohesion: 0.02
 Nodes (81): sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, framework-map.html, obelisk-hologram.html, roadmap copy.html, .scratch/agentic-os-observability/prototype/build.mjs, .scratch/agentic-os-observability/prototype/jarvis-layout.original.html (+73 more)
 
 ### Community 581 - "runner.test.ts"
-Cohesion: 0.15
-Nodes (17): BOOT_ID, BWRAP, CLI, git(), MEASUREMENT, PACKAGE, pfRecord(), RUN_RECORD (+9 more)
+Cohesion: 0.07
+Nodes (26): BWRAP, CLI, listen(), PACKAGE, setup(), agentkit(), BOOT_ID, BWRAP (+18 more)
 
-### Community 582 - "Spec: the Markdown Engine"
-Cohesion: 0.14
-Nodes (14): Further Notes, Generating the vault, Linting, Out of Scope, Problem Statement, Promoting and retiring, Pruning, Reading and translating (+6 more)
+### Community 582 - "mountRailCollapse"
+Cohesion: 0.26
+Nodes (13): mountRailCollapse(), apply(), close(), iconOf(), isIcons(), isOver(), leaves(), open() (+5 more)
 
 ### Community 583 - "label-faults.mjs"
 Cohesion: 0.43
 Nodes (4): cornersOf(), labelFaults(), standApart(), viewport
 
-### Community 584 - "panel-faults.test.ts"
-Cohesion: 0.33
-Nodes (4): panelFaults(), card, rail, viewport
+### Community 584 - "json"
+Cohesion: 0.04
+Nodes (31): CatalogSummaryLineEndingsTest, _load_generator(), read_rows(), RtlDataContractTest, read_rows(), read_rows(), TestTextLayoutDataContracts, run-serial-queue.sh script (+23 more)
 
-### Community 585 - "prototypeDir"
-Cohesion: 0.06
-Nodes (24): argv, changed, elementsOf(), FRAGMENT, MAP_SOURCES, OUT, round(), V1_FILE (+16 more)
+### Community 585 - "applicable-with-justification.json"
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 586 - "12: Verify the C-17 measurement unknowns (qualification)"
 Cohesion: 0.12
@@ -2942,9 +3082,9 @@ Nodes (26): Before you finish, Scope is sovereign, The amplification, The skelet
 Cohesion: 0.13
 Nodes (14): 14: H tasks H01–H10: bases, evaluators, contamination strip, validity, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+6 more)
 
-### Community 596 - "load.ts"
-Cohesion: 0.21
-Nodes (14): ArmIdentity, Experiment, Preflight, PriorResult, Results, TaskInfo, checked(), loadInput() (+6 more)
+### Community 596 - "dry-run: NOT A DECISION. Screening-suite dry run (T-TOK-DRY, ticket 19): the instrument works end to end before E0. One E0 run of each JQS-S task (H01, H08, N02, N07), not the 3 repetitions the schema's minimum forces this field to declare. E0 is put in the treatment position so the evaluator-fed gates aggregate real runs; the control `dry-none` is an empty placeholder with no runs, so every comparative gate is expected to fail or be unavailable.: PENDING"
+Cohesion: 0.13
+Nodes (14): Acceptance (ticket 19), Caveats, Caveats, Correctness (exact counts, MET-STA-04), Criteria, Dry-run assessment (written by hand after `agentkit analyse`; NOT A DECISION), dry-run: NOT A DECISION. Screening-suite dry run (T-TOK-DRY, ticket 19): the instrument works end to end before E0. One E0 run of each JQS-S task (H01, H08, N02, N07), not the 3 repetitions the schema's minimum forces this field to declare. E0 is put in the treatment position so the evaluator-fed gates aggregate real runs; the control `dry-none` is an empty placeholder with no runs, so every comparative gate is expected to fail or be unavailable.: PENDING, Failures (+6 more)
 
 ### Community 597 - "E0/manifest.json"
 Cohesion: 0.06
@@ -3155,48 +3295,48 @@ Cohesion: 0.40
 Nodes (5): approvedVersion, code, status, version, l9-selective-bloom
 
 ### Community 649 - "registry.test.ts"
-Cohesion: 0.16
-Nodes (13): APPROVAL_STATUSES, APPROVED_2026_12_07, approvedOrRestyled(), BRIGHTER_REST_APPROVED, GEM_MASTER_APPROVED, IN_REVIEW, LAYOUT_V3_APPROVED, LAYOUT_V4_APPROVED (+5 more)
+Cohesion: 0.18
+Nodes (12): APPROVED_2026_12_07, approvedOrRestyled(), BRIGHTER_REST_APPROVED, GEM_MASTER_APPROVED, IN_REVIEW, LAYOUT_V3_APPROVED, LAYOUT_V4_APPROVED, NEW_APPROVED (+4 more)
 
 ### Community 650 - "18: Profile mechanism and the E0 profile; answer the OCO-06 questions"
 Cohesion: 0.13
 Nodes (14): 18: Profile mechanism and the E0 profile; answer the OCO-06 questions, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 652 - "19: Screening-suite dry run with a passing PF (W2 exit gate)"
-Cohesion: 0.14
-Nodes (13): 19: Screening-suite dry run with a passing PF (W2 exit gate), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 19: Screening-suite dry run with a passing PF (W2 exit gate), Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 653 - "20: Run E0 (baseline) on JQS-Q and JQS-E2E"
-Cohesion: 0.14
-Nodes (13): 20: Run E0 (baseline) on JQS-Q and JQS-E2E, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 20: Run E0 (baseline) on JQS-Q and JQS-E2E, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 654 - "21: E0 difficulty calibration review"
 Cohesion: 0.14
 Nodes (13): 21: E0 difficulty calibration review, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
-### Community 690 - "D14. Asset matrix"
-Cohesion: 0.25
-Nodes (8): D14. Asset matrix, L0 Environment, L1 Atmosphere, L2 Ground, L3 Rings, L4 Constellations, L5 Kinds and L6 Statuses, L7 Relations, L8 Targeting and HUD, L9 Effects and motion
+### Community 690 - "49: Dry-run diagnostic investigation (ticket 19 review)"
+Cohesion: 0.13
+Nodes (14): 49: Dry-run diagnostic investigation (ticket 19 review), Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 693 - "Brief: <NN> <ticket title>"
 Cohesion: 0.22
 Nodes (8): Acceptance (verbatim from the ticket), Brief: <NN> <ticket title>, Commands (all through scripts/q), Files to read only if needed, Files to touch, Goal, Open questions for the owner, Rules that bite here
 
-### Community 694 - "prototype/scripts/page.mjs"
-Cohesion: 0.04
-Nodes (48): W(), Shared-file edits, asked, CAPTURE_SIZES, ids, out, VIEWS, failed (+40 more)
+### Community 694 - "load.ts"
+Cohesion: 0.20
+Nodes (17): AnalyseRefused, ArmIdentity, Experiment, Preflight, PriorResult, Results, TaskInfo, analyseExperiment() (+9 more)
 
 ### Community 695 - "22: Threshold calibration and freeze before treatments"
 Cohesion: 0.14
 Nodes (13): 22: Threshold calibration and freeze before treatments, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 696 - "23: Run E1a–E1d and E1 (repo-config levers) → SEL-1"
-Cohesion: 0.14
-Nodes (13): 23: Run E1a–E1d and E1 (repo-config levers) → SEL-1, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 23: Run E1a–E1d and E1 (repo-config levers) → SEL-1, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 697 - "24: Admission and E2 / E3 / E3h (E3r conditional) → SEL-2"
-Cohesion: 0.14
-Nodes (13): 24: Admission and E2 / E3 / E3h (E3r conditional) → SEL-2, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 24: Admission and E2 / E3 / E3h (E3r conditional) → SEL-2, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 698 - "sha256"
 Cohesion: 0.03
@@ -3207,64 +3347,64 @@ Cohesion: 0.25
 Nodes (7): Agent rules (OpenCode, local models), Cloud model, Finding things, Git, Hard rules for Jarvis, Running things, Work
 
 ### Community 700 - "25: Admission and E4 / E4c (retrieval) → SEL-3"
-Cohesion: 0.14
-Nodes (13): 25: Admission and E4 / E4c (retrieval) → SEL-3, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 25: Admission and E4 / E4c (retrieval) → SEL-3, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
-### Community 701 - "profile.test.mjs"
-Cohesion: 0.27
-Nodes (11): buildManifest(), checkProfile(), fileSha256(), main(), readJson(), arm(), dirs, manifestText() (+3 more)
+### Community 701 - "50: Request lifecycle, reconciliation classes and sampling per request"
+Cohesion: 0.13
+Nodes (14): 50: Request lifecycle, reconciliation classes and sampling per request, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 702 - "26: Admission and E5 (Serena) → SEL-4"
-Cohesion: 0.14
-Nodes (13): 26: Admission and E5 (Serena) → SEL-4, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 26: Admission and E5 (Serena) → SEL-4, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 703 - "27: Profile G: generic verification orchestrator"
-Cohesion: 0.14
-Nodes (13): 27: Profile G: generic verification orchestrator, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 27: Profile G: generic verification orchestrator, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
-### Community 704 - "contentionDecode"
-Cohesion: 0.24
-Nodes (10): agreement(), bucketOf(), cellMedian(), contentionDecode(), fmt(), hardGates(), numeric(), share() (+2 more)
+### Community 704 - "51: Run-record corrections: time decomposition, provenance, tool-failure classes"
+Cohesion: 0.13
+Nodes (14): 51: Run-record corrections: time decomposition, provenance, tool-failure classes, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 707 - "28: Profile G: Jarvis check catalogue and parsers"
 Cohesion: 0.14
 Nodes (13): 28: Profile G: Jarvis check catalogue and parsers, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 708 - "29: Profile F: generic context compiler"
-Cohesion: 0.14
-Nodes (13): 29: Profile F: generic context compiler, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 29: Profile F: generic context compiler, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 709 - "30: Profile F: Jarvis context adapter"
 Cohesion: 0.14
 Nodes (13): 30: Profile F: Jarvis context adapter, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 710 - "31: Profile H: generic structured patch runner"
-Cohesion: 0.14
-Nodes (13): 31: Profile H: generic structured patch runner, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 31: Profile H: generic structured patch runner, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 711 - "32: Profile H: Jarvis patch-op catalogue"
 Cohesion: 0.14
 Nodes (13): 32: Profile H: Jarvis patch-op catalogue, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
-### Community 712 - "check-meta-07.mjs"
-Cohesion: 0.17
-Nodes (4): BLOCK, CODES, HOT_TILE, IDS
+### Community 712 - "not-applicable-without-justification.json"
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 713 - "33: Qualify E7 (Profile G)"
 Cohesion: 0.14
 Nodes (13): 33: Qualify E7 (Profile G), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 714 - "34: Qualify E6 and E6r (Profile F)"
-Cohesion: 0.14
-Nodes (13): 34: Qualify E6 and E6r (Profile F), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 34: Qualify E6 and E6r (Profile F), Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 715 - "opencode.json"
 Cohesion: 0.10
 Nodes (19): autoupdate, git push*, models, name, npm, options, model, pf-stub (+11 more)
 
 ### Community 716 - "35: Qualify E7h (Profile H)"
-Cohesion: 0.14
-Nodes (13): 35: Qualify E7h (Profile H), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 35: Qualify E7h (Profile H), Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 717 - "36: DET selection: freeze SEL-5"
 Cohesion: 0.14
@@ -3279,8 +3419,8 @@ Cohesion: 0.14
 Nodes (13): 38: Qualify E7i (Profile I), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 720 - "39: Run E8, E8t, E8m, E8c (output and loop controls)"
-Cohesion: 0.14
-Nodes (13): 39: Run E8, E8t, E8m, E8c (output and loop controls), Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
+Cohesion: 0.13
+Nodes (14): 39: Run E8, E8t, E8m, E8c (output and loop controls), Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 721 - "40: Freeze SEL-6"
 Cohesion: 0.14
@@ -3320,23 +3460,23 @@ Nodes (13): 48: Matrix rows, tool lifecycle and the AOS promotion packet, Accept
 
 ### Community 739 - "ticket-graph.md"
 Cohesion: 0.08
-Nodes (24): 10. Recommended implementation order (W0–W2), 11. Rolling-wave refinement rule, 1. Ticket inventory by repository and wave, 2. Cross-repository dependency graph, 3. Critical path, 4. Parallelisable workstreams, 5. Implementation-ready tickets (W0–W2, complete), 6. Draft and provisional tickets (W3–W7) (+16 more)
+Nodes (25): 10. Recommended implementation order (W0–W2), 11. Rolling-wave refinement rule, 12. Revision 1 (2026-12-13), 1. Ticket inventory by repository and wave, 2. Cross-repository dependency graph, 3. Critical path, 4. Parallelisable workstreams, 5. Implementation-ready tickets (W0–W2, complete) (+17 more)
 
 ### Community 740 - "runner.ts"
-Cohesion: 0.06
-Nodes (76): AdmissionSubject, admitUnderPreflight(), currentBootId(), PfRecord, policySha256(), PreflightRefused, versionOutput(), ItemResult (+68 more)
+Cohesion: 0.05
+Nodes (78): DeclaredGate, GateDeclaration, AdmissionSubject, admitUnderPreflight(), currentBootId(), PfRecord, policySha256(), PreflightRefused (+70 more)
 
 ### Community 741 - "Phase 1: repository ownership decision (proposal for the decision gate)"
 Cohesion: 0.15
 Nodes (12): 1. Facts that constrain the decision, 2. Candidate architectures, 3. Repository allocation matrix (architecture A), 4. Proposed specification set (brief §17: nine consolidated to seven), 5. Decisions resolved from evidence, 6. Owner decisions (Grill Me, answered 2026-12-12), 7. Owner amendments (2026-12-12), A. Incubate at the owners, extract on a second consumer (recommended) (+4 more)
 
-### Community 742 - "analyse.test.ts"
-Cohesion: 0.24
-Nodes (9): AnalysisInput, RunInput, input(), m(), rejectedEarlier, run(), runs(), RunSpec (+1 more)
+### Community 742 - "52: Baseline analysis, machine-time budgets and stopping rules"
+Cohesion: 0.13
+Nodes (14): 52: Baseline analysis, machine-time budgets and stopping rules, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
-### Community 743 - "check-meta-14.mjs"
-Cohesion: 0.17
-Nodes (5): CLUSTERS, IDS, NEEDS, plateWorlds, TIERS
+### Community 743 - "unknown-gate.json"
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 744 - "sha256"
 Cohesion: 0.03
@@ -3347,8 +3487,8 @@ Cohesion: 0.06
 Nodes (32): min_p, seed, temperature, top_k, top_p, input, output, tools (+24 more)
 
 ### Community 746 - "overlays.ts"
-Cohesion: 0.08
-Nodes (28): Adapter, create(), params(), Catalogued, DataState, ICON_CELL, LEGEND_ICONS, arcPath() (+20 more)
+Cohesion: 0.07
+Nodes (39): Catalogued, DataState, APPROVE, chromeEl, ctx, hook, host, legend (+31 more)
 
 ### Community 747 - "Specification-readiness review: token-optimisation programme"
 Cohesion: 0.17
@@ -3358,29 +3498,29 @@ Nodes (11): 1. What exists, 2. How the specs differ from the brief (Phase 0 find
 Cohesion: 0.12
 Nodes (13): Changes to the brief (owner instruction, 2026-12-06), Global acceptance criteria, Language assertions (the coherence check, `check-21/00-coherence`), Out of Scope, Problem Statement, Solution, Spec: Network Panel visual redesign, retro-futuristic vector cyberspace (revision 2), Testing Decisions (+5 more)
 
-### Community 749 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, build, build:asset, build:meta, capture, capture:meta, check, check:meta (+4 more)
+### Community 749 - "with-gates.json"
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 750 - "qwen38-27b"
 Cohesion: 0.07
 Nodes (27): min_p, seed, temperature, top_k, top_p, input, output, tools (+19 more)
 
-### Community 751 - "stats.ts"
-Cohesion: 0.38
-Nodes (8): ascending(), median(), Pair, pairedBootstrap(), quantile(), seededRandom(), summarise(), Summary
+### Community 751 - "53: Evaluator log completeness (`harness.mjs`), with no acceptance change"
+Cohesion: 0.14
+Nodes (13): 53: Evaluator log completeness (`harness.mjs`), with no acceptance change, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 752 - "Requirements traceability matrix"
-Cohesion: 0.18
-Nodes (10): 1. Experiments, 2. Profiles F–J, 3. Metrics, 4. Adoption gates, 5. Representative tasks, 6. Coverage of the brief (`~/Code/prompt.md`) and owner amendments, 6a. Cross-cutting requirements (governance, non-functional, programme acceptance), 7. Requirement → ticket index (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. Experiments, 2. Profiles F–J, 3. Metrics, 4. Adoption gates, 5. Representative tasks, 6. Coverage of the brief (`~/Code/prompt.md`) and owner amendments, 6a. Cross-cutting requirements (governance, non-functional, programme acceptance), 6b. Revision 1: requirements added by the ticket 19 review and by the owner's review of it (2026-12-13) (+3 more)
 
-### Community 753 - "skill-chain.test.mjs"
-Cohesion: 0.22
-Nodes (4): check(), helper, here, load()
+### Community 753 - "54: Run E0-S (screening baseline) on JQS-S"
+Cohesion: 0.13
+Nodes (14): 54: Run E0-S (screening baseline) on JQS-S, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
-### Community 754 - "meta/main.ts"
-Cohesion: 0.11
-Nodes (17): Shared-file edits, APPROVE, chromeEl, ctx, hook, host, legend, legendIcons (+9 more)
+### Community 754 - "legend-icons.ts"
+Cohesion: 0.10
+Nodes (15): build(), drawn(), HIGH, opacityOf(), radii(), vertices(), AssetHandle, CODES (+7 more)
 
 ### Community 755 - "Phase 0: source inventory and reconciliation"
 Cohesion: 0.22
@@ -3390,17 +3530,17 @@ Nodes (8): 1. Repository inventory (pinned), 2. Authoritative sources by domain,
 Cohesion: 0.25
 Nodes (7): 12: Need glyph and free note (L5.2, L5.5), Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built
 
-### Community 757 - "check-glsl-21.mjs"
-Cohesion: 0.20
-Nodes (6): defined, DRAWS, FOV_TAN, main, uncalled, used
+### Community 757 - "sha256"
+Cohesion: 0.26
+Nodes (12): sha256(), buildManifest(), checkProfile(), fileSha256(), main(), readJson(), arm(), dirs (+4 more)
 
 ### Community 758 - "agentkit/package.json"
 Cohesion: 0.33
 Nodes (5): description, name, private, type, version
 
-### Community 759 - "Comments"
-Cohesion: 0.22
-Nodes (7): 16: Live legend: 3D icon renders, highlight and isolate, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, What was built
+### Community 759 - "55: Run E8r and E8o (reasoning budget, output budget) against CFG-E0"
+Cohesion: 0.13
+Nodes (14): 55: Run E8r and E8o (reasoning budget, output budget) against CFG-E0, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 760 - "run-3/manifest.json"
 Cohesion: 0.50
@@ -3414,29 +3554,37 @@ Nodes (5): Consequences, Considered Options, Evidence and security rules this de
 Cohesion: 0.29
 Nodes (6): Adding an asset, Commands, Galaxy Centre and Network Panel prototype, Rules, The meta prototype, The shared look
 
+### Community 763 - "l2-sigil-ring/factory.test.ts"
+Cohesion: 0.21
+Nodes (7): glow(), linear(), lum(), make(), s, smooth(), t
+
 ### Community 764 - "agentkit"
 Cohesion: 0.25
 Nodes (7): agentkit, Collectors, evidence, preflight and the trace check, Rules, Tests, The boundary lint, The runner and the evaluator, The token-ledger reader
 
-### Community 765 - "imagegen.mjs"
-Cohesion: 0.17
-Nodes (7): args, hash, n, prompt, stem, steps, [w, h]
+### Community 765 - "36-voxel-tools.mjs"
+Cohesion: 0.23
+Nodes (11): PENDING, TICKET_OF, DRAWS, fix(), lum(), OURS, readRest(), title (+3 more)
 
 ### Community 766 - "C01.json"
-Cohesion: 0.04
-Nodes (46): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@a1eac9b8e7efa1e2e370b51ff610bc01cd457... (+38 more)
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
-### Community 768 - "analyse"
-Cohesion: 0.36
-Nodes (9): admit(), analyse(), conditional(), pairsFor(), AnalyseRefused, checkManifests(), checkThresholds(), group() (+1 more)
+### Community 768 - "analyse.test.ts"
+Cohesion: 0.23
+Nodes (12): AnalysisInput, RunInput, baseline(), contextExperiment(), input(), JUSTIFIED, m(), rejectedEarlier (+4 more)
 
-### Community 770 - "performanceGates"
-Cohesion: 0.36
-Nodes (8): decide(), effectOf(), medianChange(), medianEffect(), pct(), performanceGate(), performanceGates(), wallclockWorse()
+### Community 769 - "Sequence revision 1: the ticket 19 review"
+Cohesion: 0.15
+Nodes (12): 10. The capability-floor recovery path (CFG-MVE), 11. The compaction-policy subgroup (E8b), 1. What the dry run showed, 2. What does not change, 3. Amendments (add-only), 4. The corrective increment, 5. Revised order of work, 6. Promoted workstreams (+4 more)
 
-### Community 771 - "analyse/cli.test.ts"
+### Community 770 - "2026-11-17: built"
+Cohesion: 0.22
+Nodes (8): 04: Generator from the tool matrix CSV, 2026-11-17: after review, 2026-11-17: built, Checks made, Choices made, Comments, Differences from today's graph JSON, One file more than the ticket names
+
+### Community 771 - "stats.ts"
 Cohesion: 0.25
-Nodes (6): CLI, experiment(), PACKAGE, REPO, TEMPLATE, write()
+Nodes (10): ascending(), median(), Pair, pairedBootstrap(), quantile(), seededRandom(), summarise(), Summary (+2 more)
 
 ### Community 772 - "schema"
 Cohesion: 0.50
@@ -3444,19 +3592,23 @@ Nodes (3): Checking, Evolution: add-only, schema
 
 ### Community 774 - "record.ts"
 Cohesion: 0.05
-Nodes (63): checkRow(), git(), LedgerError, LedgerReading, LedgerRow, major(), parseRows(), readLedger() (+55 more)
+Nodes (70): checkRow(), git(), LedgerError, LedgerReading, major(), parseRows(), readLedger(), REQUIRED_FIELDS (+62 more)
 
-### Community 777 - "skills.test.mjs"
-Cohesion: 0.31
-Nodes (7): git(), helper, here, odd(), read(), run(), withSkills()
+### Community 777 - "Dry-run diagnostics (tickets 19 and 49)"
+Cohesion: 0.11
+Nodes (17): 1. Where the time went, 2. Compaction: a quarter of the time, verified on OpenCode 2.4.5, 3. Reasoning, 4. Context growth and the prompt cache, 5. The four tasks, 6. What the dry run's instrument did not record, and where that stands, 7. Candidate values for E8r and E8o (ticket 55), 8. Limits and departures (+9 more)
+
+### Community 778 - "56: Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure"
+Cohesion: 0.14
+Nodes (13): 56: Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 781 - "C02.json"
-Cohesion: 0.04
-Nodes (46): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@a1eac9b8e7efa1e2e370b51ff610bc01cd457... (+38 more)
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 782 - "C03.json"
-Cohesion: 0.05
-Nodes (43): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256 (+35 more)
+Cohesion: 0.12
+Nodes (16): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+8 more)
 
 ### Community 783 - "ticket-graph.md"
 Cohesion: 0.25
@@ -3479,8 +3631,8 @@ Cohesion: 0.25
 Nodes (7): 13: Phase scrub, 2026-11-17: built, for the Architect to look at, After code review, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 788 - "tasks/build.mjs"
-Cohesion: 0.08
-Nodes (36): aurora, blob(), build(), C, check, contextTokens(), environment(), FAILURE_CONDITIONS (+28 more)
+Cohesion: 0.06
+Nodes (49): aurora, blob(), build(), C, check, contextTokens(), environment(), FAILURE_CONDITIONS (+41 more)
 
 ### Community 789 - "Comments"
 Cohesion: 0.20
@@ -3490,25 +3642,25 @@ Nodes (9): 17: L9 post effects and effects tiers, Commands, Comments, For the ow
 Cohesion: 0.22
 Nodes (9): Color & materials, Components & controls, iOS platform, Layout & structure, Motion, The iOS slop test, Touch targets, Typography (+1 more)
 
-### Community 791 - "Comments"
-Cohesion: 0.22
-Nodes (7): 05: L0 void: far starfield, nebula veils, shooting star, Commands, Comments, Notes, Shared-file edits, Waiting on the owner, What was built
+### Community 791 - "57: Run E8b (compaction policy) feasibility probes against CFG-E0"
+Cohesion: 0.13
+Nodes (14): 57: Run E8b (compaction policy) feasibility probes against CFG-E0, Acceptance tests, Allowed mutation scope, Benchmark requirements, Comments, Definition of done, Deliverables, Dependencies and blocking conditions (+6 more)
 
 ### Community 792 - "2026-11-17: built, for the Architect to look at"
 Cohesion: 0.29
 Nodes (6): 11: Role lens, 2026-11-17: built, for the Architect to look at, Comments, Decisions for the Architect, The critique, What was checked
 
 ### Community 793 - "Comments"
-Cohesion: 0.29
-Nodes (6): 19: Meta prototype composition pass, Comments, Composition preview, Composition problems seen in the preview, Fixed, Status
+Cohesion: 0.22
+Nodes (8): 19: Meta prototype composition pass, Comments, Composition preview, Composition problems seen in the preview, Fixed, Status, Still open, for the owner, effectApproved()
 
 ### Community 794 - "pf-2026-12-12-2/manifest.json"
 Cohesion: 0.50
 Nodes (3): description, files, schema_version
 
-### Community 795 - "check-meta-09.mjs"
-Cohesion: 0.20
-Nodes (6): data, expectedLit, expectedTiles, IDS, implemented, layout
+### Community 795 - "screenshots.mjs"
+Cohesion: 0.16
+Nodes (7): controlFaults(), readControls(), builtFile, failures, MOTION_SETTINGS, outputDir, repositoryRoot
 
 ### Community 796 - "User Stories"
 Cohesion: 0.29
@@ -3528,7 +3680,7 @@ Nodes (3): 01: Markdown to HTML and back, Answer, Question
 
 ### Community 800 - "H02.json"
 Cohesion: 0.07
-Nodes (29): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593... (+21 more)
+Nodes (28): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+20 more)
 
 ### Community 802 - "sha256"
 Cohesion: 0.07
@@ -3551,16 +3703,16 @@ Cohesion: 0.07
 Nodes (27): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+19 more)
 
 ### Community 807 - "N03.json"
-Cohesion: 0.07
-Nodes (27): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+19 more)
+Cohesion: 0.06
+Nodes (31): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593... (+23 more)
 
-### Community 809 - "Design brief: L1 `l1-signal-aurora` (task N01; also N02, N03 and N08)"
-Cohesion: 0.29
-Nodes (6): Design brief: L1 `l1-signal-aurora` (task N01; also N02, N03 and N08), Geometry, Material, Open choices for the owner, Owner decisions (2026-12-12), States and views
+### Community 809 - "58: Capability-floor recovery: the CFG-MVE feasibility workstream"
+Cohesion: 0.14
+Nodes (13): 58: Capability-floor recovery: the CFG-MVE feasibility workstream, Acceptance tests, Allowed mutation scope, Benchmark requirements, Definition of done, Deliverables, Dependencies and blocking conditions, Evidence destination (+5 more)
 
 ### Community 811 - "installLegend"
-Cohesion: 0.32
-Nodes (3): installLegend(), paint(), set()
+Cohesion: 0.18
+Nodes (5): LegendIcons, installLegend(), paint(), set(), LegendSelection
 
 ### Community 812 - "N04.json"
 Cohesion: 0.07
@@ -3584,39 +3736,39 @@ Nodes (26): acceptance_criteria, allowed_mutation_scope, base_commit, category, 
 
 ### Community 817 - "H01.json"
 Cohesion: 0.08
-Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+17 more)
+Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, expected_context, approx_tokens (+17 more)
 
 ### Community 818 - "H03.json"
 Cohesion: 0.08
-Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+17 more)
+Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, expected_context, approx_tokens (+17 more)
 
 ### Community 819 - "H05.json"
 Cohesion: 0.08
-Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+17 more)
+Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, expected_context, approx_tokens (+17 more)
 
 ### Community 820 - "H07.json"
 Cohesion: 0.08
-Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+17 more)
+Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, expected_context, approx_tokens (+17 more)
 
-### Community 822 - "animate.md"
-Cohesion: 0.09
-Nodes (20): Accessibility and control, Choose material by meaning, Find the job, Hover, Implement to the runtime, Set the motion thesis, Timing and easing, Verify (+12 more)
+### Community 822 - "fmt"
+Cohesion: 0.21
+Nodes (13): accepted(), agreement(), cacheDamageOf(), cellText(), FAILED(), fmt(), hardGates(), perAccepted() (+5 more)
 
 ### Community 823 - "N06.json"
 Cohesion: 0.09
 Nodes (22): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593... (+14 more)
 
 ### Community 824 - "analyse.ts"
-Cohesion: 0.10
-Nodes (26): accepted(), CellStat, cellText(), Decision, DEPTH_BUCKETS, EVAL_GATES, FAILED(), GateResult (+18 more)
+Cohesion: 0.07
+Nodes (34): cacheContext(), CacheContextRow, cellMedian(), CellStat, Decision, DEPTH_BUCKETS, EVAL_GATES, GateResult (+26 more)
 
 ### Community 825 - "N07.json"
-Cohesion: 0.10
-Nodes (20): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, human_review (+12 more)
+Cohesion: 0.08
+Nodes (23): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+15 more)
 
 ### Community 826 - "H06.json"
-Cohesion: 0.08
-Nodes (25): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+17 more)
+Cohesion: 0.07
+Nodes (28): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, evaluator, commands, fixture_refs (+20 more)
 
 ### Community 828 - "H04.json"
 Cohesion: 0.11
@@ -3626,17 +3778,25 @@ Nodes (17): acceptance_criteria, allowed_mutation_scope, base_commit, category, 
 Cohesion: 0.11
 Nodes (17): acceptance_criteria, allowed_mutation_scope, base_commit, category, complexity, expected_artifacts, failure_conditions, initial_state (+9 more)
 
+### Community 830 - "observe.mjs"
+Cohesion: 0.15
+Nodes (8): BACKDROPS, file, here, out, pass, proto, record, VIEWS
+
+### Community 831 - "validity.mjs"
+Cohesion: 0.24
+Nodes (15): applyReference(), archiveInto(), cell(), compareCommand(), criteria(), git(), GIT_ENV, HERE (+7 more)
+
 ### Community 832 - "E0-profile: the CFG-E0 profile and its fixed prefix (T-OCO-1): PASS (qualification)"
 Cohesion: 0.25
 Nodes (7): Caveats, Correctness, Criteria, E0-profile: the CFG-E0 profile and its fixed prefix (T-OCO-1): PASS (qualification), Failures, Files, Primary metrics
 
-### Community 833 - "Comments"
-Cohesion: 0.33
-Nodes (5): 18: L9 motion: extended reveal, camera flights, idle drift, Commands, Comments, For the owner to rule on, Waiting on the owner
+### Community 833 - "PanelInner"
+Cohesion: 0.08
+Nodes (12): 18: L9 motion: extended reveal, camera flights, idle drift, Commands, Comments, For the owner to rule on, Shared-file edits, Waiting on the owner, ComposedPart, Nodes (+4 more)
 
-### Community 834 - "13. Visual quality and acceptance criteria"
-Cohesion: 0.33
-Nodes (6): 13. Visual quality and acceptance criteria, Aesthetic criteria, Functional criteria, Performance criteria, Structural criteria, Visual evaluation protocol
+### Community 834 - "Spec: the Markdown Engine"
+Cohesion: 0.14
+Nodes (14): Further Notes, Generating the vault, Linting, Out of Scope, Problem Statement, Promoting and retiring, Pruning, Reading and translating (+6 more)
 
 ### Community 835 - "2026-11-17: built, for the Architect to look at"
 Cohesion: 0.25
@@ -3647,12 +3807,16 @@ Cohesion: 0.29
 Nodes (6): Checks, in order, Disposition, Impeccable Finish Reviewer, Input Contract, Output Contract, Verdict Pass
 
 ### Community 837 - "trace.ts"
-Cohesion: 0.18
-Nodes (12): Citation, citations(), definitions(), escape(), idPattern(), traceCheck(), TraceDocument, TraceInput (+4 more)
+Cohesion: 0.29
+Nodes (9): Citation, citations(), definitions(), escape(), idPattern(), traceCheck(), TraceDocument, TraceInput (+1 more)
 
 ### Community 838 - "2026-11-17: built, for the Architect to look at"
 Cohesion: 0.29
 Nodes (6): 14: Motion and depth blur, 2026-11-17: built, for the Architect to look at, Comments, Decisions for the Architect, The critique, What was checked
+
+### Community 839 - "performanceGates"
+Cohesion: 0.33
+Nodes (9): bucketOf(), contentionDecode(), effectOf(), medianChange(), medianEffect(), pct(), performanceGate(), performanceGates() (+1 more)
 
 ### Community 840 - "toolchain"
 Cohesion: 0.20
@@ -3699,8 +3863,8 @@ Cohesion: 0.20
 Nodes (10): dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593..., toolchain, lockfile_sha256, node, npm, playwright (+2 more)
 
 ### Community 851 - "toolchain"
-Cohesion: 0.20
-Nodes (10): dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593..., toolchain, lockfile_sha256, node, npm, playwright (+2 more)
+Cohesion: 0.33
+Nodes (6): toolchain, node, npm, playwright, three, typescript
 
 ### Community 852 - "toolchain"
 Cohesion: 0.20
@@ -3723,32 +3887,36 @@ Cohesion: 0.50
 Nodes (3): description, files, schema_version
 
 ### Community 858 - "analyse"
-Cohesion: 0.22
-Nodes (8): analyse, Gates, Not done here, Outcome (MET-OUT), in this order, Output, Refusals (exit 3, nothing written), Statistics, What it reads
+Cohesion: 0.20
+Nodes (9): analyse, Gates, Not done here, Outcome (MET-OUT), in this order, Output, Refusals (exit 3, nothing written), Revision 1, Statistics (+1 more)
+
+### Community 859 - "ref_three"
+Cohesion: 0.03
+Nodes (50): drawInks(), Ink, inkHandle(), InkOptions, pixelCircle(), pixelCircleEdges(), PixelEdge, AmbientGlowProps (+42 more)
 
 ### Community 860 - "sha256"
 Cohesion: 0.22
 Nodes (9): protected_files, globs, sha256, ai-disruption-infographics.html, AI_roadmap_2027.html, framework-map.html, obelisk-hologram.html, roadmap copy.html (+1 more)
 
-### Community 861 - "ref_node_os"
-Cohesion: 0.07
-Nodes (23): assertAllowed(), buildSandboxArgs(), depth(), Endpoint, expandHome(), loadPolicy(), Policy, PolicyError (+15 more)
+### Community 861 - "gates"
+Cohesion: 0.15
+Nodes (13): applicable, justification, applicable, applicable, justification, applicable, applicable, gates (+5 more)
 
 ### Community 863 - "setup.sh"
 Cohesion: 0.25
 Nodes (7): GIT_AUTHOR_DATE, GIT_AUTHOR_EMAIL, GIT_AUTHOR_NAME, GIT_COMMITTER_DATE, GIT_COMMITTER_EMAIL, GIT_COMMITTER_NAME, setup.sh script
 
 ### Community 864 - "toolchain"
-Cohesion: 0.33
-Nodes (6): toolchain, node, npm, playwright, three, typescript
+Cohesion: 0.20
+Nodes (10): dependencies, browsers, lockfile_sha256@8682448f3a64c84c668c98a01011804c1a593..., toolchain, lockfile_sha256, node, npm, playwright (+2 more)
 
 ### Community 865 - "toolchain"
 Cohesion: 0.33
 Nodes (6): toolchain, node, npm, playwright, three, typescript
 
-### Community 866 - "Jarvis qualification suite: task definitions"
-Cohesion: 0.29
-Nodes (6): Fixtures branch (JQS-01, TOK-SEC-14), Jarvis qualification suite: task definitions, Local base branches (never pushed), Tasks, Validity and contamination (tickets 14 and 15), What each file pins
+### Community 866 - "mkspecial.py"
+Cohesion: 0.21
+Nodes (6): run(), probe.sh script, cfg(), go(), mk(), probes.sh script
 
 ### Community 867 - "jqs-validity-2026-12-12/README.md"
 Cohesion: 0.40
@@ -3838,21 +4006,25 @@ Nodes (3): description, files, schema_version
 Cohesion: 0.50
 Nodes (3): description, files, schema_version
 
-### Community 891 - "run"
-Cohesion: 0.50
-Nodes (3): Isolation (TOK-SEC-11…14, ADR 0007), run, The runner (T-MET-3)
+### Community 891 - "gates"
+Cohesion: 0.15
+Nodes (13): applicable, justification, applicable, justification, applicable, justification, applicable, justification (+5 more)
 
-### Community 894 - "human_review"
-Cohesion: 0.67
-Nodes (3): human_review, required, what
+### Community 893 - "gates"
+Cohesion: 0.15
+Nodes (13): applicable, justification, applicable, justification, applicable, justification, applicable, justification (+5 more)
 
-### Community 895 - "evaluator"
-Cohesion: 0.67
-Nodes (3): evaluator, commands, fixture_refs
+### Community 894 - "gates"
+Cohesion: 0.15
+Nodes (13): applicable, justification, applicable, justification, applicable, justification, applicable, justification (+5 more)
 
-### Community 896 - "human_review"
-Cohesion: 0.67
-Nodes (3): human_review, required, what
+### Community 895 - "gates"
+Cohesion: 0.17
+Nodes (12): applicable, justification, applicable, justification, applicable, justification, applicable, gates (+4 more)
+
+### Community 896 - "imagegen.mjs"
+Cohesion: 0.17
+Nodes (7): args, hash, n, prompt, stem, steps, [w, h]
 
 ### Community 897 - "evaluator"
 Cohesion: 0.67
@@ -3866,25 +4038,25 @@ Nodes (3): expected_context, approx_tokens, files
 Cohesion: 0.67
 Nodes (3): human_review, required, what
 
-### Community 900 - "human_review"
-Cohesion: 0.67
-Nodes (3): human_review, required, what
+### Community 900 - "gates"
+Cohesion: 0.18
+Nodes (11): applicable, justification, applicable, applicable, justification, applicable, gates, G-H11 (+3 more)
 
 ### Community 901 - "$impeccable hooks"
 Cohesion: 0.33
 Nodes (6): Constraints, Failure modes, Flow, $impeccable hooks, Routing, Triage findings
 
-### Community 902 - "expected_context"
-Cohesion: 0.67
-Nodes (3): expected_context, approx_tokens, files
+### Community 902 - "obelisk/main.tsx"
+Cohesion: 0.20
+Nodes (7): App(), asked, Rig(), TIERS, VIEWS, OBELISK, OBELISK_STUDIO
 
-### Community 903 - "model"
-Cohesion: 0.53
-Nodes (5): model(), counts(), implServing(), live(), status()
+### Community 903 - "D14. Asset matrix"
+Cohesion: 0.25
+Nodes (8): D14. Asset matrix, L0 Environment, L1 Atmosphere, L2 Ground, L3 Rings, L4 Constellations, L5 Kinds and L6 Statuses, L7 Relations, L8 Targeting and HUD, L9 Effects and motion
 
-### Community 904 - "expected_context"
-Cohesion: 0.67
-Nodes (3): expected_context, approx_tokens, files
+### Community 904 - "toolchain"
+Cohesion: 0.18
+Nodes (11): dependencies, browsers, lockfile_sha256@a1eac9b8e7efa1e2e370b51ff610bc01cd457..., toolchain, lockfile_sha256, node, npm, nvmrc (+3 more)
 
 ### Community 905 - "evaluator"
 Cohesion: 0.67
@@ -3910,9 +4082,9 @@ Nodes (3): expected_context, approx_tokens, files
 Cohesion: 0.67
 Nodes (3): human_review, required, what
 
-### Community 911 - "evaluator"
-Cohesion: 0.67
-Nodes (3): evaluator, commands, fixture_refs
+### Community 911 - "toolchain"
+Cohesion: 0.18
+Nodes (11): dependencies, browsers, lockfile_sha256@a1eac9b8e7efa1e2e370b51ff610bc01cd457..., toolchain, lockfile_sha256, node, npm, nvmrc (+3 more)
 
 ### Community 912 - "expected_context"
 Cohesion: 0.67
@@ -3925,6 +4097,26 @@ Nodes (3): description, files, schema_version
 ### Community 919 - "JQS validity and canary, N08 (T-JQS-6, ticket 16)"
 Cohesion: 0.40
 Nodes (4): C01–C03 (T-JQS-4, ticket 17), Isolation (the ticket's negative test), JQS validity and canary: N08 (T-JQS-6, ticket 16) and C01–C03 (T-JQS-4, ticket 17), N03-AC4 on the GPU (inside N08)
+
+### Community 920 - "dry-run-canary-2026-12-13/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 921 - "dry-run-H01-E0-r1/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 922 - "playwright"
+Cohesion: 0.06
+Nodes (33): argv, changed, elementsOf(), FRAGMENT, MAP_SOURCES, OUT, round(), V1_FILE (+25 more)
+
+### Community 923 - "dry-run-H08-E0-r1/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 925 - "dry-run-N02-E0-r1/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
 
 ### Community 926 - "oco1-codemode-2026-12-13-r1/manifest.json"
 Cohesion: 0.50
@@ -3954,25 +4146,309 @@ Nodes (3): description, files, schema_version
 Cohesion: 0.67
 Nodes (3): Consequences, Considered Options, Jarvis is built from the G kit alone and wears the Obelisk tokens
 
+### Community 934 - "dry-run-N07-E0-r1/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 942 - "pf-dry-2026-12-13-2/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 943 - "pf-dry-2026-12-13/manifest.json"
+Cohesion: 0.50
+Nodes (3): description, files, schema_version
+
+### Community 944 - "panel-faults.test.ts"
+Cohesion: 0.33
+Nodes (4): panelFaults(), card, rail, viewport
+
+### Community 945 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 947 - "install-hook.mjs"
+Cohesion: 0.22
+Nodes (6): args, HERE, hookEntry, ourHook(), settings, withoutOurs()
+
+### Community 948 - "skill-chain.test.mjs"
+Cohesion: 0.22
+Nodes (4): check(), helper, here, load()
+
+### Community 949 - "sha256"
+Cohesion: 0.20
+Nodes (10): protected_files, globs, sha256, profiles/local-coder.env, profiles/local-qwen38.env, systemd/llama-coder.service, systemd/llama-qwen38.service, tools/llama-launch.sh (+2 more)
+
+### Community 950 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 951 - "single-keys.ts"
+Cohesion: 0.15
+Nodes (5): createSingleKeys(), isSingleKey(), SINGLE_KEYS, SingleKeys, storage()
+
+### Community 952 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 953 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 954 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 955 - "gates"
+Cohesion: 0.20
+Nodes (10): applicable, justification, applicable, applicable, applicable, gates, G-H11, G-H3 (+2 more)
+
+### Community 956 - "skills.test.mjs"
+Cohesion: 0.31
+Nodes (7): git(), helper, here, odd(), read(), run(), withSkills()
+
+### Community 957 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 958 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 959 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 960 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 961 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 962 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 963 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 964 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 965 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 966 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 967 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 968 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 969 - "gates"
+Cohesion: 0.22
+Nodes (9): applicable, applicable, applicable, applicable, gates, G-H11, G-H3, G-H4 (+1 more)
+
+### Community 970 - "preflight.test.ts"
+Cohesion: 0.25
+Nodes (5): BWRAP, CLI, PACKAGE, SAFE, setup()
+
+### Community 971 - "dependencies"
+Cohesion: 0.29
+Nodes (7): dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555..., toolchain, lockfile_sha256, node, npm
+
+### Community 972 - "dependencies"
+Cohesion: 0.29
+Nodes (7): dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555..., toolchain, lockfile_sha256, node, npm
+
+### Community 973 - "dependencies"
+Cohesion: 0.29
+Nodes (7): dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555..., toolchain, lockfile_sha256, node, npm
+
+### Community 974 - "dependencies"
+Cohesion: 0.29
+Nodes (7): dependencies, browsers, lockfile_sha256@5555555555555555555555555555555555555..., toolchain, lockfile_sha256, node, npm
+
+### Community 975 - "test_skill_script_paths.py"
+Cohesion: 0.38
+Nodes (3): resolve(), shipped_invocations(), SkillScriptPathsTest
+
+### Community 976 - "mountSearchBox"
+Cohesion: 0.52
+Nodes (6): mountSearchBox(), choose(), close(), optionFor(), render(), setActive()
+
+### Community 977 - "Reasoning-function rubric (ticket 49)"
+Cohesion: 0.29
+Nodes (6): Classes, in order: the first that applies is the class, Reasoning-function rubric (ticket 49), Terms, The second pass, What is classified, What the rules cannot tell
+
+### Community 978 - "c17: C-17 measurement unknowns (MET-Q1): PASS (qualification)"
+Cohesion: 0.29
+Nodes (6): c17: C-17 measurement unknowns (MET-Q1): PASS (qualification), Caveats, Correctness, Criteria, Failures, Primary metrics
+
+### Community 979 - "sha256"
+Cohesion: 0.29
+Nodes (7): protected_files, globs, sha256, package.json, package-lock.json, tsconfig.json, vitest.config.mts
+
+### Community 980 - "sha256"
+Cohesion: 0.29
+Nodes (7): protected_files, globs, sha256, package.json, package-lock.json, tsconfig.json, vitest.config.mts
+
+### Community 982 - "Compaction probes for OpenCode 2.4.5 (ticket 49)"
+Cohesion: 0.33
+Nodes (5): Compaction probes for OpenCode 2.4.5 (ticket 49), Departures from the probe plan, How a probe runs, Probes, Who ran what
+
+### Community 985 - "5. Non-negotiable constraints"
+Cohesion: 0.40
+Nodes (5): 5.1 No new assets, 5.2 Geometry preservation, 5.3 Semantic preservation, 5.4 Scope isolation, 5. Non-negotiable constraints
+
+### Community 986 - "dependencies"
+Cohesion: 0.40
+Nodes (5): dependencies, browsers, lockfile_sha256, toolchain, python
+
+### Community 987 - "protected_files"
+Cohesion: 0.50
+Nodes (4): protected_files, globs, sha256, package-lock.json
+
+### Community 988 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 989 - "protected_files"
+Cohesion: 0.50
+Nodes (4): protected_files, globs, sha256, package-lock.json
+
+### Community 990 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 991 - "protected_files"
+Cohesion: 0.50
+Nodes (4): protected_files, globs, sha256, package-lock.json
+
+### Community 992 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 993 - "protected_files"
+Cohesion: 0.50
+Nodes (4): protected_files, globs, sha256, package-lock.json
+
+### Community 994 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 995 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 996 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 997 - "resource_envelope"
+Cohesion: 0.50
+Nodes (4): resource_envelope, ram_bytes, tokens, wall_clock_seconds
+
+### Community 998 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 999 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1000 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1001 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1002 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1003 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1004 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1005 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1010 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1011 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1012 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1013 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1014 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1015 - "expected_context"
+Cohesion: 0.67
+Nodes (3): expected_context, approx_tokens, files
+
+### Community 1016 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1017 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1018 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
+### Community 1019 - "evaluator"
+Cohesion: 0.67
+Nodes (3): evaluator, commands, fixture_refs
+
 ## Knowledge Gaps
-- **23 isolated node(s):** `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL`, `GIT_AUTHOR_DATE` (+18 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9344 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **187 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **24 isolated node(s):** `ADR-0007`, `ADR-0007`, `ADR-0002`, `ADR-0002`, `ADR-0003` (+19 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9985 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **228 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `15: Tool notes generated from the snapshot` connect `spec-jarvis.md` to `generate_graph.py`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **What connects `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` to the rest of the system?**
-  _23 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `lintBoundary()` connect `imagegen.mjs` to `cli.ts`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **What connects `ADR-0007`, `ADR-0007`, `ADR-0002` to the rest of the system?**
+  _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.02696443341604632 - nodes in this community are weakly interconnected._
-- **Why does `Comments` connect `generate_graph.py` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **Should `stage.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.034339725282197746 - nodes in this community are weakly interconnected._
-- **Why does `Comments` connect `layout.test.ts` to `spec-jarvis.md`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
-- **Should `AssetPage.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.13768115942028986 - nodes in this community are weakly interconnected._
+- **Should `labels.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.05427547363031234 - nodes in this community are weakly interconnected._
+- **Should `contract.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.025538971807628524 - nodes in this community are weakly interconnected._
+- **Should `l4-cluster-cartouche/factory.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.03940982333527471 - nodes in this community are weakly interconnected._
+- **Should `no-acceptance-criteria.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
