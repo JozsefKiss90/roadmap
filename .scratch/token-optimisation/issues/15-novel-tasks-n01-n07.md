@@ -2,7 +2,7 @@
 
 Ticket: T-JQS-3
 Type: implementation
-Status: ready-for-human
+Status: done
 Blocked by: 13, 06
 Wave: W2 (complete)
 Owning repo: roadmap
@@ -10,7 +10,7 @@ Spec: spec-jarvis-suite.md §6.3 (JQS-02, 04, 05, 09); MET-TSK-02
 Requirements: JQS-02, JQS-04, JQS-05, JQS-09, JQS-ACC-04, MET-TSK-02
 Tasks: N01, N02, N03, N04, N05, N06, N07
 Authorisation: authorised by the owner (`/implement` of tickets 14–15, 2026-12-12)
-Progress: briefs approved (2026-12-12) and committed (4f20ff9); N01–N08 evaluators committed (7c0a1cc) before any implementation, each failing at its base for its stated reason; fixtures for N01–N07 frozen on the fixtures branch (dacafe7, as patches in `fixtures/solutions/`); N01, N02 and N04–N07 pass their evaluators on them (`TO/runs/jqs-validity-2026-12-12/`). N03 on the GPU: AC1–AC3 pass; AC4 was amended to compare against a freshly measured base (owner, fixtures `c98d14b`) after a control showed the stored baseline had drifted, then made correct and robust (fixtures `6ffedc7`: the base is the root commit; medians of five interleaved runs per side; GPU-free tests). N03 then passes 4 of 4 in a full run on the GPU (`raw/N03-fixture.txt`). All seven N01–N07 fixtures pass their evaluators. Open: the owner's acceptance of each fixture; N08 on its fixture (T-JQS-6).
+Result: the N01 and N04 briefs were approved by the owner and committed (4f20ff9) before any evaluator. The N01–N08 evaluators were committed (7c0a1cc) before any implementation, and each fails at its base. Fixtures for N01–N07 are frozen on the fixtures branch (`fixtures/solutions/`); N02 and N03 start from the chained local bases `base-N02` and `base-N03`. Every fixture passes its evaluator; N03 passes on the GPU (`TO/runs/jqs-validity-2026-12-12/`). The owner accepted each fixture on 2026-12-13. Accepting a fixture approves no asset (JQS-04): l1-signal-aurora (L1.5), l5-probe-relay (unregistered) and L4.1/L5.3 v8 stay `in review`. Evaluator amendments made after the fixtures are listed below. N08 on its fixture is ticket 16.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
