@@ -1,6 +1,6 @@
 # Reasoning-function rubric (ticket 49)
 
-Status: fixed on 2026-12-13, before the first pass. The first pass is `dry-run-diagnostics.py`, a deterministic classifier that reads the reasoning on the machine and prints counts only. A change to this file after the first pass is a new rubric version and needs a new first pass.
+Status: fixed on 2026-12-13, before the first pass. Amended once, also before the first pass: a check call is found in any command segment, because the listing of rejected operations showed that every shell command of these runs begins with `cd <folder> &&`. The first pass is `dry-run-diagnostics.py`, a deterministic classifier that reads the reasoning on the machine and prints counts only. A change to this file after the first pass is a new rubric version and needs a new first pass.
 
 Version: 1.
 
@@ -19,7 +19,7 @@ Version: 1.
 - **New call.** A completed call whose key has not appeared earlier in the run.
 - **Repeat call.** A call whose key has appeared earlier in the run.
 - **Changing call.** A completed `edit`, `write`, `patch`, `multiedit` or `apply_patch` call.
-- **Check call.** A completed shell call whose command starts with `node --test`, `npm test`, `npm run`, `npx tsc`, `npx vitest` or `npx tsx`.
+- **Check call.** A completed shell call with a command segment that starts with `node --test`, `npm test`, `npm run`, `npx tsc`, `npx vitest` or `npx tsx`. Segments are the parts of the command between `&&`, `||`, `;` and `|`.
 - **Failed call.** A call whose status is not `completed`.
 - **Applied compaction.** The prompt of this request is more than 20,000 tokens smaller than the prompt of the assistant request before it.
 - **Near-duplicate.** The reasoning shares at least half of its five-word sequences with the reasoning of one earlier assessed request of the same run (Jaccard similarity of 0.5 or more, lower-cased words).
