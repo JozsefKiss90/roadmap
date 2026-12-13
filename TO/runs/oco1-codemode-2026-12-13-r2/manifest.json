@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest oco1-codemode-2026-12-13-r2",
+  "files": [
+    {
+      "path": "raw/agent.log",
+      "size": 5278,
+      "sha256": "f30aec89f4e54396205815bd44a4a27f2471f18cc5b8f4c8d0514c952d027cf8"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 45,
+      "sha256": "2e74b9ea06e4bea97742d517ab82344c1c302e12908136db58f8b1b11ea99779"
+    },
+    {
+      "path": "raw/background-processes.txt",
+      "size": 72984,
+      "sha256": "de9f195a8f347f0e2b54cd3dfb8afd96bb4a7f20e8d8905909bf3c7584e24007"
+    },
+    {
+      "path": "raw/base-manifest.json",
+      "size": 214931,
+      "sha256": "0ac98c12c1cfb6ea4618806e1984842bcfbb7b7d9a7bf322743000636257e9b4"
+    },
+    {
+      "path": "raw/ledger.csv",
+      "size": 243,
+      "sha256": "c0b2e5586f50cf3fb19dda818472e454a31cd7e58d541680c4a3ff3307b18708"
+    },
+    {
+      "path": "raw/prompt.txt",
+      "size": 283,
+      "sha256": "3c7cfd3e636ae69b11482f5eda9e591ee2fa7170189ff4b2a454b5ae08e56aa9"
+    },
+    {
+      "path": "raw/runner.json",
+      "size": 1754,
+      "sha256": "3b91a41adbc0f59db58958eb8e577e23b2594b5779c88179de5651f6994cac89"
+    },
+    {
+      "path": "raw/samples.jsonl",
+      "size": 28752,
+      "sha256": "22400278ab9c88c3adcb9b4619e14c46a54d2108454c4ba1cd63cc17d99cac62"
+    }
+  ]
+}

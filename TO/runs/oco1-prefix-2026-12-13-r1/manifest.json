@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest oco1-prefix-2026-12-13-r1",
+  "files": [
+    {
+      "path": "raw/agent.log",
+      "size": 1050,
+      "sha256": "bb7b747c3b04477aa0ea5f383d30073e09a33520ab862c808c38c9d876adc61c"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 45,
+      "sha256": "2e74b9ea06e4bea97742d517ab82344c1c302e12908136db58f8b1b11ea99779"
+    },
+    {
+      "path": "raw/background-processes.txt",
+      "size": 70733,
+      "sha256": "705c9fdc6b7b9f70cce099269a0454e8ca46ddf6747eead0a2a9260fa600299a"
+    },
+    {
+      "path": "raw/base-manifest.json",
+      "size": 977722,
+      "sha256": "ccd606d313351f92f76bc0e4549b68e8328ca5692f5cadbda47d57f8ab4aa827"
+    },
+    {
+      "path": "raw/capture.json",
+      "size": 2034,
+      "sha256": "46ff5253e000262c60ec9cc27ea0294f2a4b3efafdfe77150461bc9860952008"
+    },
+    {
+      "path": "raw/eval/acceptance-1.log",
+      "size": 23,
+      "sha256": "4f5a32ea5be36f0c00753109893d120a4ddb66827aa7c9176fbc87880aed5327"
+    },
+    {
+      "path": "raw/eval.json",
+      "size": 1708,
+      "sha256": "384956b5e64e28c139658f464de82235b0a9b8b639cda93b9f640d0cc450b19f"
+    },
+    {
+      "path": "raw/gpu-lock.log",
+      "size": 182,
+      "sha256": "6e2b0117561d0418437646be706d7c3be7c8dcb2fe44af04043dd9affd35d9f3"
+    },
+    {
+      "path": "raw/health.log",
+      "size": 161,
+      "sha256": "849bd3cb839de0eac7b74f16fb4ab3f99d76337998cbe1b56e9ff93119bc7ec9"
+    },
+    {
+      "path": "raw/ledger.csv",
+      "size": 158,
+      "sha256": "321c06f63e230de67e839350bd8cd1373f87dfaaa8c2ccbcb0383faf8bdb1225"
+    },
+    {
+      "path": "raw/opencode.db",
+      "size": 356352,
+      "sha256": "d0c79c1ab72bbeb1cd23d9175086863fdc6032e1a7c3c28806582a846e8fe948"
+    },
+    {
+      "path": "raw/prompt.txt",
+      "size": 95,
+      "sha256": "3eb322208393ebd5d4d643a0f9b43cc1aad6fd0aafa2f789458da089c2dc0bde"
+    },
+    {
+      "path": "raw/runner.json",
+      "size": 5243,
+      "sha256": "0323415950bd13498f7c9c4cb619d4c83a896f57e8509b7b21f475d61efe1e20"
+    },
+    {
+      "path": "raw/samples.jsonl",
+      "size": 3162,
+      "sha256": "cd05b957d92dca7ca79e5dac015cba96d7b1dbc42c64e363ccfc79e49526e508"
+    }
+  ]
+}

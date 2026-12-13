@@ -1,0 +1,9 @@
+{
+  "schema_version": 2,
+  "id": "E0",
+  "description": "CFG-E0, the baseline every OpenCode experiment starts from (OCO-01): the ticket-07 configuration with no cloud component. OpenCode 2.4.5 with the local-qwen38 provider only, sampling pinned, a private server per run (--standalone), no session-title request (--title), and an explicit allow-list in place of --auto. Deviations from ticket 07: DEVIATIONS.md.",
+  "profile": { "source": "home", "target": "." },
+  "mechanisms": [],
+  "command": ["sh", "-c", "PATH=\"$1/prefix/bin:$PATH\" exec opencode run --standalone --archived --format json --title agentkit-run \"$(cat \"$0\")\"", "${PROMPT_FILE}", "${RUN_HOME}"],
+  "sampling": { "values": { "temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "seed": 1234 } }
+}

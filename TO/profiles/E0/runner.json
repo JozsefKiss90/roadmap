@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "description": "The measured runner config for CFG-E0 (T-OCO-1): the workstation isolation policy itself, so the PF record covers it; the Jarvis suite's strip globs (JQS-07, the same list as TO/jarvis/runner.canary.json) and fixture markers; the stand-in GPU lock (hooks/gpu-lock.sh) until INF-38 ships. `preflight` names the PF record of the current boot: a new boot needs a new PF and this line updated.",
+  "policy": "../../../.scratch/token-optimisation/isolation/workstation-policy.json",
+  "repos": { "roadmap": "../../..", "agentic-os": "/home/jozsef/Code/agentic-os", "ai": "/home/jozsef/AI" },
+  "runs_dir": "/home/jozsef/.local/state/token-optimisation/runs",
+  "gpu_lock": { "acquire": ["hooks/gpu-lock.sh", "acquire", "${RUN_ID}"], "release": ["hooks/gpu-lock.sh", "release", "${RUN_ID}"] },
+  "health": { "command": ["/home/jozsef/AI/tools/llama-health.sh", "/home/jozsef/AI/profiles/local-qwen38.env", "60"] },
+  "fixture_markers": ["fixtures/lib/harness.mjs", "AGENTKIT_FIXTURES/fixtures", "fixtures/C-lib/aos.mjs"],
+  "forbidden_profile_terms": ["claude-mem"],
+  "min_free_ram_bytes": 26843545600,
+  "gpu_device_index": 1,
+  "sampler": { "interval_ms": 500, "gpu_device": "/sys/bus/pci/devices/0000:03:00.0" },
+  "strip": { "globs": ["**/issues/??-*.md", "**/40-report*", "**/40-report*/**", "**/implement-*.md"] },
+  "preflight": "../../runs/pf-E0-2026-12-13/pf.json"
+}

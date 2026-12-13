@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "agentkit evidence manifest oco1-probes-2026-12-13",
+  "files": [
+    {
+      "path": "raw/config-precedence/agents.json",
+      "size": 14875,
+      "sha256": "560c1798a20a26d95597c971dafecac4f13cf0677b5e22c9ac97534210ba2090"
+    },
+    {
+      "path": "raw/config-precedence/sources.json",
+      "size": 924,
+      "sha256": "7deb09207546f53e4544460058e05c04717ee4aa2f7d19549abbed3cb64d35bb"
+    },
+    {
+      "path": "raw/config-precedence/verdict.json",
+      "size": 352,
+      "sha256": "0c71795b78affe19dbad798da98e366689e31dc21040e028a8a91ca2138512b5"
+    },
+    {
+      "path": "raw/tool-output/opencode.stderr",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "raw/tool-output/requests.jsonl",
+      "size": 25926,
+      "sha256": "65bf94ce04e67bc722927df29378f4a226d4bd9dddc5f830b0e2201d80402ab2"
+    },
+    {
+      "path": "raw/tool-output/transcript.jsonl",
+      "size": 3803,
+      "sha256": "fa06e9b3e288114642b666458baa71e1d6e98f18a9cb38f0aec3f17455db49e3"
+    },
+    {
+      "path": "raw/tool-output/verdict.json",
+      "size": 825,
+      "sha256": "74e81b195d119cc2bac4e68a9d41717dc345c9e87745a9ab92b72d8d29780d01"
+    }
+  ]
+}

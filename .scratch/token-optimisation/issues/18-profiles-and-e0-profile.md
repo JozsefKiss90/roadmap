@@ -2,13 +2,14 @@
 
 Ticket: T-OCO-1
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 05, 10
 Wave: W2 (complete)
 Owning repo: roadmap
 Spec: spec-opencode.md §6.1 (OCO-01, 03–06), §7
 Requirements: OCO-01, OCO-03…06, OCO-NFR-01, OCO-NFR-02
-Authorisation: implementation not authorised (2026-12-12)
+Authorisation: authorised by the owner (`/implement` of tickets 17-18, 2026-12-13)
+Result: E0 built (`TO/profiles/E0/`, mechanism `TO/profiles/profile.mjs`). PF `pf-E0-2026-12-13` PASS. Fixed prefix M26 = 3,623 tokens, r1 = r2. OCO-06 and OCO-Q1 answered in `TO/profiles/E0/README.md`. Gate: `TO/experiments/E0-profile/GATE.md`.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -69,3 +70,24 @@ Delete `TO/profiles/E0/`.
 ## Upstream reuse implications
 
 The profile mechanism is generic (agentkit run); the E0 content is workstation data.
+
+## Comments
+
+2026-12-13, implementation (`/implement` of tickets 17-18):
+
+- **Acceptance tests.**
+  - PF: PASS. It ran under the workstation policy against the live llama-qwen38, with selftest 34 of 34 and the runner canary passing.
+  - Fixed prefix: 3,623 and 3,623, 0 % apart.
+  - Delete and recreate: see the next comment, run after the commit. `TO/profiles/profile.test.mjs` also covers it.
+- **GPU window**, 12:13–12:17 UTC:
+  - It used the stand-in lock.
+  - llama-qwen38 was inactive before. It was started, found healthy before and after, then stopped again.
+  - Four runs: `oco1-prefix-2026-12-13-r1` and `-r2` (measured), and `oco1-codemode-2026-12-13-r1` and `-r2` (unmeasured).
+  - RAM had 116 GiB free.
+- **Outside the listed mutation scope:**
+  - The evidence under `TO/runs/` and `TO/experiments/E0-profile/`, which the ticket's evidence destination names.
+  - Nothing under `~/.config/opencode/` and no llama profile changed.
+- **No `run.json` or `results.json`.** The ledger has no `--json` (AI ticket 11), and this qualification has no arms. See the GATE.
+- **Finding for later tickets:** no warm reuse across OpenCode runs. The environment block names each run's own workspace path, so llama.cpp cannot reuse r1's prefix in r2.
+- **Finding for E5:** E0 has no `execute` at all. Code Mode exists only when an MCP server does. With one, Qwen3.8 used it correctly in one probe.
+

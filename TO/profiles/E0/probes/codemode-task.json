@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "task_id": "oco1-codemode",
+  "category": "N",
+  "task_class": "probe (T-OCO-1), not a benchmark task",
+  "source": "TO/profiles/E0/probes (T-OCO-1)",
+  "repo": "agentic-os",
+  "base_commit": "6ef02eac8ea32c23f39ab330b46709d4f5884a4f",
+  "dependencies": {
+    "toolchain": {
+      "node": "22.23.5"
+    },
+    "lockfile_sha256": null,
+    "browsers": []
+  },
+  "allowed_mutation_scope": [],
+  "protected_files": {
+    "globs": [],
+    "sha256": {}
+  },
+  "initial_state": "Agentic OS at 6ef02ea (any workspace would do: the probe's tool is its own MCP server, probes/codemode/home/mcp/probe-server.mjs).",
+  "expected_artifacts": [],
+  "acceptance_criteria": [
+    {
+      "id": "OCO-06-Q1",
+      "text": "Qwen3.8 calls execute with JavaScript that calls probe word_count twice through the Code Mode catalogue, the call succeeds, and the reply is 7."
+    }
+  ],
+  "evaluator": {
+    "commands": [
+      "true"
+    ],
+    "fixture_refs": []
+  },
+  "human_review": {
+    "required": false
+  },
+  "complexity": "S",
+  "expected_context": {
+    "files": [],
+    "approx_tokens": 0
+  },
+  "resource_envelope": {
+    "wall_clock_seconds": 600,
+    "tokens": 100000,
+    "ram_bytes": 103079215104
+  },
+  "timeout": 900,
+  "failure_conditions": [
+    "timeout (1.5 x the resource envelope)"
+  ],
+  "prompt": "Use the execute tool (Code Mode) exactly once: in one JavaScript program, call the probe MCP server's word_count tool on the texts \"alpha beta gamma\" and \"one two three four\" concurrently, and return the sum of the two counts. Then reply with the sum only. Do not use any other tool.",
+  "requirement_ids": [
+    "OCO-06"
+  ]
+}
