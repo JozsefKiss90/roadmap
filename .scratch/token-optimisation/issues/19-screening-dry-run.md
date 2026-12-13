@@ -10,7 +10,7 @@ Spec: spec-methodology.md MET-ACC-01…03; spec-jarvis-suite.md JQS-ACC-01, 03
 Requirements: MET-ACC-01, MET-ACC-02, JQS-ACC-01, JQS-ACC-03
 Experiments: PF (dry run)
 Authorisation: authorised by the owner (`/implement` of ticket 19, 2026-12-13), with the GPU window and AI ticket 11 (token-ledger `--json`, AI `b016f60`) the same day
-Result: dry run done, NOT A DECISION: `TO/experiments/dry-run/GATE.md`. PF `pf-dry-2026-12-13-2` PASS in the same boot; the runner canary and the H01, H08, N02 and N07 canaries PASS; 4 complete, valid `run.json` (MET-ACC-01). Reconciliation works and is within 2 % on N07 (0 %). It is FLAGGED on H01, H08 and N02 (generated 11–16 %): one compaction-related request per compacting run is missing from the OpenCode DB. E0 forecast: about 152 h at 5 repetitions, over K-4's one day. Awaiting the owner's review.
+Result: dry run done, NOT A DECISION: `TO/experiments/dry-run/GATE.md`. PF `pf-dry-2026-12-13-2` PASS in the same boot; the runner canary and the H01, H08, N02 and N07 canaries PASS; 4 complete, valid `run.json` (MET-ACC-01). Reconciliation works and is within 2 % on N07 (0 %). It is FLAGGED on H01, H08 and N02 (generated 11–16 %): in each, one request is missing from the OpenCode DB; those runs both compacted and timed out, and the cause is not established. E0 forecast: about 152 h at 5 repetitions, over K-4's one day. Awaiting the owner's review.
 Graph: [ticket-graph.md](../ticket-graph.md)
 
 ## Objective
@@ -81,3 +81,11 @@ Delete the dry-run records; nothing else changes.
 ## Upstream reuse implications
 
 None.
+
+## Comments
+
+- 2026-12-13, departures from the allowed mutation scope (recorded after the review):
+  - The experiment definition, its runner config and the placeholder arm are at `TO/experiments/dry-run.json`, `TO/experiments/dry-run.runner.json` and `TO/experiments/manifests/dry-none.json`, not under `TO/experiments/dry-run/`. The evidence allow-list (`TO/evidence.json`) admits only those paths.
+  - A local branch, `token-optimisation/ref-N07` (never pushed), holds N07's canary reference.
+  - AI ticket 11 was done in `~/AI` (`b016f60`, review fixes `c1884b9`) on the owner's authorisation.
+  - MET-PRO-06 was not fully held (the owner's Firefox was open).
