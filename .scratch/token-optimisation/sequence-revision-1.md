@@ -223,3 +223,50 @@ The owner's review proposed the identifiers E8b.1–E8b.5. They are reconciled w
 | E8b.5 | Summary delegated to another local model, conditional | This is E8c's mechanism (OCO-53). E8b.5 names its feasibility probe against CFG-E0. Its qualification stays E8c against SEL-5, unchanged |
 
 Reported apart for every arm: summaries requested, completed, applied and never applied; staleness at application; context retained and discarded; repeated exploration after a compaction; queueing and retries.
+
+## 12. State of the corrective increment (2026-12-13)
+
+The increment has **not yet passed its review gate** (§4). One item is still running: the qualification of the prototype gate (G-H5) on the four screening tasks. E0-S has not been launched and is not ready.
+
+| Ticket | State | What is open |
+|---|---|---|
+| 49 T-TOK-DIAG | Done, with one correction (`0ab91a6`) | The second pass of the reasoning review needs a reviewer on this machine. No cloud session may read the reasoning |
+| 50 T-MET-8 | Implemented | "M10 is identical with the log on and off" is not tested as written: no run compares M10 |
+| 51 T-MET-9 | Implemented | — |
+| 52 T-MET-10 | Implemented | SR-7's second clause is not judged by the scheduler |
+| 53 T-JQS-7 | Implemented and merged | Before-and-after verdicts on 7 of 21 tasks. The other 14 are not re-verified |
+| 56 T-JQS-8 | Partly qualified | G-H3 and G-H4 qualified on the four screening tasks. G-H5 qualified on a seeded defect only; its base and reference runs are in progress. Neither G-H5 nor the review packet has run inside the sandbox |
+| AI 19 | Done in the AI repository | The lock has not yet held a measured run |
+
+### What the increment changes in the sequence
+
+- **E8b.1 and E8b.2 are one arm.** In OpenCode 2.4.5 "background compaction disabled" is the same setting as "synchronous, just in time" (`compaction.background: false`). E8b.2 has no separate probe.
+- **E8b.3 and E8b.4 have no supported setting in 2.4.5**, only work-arounds: a second model entry with its own output limit, and a state file the agent writes. They stay DEFERRED until E8b.1's probe shows a need.
+- **E8b.5 is supported** (`agents.compaction.model`), and stays conditional.
+- **E8o cannot be lowered alone.** The summary request takes its output limit from the same model entry, and five of the seven summaries were over 8,192 tokens. A summary that reaches the limit fails the session. E8o is therefore tested with a compaction policy, or with a second model entry for the summary.
+- **Candidate values for the probes:** E8r 4,096 and 2,048; E8o 8,192 and 4,096 (`dry-run-diagnostics.md` §7). They feed the E8 qualification and change no SEL.
+- **Profile G's dry-run evidence is weaker than first read.** No check could run in a workspace without dependencies (§6, corrected).
+
+### New blocking conditions of E0-S (ticket 54)
+
+- **The owner's decision on N07.** Its third criterion needs a commit that CFG-E0 denies. Proposed, not applied: N07 version 2, the cause in a file (`dry-run-diagnostics.md` §5).
+- **Dependencies in the workspace at the agent's start (JQS-08),** with a canary. The dry run had none.
+- **Gates and the review packet running inside the policy sandbox.** The browser checks have run on the host only.
+
+### A budget conflict to decide
+
+The prototype gate's full catalogue took 1,624 s (27 minutes) for one run on N07, in software rendering. G-H5 applies to all four screening tasks.
+
+- One repetition of JQS-S then needs up to 3.25 h of agent time and about 1.8 h of G-H5, before the other gates, the review packet, capture and preflight. That is over the 4 h window, which includes evaluation.
+- SR-4 needs the verdicts of repetition 1, so the gate cannot simply be left for later.
+- Options, none applied: evaluate after the GPU is released, in a second window that the budget names; raise the window limit; or skip a gate's run when the workspace is unchanged from its base, where the base's recorded result stands.
+- The figure is from one task. The other three are being measured.
+
+### Decisions the owner is asked for
+
+1. N07 version 2, or another correction.
+2. The window budget, given the prototype gate's duration.
+3. Who makes the second pass of the reasoning review, on this machine.
+4. E8o's arm: with a compaction policy, or with a second model entry.
+5. The fingerprint code to pin for G-H4 on H02, H04, H06 and H09, whose bases have none. Not needed for E0-S.
+6. AI ticket 12, the prerequisite of AI ticket 13. It is not authorised, so the native MTP work has not started.
