@@ -81,6 +81,12 @@ test('a host tool off its pin fails only the --host check', () => {
   assert.deepEqual(checkProfile(dir, { host: true }), [`host tool x: ${join(bin, 'x')} differs from its pinned sha256`]);
 });
 
+test('a host tool with no path fails the --host check instead of being skipped', () => {
+  const dir = arm({ tools: [{ name: 'model', version: '1', sha256: sha('weights') }] });
+  writeFileSync(join(dir, 'manifest.json'), manifestText(dir));
+  assert.deepEqual(checkProfile(dir, { host: true }), ['host tool model: no path, so its pinned sha256 cannot be checked']);
+});
+
 test('an arm whose profile source is not home/ is refused', () => {
   const dir = arm();
   write(dir, 'arm.json', JSON.stringify({ schema_version: 2, id: 'A1', profile: { source: 'opencode', target: '.config/opencode' }, command: ['true'], sampling: { values: {} } }));

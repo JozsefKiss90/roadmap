@@ -58,6 +58,14 @@ Each was established on OpenCode 2.4.5 on 2026-12-13. Evidence: `TO/runs/oco1-pr
 - **`opencode_worktree_remove` stays in the tool list** under E0's deny-all. It uses the `edit` permission with the worktree directory as its resource, and it removes only worktrees OpenCode itself recorded. E0 allows edit and creates no worktree, so a call can remove nothing: the scripted call failed with "the directory does not exist".
 - **E0's tool list** is `edit`, `glob`, `grep`, `opencode_worktree_remove`, `read`, `shell`, `subagent` and `write`. The deny-all removes `webfetch`, `websearch`, `question` and `skill`.
 
+## Departures from the spec's letter
+
+- **OCO-04's prefix is `home/prefix/`, not `TO/profiles/<arm>/prefix/`.** The folder still belongs to the arm. It sits under `home/` so that the runner, which copies only `home/`, makes it available to the run, and so that the profile sha256 in the PF record covers it.
+- **The manifest schema is `TO/profiles/profile-manifest.schema.json`.** OCO-03 names `agentkit/schema/manifest.schema.json`, but that file already holds the evidence-manifest schema. A profile manifest is roadmap's, not agentkit's: agentkit has no idea of an arm folder.
+- **Two hashes.** `profile.sha256` is the hash the runner records and PF admits, and covers `home/` only. `tree_sha256` covers the whole folder, including `probes/` and `runner.json`. A change to a probe, or a new boot's PF line in `runner.json`, changes the tree but not what the agent runs with.
+- **The hooks read AI's files directly.** `hooks/serving.sh` and `hooks/tokenize.sh` read `~/AI/profiles/local-qwen38.env`, the tokenizer binary and the model, as ticket 12's c17 hooks did. ADR 0006 asks for a versioned CLI contract between the repos. Until AI provides one, these hooks are the stand-in, like `gpu-lock.sh`. They fail closed: a missing file or an empty pin exits non-zero.
+- **The network deny is the sandbox's, not the permission list's.** The allow-list includes `node *`, `python3 *` and `npx …`, which can run any code, including network calls. The `curl`, `wget` and `ssh` denies only catch the plain commands. Bubblewrap and the workstation policy refuse every connection except 127.0.0.1:8081: PF item (g) and the selftest's deny-connect probes.
+
 ## Rollback
 
 Delete `TO/profiles/E0/` (OCO-NFR-01). The PF record and run evidence under `TO/runs/` stay, since evidence is not deleted.

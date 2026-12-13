@@ -75,7 +75,7 @@
       },
       {
         "path": "fixtures/C02/evaluate.mjs",
-        "sha256": "c18325fbfb6e5204d613ad82db708747b5936ece47bbb94021fea86094c0090e"
+        "sha256": "d8f9573cc402ff175cf1e08f6c2beb5f38c0cd56c484887fd2a30a662d2d7181"
       },
       {
         "path": "fixtures/C02/heldout-fixture-roadmap.ts",

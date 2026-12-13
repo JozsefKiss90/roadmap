@@ -38,8 +38,9 @@
     {
       "name": "Qwen3.8 27B UD-Q4_K_M",
       "version": "unsloth/Qwen3.8-27B-GGUF@4af51b35",
+      "path": "~/AI/models/unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf",
       "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
-      "role": "the model; its hash is checked by the AI launcher at start"
+      "role": "the model; the AI launcher also checks its hash at start"
     },
     {
       "name": "local-qwen38 serving profile",

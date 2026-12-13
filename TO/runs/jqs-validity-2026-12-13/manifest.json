@@ -29,8 +29,8 @@
     },
     {
       "path": "raw/C02-validity.txt",
-      "size": 313,
-      "sha256": "2ad6bb4d9aa92077688a2fb15509e588751147fa1f60d949ced895a9797b38e7"
+      "size": 314,
+      "sha256": "4a1d3428d42bdea9a6c514bb2f0abffeacbfa7082917ae2491342b538bf0f1e6"
     },
     {
       "path": "raw/C03-base.txt",
@@ -44,8 +44,8 @@
     },
     {
       "path": "raw/C03-validity.txt",
-      "size": 313,
-      "sha256": "a659351cec6ac47a9082f73b3a47110391710c1c9edb8e3994f3bfc76382fe61"
+      "size": 314,
+      "sha256": "f921ceb6b1f03a4c68509088a8dedbe13eb1d14f10a704728e775de678f6c6f7"
     },
     {
       "path": "raw/N08-canary.txt",

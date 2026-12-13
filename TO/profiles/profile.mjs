@@ -25,7 +25,8 @@
  * The manifest depends only on the folder's content, never on time, place or the host, so deleting the
  * folder and recreating it gives the same manifest, byte for byte (OCO-NFR-01).
  */
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { listFiles, sha256 } from '../../agentkit/src/run/evidence.ts';
 
@@ -79,13 +80,29 @@ export function checkProfile(dir, { host = false } = {}) {
   }
   if (host) {
     for (const tool of manifest.tools) {
-      if (!tool.path || !tool.sha256) continue;
+      if (!tool.path) {
+        problems.push(`host tool ${tool.name}: no path, so its pinned sha256 cannot be checked`);
+        continue;
+      }
       const file = tool.path.replace(/^~(?=\/)/, process.env.HOME ?? '~');
       if (!existsSync(file)) problems.push(`host tool ${tool.name}: ${tool.path} is missing`);
-      else if (sha256(readFileSync(realpathSync(file))) !== tool.sha256) problems.push(`host tool ${tool.name}: ${tool.path} differs from its pinned sha256`);
+      else if (fileSha256(realpathSync(file)) !== tool.sha256) problems.push(`host tool ${tool.name}: ${tool.path} differs from its pinned sha256`);
     }
   }
   return problems;
+}
+
+/** sha256 of a file read in chunks: a host tool can be larger than one Buffer (the model is ~17 GB). */
+function fileSha256(path) {
+  const hash = createHash('sha256');
+  const buf = Buffer.alloc(16 * 1024 * 1024);
+  const fd = openSync(path, 'r');
+  try {
+    for (let n; (n = readSync(fd, buf, 0, buf.length, null)) > 0;) hash.update(buf.subarray(0, n));
+  } finally {
+    closeSync(fd);
+  }
+  return hash.digest('hex');
 }
 
 function main(argv) {

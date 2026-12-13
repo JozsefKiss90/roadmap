@@ -91,3 +91,11 @@ The profile mechanism is generic (agentkit run); the E0 content is workstation d
 - **Finding for later tickets:** no warm reuse across OpenCode runs. The environment block names each run's own workspace path, so llama.cpp cannot reuse r1's prefix in r2.
 - **Finding for E5:** E0 has no `execute` at all. Code Mode exists only when an MCP server does. With one, Qwen3.8 used it correctly in one probe.
 - **Delete and recreate (OCO-NFR-01): PASS.** After commit `12992b8`, `TO/profiles/E0/` was deleted with `rm -rf` and restored with `git checkout`. Its `manifest.json` was then removed and rebuilt. The rebuilt manifest is byte-identical: sha256 `44ab3cbd0fafe42df1907f1e3ad8401ffb07f5213702fea0d3848f14ee706fc5` before and after. The profile sha256 is unchanged (`42c5f792…262b5`), and `check --host` passes.
+- **Review fixes** (code review after `608641d`):
+  - The hooks now fail closed: `tokenize.sh` exits non-zero instead of reporting 0 tokens, and `serving.sh` exits non-zero on a missing profile.
+  - `gpu-lock.sh release` frees the lock only for its holder.
+  - `profile.mjs check --host` hashes in chunks, and now checks the model, which had no path and was skipped.
+  - The schema requires a path and a sha256 for every host tool.
+  - The README records the departures from the spec's letter: the prefix path, the schema location, the two hashes, the hooks reading AI's files, and that the network deny is the sandbox's.
+  - The manifest is now `c9a68758…`. The profile sha256 is unchanged, so `pf-E0-2026-12-13` still admits E0.
+  - Not changed: the delete-and-recreate test mainly proves the manifest is deterministic, because the folder comes back from git. The copy-elsewhere test in `profile.test.mjs` is the stronger evidence.

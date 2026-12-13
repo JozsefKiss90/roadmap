@@ -39,8 +39,9 @@
     {
       "name": "Qwen3.8 27B UD-Q4_K_M",
       "version": "unsloth/Qwen3.8-27B-GGUF@4af51b35",
+      "path": "~/AI/models/unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf",
       "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529",
-      "role": "the model; its hash is checked by the AI launcher at start"
+      "role": "the model; the AI launcher also checks its hash at start"
     },
     {
       "name": "local-qwen38 serving profile",
@@ -114,8 +115,8 @@
     },
     {
       "path": "README.md",
-      "size": 7942,
-      "sha256": "e603da95677455a981b97ca9c4744cff807217537beded1a789d17b4702c78e0"
+      "size": 9593,
+      "sha256": "4657b86d49f62131253aa56ee4c88d065251f8c3cfe246b99cfdd4f733231feb"
     },
     {
       "path": "arm.json",
@@ -134,8 +135,8 @@
     },
     {
       "path": "hooks/gpu-lock.sh",
-      "size": 643,
-      "sha256": "00c8b460925eeefe90339c698c19f18ec6b6106f42d03f2b183b41554871cee2"
+      "size": 929,
+      "sha256": "841fcef8408f7d9f372f1a3ace9ef44dbc987c75d8741cd87b6f7e2c7f481998"
     },
     {
       "path": "hooks/sampling-log.sh",
@@ -144,13 +145,13 @@
     },
     {
       "path": "hooks/serving.sh",
-      "size": 397,
-      "sha256": "93bbe47669a2c661c49295664d8c6cdd004189e632bb4faa86e1b22bde5c930c"
+      "size": 674,
+      "sha256": "ae238e357ee494ce9c80bec323395a1e2596975d39dc808fc40bc9e43fd59d25"
     },
     {
       "path": "hooks/tokenize.sh",
-      "size": 373,
-      "sha256": "f905e638badc3781d1da7f7626d688e45b7efa66c70b5689b7515351ecdf5f4f"
+      "size": 602,
+      "sha256": "6d3ef8bdf735a745d46efc57d698acdb529b2ffe1da55e7712965b748a232d03"
     },
     {
       "path": "preflight.json",
@@ -199,8 +200,8 @@
     },
     {
       "path": "profile.json",
-      "size": 3546,
-      "sha256": "3e87985edf8838b0903a88dfad33cbbe42c79bc539e8702de9541cef2489c872"
+      "size": 3625,
+      "sha256": "6ea562dd9ccb6b2a6c7846b9aa6eaf3ae0c9693f42b9bb142f7a9bb62a3a504b"
     },
     {
       "path": "runner.json",
@@ -208,5 +209,5 @@
       "sha256": "c9dfa8eacea1dd22262836ad1222c575449aae6a83cfe5c7cfc254ffdb50848e"
     }
   ],
-  "tree_sha256": "1062be29601d56fca8a4a329fcf42ce7c80880b646bb3774845c53b3c6e5e90c"
+  "tree_sha256": "b9b704214e6de554eadf1826bc4ccf19859cf322a7a61826e067e43cd7081bd0"
 }

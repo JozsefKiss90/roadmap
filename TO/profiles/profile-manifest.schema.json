@@ -36,7 +36,7 @@
         "removed": { "type": "array", "items": { "type": "string" } }
       }
     },
-    "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } },
+    "tools": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/tool" }, { "required": ["path", "sha256"] }] } },
     "install_prefix": { "const": "home/prefix" },
     "prefix_tools": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/tool" }, { "required": ["path", "sha256", "admission"] }] } },
     "environment": { "type": "object" },

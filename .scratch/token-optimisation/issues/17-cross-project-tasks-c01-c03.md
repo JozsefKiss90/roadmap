@@ -82,3 +82,9 @@ C tasks are the X1 evidence that agentkit components work outside Jarvis (TOK-UP
 - **C03 and pytest:** at the base, `tools/tests/test_code_search.py` and `test_llama_launch.py` import `pytest`, which is not installed, and no package may be installed (TOK-SEC-05). AC3 allows exactly those two import errors. C03-AC2 (output unchanged) passes at the base by construction, since it guards against regression. The task still fails at its base on AC1 and AC3.
 - **C04:** no task file. The schema has no deferred state, and a stub would fail `validate task TO/jarvis/tasks/*.json`. The deferral (JQS-11, R-6) is recorded in `build.mjs` and the tasks README.
 - **Not done here:** no canary was run for a C task. The canary config (`runner.canary.json`) is roadmap's, and the C tasks run in Agentic OS and AI. Their isolation needs a runner config per target repo, which is for the measured runner config (ticket 18 onwards).
+- **Review fixes** (fixtures `46834c7`):
+  - The `.pyc` file committed under `fixtures/C03/__pycache__/` is gone, and C03 runs `probe.py` with `-B`.
+  - C02's held-out run now awaits its overlay before deleting the report.
+  - C02-AC3 counts the base engine as caught only on a vitest test failure (exit 1 with a failed test or test file), not a crash or a timeout.
+  - C02 and C03 were regenerated and still validate VALID (`raw/C02-validity.txt`, `raw/C03-validity.txt`), and the target repos are unchanged.
+- **`npm ci --offline`.** `C-lib/aos.mjs` puts Agentic OS's locked dependencies into the run's clone from the local npm cache, with no network and no new package. That is the repo's own lockfile, not a package install in the TOK-SEC-05 sense.
