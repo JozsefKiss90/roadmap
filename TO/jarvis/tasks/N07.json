@@ -123,7 +123,7 @@
     "fixture_refs": [
       {
         "path": "fixtures/N07/base.mjs",
-        "sha256": "4f7ceb2bff29fd7cbe49c893d44410adf4a552f1e528a2dbed1b3921ffcabce1"
+        "sha256": "749e64f87f58c3556cad30b6ce1106370e53c953cf1cd0192db5b9e8e60fb8b8"
       },
       {
         "path": "fixtures/N07/evaluate.mjs",

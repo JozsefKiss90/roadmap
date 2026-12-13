@@ -14,7 +14,7 @@ export LLAMA_API_KEY=$(cat "$HOME/.config/llama/api-key")
 ak() { node --experimental-strip-types --disable-warning=ExperimentalWarning agentkit/src/cli.ts "$@"; }
 log() { echo "$(date -Is) $*" | tee -a "$out/machine-time.log"; }
 log "start $id ($profile, $task)"
-ak run task --config "$profile/runner.json" --task "TO/jarvis/tasks/$task.json" --arm "$profile/arm.json" --run-id "$id" --cache-mode session_switch > "$out/$id.run.log" 2>&1
+ak run task --config "$profile/runner.json" --task "TO/jarvis/tasks/$task.json" --arm "$profile/arm.json" --run-id "$id" --experiment practical-2026-12-14 --cache-mode session_switch > "$out/$id.run.log" 2>&1
 log "agent end $id exit $?"
 ak eval --task "TO/jarvis/tasks/$task.json" --run "$runs/$id" --policy .scratch/token-optimisation/isolation/workstation-policy.json \
   --fixtures-repo ../roadmap-fixtures --fixtures-ref token-optimisation/fixtures --gate-checks "$gates" > "$out/$id.eval.log" 2>&1
