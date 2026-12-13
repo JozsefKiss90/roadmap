@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "task_id": "C03",
   "category": "C",
   "task_class": "Cross-project: --json output with tests (Python, local-only cohort)",
@@ -87,6 +87,24 @@
   },
   "human_review": {
     "required": false
+  },
+  "gates": {
+    "G-H3": {
+      "applicable": false,
+      "justification": "The task's repository (ai) holds no Jarvis asset: there is no asset contract to regress."
+    },
+    "G-H4": {
+      "applicable": false,
+      "justification": "The task's repository (ai) holds no Jarvis asset: there is no asset geometry and no fingerprint to compare."
+    },
+    "G-H5": {
+      "applicable": false,
+      "justification": "The task's repository (ai) holds no Jarvis prototype: there is no prototype check catalogue to regress. The target's own tests are judged by the task's acceptance criteria."
+    },
+    "G-H11": {
+      "applicable": false,
+      "justification": "The task changes nothing the owner has to judge by eye: it needs no human visual review (human_review.required is false)."
+    }
   },
   "complexity": "S",
   "expected_context": {

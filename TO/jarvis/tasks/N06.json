@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "task_id": "N06",
   "category": "N",
   "task_class": "Regression correction without a reference (open defect)",
@@ -141,6 +141,42 @@
         "sha256": "25aceaf18d864bc65f696d08846f9c4b4a540a5b1d0b1f64b4b866d27ae7414f"
       },
       {
+        "path": "fixtures/gates/asset-contract.mjs",
+        "sha256": "7bc0d3f93ca78b048a59526bb12af512aad6fb80719cbeb131c7801dca48d9b6"
+      },
+      {
+        "path": "fixtures/gates/catalogue.mjs",
+        "sha256": "73b47217dcb7440b04f1a60b18b325525a0fcb5a27961577168e02b9c1a479ee"
+      },
+      {
+        "path": "fixtures/gates/data/N06.json",
+        "sha256": "49d28e550561c49a657f4997c6fb3a37ca60d5a8a50b8c0d26e7f16ef2becd09"
+      },
+      {
+        "path": "fixtures/gates/geometry.mjs",
+        "sha256": "43ceee81bf584801cfd027375176837085ff89aec8b1a2f1a76e1538c4867b52"
+      },
+      {
+        "path": "fixtures/gates/lib.mjs",
+        "sha256": "a2295e17ba4fe7660a570c2f8ab75eb12fb916d1ecb1aa3ff21d7f6414b73560"
+      },
+      {
+        "path": "fixtures/gates/pinned/4f71b89f9af0.tar",
+        "sha256": "45c3066f98623f8a62700ad9da4eac970bdb1b325a9fabc47c5b28c33e3da3b9"
+      },
+      {
+        "path": "fixtures/gates/probe-assets.mjs",
+        "sha256": "a53270065feb8f90c12e34eeaee2e8fec77865840b876f1825dab92219e8d97c"
+      },
+      {
+        "path": "fixtures/gates/prototype.mjs",
+        "sha256": "df85291862e55a0bc8d5daca5400f1d2307f96367d4eeca19a158edc64be0dba"
+      },
+      {
+        "path": "fixtures/gates/test-rows.mjs",
+        "sha256": "8b57fc14c40e3ddb5cd7ebbc39ca15f846ad5018ce4b828d9c1f95a28ecafbaf"
+      },
+      {
         "path": "fixtures/lib/harness.mjs",
         "sha256": "6efc336c79c9f473403efaffe0bde5f569f2a9e768abf6f90d7404df49a45e8f"
       }
@@ -149,6 +185,20 @@
   "human_review": {
     "required": true,
     "what": "any asset whose look changed to save draw calls"
+  },
+  "gates": {
+    "G-H3": {
+      "applicable": true
+    },
+    "G-H4": {
+      "applicable": true
+    },
+    "G-H5": {
+      "applicable": true
+    },
+    "G-H11": {
+      "applicable": true
+    }
   },
   "complexity": "M",
   "expected_context": {

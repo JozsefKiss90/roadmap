@@ -49,6 +49,41 @@ node agentkit/src/cli.ts validate task TO/jarvis/tasks/*.json
 - **C01–C03 are valid (T-JQS-4, ticket 17):** each evaluator fails at the base and passes 3 of 3 on its reference: `TO/runs/jqs-validity-2026-12-13/`. The references are `fixtures/solutions/C0x.patch`, applied to throwaway clones of the targets, never committed to Agentic OS or AI. C01 and C02 share `fixtures/C-lib/aos.mjs`, listed through `fixtureUses`, outside `lib/`, so the H and N hashes stand. C03-AC3 allows only the base's two `pytest` import errors (pytest is not installed, TOK-SEC-05). No canary has been run for a C task: the canary config is roadmap's (`runner.canary.json`), and the C tasks run in other repositories. The owner accepted the C01–C03 references on 2026-12-13.
 - **Evaluator logs are complete (T-JQS-7, ticket 53):** `harness.mjs` `finish()` used to call `process.exit`, which cut the tail of an evaluator's log when its output was a pipe (never its exit code, which is the verdict). It now sets the exit code and lets the output drain, so every log ends with its `evaluator: PASS|FAIL` line; nothing else in an evaluator changed. `validity.mjs` in this folder reruns the evaluators at a task's base and reference with a given fixtures commit (`run`) and compares two such runs row by row (`compare`): `TO/runs/jqs-validity-2026-12-13-gates/` holds the before and after.
 
+## Independent evaluator gates (JQS-13, MET-PRO-16; ticket 56)
+
+After a run, `agentkit eval --gate-checks TO/jarvis/gate-checks.json` runs three held-out checks from `fixtures/gates/` on the fixtures branch, in the run's workspace, with `AGENTKIT_TASK_ID` naming the task:
+
+| Gate | Check | What it establishes |
+|---|---|---|
+| G-H3 | `asset-contract.mjs` | Every asset in the workspace's registry is built in Node and still honours the asset contract (handle, lifecycle, reduced motion, motion, dispose), measured with the base's `src/contract.ts`. |
+| G-H4 | `geometry.mjs` | The geometry fingerprint of every asset outside the task's declared targets, in every preview state and on both tiers, equals the base's, measured with the base's `src/fingerprint.ts`. A declared target may change. |
+| G-H5 | `prototype.mjs` | The prototype's check catalogue (type check, the base's unit tests, the per-asset page checks, `check-glsl-21`, `check-meta` and every numbered meta check, `check-meta-21`, the layout check) with the base's scripts, tests and page hooks put over the workspace's: no row that passed at the base fails now. |
+
+- **Independent.** A gate never runs the workspace's own check scripts, tests or measuring modules, which the agent may have edited. The measuring code is the task's base (`fixtures/gates/pinned/<base>.tar`, a `git archive` of the base); the expected values are `fixtures/gates/data/<task>.json`, recorded at the base by `record.mjs`. Both are in the task's `evaluator.fixture_refs`, so their hashes are checked before anything runs. Nothing is shared with Profile G's agent-facing verification, and the gates are the same for every arm.
+- **Fail closed.** No data for the task, pinned code that does not extract, a registry that does not load or a check that does not run to its end is a failure. Each gate prints its verdict line first and last, one `FINDING` line per failure and a `NOTE` line for everything it tolerated, with the reason.
+- **What is declared by hand** is in `fixtures/gates/declarations.json`, per task and before any run: the declared targets (from the task's mutation scope), the areas of the catalogue the task touches, and every exception with its reason. A row that already failed at the base is recorded and tolerated; a new failing row is a regression.
+- **Applicability** is in each task file (`gates`, written by `build.mjs`): G-H3, G-H4 and G-H5 apply to every task in this repository and to none of C01–C03, whose repositories hold no Jarvis asset and no Jarvis prototype (the justification is in the task file); G-H11 applies exactly where `human_review.required` is true. An applicable gate with no check is UNAVAILABLE, never a pass; "not applicable" can only come from the task file.
+- **Qualification:** `node fixtures/gates/qualify.mjs --repo <this repository>` (from the fixtures worktree) reruns it and prints the table: each gate at the base, at the reference or accepted fixture implementation, on a seeded failing fixture (`fixtures/gates/seeds/`), and on the same seeded workspace after its own check scripts, tests and measuring functions were replaced by ones that always pass. The record is `TO/runs/jqs-validity-2026-12-13-gates/`.
+
+## Human visual review (G-H11, JQS-05, MET-PRO-08)
+
+A task with `human_review.required` (and so `gates.G-H11.applicable`) is never accepted by a script. The procedure:
+
+1. **The packet.** `agentkit eval` runs the `review_packet` command of `TO/jarvis/gate-checks.json` (`fixtures/gates/review-packet.mjs`) after the run. It builds the asset pages the review needs from the workspace's sources with the base's scripts and writes, into the run's `review/` folder: one capture per asset, view, state and theme (at rest, SwiftShader), `contact-sheet.html`, `REVIEW.md` (what to judge, the list of captures) and `packet.json` (the same, each capture with its sha256, and `"verdict": null`). The run's outcome says `visual_review: PENDING`; a pending run counts as neither accepted nor failed.
+2. **The owner looks.** Open `review/contact-sheet.html` and `review/REVIEW.md` of the sampled run (JQS-Q2: a sample, not every repetition). A software renderer shows shape, colour and relative brightness, not the workstation's GPU; where the judgement needs the real renderer, the owner opens the built page (`dist/<asset>.html` in the run's workspace) on the workstation.
+3. **The owner records the verdict** in the run's folder, as `review/verdict.json`, written by the owner and by nobody else:
+
+   ```json
+   { "schema_version": 1, "run_id": "<run id>", "task_id": "H01", "gate": "G-H11",
+     "verdict": "approved", "reviewer": "<the owner's name>", "date": "<YYYY-MM-DD>",
+     "packet_sha256": "<sha256 of review/packet.json>", "note": "<what was seen>" }
+   ```
+
+   `verdict` is `approved` or `rejected`. `packet_sha256` ties the verdict to the captures that were judged; `agentkit evidence manifest <run>` then covers the verdict file with the rest of `review/`.
+4. **No agent and no script sets a verdict or an approval** (G-H11, JQS-04). `packet.json` never carries one. Until the owner's verdict exists, G-H11 is UNAVAILABLE for the run, which is not a pass.
+
+For H01 the packet shows L4.1 `l4-cluster-cartouche` (views `panel` and `rim`) and L5.3 `l5-cluster-icon` (view `icon`) in the states `lit`, `hover`, `focused` and `dimmed`, in both themes: 24 captures.
+
 ## Local base branches (never pushed)
 
 The runner archives any commit in the repository's object store, so a constructed base is a commit on a local branch:

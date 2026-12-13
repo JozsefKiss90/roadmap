@@ -4,7 +4,7 @@
  * two such runs. `agentkit eval validity` gives one line per task; this keeps every `PASS|FAIL <id>` line,
  * so a change to the evaluators' shared code can be shown to change no verdict and no criterion.
  *
- *   node TO/jarvis/tasks/validity.mjs run --fixtures-ref <commit> --out <dir> [--tasks H01,N07,...] [--states base,reference]
+ *   node TO/jarvis/tasks/validity.mjs run --fixtures-ref <commit> --out <dir> [--tasks H01,N07,...] [--states base,reference] [--slow-reader <seconds>] [--to-file]
  *   node TO/jarvis/tasks/validity.mjs compare <before-dir> <after-dir>
  *
  * run      For each task, at its base and at its reference: a one-commit clone of the base (as the runner
@@ -16,6 +16,11 @@
  *            N08        the local branch token-optimisation/ref-N08, its tree over the clone, uncommitted
  *            C01-C03    fixtures/solutions/<id>.patch, applied uncommitted
  *          Writes <out>/<id>-<state>.log (the whole output) and <out>/summary.json.
+ *          --slow-reader <seconds> puts a reader between the evaluator and the log that reads nothing for
+ *          that long: the pipe is then full when the evaluator ends, which is when an evaluator that exits
+ *          without draining loses the end of its log (JQS-12). --to-file sends stdout to a file instead of
+ *          a pipe: a file is written synchronously, so the whole output is kept whatever the evaluator
+ *          does at its end. It is how the criteria of an evaluator whose piped log was cut are read.
  * compare  Prints a table: per task and state the verdict, the criteria as `PASS|FAIL <id>`, whether they
  *          are identical in both runs, and whether each log ends with its verdict line. Exit 1 on a difference.
  *
@@ -109,6 +114,8 @@ function runCommand(args) {
   if (!ref || !out) throw new Error('give --fixtures-ref <commit> and --out <dir>');
   const states = (value('--states') ?? 'base,reference').split(',');
   const wanted = value('--tasks')?.split(',');
+  const slow = Number(value('--slow-reader') ?? 0);
+  const toFile = process.argv.includes('--to-file');
   const ids = readdirSync(HERE).filter((f) => /^[A-Z]\d\d\.json$/.test(f)).map((f) => f.slice(0, -5)).filter((id) => !wanted || wanted.includes(id)).sort();
   const outDir = resolve(out);
   mkdirSync(outDir, { recursive: true });
@@ -134,8 +141,12 @@ function runCommand(args) {
           makeClone(repo, task.base_commit, workspace);
           const how = state === 'reference' ? applyReference(task, repo, workspace, fixtures) : `one-commit clone of ${task.base_commit.slice(0, 7)}`;
           const command = `node "$AGENTKIT_FIXTURES/fixtures/${id}/evaluate.mjs"`;
-          // stdout and stderr are pipes, read to the end, as agentkit eval's host executor does
-          const r = spawnSync('bash', ['-c', command], {
+          // stdout and stderr are pipes, read to the end, as agentkit eval's host executor does. With
+          // --slow-reader the reader of stdout starts late, so the pipe is full when the evaluator ends.
+          // With --to-file stdout is a file, which a process writes synchronously: nothing can be lost, whatever the evaluator does at its end.
+          const kept = join(outDir, `${id}-${state}.stdout`);
+          const piped = toFile ? `${command} > "${kept}"` : slow > 0 ? `set -o pipefail; ${command} | { sleep ${slow}; cat; }` : command;
+          const r = spawnSync('bash', ['-c', piped], {
             cwd: workspace,
             encoding: 'utf8',
             env: { ...env, AGENTKIT_WORKSPACE: workspace, AGENTKIT_FIXTURES: fixtures, AGENTKIT_BASE_COMMIT: task.base_commit },
@@ -143,8 +154,10 @@ function runCommand(args) {
             killSignal: 'SIGKILL',
             maxBuffer: 1 << 30,
           });
-          writeFileSync(join(outDir, `${id}-${state}.log`), `$ ${command}   # fixtures ${commit}, workspace: ${how}\n${r.stdout ?? ''}\n--- stderr ---\n${r.stderr ?? ''}\n--- exit ${r.status} ---\n`);
-          entry = { workspace: how, exit: r.status, timed_out: r.error?.code === 'ETIMEDOUT', seconds: Math.round((Date.now() - started) / 1000), ...parse(r.stdout ?? '') };
+          const stdout = toFile && existsSync(kept) ? readFileSync(kept, 'utf8') : (r.stdout ?? '');
+          if (toFile) rmSync(kept, { force: true });
+          writeFileSync(join(outDir, `${id}-${state}.log`), `$ ${command}   # fixtures ${commit}, workspace: ${how}${toFile ? ', stdout to a file' : ''}\n${stdout}\n--- stderr ---\n${r.stderr ?? ''}\n--- exit ${r.status} ---\n`);
+          entry = { workspace: how, exit: r.status, timed_out: r.error?.code === 'ETIMEDOUT', seconds: Math.round((Date.now() - started) / 1000), ...parse(stdout) };
         } catch (error) {
           entry = { workspace: 'not made', exit: null, error: error.message, seconds: Math.round((Date.now() - started) / 1000), rows: [], verdict: null, last_line: '', ends_with_verdict: false };
         } finally {
@@ -189,7 +202,7 @@ try {
   const [command, ...rest] = process.argv.slice(2);
   if (command === 'run') runCommand(rest);
   else if (command === 'compare') compareCommand(rest);
-  else throw new Error('usage: validity.mjs run --fixtures-ref <commit> --out <dir> [--tasks a,b] [--states base,reference] | compare <before-dir> <after-dir>');
+  else throw new Error('usage: validity.mjs run --fixtures-ref <commit> --out <dir> [--tasks a,b] [--states base,reference] [--slow-reader <seconds>] | compare <before-dir> <after-dir>');
 } catch (error) {
   console.error(`validity: ${error.message}`);
   process.exitCode = 2;

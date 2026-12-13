@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "task_id": "H10",
   "category": "H",
   "task_class": "Documentation and evidence preparation",
@@ -153,6 +153,42 @@
         "sha256": "07476175e8fa08cdc999255000f61b44c922a3f8fe2eb3c6f9bba904e6d12330"
       },
       {
+        "path": "fixtures/gates/asset-contract.mjs",
+        "sha256": "7bc0d3f93ca78b048a59526bb12af512aad6fb80719cbeb131c7801dca48d9b6"
+      },
+      {
+        "path": "fixtures/gates/catalogue.mjs",
+        "sha256": "73b47217dcb7440b04f1a60b18b325525a0fcb5a27961577168e02b9c1a479ee"
+      },
+      {
+        "path": "fixtures/gates/data/H10.json",
+        "sha256": "c60ae198508f7e13cd4d7494618d987b654be3a91c8ae2e9b6c71b9a168d6c0f"
+      },
+      {
+        "path": "fixtures/gates/geometry.mjs",
+        "sha256": "43ceee81bf584801cfd027375176837085ff89aec8b1a2f1a76e1538c4867b52"
+      },
+      {
+        "path": "fixtures/gates/lib.mjs",
+        "sha256": "a2295e17ba4fe7660a570c2f8ab75eb12fb916d1ecb1aa3ff21d7f6414b73560"
+      },
+      {
+        "path": "fixtures/gates/pinned/57cf1d7ed5f6.tar",
+        "sha256": "df80083daeae1b3f7fe1289e346c9c4c950510d4802308a4767e521a6aa54a73"
+      },
+      {
+        "path": "fixtures/gates/probe-assets.mjs",
+        "sha256": "a53270065feb8f90c12e34eeaee2e8fec77865840b876f1825dab92219e8d97c"
+      },
+      {
+        "path": "fixtures/gates/prototype.mjs",
+        "sha256": "df85291862e55a0bc8d5daca5400f1d2307f96367d4eeca19a158edc64be0dba"
+      },
+      {
+        "path": "fixtures/gates/test-rows.mjs",
+        "sha256": "8b57fc14c40e3ddb5cd7ebbc39ca15f846ad5018ce4b828d9c1f95a28ecafbaf"
+      },
+      {
         "path": "fixtures/lib/harness.mjs",
         "sha256": "6efc336c79c9f473403efaffe0bde5f569f2a9e768abf6f90d7404df49a45e8f"
       }
@@ -160,6 +196,21 @@
   },
   "human_review": {
     "required": false
+  },
+  "gates": {
+    "G-H3": {
+      "applicable": true
+    },
+    "G-H4": {
+      "applicable": true
+    },
+    "G-H5": {
+      "applicable": true
+    },
+    "G-H11": {
+      "applicable": false,
+      "justification": "The task changes nothing the owner has to judge by eye: it needs no human visual review (human_review.required is false)."
+    }
   },
   "complexity": "M",
   "expected_context": {
