@@ -2,7 +2,7 @@
 
 Ticket: T-JQS-7
 Type: implementation
-Status: ready-for-agent
+Status: done (screening scope; 2026-12-14 programme reset)
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -75,3 +75,5 @@ The before-and-after table in this ticket's `## Comments`. The task files carry 
 None.
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. The missing G-H3, G-H4 and G-H5 checks are not in this ticket's scope: they are ticket 56. Both tickets pin the fixture references once, together.
+
+- 2026-12-14, programme reset (owner): closed at the screening scope. Log completeness is implemented and merged (`7b71a7d`, `df04b1f`); before-and-after verdicts on 7 of 21 tasks, including all four screening tasks. **Deferred, not failed:** re-verification of the other 14 historical and cross-project tasks. It is needed before any formal E0 on those tasks, not for practical work.

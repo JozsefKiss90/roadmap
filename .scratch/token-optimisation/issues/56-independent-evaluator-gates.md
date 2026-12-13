@@ -2,7 +2,7 @@
 
 Ticket: T-JQS-8
 Type: implementation
-Status: ready-for-agent
+Status: done (screening scope; 2026-12-14 programme reset)
 Blocked by: 53
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -79,3 +79,6 @@ The qualification table in this ticket's `## Comments`; a validity record under 
 ## Upstream reuse implications
 
 The applicability field, the UNAVAILABLE and NOT_APPLICABLE rules and the preflight item are generic and leave with agentkit. The Jarvis checks stay in roadmap.
+
+- 2026-12-14, programme reset (owner): closed at the screening scope. The checks are implemented for G-H3, G-H4 and G-H5 on H01, H08, N02 and N07, applicability is enforced, and the runner refuses an unchecked applicable gate (`df04b1f`). Qualification: G-H3 and G-H4 on all four tasks; G-H5 on N07 (seeded: FAIL, seed found; reference: PASS 1612.9 s; base: PASS 1641.1 s), with its catalogue pinned (`3752519`, merged). The chain stopped at 00:08 on 2026-12-14 while recording H08, when the evaluator session ended. Raw record: `TO/runs/jqs-validity-2026-12-13-gates/raw/` (gitignored, kept on disk).
+- **Deferred:** G-H5 qualification on H08, H01 and N02 (CPU only, about 80 min each; standalone: `TO/jarvis/g-h5-chain.sh H08 H01 N02`), gates and the review packet inside the policy sandbox, and the other 17 tasks. None of these blocks practical feasibility probes, which do not produce formal KEEP results.
