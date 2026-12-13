@@ -73,6 +73,9 @@ experiment def + manifests ─▶ runner (LC-2) ─▶ isolated clone + profile 
 | MET-PRO-10 | Preflight PF (TOK-SEC-01) must pass in the same boot and with the same tool versions as the runs it covers. |
 | MET-PRO-11 | **Failure-aware accounting.** Failed, timed-out and infra-failed runs stay in the data, and their time and tokens count toward the cost per accepted artifact. |
 | MET-PRO-12 | Screening uses the screening suite (JQS-S). A mechanism whose screening result is KEEP or CONDITIONAL then runs on the qualification suite (JQS-Q), which includes task classes that screening did not, before its outcome is final. |
+| MET-PRO-13 | **Sampling per request** (PROPOSED, ticket 19 review, 2026-12-13). The run record stores the sampling values of every model request: each distinct set of values and the number of requests that used it, taken from a log of the requests as sent. Values read from the last request only are recorded with that limitation and do not satisfy MET-PRO-07. |
+| MET-PRO-14 | **Machine-time budget and stopping rules** (PROPOSED, ticket 19 review, 2026-12-13). Every experiment definition declares a machine-time budget and its stopping rules by ID. The worst case is the sum of its runs' timeouts; the budget is a cap at or below it. A rule stops the experiment only at a run boundary: a run in flight ends by its own timeout or by a failed health check. Each stop, and each run not executed, is written to the GATE file with the rule that caused it. Runs not executed are never imputed, and MET-PRO-11 holds for the runs that were. |
+| MET-PRO-15 | **Baseline experiments** (PROPOSED, ticket 19 review, 2026-12-13). A baseline (E0, E0-S) has one arm and no control. Its definition declares `control_manifest: null`. Its analysis reports the arm's distribution with no comparative statistic and no outcome. A placeholder arm is not used. |
 | MET-PRO-20 | **E11, the integrated experiment.** `SEL-final` is compared with `CFG-E0` on the full qualification suite, at promotion-level repetitions. The interaction analysis compares the combined gain with the sum of the individual gains measured on the same task subset. If the combined gain is below 70% of that sum (PROPOSED), it is reported as an interaction, and a leave-one-out arm for each suspected mechanism isolates the responsible pair. |
 
 ### 6.2 Contamination controls (MET-CON)
@@ -129,6 +132,8 @@ Each metric has an ID, a source and an availability status. A metric that cannot
 | M25 | Energy | Secondary | GPU power sysfs × time; CPU RAPL if exposed | UNVERIFIED |
 | M26 | Fixed prefix tokens (first request of a fresh session) | High | ledger first request | yes |
 | M27 | Estimated inference seconds = uncached_in / prefill_rate(depth) + generated / decode_rate(depth), using E0's depth-bucketed rates | Proxy only | derived | yes |
+| M28 | Time decomposition: prompt evaluation, decode, compaction summaries (applied and not applied), model-request overhead, tool execution, verification, cancellation and cleanup, and unattributed time, as a partition of M04 in which an overlap is counted once (PROPOSED, 2026-12-13) | High | ledger, OpenCode DB, runner, evaluator | derived |
+| M29 | Prefix stability: the requests whose reused prefix is shorter than the previous request's prompt (cache breaks), their count and the tokens evaluated again; the collapse at an applied compaction is reported apart (PROPOSED, 2026-12-13) | High | ledger `reused` against the previous `prompt_total` | derived |
 | P1 | Accepted artifacts per execution hour | Primary | derived | yes |
 | P2 | Accepted artifacts per operator hour | Primary | derived (M22) | manual |
 | P3 | Time per accepted artifact (failure-aware) | Primary | derived | yes |
@@ -147,6 +152,9 @@ Tool-native counters (Chisle's ledger, `ctx_stats`, `headroom savings`, `rtk gai
 | MET-RUN-04 | **Outcome:** `status` (accepted, rejected, failed, timeout, infra_failure or invalid), `failure_reason`, and `visual_review` (n/a, PENDING, approved or rejected). |
 | MET-RUN-05 | **Evidence:** `raw_manifest_sha256` and the relative path of the raw folder, never the raw content itself. |
 | MET-RUN-06 | Measured model tokens (ledger, OpenCode DB) are kept apart from tool-reported bytes and vendor claims, which go under `secondary_evidence`. |
+| MET-RUN-07 | **Request lifecycle** (PROPOSED, ticket 19 review, 2026-12-13). The run record lists every model request with the stages that can be observed: started, completed on the server, delivered to the client, persisted by the agent, or cancelled. A stage that cannot be observed is `null` with its reason. Each request carries its attribution: an agent message, a compaction summary that was applied, a compaction summary that was not applied, a request cancelled in flight, or unexplained. |
+| MET-RUN-08 | **Reconciliation classes** (PROPOSED, ticket 19 review, 2026-12-13). The ledger stays authoritative for total server tokens. Server consumption with no agent message is reported by its MET-RUN-07 class and stays in M06, M08 and M10. The reconciliation tolerance applies to the unexplained residual alone, and it is never widened to absorb a class. A request cancelled in flight is recorded with its duration, and with `null` tokens when the ledger has no row for it. |
+| MET-RUN-09 | **Provenance of working trees** (PROPOSED, ticket 19 review, 2026-12-13). Each pinned commit carries a `dirty` flag and, when dirty, the sha256 of the tree's diff. A measured run does not start when the dirty paths include the ledger command, the serving profile or the measuring code. |
 
 ### 6.6 Adoption gates (MET-GAT)
 
@@ -195,6 +203,7 @@ Tool-native counters (Chisle's ledger, `ctx_stats`, `headroom savings`, `rtk gai
 | MET-OUT-04 | CONDITIONAL | KEEP only within a stated scope (task class, profile or cache mode); the scope is recorded in the manifest that admits the mechanism |
 | MET-OUT-05 | INCONCLUSIVE | After promotion-level repetitions the differences lie within the observed variance; never promoted |
 | MET-OUT-06 | Negative results are written to GATE.md in the same detail as positive ones | — |
+| MET-OUT-07 | Cache damage (PROPOSED, ticket 19 review, 2026-12-13) | A mechanism that materially lowers the cache-hit ratio (M09 / M10) or prefix stability (M29) is REJECT, unless a gate on verified output (G-P1, G-P4 or G-P6) passes with MET-STA support. "Materially" is calibrated per MET-STA-06; the provisional value is a hit ratio 5 percentage points lower, or prompt-evaluation time per run 15% higher |
 
 ### 6.8 Statistics (MET-STA)
 
@@ -207,6 +216,8 @@ Tool-native counters (Chisle's ledger, `ctx_stats`, `headroom savings`, `rtk gai
 | MET-STA-05 | **Depth bucketing.** Rate-based metrics are compared within context-depth buckets: 0–16K, 16–48K, 48–96K and > 96K. |
 | MET-STA-06 | **Threshold calibration (R-2).** The performance thresholds (G-P1…P6, G-C1…C3, the 70% interaction rule, the 2% reconciliation tolerance, INF-36's speed criteria and the JQS S/M/L envelopes) are provisional until calibrated against the E0 baseline distribution and the observed run-to-run variability (MET-STA-02). A threshold below the observed noise floor is raised to a detectable level. |
 | MET-STA-07 | **Threshold freeze.** The calibrated thresholds are committed to `TO/thresholds.json` with a hash cited by every later GATE file, before the first treatment experiment (E1a) runs. Every revision is recorded in `TO/thresholds-register.md` with the old value, new value, evidence and justification. Hard gates on correctness, security, contamination control, resource admission and protected files cannot be weakened by calibration or revision. |
+| MET-STA-08 | **Context and compression experiments** (PROPOSED, ticket 19 review, 2026-12-13). An experiment whose mechanism changes the prompt or the context reports, per arm: logical input (M10); uncached input (M08); the cache-hit ratio (M09 / M10); prefix stability (M29); prompt-evaluation time (from M28); peak context (M19); and compaction count and duration (M13, M28). A reduction in M10 alone never supports a performance gate. |
+| MET-STA-09 | **Agreement needs repetitions** (PROPOSED, ticket 19 review, 2026-12-13). Outcome agreement (M23) is reported only from three or more repetitions of the same arm and task. With fewer it is "not assessed", and the agreement clause of G-H8 is not met. |
 
 ### 6.9 Cohorts (MET-COH)
 

@@ -67,3 +67,7 @@ Test output only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): Profile H is promoted to the priority of F and G. Implementation (this ticket and 32) can start with the corrective increment, on the CPU. N02 is the representative workload (DET-H-31): the op catalogue in ticket 32 covers its registry update, its metadata transformation and their verification first. General edits stay available through the `UNSUPPORTED` fallback.

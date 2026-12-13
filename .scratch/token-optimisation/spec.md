@@ -100,6 +100,7 @@ Logical components (repository placement per ADR 0006):
 | TOK-GOV-07 | Ticket 08's conclusions (Phase 0 §3) and the ticket 09 deferral stand. No experiment repeats Scenarios A–E without a materially different hypothesis written in its spec. | DECISION |
 | TOK-GOV-08 | This programme does not change the qualified production inference profile (`AI:profiles/local-qwen38.env`) or the global OpenCode configuration. Changes are proposed only after a KEEP, through the owning repository's process. | DECISION |
 | TOK-GOV-09 | Every requirement has a stable ID. Every experiment, profile, metric, gate and task traces to one or more requirements in `traceability.md`. Every ticket cites the IDs it implements or qualifies. | DECISION |
+| TOK-GOV-10 | **Priority deferral.** The owner may defer an experiment for schedule priority. The deferral is recorded with its reason, the stage manifest carries forward unchanged, and the experiment's identifier, control and requirements stay as written. When it runs later it uses its original named control, and a KEEP enters a later manifest only through a combination experiment against that manifest or through E11. | PROPOSED (ticket 19 review, 2026-12-13) |
 | TOK-ARC-01 | Generic mechanisms live in `roadmap/agentkit/`. They have no imports from `.scratch/`, from the Jarvis prototype, or of absolute home paths, and an automated check enforces this. Jarvis knowledge enters only as data under `TO/jarvis/`. | DECISION (ADR 0006) |
 | TOK-ARC-02 | Cross-repository interfaces are versioned: the run-record schema (`schema_version`), the token-ledger CLI JSON (`ledger_format`), the Context Pack format, the check-report format, the patch-op schema and the task schema. A change is either add-only or bumps the version. | DECISION |
 | TOK-ARC-03 | Dependencies run Agentic OS → roadmap → AI. There is no reverse or circular dependency, and sibling directories are read only through a configured, recorded path. | DECISION |
@@ -133,6 +134,7 @@ The owning spec holds each experiment's hypothesis, arms, criteria and procedure
 |---|---|---|---|---|---|
 | PF | Security and isolation preflight (a gate, not an experiment) | — | TOK §19, MET-PRO-10 | — | blocks E0 |
 | E0 | Baseline: the ticket-07 configuration | — | OCO-10 | all | P0 |
+| E0-S | Screening baseline: CFG-E0 on JQS-S, before E0 (PROPOSED, revision 1) | — | OCO-16 | all | P0 |
 | E1a | Current repo `.opencode` config as found (72K, compaction 35%, denies) | CFG-E0 | OCO-11 | context, loop | P0 |
 | E1b | Native tool-output caps (`tool_output.max_lines` / `max_bytes`) | CFG-E0 | OCO-12 | tool | P0 |
 | E1c | Selective skills and tool schemas (`OPENCODE_DISABLE_CLAUDE_CODE`, denies, autoinvoke off) | CFG-E0 | OCO-13 | context | P0 |
@@ -153,6 +155,8 @@ The owning spec holds each experiment's hypothesis, arms, criteria and procedure
 | E7h | Profile H: structured patches | SEL-4 | DET-H-30 | execution | P1 |
 | E7i | Profile I: parallel CPU preparation | SEL-5 | RES-I-30 | execution | P1 |
 | E8 | Output-token and agent-loop controls | SEL-5 | OCO-50 | loop | P0 |
+| E8r | Reasoning budget, individual contribution (PROPOSED, revision 1) | CFG-E0 | OCO-54 | loop | P0 |
+| E8o | Output budget, individual contribution (PROPOSED, revision 1) | CFG-E0 | OCO-55 | loop | P0 |
 | E8t | TokenEconomizer (loop pruning) | SEL-5 | OCO-51 | loop | P2 |
 | E8m | claude-mem: overhead (local, observer off) and value (cohort CL, or a local observer after OPS-1) | SEL-5 | OCO-52 | context | existing |
 | E8c | Alternative-model compaction (local CPU model; the cloud variant is in cohort CL) | SEL-5 | OCO-53 | loop | conditional |
@@ -176,6 +180,8 @@ Stage boundaries:
 | `SEL-final` | E9b, E10 |
 
 A stage with no KEEP carries the previous manifest forward unchanged.
+
+**Revision 1 (PROPOSED, 2026-12-13).** `sequence-revision-1.md` records the ticket 19 review: it adds E0-S, E8r and E8o, defers E3h, E3r, E4, E4c, E5 and E6r under TOK-GOV-10, and gives the order of work, the machine-time budgets and the stopping rules. No identifier, control or requirement in this section is changed, and CFG-E0 is unchanged.
 
 ## 10. Profile catalogue
 
@@ -319,6 +325,8 @@ See `readiness-review.md` §Open decisions.
 | W5 | E6, E6r, E7, E7h → SEL-5; E7i, E8, E8t, E8m, E8c → SEL-6 | E9a.4 if warranted; RES-J profiles in AI |
 | W6 | E9b, E10 → SEL-final; E11 on the full qualification suite plus the end-to-end task N08 | X1 cross-project (C01–C03; C04 deferred) |
 | W7 | Generic qualification, extraction-gate reviews, matrix rows, AOS promotion (once its prerequisites exist) | — |
+
+Revision 1 (PROPOSED, 2026-12-13) puts a corrective increment and E0-S between W2 and W3, and reorders the later work: see `sequence-revision-1.md`.
 
 ## 28. Ticketing decomposition
 

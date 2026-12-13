@@ -20,6 +20,7 @@ Tickets (T-*) are the formal Phase 4 tickets in `issues/` (INF tickets use the A
 |---|---|---|---|---|---|
 | PF | TOK-SEC-01, TOK-SEC-02, TOK-SEC-03, TOK-SEC-10…14 | MET-PRO-10, MET-CON-04, MET-CON-05 | G-H7 | canary + isolation tests | T-TOK-ISO, T-TOK-PF, T-TOK-DRY |
 | E0 | OCO-10, OCO-01 | MET-PRO-01…12, MET-STA-01…07 | G-H* (evaluated, no decision) | JQS-Q + JQS-E2E | T-OCO-1, T-OCO-3, T-JQS-5, T-MET-7 |
+| E0-S | OCO-16 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14, MET-PRO-15, MET-STA-01 | G-H* (evaluated, no decision) | JQS-S | T-OCO-13 |
 | E1a | OCO-11 | MET-PRO-05 | G-H*, G-P1, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1b | OCO-12 | MET-PRO-02 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
 | E1c | OCO-13 | MET-PRO-05 | G-H*, G-P3 | JQS-S → JQS-Q | T-OCO-4 |
@@ -38,6 +39,8 @@ Tickets (T-*) are the formal Phase 4 tickets in `issues/` (INF tickets use the A
 | E7h | DET-H-30, DET-H-01…10 | MET-MTR (M05) | G-H*, G-P2, G-P6 | H01, H02, H09, N02, N03 + JQS-Q | T-DET-6, T-DET-7, T-DET-10 |
 | E7i | RES-I-30, RES-I-01…12 | MET-MTR (M21) | G-H*, G-C1, G-P4 | JQS-SEQ | T-RES-1, T-RES-2 |
 | E8 | OCO-50 | MET-MTR (M06, M07, M18) | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-8 |
+| E8r | OCO-54 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14 | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-14 |
+| E8o | OCO-55 (PROPOSED, revision 1) | MET-PRO-12, MET-PRO-14 | G-H*, G-P1, G-P2 | JQS-S → JQS-Q | T-OCO-14 |
 | E8t | OCO-51 | — | G-H*, G-P* | as E8 | T-OCO-8 |
 | E8m | OCO-52 | MET-CON-03 | G-H*, G-H7 | as E8 | T-OCO-8 |
 | E8c | OCO-53 | MET-MTR (M13, M21) | G-H*, G-P1, G-C1 | L tasks with compaction | T-OCO-8 |
@@ -88,6 +91,8 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 | M25 | MET-RUN-03 | energy | — | optional |
 | M26 | OCO-05 | fixed prefix | G-P3 | E1c, E2, E3, E8m |
 | M27 | MET-STA-05 | inference-time proxy | — | reporting only |
+| M28 | MET-RUN-03, MET-STA-08 | time decomposition (ticket 19 review) | — | all; reported per run |
+| M29 | MET-RUN-03, MET-STA-08 | prefix stability (ticket 19 review) | MET-OUT-07 | E1a, E1c, E2, E3, E3h, E6 |
 | P1–P5 | MET-PRO-11 | §12.1 primary engineering metrics | G-P1, G-P4, G-P5, G-C2 | all |
 
 ## 4. Adoption gates
@@ -191,6 +196,27 @@ All metrics are defined in MET-MTR (`spec-methodology.md` §6.4) and recorded pe
 | TOK-ACC-02 | §2 row has ≥ 1 outcome | E11 report |
 | TOK-ACC-04 | PF record per run; MET-COH-01 cohort labels | T-TOK-PF, T-MET-5 |
 
+## 6b. Revision 1: requirements added by the ticket 19 review (PROPOSED, 2026-12-13)
+
+All are add-only. `sequence-revision-1.md` gives the reasons and `dry-run-diagnostics.md` the evidence.
+
+| Requirement | Verified by | Ticket |
+|---|---|---|
+| MET-PRO-13 | Distinct sampling sets and their request counts in the run record, from the relay's request log | T-MET-8 |
+| MET-PRO-14 | Budget and stopping-rule fixtures; each stop and each run not executed is in the GATE | T-MET-10, T-OCO-13, T-OCO-14 |
+| MET-PRO-15 | A one-arm baseline fixture analysed with no placeholder arm | T-MET-10, T-OCO-13 |
+| MET-RUN-07 | Lifecycle stages and attribution per request, on fixtures and on the rebuilt dry-run records | T-MET-8 |
+| MET-RUN-08 | Class totals; the unexplained residual within 2% on the rebuilt dry-run records | T-MET-8, T-TOK-DIAG |
+| MET-RUN-09 | `dirty` and the diff hash in the pins; a refusal test for a dirty ledger command | T-MET-9 |
+| MET-STA-08 | The cache and context block in the GATE of every experiment that changes the prompt or the context | T-MET-10, T-OCO-4, T-OCO-5 |
+| MET-STA-09 | Agreement reported as "not assessed" below three repetitions | T-MET-10 |
+| MET-OUT-07 | The cache-damage rule evaluated from the MET-STA-08 block | T-MET-10, T-OCO-5 |
+| OCO-16 | The E0-S GATE (baseline, no decision) | T-OCO-13 |
+| OCO-54, OCO-55 | The E8r and E8o GATEs, each with CFG-E0 as its control | T-OCO-14 |
+| DET-H-31 | N02 reported apart in the E7h GATE | T-DET-10 |
+| JQS-12 | The before-and-after verdict table for every task's evaluator | T-JQS-7 |
+| TOK-GOV-10 | A recorded deferral per deferred experiment, if the owner approves OD-1 | T-OCO-5, T-OCO-6, T-OCO-7, T-DET-9 |
+
 ## 7. Requirement → ticket index
 
 Superseded by the generated coverage report in `ticket-graph.md` §7, which lists, for every requirement ID, the tickets that implement or qualify it.
@@ -209,8 +235,11 @@ Family-level summary (the per-ID report is `ticket-graph.md` §7):
 | RES-I-01…30, RES-J-01…30, RES-ACC-01…02 | T-RES-1…4 |
 | JQS-01…11, JQS-ACC-01…04 | T-JQS-1…6, T-TOK-DRY |
 | INF-10…70 | AI 11…19 |
+| Revision 1 IDs (§6b) | T-TOK-DIAG, T-MET-8…10, T-JQS-7, T-OCO-13, T-OCO-14 |
 
 ## 8. Consistency check
+
+Revision 1 (2026-12-13): 239 defined, 0 missing, 0 undefined, with the 15 PROPOSED IDs of §6b.
 
 `npm run trace-check` runs `agentkit trace-check` over the six specs and this file (T-TOK-EVD, 2026-12-12: 224 defined, 0 missing, 0 undefined; INF IDs are defined in the inference repository and not checked here). It replaced the one-off script the readiness review used, which:
 

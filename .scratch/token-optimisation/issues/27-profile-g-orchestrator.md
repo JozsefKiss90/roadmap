@@ -67,3 +67,7 @@ Test output only.
 ## Upstream reuse implications
 
 Generic agentkit component in incubation (TOK-UPS-01). It moves upstream only after generic qualification, cross-project qualification (X1) and all nine ADR 0006 extraction-gate conditions (TOK-UPS-04).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): Profile G is promoted. Implementation (this ticket and 28) can start with the corrective increment, on the CPU. E7 runs ahead of E4, E4c and E5 if the owner approves TOK-GOV-10. Evidence: three of the four dry runs ran no check at all, and N07's one `tsc` call took 70 s.

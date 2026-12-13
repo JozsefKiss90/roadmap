@@ -1,0 +1,78 @@
+# 55: Run E8r and E8o (reasoning budget, output budget) against CFG-E0
+
+Ticket: T-OCO-14
+Type: qualification
+Status: needs-triage
+Blocked by: 54, 22
+Wave: W3 (draft)
+Owning repo: roadmap
+Spec: spec-opencode.md OCO-54, OCO-55; sequence-revision-1.md §5, §6
+Requirements: OCO-54, OCO-55, MET-PRO-12, MET-PRO-14, TOK-GOV-05, TOK-GOV-08
+Experiments: E8r, E8o
+Authorisation: implementation not authorised (2026-12-13); awaits the owner's review of `sequence-revision-1.md`
+Graph: [ticket-graph.md](../ticket-graph.md)
+
+> Draft: refined after E0-S and ticket 49 (the candidate values) and after the threshold freeze.
+
+## Objective
+
+Measure the individual contribution of a reasoning budget and of an output budget against the unchanged CFG-E0, early, so that E8 tests known values on SEL-5.
+
+## Deliverables
+
+- A feasibility probe: which per-request reasoning controls the pinned runtime (b13070) and the Qwen3.8 template honour, shown on the stub and with one short real request.
+- Arm profiles `TO/profiles/E8r-*/` and `TO/profiles/E8o-*/`, each a child of E0 that adds one request setting. CFG-E0 is untouched.
+- The E8r and E8o experiment definitions, with budgets and stopping rules.
+- Screening on JQS-S, 3 repetitions per arm, with one interleaved CFG-E0 control arm.
+- A GATE with an outcome for each experiment.
+- For a KEEP or CONDITIONAL: the value recorded as E8's candidate (ticket 39). Qualification on JQS-Q is a separate, separately authorised step.
+
+## Dependencies and blocking conditions
+
+- 54 T-OCO-13 Run E0-S (screening baseline) on JQS-S (`54-run-e0-s.md`)
+- 22 T-MET-7 Threshold calibration and freeze before treatments (`22-threshold-calibration-and-freeze.md`)
+- Blocking condition: A passing PF in the same boot.; GPU-exclusive window (INF-38).
+- Blocking condition: the thresholds are frozen (MET-STA-07).
+- Blocking condition: implementation authorisation from the owner (not given as of 2026-12-13).
+
+## Allowed mutation scope
+
+- `TO/profiles/E8r-*/`, `TO/profiles/E8o-*/`, `TO/experiments/E8r*`, `TO/experiments/E8o*`, `TO/runs/**`
+- Commits on a roadmap feature branch (never `main`, never pushed). No `graphify-out/` in any commit.
+
+## Non-goals
+
+- Changing CFG-E0 or the production serving profile (TOK-GOV-08).
+- Admitting a mechanism to SEL-1: E8 (OCO-50) remains the admission experiment.
+- Concluding that reasoning is wasteful: G-H1 decides whether a budget costs acceptance.
+
+## Acceptance tests
+
+- Each GATE cites the frozen threshold hash and a same-boot PF.
+- Every arm's manifest names CFG-E0 as its control (TOK-GOV-02).
+- The profile hash of E0 is the same before and after.
+
+## Benchmark requirements
+
+36 runs: 3 arms × JQS-S × 3 repetitions. Worst case 105,300 s (29.25 h). Cap 108,000 s (30 h), in windows of at most 8 h. Stopping rules SR-1 to SR-3 and SR-5 to SR-7.
+
+## Resource constraints
+
+GPU-exclusive window: the roadmap runner holds the AI GPU lock (INF-38) for every measured run. No other browser, GPU or CPU-heavy job runs (MET-PRO-06). RAM within the AI policy: RSS + every `--cache-ram` cap ≤ 96 GiB and ≥ 25 GiB free (TOK-NFR-03). Timeout 1.5× the task envelope, with process-group cancellation (TOK-SEC-07). The llama service is checked healthy before and after.
+
+## Evidence destination
+
+Raw: `TO/runs/<run-id>/raw/` (gitignored). Committed: per run `manifest.json` and `run.json`; per experiment `GATE.md` and `results.json` (TOK-EVD-02), each citing the threshold hash (MET-STA-07). Archive class `screening/` (TOK-EVD-07).
+
+## Rollback
+
+Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deleting them restores the control (OCO-NFR-01).
+
+## Definition of done
+
+- A GATE file with an outcome for E8r and for E8o.
+- A correctly executed experiment that ends in REJECT, DEFER or INCONCLUSIVE satisfies this definition of done (TOK-GOV-06).
+
+## Upstream reuse implications
+
+A KEEP becomes E8's candidate value, and later an adoption candidate (T-OCO-9).

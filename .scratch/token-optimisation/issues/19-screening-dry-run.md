@@ -89,3 +89,7 @@ None.
   - A local branch, `token-optimisation/ref-N07` (never pushed), holds N07's canary reference.
   - AI ticket 11 was done in `~/AI` (`b016f60`, review fixes `c1884b9`) on the owner's authorisation.
   - MET-PRO-06 was not fully held (the owner's Firefox was open).
+- 2026-12-13, the owner's review amendments. First-pass diagnostics are in `dry-run-diagnostics.md`, reproducible with `dry-run-diagnostics.py`. The dry-run records, `GATE.md` and `results.json` are unchanged.
+  - The cause the Result line calls "not established" is now explained: the three unattributed requests are background compaction summaries that were never applied (`dry-run-diagnostics.md` §2). With them classified, the residual is 0 generated tokens and 36, 65 and 34 input tokens.
+  - Decode is 90.6 % of execution time, and summaries 24.8 %. H01, H08 and N02 changed no file.
+  - The corrective increment is tickets 49–53, and E0-S is ticket 54. The proposed order of work, budgets and stopping rules are in `sequence-revision-1.md`. E0-S does not run until the increment has passed review.

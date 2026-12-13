@@ -7,7 +7,7 @@ Blocked by: 23, 01
 Wave: W4 (provisional)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-20…24; spec.md TOK-GOV-04
-Requirements: OCO-20…24, TOK-GOV-04, TOK-SEC-05, TOK-SEC-06
+Requirements: OCO-20…24, TOK-GOV-04, TOK-SEC-05, TOK-SEC-06, MET-STA-08, MET-OUT-07
 Experiments: E2, E3, E3h, E3r
 Authorisation: implementation not authorised (2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
@@ -69,3 +69,7 @@ Experiment arms are isolated profile directories (`TO/profiles/E2*`, `E3*`); del
 ## Upstream reuse implications
 
 KEEPs become adoption candidates (T-OCO-9) and, for generic components, extraction candidates (T-TOK-X1).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): Chisle (E2) and context-mode (E3) are promoted. Their admission records (TOK-SEC-05, TOK-SEC-06) are prepared on the CPU during the corrective increment; the runs keep SEL-1 as their control. E3h and E3r are deferred under TOK-GOV-10, if the owner approves it (OD-1). Each arm reports the MET-STA-08 block: logical and uncached input, the cache-hit ratio, prefix stability, prompt-evaluation time, peak context, and compaction count and duration. A cut in logical input alone supports no gate, and MET-OUT-07 rejects a mechanism that damages the cache without a gain in verified output. Evidence: tool output was 75.9 % of context growth, and the cache already reuses 93.5 %.

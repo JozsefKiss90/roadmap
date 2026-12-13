@@ -7,7 +7,7 @@ Blocked by: 32, 28, 26
 Wave: W5 (provisional)
 Owning repo: roadmap
 Spec: spec-deterministic.md DET-H-30
-Requirements: DET-H-30
+Requirements: DET-H-30, DET-H-31
 Experiments: E7h · Profiles: H
 Authorisation: implementation not authorised (2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
@@ -68,3 +68,7 @@ Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deletin
 ## Upstream reuse implications
 
 KEEPs become adoption candidates (T-OCO-9) and, for generic components, extraction candidates (T-TOK-X1).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E7h reports N02 apart from the other op-expressible tasks (DET-H-31). In the dry run N02 used 30 minutes and 40,290 generated tokens without one edit. If the owner approves TOK-GOV-10, E5 (ticket 26) is deferred and SEL-4 is SEL-2 carried forward; the `Blocked by` line is updated then.

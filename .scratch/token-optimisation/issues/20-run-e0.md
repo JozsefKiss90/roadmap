@@ -3,7 +3,7 @@
 Ticket: T-OCO-3
 Type: qualification
 Status: needs-triage
-Blocked by: 19
+Blocked by: 19, 54
 Wave: W3 (draft)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-10, OCO-ACC-01; spec-methodology.md §6.1
@@ -28,6 +28,7 @@ Establish the baseline distribution: per-task acceptance, wall-clock, tokens and
 ## Dependencies and blocking conditions
 
 - 19 T-TOK-DRY Screening-suite dry run with a passing PF (W2 exit gate) (`19-screening-dry-run.md`)
+- 54 T-OCO-13 Run E0-S (screening baseline) on JQS-S (`54-run-e0-s.md`)
 - Blocking condition: A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).
 - Blocking condition: GPU-exclusive window; no AI E9a ticket running (INF-38).
 - Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
@@ -72,3 +73,7 @@ Records only; nothing to roll back.
 ## Upstream reuse implications
 
 None.
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E0 follows E0-S (ticket 54) and its review. The K-4 trim is decided there (OD-5): untrimmed, one repetition of JQS-Q and N08 is up to 29.6 h and five are up to 148 h. The definition gains a machine-time budget and stopping rules (MET-PRO-14) and has no control arm (MET-PRO-15). CFG-E0 is unchanged.

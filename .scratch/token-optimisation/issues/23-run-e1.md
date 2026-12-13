@@ -7,7 +7,7 @@ Blocked by: 22
 Wave: W3 (draft)
 Owning repo: roadmap
 Spec: spec-opencode.md OCO-11…15; spec.md TOK-GOV-01, 02
-Requirements: OCO-11…15, TOK-GOV-01
+Requirements: OCO-11…15, TOK-GOV-01, MET-STA-08
 Experiments: E1a, E1b, E1c, E1d, E1
 Authorisation: implementation not authorised (2026-12-12)
 Graph: [ticket-graph.md](../ticket-graph.md)
@@ -70,3 +70,7 @@ Experiment arms are isolated profile directories (`TO/profiles/E1*`); deleting t
 ## Upstream reuse implications
 
 KEEPs become adoption candidates (T-OCO-9).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E8r and E8o (ticket 55) run in the same step, against the same CFG-E0. E1a, E1b and E1c change the prompt or the context, so each reports the MET-STA-08 block, and MET-OUT-07 applies. E1a's compaction settings matter more than expected: summaries took 24.8 % of the dry run's time (`dry-run-diagnostics.md` §2).

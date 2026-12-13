@@ -3,7 +3,7 @@
 Ticket: T-OCO-8
 Type: qualification
 Status: needs-triage
-Blocked by: 36
+Blocked by: 36, 55
 Also blocked by: AI ticket 16
 Wave: W5 (provisional)
 Owning repo: roadmap
@@ -26,6 +26,7 @@ Test output-token and loop controls, TokenEconomizer, claude-mem overhead (local
 ## Dependencies and blocking conditions
 
 - 36 T-DET-11 DET selection: freeze SEL-5 (`36-freeze-sel-5.md`)
+- 55 T-OCO-14 Run E8r and E8o (reasoning budget, output budget) against CFG-E0 (`55-run-e8r-e8o.md`)
 - AI ticket 16 (AI-16) Secondary serving test units for Profile J (`~/AI/.scratch/local-model-setup/issues/16-secondary-serving-units.md`)
 - Blocking condition: Third-party admission record before any install (TOK-SEC-05); MCP audit (TOK-SEC-06); installs only into the arm prefix, after separate install approval.
 - Blocking condition: implementation authorisation from the owner (not given as of 2026-12-12).
@@ -69,3 +70,7 @@ Experiment arms are isolated profile directories (`TO/profiles/<arm>/`); deletin
 ## Upstream reuse implications
 
 KEEPs become adoption candidates (T-OCO-9) and, for generic components, extraction candidates (T-TOK-X1).
+
+## Comments
+
+- 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E8 keeps its identifier, its control (SEL-5) and OCO-50. The reasoning budget and the output budget are measured first, as E8r and E8o against CFG-E0 (ticket 55); E8 then tests the selected values with the loop controls. Evidence for the loop controls: N07 spent about three of its ten minutes on nine denied commit attempts after its fix. Whether a compaction-policy arm is added is the owner's decision OD-3.
