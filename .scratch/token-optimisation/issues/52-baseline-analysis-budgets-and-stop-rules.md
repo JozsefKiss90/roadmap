@@ -2,7 +2,7 @@
 
 Ticket: T-MET-10
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 51
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -84,3 +84,14 @@ Generic: budgets, stopping rules and baseline mode leave with agentkit's runner 
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §6 asks: SR-4's two triggers (pause at half, stop at all); SR-1 in flight and fail closed, with its supervising component named and tested; SR-6 with agent execution time, GPU reservation time, window time and operator time apart, and a 4 h window that includes setup, preflight, canaries, execution, evaluation, capture and cleanup.
+
+- 2026-12-13, implemented (`a9435a2`). Awaits the corrective increment's review gate.
+  - **Baseline mode.** An experiment with no control is analysed with one arm and reports `BASELINE, NOT A DECISION`. Agreement is not assessed under three runs.
+  - **Stopping rules** (`agentkit/src/run/stopping.ts`, pure). SR-4 as the owner corrected it: after the first whole repetition of a baseline, no acceptance and every task timed out with no file changed stops as a severe floor; no acceptance and at least half so pauses for the owner; otherwise it continues. A timed-out run whose changed files are unknown is not counted as idle and tips the rule to a pause. Every executed run is kept and every run not executed is listed with its rule.
+  - **SR-1 is two things.** In flight: `agentkit/src/run/watchdog.ts` supervises contamination markers in the agent's output, a floor on available RAM and the endpoint's health, and ends the run's process group at once. The record names the supervisor (`runner_watchdog`) and what it did not supervise. At the run boundary: the scheduler's statistical rules. A run ended in flight halts the experiment.
+  - **SR-6 is two limits.** The cap on agent execution time (M04) and the window limit, which is checked first and includes setup, preflight, canaries, execution, evaluation, capture and cleanup. The report gives agent execution time, GPU reservation time, window time and operator time apart, each against its limit. A stop names which limit it was.
+  - **Experiment definition version 2:** `machine_time_budget`, `stopping_rules`, `supervision`, `gate_applicability`. The add-only checker treats a new required field as narrowing, so the schema keeps them optional and the runner and the analysis refuse a version 2 definition without them.
+  - **MET-OUT-07:** a treatment that passes its token gates while damaging the cache is reported as such.
+  - **Dry-run records in baseline mode (scratch):** 4 runs, 8 not executed; G-H2, G-H6 and G-H7 pass; G-H3, G-H4 and G-H5 unavailable (no check configured, now ticket 56); G-H8 not assessed.
+  - **Not judged by the scheduler:** SR-7's second clause (a heavy process in the pre-run snapshot).
+  - Tests: 222 of 222 at the commit, boundary lint clean. `test/run/stopping.test.ts` holds the SR-4 and SR-6 cases, and `test/run/runner.test.ts` the end-to-end ones, including that a terminated run's process group is gone.

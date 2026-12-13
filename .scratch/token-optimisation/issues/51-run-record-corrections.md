@@ -2,7 +2,7 @@
 
 Ticket: T-MET-9
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 50
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -86,3 +86,10 @@ Generic: the metrics and the provenance rule leave with agentkit.
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §4 asks: the runner configuration's exact bytes, the effective configuration hashes bound to each run, script and dependency hashes, and the untracked-file inventory (MET-RUN-11); M15 and M18 are not inferred from command-name patterns alone (MET-RUN-12).
+
+- 2026-12-13, implemented with ticket 50 (`ff52a28`). Awaits the corrective increment's review gate.
+  - **Run record version 3:** M28 (time decomposition), M29 (prefix stability), M17 by class, request classes, accounting, provenance.
+  - **Provenance** (`agentkit/src/run/provenance.ts`): the runner keeps the exact bytes of the configuration that ran under `raw/config/`, the hash of each resolved configuration bound to the run, the hashes of the watched scripts and dependencies, the repository's dirty flag with the hash of its diff, and the list of untracked files in the watched paths. A measured run does not start on an uncommitted watched path. A copy changed after the run is detected at rebuild.
+  - **Unavailable stays unavailable.** A command that matches a verification pattern is counted as a candidate. M15 and M18 stay `null` unless the evidence establishes a result. M22 comes from `agentkit operator start|stop`.
+  - **Rebuilt dry-run records:** M28 equals `dry-run-diagnostics.md` §1 row for row. M17: 19 permission rejections and no other failure. The inference commit is dirty. Configuration hashes are `null` with the reason that the run preserved no configuration bytes.
+  - **Not done here:** the evaluator's own duration. It is recorded by the evaluator, with ticket 53.

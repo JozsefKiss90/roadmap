@@ -2,7 +2,7 @@
 
 Ticket: T-MET-8
 Type: implementation
-Status: ready-for-agent
+Status: ready-for-human
 Blocked by: 19
 Wave: W2c (corrective increment)
 Owning repo: roadmap
@@ -84,3 +84,13 @@ Generic: the lifecycle record and the classes leave with agentkit's collectors.
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): authorised, CPU only. Amended as the review's §3 asks: observed and inferred classes kept apart; matching by sequence, timestamps and token counts, never by the system-prompt hash alone; four measures apart (accuracy, request coverage, token completeness, time completeness); cancelled requests stay incomplete; declared, effective and inherited sampling values kept apart. The 2% tolerance is retained.
+
+- 2026-12-13, implemented (`ff52a28`). Awaits the corrective increment's review gate.
+  - **Request log.** `agentkit/src/run/request-log.ts`: a passive tap that writes one line per request to `raw/requests.jsonl` (times, sizes, hashes, declared sampling, marker names, how the exchange ended). No text is kept. It sits in the runner's host-side forwarder, not in `isolate-relay.ts` as this ticket's text says: the forwarder is where every request passes, and it is inside the allowed scope.
+  - **Classes.** `agentkit/src/collect/requests.ts`: `agent_message`, `summary_applied`, `summary_not_applied`, `cancelled_in_flight`, `unexplained`, each stage with an observed or inferred basis. Matching uses request order, times, token counts and shape. A system-prompt hash alone classifies nothing (test: "a hash that matches is not enough").
+  - **Four measures, kept apart:** reconciliation accuracy, request coverage, token-accounting completeness and time-accounting completeness. A cancelled request keeps the accounting incomplete even with a zero residual. The 2 % tolerance applies to the unexplained residual only.
+  - **Sampling.** Declared per request from the log, and apart from the effective runtime values and the inherited defaults (`collect-config` version 2).
+  - **The four dry-run records, rebuilt from copies:** each rebuilds byte-identical twice. Classes: H01 36 answers, 1 summary applied, 1 not applied, 1 cancelled; H08 64, 2, 1, 1; N02 34, 1, 1, 1; N07 30 answers. The summaries not applied and the cancellations are inferred, because the dry runs have no request log. Request coverage 0.974, 0.985, 0.973 and 1. Accounting is marked not complete in all four.
+  - **Acceptance test not met as written:** "M10 is identical with the relay log on and off". What is tested is that the endpoint receives the same bytes with the log on. No run compares M10 itself.
+  - The collector reads the marker name `summary`. The marker's text comes from the consumer's runner config, which is ticket 54's preparation.
+  - Tests: 194 of 194 at the commit, boundary lint clean.

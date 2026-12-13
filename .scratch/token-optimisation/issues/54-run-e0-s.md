@@ -47,6 +47,7 @@ E0-S stays blocked until every one of these holds (owner review, 2026-12-13):
 - The permanent GPU lock of AI ticket 19 is qualified (INF-38). A stand-in lock is not used.
 - A fresh security and isolation preflight passes in the same boot as the runs (MET-PRO-10, TOK-SEC-13).
 - Resource exclusivity is established: no browser, no other GPU or CPU-heavy job (MET-PRO-06).
+- The owner has decided on N07 (ticket 49, 2026-12-13): its AC3 needs a commit that CFG-E0 denies, so N07 as written cannot be accepted. Version 2 approved and validated, or another decision recorded here.
 - The owner authorises the execution window.
 
 ## Allowed mutation scope

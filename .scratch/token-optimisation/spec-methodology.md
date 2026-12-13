@@ -136,8 +136,8 @@ Each metric has an ID, a source and an availability status. A metric that cannot
 | M25 | Energy | Secondary | GPU power sysfs × time; CPU RAPL if exposed | UNVERIFIED |
 | M26 | Fixed prefix tokens (first request of a fresh session) | High | ledger first request | yes |
 | M27 | Estimated inference seconds = uncached_in / prefill_rate(depth) + generated / decode_rate(depth), using E0's depth-bucketed rates | Proxy only | derived | yes |
-| M28 | Time decomposition: prompt evaluation, decode, compaction summaries (applied and not applied), model-request overhead, tool execution, verification, cancellation and cleanup, and unattributed time, as a partition of M04 in which an overlap is counted once (PROPOSED, 2026-12-13) | High | ledger, OpenCode DB, runner, evaluator | derived |
-| M29 | Prefix stability: the requests whose reused prefix is shorter than the previous request's prompt (cache breaks), their count and the tokens evaluated again; the collapse at an applied compaction is reported apart (PROPOSED, 2026-12-13) | High | ledger `reused` against the previous `prompt_total` | derived |
+| M28 | Time decomposition: prompt evaluation, decode, compaction summaries (applied and not applied), model-request overhead, tool execution, verification, cancellation and cleanup, and unattributed time, as a partition of M04 in which an overlap is counted once (Revision 1, approved in the owner review of 2026-12-13; run record version 3) | High | ledger, OpenCode DB, runner, evaluator | derived |
+| M29 | Prefix stability: the requests whose reused prefix is shorter than the previous request's prompt (cache breaks), their count and the tokens evaluated again; the collapse at an applied compaction is reported apart (Revision 1, approved in the owner review of 2026-12-13; run record version 3) | High | ledger `reused` against the previous `prompt_total` | derived |
 | P1 | Accepted artifacts per execution hour | Primary | derived | yes |
 | P2 | Accepted artifacts per operator hour | Primary | derived (M22) | manual |
 | P3 | Time per accepted artifact (failure-aware) | Primary | derived | yes |

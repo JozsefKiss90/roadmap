@@ -32,10 +32,10 @@ Status: Phase 4 ticketing, 2026-12-12. Implementation is **not authorised**. Thi
 | W2 | [17](issues/17-cross-project-tasks-c01-c03.md) | T-JQS-4 | C tasks C01–C03: pin, held-out evaluators, fixtures (C04 deferred) | implementation | complete |
 | W2 | [18](issues/18-profiles-and-e0-profile.md) | T-OCO-1 | Profile mechanism and the E0 profile; answer the OCO-06 questions | implementation | complete |
 | W2 | [19](issues/19-screening-dry-run.md) | T-TOK-DRY | Screening-suite dry run with a passing PF (W2 exit gate) | qualification | complete |
-| W2c | [49](issues/49-dry-run-diagnostics.md) | T-TOK-DIAG | Dry-run diagnostic investigation (ticket 19 review) | analysis | authorised (CPU only) |
-| W2c | [50](issues/50-request-lifecycle-and-reconciliation.md) | T-MET-8 | Request lifecycle, reconciliation classes and sampling per request | implementation | authorised (CPU only) |
-| W2c | [51](issues/51-run-record-corrections.md) | T-MET-9 | Run-record corrections: time decomposition, provenance, tool-failure classes | implementation | authorised (CPU only) |
-| W2c | [52](issues/52-baseline-analysis-budgets-and-stop-rules.md) | T-MET-10 | Baseline analysis, machine-time budgets and stopping rules | implementation | authorised (CPU only) |
+| W2c | [49](issues/49-dry-run-diagnostics.md) | T-TOK-DIAG | Dry-run diagnostic investigation (ticket 19 review) | analysis | implemented, awaits the review gate |
+| W2c | [50](issues/50-request-lifecycle-and-reconciliation.md) | T-MET-8 | Request lifecycle, reconciliation classes and sampling per request | implementation | implemented, awaits the review gate |
+| W2c | [51](issues/51-run-record-corrections.md) | T-MET-9 | Run-record corrections: time decomposition, provenance, tool-failure classes | implementation | implemented, awaits the review gate |
+| W2c | [52](issues/52-baseline-analysis-budgets-and-stop-rules.md) | T-MET-10 | Baseline analysis, machine-time budgets and stopping rules | implementation | implemented, awaits the review gate |
 | W2c | [53](issues/53-evaluator-log-completeness.md) | T-JQS-7 | Evaluator log completeness (`harness.mjs`), with no acceptance change | implementation | authorised (CPU only) |
 | W2c | [56](issues/56-independent-evaluator-gates.md) | T-JQS-8 | Independent evaluator gate coverage: G-H3, G-H4, G-H5 and the review procedure | implementation | authorised (CPU only) |
 | W2c | [54](issues/54-run-e0-s.md) | T-OCO-13 | Run E0-S (screening baseline) on JQS-S | qualification | proposed |
@@ -339,7 +339,7 @@ Text form (ticket ← prerequisites):
 | T-MET-10 | W2c | T-MET-9 | — |
 | T-JQS-7 | W2c | T-TOK-DRY | — |
 | T-JQS-8 | W2c | T-JQS-7 | — |
-| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8, AI-19 | The corrective increment has passed its review gate.; Configuration provenance, reconciliation and request coverage in place.; Every applicable hard gate operational.; The permanent GPU lock qualified (INF-38).; A passing PF in the same boot.; Resource exclusivity.; The owner authorises the execution window. |
+| T-OCO-13 | W2c | T-TOK-DIAG, T-MET-8, T-MET-9, T-MET-10, T-JQS-7, T-JQS-8, AI-19 | The corrective increment has passed its review gate.; Configuration provenance, reconciliation and request coverage in place.; Every applicable hard gate operational.; The permanent GPU lock qualified (INF-38).; A passing PF in the same boot.; Resource exclusivity.; The owner decides on N07 version 2 (ticket 49 found N07 invalid under CFG-E0 as written).; The owner authorises the execution window. |
 | AI-12 | W2 | AI-11, AI-19 | — |
 | T-OCO-3 | W3 | T-TOK-DRY, T-OCO-13, T-JQS-8 | A passing PF in the same boot as the runs (MET-PRO-10, TOK-SEC-13).; GPU-exclusive window; no AI E9a ticket running (INF-38).; The trim decided at the E0-S review (OCO-17); never the 100-run design.; No severe floor in E0-S, or the CFG-MVE path first. |
 | T-JQS-5 | W3 | T-OCO-3 | — |
