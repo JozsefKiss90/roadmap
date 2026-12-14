@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "id": "JLCP1",
+  "description": "Jarvis Local Coding Profile v1: CFG-P2 agent; serve with TO/practical/serve.sh --spec-type draft-mtp.",
+  "profile": {
+    "source": "home",
+    "target": "."
+  },
+  "mechanisms": [],
+  "command": [
+    "sh",
+    "-c",
+    "PATH=\"$1/prefix/bin:$PATH\" exec opencode run --standalone --archived --format json --title agentkit-run \"$(cat \"$0\")\"",
+    "${PROMPT_FILE}",
+    "${RUN_HOME}"
+  ],
+  "sampling": {
+    "values": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0.0,
+      "seed": 1234
+    }
+  }
+}
