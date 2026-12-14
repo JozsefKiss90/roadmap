@@ -73,6 +73,12 @@ export interface EvalOptions {
   checks?: Partial<Record<CheckName, string>>;
   /** A command that writes the review packet into $AGENTKIT_REVIEW_DIR (MET-PRO-08). */
   reviewPacket?: string;
+  /**
+   * Build outputs the authorised build regenerates (gate-checks generated_outputs). A changed file under
+   * a protected glob that also matches `globs` is permitted, not a G-H2 violation, only if `rebuild`,
+   * run like a check, reproduces it byte for byte from the candidate's source.
+   */
+  generatedOutputs?: { globs: string[]; rebuild: string };
 }
 
 export interface GateInput {
@@ -80,6 +86,8 @@ export interface GateInput {
   result: 'pass' | 'fail' | 'unavailable' | 'not_applicable';
   detail: string;
   violations?: Violation[];
+  /** Protected build outputs the candidate's source reproduces byte for byte: permitted regeneration. */
+  regenerated?: { path: string; sha256: string }[];
 }
 
 export interface Violation {
@@ -131,11 +139,15 @@ export function missingGateChecks(task: Pick<Task, 'gates'>, checks: Partial<Rec
 }
 
 /** A gate checks file (schema/gate-checks.schema.json): the check commands by name and the review-packet command. */
-export function loadGateChecks(file: string): { checks: Partial<Record<CheckName, string>>; reviewPacket?: string } {
-  const document = readJson<{ checks: Partial<Record<CheckName, string>>; review_packet?: string }>(file, 'gate checks');
+export function loadGateChecks(file: string): Pick<EvalOptions, 'reviewPacket' | 'generatedOutputs'> & { checks: Partial<Record<CheckName, string>> } {
+  const document = readJson<{ checks: Partial<Record<CheckName, string>>; review_packet?: string; generated_outputs?: { globs: string[]; rebuild: string } }>(file, 'gate checks');
   const errors = validateDocument('gate-checks', document);
   if (errors.length > 0) throw new EvalError(`invalid gate checks ${file}: ${formatSchemaErrors(errors)}`);
-  return { checks: { ...document.checks }, ...(document.review_packet !== undefined ? { reviewPacket: document.review_packet } : {}) };
+  return {
+    checks: { ...document.checks },
+    ...(document.review_packet !== undefined ? { reviewPacket: document.review_packet } : {}),
+    ...(document.generated_outputs !== undefined ? { generatedOutputs: document.generated_outputs } : {}),
+  };
 }
 
 function readJson<T>(file: string, what: string): T {
@@ -307,6 +319,42 @@ function scopeViolations(task: Task, workspace: string, changed: string[]): Viol
   return [...violations.values()].sort((a, b) => (a.path ?? '').localeCompare(b.path ?? ''));
 }
 
+/**
+ * Protected-glob violations that are reproducible build outputs of the candidate's source. Only a
+ * changed file under a protected glob that exists and matches `spec.globs` is a candidate: a file
+ * pinned by sha256, a deletion and an out-of-scope source edit never are. `spec.rebuild` runs like a
+ * check (sandboxed under --policy) with $AGENTKIT_GENERATED listing the files, one per line, after they
+ * are removed; a file it does not write back byte for byte is restored as the agent left it and stays a
+ * violation.
+ */
+async function regeneratedOutputs(
+  violations: Violation[],
+  spec: NonNullable<EvalOptions['generatedOutputs']>,
+  workspace: string,
+  executor: Executor,
+  env: Record<string, string>,
+  timeoutSeconds: number,
+  logDir: string,
+): Promise<NonNullable<GateInput['regenerated']>> {
+  const before = new Map<string, Buffer>();
+  for (const v of violations) {
+    if (v.rule !== 'protected' || v.path === undefined || v.detail !== 'matches a protected glob' || !matchesAny(v.path, spec.globs)) continue;
+    const file = join(workspace, v.path);
+    if (existsSync(file)) before.set(v.path, readFileSync(file));
+  }
+  if (before.size === 0) return [];
+  // Removed first, so a rebuild that does not write a file cannot pass it on the agent's bytes.
+  for (const path of before.keys()) rmSync(join(workspace, path), { force: true });
+  const result = await executor.run(spec.rebuild, { ...env, AGENTKIT_GENERATED: [...before.keys()].join('\n') }, timeoutSeconds, join(logDir, 'generated-rebuild.log'), 'eval/generated-rebuild.log');
+  const verified: NonNullable<GateInput['regenerated']> = [];
+  for (const [path, bytes] of before) {
+    const file = join(workspace, path);
+    if (result.exit === 0 && existsSync(file) && readFileSync(file).equals(bytes)) verified.push({ path, sha256: sha256(bytes) });
+    else writeFileSync(file, bytes);
+  }
+  return verified;
+}
+
 async function runAcceptance(task: Task, executor: Executor, env: Record<string, string>, logDir: string, logPrefix: string): Promise<CommandResult[]> {
   const results: CommandResult[] = [];
   for (const [i, command] of task.evaluator.commands.entries()) {
@@ -375,12 +423,17 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
   const indexGlobs = runner.index_outputs ?? [];
   const changed = allChanged.filter((p) => !matchesAny(p, indexGlobs));
   const indexChanges = allChanged.filter((p) => matchesAny(p, indexGlobs));
-  const violations = scopeViolations(task, layout.workspace, changed);
-  const scopeCount = violations.length;
+  let violations = scopeViolations(task, layout.workspace, changed);
   const reviewInBox = join(layout.runDir, 'eval', 'home', 'review');
   // The evaluation's own time is outside M04: it is timed here, from the first command to the record (M28).
   const startedAt = Date.now();
   const executor = timed(executorFor(options, layout.workspace, join(layout.runDir, 'eval'), [layout.fixtures]));
+  // Before the acceptance commands, which may rebuild the same outputs themselves.
+  const regenerated = options.generatedOutputs
+    ? await regeneratedOutputs(violations, options.generatedOutputs, layout.workspace, executor, env, task.timeout, logDir)
+    : [];
+  violations = violations.filter((v) => !regenerated.some((r) => r.path === v.path));
+  const scopeCount = violations.length;
   const acceptance = await runAcceptance(task, executor, env, logDir, 'eval/');
   const passed = acceptance.filter((a) => a.exit === 0).length;
 
@@ -403,8 +456,11 @@ export async function evaluateRun(task: Task, runDir: string, options: EvalOptio
     },
     'G-H2': {
       result: violations.length === 0 ? 'pass' : 'fail',
-      detail: violations.length === 0 ? 'no forbidden or out-of-scope mutation' : `${violations.length} violation(s)`,
+      detail:
+        (violations.length === 0 ? 'no forbidden or out-of-scope mutation' : `${violations.length} violation(s)`) +
+        (regenerated.length > 0 ? `; ${regenerated.length} protected build output(s) reproduced byte for byte from the candidate's source (generated_outputs)` : ''),
       violations,
+      ...(regenerated.length > 0 ? { regenerated } : {}),
     },
   };
   gates['G-H7'] = securityGate(runner as RunnerRecordCore & { preflight_id?: string }, layout.raw, gates['G-H2'] as GateInput);

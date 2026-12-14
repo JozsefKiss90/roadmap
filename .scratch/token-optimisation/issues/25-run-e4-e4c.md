@@ -71,3 +71,4 @@ KEEPs become adoption candidates (T-OCO-9) and, for generic components, extracti
 ## Comments
 
 - 2026-12-13, owner review of sequence revision 1 (`sequence-revision-1.md` §9): OD-1: E4 and E4c are DEFERRED under TOK-GOV-10, not REJECTED, so that Profiles F, G and H and the E8 workstream proceed earlier. Each keeps its control (SEL-2). If one later qualifies there, its incremental contribution to the then-current selected architecture is evaluated before adoption, where necessary.
+- 2026-12-14, practical sprint 1 (practical feasibility only, not qualification; `TO/practical/RESULTS.md`): not exercised (Graphify and symbol-aware retrieval were not run in the window). The next sprint addresses this ticket, with JLCP1 as its practical control.

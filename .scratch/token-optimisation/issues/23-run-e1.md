@@ -74,3 +74,4 @@ KEEPs become adoption candidates (T-OCO-9).
 ## Comments
 
 - 2026-12-13, sequence revision 1 (PROPOSED, the ticket 19 review; `sequence-revision-1.md`): E8r and E8o (ticket 55) run in the same step, against the same CFG-E0. E1a, E1b and E1c change the prompt or the context, so each reports the MET-STA-08 block, and MET-OUT-07 applies. E1a's compaction settings matter more than expected: summaries took 24.8 % of the dry run's time (`dry-run-diagnostics.md` §2).
+- 2026-12-14, practical sprint 1 (practical feasibility only, not qualification; `TO/practical/RESULTS.md`): E1b's mechanism (tool-output cap) tried once as CFG-P1, `tool_output` 250 lines / 12 KB, on N02: the cap was **untriggered** (0 of 82 tool outputs reached it; OpenCode applies it to shell output, not to `read`). Classified as untriggered at the tested setting, not a rejection of the mechanism. E1a–E1d and SEL-1 are not run; the status is unchanged.

@@ -77,3 +77,5 @@ The candidate configurations are isolated profile directories; deleting them lea
 ## Upstream reuse implications
 
 None. Each mechanism's own qualification ticket carries its reuse implications.
+
+- 2026-12-14, practical sprint 1 (practical feasibility only, not qualification; `TO/practical/RESULTS.md`): not exercised; E0-S has not run, so its condition (SR-4) has not arisen.

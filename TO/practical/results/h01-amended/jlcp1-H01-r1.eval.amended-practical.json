@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "run_id": "jlcp1-H01-r1",
+  "task_id": "H01",
+  "base_commit": "5df1ee167a1873d30ddab01438224830ffb7b9d1",
+  "sandboxed": true,
+  "started_at": "2026-12-14T13:13:37.732Z",
+  "ended_at": "2026-12-14T13:15:23.412Z",
+  "duration_s": 105.68,
+  "outcome": {
+    "status": "accepted",
+    "failure_reason": null,
+    "visual_review": "PENDING"
+  },
+  "measurements": {
+    "M01": {
+      "value": "1/1",
+      "unit": "acceptance commands passed/total",
+      "source": "agentkit eval"
+    },
+    "M02": {
+      "value": true,
+      "unit": "boolean",
+      "source": "agentkit eval"
+    },
+    "M05": {
+      "value": 0,
+      "unit": "count",
+      "source": "agentkit eval: workspace against the base snapshot, protected sha256"
+    }
+  },
+  "gates": {
+    "G-H1": {
+      "result": "pass",
+      "detail": "1 of 1 held-out acceptance command(s) pass"
+    },
+    "G-H2": {
+      "result": "pass",
+      "detail": "no forbidden or out-of-scope mutation; 6 protected build output(s) reproduced byte for byte from the candidate's source (generated_outputs)",
+      "violations": [],
+      "regenerated": [
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/l3-orbit-halos.html",
+          "sha256": "4737d731a5e8d6e0a16a5965b5e78caeb71ec765828e0dfab2fca8e3768c2e43"
+        },
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/l4-cluster-cartouche.html",
+          "sha256": "174f16fb6f4519b164ef2f65de472dd4669a396287490eddb6ebe5dd9db365df"
+        },
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/l5-cluster-icon.html",
+          "sha256": "4ddff3a7913d7093fa5cbbce78463aedde65fef6725c737ad7ee5b1142e462fe"
+        },
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/l5-tool-star.html",
+          "sha256": "a36c281fbd1bfd2e3156a11cca8722d6067dbe973d4591312bf653d921a0ee98"
+        },
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/meta.approve-test.html",
+          "sha256": "812d82940a1dc83312fc5c0b02456d40cbb589fd66f05eaa0b07a175638a91ec"
+        },
+        {
+          "path": ".scratch/jarvis-network-panel-design/prototype/dist/meta.html",
+          "sha256": "b348dc8932f7f7edad54e6063882a2d48bcb5fb9276a2c40844228ac8bd24355"
+        }
+      ]
+    },
+    "G-H7": {
+      "result": "pass",
+      "detail": "PF pf-JLCP1-2026-12-14; 6 forwarded loopback connection(s); external connections are refused by the network namespace, which PF item (g) tested, and are not logged; no unauthorised mutation"
+    },
+    "G-H3": {
+      "result": "pass",
+      "detail": "asset-contract check exit 0: G-H3 asset contract: PASS, task H01: 34 registered asset(s) with a factory honour the contract in 170 part(s), measured with the base's contract.ts (34 at the base) (1 s)"
+    },
+    "G-H4": {
+      "result": "pass",
+      "detail": "geometry check exit 0: G-H4 geometry: PASS, task H01: 268 of 268 fingerprint(s) of 34 asset(s) equal the base's, measured with the base's fingerprint.ts; declared targets: l4-*, l5-* (1 s)"
+    },
+    "G-H5": {
+      "result": "unavailable",
+      "detail": "no prototype check configured"
+    },
+    "G-H11": {
+      "result": "unavailable",
+      "detail": "visual review PENDING: the owner records the verdict, never the evaluator (MET-PRO-08)"
+    }
+  },
+  "changed_files": [
+    ".scratch/jarvis-network-panel-design/prototype/dist/l3-orbit-halos.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/l4-cluster-cartouche.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/l5-cluster-icon.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/l5-tool-star.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/meta.approve-test.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/meta.html",
+    ".scratch/jarvis-network-panel-design/prototype/scripts/check-21/30-gems.mjs",
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/cartouche.test.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l4-cluster-cartouche/factory.ts",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/assets/l4-cluster-cartouche.ts"
+  ],
+  "index_output_changes": [],
+  "acceptance": [
+    {
+      "command": "node \"$AGENTKIT_FIXTURES/fixtures/H01/evaluate.mjs\"",
+      "exit": 0,
+      "timed_out": false,
+      "log": "eval/acceptance-1.log",
+      "duration_s": 32.223
+    }
+  ],
+  "checks": {
+    "asset-contract": {
+      "command": "node \"$AGENTKIT_FIXTURES/fixtures/gates/asset-contract.mjs\"",
+      "exit": 0,
+      "timed_out": false,
+      "log": "eval/check-asset-contract.log",
+      "duration_s": 0.813
+    },
+    "geometry": {
+      "command": "node \"$AGENTKIT_FIXTURES/fixtures/gates/geometry.mjs\"",
+      "exit": 0,
+      "timed_out": false,
+      "log": "eval/check-geometry.log",
+      "duration_s": 0.804
+    }
+  },
+  "review_packet": {
+    "command": "node \"$AGENTKIT_FIXTURES/fixtures/gates/review-packet.mjs\"",
+    "exit": 0,
+    "timed_out": false,
+    "log": "eval/review-packet.log",
+    "duration_s": 68.487,
+    "dir": "review"
+  }
+}

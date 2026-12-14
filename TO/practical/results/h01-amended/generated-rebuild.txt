@@ -1,0 +1,15 @@
+$ node "$AGENTKIT_FIXTURES/fixtures/gates/rebuild-dist.mjs"
+built dist/l3-orbit-halos.html  1.64 MB
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/l3-orbit-halos.html
+built dist/l4-cluster-cartouche.html  1.64 MB
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/l4-cluster-cartouche.html
+built dist/l5-cluster-icon.html  1.64 MB
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/l5-cluster-icon.html
+built dist/l5-tool-star.html  1.64 MB
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/l5-tool-star.html
+built dist/meta.approve-test.html  1.16 MB  (test only: treats l0-void-backdrop,l0-far-starfield,l0-nebula-veils,l0-shooting-star,l1-galaxy-fog,l1-ambient-glow,l1-rim-glow,l2-tier-plate,l2-meander-border,l2-sigil-ring,l2-tier-label,l2-notes-wedge-label,l3-authority-rings,l3-orbit-halos,l3-centre-boundary,l3-galaxy-centre,l4-cluster-cartouche,l4-constellation-arc,l5-tool-star,l5-need-glyph,l5-cluster-icon,l5-tier-icon,l5-free-note,l6-implemented,l6-raised,l6-catalogued,l6-faint,l6-retired,l6-in-attention,l6-active,l6-idle,l7-serve-arcs,l7-focus-beams,l7-constellation-ribbons,l8-hover-reticle,l8-focus-halo,l8-hover-card,l8-legend,l8-controls,l8-galaxy-word,l8-hint,l8-panel-header,l9-selective-bloom,l9-scanline-grade,l9-reveal-sequence,l9-camera-flight,l9-idle-drift as approved)
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/meta.approve-test.html
+built dist/meta.html  1.16 MB
+rebuild-dist: rebuilt .scratch/jarvis-network-panel-design/prototype/dist/meta.html
+
+--- stderr ---

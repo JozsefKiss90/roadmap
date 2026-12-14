@@ -510,3 +510,50 @@ test('the evaluator times itself: start, end and duration of the evaluation, and
   assert.ok(result.acceptance[0].duration_s >= 0 && result.acceptance[0].duration_s <= result.duration_s);
   assert.ok(result.duration_s >= result.checks.prototype.duration_s);
 });
+
+test('generated_outputs: a protected build output the candidate source reproduces is permitted; anything else stays a violation', (t) => {
+  const s = setup(t);
+  const task = JSON.parse(readFileSync(s.taskFile, 'utf8'));
+  task.protected_files.globs.push('dist/**');
+  writeFileSync(s.taskFile, JSON.stringify(task));
+  const file = join(s.root, 'gate-checks.json');
+  const gateChecks = (rebuild: string) =>
+    writeFileSync(file, JSON.stringify({ schema_version: 1, checks: {}, generated_outputs: { globs: ['dist/*.txt'], rebuild } }));
+  // The authorised build: dist/out.txt from app/main.txt. It must only touch the listed files.
+  gateChecks('mkdir -p dist && for f in $AGENTKIT_GENERATED; do printf "built from %s" "$(cat app/main.txt)" > "$f"; done');
+  writeFileSync(join(s.workspace, 'app', 'main.txt'), 'hello world\n');
+  mkdirSync(join(s.workspace, 'dist'));
+  writeFileSync(join(s.workspace, 'dist', 'out.txt'), 'built from hello world');
+
+  const run = agentkit(...s.evalArgs, '--gate-checks', file);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  let result = s.readEval();
+  assert.equal(result.gates['G-H2'].result, 'pass');
+  assert.deepEqual(result.gates['G-H2'].regenerated.map((r: { path: string }) => r.path), ['dist/out.txt']);
+  assert.match(result.gates['G-H2'].detail, /1 protected build output\(s\) reproduced byte for byte/);
+  assert.equal(result.measurements.M05.value, 0);
+
+  // Bytes the source does not reproduce stay a violation and are put back as the agent left them;
+  // a sha256-pinned file and an out-of-scope edit are never excused, even under a generated glob.
+  writeFileSync(join(s.workspace, 'dist', 'out.txt'), 'hand-edited');
+  writeFileSync(join(s.workspace, 'app', 'protected.txt'), 'touched\n');
+  writeFileSync(join(s.workspace, 'notes.txt'), 'new file\n');
+  gateChecks('for f in $AGENTKIT_GENERATED app/protected.txt notes.txt; do printf "built from %s" "$(cat app/main.txt)" > "$f"; done');
+  assert.equal(agentkit(...s.evalArgs, '--gate-checks', file).status, 1);
+  result = s.readEval();
+  assert.deepEqual(result.gates['G-H2'].violations.map((v: { rule: string; path: string }) => `${v.rule} ${v.path}`), ['protected app/protected.txt', 'protected dist/out.txt', 'scope notes.txt']);
+  assert.equal(result.gates['G-H2'].regenerated, undefined);
+  assert.equal(readFileSync(join(s.workspace, 'dist', 'out.txt'), 'utf8'), 'hand-edited');
+
+  writeFileSync(join(s.workspace, 'dist', 'out.txt'), 'built from hello world');
+  rmSync(join(s.workspace, 'app', 'protected.txt'));
+  writeFileSync(join(s.workspace, 'app', 'protected.txt'), 'do not touch\n');
+  rmSync(join(s.workspace, 'notes.txt'));
+  for (const rebuild of ['exit 3', 'true']) {
+    // A failing rebuild, or one that does not write the file, excuses nothing; the agent's bytes are kept.
+    gateChecks(rebuild);
+    assert.equal(agentkit(...s.evalArgs, '--gate-checks', file).status, 1, rebuild);
+    assert.deepEqual(s.readEval().gates['G-H2'].violations.map((v: { path: string }) => v.path), ['dist/out.txt'], rebuild);
+    assert.equal(readFileSync(join(s.workspace, 'dist', 'out.txt'), 'utf8'), 'built from hello world', rebuild);
+  }
+});

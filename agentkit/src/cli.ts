@@ -348,6 +348,7 @@ async function evalCommand(args: string[]): Promise<number> {
       fixturesRef: values['--fixtures-ref'],
       checks: { ...named.checks, ...checks },
       reviewPacket: values['--review-packet'] ?? named.reviewPacket,
+      ...(named.generatedOutputs ? { generatedOutputs: named.generatedOutputs } : {}),
     };
     const task = loadTask(values['--task'] as string);
     if (validity) {

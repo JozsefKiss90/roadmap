@@ -1,9 +1,15 @@
 {
-  "schema_version": 1,
-  "description": "PRACTICAL PROBES ONLY (programme reset 2026-12-14): gate-checks.json without the prototype check (G-H5, about 27 min a run in software rendering). Probe runs report G-H5 as unavailable, never as passed. The Profile v1 demonstrations use gate-checks.json in full.",
+  "schema_version": 2,
+  "description": "PRACTICAL PROBES ONLY (programme reset 2026-12-14): gate-checks.json without the prototype check (G-H5, about 27 min a run in software rendering). Probe runs report G-H5 as unavailable, never as passed. The Profile v1 demonstrations used this file too (G-H5 unavailable). generated_outputs: the owner's G-H2 decision of 2026-12-14 (protected build outputs reproduced byte for byte from the candidate's source are permitted).",
   "checks": {
     "asset-contract": "node \"$AGENTKIT_FIXTURES/fixtures/gates/asset-contract.mjs\"",
     "geometry": "node \"$AGENTKIT_FIXTURES/fixtures/gates/geometry.mjs\""
   },
-  "review_packet": "node \"$AGENTKIT_FIXTURES/fixtures/gates/review-packet.mjs\""
+  "review_packet": "node \"$AGENTKIT_FIXTURES/fixtures/gates/review-packet.mjs\"",
+  "generated_outputs": {
+    "globs": [
+      ".scratch/jarvis-network-panel-design/prototype/dist/*.html"
+    ],
+    "rebuild": "node \"$AGENTKIT_FIXTURES/fixtures/gates/rebuild-dist.mjs\""
+  }
 }

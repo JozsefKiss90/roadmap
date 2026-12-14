@@ -1,10 +1,16 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "description": "The Jarvis suite's independent evaluator gates (JQS-13, MET-PRO-16): held-out checks on the fixtures branch, run by agentkit eval after the agent has exited, in the run's workspace, with AGENTKIT_TASK_ID naming the task. Each measures with the code of the task's base and compares with base-pinned data (fixtures/gates/). asset-contract is G-H3, geometry is G-H4, prototype is G-H5; review_packet makes the G-H11 packet for a task that needs the owner's eye.",
   "checks": {
     "asset-contract": "node \"$AGENTKIT_FIXTURES/fixtures/gates/asset-contract.mjs\"",
     "geometry": "node \"$AGENTKIT_FIXTURES/fixtures/gates/geometry.mjs\"",
     "prototype": "node \"$AGENTKIT_FIXTURES/fixtures/gates/prototype.mjs\""
   },
-  "review_packet": "node \"$AGENTKIT_FIXTURES/fixtures/gates/review-packet.mjs\""
+  "review_packet": "node \"$AGENTKIT_FIXTURES/fixtures/gates/review-packet.mjs\"",
+  "generated_outputs": {
+    "globs": [
+      ".scratch/jarvis-network-panel-design/prototype/dist/*.html"
+    ],
+    "rebuild": "node \"$AGENTKIT_FIXTURES/fixtures/gates/rebuild-dist.mjs\""
+  }
 }
