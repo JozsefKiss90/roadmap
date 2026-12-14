@@ -58,3 +58,10 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
   - Each cycle discards the work context, and Qwen re-explores instead of writing. That loop does not converge.
 - The remedy is a compaction setting in the JLCP1 OpenCode config, for example `compaction.buffer` or `compaction.auto: false`, the latter bounded by the server's 131,072 context. That is a profile change outside REZ authorisation, so it needs the owner.
 - Final: `rez-03-02` ended at 21:28 UTC. Compaction #2 hit the 16,384-token output cap (`compaction.failed`) and the agent exited 1 with no artifact, so evaluation was skipped. The GPU lock was released.
+
+**Root cause (2026-12-14 21:55 UTC).** The run workspace is a roadmap checkout, and since `e8acf93` (2026-12-11) it contains `.opencode/opencode.jsonc`, the interactive project config:
+- It sets the Qwen context to 73,728 and `compaction: { auto: true, buffer: "35%", keep 8000 }`. Its own comment says "Qwen3.8 (72K) compacts at ~48K".
+- OpenCode merges project config over the profile's global config. The effective config in the run (`opencode debug config` from the workspace) shows the project values winning, so the profile's `auto: false` is overridden.
+- The earlier JLCP1 runs (H01, N01, N02) used bases from before this file existed, so they were unaffected.
+- `rez-03-03` (base `b728538`, profile `auto: false`) therefore compacted again at 46.5k.
+- Remedy: run OpenCode with `OPENCODE_DISABLE_PROJECT_CONFIG=1` (documented: it skips project `opencode.json(c)`, `.opencode/` and project `AGENTS.md`), so the profile is the only config source, as the JLCP1 preflight assumes. This needs owner approval.
