@@ -51,7 +51,7 @@
       "**/implement-*.md"
     ]
   },
-  "preflight": "../../runs/pf-P2-2026-12-14/pf.json",
+  "preflight": "../../runs/pf-P2-2026-12-14-b/pf.json",
   "indexers": [
     {
       "name": "deps",
