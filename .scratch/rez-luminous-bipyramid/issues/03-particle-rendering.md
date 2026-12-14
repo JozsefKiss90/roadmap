@@ -57,3 +57,4 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
   - The earlier JLCP1 runs (H01, N01, N02) compacted at 106–112k measured. REZ 03 compacts at about 45–48k every time, so OpenCode over-estimates this session by about 60k tokens.
   - Each cycle discards the work context, and Qwen re-explores instead of writing. That loop does not converge.
 - The remedy is a compaction setting in the JLCP1 OpenCode config, for example `compaction.buffer` or `compaction.auto: false`, the latter bounded by the server's 131,072 context. That is a profile change outside REZ authorisation, so it needs the owner.
+- Final: `rez-03-02` ended at 21:28 UTC. Compaction #2 hit the 16,384-token output cap (`compaction.failed`) and the agent exited 1 with no artifact, so evaluation was skipped. The GPU lock was released.
