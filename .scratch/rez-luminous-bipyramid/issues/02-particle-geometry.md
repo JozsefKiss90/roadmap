@@ -1,6 +1,6 @@
 # 02: Derive the bipyramid point buffers
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Blocked by:** 01
 
@@ -62,3 +62,14 @@ Frozen-original hash check: PASS before and after (`rez02-frozen-before`, `rez02
 **Review:** independent subagent review against the brief — no findings; brief-conformance and correctness axes clean. The reviewer's scope axis could not use shell, so the scope check above is from the main session's `git status --porcelain` (only the new `l3-rez-bipyramid/` directory, containing only `bipyramid.ts`).
 
 **Unresolved failures:** none. Operator side per the packet: independent oracle, G-H1/G-H2 and sealed-diff review remain.
+
+**Operator acceptance — 2026-12-14 21:45 UTC+1. Candidate `7977976`, predecessor `1759878`.**
+
+- Independent evaluator, compiled from `compile.mjs 02 1759878` and run on the candidate:
+  - `rez-typecheck`: PASS (`.scratch/.logs/rez-typecheck-20261214-214456.log`).
+  - `rez-independent` (protected `verify.mjs`): PASS, covering geometry counts, plane normals, barycentrics, edges, containment, bands and seeds (`.scratch/.logs/rez-independent-20261214-214458.log`).
+- Scope check, equivalent to G-H1: the candidate diff touches only `src/assets/l3-rez-bipyramid/bipyramid.ts`, plus this operator record.
+- Protected check, equivalent to G-H2: all 6 task-pinned protected sha256 values match, and the frozen-original check passes (`rez02-frozen-accept`).
+- G-H1 and G-H2 have no `raw/eval.json` record. The implementation was produced in an interactive Qwen session, not through `agentkit run`, so no run directory exists for agentkit's own gate evaluation. The checks above use the same predicates.
+- Failed invocation `rez-02-01` (20:38 UTC): OpenCode got `provider.auth 401 Invalid API Key`, because `LLAMA_API_KEY` was not exported in the operator shell. The model, the GPU lock (acquired and released cleanly) and health were all fine. It produced no artifact, so evaluation was skipped (`eval: failed: the agent exited 1`). M04/M06/M10 = 0. Run dir `~/.local/state/token-optimisation/runs/rez-02-01`. Remedy: export the key the way `TO/practical/probe.sh:13` does before `agentkit run`.
+- Corrections: 0. Interventions: none.
