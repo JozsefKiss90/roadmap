@@ -39,3 +39,11 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 ## Comments
 
 **Attempt `rez-03-01` — 2026-12-14 20:45 UTC, base `57b5043`.** Refused before the agent started: `GPU lock refused (exit 12): a browser is running: firefox`. No artifact and no model tokens, so evaluation was skipped. This doesn't count as an implementation attempt. Task compiled and validated (`1 valid, 0 invalid`); frozen check PASS (`rez03-frozen-before`). The run will be retried with the same task once no browser is running. `LLAMA_API_KEY` is now exported the same way `TO/practical/probe.sh:13` does it, which fixes the `rez-02-01` 401.
+
+**Attempt `rez-03-01` (run) — 2026-12-14 20:47–21:01 UTC, base `57b5043`.** The agent exited 1 with no artifact (only the sealed `bipyramid.ts` in the candidate directory), so evaluation and review were skipped.
+- 10 working steps, all reads and greps of the brief's sources (palette, look, meta). No edit.
+- Then OpenCode ran an automatic synchronous compaction (`reason: auto`) at about 45k context tokens. The summary hit the 16,384-token output cap after 632 s, giving `compaction.failed: Compaction summary reached the output token limit`.
+- Earlier JLCP1 runs (H01, N01, N02) compacted at about 111k, as designed (threshold 131,072 − 19,660). The early trigger here is unexplained from the logs.
+- Config identical to the profile. Server n_ctx 131,072, one slot, auth OK (11/11 requests HTTP 200).
+- Session tokens: input 49,812, output 20,876, cache read 303,525. Run dir `~/.local/state/token-optimisation/runs/rez-03-01`.
+- Corrective attempt `rez-03-02`: same profile and task with no permission change. The base advances by this record, so the trajectory differs. If it compacts and fails the same way, stop and escalate: the remedy would be a compaction setting in the profile, which is outside REZ scope.
