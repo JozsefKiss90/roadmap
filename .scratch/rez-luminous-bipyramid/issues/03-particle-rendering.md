@@ -65,3 +65,4 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 - The earlier JLCP1 runs (H01, N01, N02) used bases from before this file existed, so they were unaffected.
 - `rez-03-03` (base `b728538`, profile `auto: false`) therefore compacted again at 46.5k.
 - Remedy: run OpenCode with `OPENCODE_DISABLE_PROJECT_CONFIG=1` (documented: it skips project `opencode.json(c)`, `.opencode/` and project `AGENTS.md`), so the profile is the only config source, as the JLCP1 preflight assumes. This needs owner approval.
+- `rez-03-03` final: hit the 2,700 s wall-clock timeout at 22:28 UTC after repeated project-config compactions. No artifact, so evaluation was skipped. The GPU lock was released.
