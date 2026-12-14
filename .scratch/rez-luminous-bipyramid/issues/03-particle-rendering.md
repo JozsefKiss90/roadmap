@@ -48,7 +48,7 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 - Session tokens: input 49,812, output 20,876, cache read 303,525. Run dir `~/.local/state/token-optimisation/runs/rez-03-01`.
 - Corrective attempt `rez-03-02`: same profile and task with no permission change. The base advances by this record, so the trajectory differs. If it compacts and fails the same way, stop and escalate: the remedy would be a compaction setting in the profile, which is outside REZ scope.
 
-**Attempt `rez-03-02` (corrective) — 2026-12-14 21:03 UTC, base `2fd1fdb`.** Same failure predicate, so stage 03 is stopped under the packet's rule and escalated.
+**Attempt `rez-03-02` (corrective) — 2026-12-14 21:03 UTC, base `daab8df`.** Same failure predicate, so stage 03 is stopped under the packet's rule and escalated.
 - Automatic compaction #1 fired at 48.6k measured tokens and completed (10,081-token summary in about 6 min).
 - Qwen then spent 14 more steps re-reading the same sources with no write, reached about 48k again, and compaction #2 started at 21:18. No candidate file exists.
 - Diagnosis from OpenCode 2.4.5:
