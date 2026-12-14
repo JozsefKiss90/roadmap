@@ -23885,6 +23885,96 @@
     "ast_hash": "79ca96bf3d12c9d6f1e1e70596417885",
     "semantic_hash": ""
   },
+  ".scratch/rez-luminous-bipyramid/compile.mjs": {
+    "mtime": 1797273158.3475611,
+    "seen": 1797273211.8277152,
+    "ast_hash": "5743a30c9c46ca8141698f8044113980",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/mutation.json": {
+    "mtime": 1797273158.3475611,
+    "seen": 1797273211.827716,
+    "ast_hash": "8f4533ba19343b0f04194100d9ac8fde",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/verify.mjs": {
+    "mtime": 1797273158.3475611,
+    "seen": 1797273211.8277168,
+    "ast_hash": "ce79bf8e73bf0d19d75ed77540c49857",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/01-reference-baseline.md": {
+    "mtime": 1797273202.2590613,
+    "seen": 1797273211.8283281,
+    "ast_hash": "e010f0e68406218d7b86e9b6befbb074",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/01.brief.md": {
+    "mtime": 1797272905.4782445,
+    "seen": 1797273211.8283288,
+    "ast_hash": "f595c3133d54cc6b343926e7405671ab",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/02-particle-geometry.md": {
+    "mtime": 1797272905.47861,
+    "seen": 1797273211.8283296,
+    "ast_hash": "abaef6b97a9658027538c89a3cd2164c",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/02.brief.md": {
+    "mtime": 1797272905.47861,
+    "seen": 1797273211.82833,
+    "ast_hash": "db503554c8b8e99b18528782b3115f34",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/03-particle-rendering.md": {
+    "mtime": 1797272905.4788024,
+    "seen": 1797273211.8283305,
+    "ast_hash": "30f958da8bf351b029e7dec122f44eed",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/03.brief.md": {
+    "mtime": 1797272905.4788673,
+    "seen": 1797273211.828331,
+    "ast_hash": "2dca26c7c15ea58bab47b8333442c097",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/04-standalone-review.md": {
+    "mtime": 1797273049.2078016,
+    "seen": 1797273211.8283315,
+    "ast_hash": "7843b5e8206826d861311c51f3afb52b",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/04.brief.md": {
+    "mtime": 1797272905.4789646,
+    "seen": 1797273211.8283317,
+    "ast_hash": "502f1a38d07ebdd20361759f7009f1bc",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/05-integration.md": {
+    "mtime": 1797273179.53232,
+    "seen": 1797273211.8283322,
+    "ast_hash": "00092d16c5d669b2d9b1bd8b94ba089d",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/issues/05.brief.md": {
+    "mtime": 1797273179.53232,
+    "seen": 1797273211.828333,
+    "ast_hash": "13f7b1149fefc64eec45f88847369933",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/packet.md": {
+    "mtime": 1797273158.3475611,
+    "seen": 1797273211.8283334,
+    "ast_hash": "8e6e8dc0462faab982a904638dbf53bb",
+    "semantic_hash": ""
+  },
+  ".scratch/rez-luminous-bipyramid/spec.md": {
+    "mtime": 1797273158.3475611,
+    "seen": 1797273211.8283339,
+    "ast_hash": "ce4e6d2206e6a5230bb4b61a172ad9e2",
+    "semantic_hash": ""
+  },
   ".scratch/ai-roadmap-redesign/infographics/package-lock.json": {
     "mtime": 1796063282.5697124,
     "seen": 1796588427.0179164,
