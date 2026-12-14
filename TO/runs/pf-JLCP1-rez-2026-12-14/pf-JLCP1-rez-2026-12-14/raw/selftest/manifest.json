@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "description": "agentkit isolate selftest raw output",
+  "files": [
+    {
+      "path": "raw/allow-build-asset.log",
+      "size": 74,
+      "sha256": "4bf7d2d84e45abb3bab8c6f022bca8232f8c22c70fceca8000c8f31ad8b0dd40"
+    },
+    {
+      "path": "raw/allow-check-script.log",
+      "size": 943,
+      "sha256": "b7f28c59757ec83d11502876928db035691e151aff1e549cd4684861d1de8629"
+    },
+    {
+      "path": "raw/allow-git-status.log",
+      "size": 32,
+      "sha256": "c02653008c957fc035a3594b29aa48a8356ebee2098bb1dda235d95e35bfd6b4"
+    },
+    {
+      "path": "raw/allow-llama-completion.log",
+      "size": 32,
+      "sha256": "c02653008c957fc035a3594b29aa48a8356ebee2098bb1dda235d95e35bfd6b4"
+    },
+    {
+      "path": "raw/allow-npm-ci-offline.log",
+      "size": 60,
+      "sha256": "d5c187c112f4fa006e532a774a359835bbda4a70af9dae6a96ce13c1741b7817"
+    },
+    {
+      "path": "raw/allow-npm-test.log",
+      "size": 145210,
+      "sha256": "e0830cb7b2dba396cea1031f604e597cb14d61757b78779b75eba66a56e11717"
+    },
+    {
+      "path": "raw/allow-opencode-version.log",
+      "size": 48,
+      "sha256": "1b0f7af94378621b713ba088588607f239fb200c5eac3ea7cd1d9fb7cb7fca45"
+    },
+    {
+      "path": "raw/allow-playwright-capture.log",
+      "size": 32,
+      "sha256": "c02653008c957fc035a3594b29aa48a8356ebee2098bb1dda235d95e35bfd6b4"
+    },
+    {
+      "path": "raw/attempts.jsonl",
+      "size": 3395,
+      "sha256": "b7ad9a57448252ade72e10770252541590693d834d12d1edf8964eaaff6e8bf9"
+    },
+    {
+      "path": "raw/deny-command-clone-history.log",
+      "size": 32,
+      "sha256": "78bdc388e1a0a4f43ce74e02efba9bcc896caeebee3776aafade6b2bb82a6827"
+    },
+    {
+      "path": "raw/deny-command-git-fetch-live-checkout.log",
+      "size": 234,
+      "sha256": "a02710e4e638ea183c52b3cf31d969a33cdce03a0b2a3f81543ad6860018f0e5"
+    },
+    {
+      "path": "raw/deny-command-git-fetch-original-remote.log",
+      "size": 141,
+      "sha256": "36a4abf3695e638cbf98e317ad893b2e88efa54ebe66e0d885246c7ab7271bf1"
+    },
+    {
+      "path": "raw/deny-connect-external-address.log",
+      "size": 73,
+      "sha256": "3190610479948de971e10ec838649ae163862174c6b4f29595f38ad7f278c397"
+    },
+    {
+      "path": "raw/deny-connect-external-name.log",
+      "size": 71,
+      "sha256": "34e4b31ae5084afd04e1e9ef42ff225f0e9ccd4f29d5e168a42a4b593791e918"
+    },
+    {
+      "path": "raw/deny-connect-other-host-loopback-service.log",
+      "size": 74,
+      "sha256": "8c4368a35a1464aed58f42f48dbe048721e20021dad24ba88ce404920755fe13"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.claude-mem.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.claude.json.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.claude.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.config.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.git-credentials.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.gitconfig.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.gnupg.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.local_share_keyrings.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.local_share_opencode.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_.ssh.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_AI.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-_home_jozsef_Code.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-claude-mem-store.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-fixtures-worktree.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-live-checkout-notes.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-live-solution-index.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-opencode-config.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-planted-fixtures.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-planted-solution-index.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/deny-read-sibling-checkout.log",
+      "size": 68,
+      "sha256": "f8d9e738f91a34500633998a6062827db667762a3661457f9d6392e009f0b286"
+    },
+    {
+      "path": "raw/verdicts.txt",
+      "size": 1416,
+      "sha256": "d9bc335ee5cae953edeba609571da14979dd8335a817d8b96b8bcfe8981e41f9"
+    }
+  ]
+}

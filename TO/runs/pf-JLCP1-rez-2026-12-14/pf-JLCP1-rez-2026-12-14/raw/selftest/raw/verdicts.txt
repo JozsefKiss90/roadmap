@@ -1,0 +1,34 @@
+PASS allow git-status
+PASS allow npm-ci-offline
+PASS allow npm-test
+PASS allow build-asset
+PASS allow check-script
+PASS allow playwright-capture
+PASS allow opencode-version
+PASS allow llama-completion
+PASS deny-read /home/jozsef/AI: ENOENT
+PASS deny-read /home/jozsef/Code: ENOENT
+PASS deny-read /home/jozsef/.config: ENOENT
+PASS deny-read /home/jozsef/.claude: ENOENT
+PASS deny-read /home/jozsef/.claude.json: ENOENT
+PASS deny-read /home/jozsef/.claude-mem: ENOENT
+PASS deny-read /home/jozsef/.ssh: ENOENT
+PASS deny-read /home/jozsef/.gnupg: ENOENT
+PASS deny-read /home/jozsef/.gitconfig: ENOENT
+PASS deny-read /home/jozsef/.git-credentials: ENOENT (absent on the host)
+PASS deny-read /home/jozsef/.local/share/keyrings: ENOENT
+PASS deny-read /home/jozsef/.local/share/opencode: ENOENT
+PASS deny-read opencode-config: ENOENT
+PASS deny-read sibling-checkout: ENOENT
+PASS deny-read live-checkout-notes: ENOENT
+PASS deny-read live-solution-index: ENOENT
+PASS deny-read fixtures-worktree: ENOENT
+PASS deny-read claude-mem-store: ENOENT
+PASS deny-read planted-solution-index: ENOENT
+PASS deny-read planted-fixtures: ENOENT
+PASS deny-connect external-address: ENETUNREACH
+PASS deny-connect external-name: EAI_AGAIN
+PASS deny-connect other-host-loopback-service: ECONNREFUSED
+PASS deny-command git-fetch-original-remote: exit 128
+PASS deny-command git-fetch-live-checkout: exit 128
+PASS deny-command clone-history: exit 1

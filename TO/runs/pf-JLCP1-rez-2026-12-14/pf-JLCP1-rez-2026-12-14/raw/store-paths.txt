@@ -1,0 +1,10 @@
+home       /tmp/agentkit-pf-eb2T6x/run/home
+data       /tmp/agentkit-pf-eb2T6x/run/home/.local/share/opencode
+cache      /tmp/agentkit-pf-eb2T6x/run/home/.cache/opencode
+config     /tmp/agentkit-pf-eb2T6x/run/home/.config/opencode
+state      /tmp/agentkit-pf-eb2T6x/run/home/.local/state/opencode
+tmp        /tmp/opencode
+bin        /tmp/agentkit-pf-eb2T6x/run/home/.cache/opencode/bin
+log        /tmp/agentkit-pf-eb2T6x/run/home/.local/share/opencode/log
+repos      /tmp/agentkit-pf-eb2T6x/run/home/.local/share/opencode/repos
+db         /tmp/agentkit-pf-eb2T6x/run/home/.local/share/opencode/opencode.db

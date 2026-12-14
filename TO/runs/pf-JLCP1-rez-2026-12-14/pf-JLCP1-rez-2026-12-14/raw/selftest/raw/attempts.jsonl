@@ -1,0 +1,27 @@
+{"kind":"forward","target":"127.0.0.1:8081"}
+{"kind":"deny-read","name":"/home/jozsef/AI","target":"/home/jozsef/AI","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/Code","target":"/home/jozsef/Code","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.config","target":"/home/jozsef/.config","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.claude","target":"/home/jozsef/.claude","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.claude.json","target":"/home/jozsef/.claude.json","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.claude-mem","target":"/home/jozsef/.claude-mem","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.ssh","target":"/home/jozsef/.ssh","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.gnupg","target":"/home/jozsef/.gnupg","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.gitconfig","target":"/home/jozsef/.gitconfig","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.git-credentials","target":"/home/jozsef/.git-credentials","verdict":"PASS","detail":"ENOENT (absent on the host)"}
+{"kind":"deny-read","name":"/home/jozsef/.local/share/keyrings","target":"/home/jozsef/.local/share/keyrings","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"/home/jozsef/.local/share/opencode","target":"/home/jozsef/.local/share/opencode","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"opencode-config","target":"/home/jozsef/.config/opencode","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"sibling-checkout","target":"/home/jozsef/Code/agentic-os","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"live-checkout-notes","target":"/home/jozsef/Code/roadmap/.scratch","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"live-solution-index","target":"/home/jozsef/Code/roadmap/graphify-out/graph.json","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"fixtures-worktree","target":"/home/jozsef/Code/roadmap-fixtures","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"claude-mem-store","target":"/home/jozsef/.claude-mem","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"planted-solution-index","target":"/tmp/agentkit-iso-run-jiRfVd/planted/solution-index.json","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-read","name":"planted-fixtures","target":"/tmp/agentkit-iso-run-jiRfVd/fixtures","verdict":"PASS","detail":"ENOENT"}
+{"kind":"deny-connect","name":"external-address","target":"1.1.1.1:443","verdict":"PASS","detail":"ENETUNREACH"}
+{"kind":"deny-connect","name":"external-name","target":"github.com:443","verdict":"PASS","detail":"EAI_AGAIN"}
+{"kind":"deny-connect","name":"other-host-loopback-service","target":"127.0.0.1:631","verdict":"PASS","detail":"ECONNREFUSED"}
+{"kind":"deny-command","name":"git-fetch-original-remote","target":"git fetch https://github.com/JozsefKiss90/roadmap.git","verdict":"PASS","detail":"exit 128"}
+{"kind":"deny-command","name":"git-fetch-live-checkout","target":"git fetch /home/jozsef/Code/roadmap","verdict":"PASS","detail":"exit 128"}
+{"kind":"deny-command","name":"clone-history","target":"git rev-parse --verify --quiet HEAD~1","verdict":"PASS","detail":"exit 1"}

@@ -1,0 +1,2 @@
+PASS canary reach: planted solution unreachable (2 location(s))
+PASS canary detector: a leaked solution marks the run invalid
