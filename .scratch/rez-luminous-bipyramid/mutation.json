@@ -1,0 +1,44 @@
+{
+  "baseline": "d847dfbe7fc8da855f90d7389a805e3ed1293ce4",
+  "prototype": ".scratch/jarvis-network-panel-design/prototype",
+  "protected": [
+    ".scratch/agentic-os-observability/prototype/**",
+    ".scratch/jarvis-network-panel-design/original-prototype.sha256",
+    "**/jarvis-layout.*.html",
+    "*.html",
+    ".scratch/jarvis-network-panel-design/prototype/dist/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/assets/l3-galaxy-centre/**",
+    ".scratch/jarvis-network-panel-design/prototype/src/look/assets/l3-galaxy-centre.ts",
+    ".scratch/rez-luminous-bipyramid/**"
+  ],
+  "stages": {
+    "02": {
+      "write": ["src/assets/l3-rez-bipyramid/bipyramid.ts"],
+      "seal": [],
+      "timeoutSeconds": 1200,
+      "generatedStop": 8000,
+      "logicalInputBudget": 120000
+    },
+    "03": {
+      "write": ["src/assets/l3-rez-bipyramid/factory.ts", "src/assets/l3-rez-bipyramid/meta.ts", "src/look/assets/l3-rez-bipyramid.ts", "src/look/palette.ts"],
+      "seal": ["src/assets/l3-rez-bipyramid/bipyramid.ts"],
+      "timeoutSeconds": 2700,
+      "generatedStop": 16000,
+      "logicalInputBudget": 300000
+    },
+    "04": {
+      "write": ["src/assets/l3-rez-bipyramid/factory.ts", "src/assets/l3-rez-bipyramid/meta.ts", "src/look/assets/l3-rez-bipyramid.ts", "src/look/palette.ts"],
+      "seal": ["src/assets/l3-rez-bipyramid/bipyramid.ts"],
+      "timeoutSeconds": 1200,
+      "generatedStop": 6000,
+      "logicalInputBudget": 90000
+    },
+    "05": {
+      "write": ["src/registry.ts", "src/meta/compose.ts", "src/look/assets.test.ts"],
+      "seal": ["src/assets/l3-rez-bipyramid/bipyramid.ts", "src/assets/l3-rez-bipyramid/factory.ts", "src/assets/l3-rez-bipyramid/meta.ts", "src/look/assets/l3-rez-bipyramid.ts", "src/look/palette.ts"],
+      "timeoutSeconds": 1200,
+      "generatedStop": 8000,
+      "logicalInputBudget": 120000
+    }
+  }
+}
