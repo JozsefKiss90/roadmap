@@ -37,3 +37,5 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 **Attempts:** one initial attempt plus at most one explicitly diagnosed corrective attempt. On a missing, timed-out or failed evaluation, a scope departure or a protected drift: stop, record the failing predicate, files, change tried and checkpoint, and do not widen permissions.
 
 ## Comments
+
+**Attempt `rez-03-01` — 2026-12-14 20:45 UTC, base `57b5043`.** Refused before the agent started: `GPU lock refused (exit 12): a browser is running: firefox`. No artifact and no model tokens, so evaluation was skipped. This doesn't count as an implementation attempt. Task compiled and validated (`1 valid, 0 invalid`); frozen check PASS (`rez03-frozen-before`). The run will be retried with the same task once no browser is running. `LLAMA_API_KEY` is now exported the same way `TO/practical/probe.sh:13` does it, which fixes the `rez-02-01` 401.
