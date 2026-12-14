@@ -4,10 +4,36 @@
 
 **Blocked by:** 02
 
-**What to build:** [Implementation brief](03.brief.md). Standalone factory, authoring look and unregistered metadata.
+**What to build:** Standalone factory, authoring look, unregistered `in review` metadata and three additive palette roles. Executor: Qwen3.8 27B via JLCP1. Executable brief: [03.brief.md](03.brief.md).
+
+## Ticket card
+
+| | |
+|---|---|
+| Reuse | `createMountPoint` (import), point vertex/fragment shaders `factory.ts:103–178`, geometry/material/layers `200–225`, `onBeforeRender` sizing, `setTheme`+`sceneBlend`, report, update/dispose pattern; `defineAsset`, `defineAssetLook`, `g`/`p` |
+| Transform | Face Fresnel from `aNormal`, edge/plane contrast; GPU +X packet advection replaces spin/halo/orbits; three `rezBipyramid*` roles; kind-3 fragment mask on low; identity, metadata and look numbers per spec |
+| Preserve | One `Points`/`ShaderMaterial`, one draw, base+bloom, material flags, additive/multiply via `sceneBlend`, byte-equal buffers from sealed sampler, bounds < `CENTRE_RADIUS_WORLD`, one empty origin mount, reduced freeze, exactly-once disposal, additive-only palette |
+| Context | Spec § Rendering, packet source map, excerpts from sphere factory/meta/look, `contract.ts`, `blend.ts`, `palette.ts`; sealed sampler in workspace |
+| Files | Write `l3-rez-bipyramid/{factory,meta}.ts`, `look/assets/l3-rez-bipyramid.ts`, `look/palette.ts` (additive); seal `bipyramid.ts` |
+| Checks | Agent: quiet `typecheck`. Independent: `typecheck`, geometry oracle, factory/lifecycle/palette oracle, G-H1, G-H2 |
+| Timebox | 2,700 s runner; 16k generated; 300k logical input target; sampler change needed → stop and return to 02 |
+
+## Acceptance
 
 - [ ] Soft, transparent batched particles retain depth and gain directional amber/gold energy.
 - [ ] Scene blend, layers, reduced motion, low tier, reserved mount and disposal meet the contract.
 - [ ] Palette changes are additive; no registry/composition or approved asset changes.
+
+## Operator procedure
+
+Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-session-per-ticket) with `stage=03`, one session per ticket and the existing JLCP1 Qwen3.8 27B profile, queue and GPU lease. No new harness, catalogue entries or Sprint 2 work.
+
+1. **Before:** clean committed base containing the accepted predecessor (02 accepted). Run the frozen-original hash check and record the base and receipts under `## Comments`.
+2. **Compile and validate:** `node "$E/compile.mjs" 03 "$base" > "$task"`, then `agentkit validate task`. The compiler refuses reference drift (L3.4 sources, the sphere look, `original-prototype.sha256`) and seals `bipyramid.ts` by hash.
+3. **Run** one isolated JLCP1 workspace, then `agentkit eval`, `collect capture` and `collect rebuild`.
+4. **Accept** only on G-H1 and G-H2 passing in `raw/eval.json`, with the embedded evaluator commands all passing. Review the sealed source diff before taking the patch, then commit it on the working branch with its predecessor recorded, and run `graphify update .`. Run the frozen check again afterwards.
+5. **Record** the packet's per-attempt row (stage, base, candidate, run id, times, M04/M06/M10, first-edit seconds, G-H1/G-H2, reuse inventory, interventions, corrections).
+
+**Attempts:** one initial attempt plus at most one explicitly diagnosed corrective attempt. On a missing, timed-out or failed evaluation, a scope departure or a protected drift: stop, record the failing predicate, files, change tried and checkpoint, and do not widen permissions.
 
 ## Comments

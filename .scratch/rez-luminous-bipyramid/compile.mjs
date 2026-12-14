@@ -45,15 +45,15 @@ if (stage === '05') {
 const slices = {
   '02': [[`${sphere}/sphere.ts`, 1, 65], ['src/look/rng.ts', 1, 45]],
   '03': [
-    [`${sphere}/factory.ts`, 25, 55], [`${sphere}/factory.ts`, 107, 225], [`${sphere}/factory.ts`, 268, 337],
+    [`${sphere}/factory.ts`, 25, 55], [`${sphere}/factory.ts`, 103, 225], [`${sphere}/factory.ts`, 268, 337],
     [`${sphere}/meta.ts`, 1, 31], ['src/look/assets/l3-galaxy-centre.ts', 17, 66],
     ['src/contract.ts', 14, 75], ['src/look/blend.ts', 25, 71],
     [palette, 333, 339], [palette, 563, 569], [palette, 585, 615],
   ],
   '04': [[`${sphere}/factory.ts`, 147, 178], ['src/look/assets/l3-galaxy-centre.ts', 35, 57]],
   '05': [
-    ['src/registry.ts', 145, 202], ['src/meta/compose.ts', 20, 49], ['src/meta/compose.ts', 100, 142],
-    ['src/registry.ts', 222, 238], ['src/look/assets.test.ts', 18, 56],
+    ['src/registry.ts', 30, 36], ['src/registry.ts', 145, 238], ['src/meta/compose.ts', 20, 49],
+    ['src/meta/compose.ts', 100, 142], ['src/look/assets.test.ts', 18, 56],
   ],
 }[stage];
 const excerpts = slices.map(([file, first, last]) => {

@@ -7,14 +7,14 @@
 | Read-only source (under P) | Exact baseline slice / interface |
 |---|---|
 | `src/assets/l3-galaxy-centre/sphere.ts` | 1–65: RNG, particle interface, Box–Muller, scales and layout; 67–123: orbital code to discard |
-| `src/assets/l3-galaxy-centre/factory.ts` | 25–55 imports, mount, props; 107–178 point GLSL; 181–225 geometry and material; 268–337 sizing, palette resolution, report and handle. 56–105 simplex and 226–267 instancing are omitted. |
+| `src/assets/l3-galaxy-centre/factory.ts` | 25–55 imports, mount, props; 103–178 point GLSL; 181–225 geometry and material; 268–337 sizing, palette resolution, report and handle. 56–101 simplex and 226–267 instancing are omitted. |
 | `src/assets/l3-galaxy-centre/meta.ts` | 1–31: `defineAsset`, states/views/budget, approved reference |
 | `src/assets/l3-galaxy-centre/factory.test.ts` | 26–65 maths; 67–111 pass/layer/mount; 113–156 motion, tier/switch and report |
 | `src/look/assets/l3-galaxy-centre.ts` | 17–65 look convention and sphere counts; 66–133 auxiliary/motion/light. Baseline 5,200 + 700 + 900 points, 54 instanced plates. |
 | `src/contract.ts`; `src/asset-meta.ts` | 14–75, 96–99, 152–195 lifecycle and SharedLook; 25–67 preview camera, approval, draw budget |
 | `src/look/{rng,blend,param,materials,palette}.ts` | `rng(string) -> () => number`; `sceneBlend(Material, Theme, density)`; `g/p` values via `.value`; `defineAssetLook` at 479–500; palette sphere entries at 336–338, 566–568, 585–637 group/roles |
 | `src/asset-pages/{main,AssetPage}.tsx`, `src/asset-pages/hook.ts` | Entry resolves registry; `AssetPage` accepts `AssetRecord`, passes scene theme, exposes `window.assetPage`; readiness waits for two draws. Use existing browser checks from a reviewer staging copy. |
-| `src/registry.ts`, `src/meta/compose.ts`, `src/look/assets.test.ts` | Integration only: registry 145–238, resolve/build alternate separately from the panel inventory; compose 20–49, 100–142 and existing L3.4 slot; look tests 18–56 discover the single additional look through asset resolution. |
+| `src/registry.ts`, `src/meta/compose.ts`, `src/look/assets.test.ts` | Integration only: registry 30–36 (asset imports) and 145–238, resolve/build alternate separately from the panel inventory; compose 20–49, 100–142 and existing L3.4 slot; look tests 18–56 discover the single additional look through asset resolution. |
 
 Derive snippets locally inside the new asset. The only sphere runtime import is its exported empty-mount helper; no extraction of private shader/sampling code, no general renderer. Use `checkHandle`, `motionSignature`, `disposables`, and `sceneBlend` from the shared code. Keep render files React/DOM-free. `mutation.json` is deny-by-default; exact paths are relative to P. `seal` is additionally pinned by hash for the stage. Palette edits are only additive for the three names, with 04 permitted to adjust just their six colour values. Scripts, references, owner approval fields, tests measuring acceptance, package files and frozen layouts are protected. The look discovery test in 05 may add only the narrow candidate-specific resolver/family assertion; independent verification does not read its verdict for candidate identity or composition.
 

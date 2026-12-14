@@ -4,6 +4,22 @@
 
 **Blocked by:** 03
 
+**What to build:** Reviewer-owned visual verification of the accepted 03 candidate. Qwen runs only if the reviewer writes a bounded diagnosis (executable brief: [04.brief.md](04.brief.md), compiled with the notes file). If 03 is approved as-is, skip Qwen and record the 03 candidate here.
+
+## Ticket card
+
+| | |
+|---|---|
+| Reuse | Accepted 03 asset in full; the normal asset page, `build:asset`, `check`, `capture`, `scripts/page.mjs` `openAsset`/`settle` via a staging-only registration (no new renderer or harness) |
+| Transform | Only what the diagnosis names: look `p`/`g` values, shader gain constants, view presets, the six `rezBipyramid*` hex values |
+| Preserve | All 03 invariants; sampler sealed; no lifecycle/identity/metadata status/registry change; palette lines unchanged except hex |
+| Context | Reviewer diagnosis (≤4,000 bytes), spec starting values, sphere shading excerpt `factory.ts:147–178`, sphere look 35–57 |
+| Files | Same write set as 03 (palette: hex values only); seal `bipyramid.ts` |
+| Checks | Agent: quiet `typecheck`. Independent: geometry + factory oracles, hex-only palette diff, G-H1, G-H2; then reviewer captures and owner verdict |
+| Timebox | 1,200 s runner; 6k generated; 90k logical input target; at most two targeted visual passes in total |
+
+## Acceptance
+
 - [ ] Independent geometry, factory and scope checks pass at the reviewed commit.
 - [ ] Drawn captures show sphere-quality particle rendering and one target-like golden electronic diamond.
 - [ ] Owner signs the exact standalone candidate and evidence before integration.
