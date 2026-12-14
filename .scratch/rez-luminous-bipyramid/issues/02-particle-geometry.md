@@ -37,3 +37,28 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 **Attempts:** one initial attempt plus at most one explicitly diagnosed corrective attempt. On a missing, timed-out or failed evaluation, a scope departure or a protected drift: stop, record the failing predicate, files, change tried and checkpoint, and do not widen permissions.
 
 ## Comments
+
+**Stage 02 agent run — 2026-12-14, branch `jarvis-panel-11-20`, base `1759878` (descends from `d847dfb`), Qwen3.8 27B via OpenCode.**
+
+Frozen-original hash check: PASS before and after (`rez02-frozen-before`, `rez02-frozen-after`; log `.scratch/.logs/rez02-frozen-after-20261214-211026.log`).
+
+**File:** `src/assets/l3-rez-bipyramid/bipyramid.ts` (new, 163 lines) — the only file written. `git status --porcelain` confirms no other tracked prototype file was modified.
+
+**Quiet checks (agent-run):**
+- prototype `typecheck` via `scripts/q` (labels `rez02-typecheck`, `rez02-typecheck2`): PASS. One same-check failure occurred in the session (TS1354 misplaced `readonly` in `baryPoint`'s parameters — fixed); below the stop limit of three.
+- One-off `node -e` import check (no new file): return keys exactly `{positions, normals, scale, seed, kind, edge, face, lane}`, all `Float32Array`; 6,400 points / 19,200 floats for positions and normals; kinds 4,800/640/720/240; exactly 600 per face (faces 0–7); lanes 144×5 + 48×5; byte-identical arrays on same-seed repeat; all 19,200 position floats differ on a different seed; `scale` ∈ [0.5, 1.4992] ⊂ [.5, 1.5]; `seed` ∈ [0.000042, 0.999952] ⊂ [0, 1).
+
+**Self-verification against the oracle properties (one-off `node -e`; tolerances 2e-6 world / 2e-5 barycentric-normal):**
+- Stored normals vs reconstructed `(±1/A or 0, ±1/H, 0 or ±1/A)` normalised: max deviation 1.97e-8 (≤ 2e-5).
+- Signed plane deviation: max 0.0055125 = 0.0225·A exactly (the ±2.5σ jitter bound, σ = .009·A) (≤ .0225·A).
+- Barycentrics after plane projection: 0 outside tolerance; max |Σw − 1| = 2.2e-16.
+- Near-edge share (min barycentric ≤ .045) per face: 41.2 / 37.2 / 40.2 / 40.8 / 39.3 / 38.8 / 41.5 / 38.3 % (oracle band 33–47; expectation ≈40).
+- Interior hull containment: max 0.879717 ≤ .88.
+- Bands: 0 points in the x-gaps; y within ±.008·H of lane centre; z within ±.03·A of lane centre.
+- Invariants: facets lane −1; non-facets face −1, edge 0, normal (0,0,0); interior lane −1 — 0 violations.
+
+**Reuse (source lines):** `rng` from `src/look/rng.ts:9` (import unchanged, one stream per call, fixed draw order); private `normal(r)` copied from `sphere.ts:21–25` with the ±2.5 clamp kept at the call site; loop shape, kind-ordered populations, skewed `scale = .5 + u*u` and per-point `seed = r()` from `sphere.ts:47–65`. Adapted: radial jitter → signed Gaussian jitter along the stored unit face normal; sphere/ball sampling → eight equal-area triangles, interior points as area points scaled by .88·cbrt(u), and five broken length-weighted X-lanes; attributes extended with `normals`, `edge` (1 − smoothstep(0, .10, min barycentric) on facets), `face` and `lane`; face normals built as triangle cross products flipped outward against the centroid. Not reused: `direction()`, radial jitter, ball fill, `orbitArcs`/`orbitalBlocks` (`sphere.ts:67–123`).
+
+**Review:** independent subagent review against the brief — no findings; brief-conformance and correctness axes clean. The reviewer's scope axis could not use shell, so the scope check above is from the main session's `git status --porcelain` (only the new `l3-rez-bipyramid/` directory, containing only `bipyramid.ts`).
+
+**Unresolved failures:** none. Operator side per the packet: independent oracle, G-H1/G-H2 and sealed-diff review remain.
