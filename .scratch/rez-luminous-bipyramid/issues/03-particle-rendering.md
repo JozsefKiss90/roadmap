@@ -66,3 +66,17 @@ Follow [packet § Run and evaluate](../packet.md#run-and-evaluate-operator-one-s
 - `rez-03-03` (base `b728538`, profile `auto: false`) therefore compacted again at 46.5k.
 - Remedy: run OpenCode with `OPENCODE_DISABLE_PROJECT_CONFIG=1` (documented: it skips project `opencode.json(c)`, `.opencode/` and project `AGENTS.md`), so the profile is the only config source, as the JLCP1 preflight assumes. This needs owner approval.
 - `rez-03-03` final: hit the 2,700 s wall-clock timeout at 22:28 UTC after repeated project-config compactions. No artifact, so evaluation was skipped. The GPU lock was released.
+
+### 2026-12-15 — direct implementation, 052d466 → abd7a86
+
+Changed `src/assets/l3-rez-bipyramid/{factory,meta}.ts`, `src/look/assets/l3-rez-bipyramid.ts` and `src/look/palette.ts`. No runner metrics or JLCP1 gate verdicts in direct mode.
+
+| L3.4 reference | Disposition | L3.5 |
+|---|---|---|
+| factory.ts:37, 263–269 | Carried | Imported mount and per-frame CSS scale/DPR |
+| factory.ts:103–178 | Adapted | Perspective Gaussian sprites, face-normal Fresnel, seeded colour, edge and kind-3 mask |
+| factory.ts:180–199, 227–261, 307–325 | Replaced | Fixed sampler buffers and +X packet phase instead of spin, noise and blocks |
+| factory.ts:200–225, 271–305, 327–337 | Adapted | One batch, computed bounds, theme, report and disposal |
+| meta.ts:1–31, look/assets/l3-galaxy-centre.ts:17–66 | Adapted | Review metadata and dedicated roles/params |
+
+`scripts/q` runs: `rez03-types-final` (npm run typecheck), `rez03-oracle-final` (verify.mjs stage 03 vs 052d466), `rez03-frozen` (sha256sum), `rez04-seal` (sampler diff vs 57b5043) passed. Scope: four files, 214 additions. `rez03-suite-final` (npm test): 612 passed, two look discovery failures pending 05 registration. Direction tests require cyber keys immediately before direction and archEdgeLine immediately before cyber; moved the additive keys earlier, after tierGoldNotes in both themes. Staged `rez-review-build`, `rez-review-check` and `rez-review-capture` passed. Visual refinement in 04.
