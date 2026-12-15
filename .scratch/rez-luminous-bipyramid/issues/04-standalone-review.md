@@ -40,3 +40,11 @@ Required evidence: 720², `three-quarter`, dark/high/reduced still; same view da
 If needed, supply Qwen a short diagnosis keyed to a failing rubric item and specific property (e.g. lower-normal alpha or tail gain). One refinement, then one corrective attempt at most; capture again and stop for owner judgement. Never tweak after approval; a different candidate requires a renewed verdict. Owner records one plain line in Comments in the form `Owner verdict: approved <40-character candidate commit> <64-character capture manifest SHA-256>` (use `rejected` for rejection), followed by reviewer, date, evidence location and rationale. Commit the verdict before compiling 05; the compiler requires the latest verdict to approve the exact pinned asset bytes. No agent sets `approvedVersion` or writes the verdict.
 
 ## Comments
+
+### 2026-12-15 — standalone candidate awaiting owner review
+
+Candidate `7a3676de82c9113a1e2568f7bfd6c7abbf202409`. Local evidence `.scratch/.logs/rez-7a3676d/`, `manifest.sha256` digest `b98cfe6c3ffb15d4983c89731c427239c31444d014ab60779c417686ecccb8c7`. Open `preview.html` for motion, `paper.html` for real paper. PNGs and JSON record the views and browser facts (SwiftShader, DPR 1, 720² except 808×640 panel).
+
+Pass 1 vs abd7a86, rubric 1–3: projected lanes collapsed into one stripe, the side controls covered the tip and paper facets were faint. In `meta.ts` moved three-quarter from [.95,.49,1.65] to [.77,.19,2.03] and side Z 1.80→2.15. In the look, face alpha .10→.19, Fresnel .08→.10, edge .10→.14, lower .65→.70, emission 1.1→1.4, band alpha .24–.50→.18–.65. Both tips clear the controls and the broken crossing is more legible. Low tier is dimmer. Owner to judge visual match and motion direction.
+
+Direct `scripts/q` runs passed: rez04-types, rez04-tuned (stage 04 oracle), rez04-scope (all five staged files byte-equal to commit), rez04-build, rez04-browser, rez04-review-frames, rez04-paper-final-build, rez04-paper-final and rez04-frozen. One draw, high bloom membership, low composer off, unchanged geometry, reduced freeze/full motion change, clean console/network and memory back to baseline. Temporary registration and light override only in reviewer copy. JLCP1 runner metrics and gate verdicts unavailable in direct mode.
