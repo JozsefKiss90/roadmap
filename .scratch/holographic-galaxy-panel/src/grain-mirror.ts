@@ -11,10 +11,10 @@
  *
  * Every grain is additive with no depth write, in its tile's colour on a seeded deep-to-bright ramp
  * (no hot step: the owner's "no white dots"), shimmering at its own phase, the edge cohort beating on
- * the shared pulse; a band of light may travel round the disc. Under reduced motion none of it moves.
+ * the shared pulse's shape at the ring's own, slower rate (`grains.beatHz`); a band of light may travel round the disc. Under reduced motion none of it moves.
  */
 import * as THREE from 'three';
-import { PULSE } from './pulse.ts';
+import { beatAt, PULSE, PULSE_HZ } from './pulse.ts';
 import { segmentGrains, tileGrains, type TileGrainLook } from './tile-grains.ts';
 
 const vertexShader = /* glsl */ `
@@ -58,7 +58,7 @@ function grainMaterial(name: string, look: TileGrainLook): THREE.ShaderMaterial 
   return new THREE.ShaderMaterial({
     name,
     uniforms: {
-      uSource: { value: 0 }, uTime: PULSE.uTime, uMotion: PULSE.uMotion, uBeat: PULSE.uBeat,
+      uSource: { value: 0 }, uTime: PULSE.uTime, uMotion: PULSE.uMotion, uBeat: { value: 0 }, uBeatHz: { value: look.beatHz.value },
       uShimmer: { value: look.shimmer.value }, uRate: { value: look.rate.value }, uPulse: { value: look.pulse.value },
       uSize: { value: look.points.sizeWorld.value }, uPxPerUnit: { value: 500 }, uPixelRatio: { value: 1 },
       uMinPx: { value: look.points.minPx.value }, uMaxPx: { value: look.points.maxPx.value },
@@ -71,8 +71,11 @@ function grainMaterial(name: string, look: TileGrainLook): THREE.ShaderMaterial 
 }
 
 const viewport = new THREE.Vector2();
-/** The grains' size on screen, as the crystal's: px per world unit at unit depth, and the pixel ratio. */
+/** Each render: the grains' size on screen, as the crystal's (px per world unit at unit depth, the pixel ratio), and their beat. */
 function measure(material: THREE.ShaderMaterial, renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
+  // the ring's own beat: the shared pulse's shape at the look's slower rate; 0 under reduced motion
+  const u = material.uniforms;
+  u.uBeat!.value = PULSE.uMotion.value ? beatAt((PULSE.uTime.value as number) * (u.uBeatHz!.value as number) / PULSE_HZ) : 0;
   renderer.getSize(viewport);
   material.uniforms.uPixelRatio!.value = renderer.getPixelRatio();
   material.uniforms.uPxPerUnit!.value = (camera.projectionMatrix.elements[5] ?? 1) * viewport.y * 0.5;
@@ -93,9 +96,13 @@ export function mirrorTiles(mesh: THREE.InstancedMesh, look: TileGrainLook): { p
   const colour = attribute(geometry, 'aColor', new Float32Array(n * 3), 3);
   const bloom = attribute(geometry, 'aBloom', new Float32Array(n * 3), 3);
   const local = new Float32Array(n * 2), seed = new Float32Array(n), scale = new Float32Array(n), edge = new Float32Array(n), alpha = new Float32Array(n);
+  const radial = new Float32Array(n), up = new Float32Array(n);
+  const volume = { across: look.volume.across.value, up: look.volume.up.value };
   for (let i = 0; i < capacity; i += 1) {
-    const g = tileGrains(`${mesh.name}:${i}`, counts, look.jitter.value);
+    const g = tileGrains(`${mesh.name}:${i}`, counts, look.jitter.value, volume);
     local.set(g.local, i * per * 2);
+    radial.set(g.radial, i * per);
+    up.set(g.up, i * per);
     seed.set(g.seed, i * per);
     scale.set(g.scale, i * per);
     edge.set(g.edge, i * per);
@@ -104,7 +111,7 @@ export function mirrorTiles(mesh: THREE.InstancedMesh, look: TileGrainLook): { p
   attribute(geometry, 'aSeed', seed, 1);
   attribute(geometry, 'aScale', scale, 1);
   attribute(geometry, 'aEdge', edge, 1);
-  attribute(geometry, 'aAlpha', alpha, 1);
+  const alphaAttribute = attribute(geometry, 'aAlpha', alpha, 1);
   const material = grainMaterial(`${mesh.name}:grains`, look);
   const points = new THREE.Points(geometry, material);
   points.name = `${mesh.name}:grains`;
@@ -115,28 +122,52 @@ export function mirrorTiles(mesh: THREE.InstancedMesh, look: TileGrainLook): { p
   (mesh.material as THREE.Material).visible = false;
   mesh.add(points);
 
+  // the tiles a factory marks lit (mesh.userData.grainLit, 1 or 0 per instance, read at the first render):
+  // with the look's `plain` branch, the others are dimmer (plain.alpha) and glow less (plain.bloom)
+  const plain = 'plain' in look ? { alpha: look.plain.alpha.value, bloom: look.plain.bloom.value } : null;
+  const bloomGain = new Float32Array(capacity).fill(1);
+  let litRead = false;
+  const readLit = () => {
+    litRead = true;
+    const lit = mesh.userData.grainLit as ArrayLike<number> | undefined;
+    if (!plain || !lit) return;
+    for (let i = 0; i < capacity; i += 1) {
+      if (lit[i]) continue;
+      bloomGain[i] = plain.bloom;
+      for (let k = 0; k < per; k += 1) alpha[i * per + k] *= plain.alpha;
+    }
+    alphaAttribute.needsUpdate = true;
+  };
   let matrixVersion = -1;
   const screen = mesh.instanceColor;
   const seen = new WeakMap<THREE.BufferAttribute, number>();
   const copy = (from: THREE.BufferAttribute, to: THREE.BufferAttribute) => {
     if (seen.get(from) === from.version) return;
     seen.set(from, from.version);
-    for (let i = 0; i < capacity; i += 1) for (let k = 0; k < per; k += 1) to.array.set(from.array.subarray(i * 3, i * 3 + 3), (i * per + k) * 3);
+    const gain = to === bloom ? bloomGain : null;
+    for (let i = 0; i < capacity; i += 1) {
+      const g = gain ? gain[i]! : 1;
+      for (let k = 0; k < per; k += 1) for (let c = 0; c < 3; c += 1) to.array[(i * per + k) * 3 + c] = from.array[i * 3 + c]! * g;
+    }
     to.needsUpdate = true;
   };
   points.onBeforeRender = (renderer, _scene, camera) => {
     measure(material, renderer, camera);
+    if (!litRead) readLit();
     if (mesh.instanceMatrix.version !== matrixVersion) {
       matrixVersion = mesh.instanceMatrix.version;
       const e = mesh.instanceMatrix.array;
       for (let i = 0; i < capacity; i += 1) {
         const m = i * 16;
+        // the tile's width (its x column), for the volume's rise, which the tile's flat y scale must not squash
+        const width = Math.hypot(e[m]!, e[m + 1]!, e[m + 2]!);
         for (let k = 0; k < per; k += 1) {
-          // on the unit cube's top face, in the mesh's space
-          const g = i * per + k, x = local[g * 2]!, y = 0.5, z = local[g * 2 + 1]!;
+          // on the unit cube's top face, in the mesh's space; then out across the ring (the local z, the
+          // tile's radial axis, in tile widths) and up off the top (the ring's derby volume)
+          const g = i * per + k, x = local[g * 2]!, y = 0.5, z = local[g * 2 + 1]! + radial[g]!;
           position.setXYZ(g,
             e[m]! * x + e[m + 4]! * y + e[m + 8]! * z + e[m + 12]!,
-            e[m + 1]! * x + e[m + 5]! * y + e[m + 9]! * z + e[m + 13]!,
+            e[m + 1]! * x + e[m + 5]! * y + e[m + 9]! * z + e[m + 13]! + up[g]! * width,
             e[m + 2]! * x + e[m + 6]! * y + e[m + 10]! * z + e[m + 14]!);
         }
       }

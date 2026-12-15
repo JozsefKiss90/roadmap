@@ -7,11 +7,15 @@
  *     place in it) so every side has light, each displaced across the rim by a clamped ±2.5σ draw of σ
  *     `jitter`: the tile's edges are crowded light, no line;
  *   - a fainter fill, uniform over the tile's top.
+ * Given a `volume`, every grain also spreads across the ring and rises off the floor in the ring's derby
+ * dome (crystal-grains.ts `derby`, the outer halo's band lifted into 3D), so a ring of tiles becomes a
+ * loose, deep band of light, not a flat strip.
  * Positions are in the tile's own units (its top face is the square ±0.5), so the grains scale with the
  * tile. Each grain carries a size scale of .5 + u² and a seed in [0, 1), as the crystal's. Seeded: the same
  * seed gives the same grains. No WebGL: Node tests it.
  */
 import { rng } from '@proto/look/rng.ts';
+import { derby, type Volume } from './crystal-grains.ts';
 import authority from '@holo/overrides/look/assets/l3-authority-rings.ts';
 import spokes from '@holo/overrides/look/assets/l2-meander-border.ts';
 import dial from '@holo/overrides/look/assets/l2-sigil-ring.ts';
@@ -32,14 +36,18 @@ export interface TileGrains {
   local: Float32Array;
   /** 1 for the edge cohort (first), 0 for the fill. */
   edge: Float32Array;
+  /** Across the ring (the tile's local z, its radial axis) and up off its top, in tile widths: 0 without a volume. */
+  radial: Float32Array;
+  up: Float32Array;
   scale: Float32Array;
   seed: Float32Array;
 }
 
-/** One tile's grains: `counts.edge` round its rim, then `counts.fill` over its top. */
-export function tileGrains(seed: string, counts: { edge: number; fill: number }, jitter: number): TileGrains {
+/** One tile's grains: `counts.edge` round its rim, then `counts.fill` over its top; given a `volume`, in its derby dome. */
+export function tileGrains(seed: string, counts: { edge: number; fill: number }, jitter: number, volume?: Volume): TileGrains {
   const r = rng(seed), n = counts.edge + counts.fill;
   const local = new Float32Array(n * 2), edge = new Float32Array(n), scale = new Float32Array(n), seeds = new Float32Array(n);
+  const radial = new Float32Array(n), up = new Float32Array(n);
   // the rim as one loop of length 4 (sides +x… in turn); a random start, so no two tiles line up
   const start = r() * 4;
   for (let i = 0; i < n; i += 1) {
@@ -54,8 +62,9 @@ export function tileGrains(seed: string, counts: { edge: number; fill: number },
     }
     local.set([x, z], i * 2);
     [scale[i], seeds[i]] = sizeAndSeed(r);
+    if (volume && (volume.across > 0 || volume.up > 0)) [radial[i], up[i]] = derby(r, volume);
   }
-  return { local, edge, scale, seed: seeds };
+  return { local, edge, radial, up, scale, seed: seeds };
 }
 
 export interface SegmentGrains {

@@ -25,6 +25,7 @@ before(async () => {
     "export { revise, extend } from '@holo/revise.ts';",
     "export { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';",
     "export { tileGrains, segmentGrains, GRAIN_TILES } from '@holo/tile-grains.ts';",
+    "export { spokeTiles } from '@proto/assets/l2-meander-border/spokes.ts';",
     "export { crystalShape, crystalGeometry } from '@proto/assets/l4-cluster-cartouche/crystal.ts';",
     "export { p } from '@proto/look/param.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
@@ -200,6 +201,36 @@ test('a tile of grains: an edge cohort round its rim (within the jitter), a fill
   assert.notDeepEqual(m.tileGrains('tile:1', counts, jitter).local, g.local);
 });
 
+test('a tile of grains in a derby volume: spread across the ring and up off the floor in a dome, seeded', () => {
+  const counts = { edge: 2, fill: 2 }, volume = { across: 1.2, up: 1.5 };
+  const g = m.tileGrains('tile:0', counts, 0.05, volume);
+  const flat = m.tileGrains('tile:0', counts, 0.05);
+  assert.ok(flat.radial.every((v) => v === 0) && flat.up.every((v) => v === 0), 'no volume asked: flat, as before');
+  let spread = 0, high = 0;
+  for (let i = 0; i < 4; i += 1) {
+    const r = g.radial[i], u = g.up[i];
+    assert.ok(Math.abs(r) <= volume.across + 1e-6, `grain ${i} beyond the band`);
+    assert.ok(u >= 0 && u <= volume.up * (1 - (r / volume.across) ** 2) + 1e-6, `grain ${i} outside the dome`);
+    spread = Math.max(spread, Math.abs(r));
+    high = Math.max(high, u);
+  }
+  assert.ok(spread > 0 && high > 0, 'the grains leave the flat strip');
+  assert.deepEqual(m.tileGrains('tile:0', counts, 0.05, volume).up, g.up);
+});
+
+test('a floor ring in a derby volume: the same dome across the ring and up', () => {
+  const volume = { across: 0.01, up: 0.02 }, radius = 0.12;
+  const g = m.ringGrains('pad', radius, 300, 0, volume);
+  let high = 0;
+  for (let i = 0; i < 300; i += 1) {
+    const x = g.positions[3 * i], y = g.positions[3 * i + 1], z = g.positions[3 * i + 2], d = Math.hypot(x, z) - radius;
+    assert.ok(Math.abs(d) <= volume.across + 1e-6, `grain ${i} beyond the band`);
+    assert.ok(y >= 0 && y <= volume.up * (1 - (d / volume.across) ** 2) + 1e-6, `grain ${i} outside the dome`);
+    high = Math.max(high, y);
+  }
+  assert.ok(high > volume.up / 2, 'it rises off the floor');
+});
+
 test('grains along segments: the count asked for per segment, along all of it, near it, seeded', () => {
   const segments = [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2], per = 10, jitter = 0.01;
   const g = m.segmentGrains('outline', segments, per, jitter);
@@ -222,6 +253,21 @@ test('grains along segments: the count asked for per segment, along all of it, n
 test('the authority rings, the spokes and the dial are grain tiles, and lose their material move', () => {
   assert.deepEqual(Object.keys(m.GRAIN_TILES).sort(), ['authority-rings:tiles', 'meander-border:spoke-tiles', 'sigil-ring:dial-blocks']);
   assert.equal(m.MATERIAL_MOVES['authority-rings:tiles'], undefined, 'the band travels in the grains now');
+});
+
+test('the radials are dim and unlit between the ring crossings, which stay lit', () => {
+  const plain = m.GRAIN_TILES['meander-border:spoke-tiles'].grains.plain;
+  assert.ok(plain.alpha.value < 1, 'the plain tiles are dimmer');
+  assert.equal(plain.bloom.value, 0, 'the plain tiles do not glow');
+  const tiles = m.spokeTiles([0]);
+  assert.ok(tiles.some((t) => t.hot) && tiles.some((t) => !t.hot), 'a spoke has crossing tiles and plain ones');
+  for (const key of ['authority-rings:tiles', 'sigil-ring:dial-blocks']) assert.ok(!('plain' in m.GRAIN_TILES[key].grains), `${key}: every tile lit`);
+});
+
+test('the outer ring (the dial) flashes seldom: its own beat, far slower than the shared pulse', () => {
+  const dial = m.GRAIN_TILES['sigil-ring:dial-blocks'].grains;
+  assert.ok(dial.pulse.value > 0, 'it still beats');
+  assert.ok(dial.beatHz.value <= m.PULSE_HZ / 4, `${dial.beatHz.value} Hz against the shared ${m.PULSE_HZ} Hz`);
 });
 
 test('extend adds a new branch of params, and refuses one today\'s look already has', () => {

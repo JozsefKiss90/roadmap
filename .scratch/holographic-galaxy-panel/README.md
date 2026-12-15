@@ -29,7 +29,8 @@ the prototype modules at the same path, and puts that bundle in the page:
 - `src/overrides/assets/kit/voxel.ts`, `src/overrides/assets/l2-sigil-ring/outline.ts`, `src/tile-grains.ts`
   and `src/grain-mirror.ts`: today's voxel kit and dial outline, except that the L3.1 authority rings,
   the L2.2 spokes and the L2.3 dial (and its outline) are drawn as light grains. Each tile gets an edge
-  cohort round its rim and a faint fill. The grains follow the tile mesh's live colours and placements, so
+  cohort round its rim and a faint fill. The rings (not the spokes) spread across and rise off the floor in a derby volume, as the
+  outer halo's band does, the crystal's pads and focus ring too. The grains follow the tile mesh's live colours and placements, so
   the factories and their states are unchanged. Their numbers are new `grains` branches of those looks.
 - `src/overrides/meta/effects.ts` and `src/patch.ts`: before each render, these advance the shared pulse
   (`src/pulse.ts`, twice L3.5's `face.rate`) and apply the moves that are material settings.

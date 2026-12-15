@@ -62,11 +62,15 @@ const grown = extend(revised, 'grains', {
    * The floor: the projector pads and the focus ring as rings of light grains, not lines. Grains per ring
    * (the pads' inner and outer, the focus ring), their radial σ (world units, the pads' radii are today's
    * pad.inner and pad.outer, their alphas pad.innerAlpha, pad.outerAlpha and pulse.alpha), their light,
-   * shimmer and beat on the shared pulse, and the focus ring's hot step (seeds above it run pale).
+   * shimmer and beat on the shared pulse, and the focus ring's hot step (seeds above it run pale). Each ring
+   * is a derby volume, the outer halo's band lifted into 3D (crystal-grains.ts `derby`): its grains spread
+   * `volume.across` either side of it and rise up to `volume.up` off the floor at its middle (world units;
+   * the focus ring's grow with its radius, as its jitter does).
    */
   floor: {
-    count: { inner: p(150, 80, 260), outer: p(210, 110, 360), focus: p(320, 160, 480) },
+    count: { inner: p(70, 40, 260), outer: p(100, 50, 360), focus: p(160, 80, 480) },
     jitter: p(0.0012, 0.0006, 0.003),
+    volume: { across: p(0.012, 0, 0.02), up: p(0.02, 0, 0.04) },
     emission: p(1.1, 0.8, 1.6), shimmer: p(0.25, 0, 0.4), pulse: p(0.3, 0, 0.5),
     hotThreshold: p(0.5, 0.3, 0.9),
   },

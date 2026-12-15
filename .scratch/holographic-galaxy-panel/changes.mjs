@@ -117,7 +117,7 @@ const ROWS = {
   'L1.3': ['platform disc + guide rings', 'luminescence lower and tighter, the void stays black'],
   'L1.4': ['its slot composes the L3.5 tier pyramids, which replaced the rim stacks', 'unchanged: the pyramids are a reference, and no rim stack is drawn for a vibrating outline to act on'],
   'L2.1': ['pick plates, lit only on hover', 'transparency: a lower hover light (the plate draws nothing at rest)'],
-  'L2.2': ['glass voxel spoke tiles (line set in the brief); here light grains on the same tiles', 'the radials made of light grains, a REZ edge cohort round each tile (see below); no hot step, which read as white dots along the spokes'],
+  'L2.2': ['glass voxel spoke tiles (line set in the brief); here light grains on the same tiles', 'the radials made of light grains, a REZ edge cohort round each tile (see below), dim and unlit except at the ring crossings; no hot step, which read as white dots along the spokes'],
   'L2.3': ['voxel dial blocks + outline line; here light grains on the same blocks + outline grains', 'the tier arcs made of light grains, the outline too, no line; edges beat on the pulse (see below)'],
   'L2.4': ['DOM chip', 'transparency: glass, 1 px luminous rim; type unchanged'],
   'L2.5': ['DOM chip', 'unchanged: not in the brief (its glass and rim are grounded numbers)'],
@@ -269,8 +269,21 @@ size, colour and bloom. Its glass box is no longer drawn. In its place:
   source pass draws them in the colours the tiles fed it (\`bloomEmission\`, \`offBloomEmission\`).
 - **L3.1**: a band of light travels round each ring (\`grains.band\`, the move L3.1 had before, now in the grains).
 - **L2.3**: the last lit block's outline is grains along its edges (\`grainOutline\`), at the level the
-  line had. The edge cohort beats on the shared pulse (\`grains.pulse\`). The dial draws no line.
-- **L2.2**: no band and no beat. The spokes stay steady.
+  line had. The edge cohort beats with the shared pulse's shape (\`grains.pulse\`), but seldom: at its own
+  \`grains.beatHz\` (0.4 Hz, a flash every 2.5 s, the owner's request of 2026-12-15) in place of the shared
+  2.4 Hz. The dial draws no line.
+- **Every grain ring is a derby volume** (the owner's request, 2026-12-15: "All pixel rings should be
+  expanded into a Derby-like 3D shape from the current flat surface, while also decreasing the number of
+  pixels"): the outer halo's band (L3.2) lifted into 3D. Each grain spreads across its ring as the halo
+  spreads its specks (~normal, \`grains.volume.across\`) and rises off the floor under a dome, highest
+  at the band's middle (\`grains.volume.up\`). That covers the authority rings and the dial, and the
+  crystal's pads and focus ring (\`grains.floor.volume\`). Each tile now has 4 grains, not 11, and the
+  floor rings less than half their grains, so a close view no longer saturates into glow.
+- **L2.2**: no band, no beat and no volume. The spokes are radials, not rings, and stay flat and steady.
+  Only the tiles at the ring crossings (spoke.hot, one in each authority band row) stay lit and glowing.
+  The plain tiles between them are dim and unlit (the owner's request, 2026-12-15): \`grains.plain.alpha\`
+  of the lit alpha, with no glow (\`grains.plain.bloom\` 0). The spoke factory is today's, wrapped to mark
+  which tiles cross a ring (\`src/overrides/assets/l2-meander-border/factory.ts\`).
 - Under reduced motion, no shimmer, beat or band.
 `;
 

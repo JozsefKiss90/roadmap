@@ -128,18 +128,35 @@ export function crystalGrains(seed: string, hull: THREE.BufferGeometry, shape: C
 
 export interface RingGrains { positions: Float32Array; scale: Float32Array; seed: Float32Array }
 
+/** A ring's volume: how far its grains spread either side of it, and how high they rise off the floor at its middle. */
+export interface Volume { across: number; up: number }
+
+/**
+ * One draw in a ring's derby volume, the outer halo's band (L3.2) lifted off the floor: across the ring
+ * as the halo spreads its specks (a sum of three uniforms, ~normal, in ±1), times `across`; up off the
+ * floor under a dome, highest at the band's middle and down to the floor at its edges ((1 − g²) × u × `up`).
+ * Returns [across, up].
+ */
+export function derby(r: () => number, volume: Volume): [number, number] {
+  const g = (r() + r() + r() - 1.5) / 1.5;
+  return [g * volume.across, volume.up * (1 - g * g) * r()];
+}
+
 /**
  * A ring of light grains on the floor (y 0), centred on the origin: the projector pads and the focus ring,
  * made of light as the crystal is. Stratified round the ring (one grain per equal arc, at a random place
- * in it) so the ring has no gap, each displaced radially by a clamped ±2.5σ draw of σ `jitter`. The same
+ * in it) so the ring has no gap, each displaced radially by a clamped ±2.5σ draw of σ `jitter`, and, given a
+ * `volume`, spread across the ring and up off the floor in its derby dome (`derby`). The same
  * size scale and seeds as the crystal's grains; seeded.
  */
-export function ringGrains(seed: string, radius: number, count: number, jitter: number): RingGrains {
+export function ringGrains(seed: string, radius: number, count: number, jitter: number, volume?: Volume): RingGrains {
   const r = rng(seed);
   const positions = new Float32Array(count * 3), scale = new Float32Array(count), seeds = new Float32Array(count);
   for (let i = 0; i < count; i += 1) {
-    const a = ((i + r()) / count) * 2 * Math.PI, d = radius + clampedNormal(r) * jitter;
-    positions.set([Math.cos(a) * d, 0, Math.sin(a) * d], i * 3);
+    const a = ((i + r()) / count) * 2 * Math.PI;
+    let d = radius + clampedNormal(r) * jitter, y = 0;
+    if (volume) { const [across, up] = derby(r, volume); d += across; y = up; }
+    positions.set([Math.cos(a) * d, y, Math.sin(a) * d], i * 3);
     const u = r();
     scale[i] = 0.5 + u * u;
     seeds[i] = Math.min(r(), 0.99999994);

@@ -12,7 +12,7 @@
  *     pyramids' edges are theirs. The glint is light running through that cohort up one edge;
  *   - the projector pads and the focus ring are light grains too, one floor object (`crystals:floor`): rings
  *     of grains on the floor, in the crystal's ramp, shimmering and beating on the shared pulse, the focus
- *     ring's brightest seeds stepping hot. The asset draws no line at all;
+ *     ring's brightest seeds stepping hot, each ring a derby volume rising off the floor. The asset draws no line at all;
  *   - under reduced motion, no shimmer, beat or band: the grains hold their mean (and, as today, no focus ring).
  * The numbers are the revised look's (overrides/look/assets/l4-cluster-cartouche.ts, `grains`).
  *
@@ -183,7 +183,7 @@ const floorVertexShader = /* glsl */ `
     vHot = 0.0;
     if (aRing > 1.5) {
       if (uFocusRing.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-      p = vec3(uFocusRing.x + position.x * uFocusRing.z, uY, uFocusRing.y + position.z * uFocusRing.z);
+      p = vec3(uFocusRing.x + position.x * uFocusRing.z, uY + position.y * uFocusRing.z, uFocusRing.y + position.z * uFocusRing.z);
       vAlpha = uRingAlpha.z * uFocusRing.w;
       vHot = 1.0;
     } else {
@@ -318,13 +318,16 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     geo.setAttribute('aRing', new THREE.Float32BufferAttribute(new Float32Array(count).fill(ring), 1));
     return geo;
   };
+  // each ring a derby volume: spread across it and up off the floor (crystal-grains.ts derby)
+  const volume = { across: F.volume.across.value, up: F.volume.up.value };
   tiles.forEach((t, i) => {
     ([[PAD.inner.value, F.count.inner.value], [PAD.outer.value, F.count.outer.value]] as const).forEach(([radius, count], ring) => {
-      floorParts.push(ringGeometry(ringGrains(`${t.id}:pad${ring}`, radius, count, F.jitter.value), i, ring).translate(t.world[0], PAD.y.value, t.world[2]));
+      floorParts.push(ringGeometry(ringGrains(`${t.id}:pad${ring}`, radius, count, F.jitter.value, volume), i, ring).translate(t.world[0], PAD.y.value, t.world[2]));
     });
   });
-  // the focus ring: a unit ring, its jitter the pads' at the outer pad's radius
-  floorParts.push(ringGeometry(ringGrains('focus-ring', 1, F.count.focus.value, F.jitter.value / PAD.outer.value), 0, 2));
+  // the focus ring: a unit ring, its jitter and volume the pads' at the outer pad's radius (they grow with it)
+  floorParts.push(ringGeometry(ringGrains('focus-ring', 1, F.count.focus.value, F.jitter.value / PAD.outer.value,
+    { across: volume.across / PAD.outer.value, up: volume.up / PAD.outer.value }), 0, 2));
   const floorGeometry = mergeGeometries(floorParts);
   floorParts.forEach((g) => g.dispose());
   const floorMaterial = new THREE.ShaderMaterial({
