@@ -20,6 +20,7 @@ import { arcProps, cartoucheProps } from '../assets/l4-cluster-cartouche/compose
 import { livenessProps } from '../assets/l6-liveness/compose.ts';
 import { overlayProps } from '../assets/l8-hover-reticle/compose.ts';
 import { relatedOf } from '../assets/l7-focus-beams/hood.ts';
+import { haloScale, tierPyramids } from './tier-pyramids.ts';
 
 export type { MetaState } from './standins.ts';
 export type DrawMode = 'real' | 'stand-in' | 'dom' | 'effect';
@@ -59,7 +60,7 @@ export const COMPOSITION: readonly CompositionEntry[] = [
   // L1 galactic atmosphere
   // L1.2 galaxy-fog: removed (spec revision 3, D2; ticket 32)
   { code: 'L1.3', standIn: I.ambientGlow, props: (ctx) => ({ specimen: false, wedges: ctx.layout.wedges }) }, // the wedges: for the redesign's floor contours (spec D10)
-  { code: 'L1.4', standIn: I.rimGlow, props: (ctx) => ({ wedges: ctx.wedges, tools: ctx.data.tools, implemented: ctx.data.tools.filter((t) => ctx.status(t.id, 'mock') === 'implemented').map((t) => t.id) }) }, // the stacks count the data (ticket 34)
+  { code: 'L1.4', standIn: I.rimGlow }, // tier pyramids replace the rim stacks
   // L2 ground
   { code: 'L2.1', standIn: I.tierPlate, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
   { code: 'L2.2', standIn: I.meanderBorder, props: (ctx) => ({ wedges: ctx.layout.wedges }) },
@@ -122,13 +123,13 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
  */
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   const theme: Theme = look.sceneTheme;
-  const useRez = options.approve?.some((key) => key === 'L3.5' || key === 'l3-rez-bipyramid');
   return COMPOSITION.map((entry) => {
-    const record = resolveAsset(entry.code === 'L3.4' && useRez ? 'L3.5' : entry.code);
+    const record = resolveAsset(entry.code);
     const mode = entryMode({ code: record.code, carries: entry.carries }, options.approve);
-    const handle = mode === 'real'
-      ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
-      : entry.standIn(ctx, look, theme, record.code);
+    const handle = mode === 'stand-in' ? entry.standIn(ctx, look, theme, record.code)
+      : entry.code === 'L1.4' ? tierPyramids(ctx, look, theme)
+      : record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look);
+    if (entry.code === 'L3.2') handle.group.scale.set(haloScale, 1, haloScale);
     handle.group.userData.code = entry.code;
     return { entry, record, mode, background: !!entry.background, handle };
   });

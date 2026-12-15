@@ -11,6 +11,7 @@ import { checkHandle } from '../contract.ts';
 import mock from '../data/mock.json' with { type: 'json' };
 import { CENTRE_RADIUS, CENTRE_RADIUS_WORLD } from '../layout/index.ts';
 import { SPOKE_FROM } from '../assets/l2-meander-border/spokes.ts';
+import { crystalSize } from '../assets/l4-cluster-cartouche/crystal.ts';
 import { look } from '../look/index.ts';
 import { COMPOSITION, composeScene, entryMode, resolveMode } from './compose.ts';
 import { metaContext, MOUNT_NAME } from './context.ts';
@@ -122,6 +123,33 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   });
   return out;
 }
+
+test('one double-height pyramid per tier sits beyond its arc, inside the halo, with the sphere still mounted', () => {
+  const parts = composeScene(ctx, look, { theme: 'dark', approve: ['L3.5'] });
+  const group = (code: string) => parts.find(p => p.entry.code === code)!.handle.group;
+  const radii = (code: string) => vertices(group(code)).map(v => Math.hypot(v.x, v.z));
+  // Measure the lit blocks, excluding the wider invisible pick quads.
+  const blocks = group('L2.3').getObjectByName('sigil-ring:dial-blocks')!;
+  const arc = Math.max(...vertices(blocks).map(v => Math.hypot(v.x, v.z)));
+  const halo = Math.min(...radii('L3.2'));
+  const markers = group('L1.4').children;
+  assert.equal(markers.length, ctx.data.tiers.length);
+  for (const tier of ctx.data.tiers) {
+    const marker = markers.find(m => m.userData.id === tier.id);
+    assert.ok(marker instanceof THREE.Points);
+    const mid = ctx.wedges.find(w => w.id === tier.id)!.mid;
+    const { x, z } = marker.position;
+    assert.ok(Math.cos(Math.atan2(x, -z) - mid) > 0.999999);
+    const points = vertices(marker);
+    const rr = points.map(v => Math.hypot(v.x, v.z));
+    assert.ok(Math.min(...rr) > arc && Math.max(...rr) < halo,
+      `${tier.id}: ${Math.min(...rr)}–${Math.max(...rr)} must fit between ${arc} and ${halo}`);
+    const ys = points.map(v => v.y);
+    assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 2 * crystalSize(true).h) < 0.01);
+  }
+  assert.equal(parts.find(p => p.entry.code === 'L3.4')!.record.id, 'l3-galaxy-centre');
+  parts.forEach(p => p.handle.dispose());
+});
 
 // L3.4 v3, the particle sphere, and L2.2 v5, whose spokes run in to just outside it (the owner's requests
 // of 2026-12-07), were approved with layout v3. Nothing else reaches inside the reserved centre, and the

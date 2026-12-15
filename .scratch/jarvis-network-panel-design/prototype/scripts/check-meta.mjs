@@ -306,6 +306,23 @@ try {
     await page.locator('.g-ctl [data-key="titles"]').click();
     await frame(page);
     titles = { on, off, back: { shown: await shown(), pressed: await pressed() } };
+    const markers = await page.evaluate(() => {
+      const h = window.metaPanel;
+      return h.elements('L1.4').map(({ id, at }) => {
+        const p = h.screenOf(at);
+        return { id, ...p, picked: h.pickAt(p.canvasX, p.canvasY) };
+      });
+    });
+    verdict(markers.length === off.shown - 1 && markers.every(m => m.picked === m.id),
+      `each tier pyramid picks its own tier (${markers.length} markers, no notes marker)`);
+    const marker = markers[0];
+    if (marker) {
+      await page.mouse.click(marker.x, marker.y);
+      await frame(page);
+      const selected = await page.locator('.g-label.on').getAttribute('data-wedge');
+      verdict(selected === marker.id && await shown() === 1 && await pressed() === 'false',
+        'clicking a pyramid reveals only its own title with Titles still off');
+    }
   }, { titles: 'default' });
   // the owner, 2026-12-07: titles off by default; pressing Titles shows them (titles=on in the fragment), pressing again hides them
   verdict(clean(titled) && titles.on.shown === 0 && titles.on.pressed === 'false', `Titles off by default: ${titles.on.shown} tier titles shown`);

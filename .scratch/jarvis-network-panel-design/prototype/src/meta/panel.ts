@@ -14,6 +14,7 @@ import type { SharedLook, Theme } from '../contract.ts';
 import { insideCentre, polar, RADII, type Vec3 } from '../layout/index.ts';
 import { look } from '../look/index.ts';
 import { composeScene, type ComposedPart, type MetaState } from './compose.ts';
+import { tierMarkers } from './tier-pyramids.ts';
 import type { MetaContext, Nodes } from './context.ts';
 import { createEffects, effectApproved, type Effects } from './effects.ts';
 import { REVEAL_MS } from '../effects/l9-reveal-sequence/timeline.ts';
@@ -125,6 +126,7 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
   for (const part of parts) (part.background ? scene : world).add(part.handle.group);
   const animated = parts.some((p) => p.mode === 'real' && p.record.animated);
   const pickables = parts.flatMap((p) => p.handle.pick ?? []);
+  const markers = tierMarkers(ctx);
 
   // ---------- HTML overlay: tier labels, focus label, hover card, stand-in tags ----------
   const tagLayer = document.createElement('div');
@@ -146,7 +148,10 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
     b.addEventListener('focus', () => setTierHover(w.notes ? null : w.id));
     b.addEventListener('blur', () => setTierHover(null));
     overlay.appendChild(b);
-    return { id: w.id, el: b as HTMLElement, p: polar(w.mid, w.notes ? RADII.notesLabel : RADII.tierLabel, 0), w: 0 };
+    const name = b.querySelector('.nm');
+    const full = ctx.data.tiers.find(t => t.id === w.id)?.label;
+    return { id: w.id, el: b as HTMLElement, name, full, short: name?.textContent,
+      p: polar(w.mid, w.notes ? RADII.notesLabel : RADII.tierLabel, 0), w: 0 };
   });
   const focusLabel = document.createElement('div');
   focusLabel.className = 'g-focus';
@@ -196,7 +201,14 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
 
   function update(next: { nodes: Nodes; focus: string }) {
     nodes = next.nodes;
-    labels.forEach((l) => l.el.classList.toggle('on', next.focus === l.id));
+    labels.forEach((l) => {
+      const selected = next.focus === l.id;
+      l.el.classList.toggle('on', selected);
+      if (l.name && l.full && l.short && next.focus !== focusId) {
+        l.name.textContent = selected ? l.full : l.short;
+        l.w = 0;
+      }
+    });
     if (next.focus !== focusId || first) {
       focusId = next.focus;
       flyTo(focusId, first);
@@ -367,6 +379,16 @@ export function createPanel(host: HTMLElement, ctx: MetaContext, cb: PanelCallba
       consider(e.id, e.world, e.kind === 'tool' && (n?.status ?? 0) === 0);
     }
     for (const c of ctx.cartouches) consider(c.id, c.world, false);
+    // Sample the projected spine so even a zoomed-in tip selects its tier.
+    for (const marker of markers) {
+      const [x, y, depth] = toScreen(marker.foot);
+      if (depth < -1 || depth > 1) continue;
+      const [tx, ty] = toScreen(marker.tip);
+      const dx = tx - x, dy = ty - y;
+      const t = Math.max(0, Math.min(1, ((cx - x) * dx + (cy - y) * dy) / (dx * dx + dy * dy || 1)));
+      const dd = (cx - x - t * dx) ** 2 + (cy - y - t * dy) ** 2;
+      if (dd < bd) { bd = dd; best = marker.id; }
+    }
     if (best) return best;
     const el = renderer.domElement;
     ray.setFromCamera(new THREE.Vector2((cx / el.clientWidth) * 2 - 1, -((cy / el.clientHeight) * 2 - 1)), camera);

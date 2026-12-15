@@ -218,7 +218,7 @@ h2, p { margin: 0; }
 .si-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .galaxy.no-tags .si-tags { display: none; }
 /* L8.5 v4: the Titles toggle hides the tier titles (L2.4, L2.5); the focus label stays */
-.galaxy.no-titles .g-label { visibility: hidden; opacity: 0; pointer-events: none; }
+.galaxy.no-titles .g-label:not(.on) { visibility: hidden; opacity: 0; pointer-events: none; }
 .si-tag { position: absolute; left: 0; top: 0; padding: 0 4px; border: 1px dashed var(--si-line); color: var(--si-tag); background: color-mix(in srgb, var(--panel) 70%, transparent);
   font: 500 9px/13px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; will-change: transform; }
 
