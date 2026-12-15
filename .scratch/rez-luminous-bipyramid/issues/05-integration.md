@@ -46,6 +46,14 @@ In the test-only meta build inspect ready/mount/code, noncentre fingerprints ver
 
 ## Comments
 
+### 2026-12-15 — owner revision 9a33522 and historical catalogue result
+
+The owner superseded the centre swap: the sphere stays mounted, including in all-assets test builds. Eight REZ markers now replace the green outer tier stacks, one per non-notes wedge, with twice the lit crystal height and a slightly widened halo gap. Focus reveals the full tier title with Titles off. `ring-final-tests`, `ring-final-types`, `ring-final-build`, `ring-after` and `ring-review` passed. The browser clicked all eight markers in dark/high and light/low and verified each full title. Preview: `.scratch/.logs/tier-pyramids.html`.
+
+The pinned `rez05-regression` comparison was for **6a52d50 → 05db0df**, before this revision. It exited 1: 1,615 → 1,629 rows, 33 → 32 failing. Four removed and 18 added rows comprise 14 passing standalone checks and four changed `check-meta-17` rows (two bloom failures became passes, one bloom diagnostic changed, one new low-tier failure). Approving every asset directory had selected REZ instead of L3.4, so L3.4 was missing from effects receipts. `ring-recheck17` repeated the all-assets low-tier case on 9a33522: all 29 received low, including L3.4.
+
+Both historical runs had the two pinned discovery failures and incomplete `check-meta-18` (click stability timeout) and `check-layout` (staging lacks Git metadata). Full catalogue not rerun on 9a33522. Historical results: `.scratch/.logs/rez05-05db0df/{base,candidate}.json`.
+
 ### 2026-12-15 — direct integration, base 6a52d50 → candidate 05db0df
 
 Owner approval received in chat for 7a3676d. `scripts/q` runs `rez05-evidence`, `rez05-seal`, `rez05-locked`, `rez05-before` and `rez05-after` verified the capture manifest, the approved sources, sphere and frozen original. No JLCP1 run metrics or gate verdicts in direct mode.
