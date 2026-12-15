@@ -1,0 +1,96 @@
+/**
+ * The mock-up's measured facts, no browser: node --test mockup.test.mjs
+ *
+ * The modules are bundled as the mock-up builds them (build.mjs bundleModule, overrides swapped in),
+ * so the tests see what index.html and crystal.html run.
+ */
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bundleModule, protoDir } from './build.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const lookIds = readdirSync(path.join(here, 'src', 'overrides', 'look', 'assets')).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3));
+let m, tmp;
+
+before(async () => {
+  tmp = mkdtempSync(path.join(os.tmpdir(), 'holo-test-'));
+  const entry = path.join(tmp, 'entry.ts');
+  writeFileSync(entry, [
+    "export { beatAt, PULSE_HZ, PULSE, tickPulse } from '@holo/pulse.ts';",
+    "export { lineMove, lineRow, LINE_MOVES, MATERIAL_MOVES, CRYSTAL_GLASS } from '@holo/moves.ts';",
+    "export { revise } from '@holo/revise.ts';",
+    "export { p } from '@proto/look/param.ts';",
+    ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
+  ].join('\n'));
+  const code = await bundleModule(entry);
+  m = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+});
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+test('the pulse beats at twice L3.5\'s shimmer rate', async () => {
+  const rez = (await import(pathToFileURL(path.join(protoDir, 'src', 'look', 'assets', 'l3-rez-bipyramid.ts')).href)).default;
+  assert.equal(m.PULSE_HZ, 2 * rez.params.face.rate.value);
+});
+
+test('the beat has a mean of zero over a beat, so a vibrating edge keeps its mean brightness', () => {
+  const n = 20000, period = 1 / m.PULSE_HZ;
+  let sum = 0, top = -Infinity, low = Infinity;
+  for (let i = 0; i < n; i += 1) { const b = m.beatAt((i / n) * period); sum += b; top = Math.max(top, b); low = Math.min(low, b); }
+  assert.ok(Math.abs(sum / n) < 1e-3, `mean ${sum / n}`);
+  assert.ok(top <= 1 && low >= -1, `range ${low} to ${top}`);
+});
+
+test('with motion allowed (no matchMedia here), tickPulse runs the clock', () => {
+  m.tickPulse(1234);
+  assert.equal(m.PULSE.uMotion.value, 1);
+  assert.equal(m.PULSE.uTime.value, 1.234);
+});
+
+test('a line takes its own row: exact names first, then a prefix row ending in a colon', () => {
+  assert.ok(m.lineRow('crystals:edges').move.hot > 0);
+  assert.equal(m.lineMove('crystals:edges-unlit').hot, 0, 'the unlit edge takes no hot core');
+  assert.equal(m.lineRow('focus-halo:0').code, 'L8.2');
+  assert.equal(m.lineRow('crystals'), null);
+});
+
+test('a line with no row draws as today: every move off', () => {
+  assert.deepEqual(m.lineMove('ambient-glow:guide:0'), { shimmer: 0, shimmerPx: 0, hot: 0, band: { emission: 0, speed: 0, period: 1, width: 0.25 } });
+});
+
+test('vibration stays small: a few px at most, and every depth a share', () => {
+  for (const [name, row] of Object.entries(m.LINE_MOVES)) {
+    const move = m.lineMove(name);
+    assert.ok(move.shimmerPx <= 3, `${name} widens ${move.shimmerPx} px`);
+    for (const k of ['shimmer', 'hot']) assert.ok(move[k] >= 0 && move[k] <= 1, `${name} ${k} ${move[k]}`);
+    assert.match(row.code, /^L\d\.\d$/);
+  }
+});
+
+test('revise changes only params today\'s look has, and refuses any other', () => {
+  const today = Object.freeze({ id: 'x', params: Object.freeze({ a: m.p(1, 0, 2), b: Object.freeze({ c: m.p(3) }) }) });
+  const next = m.revise(today, { b: { c: m.p(4, 3, 5) } });
+  assert.equal(next.params.b.c.value, 4);
+  assert.equal(next.params.a, today.params.a);
+  assert.ok(Object.isFrozen(next.params.b));
+  assert.throws(() => m.revise(today, { d: m.p(1) }), /not in today's look/);
+  assert.throws(() => m.revise(today, { b: m.p(1) }), /not a param/);
+});
+
+test('every revised look keeps today\'s id and every value inside its own range', () => {
+  for (const [i, id] of lookIds.entries()) {
+    const look = m[`look${i}`];
+    assert.equal(look.id, id);
+    const walk = (tree, at) => {
+      if (tree && typeof tree === 'object' && 'value' in tree && 'min' in tree) {
+        assert.ok(tree.value >= tree.min && tree.value <= tree.max, `${id} ${at}: ${tree.value} outside ${tree.min} to ${tree.max}`);
+        return;
+      }
+      for (const [k, v] of Object.entries(tree ?? {})) walk(v, `${at}.${k}`);
+    };
+    walk(look.params, 'params');
+  }
+});

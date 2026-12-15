@@ -1,0 +1,42 @@
+# Holographic galaxy panel: mock-up
+
+The Jarvis Network Panel in the language of Rez Infinite: one REZ move per asset type, dark theme only.
+The brief is `PROMPT.md`.
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole Jarvis page at 1440 × 900 with the mock-up panel, at rest, cluster 3B focused. Opens offline. Any fragment replaces the default focus (for example `#theme=dark` gives the unfocused rest). |
+| `crystal.html` | The hero crystal (L4.1, L5.3), lit and unlit, at 1×, 2× and 4×. |
+| `compare.png` | Three panels at the same framing: the design loop's pass 4, today's sources (the mock-up's starting point) and the mock-up. Pass 4 predates the sphere, the pyramids and the 864-tool data, so the middle panel shows what the mock-up itself changes. |
+| `changes.md` | One line per asset: the attribute, the old and new values and the look param each maps to. Generated from the code. |
+| `captures/` | The PNGs `capture.mjs` takes (`today.html` is built, not kept). |
+
+## How it is made
+
+Nothing under `.scratch/jarvis-network-panel-design/` is written. `build.mjs` runs the prototype's own
+layout build in memory, bundles the galaxy module again with the files in `src/overrides/` swapped in for
+the prototype modules at the same path, and puts that bundle in the page:
+
+- `src/overrides/look/assets/*.ts`: today's look files with some params changed (`src/revise.ts`
+  refuses a param today's look lacks).
+- `src/overrides/look/lines.ts`: today's vector line plus three moves, off unless a line has a row in
+  `src/moves.ts`: the beat (`face.shimmer`), the white-hot core (`hotThreshold`) and a travelling `band`.
+- `src/overrides/assets/l4-cluster-cartouche/factory.ts`: today's crystal factory with glass made of
+  light: an additive front pass, the chromatic shift and the scanline.
+- `src/overrides/meta/effects.ts` and `src/patch.ts`: before each render, these advance the shared pulse
+  (`src/pulse.ts`, twice L3.5's `face.rate`) and apply the moves that are material settings.
+- The HUD's CSS numbers come from the revised L2.4 and L8.3 to L8.6 look files. `src/hud.css` holds
+  L8.8's.
+
+Under `prefers-reduced-motion` the beat is 0 and the clock stops. The edges hold at their mean brightness
+and nothing vibrates.
+
+## Commands
+
+Run these from this folder. They use the prototype's `node_modules`, read-only.
+
+- `node build.mjs`: builds `index.html`, `crystal.html` and `captures/today.html`.
+- `node capture.mjs`: takes the captures and `compare.png`, and prints the measured checks.
+- `node changes.mjs`: writes `changes.md`.
+- `node --test mockup.test.mjs`: runs the tests for the pulse, the moves and `revise`.
+- `node ../jarvis-network-panel-design/prototype/node_modules/typescript/bin/tsc -p .`: typechecks the sources.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  Holographic galaxy panel mock-up: the hero crystal (L4.1 cluster-cartouche, L5.3 cluster-icon) in
+  close-up. Built by build.mjs from src/crystal-page.ts; dark theme only. Lit above, unlit below; 1x is
+  the crystal's size in the panel at 1440 px. Reduced motion: the camera holds and the edges hold at
+  their mean brightness.
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holographic galaxy panel · the obsidian crystal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05040c; color: #c9c3e6; font: 500 12px/1.4 ui-monospace, "JetBrains Mono", monospace; }
+  body { display: grid; grid-template-rows: auto 1fr auto; padding: 20px 24px; box-sizing: border-box; gap: 14px; }
+  h1 { margin: 0; font: 600 13px/1 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #e9e2ff; }
+  h1 span { color: #8b83b3; font-weight: 500; letter-spacing: .08em; text-transform: none; margin-left: 12px; }
+  .grid { display: grid; grid-template-columns: 64px repeat(3, 1fr); grid-template-rows: auto 1fr 1fr; gap: 10px; min-height: 0; }
+  .head { color: #8b83b3; letter-spacing: .12em; text-transform: uppercase; align-self: end; }
+  .row { writing-mode: vertical-rl; rotate: 180deg; justify-self: center; align-self: center; color: #8b83b3; letter-spacing: .14em; text-transform: uppercase; }
+  [data-cell] { position: relative; min-height: 0; border: 1px solid rgba(201, 182, 255, .22); background: #05040c; overflow: hidden; }
+  [data-cell] canvas { display: block; width: 100%; height: 100%; }
+  footer { color: #8b83b3; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>The obsidian crystal <span>L4.1 cluster-cartouche · L5.3 cluster-icon · glass, laser edges, holographic shift · dark</span></h1>
+<div class="grid">
+  <span></span><span class="head">1× · as in the panel</span><span class="head">2×</span><span class="head">4×</span>
+  <span class="row">Lit</span><div data-cell="lit:1"></div><div data-cell="lit:2"></div><div data-cell="lit:4"></div>
+  <span class="row">Unlit</span><div data-cell="unlit:1"></div><div data-cell="unlit:2"></div><div data-cell="unlit:4"></div>
+</div>
+<footer>Shape, sizes, far-side edge fade and the v7 unlit rest are today's. The glass: near clear at the facet centres, the Fresnel rim carrying the colour, a low violet–cyan–magenta shift with the view angle and one slow scanline. The edges: laser lines with a white-hot core and a narrow coloured bloom, beating on the shared pulse; the glint is a laser pulse running up one edge. No white dots.</footer>
+<script>/*__CRYSTAL__*/</script>
+</body>
+</html>

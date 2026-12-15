@@ -1,0 +1,219 @@
+/**
+ * Writes changes.md: one line per asset of the registry (src/registry.ts REGISTRY and REMOVED, and the
+ * L3.5 tier pyramids that L1.4 composes), with the attribute changed and every old and new value read
+ * from the code, never typed: today's look files (imported from the prototype) against the revised ones
+ * (bundled with the overrides, build.mjs bundleModule), and the shader moves in src/moves.ts.
+ *
+ *   node changes.mjs
+ */
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bundleModule, protoDir } from './build.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const lookDir = path.join(here, 'src', 'overrides', 'look', 'assets');
+const ids = readdirSync(lookDir).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3)).sort();
+const load = (rel) => import(pathToFileURL(path.join(protoDir, 'src', rel)).href);
+const { REGISTRY, REMOVED } = await load('registry.ts');
+const { paramsOf, isTuned, isParam } = await load('look/param.ts');
+const { PALETTE } = await load('look/index.ts');
+
+// ---------- the revised looks and the moves, as the mock-up builds them ----------
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'holo-changes-'));
+const entry = path.join(tmp, 'entry.ts');
+writeFileSync(entry, [
+  ...ids.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
+  "export { LINE_MOVES, MATERIAL_MOVES, CRYSTAL_GLASS } from '@holo/moves.ts';",
+  "export { PULSE_HZ } from '@holo/pulse.ts';",
+].join('\n'));
+let revised;
+try {
+  const code = await bundleModule(entry);
+  revised = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}
+
+const fmt = (n) => String(+n.toFixed(4));
+
+/** Every param the revised look changes: path, today's drawn value, the new one, and both ranges. */
+async function paramChanges(id, i) {
+  const today = new Map(paramsOf((await load(`look/assets/${id}.ts`)).default.params));
+  const out = [];
+  const walk = (tree, at) => {
+    if (isTuned(tree)) { note(`${at}.proposed`, tree.proposed, at); return; }
+    if (isParam(tree)) { note(at, tree, at); return; }
+    for (const [k, v] of Object.entries(tree ?? {})) walk(v, at ? `${at}.${k}` : k);
+  };
+  const note = (key, next, shown) => {
+    const was = today.get(key);
+    if (was && was.value !== next.value) out.push({ path: shown, from: was.value, to: next.value, range: [next.min, next.max], wasRange: [was.min, was.max] });
+  };
+  walk(revised[`look${i}`].params, '');
+  return out;
+}
+const looks = new Map();
+for (const [i, id] of ids.entries()) looks.set(id, await paramChanges(id, i));
+const revisedLook = (id) => revised[`look${ids.indexOf(id)}`];
+
+const widened = (c) => c.range[0] < c.wasRange[0] || c.range[1] > c.wasRange[1];
+const paramCell = (id) => (looks.get(id) ?? []).map((c) => `\`${c.path}\` ${fmt(c.from)} → **${fmt(c.to)}**${widened(c) ? ` (range ${fmt(c.wasRange[0])}–${fmt(c.wasRange[1])} → ${fmt(c.range[0])}–${fmt(c.range[1])})` : ''}`);
+
+// ---------- the shader moves, by asset code, in L3.5's terms ----------
+const TERMS = { shimmer: 'face.shimmer', shimmerPx: 'face.shimmer (px)', hot: 'hotThreshold share' };
+const bandText = (b, unit = '') => `band {emission ${b.emission}, speed ${b.speed}/s, period ${fmt(b.period)}${unit}, width ${b.width}}`;
+const moveCell = (code) => {
+  const cells = [];
+  for (const [name, row] of Object.entries(revised.LINE_MOVES)) {
+    if (row.code !== code) continue;
+    const parts = Object.entries(row.move).map(([k, v]) => (k === 'band' ? bandText(v) : `${TERMS[k]} 0 → **${v}**`));
+    cells.push(`line \`${name}\`: ${parts.join(', ')}`);
+  }
+  for (const [name, m] of Object.entries(revised.MATERIAL_MOVES)) {
+    if (m.code !== code) continue;
+    const parts = [];
+    if (m.additive) parts.push('blending normal → **additive**, no depth write');
+    if (m.shimmer) parts.push(`face.shimmer 0 → **${m.shimmer}**`);
+    if (m.hot) parts.push(`hotThreshold share 0 → **${m.hot}**`);
+    if (m.band) parts.push(bandText(m.band, ' rad'));
+    cells.push(`\`${name}\`: ${parts.join(', ')}`);
+  }
+  if (code === 'L4.1') {
+    const g = revised.CRYSTAL_GLASS;
+    cells.push(`glass: front pass blending normal → **additive**; chromatic shift (face.fresnel's role) 0 → **${g.chroma}** in ${g.colours.cyan} and ${g.colours.magenta}; scanline ${bandText(g.scan)}`);
+  }
+  return cells;
+};
+
+/** The unlit crystal edge's luminance over the lit one's, from the revised look (colour × emission × alpha). */
+function edgeRatio() {
+  const own = revisedLook('l4-cluster-cartouche'), P = own.params, E = P.edge;
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lum = (hex) => [0.2126, 0.7152, 0.0722].reduce((s, w, k) => s + w * lin(parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16) / 255), 0);
+  const lit = lum(PALETTE.dark[own.colours.edge]) * E.lit.emission.value * E.lit.alpha.value;
+  const unlit = lum(PALETTE.dark[own.colours.edgeUnlit]) * E.unlit.emission.value * Math.min(1, E.unlit.alpha.value * P.states.unlitRest.alpha.value);
+  return unlit / lit;
+}
+
+/** Per code: the primitive as drawn today, and the move. Where the brief's primitive differs from the code, the code's is given. */
+const ROWS = {
+  'L0.1': ['void sphere + ground grid (plane in the brief)', 'deeper black; the faint vignette is L9.2\'s'],
+  'L0.4': ['voxel packet (line + head in the brief)', 'luminescence: white-hot head, longer additive tail'],
+  'L1.3': ['platform disc + guide rings', 'luminescence lower and tighter, the void stays black'],
+  'L1.4': ['its slot composes the L3.5 tier pyramids, which replaced the rim stacks', 'unchanged: the pyramids are a reference, and no rim stack is drawn for a vibrating outline to act on'],
+  'L2.1': ['pick plates, lit only on hover', 'transparency: a lower hover light (the plate draws nothing at rest)'],
+  'L2.2': ['glass voxel spoke tiles (line set in the brief)', 'luminescence: a laser line with a hot core'],
+  'L2.3': ['voxel dial blocks + outline line', 'vibrating edges on the pulse'],
+  'L2.4': ['DOM chip', 'transparency: glass, 1 px luminous rim; type unchanged'],
+  'L2.5': ['DOM chip', 'unchanged: not in the brief (its glass and rim are grounded numbers)'],
+  'L3.1': ['glass voxel ring tiles', 'luminescence along a travelling band, like the pyramid band'],
+  'L3.2': ['points', 'transparency: thinner, fainter, additive'],
+  'L3.4': ['points', 'unchanged (reference)'],
+  'L3.5': ['points (the tier pyramids, composed in L1.4\'s slot; no registry row)', 'unchanged (reference); its face.rate sets the shared pulse'],
+  'L4.1': ['hull (back and front glass passes) + edge lines + glint', 'the hero: glass, laser edges, holographic shift (see below)'],
+  'L4.2': ['bracket arc lines', 'vibrating edge'],
+  'L5.1': ['voxel star + outline line', 'luminescence: a hotter fill and outline core; the cross flare needs new geometry and is left out'],
+  'L5.2': ['line glyph', 'luminescence: laser stroke'],
+  'L5.3': ['the L4.1 factory given one tile (legend icon)', 'inherits L4.1\'s glass and edges; no number of its own changes'],
+  'L5.4': ['legend icon: blocks + outlines', 'luminescence: laser stroke'],
+  'L5.5': ['line glyph', 'luminescence: laser stroke'],
+  'L6.1': ['star modifier: outline', 'emission by weight (heaviest star state: up)'],
+  'L6.2': ['stem line', 'emission by weight (a step up)'],
+  'L6.3': ['star modifier: fill', 'unchanged: the base weight the others are set against'],
+  'L6.4': ['star modifier: fill', 'emission by weight (light: down)'],
+  'L6.5': ['outline line', 'emission by weight (lightest: down)'],
+  'L6.6': ['liveness ring', 'emission by weight (heaviest liveness: a deeper pulse)'],
+  'L6.7': ['liveness ring', 'emission by weight (a step up)'],
+  'L6.8': ['liveness ring', 'emission by weight (a step down)'],
+  'L7.1': ['arc lines', 'luminescence plus a pulse travelling along the line'],
+  'L7.2': ['beam lines', 'luminescence plus a stronger travelling pulse (its own)'],
+  'L8.1': ['voxel bracket mesh (rings in the brief)', 'vibrating edges'],
+  'L8.2': ['ring lines', 'vibrating edges'],
+  'L8.3': ['DOM card', 'transparency: glass, 1 px luminous border; type unchanged'],
+  'L8.4': ['DOM legend', 'transparency: glass, 1 px luminous border; type unchanged'],
+  'L8.5': ['DOM keys', 'transparency: glass, 1 px luminous border; type unchanged'],
+  'L8.6': ['DOM word + caption', 'transparency: the caption\'s glass, 1 px luminous border; type unchanged'],
+  'L8.7': ['DOM hint (plain text)', 'unchanged: no panel to glaze'],
+  'L8.8': ['DOM header', 'transparency: its 1 px line luminous'],
+  'L9.1': ['pass', 'strength raised, threshold kept'],
+  'L9.2': ['pass', 'a faint screen scanline and the vignette; the shared pulse (src/pulse.ts) beats with L3.5'],
+  'L9.3': ['pass', 'unchanged'], 'L9.4': ['pass', 'unchanged'], 'L9.5': ['pass', 'unchanged'], 'L9.6': ['pass', 'unchanged'],
+  'L9.7': ['pass', 'unchanged (dark only, so it never shows)'],
+};
+
+const order = [
+  ...REGISTRY.map((r) => ({ code: r.code, id: r.id, removed: null })),
+  ...REMOVED.map((r) => ({ code: r.code, id: r.id, removed: r.when })),
+  { code: 'L3.5', id: 'l3-rez-bipyramid', removed: null },
+];
+const key = (code) => code.slice(1).split('.').map(Number);
+order.sort((a, b) => key(a.code)[0] - key(b.code)[0] || key(a.code)[1] - key(b.code)[1]);
+
+const missing = order.filter((r) => !r.removed && !ROWS[r.code]).map((r) => r.code);
+if (missing.length) throw new Error(`no ROWS entry for ${missing.join(', ')}`);
+
+const lines = order.map((r) => {
+  if (r.removed) return `| ${r.code} | ${r.id} | removed (${r.removed}) | stays removed | n/a | n/a |`;
+  const [primitive, move] = ROWS[r.code];
+  const params = paramCell(r.id), moves = moveCell(r.code);
+  const header = r.code === 'L8.8' ? ['`HEADER_NUMBERS.dark.rimAlpha` 0.45 → **0.9** (src/hud.css)'] : [];
+  const all = [...params, ...moves, ...header];
+  const where = r.code === 'L8.8' ? '`src/meta/theme.ts` (L8.8 has no look file)'
+    : params.length ? `\`src/look/assets/${r.id}.ts\``
+    : moves.length ? `\`src/look/assets/${r.id}.ts\` (L3.5's params, new to it)` : 'n/a';
+  return `| ${r.code} | ${r.id} | ${primitive} | ${move} | ${all.join('<br>') || 'no change'} | ${where} |`;
+});
+
+const md = `# Holographic galaxy panel: what changes, per asset
+
+Generated by \`node changes.mjs\` from the code. Every old value is today's look file in
+\`.scratch/jarvis-network-panel-design/prototype/src/look/assets/\`. Every new value is either the
+mock-up's revised look (\`src/overrides/look/assets/\`, made with \`revise()\`, which refuses a param that
+today's look does not have) or a shader move (\`src/moves.ts\`). Dark theme only.
+
+How to read a value:
+
+- **A look param** (\`path\` old → **new**) is a change to an existing param of that asset's look file,
+  ready to move into \`src/look/assets/<id>.ts\`. Where the new value lies outside the param's range
+  today, the range it needs is given.
+- **A shader move** is named in L3.5's vocabulary (\`src/look/assets/l3-rez-bipyramid.ts\`), as the brief
+  asks. \`face.shimmer\` is the depth of the brightness beat on the shared pulse, and its px form is the
+  extra core width at the top of the beat. \`hotThreshold share\` is the share of a line's core pushed to
+  white-hot. \`band\` is a brighter stretch travelling along the line. Additive blending is L3.5's own
+  \`fixed.blending\`. To move one into the prototype, give the asset's look file that L3.5 param with
+  the value here, and give its factory the few shader lines in \`src/overrides/look/lines.ts\` (vector
+  lines) or \`src/patch.ts\` (built-in materials).
+- **The shared pulse** runs at ${fmt(revised.PULSE_HZ)} Hz, twice L3.5's \`face.rate\`: a sharp beat with a mean of
+  zero, so every vibrating edge keeps its mean brightness. Under \`prefers-reduced-motion\` the beat is 0
+  and the clock stops, so edges hold at their mean, nothing vibrates and no band travels.
+
+Layout, positions, sizes, counts, orbit radii, labels, interaction and the asset inventory are unchanged.
+The registry's removed assets stay removed.
+
+| Code | Asset | Primitive (as drawn today) | Move | Attribute: old → new | Look param lives in |
+|---|---|---|---|---|---|
+${lines.join('\n')}
+
+## The hero crystal (L4.1, L5.3) in one place
+
+- **Glass**: \`back.alpha\` and \`front.alpha\` down, so the facet centres are near clear;
+  \`front.fresnelAlpha\` up, so the rim carries the colour; the front pass is additive. The facets stay
+  flat-shaded and sharp (today's \`lookCrystalShine\`, unchanged), and the far-side edges show through.
+- **Laser edges**: the lit edge's \`alpha\` and \`emission\` up and its \`haloAlpha\` (the narrow coloured
+  bloom) up, a white-hot core (\`hotThreshold share\`), and every edge beats on the pulse
+  (\`face.shimmer\`). The glint is shorter and white-hot: a laser pulse running up its edge.
+- **Holographic vibrancy**: a low chromatic shift with the view angle, violet (the tint) to cyan to
+  magenta, in the palette's existing \`rimGlowCyan\` and \`rimGlowMagenta\`, and one slow scanline
+  drifting up through the glass.
+- **Lit and unlit**: the lit crystal joins the bloom (\`bloomShare\` up). The unlit crystal keeps its own
+  colours and v7 rest; its edges beat but take no hot core. The unlit edge's luminance is
+  ${edgeRatio().toFixed(3)} of the lit edge's (colour × emission × alpha; the rule allows a third at most), before the
+  lit core's white-hot share, which only raises the lit side.
+- Unchanged: the shape (MASTER_CRYSTAL), the lit and unlit sizes, \`edge.back\` (the far-side fade) and
+  the v7 unlit rest. No white dots.
+`;
+
+writeFileSync(path.join(here, 'changes.md'), md);
+console.log(`wrote changes.md: ${lines.length} assets, ${[...looks.values()].reduce((n, l) => n + l.length, 0)} look params changed`);
