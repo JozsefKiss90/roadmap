@@ -26,6 +26,11 @@ the prototype modules at the same path, and puts that bundle in the page:
   (L3.5's construction), and the pad and focus-ring lines by rings of floor grains: the edges are the edge cohort's light, so the crystal is one REZ symbol class
   with the sphere and the pyramids. Its grains' numbers are a new
   `grains` branch of the L4.1 look, added with `src/revise.ts` `extend`.
+- `src/overrides/assets/kit/voxel.ts`, `src/overrides/assets/l2-sigil-ring/outline.ts`, `src/tile-grains.ts`
+  and `src/grain-mirror.ts`: today's voxel kit and dial outline, except that the L3.1 authority rings,
+  the L2.2 spokes and the L2.3 dial (and its outline) are drawn as light grains. Each tile gets an edge
+  cohort round its rim and a faint fill. The grains follow the tile mesh's live colours and placements, so
+  the factories and their states are unchanged. Their numbers are new `grains` branches of those looks.
 - `src/overrides/meta/effects.ts` and `src/patch.ts`: before each render, these advance the shared pulse
   (`src/pulse.ts`, twice L3.5's `face.rate`) and apply the moves that are material settings.
 - The HUD's CSS numbers come from the revised L2.4 and L8.3 to L8.6 look files. `src/hud.css` holds

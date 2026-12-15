@@ -24,6 +24,7 @@ before(async () => {
     "export { lineMove, lineRow, LINE_MOVES, MATERIAL_MOVES } from '@holo/moves.ts';",
     "export { revise, extend } from '@holo/revise.ts';",
     "export { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';",
+    "export { tileGrains, segmentGrains, GRAIN_TILES } from '@holo/tile-grains.ts';",
     "export { crystalShape, crystalGeometry } from '@proto/assets/l4-cluster-cartouche/crystal.ts';",
     "export { p } from '@proto/look/param.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
@@ -56,7 +57,8 @@ test('a line takes its own row: exact names first, then a prefix row ending in a
   for (const name of ['crystals:edges', 'crystals:glint', 'crystals:pads', 'crystals:pulse']) {
     assert.equal(m.lineRow(name), null, `the crystal draws no line (${name}): its edges, glint, pads and focus ring are grains`);
   }
-  assert.equal(m.lineRow('sigil-ring:outline').code, 'L2.3');
+  assert.equal(m.lineRow('sigil-ring:outline'), null, 'the dial draws no line: its outline is grains');
+  assert.equal(m.lineRow('constellation-arcs').code, 'L4.2');
   assert.equal(m.lineRow('focus-halo:0').code, 'L8.2');
   assert.equal(m.lineRow('crystals'), null);
 });
@@ -173,6 +175,53 @@ test('a floor ring of grains: the count asked for, on its radius within the jitt
   }
   assert.equal(sectors.size, 16, 'no gap in the ring');
   assert.deepEqual(m.ringGrains('pad', radius, count, jitter).positions, g.positions);
+});
+
+test('a tile of grains: an edge cohort round its rim (within the jitter), a fill inside, every side, seeded', () => {
+  const counts = { edge: 8, fill: 3 }, jitter = 0.05;
+  const g = m.tileGrains('tile:0', counts, jitter);
+  assert.equal(g.seed.length, 11);
+  assert.equal(g.local.length, 22);
+  const sides = new Set();
+  for (let i = 0; i < 11; i += 1) {
+    const x = g.local[2 * i], z = g.local[2 * i + 1];
+    if (g.edge[i] === 1) {
+      assert.ok(Math.abs(Math.max(Math.abs(x), Math.abs(z)) - 0.5) <= 2.5 * jitter + 1e-6, `edge grain ${i} off the rim`);
+      sides.add(Math.abs(x) > Math.abs(z) ? (x > 0 ? '+x' : '-x') : (z > 0 ? '+z' : '-z'));
+    } else {
+      assert.equal(g.edge[i], 0);
+      assert.ok(Math.abs(x) <= 0.5 && Math.abs(z) <= 0.5, `fill grain ${i} outside the tile`);
+    }
+    assert.ok(g.seed[i] >= 0 && g.seed[i] < 1 && g.scale[i] >= 0.5 && g.scale[i] <= 1.5);
+  }
+  assert.equal([...g.edge].filter((e) => e === 1).length, 8, 'the edge cohort first, then the fill');
+  assert.equal(sides.size, 4, 'the cohort runs round every side');
+  assert.deepEqual(m.tileGrains('tile:0', counts, jitter).local, g.local);
+  assert.notDeepEqual(m.tileGrains('tile:1', counts, jitter).local, g.local);
+});
+
+test('grains along segments: the count asked for per segment, along all of it, near it, seeded', () => {
+  const segments = [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2], per = 10, jitter = 0.01;
+  const g = m.segmentGrains('outline', segments, per, jitter);
+  assert.equal(g.seed.length, 20);
+  for (let s = 0; s < 2; s += 1) {
+    const ts = [];
+    for (let i = s * per; i < (s + 1) * per; i += 1) {
+      assert.equal(g.segment[i], s);
+      const [x, y, z] = [g.positions[3 * i], g.positions[3 * i + 1], g.positions[3 * i + 2]];
+      const t = s === 0 ? x : z / 2;
+      const off = s === 0 ? Math.hypot(y, z) : Math.hypot(x, y);
+      assert.ok(off <= 2.5 * jitter * Math.SQRT2 + 1e-6, `grain ${i} off its segment`);
+      ts.push(t);
+    }
+    assert.ok(Math.min(...ts) < 1 / per + 0.03 && Math.max(...ts) > 1 - 1 / per - 0.03, 'from end to end');
+  }
+  assert.deepEqual(m.segmentGrains('outline', segments, per, jitter).positions, g.positions);
+});
+
+test('the authority rings, the spokes and the dial are grain tiles, and lose their material move', () => {
+  assert.deepEqual(Object.keys(m.GRAIN_TILES).sort(), ['authority-rings:tiles', 'meander-border:spoke-tiles', 'sigil-ring:dial-blocks']);
+  assert.equal(m.MATERIAL_MOVES['authority-rings:tiles'], undefined, 'the band travels in the grains now');
 });
 
 test('extend adds a new branch of params, and refuses one today\'s look already has', () => {

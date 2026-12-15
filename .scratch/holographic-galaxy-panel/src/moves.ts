@@ -25,8 +25,8 @@ export interface Row { code: string; move: Partial<LineMove> }
 
 /** Vector lines (look.lines), by the line's name. A name ending in ':' matches every name it starts. */
 export const LINE_MOVES: Readonly<Record<string, Row>> = Object.freeze({
-  // the hero (L4.1) draws no line: its edges, glint, pads and focus ring are all grains (grains.floor)
-  'sigil-ring:outline': { code: 'L2.3', move: { shimmer: 0.35, shimmerPx: 0.5 } },
+  // the hero (L4.1) draws no line: its edges, glint, pads and focus ring are all grains (grains.floor);
+  // nor does the dial (L2.3): its outline is grains (tile-grains.ts GRAIN_OUTLINES)
   'constellation-arcs': { code: 'L4.2', move: { shimmer: 0.4, shimmerPx: 0.5 } },
   'tool-star:outline': { code: 'L5.1', move: { hot: 0.6 } },
   'need-glyph': { code: 'L5.2', move: { hot: 0.35 } },
@@ -56,7 +56,5 @@ export const MATERIAL_MOVES: Readonly<Record<string, MaterialMove>> = Object.fre
   'orbit-halos:specks': { code: 'L3.2', additive: true },
   'shooting-star:packet': { code: 'L0.4', additive: true },
   'hover-reticle:brackets': { code: 'L8.1', shimmer: 0.4 },
-  // the authority tiles: a band travelling round each ring, as the pyramid band travels its faces
-  // (period in radians here: one band per ring, a seventh of a turn wide)
-  'authority-rings:tiles': { code: 'L3.1', band: { emission: 1.6, speed: 0.08, period: Math.PI * 2, width: 0.14 } },
+  // the authority tiles' band travels in their grains now (look grains.band; tile-grains.ts GRAIN_TILES)
 });

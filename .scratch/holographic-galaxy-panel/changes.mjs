@@ -94,6 +94,8 @@ const moveCell = (code) => {
     cells.push(`\`${name}\`: ${parts.join(', ')}`);
   }
   if (code === 'L4.1') cells.push('grains: new `Points` (lit on the bloom layer, unlit off it), additive, no depth write, in place of the two glass passes; the same vertex and fragment form as L3.5\'s particles');
+  if (['L2.2', 'L2.3', 'L3.1'].includes(code)) cells.push('grains: new `Points` in place of the voxel mesh\'s glass (the mesh is kept, not drawn), additive, no depth write, on the bloom layer as the tiles were');
+  if (code === 'L2.3') cells.push('outline: grains along the last lit block\'s edges in place of the line (built, not drawn)');
   return cells;
 };
 
@@ -115,11 +117,11 @@ const ROWS = {
   'L1.3': ['platform disc + guide rings', 'luminescence lower and tighter, the void stays black'],
   'L1.4': ['its slot composes the L3.5 tier pyramids, which replaced the rim stacks', 'unchanged: the pyramids are a reference, and no rim stack is drawn for a vibrating outline to act on'],
   'L2.1': ['pick plates, lit only on hover', 'transparency: a lower hover light (the plate draws nothing at rest)'],
-  'L2.2': ['glass voxel spoke tiles (line set in the brief)', 'luminescence: laser-bright tile edges; no white-hot core, which read as white dots along the spokes'],
-  'L2.3': ['voxel dial blocks + outline line', 'vibrating edges on the pulse'],
+  'L2.2': ['glass voxel spoke tiles (line set in the brief); here light grains on the same tiles', 'the radials made of light grains, a REZ edge cohort round each tile (see below); no hot step, which read as white dots along the spokes'],
+  'L2.3': ['voxel dial blocks + outline line; here light grains on the same blocks + outline grains', 'the tier arcs made of light grains, the outline too, no line; edges beat on the pulse (see below)'],
   'L2.4': ['DOM chip', 'transparency: glass, 1 px luminous rim; type unchanged'],
   'L2.5': ['DOM chip', 'unchanged: not in the brief (its glass and rim are grounded numbers)'],
-  'L3.1': ['glass voxel ring tiles', 'luminescence along a travelling band, like the pyramid band'],
+  'L3.1': ['glass voxel ring tiles; here light grains on the same tiles', 'the rings made of light grains (see below), a band travelling round each, like the pyramid band'],
   'L3.2': ['points', 'transparency: thinner, fainter, additive'],
   'L3.4': ['points', 'unchanged (reference)'],
   'L3.5': ['points (the tier pyramids, composed in L1.4\'s slot; no registry row)', 'unchanged (reference); its face.rate sets the shared pulse'],
@@ -249,6 +251,27 @@ The grains' numbers are a new look branch, \`grains\`, in L3.5's vocabulary (eve
   luminance is ${edgeRatio().toFixed(3)} of the lit edge's (a cohort grain's colour × emission × alpha,
   times the cohort's density per unit of edge; the rule allows a third at most).
 - No white dots: the hot step is pale lavender, on only the brightest 6 % of seeds where light crowds.
+
+## The authority rings, the radials and the tier arcs (L3.1, L2.2, L2.3) as grains
+
+At the owner's request (2026-12-15, "make authority rings, the tier arcs and the radials particles too"),
+the three voxel tile sets are drawn as light grains, as the crystal is. Each tile keeps today's place,
+size, colour and bloom. Its glass box is no longer drawn. In its place:
+
+- **An edge cohort round each tile's rim** (\`grains.count.edge\`, stratified so every side has light, σ
+  \`grains.jitter\` across the rim) and **a faint fill** over its top (\`grains.count.fill\`), so a
+  tile's edges emerge from the particles, with no line. Seen whole, each ring, spoke and arc is a
+  glittering band of grains.
+- **The tile's own colour on L3.5's ramp**, deep to bright by seed, with no hot step. Every
+  grain shimmers at its own phase (\`grains.shimmer\`, \`grains.rate\`). Additive, no depth write.
+- **States, unchanged**: the grains read the tile mesh's live colours and placements each frame, so a
+  hovered or focused tier's arc lights as before, the dial's counts rebuild it as before, and the bloom
+  source pass draws them in the colours the tiles fed it (\`bloomEmission\`, \`offBloomEmission\`).
+- **L3.1**: a band of light travels round each ring (\`grains.band\`, the move L3.1 had before, now in the grains).
+- **L2.3**: the last lit block's outline is grains along its edges (\`grainOutline\`), at the level the
+  line had. The edge cohort beats on the shared pulse (\`grains.pulse\`). The dial draws no line.
+- **L2.2**: no band and no beat. The spokes stay steady.
+- Under reduced motion, no shimmer, beat or band.
 `;
 
 writeFileSync(path.join(here, 'changes.md'), md);
