@@ -26,7 +26,7 @@ export interface Row { code: string; move: Partial<LineMove> }
 /** Vector lines (look.lines), by the line's name. A name ending in ':' matches every name it starts. */
 export const LINE_MOVES: Readonly<Record<string, Row>> = Object.freeze({
   // the hero: laser edges with a hot white core and a narrow coloured bloom, beating on the pulse
-  'crystals:edges': { code: 'L4.1', move: { shimmer: 0.3, shimmerPx: 0.5, hot: 0.4 } },
+  'crystals:edges': { code: 'L4.1', move: { shimmer: 0.3, shimmerPx: 0.5, hot: 0.15 } },
   // unlit: the same beat, no hot core (its luminance stays under a third of the lit edge's)
   'crystals:edges-unlit': { code: 'L4.1', move: { shimmer: 0.3, shimmerPx: 0.25 } },
   // the glint becomes a laser pulse running along its edge
@@ -65,17 +65,4 @@ export const MATERIAL_MOVES: Readonly<Record<string, MaterialMove>> = Object.fre
   // the authority tiles: a band travelling round each ring, as the pyramid band travels its faces
   // (period in radians here: one band per ring, a seventh of a turn wide)
   'authority-rings:tiles': { code: 'L3.1', band: { emission: 1.6, speed: 0.08, period: Math.PI * 2, width: 0.14 } },
-});
-
-/**
- * The hero crystal's glass (L4.1, L5.3), in L3.5's terms: `chroma` is the depth of the view-angle
- * colour shift (face.fresnel's role: it lives at the rim), `scan` is L3.5's band as one scanline
- * drifting up (emission gain, speed in periods per second, period in world units, width share),
- * `additiveFront` is fixed.blending 'additive' on the front pass. Its two colours are roles of the revised
- * look (overrides/look/assets/l4-cluster-cartouche.ts colours.chromaCyan and chromaMagenta).
- */
-export const CRYSTAL_GLASS = Object.freeze({
-  chroma: 0.35,
-  scan: Object.freeze<Band>({ emission: 0.9, speed: 0.12, period: 0.9, width: 0.06 }),
-  additiveFront: true,
 });

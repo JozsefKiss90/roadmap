@@ -221,9 +221,12 @@ const fragmentShader = /* glsl */ `
     if (alpha <= 0.0005) discard;
     alpha = pow(alpha, uAlphaPower);
     vec3 colour = uColor * uEmission;
-    // the laser: the middle of the core white-hot, the halo keeps the hue (the core pass only)
-    float centre = (1.0 - uHalo) * (1.0 - smoothstep(0.0, max(vCore, 0.5), d));
-    colour = mix(colour, vec3(max(max(colour.r, colour.g), max(colour.b, 1.0))), uHot * centre);
+    // the laser: a hot spine down the middle of the core, the halo keeps the hue (the core pass only).
+    // As L3.5's hotThreshold steps toward a hot tint of its own hue (gold to pale gold), the spine is the
+    // line's colour lifted toward white, never grey: the hue stays.
+    float spine = (1.0 - uHalo) * (1.0 - smoothstep(0.0, max(0.6 * vCore, 0.35), d));
+    vec3 hot = mix(uColor, vec3(1.0), 0.55) * max(uEmission, 1.0);
+    colour = mix(colour, hot, uHot * spine);
     // L3.5's band: one brighter stretch travelling outward along the line
     if (uBand.x > 0.0 && uMotion > 0.0) {
       float ph = fract(vRadius / uBand.z - uTime * uBand.y);

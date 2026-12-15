@@ -25,7 +25,7 @@ const tmp = mkdtempSync(path.join(os.tmpdir(), 'holo-changes-'));
 const entry = path.join(tmp, 'entry.ts');
 writeFileSync(entry, [
   ...ids.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
-  "export { LINE_MOVES, MATERIAL_MOVES, CRYSTAL_GLASS } from '@holo/moves.ts';",
+  "export { LINE_MOVES, MATERIAL_MOVES } from '@holo/moves.ts';",
   "export { PULSE_HZ } from '@holo/pulse.ts';",
 ].join('\n'));
 let revised;
@@ -49,17 +49,30 @@ async function paramChanges(id, i) {
   };
   const note = (key, next, shown) => {
     const was = today.get(key);
-    if (was && was.value !== next.value) out.push({ path: shown, from: was.value, to: next.value, range: [next.min, next.max], wasRange: [was.min, was.max] });
+    if (!was) out.push({ path: shown, from: null, to: next.value, range: [next.min, next.max], wasRange: [next.min, next.max] });
+    else if (was.value !== next.value) out.push({ path: shown, from: was.value, to: next.value, range: [next.min, next.max], wasRange: [was.min, was.max] });
   };
   walk(revised[`look${i}`].params, '');
   return out;
 }
+
+/** Every colour role the revised look points at a different existing palette name (new roles are reported with their move). */
+async function roleChanges(id, i) {
+  const today = (await load(`look/assets/${id}.ts`)).default.colours ?? {};
+  return Object.entries(revised[`look${i}`].colours ?? {})
+    .filter(([role, name]) => today[role] !== name)
+    .map(([role, name]) => (role in today
+      ? `\`colours.${role}\` ${today[role]} (${PALETTE.dark[today[role]]}) → **${name}** (${PALETTE.dark[name]})`
+      : `\`colours.${role}\` new role: **${name}** (${PALETTE.dark[name]})`));
+}
+const roles = new Map();
+for (const [i, id] of ids.entries()) roles.set(id, await roleChanges(id, i));
 const looks = new Map();
 for (const [i, id] of ids.entries()) looks.set(id, await paramChanges(id, i));
 const revisedLook = (id) => revised[`look${ids.indexOf(id)}`];
 
 const widened = (c) => c.range[0] < c.wasRange[0] || c.range[1] > c.wasRange[1];
-const paramCell = (id) => (looks.get(id) ?? []).map((c) => `\`${c.path}\` ${fmt(c.from)} → **${fmt(c.to)}**${widened(c) ? ` (range ${fmt(c.wasRange[0])}–${fmt(c.wasRange[1])} → ${fmt(c.range[0])}–${fmt(c.range[1])})` : ''}`);
+const paramCell = (id) => [...(roles.get(id) ?? []), ...(looks.get(id) ?? []).map((c) => c.from === null ? `\`${c.path}\` new: **${fmt(c.to)}** (range ${fmt(c.range[0])}–${fmt(c.range[1])})` : `\`${c.path}\` ${fmt(c.from)} → **${fmt(c.to)}**${widened(c) ? ` (range ${fmt(c.wasRange[0])}–${fmt(c.wasRange[1])} → ${fmt(c.range[0])}–${fmt(c.range[1])})` : ''}`)];
 
 // ---------- the shader moves, by asset code, in L3.5's terms ----------
 const TERMS = { shimmer: 'face.shimmer', shimmerPx: 'face.shimmer (px)', hot: 'hotThreshold share' };
@@ -80,11 +93,7 @@ const moveCell = (code) => {
     if (m.band) parts.push(bandText(m.band, ' rad'));
     cells.push(`\`${name}\`: ${parts.join(', ')}`);
   }
-  if (code === 'L4.1') {
-    const g = revised.CRYSTAL_GLASS;
-    const c = revisedLook('l4-cluster-cartouche').colours;
-    cells.push(`glass: front pass blending normal → **additive**; chromatic shift (face.fresnel's role) 0 → **${g.chroma}** in new look roles colours.chromaCyan (${c.chromaCyan}) and colours.chromaMagenta (${c.chromaMagenta}), existing palette names; scanline ${bandText(g.scan)}`);
-  }
+  if (code === 'L4.1') cells.push('grains: new `Points` (lit on the bloom layer, unlit off it), additive, no depth write, in place of the two glass passes; the same vertex and fragment form as L3.5\'s particles');
   return cells;
 };
 
@@ -113,11 +122,11 @@ const ROWS = {
   'L3.2': ['points', 'transparency: thinner, fainter, additive'],
   'L3.4': ['points', 'unchanged (reference)'],
   'L3.5': ['points (the tier pyramids, composed in L1.4\'s slot; no registry row)', 'unchanged (reference); its face.rate sets the shared pulse'],
-  'L4.1': ['hull (back and front glass passes) + edge lines + glint', 'the hero: glass, laser edges, holographic shift (see below)'],
+  'L4.1': ['hull (back and front glass passes) + edge lines + glint; here light grains on the same hull + edge lines + glint', 'the hero: a REZ asset of light grains with laser edges, one class with L3.4 and L3.5 (see below)'],
   'L4.2': ['bracket arc lines', 'vibrating edge'],
   'L5.1': ['voxel star + outline line', 'luminescence: a hotter fill and outline core; the cross flare needs new geometry and is left out'],
   'L5.2': ['line glyph', 'luminescence: laser stroke'],
-  'L5.3': ['the L4.1 factory given one tile (legend icon)', 'inherits L4.1\'s glass and edges; no number of its own changes'],
+  'L5.3': ['the L4.1 factory given one tile (legend icon)', 'inherits L4.1\'s grains and edges; no number of its own changes'],
   'L5.4': ['legend icon: blocks + outlines', 'luminescence: laser stroke'],
   'L5.5': ['line glyph', 'luminescence: laser stroke'],
   'L6.1': ['star modifier: outline', 'emission by weight (heaviest star state: up)'],
@@ -181,8 +190,9 @@ How to read a value:
   today, the range it needs is given.
 - **A shader move** is named in L3.5's vocabulary (\`src/look/assets/l3-rez-bipyramid.ts\`), as the brief
   asks. \`face.shimmer\` is the depth of the brightness beat on the shared pulse, and its px form is the
-  extra core width at the top of the beat. \`hotThreshold share\` is the share of a line's core pushed to
-  white-hot. \`band\` is a brighter stretch travelling along the line. Additive blending is L3.5's own
+  extra core width at the top of the beat. \`hotThreshold share\` is the share of a line's core pushed
+  toward its hot step: the line's own colour lifted toward white, keeping its hue, as L3.5's crowded
+  particles step from gold to a pale gold. \`band\` is a brighter stretch travelling along the line. Additive blending is L3.5's own
   \`fixed.blending\`. To move one into the prototype, give the asset's look file that L3.5 param with
   the value here, and give its factory the few shader lines in \`src/overrides/look/lines.ts\` (vector
   lines) or \`src/patch.ts\` (built-in materials).
@@ -199,21 +209,38 @@ ${lines.join('\n')}
 
 ## The hero crystal (L4.1, L5.3) in one place
 
-- **Glass**: \`back.alpha\` and \`front.alpha\` down, so the facet centres are near clear;
-  \`front.fresnelAlpha\` up, so the rim carries the colour; the front pass is additive. The facets stay
-  flat-shaded and sharp (today's \`lookCrystalShine\`, unchanged), and the far-side edges show through.
-- **Laser edges**: the lit edge's \`alpha\` and \`emission\` up and its \`haloAlpha\` (the narrow coloured
-  bloom) up, a white-hot core (\`hotThreshold share\`), and every edge beats on the pulse
-  (\`face.shimmer\`). The glint is shorter and white-hot: a laser pulse running up its edge.
-- **Holographic vibrancy**: a low chromatic shift with the view angle, violet (the tint) to cyan to
-  magenta, in the palette's existing \`rimGlowCyan\` and \`rimGlowMagenta\`, and one slow scanline
-  drifting up through the glass.
-- **Lit and unlit**: the lit crystal joins the bloom (\`bloomShare\` up). The unlit crystal keeps its own
-  colours and v7 rest; its edges beat but take no hot core. The unlit edge's luminance is
-  ${edgeRatio().toFixed(3)} of the lit edge's (colour × emission × alpha; the rule allows a third at most), before the
-  lit core's white-hot share, which only raises the lit side.
-- Unchanged: the shape (MASTER_CRYSTAL), the lit and unlit sizes, \`edge.back\` (the far-side fade) and
-  the v7 unlit rest. No white dots.
+The crystal is a complete REZ asset, one symbol class with the sphere (L3.4) and the pyramids (L3.5).
+This goes beyond the brief's "no new geometry": at the owner's later request (2026-12-15, "Make the
+crystal to reflect all the fundamental design attributes of the sphere and pyramid, turning it into a
+complete, Rez Infinite-inspired asset"), the glass passes give way to light grains on the same hull.
+The grains' numbers are a new look branch, \`grains\`, in L3.5's vocabulary (every row above marked new).
+
+| Attribute | L3.4 sphere | L3.5 pyramid | L4.1 crystal, here |
+|---|---|---|---|
+| Made of light grains on a fixed hull, additive, no depth write | shell particles | facet particles | facet grains on MASTER_CRYSTAL (\`grains.count.facet\`) |
+| Fresnel: brightest at grazing, so the body reads hollow | \`shell.alphaRim\` | \`face.fresnel\` | \`grains.face.fresnel\` |
+| Edges made of crowded light | (none: a sphere) | the edge cohort, \`face.edge\` | the edge cohort on the real hull edges (\`grains.count.edge\`, \`grains.face.edge\`), and today's edges as thin laser lines |
+| A faint interior fill | inner specks | \`inner\` | \`grains.inner\` |
+| A seeded two-tone ramp, and a hot step where light crowds | teal to aqua, white when crowded | amber to gold, \`hotThreshold\` | deep to bright violet (\`colours.grainDeep\`, \`grainBright\`), hot step \`grains.hotThreshold\` in \`colours.grainHot\`, pale lavender, not white |
+| Shimmer per grain | the pulse | \`face.shimmer\`, \`face.rate\` | \`grains.face.shimmer\`, \`grains.face.rate\`, and the edge cohort's beat on the shared pulse (\`grains.face.pulse\`) |
+| A travelling band of light | (none) | \`band\` | \`grains.band\`, up the crystal |
+| On the bloom layer | yes | yes | the lit crystal's grains and edges |
+| Hull fixed, all motion in the light | yes | yes | yes; under reduced motion no shimmer, beat or band |
+
+- **The crystal's own, kept**: the master shape and its lit and unlit sizes, the hull edges as thin laser
+  lines (\`edge.lit.widthPx\` 1, all their light in the bloom, a hot spine of their own hue), the glint
+  as a laser pulse, the projector pad and v7's unlit rest. The far-side edges are fainter (\`edge.back\`),
+  so a dozen edges in 15 px read as a crisp cage.
+- **Colour**: the lit edge and the bright end of the ramp take dial.lit (#C455FF, the owner's
+  ultraviolet-magenta) in place of crystal.edge's pale lavender. A low cyan-to-magenta shift at the rim
+  (\`grains.chroma\`) uses the L1.4 rim-glow roles. Measured in the rest capture, the crystal's
+  brightest pixels hold a saturation of about 0.55. The pyramid's gold holds about 0.8, because gold
+  clips with its blue channel near zero, and violet cannot.
+- **Lit and unlit**: the unlit crystal's grains are fewer (\`grains.unlitShare\`), dimmer
+  (\`grains.unlit\`), in its own deeper roles, off the bloom, with no hot step. The unlit edge's
+  luminance is ${edgeRatio().toFixed(3)} of the lit edge's (colour × emission × alpha; the rule allows a
+  third at most).
+- No white dots: the hot step is pale lavender, on only the brightest 6 % of seeds where light crowds.
 `;
 
 writeFileSync(path.join(here, 'changes.md'), md);

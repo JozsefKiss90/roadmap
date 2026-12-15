@@ -24,3 +24,13 @@ function merge(today: unknown, patch: unknown, path: string): unknown {
 export function revise<T extends { params: object }>(today: T, params: unknown): T {
   return frozen({ ...today, params: merge(today.params, params, 'params') }) as T;
 }
+
+/**
+ * A look grown by one new branch of params: for what the brief asks of an asset that today's look has
+ * no param for (the REZ crystal's grains). Refuses a branch today's look already has, so a revision
+ * never hides inside an addition; changes.md reports every param of the branch as new.
+ */
+export function extend<T extends { params: object }, K extends string, B extends object>(today: T, branch: K, params: B): T & { params: Record<K, B> } {
+  if (branch in today.params) throw new Error(`extend: params.${branch} is already in today's look`);
+  return frozen({ ...today, params: { ...today.params, [branch]: params } }) as T & { params: Record<K, B> };
+}

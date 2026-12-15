@@ -21,8 +21,10 @@ before(async () => {
   const entry = path.join(tmp, 'entry.ts');
   writeFileSync(entry, [
     "export { beatAt, PULSE_HZ, PULSE, tickPulse } from '@holo/pulse.ts';",
-    "export { lineMove, lineRow, LINE_MOVES, MATERIAL_MOVES, CRYSTAL_GLASS } from '@holo/moves.ts';",
-    "export { revise } from '@holo/revise.ts';",
+    "export { lineMove, lineRow, LINE_MOVES, MATERIAL_MOVES } from '@holo/moves.ts';",
+    "export { revise, extend } from '@holo/revise.ts';",
+    "export { crystalGrains, GRAIN } from '@holo/crystal-grains.ts';",
+    "export { crystalShape, crystalGeometry } from '@proto/assets/l4-cluster-cartouche/crystal.ts';",
     "export { p } from '@proto/look/param.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
   ].join('\n'));
@@ -93,4 +95,72 @@ test('every revised look keeps today\'s id and every value inside its own range'
     };
     walk(look.params, 'params');
   }
+});
+
+// ---------- the REZ crystal: light grains on the master hull (src/crystal-grains.ts) ----------
+
+/** The hull's face planes (outward unit normal, offset) from its triangles. */
+function planes(geometry) {
+  const at = geometry.getAttribute('position'), out = [];
+  for (let t = 0; t < at.count; t += 3) {
+    const v = [0, 1, 2].map((k) => [at.getX(t + k), at.getY(t + k), at.getZ(t + k)]);
+    const u = v[1].map((x, i) => x - v[0][i]), w = v[2].map((x, i) => x - v[0][i]);
+    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const len = Math.hypot(...n);
+    if (len < 1e-12) continue;
+    n = n.map((x) => x / len);
+    out.push([n, n[0] * v[0][0] + n[1] * v[0][1] + n[2] * v[0][2]]);
+  }
+  // outward: the hull's centroid lies inside every plane
+  return out;
+}
+const outside = (pl, p) => Math.max(...pl.map(([n, d]) => n[0] * p[0] + n[1] * p[1] + n[2] * p[2] - d));
+
+function grainsOf(lit) {
+  const shape = m.crystalShape('3B', lit), geometry = m.crystalGeometry('3B', lit);
+  const counts = { facet: 300, edge: 150, inner: 60 }, jitter = 0.002;
+  return { shape, geometry, counts, jitter, g: m.crystalGrains('t', geometry, shape, counts, jitter) };
+}
+
+test('the grains are the counts asked for, in kind order, and the same seed gives the same grains', () => {
+  const { shape, geometry, counts, jitter, g } = grainsOf(true);
+  assert.equal(g.kind.length, counts.facet + counts.edge + counts.inner);
+  const kinds = [...g.kind];
+  assert.deepEqual([m.GRAIN.facet, m.GRAIN.edge, m.GRAIN.inner].map((k) => kinds.filter((x) => x === k).length), [counts.facet, counts.edge, counts.inner]);
+  assert.ok(kinds.every((k, i) => i === 0 || k >= kinds[i - 1]), 'kind order');
+  assert.deepEqual(m.crystalGrains('t', geometry, shape, counts, jitter).positions, g.positions);
+  assert.ok([...g.seed].every((s) => s >= 0 && s < 1));
+});
+
+test('facet and edge grains sit on the hull (within the jitter), interior grains inside it', () => {
+  for (const lit of [true, false]) {
+    const { geometry, jitter, g } = grainsOf(lit);
+    const pl = planes(geometry);
+    for (let i = 0; i < g.kind.length; i += 1) {
+      const p = [g.positions[3 * i], g.positions[3 * i + 1], g.positions[3 * i + 2]];
+      const out = outside(pl, p);
+      if (g.kind[i] === m.GRAIN.inner) assert.ok(out < 0, `interior grain ${i} outside by ${out}`);
+      else assert.ok(Math.abs(out) <= 2.5 * jitter + 1e-6, `surface grain ${i} off the hull by ${out}`);
+    }
+  }
+});
+
+test('edge grains crowd the hull edges: their edge score is high, the facet grains\' is lower on average', () => {
+  const { g } = grainsOf(true);
+  const mean = (k) => { let s = 0, c = 0; g.kind.forEach((x, i) => { if (x === k) { s += g.edge[i]; c += 1; } }); return s / c; };
+  assert.ok(mean(m.GRAIN.edge) > 0.85, `edge grains ${mean(m.GRAIN.edge)}`);
+  assert.ok(mean(m.GRAIN.facet) < 0.6, `facet grains ${mean(m.GRAIN.facet)}`);
+  g.kind.forEach((k, i) => {
+    const n = Math.hypot(g.normals[3 * i], g.normals[3 * i + 1], g.normals[3 * i + 2]);
+    if (k === m.GRAIN.inner) assert.equal(n, 0); else assert.ok(Math.abs(n - 1) < 1e-4, `grain ${i} normal ${n}`);
+  });
+});
+
+test('extend adds a new branch of params, and refuses one today\'s look already has', () => {
+  const today = m.look0;
+  const grown = m.extend(today, 'grainsTest', { a: m.p(1, 0, 2) });
+  assert.equal(grown.params.grainsTest.a.value, 1);
+  assert.ok(Object.isFrozen(grown.params));
+  const first = Object.keys(today.params)[0];
+  assert.throws(() => m.extend(today, first, { a: m.p(1) }), /already/);
 });

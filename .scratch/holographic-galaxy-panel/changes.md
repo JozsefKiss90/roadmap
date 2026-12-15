@@ -12,8 +12,9 @@ How to read a value:
   today, the range it needs is given.
 - **A shader move** is named in L3.5's vocabulary (`src/look/assets/l3-rez-bipyramid.ts`), as the brief
   asks. `face.shimmer` is the depth of the brightness beat on the shared pulse, and its px form is the
-  extra core width at the top of the beat. `hotThreshold share` is the share of a line's core pushed to
-  white-hot. `band` is a brighter stretch travelling along the line. Additive blending is L3.5's own
+  extra core width at the top of the beat. `hotThreshold share` is the share of a line's core pushed
+  toward its hot step: the line's own colour lifted toward white, keeping its hue, as L3.5's crowded
+  particles step from gold to a pale gold. `band` is a brighter stretch travelling along the line. Additive blending is L3.5's own
   `fixed.blending`. To move one into the prototype, give the asset's look file that L3.5 param with
   the value here, and give its factory the few shader lines in `src/overrides/look/lines.ts` (vector
   lines) or `src/patch.ts` (built-in materials).
@@ -44,11 +45,11 @@ The registry's removed assets stay removed.
 | L3.3 | l3-centre-boundary | removed (2026-12-07, the owner: the centre keeps only the L3.4 sphere) | stays removed | n/a | n/a |
 | L3.4 | l3-galaxy-centre | points | unchanged (reference) | no change | n/a |
 | L3.5 | l3-rez-bipyramid | points (the tier pyramids, composed in L1.4's slot; no registry row) | unchanged (reference); its face.rate sets the shared pulse | no change | n/a |
-| L4.1 | l4-cluster-cartouche | hull (back and front glass passes) + edge lines + glint | the hero: glass, laser edges, holographic shift (see below) | `back.alpha` 0.7 → **0.45** (range 0.6–0.8 → 0.4–0.8)<br>`front.alpha` 0.4 → **0.12** (range 0.3–0.5 → 0.1–0.5)<br>`front.fresnelAlpha` 0.45 → **0.6** (range 0.35–0.55 → 0.35–0.6)<br>`edge.lit.alpha` 0.85 → **1** (range 0.65–0.85 → 0.65–1)<br>`edge.lit.haloAlpha` 0.12 → **0.2** (range 0–0.18 → 0–0.2)<br>`edge.lit.emission` 0.9 → **1.2** (range 0.9–0.9 → 0.9–1.6)<br>`bloomShare` 0.6 → **0.85**<br>`glint.length` 0.35 → **0.2**<br>`glint.widthPx` 1.75 → **1.5**<br>line `crystals:edges`: face.shimmer 0 → **0.3**, face.shimmer (px) 0 → **0.5**, hotThreshold share 0 → **0.4**<br>line `crystals:edges-unlit`: face.shimmer 0 → **0.3**, face.shimmer (px) 0 → **0.25**<br>line `crystals:glint`: hotThreshold share 0 → **1**<br>line `crystals:pulse`: hotThreshold share 0 → **0.5**<br>glass: front pass blending normal → **additive**; chromatic shift (face.fresnel's role) 0 → **0.35** in new look roles colours.chromaCyan (rimGlowCyan) and colours.chromaMagenta (rimGlowMagenta), existing palette names; scanline band {emission 0.9, speed 0.12/s, period 0.9, width 0.06} | `src/look/assets/l4-cluster-cartouche.ts` |
+| L4.1 | l4-cluster-cartouche | hull (back and front glass passes) + edge lines + glint; here light grains on the same hull + edge lines + glint | the hero: a REZ asset of light grains with laser edges, one class with L3.4 and L3.5 (see below) | `colours.edge` crystalEdge (#C9B6FF) → **dialLit** (#C455FF)<br>`colours.grainDeep` new role: **crystalEdgeUnlitVivid** (#6234E6)<br>`colours.grainBright` new role: **dialLit** (#C455FF)<br>`colours.grainHot` new role: **crystalEdge** (#C9B6FF)<br>`colours.grainDeepUnlit` new role: **crystalTintUnlit** (#3C14A8)<br>`colours.grainBrightUnlit` new role: **crystalEdgeUnlitVivid** (#6234E6)<br>`colours.chromaCyan` new role: **rimGlowCyan** (#2FC8E0)<br>`colours.chromaMagenta` new role: **rimGlowMagenta** (#E0359E)<br>`edge.lit.widthPx` 1.25 → **1**<br>`edge.lit.alpha` 0.85 → **1** (range 0.65–0.85 → 0.65–1)<br>`edge.lit.haloAlpha` 0.12 → **0.08**<br>`edge.lit.emission` 0.9 → **1.2** (range 0.9–0.9 → 0.9–1.6)<br>`edge.back` 0.22 → **0.12**<br>`bloomShare` 0.6 → **1**<br>`glint.length` 0.35 → **0.2**<br>`glint.widthPx` 1.75 → **1.5**<br>`grains.count.facet` new: **700** (range 200–1000)<br>`grains.count.edge` new: **420** (range 100–600)<br>`grains.count.inner` new: **140** (range 40–240)<br>`grains.unlitShare` new: **0.5** (range 0.3–0.7)<br>`grains.jitter` new: **0.02** (range 0.01–0.04)<br>`grains.points.sizeWorld` new: **0.0055** (range 0.004–0.0075)<br>`grains.points.minPx` new: **0.9** (range 0.75–1.25)<br>`grains.points.maxPx` new: **3** (range 2–4)<br>`grains.face.alpha` new: **0.1** (range 0.06–0.2)<br>`grains.face.fresnel` new: **0.5** (range 0.1–0.8)<br>`grains.face.edge` new: **0.5** (range 0.14–0.8)<br>`grains.face.lower` new: **0.8** (range 0.7–1)<br>`grains.face.emission` new: **1** (range 1–2.2)<br>`grains.face.shimmer` new: **0.08** (range 0–0.12)<br>`grains.face.rate` new: **1.2** (range 0.8–1.6)<br>`grains.face.pulse` new: **0.35** (range 0–0.5)<br>`grains.inner.minAlpha` new: **0.04** (range 0.02–0.07)<br>`grains.inner.maxAlpha` new: **0.1** (range 0.05–0.14)<br>`grains.band.gain` new: **1.2** (range 0–2)<br>`grains.band.speed` new: **0.18** (range 0.05–0.4)<br>`grains.band.period` new: **1.6** (range 0.8–2.5)<br>`grains.band.width` new: **0.16** (range 0.08–0.32)<br>`grains.hotThreshold` new: **0.94** (range 0.8–0.97)<br>`grains.chroma` new: **0.35** (range 0–0.5)<br>`grains.unlit.emission` new: **0.5** (range 0.3–0.7)<br>`grains.unlit.alpha` new: **0.7** (range 0.5–1)<br>line `crystals:edges`: face.shimmer 0 → **0.3**, face.shimmer (px) 0 → **0.5**, hotThreshold share 0 → **0.15**<br>line `crystals:edges-unlit`: face.shimmer 0 → **0.3**, face.shimmer (px) 0 → **0.25**<br>line `crystals:glint`: hotThreshold share 0 → **1**<br>line `crystals:pulse`: hotThreshold share 0 → **0.5**<br>grains: new `Points` (lit on the bloom layer, unlit off it), additive, no depth write, in place of the two glass passes; the same vertex and fragment form as L3.5's particles | `src/look/assets/l4-cluster-cartouche.ts` |
 | L4.2 | l4-constellation-arc | bracket arc lines | vibrating edge | line `constellation-arcs`: face.shimmer 0 → **0.4**, face.shimmer (px) 0 → **0.5** | `src/look/assets/l4-constellation-arc.ts` (L3.5's params, new to it) |
 | L5.1 | l5-tool-star | voxel star + outline line | luminescence: a hotter fill and outline core; the cross flare needs new geometry and is left out | `emission` 1 → **1.4** (range 1–1 → 1–1.4)<br>line `tool-star:outline`: hotThreshold share 0 → **0.6** | `src/look/assets/l5-tool-star.ts` |
 | L5.2 | l5-need-glyph | line glyph | luminescence: laser stroke | `servedHaloAlpha` 0.15 → **0.18**<br>`bloomEmission` 2.05 → **2.5**<br>line `need-glyph`: hotThreshold share 0 → **0.35** | `src/look/assets/l5-need-glyph.ts` |
-| L5.3 | l5-cluster-icon | the L4.1 factory given one tile (legend icon) | inherits L4.1's glass and edges; no number of its own changes | no change | n/a |
+| L5.3 | l5-cluster-icon | the L4.1 factory given one tile (legend icon) | inherits L4.1's grains and edges; no number of its own changes | no change | n/a |
 | L5.4 | l5-tier-icon | legend icon: blocks + outlines | luminescence: laser stroke | `blockOutline.alpha` 0.9 → **1**<br>`cubeOutline.alpha` 0.75 → **0.9** | `src/look/assets/l5-tier-icon.ts` |
 | L5.5 | l5-free-note | line glyph | luminescence: laser stroke | `haloAlpha` 0 → **0.08**<br>`onHaloAlpha` 0.14 → **0.18**<br>line `free-note`: hotThreshold share 0 → **0.7** | `src/look/assets/l5-free-note.ts` |
 | L6.1 | l6-implemented | star modifier: outline | emission by weight (heaviest star state: up) | `outlineEmission` 1.2 → **1.4** | `src/look/assets/l6-implemented.ts` |
@@ -80,18 +81,35 @@ The registry's removed assets stay removed.
 
 ## The hero crystal (L4.1, L5.3) in one place
 
-- **Glass**: `back.alpha` and `front.alpha` down, so the facet centres are near clear;
-  `front.fresnelAlpha` up, so the rim carries the colour; the front pass is additive. The facets stay
-  flat-shaded and sharp (today's `lookCrystalShine`, unchanged), and the far-side edges show through.
-- **Laser edges**: the lit edge's `alpha` and `emission` up and its `haloAlpha` (the narrow coloured
-  bloom) up, a white-hot core (`hotThreshold share`), and every edge beats on the pulse
-  (`face.shimmer`). The glint is shorter and white-hot: a laser pulse running up its edge.
-- **Holographic vibrancy**: a low chromatic shift with the view angle, violet (the tint) to cyan to
-  magenta, in the palette's existing `rimGlowCyan` and `rimGlowMagenta`, and one slow scanline
-  drifting up through the glass.
-- **Lit and unlit**: the lit crystal joins the bloom (`bloomShare` up). The unlit crystal keeps its own
-  colours and v7 rest; its edges beat but take no hot core. The unlit edge's luminance is
-  0.142 of the lit edge's (colour × emission × alpha; the rule allows a third at most), before the
-  lit core's white-hot share, which only raises the lit side.
-- Unchanged: the shape (MASTER_CRYSTAL), the lit and unlit sizes, `edge.back` (the far-side fade) and
-  the v7 unlit rest. No white dots.
+The crystal is a complete REZ asset, one symbol class with the sphere (L3.4) and the pyramids (L3.5).
+This goes beyond the brief's "no new geometry": at the owner's later request (2026-12-15, "Make the
+crystal to reflect all the fundamental design attributes of the sphere and pyramid, turning it into a
+complete, Rez Infinite-inspired asset"), the glass passes give way to light grains on the same hull.
+The grains' numbers are a new look branch, `grains`, in L3.5's vocabulary (every row above marked new).
+
+| Attribute | L3.4 sphere | L3.5 pyramid | L4.1 crystal, here |
+|---|---|---|---|
+| Made of light grains on a fixed hull, additive, no depth write | shell particles | facet particles | facet grains on MASTER_CRYSTAL (`grains.count.facet`) |
+| Fresnel: brightest at grazing, so the body reads hollow | `shell.alphaRim` | `face.fresnel` | `grains.face.fresnel` |
+| Edges made of crowded light | (none: a sphere) | the edge cohort, `face.edge` | the edge cohort on the real hull edges (`grains.count.edge`, `grains.face.edge`), and today's edges as thin laser lines |
+| A faint interior fill | inner specks | `inner` | `grains.inner` |
+| A seeded two-tone ramp, and a hot step where light crowds | teal to aqua, white when crowded | amber to gold, `hotThreshold` | deep to bright violet (`colours.grainDeep`, `grainBright`), hot step `grains.hotThreshold` in `colours.grainHot`, pale lavender, not white |
+| Shimmer per grain | the pulse | `face.shimmer`, `face.rate` | `grains.face.shimmer`, `grains.face.rate`, and the edge cohort's beat on the shared pulse (`grains.face.pulse`) |
+| A travelling band of light | (none) | `band` | `grains.band`, up the crystal |
+| On the bloom layer | yes | yes | the lit crystal's grains and edges |
+| Hull fixed, all motion in the light | yes | yes | yes; under reduced motion no shimmer, beat or band |
+
+- **The crystal's own, kept**: the master shape and its lit and unlit sizes, the hull edges as thin laser
+  lines (`edge.lit.widthPx` 1, all their light in the bloom, a hot spine of their own hue), the glint
+  as a laser pulse, the projector pad and v7's unlit rest. The far-side edges are fainter (`edge.back`),
+  so a dozen edges in 15 px read as a crisp cage.
+- **Colour**: the lit edge and the bright end of the ramp take dial.lit (#C455FF, the owner's
+  ultraviolet-magenta) in place of crystal.edge's pale lavender. A low cyan-to-magenta shift at the rim
+  (`grains.chroma`) uses the L1.4 rim-glow roles. Measured in the rest capture, the crystal's
+  brightest pixels hold a saturation of about 0.55. The pyramid's gold holds about 0.8, because gold
+  clips with its blue channel near zero, and violet cannot.
+- **Lit and unlit**: the unlit crystal's grains are fewer (`grains.unlitShare`), dimmer
+  (`grains.unlit`), in its own deeper roles, off the bloom, with no hot step. The unlit edge's
+  luminance is 0.296 of the lit edge's (colour × emission × alpha; the rule allows a
+  third at most).
+- No white dots: the hot step is pale lavender, on only the brightest 6 % of seeds where light crowds.

@@ -1,14 +1,16 @@
 /**
- * HOLOGRAPHIC GALAXY PANEL MOCK-UP: a copy of src/assets/l4-cluster-cartouche/factory.ts with the
- * crystal's material made REZ glass (moves.ts CRYSTAL_GLASS). Shape, sizes, the far-side edge fade,
- * v7's unlit rest and every state are today's. What changes:
- *   - the front glass pass blends additively (no depth write, as before), so the facet centres go
- *     close to clear and the Fresnel rim carries the colour; the back pass stays the dark obsidian body;
- *   - a faint chromatic shift with the view angle, violet (the tint) to cyan to magenta (the palette's
- *     rimGlowCyan and rimGlowMagenta roles, unused since the rim stacks gave way to the pyramids);
- *   - one slow scanline drifting up through the glass (frozen under reduced motion);
- *   - the edges are the copied line shader's laser lines (moves.ts LINE_MOVES, crystals:*).
- * The numbers are the revised look (overrides/look/assets/l4-cluster-cartouche.ts) and CRYSTAL_GLASS.
+ * HOLOGRAPHIC GALAXY PANEL MOCK-UP: a copy of src/assets/l4-cluster-cartouche/factory.ts in which the
+ * crystal is a REZ asset, one symbol class with the L3.4 sphere and the L3.5 pyramids. Shape, sizes,
+ * v7's unlit rest, the pad, the glint, the pulse, the pick target and every state are today's. What changes:
+ *   - the obsidian glass passes are gone. The crystal is light grains on its fixed hull
+ *     (src/crystal-grains.ts): facet grains brightest at grazing angles (Fresnel), an edge cohort
+ *     crowding the real edges, faint interior grains, a seeded deep-to-bright hue ramp with a hot step
+ *     where the light crowds, a shimmer per grain, a band of light travelling up, and a low cyan-magenta
+ *     shift at the rim. They are additive with no depth write, and the lit crystal's are on the bloom layer;
+ *   - the edges are the copied line shader's thin laser lines (moves.ts LINE_MOVES, crystals:*), and the
+ *     edge cohort beats with them on the shared pulse;
+ *   - under reduced motion, no shimmer, beat or band: the grains hold their mean.
+ * The numbers are the revised look's (overrides/look/assets/l4-cluster-cartouche.ts, `grains`).
  *
  * L4.1 cluster-cartouche v4 (ticket 35, spec revision 3 D7): one vertical holographic obsidian
  * crystal per cluster, on its gem slot (clusterCartouches), ported from the direction frame's S0
@@ -20,7 +22,7 @@
  * Every cluster's hull is built at BOTH sizes into one merged geometry, and the vertex shader shows
  * the size the cluster's state asks for, so the lit rule, hover, focus and dim change no geometry.
  *
- *   glass   the kit's two passes over that one geometry (crystalPasses): the back faces, then the
+ *   glass   (today's; replaced in this copy by the grains) the kit's two passes over that one geometry (crystalPasses): the back faces, then the
  *           front faces, neither writing depth (render orders 5 and 6), shaded by look's crystal GLSL
  *           (v6: lookCrystalShine, polished obsidian: a clean value per facet, a whole-facet highlight
  *           in crystal.node, a sky sheen; dark violet interior, tint toward the rim; the unlit form in its own roles since recolour 2,
@@ -46,14 +48,13 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import type { Cartouche } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import own from '../../look/assets/l4-cluster-cartouche.ts';
-import { crystalGlsl } from '../../look/glsl.ts';
 import { LINES, type SegmentStyle, type VectorLine } from '../../look/lines.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
-import { MASTER_CRYSTAL_POINT_COUNT, crystalPasses } from '../kit/crystal.ts';
+import { MASTER_CRYSTAL_POINT_COUNT } from '../kit/crystal.ts';
 import { Ink } from '../kit/ink.ts';
 import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } from './crystal.ts';
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
-import { CRYSTAL_GLASS } from '@holo/moves.ts';
+import { crystalGrains, GRAIN } from '@holo/crystal-grains.ts';
 import { PULSE } from '@holo/pulse.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -78,60 +79,67 @@ export const TRACE_S = P.pulse.trace.value;
 /** Seconds between two glints of one lit crystal ([G] v1's sparkle period). */
 const GLINT_PERIOD_S = P.glint.period.value;
 
+// The hull stays fixed; all motion is a change in the light a grain carries (L3.5).
 const vertexShader = /* glsl */ `
-  attribute float aIndex;
-  attribute float aLit;
+  attribute vec3 aNormal;
+  attribute float aScale, aSeed, aKind, aEdge, aIndex, aLit;
   uniform vec4 uState[CRYSTALS];
-  varying vec3 vView;
-  varying vec3 vState;
-  varying float vLit;
-  varying float vWorldY;
+  uniform float uWhich, uTime, uMotion, uBeat;
+  uniform float uSize, uPxPerUnit, uPixelRatio, uMinPx, uMaxPx;
+  uniform float uAlphaFace, uFresnel, uEdge, uLower, uShimmer, uRate, uPulse;
+  uniform vec2 uInnerAlpha;
+  uniform vec4 uBand;   // gain, speed (heights/s), period (heights), half-width (share of the period)
+  uniform float uBase, uHeight, uHoverFace, uFocusFace, uDim, uUnlitAlpha;
+  varying float vSeed, vAlpha, vHighlight, vGrazing;
   void main() {
     vec4 s = uState[int(aIndex + 0.5)];
-    vWorldY = (modelMatrix * vec4(position, 1.0)).y;
-    vLit = aLit;
-    vState = s.yzw;
-    vec4 p = modelViewMatrix * vec4(position, 1.0);
-    vView = p.xyz;
-    // each cluster's hull is here at both sizes: the one its state does not ask for is put out of view
-    gl_Position = abs(aLit - s.x) < 0.5 ? projectionMatrix * p : vec4(2.0, 2.0, 2.0, 1.0);
+    // each cluster's grains are here at both sizes, and in both objects: draw only the size its state asks for, in its own object
+    if (abs(aLit - s.x) > 0.5 || abs(aLit - uWhich) > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vSeed = aSeed;
+    vHighlight = 0.0;
+    vGrazing = 0.0;
+    if (aKind < ${GRAIN.inner}.0) {
+      vec3 n = normalize(normalMatrix * aNormal);
+      float grazing = 1.0 - abs(dot(n, normalize(-mv.xyz)));
+      vGrazing = grazing * grazing;
+      float plane = 0.84 + 0.16 * dot(n, normalize(vec3(-0.8, 0.3, 0.5)));
+      vHighlight = aEdge;
+      vAlpha = (uAlphaFace + uFresnel * vGrazing + uEdge * aEdge) * plane * (aNormal.y < 0.0 ? uLower : 1.0);
+      // the edge cohort beats with the laser edges on the shared pulse (mean 0)
+      vAlpha *= 1.0 + uPulse * uBeat * aEdge;
+    } else {
+      vAlpha = mix(uInnerAlpha.x, uInnerAlpha.y, aSeed);
+    }
+    vAlpha *= 1.0 + uShimmer * sin(uTime * uRate + aSeed * 6.2831853) * uMotion;
+    // L3.5's band, up the crystal; its envelope and slope vanish where the phase wraps
+    float phase = fract(((position.y - uBase) / uHeight - uBand.y * uTime) / uBand.z + aSeed * 0.04);
+    float band = (1.0 - smoothstep(0.0, uBand.w, abs(phase - 0.5))) * uMotion;
+    vHighlight = max(vHighlight, band);
+    vAlpha *= 1.0 + uBand.x * band;
+    // v7: an unlit crystal at rest; a hover or focus lifts it, a focus elsewhere dims it
+    vAlpha *= max(mix(1.0, uHoverFace, s.y), mix(1.0, uFocusFace, s.z)) * mix(uUnlitAlpha, 1.0, aLit) * mix(1.0, uDim, s.w);
+    float px = uSize * aScale * uPxPerUnit / max(-mv.z, 1e-3);
+    gl_PointSize = clamp(px, uMinPx, uMaxPx) * uPixelRatio;
+    gl_Position = projectionMatrix * mv;
   }
 `;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uInterior, uTint, uInteriorOff, uTintOff;
-  uniform float uAlpha, uFresnelAlpha, uBack, uTintUnlit, uHoverFace, uFocusFace, uDim, uEmit, uShineUnlit, uUnlitFace;
-  uniform vec4 uShine;
-  uniform vec3 uSpec;
-  uniform vec3 uChromaCyan, uChromaMagenta;
-  uniform float uChroma, uTime;
-  uniform vec4 uScan;
-  varying vec3 vView;
-  varying vec3 vState;
-  varying float vLit;
-  varying float vWorldY;
-  ${crystalGlsl}
+  uniform vec3 uDeep, uBright, uHot, uChromaCyan, uChromaMagenta;
+  uniform float uHotThreshold, uEmission, uChroma;
+  varying float vSeed, vAlpha, vHighlight, vGrazing;
   void main() {
-    // recolour 2: the unlit form's glass in its own roles (a darker, more tinted interior, a more saturated tint)
-    vec3 interior = mix(uInteriorOff, uInterior, vLit), tint = mix(uTintOff * uTintUnlit, uTint, vLit);
-    // v6: polished obsidian, a quieter shine on an unlit crystal
-    vec4 shine = vec4(uShine.x * mix(uShineUnlit, 1.0, vLit), uShine.yz, uShine.w * mix(uShineUnlit, 1.0, vLit));
-    vec4 c = lookCrystalShine(vView, interior, tint, uAlpha, uFresnelAlpha, uBack, shine, uSpec);
-    // holo: the view angle's chromatic shift, kept low: violet (the tint) face-on, cyan, magenta at the rim
-    vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));
-    float k = abs(dot(n, normalize(-vView)));
-    vec3 chroma = k > 0.5 ? mix(uChromaCyan, tint, (k - 0.5) * 2.0) : mix(uChromaMagenta, uChromaCyan, k * 2.0);
-    c.rgb += chroma * uChroma * (1.0 - k) * (1.0 - uBack);
-    // holo: one slow scanline drifting up through the glass, L3.5's band in the crystal's height
-    float ph = fract(vWorldY / uScan.z - uTime * uScan.y);
-    float scan = smoothstep(0.0, uScan.w * 0.5, ph) * (1.0 - smoothstep(uScan.w * 0.5, uScan.w, ph));
-    c.rgb += tint * uScan.x * scan * (1.0 - uBack);
-    c.a = min(0.95, c.a + 0.25 * uScan.x * scan * (1.0 - uBack));
-    // v7: an unlit crystal rests as bright as a hovered one was; a hover or focus lifts it again
-    float gain = max(mix(1.0, uHoverFace, vState.x), mix(1.0, uFocusFace, vState.y)) * uEmit * mix(uUnlitFace, 1.0, vLit);
-    float dim = mix(1.0, uDim, vState.z);
-    // a dimmed crystal darkens but keeps its glass: it recedes as dark obsidian, not as a ghost
-    gl_FragColor = vec4(c.rgb * gain * dim, c.a);
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float soft = exp(-d * d * 10.0);
+    // L3.5's ramp, deep to bright by seed; where the light crowds, brighter
+    vec3 colour = mix(uDeep, uBright, max(smoothstep(0.35, 0.95, vSeed), 0.6 * vHighlight));
+    // the holographic shift at the rim, cyan to magenta by seed
+    colour = mix(colour, mix(uChromaCyan, uChromaMagenta, vSeed), uChroma * vGrazing);
+    // L3.5's hot step, on the brightest seeds where the light crowds
+    if (vSeed > uHotThreshold) colour = mix(colour, uHot, smoothstep(0.4, 1.0, vHighlight));
+    gl_FragColor = vec4(colour * uEmission * mix(0.75, 1.0, vSeed), vAlpha * soft);
     #include <colorspace_fragment>
   }
 `;
@@ -147,60 +155,76 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const widthScale = props.pixelScale ?? 1;
   const lit = crystalSize(true), unlit = crystalSize(false);
 
-  // ---------- the glass: every hull at both sizes, one geometry, the kit's two passes ----------
+  // ---------- the grains: every crystal at both sizes, one geometry, a lit and an unlit object ----------
+  const Gr = P.grains;
+  const countsFor = (on: boolean) => {
+    const k = on ? 1 : Gr.unlitShare.value;
+    return { facet: Math.round(Gr.count.facet.value * k), edge: Math.round(Gr.count.edge.value * k), inner: Math.round(Gr.count.inner.value * k) };
+  };
   const parts: THREE.BufferGeometry[] = [];
   tiles.forEach((t, i) => {
     for (const on of [true, false]) {
-      const g = crystalGeometry(t.id, on).translate(t.world[0], CRYSTAL_BASE, t.world[2]);
-      const count = g.getAttribute('position').count;
-      g.setAttribute('aIndex', new THREE.Float32BufferAttribute(new Float32Array(count).fill(i), 1));
-      g.setAttribute('aLit', new THREE.Float32BufferAttribute(new Float32Array(count).fill(on ? 1 : 0), 1));
-      parts.push(g);
+      const hull = crystalGeometry(t.id, on);
+      const g = crystalGrains(`${t.id}:${on ? 'lit' : 'unlit'}`, hull, crystalShape(t.id, on), countsFor(on), Gr.jitter.value * (on ? lit : unlit).w);
+      hull.dispose();
+      const count = g.kind.length;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(g.positions, 3));
+      geo.setAttribute('aNormal', new THREE.BufferAttribute(g.normals, 3));
+      geo.setAttribute('aScale', new THREE.BufferAttribute(g.scale, 1));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(g.seed, 1));
+      geo.setAttribute('aKind', new THREE.BufferAttribute(g.kind, 1));
+      geo.setAttribute('aEdge', new THREE.BufferAttribute(g.edge, 1));
+      geo.setAttribute('aIndex', new THREE.Float32BufferAttribute(new Float32Array(count).fill(i), 1));
+      geo.setAttribute('aLit', new THREE.Float32BufferAttribute(new Float32Array(count).fill(on ? 1 : 0), 1));
+      parts.push(geo.translate(t.world[0], CRYSTAL_BASE, t.world[2]));
     }
   });
   const geometry = parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry();
   parts.forEach((g) => g.dispose());
-  const glass = crystalPasses(geometry, {
-    name: 'crystals', interior: new THREE.Color(), tint: new THREE.Color(),
-    back: { alpha: P.back.alpha.value, fresnelAlpha: P.back.fresnelAlpha.value },
-    front: { alpha: P.front.alpha.value, fresnelAlpha: P.front.fresnelAlpha.value },
-    order: [P.renderOrder.back.value, P.renderOrder.front.value],
-  });
+  const grainCount = geometry.getAttribute('position')?.count ?? 0;
   const state = Array.from({ length: Math.max(1, n) }, () => new THREE.Vector4());
   const shared = {
     uState: { value: state },
-    uTintUnlit: { value: P.tintUnlit.value },
-    uInteriorOff: { value: new THREE.Color() },
-    uTintOff: { value: new THREE.Color() },
-    uHoverFace: { value: P.states.hoverFace.value },
-    uFocusFace: { value: P.states.focusFace.value },
-    uDim: { value: P.states.dim.value },
-    uEmit: { value: props.faceEmission ?? 1 },
-    uShine: { value: new THREE.Vector4(P.shine.strength.value, P.shine.power.value, P.shine.facetContrast.value, P.shine.sky.value) },
-    uShineUnlit: { value: P.shine.unlit.value },
-    uUnlitFace: { value: P.states.unlitRest.face.value },
-    uSpec: { value: new THREE.Color() },
-    // holo
-    uChroma: { value: CRYSTAL_GLASS.chroma },
-    uChromaCyan: { value: new THREE.Color() },
-    uChromaMagenta: { value: new THREE.Color() },
-    uScan: { value: new THREE.Vector4(CRYSTAL_GLASS.scan.emission, CRYSTAL_GLASS.scan.speed, CRYSTAL_GLASS.scan.period, CRYSTAL_GLASS.scan.width) },
-    uTime: PULSE.uTime,
+    uTime: PULSE.uTime, uMotion: PULSE.uMotion, uBeat: PULSE.uBeat,
+    uSize: { value: Gr.points.sizeWorld.value }, uPxPerUnit: { value: 500 }, uPixelRatio: { value: 1 },
+    uMinPx: { value: Gr.points.minPx.value * widthScale }, uMaxPx: { value: Gr.points.maxPx.value * widthScale },
+    uAlphaFace: { value: Gr.face.alpha.value }, uFresnel: { value: Gr.face.fresnel.value }, uEdge: { value: Gr.face.edge.value },
+    uLower: { value: Gr.face.lower.value }, uShimmer: { value: Gr.face.shimmer.value }, uRate: { value: Gr.face.rate.value },
+    uPulse: { value: Gr.face.pulse.value },
+    uInnerAlpha: { value: new THREE.Vector2(Gr.inner.minAlpha.value, Gr.inner.maxAlpha.value) },
+    uBand: { value: new THREE.Vector4(Gr.band.gain.value, Gr.band.speed.value, Gr.band.period.value, Gr.band.width.value) },
+    uBase: { value: CRYSTAL_BASE }, uHeight: { value: lit.h },
+    uHoverFace: { value: P.states.hoverFace.value }, uFocusFace: { value: P.states.focusFace.value }, uDim: { value: P.states.dim.value },
+    uUnlitAlpha: { value: Gr.unlit.alpha.value },
+    uChroma: { value: Gr.chroma.value }, uChromaCyan: { value: new THREE.Color() }, uChromaMagenta: { value: new THREE.Color() },
+    uHot: { value: new THREE.Color() },
   };
-  glass.materials.forEach((m) => {
-    // the strongest alpha the pass draws with (at the rim), where three.js and the hooks look for it
-    m.opacity = (m.uniforms.uAlpha!.value as number) + (m.uniforms.uFresnelAlpha!.value as number);
-    Object.assign(m.uniforms, shared);
-    m.defines = { CRYSTALS: String(Math.max(1, n)) };
-    m.vertexShader = vertexShader;
-    m.fragmentShader = fragmentShader;
-  });
-  const [back, front] = glass.meshes as [THREE.Mesh, THREE.Mesh];
-  // holo: glass made of light: the front pass adds its light (the facet centres near clear, the rim lit)
-  if (CRYSTAL_GLASS.additiveFront) (front.material as THREE.ShaderMaterial).blending = THREE.AdditiveBlending;
-  back.name = 'crystals:back';
-  back.userData.pass = 'back';
-  front.name = 'crystals:front';
+  const grainObject = (on: boolean) => {
+    const material = new THREE.ShaderMaterial({
+      name: on ? 'crystals:grains' : 'crystals:grains-unlit',
+      uniforms: {
+        ...shared, uWhich: { value: on ? 1 : 0 },
+        uDeep: { value: new THREE.Color() }, uBright: { value: new THREE.Color() },
+        // the unlit crystal takes no hot step, as its edges take no hot core
+        uHotThreshold: { value: on ? Gr.hotThreshold.value : 2 },
+        uEmission: { value: (on ? Gr.face.emission.value : Gr.unlit.emission.value) * (props.faceEmission ?? 1) },
+      },
+      defines: { CRYSTALS: String(Math.max(1, n)) },
+      vertexShader, fragmentShader,
+      transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    });
+    const points = new THREE.Points(geometry, material);
+    points.name = material.name;
+    points.frustumCulled = false;
+    points.renderOrder = P.renderOrder.front.value;
+    points.userData.kit = 'particles';
+    points.layers.set(look.layers.base);
+    if (on) points.layers.enable(look.layers.bloom);
+    return { points, material };
+  };
+  const grainsLit = grainObject(true), grainsUnlit = grainObject(false);
+  const viewport = new THREE.Vector2();
 
   // ---------- the lines: lit edges then the pads (crystal.edge), unlit edges (crystal.edgeUnlit) ----------
   const E = P.edge, PAD = P.pad;
@@ -303,7 +327,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
 
   const group = new THREE.Group();
   group.name = 'l4-cluster-cartouche';
-  group.add(back, front, edgesUnlit.halo, edgesUnlit.core, edgesLit.halo, edgesLit.core, glintPivot, pulsePivot, proxy);
+  group.add(grainsUnlit.points, grainsLit.points, edgesUnlit.halo, edgesUnlit.core, edgesLit.halo, edgesLit.core, glintPivot, pulsePivot, proxy);
 
   // ---------- theme: the scene is painted in the scene theme whatever the page's (D6) ----------
   let painted: Theme = look.sceneTheme;
@@ -312,10 +336,11 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     const theme = look.sceneTheme;
     painted = theme;
     const colour = (key: string) => look.colour(theme, key);
-    glass.materials.forEach((mat) => { mat.uniforms.uInterior!.value.copy(colour(C.interior)); mat.uniforms.uTint!.value.copy(colour(C.tint)); });
-    shared.uInteriorOff.value.copy(colour(C.interiorUnlit));
-    shared.uTintOff.value.copy(colour(C.tintUnlit));
-    shared.uSpec.value.copy(colour(C.node));
+    grainsLit.material.uniforms.uDeep!.value.copy(colour(C.grainDeep));
+    grainsLit.material.uniforms.uBright!.value.copy(colour(C.grainBright));
+    grainsUnlit.material.uniforms.uDeep!.value.copy(colour(C.grainDeepUnlit));
+    grainsUnlit.material.uniforms.uBright!.value.copy(colour(C.grainBrightUnlit));
+    shared.uHot.value.copy(colour(C.grainHot));
     shared.uChromaCyan.value.copy(colour(C.chromaCyan));
     shared.uChromaMagenta.value.copy(colour(C.chromaMagenta));
     edgesLit.setColour(colour(C.edge), E.lit.emission.value);
@@ -373,7 +398,14 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     });
     restyleEdges();
   };
-  front.onBeforeRender = (_renderer, _scene, camera) => face(camera);
+  // every render: the edges' far-side fade from this camera, and the grains' size on screen (as L3.5's)
+  grainsUnlit.points.onBeforeRender = (renderer, _scene, camera) => {
+    face(camera);
+    shared.uPixelRatio.value = renderer.getPixelRatio();
+    renderer.getSize(viewport);
+    shared.uPxPerUnit.value = (camera.projectionMatrix.elements[5] ?? 1) * viewport.y * 0.5;
+  };
+  grainsLit.points.onBeforeRender = grainsUnlit.points.onBeforeRender;
 
   const paint = (frame: AssetState) => {
     legend.begin();
@@ -429,7 +461,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   };
   group.userData.probe = () => ({
     legend: legend.report(),
-    crystal: { passes: 2, depthWrite: (back.material as THREE.ShaderMaterial).depthWrite, lit: litList.length, top: CRYSTAL_BASE + lit.h },
+    crystal: { passes: 0, grains: grainCount, depthWrite: grainsLit.material.depthWrite, lit: litList.length, top: CRYSTAL_BASE + lit.h },
   });
 
   // ---------- the look report ----------
@@ -448,17 +480,16 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     states: peaks,
     linePath: 'fat',
     facts: {
-      passes: 2,
+      passes: 0,
+      grains: grainCount,
       hullPoints: MASTER_CRYSTAL_POINT_COUNT,
       shape: 'master',
       litHeight: lit.h, litWidth: lit.w, unlitHeight: unlit.h, unlitWidth: unlit.w,
-      frontAlphaMost: P.front.alpha.value + P.front.fresnelAlpha.value,
-      backAlphaMost: P.back.alpha.value + P.back.fresnelAlpha.value,
       glintPeriodS: GLINT_PERIOD_S,
       focusTraceS: TRACE_S,
       dim: S.dim.value,
       anyLit: litList.length > 0,
-      bloom: 'lit edges and glint',
+      bloom: 'lit grains, lit edges and glint',
     },
   }));
 
@@ -492,7 +523,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     dispose() {
       group.clear();
       geometry.dispose();
-      glass.materials.forEach((mat) => mat.dispose());
+      grainsLit.material.dispose();
+      grainsUnlit.material.dispose();
       for (const l of [edgesLit, edgesUnlit, glint, pulse]) l.dispose();
       proxyGeometry.dispose();
       proxyMaterial.dispose();
