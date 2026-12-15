@@ -214,6 +214,9 @@ const dark = {
   tierGoldEdge: '#FFC94A',
   tierGoldHot: '#FFE08A',
   tierGoldNotes: '#F2DDA0',
+  rezBipyramidAmber: '#C94A0C',
+  rezBipyramidGold: '#FFAD18',
+  rezBipyramidHot: '#FFE478',
 
   // ── Owner adjustments (ticket 19) ──
   // L4.1 cluster-cartouche v2 (and L5.3 cluster-icon): an opaque cut gem, rose to magenta, apart from
@@ -481,6 +484,9 @@ const light: Record<keyof typeof dark, string> = {
   tierGoldEdge: '#5E4401',
   tierGoldHot: '#FFD56B',
   tierGoldNotes: '#E6CC86',
+  rezBipyramidAmber: '#993915',
+  rezBipyramidGold: '#B85D00',
+  rezBipyramidHot: '#8A4B04',
 
   // ── Owner adjustments (ticket 19) ──
   gemRose: '#D61F94',
@@ -625,6 +631,7 @@ export const PALETTE_GROUPS: ReadonlyArray<{ title: string; names: readonly Pale
   { title: 'HUD (ticket 15)', names: ['hudGlass', 'hudEdge', 'hudNeon', 'hudNumeral', 'hudPapyrus', 'hudPapyrusGlass', 'hudGlow'] },
   { title: 'Composition pass (ticket 19)', names: ['toolGreenCore', 'toolGreenHot', 'toolGreenEdge', 'toolGreenCatalogued', 'toolGreenFaint', 'toolGreenBeam', 'tierGoldEdge', 'tierGoldHot', 'tierGoldNotes'] },
   { title: 'Owner adjustments (ticket 19)', names: ['gemRose', 'gemDeep', 'gemGarnet', 'gemGarnetDeep', 'gemEdge', 'gemGlint', 'gemFire', 'archBody', 'archTop', 'archSide', 'archRim', 'archRimLit', 'archSheen', 'archEdgeLine'] },
+  { title: 'REZ luminous bipyramid', names: ['rezBipyramidAmber', 'rezBipyramidGold', 'rezBipyramidHot'] },
   { title: 'Cyberspace redesign (spec D4)', names: CYBER_NAMES },
   { title: 'Direction frame (spec revision 3, D6)', names: DIRECTION_NAMES },
 ];
