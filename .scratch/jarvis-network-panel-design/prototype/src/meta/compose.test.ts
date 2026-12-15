@@ -124,7 +124,7 @@ function vertices(group: THREE.Object3D): THREE.Vector3[] {
   return out;
 }
 
-test('one double-height pyramid per tier sits beyond its arc, inside the halo, with the sphere still mounted', () => {
+test('one pyramid per tier at 130% of lit crystal height sits between arc and halo, with the sphere still mounted', () => {
   const parts = composeScene(ctx, look, { theme: 'dark', approve: ['L3.5'] });
   const group = (code: string) => parts.find(p => p.entry.code === code)!.handle.group;
   const radii = (code: string) => vertices(group(code)).map(v => Math.hypot(v.x, v.z));
@@ -145,7 +145,7 @@ test('one double-height pyramid per tier sits beyond its arc, inside the halo, w
     assert.ok(Math.min(...rr) > arc && Math.max(...rr) < halo,
       `${tier.id}: ${Math.min(...rr)}–${Math.max(...rr)} must fit between ${arc} and ${halo}`);
     const ys = points.map(v => v.y);
-    assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 2 * crystalSize(true).h) < 0.01);
+    assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 1.3 * crystalSize(true).h) < 0.01);
   }
   assert.equal(parts.find(p => p.entry.code === 'L3.4')!.record.id, 'l3-galaxy-centre');
   parts.forEach(p => p.handle.dispose());

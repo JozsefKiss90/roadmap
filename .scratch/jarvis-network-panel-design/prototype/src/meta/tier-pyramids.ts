@@ -9,10 +9,11 @@ import type { MetaContext } from './context.ts';
 
 // The crystal's w is its horizontal radius. Allow for the square's corners.
 const crystal = crystalSize(true);
-const halfWidth = 2 * crystal.w;
-const halfHeight = crystal.h;
-// Each square faces radially, so its horizontal band follows the tangent.
-const clearance = halfWidth / S + 6;
+const scale = 0.65;
+const halfWidth = 2 * crystal.w * scale;
+const halfHeight = crystal.h * scale;
+// Keep the original marker orbit and halo spacing as the pyramids shrink.
+const clearance = 2 * crystal.w / S + 6;
 const radius = RADII.sigilRing + clearance;
 export const haloScale = (radius + clearance) / (RADII.halos[0] + halo.params.innerPad.value);
 
