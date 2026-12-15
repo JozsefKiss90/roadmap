@@ -82,7 +82,8 @@ const moveCell = (code) => {
   }
   if (code === 'L4.1') {
     const g = revised.CRYSTAL_GLASS;
-    cells.push(`glass: front pass blending normal → **additive**; chromatic shift (face.fresnel's role) 0 → **${g.chroma}** in ${g.colours.cyan} and ${g.colours.magenta}; scanline ${bandText(g.scan)}`);
+    const c = revisedLook('l4-cluster-cartouche').colours;
+    cells.push(`glass: front pass blending normal → **additive**; chromatic shift (face.fresnel's role) 0 → **${g.chroma}** in new look roles colours.chromaCyan (${c.chromaCyan}) and colours.chromaMagenta (${c.chromaMagenta}), existing palette names; scanline ${bandText(g.scan)}`);
   }
   return cells;
 };
@@ -104,7 +105,7 @@ const ROWS = {
   'L1.3': ['platform disc + guide rings', 'luminescence lower and tighter, the void stays black'],
   'L1.4': ['its slot composes the L3.5 tier pyramids, which replaced the rim stacks', 'unchanged: the pyramids are a reference, and no rim stack is drawn for a vibrating outline to act on'],
   'L2.1': ['pick plates, lit only on hover', 'transparency: a lower hover light (the plate draws nothing at rest)'],
-  'L2.2': ['glass voxel spoke tiles (line set in the brief)', 'luminescence: a laser line with a hot core'],
+  'L2.2': ['glass voxel spoke tiles (line set in the brief)', 'luminescence: laser-bright tile edges; no white-hot core, which read as white dots along the spokes'],
   'L2.3': ['voxel dial blocks + outline line', 'vibrating edges on the pulse'],
   'L2.4': ['DOM chip', 'transparency: glass, 1 px luminous rim; type unchanged'],
   'L2.5': ['DOM chip', 'unchanged: not in the brief (its glass and rim are grounded numbers)'],

@@ -1,2 +1,11 @@
-/* The mock-up opens at rest with one lit cluster focused (3B), unless the fragment already names a state. */
-if (!location.hash) history.replaceState(null, '', '#focus=3B');
+/* Dark mode only, and at rest with one lit cluster focused (3B) unless the fragment names a focus or a state. */
+{
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (!location.hash) q.set('focus', '3B');
+  q.set('theme', 'dark');
+  history.replaceState(null, '', '#' + q);
+  addEventListener('hashchange', () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('theme') !== 'dark') { h.set('theme', 'dark'); location.hash = h.toString(); }
+  });
+}

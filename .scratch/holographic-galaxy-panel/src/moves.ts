@@ -17,7 +17,7 @@
 export interface Band { emission: number; speed: number; period: number; width: number }
 export interface LineMove { shimmer: number; shimmerPx: number; hot: number; band: Band }
 
-const NO_BAND: Band = Object.freeze({ emission: 0, speed: 0, period: 1, width: 0.25 });
+export const NO_BAND: Band = Object.freeze({ emission: 0, speed: 0, period: 1, width: 0.25 });
 const STILL: LineMove = Object.freeze({ shimmer: 0, shimmerPx: 0, hot: 0, band: NO_BAND });
 
 /** A row: the asset's code, and its move. */
@@ -62,7 +62,6 @@ export const MATERIAL_MOVES: Readonly<Record<string, MaterialMove>> = Object.fre
   'orbit-halos:specks': { code: 'L3.2', additive: true },
   'shooting-star:packet': { code: 'L0.4', additive: true },
   'hover-reticle:brackets': { code: 'L8.1', shimmer: 0.4 },
-  'meander-border:spoke-tiles': { code: 'L2.2', hot: 0.2 },
   // the authority tiles: a band travelling round each ring, as the pyramid band travels its faces
   // (period in radians here: one band per ring, a seventh of a turn wide)
   'authority-rings:tiles': { code: 'L3.1', band: { emission: 1.6, speed: 0.08, period: Math.PI * 2, width: 0.14 } },
@@ -72,11 +71,11 @@ export const MATERIAL_MOVES: Readonly<Record<string, MaterialMove>> = Object.fre
  * The hero crystal's glass (L4.1, L5.3), in L3.5's terms: `chroma` is the depth of the view-angle
  * colour shift (face.fresnel's role: it lives at the rim), `scan` is L3.5's band as one scanline
  * drifting up (emission gain, speed in periods per second, period in world units, width share),
- * `additiveFront` is fixed.blending 'additive' on the front pass. The colours are existing palette roles.
+ * `additiveFront` is fixed.blending 'additive' on the front pass. Its two colours are roles of the revised
+ * look (overrides/look/assets/l4-cluster-cartouche.ts colours.chromaCyan and chromaMagenta).
  */
 export const CRYSTAL_GLASS = Object.freeze({
   chroma: 0.35,
-  scan: Object.freeze({ emission: 0.9, speed: 0.12, period: 0.9, width: 0.06 }),
+  scan: Object.freeze<Band>({ emission: 0.9, speed: 0.12, period: 0.9, width: 0.06 }),
   additiveFront: true,
-  colours: Object.freeze({ cyan: 'rimGlowCyan', magenta: 'rimGlowMagenta' }),
 });

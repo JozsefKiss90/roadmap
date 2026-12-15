@@ -8,7 +8,7 @@
  * - exposes the scene, read-only, to the capture script (window.__holo).
  */
 import * as THREE from 'three';
-import { MATERIAL_MOVES, type MaterialMove } from './moves.ts';
+import { MATERIAL_MOVES, NO_BAND, type MaterialMove } from './moves.ts';
 import { PULSE, tickPulse } from './pulse.ts';
 
 interface Options { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera }
@@ -18,7 +18,7 @@ const done = new WeakSet<THREE.Material>();
 function addToShader(material: THREE.Material, move: MaterialMove) {
   const prior = material.onBeforeCompile;
   const priorKey = material.customProgramCacheKey.bind(material);
-  const band = move.band ?? { emission: 0, speed: 0, period: 1, width: 0.25 };
+  const band = move.band ?? NO_BAND;
   const uniforms = {
     uBeat: PULSE.uBeat, uTime: PULSE.uTime, uMotion: PULSE.uMotion,
     uHoloShimmer: { value: move.shimmer ?? 0 }, uHoloHot: { value: move.hot ?? 0 },

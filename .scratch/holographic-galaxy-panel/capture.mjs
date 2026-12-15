@@ -92,7 +92,9 @@ const beats = (page) => page.evaluate(async () => {
   await page.screenshot({ path: path.join(out, 'page-focus-1440-dark.png') });
   const seen = await beats(page);
   check('focused page opens clean', errors.length === 0, errors.join(' | ') || 'no errors');
-  check('focus from the fragment', (await page.evaluate(() => location.hash)) === '#focus=3B', await page.evaluate(() => location.hash));
+  const hash = await page.evaluate(() => location.hash);
+  check('opens focused on 3B, dark', new URLSearchParams(hash.slice(1)).get('focus') === '3B' && new URLSearchParams(hash.slice(1)).get('theme') === 'dark', hash);
+  check('no theme toggle', await page.evaluate(() => [...document.querySelectorAll('#proto [data-set^="theme="]')].every((b) => !b.offsetParent)), 'the Light | Dark keys are hidden');
   check('motion: the pulse beats', new Set(seen.map((b) => b.toFixed(3))).size > 3, `${new Set(seen.map((b) => b.toFixed(2))).size} distinct beat values in 12 samples`);
   await context.close();
 }

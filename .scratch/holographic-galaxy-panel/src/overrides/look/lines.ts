@@ -140,7 +140,7 @@ const vertexShader = /* glsl */ `
 
   void main() {
     float asked = instanceStyle.x * uPixelRatio;
-    float floored = max(asked, uFloor) + uShimmerPx * uPixelRatio * max(uBeat, 0.0);
+    float floored = max(max(asked, uFloor) + uShimmerPx * uPixelRatio * uBeat, uFloor); // the beat has a mean of 0: so has the width it adds
     // under the floor: drawn at the floor, its alpha scaled so it carries the light it would have
     float alpha = mix(instanceStyle.y, instanceStyle.z, uHalo) * (floored > 0.0 ? asked / floored : 0.0);
     float core = 0.5 * floored;

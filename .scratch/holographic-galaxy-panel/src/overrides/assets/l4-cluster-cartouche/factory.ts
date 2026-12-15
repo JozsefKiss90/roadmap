@@ -316,8 +316,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     shared.uInteriorOff.value.copy(colour(C.interiorUnlit));
     shared.uTintOff.value.copy(colour(C.tintUnlit));
     shared.uSpec.value.copy(colour(C.node));
-    shared.uChromaCyan.value.copy(colour(CRYSTAL_GLASS.colours.cyan));
-    shared.uChromaMagenta.value.copy(colour(CRYSTAL_GLASS.colours.magenta));
+    shared.uChromaCyan.value.copy(colour(C.chromaCyan));
+    shared.uChromaMagenta.value.copy(colour(C.chromaMagenta));
     edgesLit.setColour(colour(C.edge), E.lit.emission.value);
     edgesUnlit.setColour(colour(C.edgeUnlit), E.unlit.emission.value);
     pulse.setColour(colour(C.edge), 1);
