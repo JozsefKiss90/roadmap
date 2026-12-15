@@ -9,9 +9,11 @@
  *     shift at the rim. They are additive with no depth write, and the lit crystal's are on the bloom layer;
  *   - the crystal draws no line. Its edges are the edge cohort's light: a dense, tight cohort on the real
  *     hull edges, beating on the shared pulse, fainter on the crystal's far side (edge.back), as the
- *     pyramids' edges are theirs. The glint is light running through that cohort up one edge. Only the
- *     projector pads and the focus ring, on the floor, stay lines;
- *   - under reduced motion, no shimmer, beat or band: the grains hold their mean.
+ *     pyramids' edges are theirs. The glint is light running through that cohort up one edge;
+ *   - the projector pads and the focus ring are light grains too, one floor object (`crystals:floor`): rings
+ *     of grains on the floor, in the crystal's ramp, shimmering and beating on the shared pulse, the focus
+ *     ring's brightest seeds stepping hot. The asset draws no line at all;
+ *   - under reduced motion, no shimmer, beat or band: the grains hold their mean (and, as today, no focus ring).
  * The numbers are the revised look's (overrides/look/assets/l4-cluster-cartouche.ts, `grains`).
  *
  * L4.1 cluster-cartouche v4 (ticket 35, spec revision 3 D7): one vertical holographic obsidian
@@ -29,12 +31,12 @@
  *           (v6: lookCrystalShine, polished obsidian: a clean value per facet, a whole-facet highlight
  *           in crystal.node, a sky sheen; dark violet interior, tint toward the rim; the unlit form in its own roles since recolour 2,
  *           crystal.interiorUnlit and crystal.tintUnlit). Never on the bloom layer.
- *   edges   (today's; replaced in this copy by the edge cohort, the pads kept as lines) the hull edges as vector lines (look.lines), one line object per colour group (D16):
+ *   edges   (today's; replaced in this copy by the edge cohort, the pads by floor grains) the hull edges as vector lines (look.lines), one line object per colour group (D16):
  *           crystal.edge for the lit crystals' edges and their projector pads, crystal.edgeUnlitVivid
  *           for the unlit ones' (crystal.edgeUnlit before recolour 2). The lit object is on the bloom layer as a partial member: in the
  *           bloom source pass it draws its edges alone, not the pads (userData.bloomSource).
  *   glint   [designed: 35] one bright edge, travelling: each lit crystal in turn, every 9 s (here the edge cohort's light).
- *   pulse   [designed: 35] the focus sweep as one ring growing out of the focused crystal's pad over 0.9 s.
+ *   pulse   [designed: 35] the focus sweep as one ring growing out of the focused crystal's pad over 0.9 s (here a ring of grains).
  *
  * Recolour 3 (the owner's request, 2026-12-07: "Remove the small white dots from the active obsidian
  * cluster gems."): a lit crystal no longer draws its vertex nodes or its interior specks; it draws no
@@ -50,13 +52,11 @@ import type { AssetFactory, AssetProps, AssetState, Theme } from '../../contract
 import type { Cartouche } from '../../layout/index.ts';
 import { legendLook, legendRecorder } from '../../legend-match.ts';
 import own from '../../look/assets/l4-cluster-cartouche.ts';
-import { LINES, type SegmentStyle, type VectorLine } from '../../look/lines.ts';
 import type { LookAuthor, PeakSpec } from '../../look/report.ts';
 import { MASTER_CRYSTAL_POINT_COUNT } from '../kit/crystal.ts';
-import { Ink } from '../kit/ink.ts';
 import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } from './crystal.ts';
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
-import { crystalGrains, GRAIN } from '@holo/crystal-grains.ts';
+import { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';
 import { PULSE } from '@holo/pulse.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -167,9 +167,58 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+// The floor: the projector pads (rings 0 and 1, at their crystal) and the focus ring (ring 2, a unit ring
+// placed and scaled by uFocusRing), all grains, in the crystal's ramp.
+const floorVertexShader = /* glsl */ `
+  attribute float aScale, aSeed, aIndex, aRing;
+  uniform vec4 uState[CRYSTALS];
+  uniform float uTime, uMotion, uBeat, uShimmer, uRate, uPulse, uY;
+  uniform float uSize, uPxPerUnit, uPixelRatio, uMinPx, uMaxPx;
+  uniform vec3 uRingAlpha;   // the inner pad ring, the outer, the focus ring
+  uniform vec3 uPadGain;     // hover, focus, dim
+  uniform vec4 uFocusRing;   // x, z, radius, fade (0: not drawn)
+  varying float vSeed, vAlpha, vHot;
+  void main() {
+    vec3 p = position;
+    vHot = 0.0;
+    if (aRing > 1.5) {
+      if (uFocusRing.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+      p = vec3(uFocusRing.x + position.x * uFocusRing.z, uY, uFocusRing.y + position.z * uFocusRing.z);
+      vAlpha = uRingAlpha.z * uFocusRing.w;
+      vHot = 1.0;
+    } else {
+      vec4 s = uState[int(aIndex + 0.5)];
+      // a lit crystal's pad only, brighter under a hover or focus, dimmed by a focus elsewhere
+      if (s.x < 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+      vAlpha = min(1.0, (aRing < 0.5 ? uRingAlpha.x : uRingAlpha.y) * max(mix(1.0, uPadGain.x, s.y), mix(1.0, uPadGain.y, s.z))) * mix(1.0, uPadGain.z, s.w);
+      vAlpha *= 1.0 + uPulse * uBeat;
+    }
+    vSeed = aSeed;
+    vAlpha *= 1.0 + uShimmer * sin(uTime * uRate + aSeed * 6.2831853) * uMotion;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    float px = uSize * aScale * uPxPerUnit / max(-mv.z, 1e-3);
+    gl_PointSize = clamp(px, uMinPx, uMaxPx) * uPixelRatio;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const floorFragmentShader = /* glsl */ `
+  uniform vec3 uDeep, uBright, uHot;
+  uniform float uHotThreshold, uEmission;
+  varying float vSeed, vAlpha, vHot;
+  void main() {
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float soft = exp(-d * d * 10.0);
+    vec3 colour = mix(uDeep, uBright, smoothstep(0.35, 0.95, vSeed));
+    // the focus ring's brightest seeds step hot
+    if (vHot > 0.5 && vSeed > uHotThreshold) colour = mix(colour, uHot, 0.6);
+    gl_FragColor = vec4(colour * uEmission * mix(0.75, 1.0, vSeed), vAlpha * soft);
+    #include <colorspace_fragment>
+  }
+`;
+
 type P3 = [number, number, number];
-/** A placeholder colour for the kit's constructors; setTheme paints every role. */
-const BLANK = new THREE.Color();
 const add = (a: readonly number[], x: number, y: number, z: number): P3 => [a[0]! + x, a[1]! + y, a[2]! + z];
 
 export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (props, look) => {
@@ -252,49 +301,57 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const grainsLit = grainObject(true), grainsUnlit = grainObject(false);
   const viewport = new THREE.Vector2();
 
-  // ---------- the lines: the projector pads (crystal.edge), on the floor, not the crystal ----------
-  // The crystal draws no line. Its edges are the edge cohort's light and its glint runs through that cohort.
-  const PAD = P.pad, G = P.glint;
-  const padInk = new Ink(BLANK);
-  const pads: [number, number][] = [];
+  // ---------- the floor: the projector pads and the focus ring, light grains (no line) ----------
+  const PAD = P.pad, G = P.glint, U = P.pulse, F = Gr.floor;
   const glintAt: [P3, P3][] = [];
   tiles.forEach((t) => {
     const [a, b] = glintEdge(crystalShape(t.id, true).edges);
     glintAt.push([add(a, t.world[0], CRYSTAL_BASE, t.world[2]), add(b, t.world[0], CRYSTAL_BASE, t.world[2])]);
   });
-  const segments = PAD.segments.value;
-  tiles.forEach((t) => {
-    const [x, , z] = t.world;
-    pads.push([padInk.count, 2 * segments]);
-    for (const [r, alpha] of [[PAD.inner.value, PAD.innerAlpha.value], [PAD.outer.value, PAD.outerAlpha.value]] as const) {
-      for (let k = 0; k < segments; k += 1) {
-        const a0 = (k / segments) * Math.PI * 2, a1 = ((k + 1) / segments) * Math.PI * 2;
-        padInk.seg([x + Math.cos(a0) * r, PAD.y.value, z + Math.sin(a0) * r], [x + Math.cos(a1) * r, PAD.y.value, z + Math.sin(a1) * r], PAD.widthPx.value, alpha);
-      }
-    }
+  const floorParts: THREE.BufferGeometry[] = [];
+  const ringGeometry = (g: ReturnType<typeof ringGrains>, index: number, ring: number) => {
+    const count = g.seed.length, geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(g.positions, 3));
+    geo.setAttribute('aScale', new THREE.BufferAttribute(g.scale, 1));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(g.seed, 1));
+    geo.setAttribute('aIndex', new THREE.Float32BufferAttribute(new Float32Array(count).fill(index), 1));
+    geo.setAttribute('aRing', new THREE.Float32BufferAttribute(new Float32Array(count).fill(ring), 1));
+    return geo;
+  };
+  tiles.forEach((t, i) => {
+    ([[PAD.inner.value, F.count.inner.value], [PAD.outer.value, F.count.outer.value]] as const).forEach(([radius, count], ring) => {
+      floorParts.push(ringGeometry(ringGrains(`${t.id}:pad${ring}`, radius, count, F.jitter.value), i, ring).translate(t.world[0], PAD.y.value, t.world[2]));
+    });
   });
-  const line = (name: string, ink: Ink): VectorLine => LINES.create({
-    name, coreName: 'core', haloName: 'halo',
-    positions: ink.positions.length ? ink.positions : [0, 0, 0, 0, 0, 0],
-    styles: ink.styles.length ? ink.styles : [{ widthPx: 1, alpha: 0, haloAlpha: 0, capped: false }],
-    haloScale: P.haloScale.value, filterPx: P.filterPx.value, encodedAlphaPower: P.encodedAlphaPower.value, layer: look.layers.base,
+  // the focus ring: a unit ring, its jitter the pads' at the outer pad's radius
+  floorParts.push(ringGeometry(ringGrains('focus-ring', 1, F.count.focus.value, F.jitter.value / PAD.outer.value), 0, 2));
+  const floorGeometry = mergeGeometries(floorParts);
+  floorParts.forEach((g) => g.dispose());
+  const floorMaterial = new THREE.ShaderMaterial({
+    name: 'crystals:floor',
+    uniforms: {
+      uState: shared.uState, uTime: PULSE.uTime, uMotion: PULSE.uMotion, uBeat: PULSE.uBeat,
+      uShimmer: { value: F.shimmer.value }, uRate: { value: Gr.face.rate.value }, uPulse: { value: F.pulse.value }, uY: { value: PAD.y.value },
+      uSize: shared.uSize, uPxPerUnit: shared.uPxPerUnit, uPixelRatio: shared.uPixelRatio, uMinPx: shared.uMinPx, uMaxPx: shared.uMaxPx,
+      uRingAlpha: { value: new THREE.Vector3(PAD.innerAlpha.value, PAD.outerAlpha.value, U.alpha.value) },
+      uPadGain: { value: new THREE.Vector3(P.states.hoverAlpha.value, P.states.focusAlpha.value, P.states.dim.value) },
+      uFocusRing: { value: new THREE.Vector4() },
+      uDeep: { value: new THREE.Color() }, uBright: { value: new THREE.Color() }, uHot: shared.uHot,
+      uHotThreshold: { value: F.hotThreshold.value }, uEmission: { value: F.emission.value * (props.faceEmission ?? 1) },
+    },
+    defines: { CRYSTALS: String(Math.max(1, n)) },
+    vertexShader: floorVertexShader, fragmentShader: floorFragmentShader,
+    transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
   });
-  const padLines = line('crystals:pads', padInk);
-  const restPads = padInk.styles.map((s) => ({ ...s }));
-
-  // the pulse: one unit ring on the floor, scaled out from the focused crystal's pad
-  const U = P.pulse, ring = new Ink(BLANK), ringSegments = 48;
-  for (let k = 0; k < ringSegments; k += 1) {
-    const a0 = (k / ringSegments) * Math.PI * 2, a1 = ((k + 1) / ringSegments) * Math.PI * 2;
-    ring.seg([Math.cos(a0), 0, Math.sin(a0)], [Math.cos(a1), 0, Math.sin(a1)], U.widthPx.value * widthScale, U.alpha.value);
-  }
-  const pulse = line('crystals:pulse', ring);
-  const pulsePivot = new THREE.Group();
-  pulsePivot.name = 'crystals:pulse';
-  pulsePivot.add(pulse.halo, pulse.core);
-  pulse.core.visible = pulse.halo.visible = false;
-  const pulseAt = (i: number, r: number) => { const t = tiles[i]; if (t) pulsePivot.position.set(t.world[0], PAD.y.value, t.world[2]); pulsePivot.scale.setScalar(r); };
-  pulseAt(0, PAD.outer.value);
+  const floor = new THREE.Points(floorGeometry, floorMaterial);
+  floor.name = 'crystals:floor';
+  floor.frustumCulled = false;
+  floor.renderOrder = P.renderOrder.front.value;
+  floor.userData.kit = 'particles';
+  floor.layers.set(look.layers.base);
+  const focusRing = floorMaterial.uniforms.uFocusRing!.value as THREE.Vector4;
+  const ringAt = (i: number, r: number, fade: number) => { const t = tiles[i]; if (t) focusRing.set(t.world[0], t.world[2], r, fade); };
+  const hideRing = () => { focusRing.w = 0; };
 
   // ---------- the pick target: a prism per cluster that draws nothing ----------
   const proxyGeometry = new THREE.CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0);
@@ -315,7 +372,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
 
   const group = new THREE.Group();
   group.name = 'l4-cluster-cartouche';
-  group.add(grainsUnlit.points, grainsLit.points, padLines.halo, padLines.core, pulsePivot, proxy);
+  group.add(grainsUnlit.points, grainsLit.points, floor, proxy);
 
   // ---------- theme: the scene is painted in the scene theme whatever the page's (D6) ----------
   let painted: Theme = look.sceneTheme;
@@ -331,8 +388,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     shared.uHot.value.copy(colour(C.grainHot));
     shared.uChromaCyan.value.copy(colour(C.chromaCyan));
     shared.uChromaMagenta.value.copy(colour(C.chromaMagenta));
-    padLines.setColour(colour(C.edge), 1);
-    pulse.setColour(colour(C.edge), 1);
+    floorMaterial.uniforms.uDeep!.value.copy(colour(C.grainDeep));
+    floorMaterial.uniforms.uBright!.value.copy(colour(C.edge));
   };
   setTheme(props.theme);
 
@@ -343,21 +400,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const legend = legendRecorder();
   let litList: number[] = [];
   const S = P.states;
-
-  // the pads: a lit crystal's only, brighter under a hover or focus, dimmed by a focus elsewhere
-  const restylePads = () => {
-    const attribute = padLines.geometry.getAttribute('instanceStyle') as THREE.InstancedBufferAttribute;
-    pads.forEach(([start, count], i) => {
-      const f = flagsOf[i]!;
-      const gain = f.focus ? S.focusAlpha.value : f.hover ? S.hoverAlpha.value : 1;
-      const dim = f.dim ? S.dim.value : 1;
-      for (let k = start; k < start + count; k += 1) {
-        const s: SegmentStyle = restPads[k]!;
-        attribute.setXYZW(k, s.widthPx * widthScale, f.lit ? Math.min(1, s.alpha * gain) * dim : 0, f.lit ? s.haloAlpha * dim : 0, s.capped ? 1 : 0);
-      }
-    });
-    attribute.needsUpdate = true;
-  };
 
   // every render: the grains' size on screen (as L3.5's)
   grainsUnlit.points.onBeforeRender = (renderer, _scene, camera) => {
@@ -381,12 +423,11 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     });
     proxy.instanceMatrix.needsUpdate = true;
     proxy.computeBoundingSphere();
-    restylePads();
     proxy.userData.lit = litIds;
     legend.end();
   };
 
-  // ---------- motion: the glint and the pulse ----------
+  // ---------- motion: the glint and the focus ring ----------
   const showGlint = (on: boolean) => { if (!on) shared.uGlint.value.w = 0; };
   const placeGlint = (clock: number) => {
     if (!litList.length) { showGlint(false); return; }
@@ -433,7 +474,6 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
     colours: own.colours,
     peak: litList.length ? peaks.litCrystalEdge : peaks.unlitCrystalEdge,
     states: peaks,
-    linePath: 'fat',
     facts: {
       passes: 0,
       grains: grainCount,
@@ -444,7 +484,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       focusTraceS: TRACE_S,
       dim: S.dim.value,
       anyLit: litList.length > 0,
-      bloom: 'lit grains (their edge cohort and glint among them)',
+      bloom: 'lit grains (their edge cohort and glint among them); never the floor grains',
+      floorGrains: floorGeometry.getAttribute('position')?.count ?? 0,
     },
   }));
 
@@ -459,7 +500,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       if (focus !== focused) { focused = focus; traceStart = clock; }
       if (frame.reduced) {
         showGlint(false);
-        pulse.core.visible = pulse.halo.visible = false;
+        hideRing();
         return;
       }
       clock += dt;
@@ -467,12 +508,10 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       else placeGlint(clock);
       const u = (clock - traceStart) / TRACE_S;
       const pulsing = focused !== null && u < 1;
-      pulse.core.visible = pulse.halo.visible = pulsing;
       if (pulsing) {
         const ease = 1 - (1 - u) * (1 - u);
-        pulseAt(focused!, PAD.inner.value + (U.to.value - PAD.inner.value) * ease);
-        pulse.setFade((1 - u) * (flagsOf[focused!]!.dim ? S.dim.value : 1));
-      }
+        ringAt(focused!, PAD.inner.value + (U.to.value - PAD.inner.value) * ease, (1 - u) * (flagsOf[focused!]!.dim ? S.dim.value : 1));
+      } else hideRing();
     },
     setTheme,
     dispose() {
@@ -480,7 +519,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       geometry.dispose();
       grainsLit.material.dispose();
       grainsUnlit.material.dispose();
-      for (const l of [padLines, pulse]) l.dispose();
+      floorGeometry.dispose();
+      floorMaterial.dispose();
       proxyGeometry.dispose();
       proxyMaterial.dispose();
       proxy.dispose();

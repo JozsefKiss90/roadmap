@@ -23,7 +23,7 @@ the prototype modules at the same path, and puts that bundle in the page:
   `src/moves.ts`: the beat (`face.shimmer`), the hot core, lifted toward white in its own hue (`hotThreshold`) and a travelling `band`.
 - `src/overrides/assets/l4-cluster-cartouche/factory.ts` and `src/crystal-grains.ts`: today's crystal
   factory, with the glass passes, edge lines and glint line replaced by light grains on the same hull
-  (L3.5's construction): the edges are the edge cohort's light, so the crystal is one REZ symbol class
+  (L3.5's construction), and the pad and focus-ring lines by rings of floor grains: the edges are the edge cohort's light, so the crystal is one REZ symbol class
   with the sphere and the pyramids. Its grains' numbers are a new
   `grains` branch of the L4.1 look, added with `src/revise.ts` `extend`.
 - `src/overrides/meta/effects.ts` and `src/patch.ts`: before each render, these advance the shared pulse

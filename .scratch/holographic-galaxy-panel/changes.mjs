@@ -123,7 +123,7 @@ const ROWS = {
   'L3.2': ['points', 'transparency: thinner, fainter, additive'],
   'L3.4': ['points', 'unchanged (reference)'],
   'L3.5': ['points (the tier pyramids, composed in L1.4\'s slot; no registry row)', 'unchanged (reference); its face.rate sets the shared pulse'],
-  'L4.1': ['hull (back and front glass passes) + edge lines + glint line + pad lines; here light grains on the same hull (edges and glint among them) + pad lines', 'the hero: a REZ asset made of light grains alone, its edges included, one class with L3.4 and L3.5 (see below)'],
+  'L4.1': ['hull (back and front glass passes) + edge lines + glint line + pad lines + focus-ring line; here light grains on the same hull (edges and glint among them) + floor grains (pads and focus ring)', 'the hero: a REZ asset made of light grains alone, its edges, pads and focus ring included, one class with L3.4 and L3.5 (see below)'],
   'L4.2': ['bracket arc lines', 'vibrating edge'],
   'L5.1': ['voxel star + outline line', 'luminescence: a hotter fill and outline core; the cross flare needs new geometry and is left out'],
   'L5.2': ['line glyph', 'luminescence: laser stroke'],
@@ -230,10 +230,13 @@ The grains' numbers are a new look branch, \`grains\`, in L3.5's vocabulary (eve
 
 - **No line in the crystal**: as in the pyramids, the edges emerge from the particles. The crystal draws
   no edge line and no glint line. Its edges are the edge cohort, and its glint is the cohort lighting up
-  in a short run up one edge (\`glint.length\`, \`grains.glint.gain\`). Only the projector pads and the
-  focus ring, which lie on the floor and are not the crystal, are still lines.
+  in a short run up one edge (\`glint.length\`, \`grains.glint.gain\`).
+- **No line on the floor either**: the projector pads and the focus ring are rings of light grains
+  (\`grains.floor\`), one floor object with today's radii, alphas and timing, in the crystal's ramp. They
+  shimmer and beat on the shared pulse, and the focus ring's brightest seeds step to the pale lavender hot
+  colour. They are not on the bloom layer, as today's pads were not. The asset draws no line at all.
 - **The crystal's own, kept**: the master shape and its lit and unlit sizes, the glint's timing, the
-  projector pad, v7's unlit rest and every state.
+  projector pad's and the focus ring's radii, alphas and timing, v7's unlit rest and every state.
 - **Colour**: the pads and the bright end of the ramp take dial.lit (#C455FF, the owner's
   ultraviolet-magenta) in place of crystal.edge's pale lavender. A low cyan-to-magenta shift at the rim
   (\`grains.chroma\`) uses the L1.4 rim-glow roles. Measured in the crystal close-up's reduced-motion

@@ -25,9 +25,7 @@ export interface Row { code: string; move: Partial<LineMove> }
 
 /** Vector lines (look.lines), by the line's name. A name ending in ':' matches every name it starts. */
 export const LINE_MOVES: Readonly<Record<string, Row>> = Object.freeze({
-  // the hero draws no line of its own (its edges and glint are its grains'); its projector pads beat on the pulse
-  'crystals:pads': { code: 'L4.1', move: { shimmer: 0.3, shimmerPx: 0.25 } },
-  'crystals:pulse': { code: 'L4.1', move: { hot: 0.5 } },
+  // the hero (L4.1) draws no line: its edges, glint, pads and focus ring are all grains (grains.floor)
   'sigil-ring:outline': { code: 'L2.3', move: { shimmer: 0.35, shimmerPx: 0.5 } },
   'constellation-arcs': { code: 'L4.2', move: { shimmer: 0.4, shimmerPx: 0.5 } },
   'tool-star:outline': { code: 'L5.1', move: { hot: 0.6 } },

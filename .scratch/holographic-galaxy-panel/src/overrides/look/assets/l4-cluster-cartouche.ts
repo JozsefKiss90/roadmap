@@ -1,7 +1,7 @@
 /**
  * Mock-up revision of L4.1 (l4-cluster-cartouche), the hero: the REZ crystal, with the copied factory
  * (overrides/assets/l4-cluster-cartouche/factory.ts), the grain sampler (src/crystal-grains.ts) and the
- * laser-edge moves (moves.ts LINE_MOVES crystals:*).
+ * floor grains (the pads and the focus ring). The asset draws no line.
  *
  * The crystal joins the sphere (L3.4) and the pyramids (L3.5) as one symbol class. It takes on all of
  * their fundamental attributes:
@@ -14,8 +14,8 @@
  * - a seeded two-tone hue ramp, with a hot step on the brightest seeds where the light crowds;
  * - every grain shimmers at its own phase, and a band of brighter light travels up the crystal;
  * - the lit crystal is on the bloom layer.
- * The crystal keeps its own: the master shape and sizes, the glint's timing, the projector pad (a floor
- * line, not the crystal) and every state. The grains' numbers are a new branch, `grains`, named in L3.5's vocabulary (`extend`
+ * The crystal keeps its own: the master shape and sizes, the glint's timing, the projector pad's and the
+ * focus ring's radii, alphas and timing (both now rings of floor grains, `grains.floor`) and every state. The grains' numbers are a new branch, `grains`, named in L3.5's vocabulary (`extend`
  * refuses a branch today's look has). Every other change is to a param today's look has (`revise`).
  */
 import today from '@proto/look/assets/l4-cluster-cartouche.ts';
@@ -58,6 +58,18 @@ const grown = extend(revised, 'grains', {
   chroma: p(0.35, 0, 0.5),
   /** An unlit crystal's grains: their light and alpha (its edge cohort's luminance stays a third of the lit's at most). */
   unlit: { emission: p(0.5, 0.3, 0.7), alpha: p(0.7, 0.5, 1) },
+  /**
+   * The floor: the projector pads and the focus ring as rings of light grains, not lines. Grains per ring
+   * (the pads' inner and outer, the focus ring), their radial σ (world units, the pads' radii are today's
+   * pad.inner and pad.outer, their alphas pad.innerAlpha, pad.outerAlpha and pulse.alpha), their light,
+   * shimmer and beat on the shared pulse, and the focus ring's hot step (seeds above it run pale).
+   */
+  floor: {
+    count: { inner: p(150, 80, 260), outer: p(210, 110, 360), focus: p(320, 160, 480) },
+    jitter: p(0.0012, 0.0006, 0.003),
+    emission: p(1.1, 0.8, 1.6), shimmer: p(0.25, 0, 0.4), pulse: p(0.3, 0, 0.5),
+    hotThreshold: p(0.5, 0.3, 0.9),
+  },
 });
 
 /**

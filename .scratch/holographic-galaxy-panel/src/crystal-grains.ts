@@ -125,3 +125,24 @@ export function crystalGrains(seed: string, hull: THREE.BufferGeometry, shape: C
   }
   return { positions, normals, scale, seed: seeds, kind, edge: edgeOf };
 }
+
+export interface RingGrains { positions: Float32Array; scale: Float32Array; seed: Float32Array }
+
+/**
+ * A ring of light grains on the floor (y 0), centred on the origin: the projector pads and the focus ring,
+ * made of light as the crystal is. Stratified round the ring (one grain per equal arc, at a random place
+ * in it) so the ring has no gap, each displaced radially by a clamped ±2.5σ draw of σ `jitter`. The same
+ * size scale and seeds as the crystal's grains; seeded.
+ */
+export function ringGrains(seed: string, radius: number, count: number, jitter: number): RingGrains {
+  const r = rng(seed);
+  const positions = new Float32Array(count * 3), scale = new Float32Array(count), seeds = new Float32Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const a = ((i + r()) / count) * 2 * Math.PI, d = radius + clampedNormal(r) * jitter;
+    positions.set([Math.cos(a) * d, 0, Math.sin(a) * d], i * 3);
+    const u = r();
+    scale[i] = 0.5 + u * u;
+    seeds[i] = Math.min(r(), 0.99999994);
+  }
+  return { positions, scale, seed: seeds };
+}

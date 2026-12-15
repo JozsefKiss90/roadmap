@@ -23,7 +23,7 @@ before(async () => {
     "export { beatAt, PULSE_HZ, PULSE, tickPulse } from '@holo/pulse.ts';",
     "export { lineMove, lineRow, LINE_MOVES, MATERIAL_MOVES } from '@holo/moves.ts';",
     "export { revise, extend } from '@holo/revise.ts';",
-    "export { crystalGrains, GRAIN } from '@holo/crystal-grains.ts';",
+    "export { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';",
     "export { crystalShape, crystalGeometry } from '@proto/assets/l4-cluster-cartouche/crystal.ts';",
     "export { p } from '@proto/look/param.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
@@ -53,9 +53,10 @@ test('with motion allowed (no matchMedia here), tickPulse runs the clock', () =>
 });
 
 test('a line takes its own row: exact names first, then a prefix row ending in a colon', () => {
-  assert.equal(m.lineRow('crystals:pads').code, 'L4.1');
-  assert.equal(m.lineRow('crystals:edges'), null, 'the crystal draws no edge line: its edges are grains');
-  assert.equal(m.lineMove('crystals:pads').hot, 0, 'the pads take no hot core');
+  for (const name of ['crystals:edges', 'crystals:glint', 'crystals:pads', 'crystals:pulse']) {
+    assert.equal(m.lineRow(name), null, `the crystal draws no line (${name}): its edges, glint, pads and focus ring are grains`);
+  }
+  assert.equal(m.lineRow('sigil-ring:outline').code, 'L2.3');
   assert.equal(m.lineRow('focus-halo:0').code, 'L8.2');
   assert.equal(m.lineRow('crystals'), null);
 });
@@ -155,6 +156,23 @@ test('edge grains crowd the hull edges: their edge score is high, the facet grai
     const n = Math.hypot(g.normals[3 * i], g.normals[3 * i + 1], g.normals[3 * i + 2]);
     if (k === m.GRAIN.inner) assert.equal(n, 0); else assert.ok(Math.abs(n - 1) < 1e-4, `grain ${i} normal ${n}`);
   });
+});
+
+test('a floor ring of grains: the count asked for, on its radius within the jitter, all the way round, seeded', () => {
+  const radius = 0.12, count = 400, jitter = 0.002;
+  const g = m.ringGrains('pad', radius, count, jitter);
+  assert.equal(g.seed.length, count);
+  assert.equal(g.positions.length, 3 * count);
+  const sectors = new Set();
+  for (let i = 0; i < count; i += 1) {
+    const x = g.positions[3 * i], y = g.positions[3 * i + 1], z = g.positions[3 * i + 2];
+    assert.equal(y, 0, 'on the floor');
+    assert.ok(Math.abs(Math.hypot(x, z) - radius) <= 2.5 * jitter + 1e-6, `grain ${i} off the ring`);
+    sectors.add(Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 16) % 16);
+    assert.ok(g.seed[i] >= 0 && g.seed[i] < 1 && g.scale[i] >= 0.5 && g.scale[i] <= 1.5);
+  }
+  assert.equal(sectors.size, 16, 'no gap in the ring');
+  assert.deepEqual(m.ringGrains('pad', radius, count, jitter).positions, g.positions);
 });
 
 test('extend adds a new branch of params, and refuses one today\'s look already has', () => {
