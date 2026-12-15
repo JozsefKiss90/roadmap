@@ -45,3 +45,13 @@ Run the full regression catalogue against the integration base and the candidate
 In the test-only meta build inspect ready/mount/code, noncentre fingerprints versus default and one draw for the alternate. Review default and alternate centre captures on both tiers/themes for crowding, clipping, and unchanged surrounding look; no approval-test outputs ship. Promotion into the default layout needs a separate owner decision.
 
 ## Comments
+
+### 2026-12-15 — direct integration, base 6a52d50 → candidate 05db0df
+
+Owner approval received in chat for 7a3676d. `scripts/q` runs `rez05-evidence`, `rez05-seal`, `rez05-locked`, `rez05-before` and `rez05-after` verified the capture manifest, the approved sources, sphere and frozen original. No JLCP1 run metrics or gate verdicts in direct mode.
+
+- `src/registry.ts`: adapted L3.4 import and record mapping (33, 200–238) for a single preview record outside the default list. Typecheck caught the optional views field; applied the registry's `DEFAULT_VIEWS` fallback.
+- `src/meta/compose.ts`: reused `entryMode` and the factory/props path (100–142), selecting the alternate only for the explicit L3.5 code or id and keeping the group code L3.4.
+- `src/look/assets.test.ts`: adapted look discovery (18–56) for that id and checked its null family without changing D14.
+- `rez05-types-final`, `rez05-tests-final` (614 passing), `rez05-oracle-final` (verify.mjs stage 05: geometry, lifecycle, both keys, default sphere, neighbour fingerprints), `rez05-assets` and `rez05-assets-check` (both standalones) passed. `rez05-graph` refreshed the code graph. First staging `check:meta` lacked the parent directory's `original-prototype.sha256`; restored that fixture from 6a52d50 in the isolated review, baseline and candidate copies.
+- `rez05-meta-recheck`, `rez05-meta-build` (`--approve L3.5`) and `rez05-panel-capture` passed. Eight settled panel views compared across high/low and dark/light: L3.4 mount intact, one alternate Points batch, sphere absent on override, identical non-centre fingerprints, no console or network errors. Visual review of `centres.png`: both tips clear the rings and adjacent symbols in each view; low on dark is fainter. Local preview and browser evidence: `.scratch/.logs/rez05-05db0df/` (`panel.html`, PNG and JSON pairs).
