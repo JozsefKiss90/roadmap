@@ -99,12 +99,13 @@ const moveCell = (code) => {
 
 /** The unlit crystal edge's luminance over the lit one's, from the revised look (colour × emission × alpha). */
 function edgeRatio() {
-  const own = revisedLook('l4-cluster-cartouche'), P = own.params, E = P.edge;
+  // the edges are the edge cohort's grains: a grain's light times the cohort's density per unit of edge
+  const own = revisedLook('l4-cluster-cartouche'), P = own.params, G = P.grains, alpha = G.face.alpha.value + G.face.edge.value;
   const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const lum = (hex) => [0.2126, 0.7152, 0.0722].reduce((s, w, k) => s + w * lin(parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16) / 255), 0);
-  const lit = lum(PALETTE.dark[own.colours.edge]) * E.lit.emission.value * E.lit.alpha.value;
-  const unlit = lum(PALETTE.dark[own.colours.edgeUnlit]) * E.unlit.emission.value * Math.min(1, E.unlit.alpha.value * P.states.unlitRest.alpha.value);
-  return unlit / lit;
+  const lit = lum(PALETTE.dark[own.colours.grainBright]) * G.face.emission.value * Math.min(1, alpha);
+  const unlit = lum(PALETTE.dark[own.colours.grainBrightUnlit]) * G.unlit.emission.value * Math.min(1, alpha * G.unlit.alpha.value);
+  return (unlit * G.unlitShare.value * P.size.lit.w.value / P.size.unlit.w.value) / lit;
 }
 
 /** Per code: the primitive as drawn today, and the move. Where the brief's primitive differs from the code, the code's is given. */
@@ -122,7 +123,7 @@ const ROWS = {
   'L3.2': ['points', 'transparency: thinner, fainter, additive'],
   'L3.4': ['points', 'unchanged (reference)'],
   'L3.5': ['points (the tier pyramids, composed in L1.4\'s slot; no registry row)', 'unchanged (reference); its face.rate sets the shared pulse'],
-  'L4.1': ['hull (back and front glass passes) + edge lines + glint; here light grains on the same hull + edge lines + glint', 'the hero: a REZ asset of light grains with laser edges, one class with L3.4 and L3.5 (see below)'],
+  'L4.1': ['hull (back and front glass passes) + edge lines + glint line + pad lines; here light grains on the same hull (edges and glint among them) + pad lines', 'the hero: a REZ asset made of light grains alone, its edges included, one class with L3.4 and L3.5 (see below)'],
   'L4.2': ['bracket arc lines', 'vibrating edge'],
   'L5.1': ['voxel star + outline line', 'luminescence: a hotter fill and outline core; the cross flare needs new geometry and is left out'],
   'L5.2': ['line glyph', 'luminescence: laser stroke'],
@@ -219,27 +220,31 @@ The grains' numbers are a new look branch, \`grains\`, in L3.5's vocabulary (eve
 |---|---|---|---|
 | Made of light grains on a fixed hull, additive, no depth write | shell particles | facet particles | facet grains on MASTER_CRYSTAL (\`grains.count.facet\`) |
 | Fresnel: brightest at grazing, so the body reads hollow | \`shell.alphaRim\` | \`face.fresnel\` | \`grains.face.fresnel\` |
-| Edges made of crowded light | (none: a sphere) | the edge cohort, \`face.edge\` | the edge cohort on the real hull edges (\`grains.count.edge\`, \`grains.face.edge\`), and today's edges as thin laser lines |
+| Edges made of crowded light, no line drawn | (none: a sphere) | the edge cohort, \`face.edge\` | the edge cohort alone: dense and tight on the real hull edges (\`grains.count.edge\`, \`grains.jitterEdge\`, \`grains.face.edge\`), fainter on the far side (\`edge.back\`); today's edge lines are gone |
 | A faint interior fill | inner specks | \`inner\` | \`grains.inner\` |
 | A seeded two-tone ramp, and a hot step where light crowds | teal to aqua, white when crowded | amber to gold, \`hotThreshold\` | deep to bright violet (\`colours.grainDeep\`, \`grainBright\`), hot step \`grains.hotThreshold\` in \`colours.grainHot\`, pale lavender, not white |
 | Shimmer per grain | the pulse | \`face.shimmer\`, \`face.rate\` | \`grains.face.shimmer\`, \`grains.face.rate\`, and the edge cohort's beat on the shared pulse (\`grains.face.pulse\`) |
 | A travelling band of light | (none) | \`band\` | \`grains.band\`, up the crystal |
-| On the bloom layer | yes | yes | the lit crystal's grains and edges |
+| On the bloom layer | yes | yes | the lit crystal's grains |
 | Hull fixed, all motion in the light | yes | yes | yes; under reduced motion no shimmer, beat or band |
 
-- **The crystal's own, kept**: the master shape and its lit and unlit sizes, the hull edges as thin laser
-  lines (\`edge.lit.widthPx\` 1, all their light in the bloom, a hot spine of their own hue), the glint
-  as a laser pulse, the projector pad and v7's unlit rest. The far-side edges are fainter (\`edge.back\`),
-  so a dozen edges in 15 px read as a crisp cage.
-- **Colour**: the lit edge and the bright end of the ramp take dial.lit (#C455FF, the owner's
+- **No line in the crystal**: as in the pyramids, the edges emerge from the particles. The crystal draws
+  no edge line and no glint line. Its edges are the edge cohort, and its glint is the cohort lighting up
+  in a short run up one edge (\`glint.length\`, \`grains.glint.gain\`). Only the projector pads and the
+  focus ring, which lie on the floor and are not the crystal, are still lines.
+- **The crystal's own, kept**: the master shape and its lit and unlit sizes, the glint's timing, the
+  projector pad, v7's unlit rest and every state.
+- **Colour**: the pads and the bright end of the ramp take dial.lit (#C455FF, the owner's
   ultraviolet-magenta) in place of crystal.edge's pale lavender. A low cyan-to-magenta shift at the rim
-  (\`grains.chroma\`) uses the L1.4 rim-glow roles. Measured in the rest capture, the crystal's
-  brightest pixels hold a saturation of about 0.55. The pyramid's gold holds about 0.8, because gold
-  clips with its blue channel near zero, and violet cannot.
+  (\`grains.chroma\`) uses the L1.4 rim-glow roles. Measured in the crystal close-up's reduced-motion
+  cells, the brightest 2 % of the crystal's pixels hold a saturation of about 0.4 at the panel's size
+  (1×) and 0.6 at 2× and 4×. The pyramid's gold holds about 0.8, because gold clips with its blue
+  channel near zero, and violet cannot: the owner asked for more luminance on the lit crystal
+  (\`grains.face.emission\` 1.3), and at 1× its light sums toward pale lavender, not white.
 - **Lit and unlit**: the unlit crystal's grains are fewer (\`grains.unlitShare\`), dimmer
   (\`grains.unlit\`), in its own deeper roles, off the bloom, with no hot step. The unlit edge's
-  luminance is ${edgeRatio().toFixed(3)} of the lit edge's (colour × emission × alpha; the rule allows a
-  third at most).
+  luminance is ${edgeRatio().toFixed(3)} of the lit edge's (a cohort grain's colour × emission × alpha,
+  times the cohort's density per unit of edge; the rule allows a third at most).
 - No white dots: the hot step is pale lavender, on only the brightest 6 % of seeds where light crowds.
 `;
 

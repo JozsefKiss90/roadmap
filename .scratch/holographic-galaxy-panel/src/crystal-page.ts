@@ -1,7 +1,7 @@
 /**
  * crystal.html: the hero crystal (L4.1, and L5.3, which wraps the same factory) in close-up, lit and
  * unlit, at 1×, 2× and 4× its size in the panel at 1440 px, on the dark theme. Each cell is the L4.1
- * factory as the mock-up builds it (the copied factory, the revised look and the laser line shader),
+ * factory as the mock-up builds it (the copied factory, the revised look and the line shader),
  * given one tile at the origin, drawn through the panel's own bloom (L9.1, revised). The camera turns
  * slowly round the crystal so the view-angle colour shift shows; under reduced motion it holds still
  * and every edge holds at its mean brightness.
@@ -14,8 +14,10 @@ import type { Cartouche } from '@proto/layout/index.ts';
 import { look } from '@proto/look/index.ts';
 import { LayerBloomEffect } from '@proto/effects/l9-selective-bloom/effect.ts';
 import { createClusterCartouche } from '@proto/assets/l4-cluster-cartouche/factory.ts';
+import { crystalSize } from '@proto/assets/l4-cluster-cartouche/crystal.ts';
 import { createVoidBackdrop } from '@proto/assets/l0-void-backdrop/factory.ts';
-import own from '@proto/look/assets/l4-cluster-cartouche.ts';
+// the revised look (the bundle swaps it in for today's at the @proto path too; this path gives tsc its type)
+import own from '@holo/overrides/look/assets/l4-cluster-cartouche.ts';
 import { reducedMotion, tickPulse } from './pulse.ts';
 
 const theme = 'dark' as const;
@@ -95,13 +97,17 @@ requestAnimationFrame((now) => { last = now; loop(now); document.documentElement
 const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 (window as unknown as { holoCrystal: object }).holoCrystal = {
   /**
-   * The unlit edge's luminance over the lit edge's at rest, as the look gives them: colour × emission ×
-   * alpha (the unlit at v7's rest lift). The lit core's white-hot share only raises the lit side.
+   * The unlit edge's luminance over the lit edge's at rest. The edges are the edge cohort's grains, so an
+   * edge's light is a cohort grain's (bright colour × emission × alpha, facing the camera) times the
+   * cohort's density along the edge: the unlit has `unlitShare` of the grains on the lit hull scaled
+   * down, so per unit of edge it has unlitShare × lit width / unlit width as many. The hot step only
+   * raises the lit side.
    */
   edgeLuminanceRatio() {
-    const E = P.edge;
-    const litEdge = lum(look.colour(theme, own.colours.edge)) * E.lit.emission.value * E.lit.alpha.value;
-    const unlitEdge = lum(look.colour(theme, own.colours.edgeUnlit)) * E.unlit.emission.value * Math.min(1, E.unlit.alpha.value * P.states.unlitRest.alpha.value);
-    return unlitEdge / litEdge;
+    const G = P.grains, alpha = G.face.alpha.value + G.face.edge.value;
+    const litEdge = lum(look.colour(theme, own.colours.grainBright)) * G.face.emission.value * Math.min(1, alpha);
+    const unlitEdge = lum(look.colour(theme, own.colours.grainBrightUnlit)) * G.unlit.emission.value * Math.min(1, alpha * G.unlit.alpha.value);
+    const density = G.unlitShare.value * crystalSize(true).w / crystalSize(false).w;
+    return (unlitEdge * density) / litEdge;
   },
 };

@@ -12,7 +12,7 @@
  *   compare.png                          pass 4, today's sources and the mock-up, side by side
  *
  * and prints the measured checks: no page errors, the pulse at 0 under reduced motion and beating
- * without it, and the unlit crystal edge's luminance against the lit one's (a third at most).
+ * without it, and the unlit crystal edge cohort's luminance against the lit one's (a third at most).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -57,7 +57,7 @@ const beats = (page) => page.evaluate(async () => {
   for (let i = 0; i < 12; i += 1) {
     await new Promise((r) => setTimeout(r, 70));
     let value = null;
-    window.__holo.scene.traverse((o) => { if (o.name === 'crystals:edges:core') value = o.material.uniforms.uBeat.value; });
+    window.__holo.scene.traverse((o) => { if (o.name === 'crystals:grains') value = o.material.uniforms.uBeat.value; });
     seen.push(value);
   }
   return seen;

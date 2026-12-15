@@ -6,7 +6,8 @@
  *     along their facet's normal;
  *   - an edge cohort on the hull's real edges (the look's EdgesGeometry, not the triangulation's
  *     diagonals), so the edges are made of crowded light, each grain displaced along the mean of its
- *     two facets' normals;
+ *     two facets' normals by its own, tighter σ `jitterEdge` (L3.5's cohort hugs its edge within .045
+ *     of a face's barycentre): the crystal draws no edge line, the cohort is its edges;
  *   - interior grains, a hull point scaled about the centre by .88·cbrt(u): the hollow's faint fill.
  * Each grain carries its edge score (1 on a real edge, falling smoothly to 0 at a tenth of the
  * crystal's width), a size scale of .5 + u² and a seed in [0, 1). Seeded, so the same seed gives the
@@ -57,7 +58,7 @@ function pick(cumulative: number[], u: number): number {
   return lo;
 }
 
-export function crystalGrains(seed: string, hull: THREE.BufferGeometry, shape: CrystalShape, counts: GrainCounts, jitter: number): CrystalGrains {
+export function crystalGrains(seed: string, hull: THREE.BufferGeometry, shape: CrystalShape, counts: GrainCounts, jitter: number, jitterEdge = jitter): CrystalGrains {
   const r = rng(seed);
   const at = hull.getAttribute('position');
   const centre: V = [0, 0, 0];
@@ -107,7 +108,7 @@ export function crystalGrains(seed: string, hull: THREE.BufferGeometry, shape: C
       p = [s.p[0] + s.n[0] * d, s.p[1] + s.n[1] * d, s.p[2] + s.n[2] * d];
       nm = s.n;
     } else if (k === GRAIN.edge) {
-      const e = edges[pick(byLength, r())]!, t = r(), d = clampedNormal(r) * jitter;
+      const e = edges[pick(byLength, r())]!, t = r(), d = clampedNormal(r) * jitterEdge;
       p = [0, 1, 2].map((c) => e.a[c]! + (e.b[c]! - e.a[c]!) * t + e.n[c]! * d) as V;
       nm = e.n;
     } else {

@@ -53,8 +53,9 @@ test('with motion allowed (no matchMedia here), tickPulse runs the clock', () =>
 });
 
 test('a line takes its own row: exact names first, then a prefix row ending in a colon', () => {
-  assert.ok(m.lineRow('crystals:edges').move.hot > 0);
-  assert.equal(m.lineMove('crystals:edges-unlit').hot, 0, 'the unlit edge takes no hot core');
+  assert.equal(m.lineRow('crystals:pads').code, 'L4.1');
+  assert.equal(m.lineRow('crystals:edges'), null, 'the crystal draws no edge line: its edges are grains');
+  assert.equal(m.lineMove('crystals:pads').hot, 0, 'the pads take no hot core');
   assert.equal(m.lineRow('focus-halo:0').code, 'L8.2');
   assert.equal(m.lineRow('crystals'), null);
 });
