@@ -122,13 +122,14 @@ export function entryMode(entry: Pick<CompositionEntry, 'code' | 'carries'>, app
  */
 export function composeScene(ctx: MetaContext, look: SharedLook, options: { theme: Theme; approve?: readonly string[] }): ComposedPart[] {
   const theme: Theme = look.sceneTheme;
+  const useRez = options.approve?.some((key) => key === 'L3.5' || key === 'l3-rez-bipyramid');
   return COMPOSITION.map((entry) => {
-    const record = resolveAsset(entry.code);
-    const mode = entryMode(entry, options.approve);
+    const record = resolveAsset(entry.code === 'L3.4' && useRez ? 'L3.5' : entry.code);
+    const mode = entryMode({ code: record.code, carries: entry.carries }, options.approve);
     const handle = mode === 'real'
       ? record.factory!({ ...record.props, ...entry.props?.(ctx), theme }, look)
       : entry.standIn(ctx, look, theme, record.code);
-    handle.group.userData.code = record.code;
+    handle.group.userData.code = entry.code;
     return { entry, record, mode, background: !!entry.background, handle };
   });
 }

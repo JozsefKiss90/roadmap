@@ -31,6 +31,7 @@ import { meta as l2SigilRing } from './assets/l2-sigil-ring/meta.ts';
 import { meta as l3AuthorityRings } from './assets/l3-authority-rings/meta.ts';
 import { meta as l3OrbitHalos } from './assets/l3-orbit-halos/meta.ts';
 import { meta as l3GalaxyCentre } from './assets/l3-galaxy-centre/meta.ts';
+import { meta as l3RezBipyramid } from './assets/l3-rez-bipyramid/meta.ts';
 // L4
 import { meta as l4ClusterCartouche } from './assets/l4-cluster-cartouche/meta.ts';
 import { meta as l4ConstellationArc } from './assets/l4-constellation-arc/meta.ts';
@@ -225,8 +226,16 @@ export const REGISTRY: readonly AssetRecord[] = ASSETS.map(([code, name, drawnBy
   if (unknown.length > 0) throw new Error(`Built assets the spec does not list: ${unknown.join(', ')}`);
 }
 
+// Previewable on its own, but not a second slot in the default panel inventory.
+const rezBipyramid: AssetRecord = {
+  ...l3RezBipyramid,
+  views: l3RezBipyramid.views ?? DEFAULT_VIEWS,
+  code: 'L3.5', name: 'rez-bipyramid', layer: 3, drawnBy: 'three',
+};
+
 /** An asset by its id (l0-void-backdrop) or its code (L0.1). Throws if there is no such asset. */
 export function resolveAsset(idOrCode: string): AssetRecord {
+  if (idOrCode === rezBipyramid.id || idOrCode === rezBipyramid.code) return rezBipyramid;
   const found = REGISTRY.find((record) => record.id === idOrCode || record.code === idOrCode);
   if (!found) throw new Error(`There is no asset "${idOrCode}" in the registry.`);
   return found;
@@ -234,5 +243,5 @@ export function resolveAsset(idOrCode: string): AssetRecord {
 
 /** The assets that have a factory: the ones an asset prototype page can be built for. */
 export function builtAssets(): AssetRecord[] {
-  return REGISTRY.filter((record) => record.factory !== null);
+  return REGISTRY.filter((record) => record.factory !== null).concat(rezBipyramid);
 }

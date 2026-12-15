@@ -15,7 +15,7 @@ import { BloomEffect } from 'postprocessing';
 import { familyOf, inRange, look, PALETTE, paramsOf, paramTreeProblems, todayOf, valueOf } from './index.ts';
 import type { AssetLook } from './index.ts';
 import { GRADE } from '../effects/l9-scanline-grade/effect.ts';
-import { REGISTRY, REMOVED } from '../registry.ts';
+import { REGISTRY, REMOVED, resolveAsset } from '../registry.ts';
 import bloom from './assets/l9-selective-bloom.ts';
 import grade from './assets/l9-scanline-grade.ts';
 
@@ -33,18 +33,20 @@ test('the folder holds one look file per asset that has one, and nothing else', 
 // The look files of removed assets (spec revision 3 D2: L0.2, L0.3, L1.2) stay on disk until their
 // folders are deleted; they belong to no registry entry and no factory the panel draws.
 const removedIds = new Set(REMOVED.map((r) => r.id));
+const rezId = 'l3-rez-bipyramid';
+const lookRecord = (id: string) => id === rezId ? resolveAsset(id) : REGISTRY.find((each) => each.id === id);
 test('a look file that names no registry entry belongs to a removed asset', () => {
-  for (const [file, own] of found) if (!REGISTRY.some((each) => each.id === own.id)) assert.ok(removedIds.has(own.id), `${file} is neither registered nor removed`);
+  for (const [file, own] of found) if (!lookRecord(own.id)) assert.ok(removedIds.has(own.id), `${file} is neither registered nor removed`);
 });
 
 for (const [file, own] of found.filter(([, each]) => !removedIds.has(each.id))) {
   test(`${file}: its name is its registry id, and its family is the one the spec files it under`, () => {
     assert.ok(own && typeof own === 'object', 'the file default-exports its look (defineAssetLook)');
     assert.equal(`${own.id}.ts`, file);
-    const record = REGISTRY.find((each) => each.id === own.id);
+    const record = lookRecord(own.id);
     assert.ok(record, `the registry has no entry "${own.id}"`);
     assert.equal(own.code, record.code);
-    const filed = familyOf(own.code);
+    const filed = own.id === rezId ? { family: null, also: undefined } : familyOf(own.code);
     assert.equal(own.family, filed.family);
     assert.equal(own.alsoFamily, filed.also);
     assert.ok(Object.isFrozen(own) && Object.isFrozen(own.params), 'frozen all the way down');
