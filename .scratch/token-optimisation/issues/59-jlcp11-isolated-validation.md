@@ -202,3 +202,14 @@ Logs under `.scratch/.logs/`: `sandbox59-agentkit-20261216-160734.log`,
 `sandbox59-isolation-20261216-161118.log`, `sandbox59-final-20261216-161157.log`.
 No experiment, inference or service change. Still require a fresh pinned PF
 with port 8081 free, campaign enforcement/approval and live admission gates.
+
+2026-12-16 — **Pinned offline PF passed** after the owner freed 8081 and closed
+Firefox. Controller preflight `694b50db-5281-4a74-b553-5f853886ba59` used the
+synthetic credential and loopback stub on 8081: 7/7 items, 34/34 selftests.
+The runner's `admitUnderPreflight` independently accepted the stored record
+against the current profile file list, resolved policy, boot and tool versions.
+Evidence: `~/.local/state/token-optimisation/jlcp/pf/694b50db-5281-4a74-b553-5f853886ba59/pf.json`;
+logs `.scratch/.logs/pf59-pinned-20261216-161549.log` and
+`.scratch/.logs/pf59-admission-20261216-161700.log`. Stub released 8081;
+protected inventories and frozen original unchanged. No model replay or GPU
+lease. Campaign enforcement, owner approval and live checks remain pending.
