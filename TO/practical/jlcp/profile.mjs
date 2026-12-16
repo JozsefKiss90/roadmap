@@ -34,6 +34,10 @@ function materialise() {
   write(configPath, config);
   const policy = json(join(root, policyFile));
   policy.toolchain.push('${HOME}/.local/share/uv/tools/graphifyy', '${HOME}/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu');
+  // The graphify venv's interpreter points through uv's minor-version alias.
+  // Recreate it inside Bubblewrap without mounting the host's mutable alias.
+  policy.symlinks.push({ path: join(homedir(), '.local/share/uv/python/cpython-3.13-linux-x86_64-gnu'),
+    target: 'cpython-3.13.18-linux-x86_64-gnu' });
   Object.assign(policy.env, { OPENCODE_DISABLE_PROJECT_CONFIG: '1', OPENCODE_DISABLE_MODELS_FETCH: '1' });
   policy.env.PATH = '${RUN_HOME}/prefix/bin:${HOME}/.local/share/uv/tools/graphifyy/bin:' + policy.env.PATH;
   write('policy.json', policy);

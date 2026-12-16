@@ -27,6 +27,10 @@
     {
       "path": "/lib64",
       "target": "usr/lib64"
+    },
+    {
+      "path": "/home/jozsef/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu",
+      "target": "cpython-3.13.18-linux-x86_64-gnu"
     }
   ],
   "home_binds": [

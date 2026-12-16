@@ -16,7 +16,7 @@ import { auditLayout, physical, within } from './inventory.mjs';
 import { main as protect, probeSandbox } from './readiness.mjs';
 
 const base = '57b50432d42946e838a9146d7e841a69ac04a9eb';
-const fingerprint = '37359b1ef58aac4693319b71e16c114835e7e4b6b721a0b3d25a54c6ddfe3ba0';
+const fingerprint = 'cec3f2cdfd52a58ed5304fccfd12259f7d35388651ec131c3e9cd363a11fc2a7';
 const graphTree = '0843f40e57a26ea7c25f0ad61434853c7a7f7a67';
 const digest = value => hash(JSON.stringify(value));
 
