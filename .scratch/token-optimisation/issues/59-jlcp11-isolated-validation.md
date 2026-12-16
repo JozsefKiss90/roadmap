@@ -1,0 +1,153 @@
+# 59: Validate JLCP1.1 through isolated experiments A–E
+
+Type: task
+Status: ready-for-human
+Authorisation: planning only; no experiment authorised by this ticket
+Execution: one experiment per owner-approved session, mandatory stop after each
+Brief: [59.brief.md](59.brief.md)
+Spec: [JLCP1.1](../../../TO/practical/JLCP1.1-spec.md)
+Implementation baseline: `f738e68` (audit and freeze before live validation)
+
+## Objective
+
+Validate the controller and local coding profile, **not finish the REZ asset again**.
+The original task is complete. Existing assets, approvals and evidence in
+`.scratch/holographic-galaxy-panel/` and the current Jarvis prototype are production
+history, not experiment inputs or output destinations.
+
+Run A, inspect its report with the owner, and stop. Repeat that process for B, C,
+D and E only when separately authorised. A failure is evidence, not permission to
+retry, repair the asset manually or move to the next experiment.
+
+## Isolation contract — required before A
+
+- Use an external experiment area such as `/tmp/opencode/jlcp11-validation/<campaign>/`
+  for disposable clones; durable evidence belongs under
+  `~/.local/state/token-optimisation/jlcp/`. Never put experiment artifacts beneath
+  `.scratch/holographic-galaxy-panel/`.
+- Pin the controller checkout separately from the task base. For A/B/C archive the
+  exact historical `57b5043`; for D archive `1759878`. Resolve and record full SHAs.
+  Never overlay current HEAD, a completed factory, current palette changes, later
+  reviews, captures, solution patches, or another experiment's candidate.
+- Give each experiment a unique chain/run identity, private HOME/XDG directories,
+  isolated task clone and dependency preparation. B and C restart at the same
+  historical base, **not** at A or B's output. D carries forward only its own
+  independently accepted increments.
+- Do not mount the live panel, live prototype, operator checkout or sibling run
+  directories into the agent sandbox. Authorised sphere reference snippets and
+  sealed sampler at the historical base remain permitted.
+- Audit historical graph content as well as file trees: a historical graph is not
+  automatically free of solution text, embeddings or post-base references. Fail
+  admission if queries, instructions or tool paths expose completed solutions.
+- Hash the complete live `.scratch/holographic-galaxy-panel/` file inventory,
+  including untracked assets and captures, before and after each experiment.
+  Record paths, hashes and symlink targets; do not copy asset contents into reports.
+  Also verify the frozen-original manifest before/after. No live asset may change.
+- All candidate commits stay on isolated `refs/jlcp/<chain>/...` or a disposable
+  validation repository. Never cherry-pick or publish them into the completed
+  asset history, change its metadata, or push.
+- Capture only the isolated candidate in a reviewer sandbox after releasing the
+  model GPU lease. Do not overwrite or reuse the original task's capture set.
+
+## Admission and implementation-readiness gate
+
+This ticket does not treat the implementation commit as validation.
+
+- [ ] Re-run the spec §5 offline fixture matrix; record passed, failed and skipped
+  cases separately. Resolve the known Bubblewrap loopback failure before live work.
+  A skipped sandbox test is not a pass.
+- [ ] Audit dispatch, budget accounting, scope checks, recovery, manifest binding
+  and owner approval against the specification; close gaps before measuring.
+- [ ] Verify runtime/model/tool hashes, effective workspace config, explicit
+  instructions, denied operations and bounded graphify/typecheck availability.
+- [ ] Produce a fresh same-boot PF for the frozen profile and policy; separately
+  verify the authenticated provider canary, active MTP, cache settings, browser
+  exclusion and GPU lease cleanup.
+- [ ] Freeze a campaign manifest: controller revision, task/evaluator/packet hashes,
+  variant differences, sampling, cache mode, context guard, reserves, stage and
+  all-inclusive experiment limits. Owner approves finite setup/evaluation/capture
+  limits; do not invent a fresh allowance after a timeout.
+- [ ] Freeze normalised, source-bound packets before execution. Keep A→B limited
+  to the progress gate and B→C limited to packet/range deduplication. Disclose all
+  mandatory isolation, permission, instruction and guarded-dispatch confounds.
+- [ ] Verify separate A/B/C invocations cannot queue or start the next experiment.
+  D may advance tickets within D, but must stop durably at its owner-review gate.
+- [ ] Ensure changing controller code or pins invalidates an open chain. If a
+  fixture fix changes the baseline, record the revision and owner-approved
+  rebaseline before comparing results; do not silently rebuild the manifest.
+
+The existing controller only accepts A–D and is specialised to REZ. E requires a
+separately reviewed adapter/packet; it is **not executable yet**. Review D's current
+fresh 02 → 03 → optional 04 refinement → 05 behaviour explicitly against the spec:
+approval as-is can skip 04 inference, but never skip the 04 review and approval gate.
+
+## Experiment sequence
+
+| Experiment | Fresh task base | Controlled difference / question | Exit gate |
+|---|---|---|---|
+| A | `57b5043`, stage 03 | Isolated config, original brief/excerpts; mandatory admission and budget guards. Does it produce an accepted renderer? | Report A; stop for owner decision. |
+| B | `57b5043`, stage 03 | A + six-read/50%-input implementation checkpoint only. Does it reduce unproductive exploration? | Compare A/B; stop. |
+| C | `57b5043`, stage 03 | B + smaller task packet, source-range indexing and duplicate-read suppression only. | Compare B/C; stop; owner selects and freezes the chain variant. |
+| D | `1759878`, fresh 02–05 chain | Frozen selected variant; accepted sampler → renderer → independent visual review/refinement → integration, with durable owner pause/resume. | Complete chain report; stop, no E launch. |
+| E | Independently sealed unseen base | Comparable new multi-ticket task using the frozen profile; no REZ solution reuse or access to expected solution. | Generalisation report and explicit limits; stop. |
+
+### Per-experiment procedure
+
+1. Owner names the one experiment, unique chain ID, frozen variant and authorised
+   resource window. Record the decision under Comments before setting the runtime
+   authorisation variable. Never leave an unattended queue or global authorisation.
+2. Verify isolation, live-asset hashes, PF, manifest and exclusive hardware slot.
+   Record blocked admissions separately; no inference on an admission failure.
+3. Execute only that experiment. Enforce cumulative stage allowances across
+   corrections/resumes. Allow at most one diagnosed correction per stage within
+   its remaining allowance. No free retries or hand edits to achieve acceptance.
+4. Evaluate independently with frozen oracles, protected/scope checks and G-H1/G-H2.
+   For D, capture and bind the owner's decision to that exact candidate commit,
+   sealed bytes and capture digest; changed evidence invalidates approval.
+5. Record results, recheck live-asset and frozen-original hashes, release leases,
+   unset runtime authorisation and reset only this experiment's owned serving
+   override. Never stop another owner's service.
+6. Present the report and recommendation. **Stop even on success.** An owner
+   decision to proceed is required in a later session; it is not automatic.
+
+For E, first agree a genuinely unseen task, comparable complexity, explicit
+multi-ticket dependencies, allowed paths, protected hashes, independent evaluator
+and finite budgets. Keep the evaluator/expected solution outside model access.
+Use a chain without owner decisions for any unattended claim; otherwise report it
+as owner-gated. A single successful E is practical evidence, not formal qualification.
+
+## Required evidence and verdict
+
+For every attempt retain: experiment/chain/stage IDs; full base SHA and variant
+fingerprint; admission/PF result; request and read counts; repeated ranges and tool
+bytes; first substantive edit time/path or null; peak context; cumulative logical
+input and generated tokens (including reasoning/summary usage); missing usage;
+compaction count/time/tokens; M04; setup, canary, verification, evaluator, capture,
+cleanup and total time; remaining allowances; candidate digest/commit; independent
+gate receipts; corrections and human interventions; before/after isolation hashes.
+Report first-pass and corrected outcomes separately and G-H5 as unavailable.
+
+Task pass requires independent acceptance within budget, intact protected hashes,
+complete receipts and no operator implementation repairs/prompts/commits/relaunches.
+A safe budget/checkpoint stop is a **controller safety success, task failure**.
+An admission refusal is **blocked**, not a model failure. No result approves or
+replaces the completed asset.
+
+## Acceptance checklist
+
+- [ ] Admission/isolation gate evidenced; no skipped critical checks.
+- [ ] A completed or bounded-stopped, reported and owner-reviewed before B.
+- [ ] B completed or bounded-stopped, reported and owner-reviewed before C.
+- [ ] C reported; selected variant explicitly frozen before D.
+- [ ] D independently evaluated, durable 04 owner gate demonstrated and reported.
+- [ ] E adapter reviewed, unseen packet sealed, run separately and reported.
+- [ ] All live asset/frozen-original hashes unchanged; no experimental integration
+  into the completed panel and no pushed commits.
+- [ ] Final practical recommendation distinguishes safety, task completion,
+  comparative evidence and generalisation; no unsupported qualification claim.
+
+## Comments
+
+2026-12-16 — Ticket created at owner request. Planning only: no experiment,
+service change, GPU lease, inference or replay was started. Original REZ work
+remains complete. Experiments are validation artifacts, not replacement assets.
