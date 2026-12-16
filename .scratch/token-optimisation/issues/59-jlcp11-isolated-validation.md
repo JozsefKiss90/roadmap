@@ -227,3 +227,8 @@ No GPU lease, inference or model attempt. Inventories unchanged. Original receip
 retained at `~/.local/state/token-optimisation/jlcp/window-renderer-a-01/window.json`.
 Owner confirmed Firefox closed and explicitly authorised one pre-launch resume
 under the original clock and remaining budgets, same chain, no extra allowance.
+
+2026-12-16 — [A report](../diagnostics/jlcp11-renderer-a-01.md): resumed
+admission **blocked** at the live provider canary. No task request, candidate
+or correction. GPU lease released, serving reset, protected inventories and
+original unchanged. Stop for owner review. A remains incomplete; no B launch.
