@@ -6,13 +6,14 @@ import { createServer } from 'node:http';
 import { connect, createServer as relay } from 'node:net';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 import { loadArm, loadRunnerConfig, runTask } from '../../../agentkit/src/run/runner.ts';
 import { admitUnderPreflight } from '../../../agentkit/src/preflight/admission.ts';
 import { binding } from './controller.mjs';
 import { Gate, initial } from './gate.mjs';
 import { compile } from './packet.mjs';
 import { child, configPath, git, json, manifest, pins, root } from './profile.mjs';
-import { dispatch, effective, readiness } from './dispatch.mjs';
+import { dispatch, effective, readiness, validateCanary } from './dispatch.mjs';
 import { approval, checkpointFiles, load, publish, receipt, restore, save } from './checkpoint.mjs';
 
 const tmp = t => {
@@ -144,9 +145,30 @@ test('restore scoped bytes, reject stale evidence; deterministic commit before/a
   assert.throws(() => approval(dir, state, decision), /stale/);
 });
 
+const modelFile = pins().tools[4].path.replace(/^~/, homedir());
+test('canary accepts only the configured ID or the exact pinned file and requires integer usage', () => {
+  const model = 'local-qwen38';
+  const reply = { model, usage: { prompt_tokens: 56, completion_tokens: 1 },
+    choices: [{ message: { role: 'assistant', content: '' } }] };
+  const validate = changes => validateCanary({ ...reply, ...changes }, model);
+  assert.deepEqual(validate({}), { identity: 'provider-id', input: 56, generated: 1 });
+  assert.deepEqual(validate({ model: modelFile }), { identity: 'pinned-file', input: 56, generated: 1 });
+  for (const other of [null, '', modelFile.split('/').at(-1), `${modelFile}.other`, `other${modelFile}`]) {
+    assert.throws(() => validate({ model: other }), /canary model mismatch/);
+  }
+  assert.throws(() => validateCanary(reply, 'other'), /model mismatch/);
+  for (const n of [undefined, 0, '56', 1.5, -1]) {
+    assert.throws(() => validate({ usage: { ...reply.usage, prompt_tokens: n } }), /prompt usage/);
+  }
+  for (const n of [undefined, 0, '1', 2]) {
+    assert.throws(() => validate({ usage: { ...reply.usage, completion_tokens: n } }), /completion usage/);
+  }
+  assert.throws(() => validate({ choices: [] }), /response mismatch/);
+});
+
 // Real pinned OpenCode client against an ephemeral loopback stub. No host configuration,
 // inference, credentials, GPU lock or dependency on namespace support.
-for (const status of [200, 401, 'interrupted']) test(`OpenCode isolation and provider gate (${status})`, async t => {
+for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model']) test(`OpenCode isolation and provider gate (${status})`, async t => {
   const { workspace, state } = fixture(t);
   const home = tmp(t);
   cpSync(join(child, 'home'), home, { recursive: true });
@@ -169,9 +191,10 @@ for (const status of [200, 401, 'interrupted']) test(`OpenCode isolation and pro
     const body = JSON.parse(data);
     requests.push({ path: req.url, cap: body.max_tokens });
     const reply = req.url === '/apply-template' ? { prompt: 'rendered' } : req.url === '/tokenize' ?
-      { tokens: [1, 2, 3] } : { id: 'stub', model: 'local-qwen38', created: 1,
+      { tokens: [1, 2, 3] } : { id: 'stub', model: status === 'interrupted' ? 'local-qwen38' : modelFile, created: 1,
         choices: [{ message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }],
         usage: { prompt_tokens: 3, completion_tokens: 1 } };
+    if (status === 'wrong-model' || (status === 'wrong-task-model' && requests.length === 4)) reply.model = '/untrusted/other.gguf';
     if (reply.choices && (requests.length === 4 || requests.length === 7)) {
       const tool = requests.length === 4 ? call('read1', 'read', { path: join(workspace, 'AGENTS.md') }) :
         call('write1', 'write', { path: join(workspace, 'src/factory.ts'),
@@ -215,6 +238,13 @@ for (const status of [200, 401, 'interrupted']) test(`OpenCode isolation and pro
   const path = join(home, configPath.slice(5));
   writeFileSync(path, readFileSync(path, 'utf8').replace(':8081', `:${local.address().port}`));
   const prepare = gateway.prepare({ home, workspace }, '');
+  if (status === 'wrong-model') {
+    await assert.rejects(prepare, /canary model mismatch/);
+    assert.equal(requests.length, 1);
+    assert.deepEqual({ ...state.canary, ms: 0 }, { identity: 'mismatch', input: 3, generated: 1, ms: 0 });
+    assert.equal(state.settled, 0);
+    return;
+  }
   if (status === 401) {
     await assert.rejects(prepare, /401/);
     assert.equal(requests.length, 1);
@@ -223,6 +253,13 @@ for (const status of [200, 401, 'interrupted']) test(`OpenCode isolation and pro
   }
   await prepare;
   gateway.start();
+  if (status === 'wrong-task-model') {
+    await client(packet.task.prompt);
+    assert.equal(await gateway.stop(), 'completion model mismatch');
+    assert.equal(state.settled, 1);
+    assert.equal(state.reads, 0);
+    return;
+  }
   if (status === 'interrupted') {
     await client(packet.task.prompt);
     assert.ok(await gateway.stop());

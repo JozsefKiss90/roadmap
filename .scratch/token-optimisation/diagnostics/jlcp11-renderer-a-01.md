@@ -40,3 +40,23 @@ Evidence relative to `~/.local/state/token-optimisation/`:
 **Recommendation:** instrument separate model and usage mismatch codes with
 redacted evidence, test the cases offline, and review any changed pins before
 requesting another A window. Do not waive identity or accounting checks. No B.
+
+## Follow-up — 2026-12-16, two owner-approved one-token probes
+
+The original response was not retained. Reproducing the same authenticated
+canary directly against the pinned MTP service showed that llama.cpp returned
+the exact pinned GGUF path, also its sole advertised model ID, rather than the
+requested `local-qwen38`. Both probes reported 56 prompt tokens, one completion
+token and one choice. The original alias-only equality check rejects that reply.
+
+Dispatch now accepts only the configured ID or the exact pinned file identity
+for canary and task replies. It emits the configured ID to the client and saves
+redacted identity class, counts and elapsed time before validating the canary.
+Model, prompt usage, completion usage and malformed response refusals are distinct.
+The second live response passed the corrected validator. The complete gateway
+was exercised offline with OpenCode and a stub, not with a live renderer.
+
+Redacted results: `~/.local/state/token-optimisation/jlcp/canary-1797435662/`
+(`diagnose/result.json`, `verify/result.json`). Both GPU releases and resets
+exited zero. Service inactive, override removed, 8081 free, protected inventories
+and frozen original unchanged. No retry; the original blocked verdict stands.

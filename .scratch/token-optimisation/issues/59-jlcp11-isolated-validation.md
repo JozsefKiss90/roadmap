@@ -232,3 +232,12 @@ under the original clock and remaining budgets, same chain, no extra allowance.
 admission **blocked** at the live provider canary. No task request, candidate
 or correction. GPU lease released, serving reset, protected inventories and
 original unchanged. Stop for owner review. A remains incomplete; no B launch.
+
+2026-12-16 — Owner approved two authenticated one-token diagnostics and a
+narrow rebaseline only. [Canary diagnosis and verification](../diagnostics/jlcp11-renderer-a-01.md#follow-up--2026-12-16-two-owner-approved-one-token-probes):
+the provider returned the pinned file identity instead of the request alias.
+Corrected both response paths; live validator passed. 21 offline tests passed,
+none skipped. Only dispatch and its tests changed in the pinned manifest.
+New fingerprint `fb07a710160acde51ed11e133ff780be6b169170c123a47f503d4cb10d1d8819`.
+Keep the old chain and evidence; a new A window needs fresh owner approval
+and matching campaign evidence. Neither A nor B was launched in this follow-up.

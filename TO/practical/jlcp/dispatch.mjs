@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { commandStdout, runSandboxed } from '../../../agentkit/src/run/sandbox.ts';
@@ -10,6 +11,34 @@ import { Gate } from './gate.mjs';
 
 const expected = json(join(child, configPath));
 const sampling = expected.providers['local-qwen38'].models['qwen38-27b'].body;
+const providerModel = 'local-qwen38';
+const modelPins = pins().tools.filter(tool => tool.name === 'Qwen3.8 27B UD-Q4_K_M');
+check(modelPins.length === 1, 'missing or ambiguous model pin');
+const pinnedModel = modelPins[0].path.replace(/^~/, homedir());
+
+// llama.cpp may identify the loaded GGUF by its absolute path. Match only
+// the same pinned file checked at service admission, never an arbitrary basename.
+export function responseIdentity(actual, requested) {
+  if (requested !== providerModel) return 'mismatch';
+  if (actual === providerModel) return 'provider-id';
+  return actual === pinnedModel ? 'pinned-file' : 'mismatch';
+}
+
+function canaryEvidence(reply, requested) {
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+  return { identity: responseIdentity(reply?.model, requested),
+    input: count(reply?.usage?.prompt_tokens), generated: count(reply?.usage?.completion_tokens) };
+}
+
+export function validateCanary(reply, requested) {
+  const evidence = canaryEvidence(reply, requested);
+  check(evidence.identity !== 'mismatch', 'canary model mismatch');
+  check(evidence.input > 0, 'canary prompt usage mismatch');
+  check(evidence.generated === 1, 'canary completion usage mismatch');
+  check(reply.choices?.length === 1 && reply.choices[0]?.message?.role === 'assistant' &&
+    !reply.choices[0].message.tool_calls?.length, 'canary response mismatch');
+  return evidence;
+}
 export function effective(sources, home) {
   const dir = join(home, '.config/opencode');
   check(isDeepStrictEqual(sources.map(s => [s.type, s.path]), [
@@ -29,7 +58,7 @@ export function readiness(key, processes, args) {
   check(flag('--spec-type') === 'draft-mtp', 'missing MTP');
   check(flag('--cache-ram') === '32768', 'cache mismatch');
   check([flag('--ctx-size'), flag('-c')].includes('131072'), 'context mismatch');
-  check(args.includes(pins().tools[4].path.replace(/^~/, process.env.HOME)), 'model mismatch');
+  check(args.includes(pinnedModel), 'model mismatch');
 }
 
 function service(config) {
@@ -42,7 +71,7 @@ function service(config) {
 }
 
 function wire(body, marker) {
-  check(body.model === 'local-qwen38' && body.stream === true &&
+  check(body.model === providerModel && body.stream === true &&
     Object.entries(sampling).every(([k, v]) => body[k] === v), 'provider drift');
   const names = body.tools.map(t => t.function.name);
   check(['read', 'write', 'edit', 'shell'].every(n => names.includes(n)), 'missing tools');
@@ -61,12 +90,12 @@ function wire(body, marker) {
 
 // Buffer a complete bounded completion so tools cannot execute ahead of the checkpoint.
 function stream(reply, completion) {
-  const { id, created, model, usage, choices } = completion;
+  const { id, created, usage, choices } = completion;
   const { message, finish_reason } = choices[0];
   message.tool_calls?.forEach((call, index) => { call.index = index; });
   reply.writeHead(200, { 'content-type': 'text/event-stream' });
   for (const [delta, finish] of [[message, null], [{}, finish_reason]]) {
-    reply.write(`data: ${JSON.stringify({ id, created, model, object: 'chat.completion.chunk',
+    reply.write(`data: ${JSON.stringify({ id, created, model: providerModel, object: 'chat.completion.chunk',
       choices: [{ index: 0, delta, finish_reason: finish }], usage: finish ? usage : undefined })}\n\n`);
   }
   reply.end('data: [DONE]\n\n');
@@ -113,8 +142,9 @@ export async function dispatch({ config, state, packet, save, restore, dispatche
         wire(body, 'jlcp-canary');
         const reply = await post(req.url, { model: body.model, ...sampling, stream: false, max_tokens: 1,
           messages: [{ role: 'user', content: 'jlcp-canary' }] });
-        check(reply.model === body.model && reply.usage?.prompt_tokens > 0 && reply.usage.completion_tokens === 1, 'canary mismatch');
-        state.canary = { input: reply.usage.prompt_tokens, generated: 1, ms: Date.now() - began };
+        state.canary = { ...canaryEvidence(reply, body.model), ms: Date.now() - began };
+        save();
+        validateCanary(reply, body.model);
         phase = 'closed';
         stream(res, reply);
         return;
@@ -131,7 +161,8 @@ export async function dispatch({ config, state, packet, save, restore, dispatche
       body.max_tokens = gate.reserveRequest(tokens.length, requested, hash(JSON.stringify(body)));
       const reply = await post(req.url, body);
       gate.settle(reply.usage, summary, Date.now() - began);
-      check(reply.model === body.model && reply.choices?.length === 1, 'unexpected completion');
+      check(responseIdentity(reply.model, body.model) !== 'mismatch', 'completion model mismatch');
+      check(reply.choices?.length === 1, 'unexpected completion');
       gate.tools(reply.choices[0].message.tool_calls ?? []);
       stream(res, reply);
     } catch (error) {
