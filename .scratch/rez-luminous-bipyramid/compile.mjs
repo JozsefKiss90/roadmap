@@ -62,7 +62,7 @@ const excerpts = slices.map(([file, first, last]) => {
 });
 const spec = here('spec.md');
 const specSections = stage === '02' ? spec.slice(0, spec.indexOf('## Rendering')) : spec;
-const notes = notesFile ? readFileSync(notesFile, 'utf8') : '';
+const notes = notesFile ? readFileSync(notesFile === '-' ? 0 : notesFile, 'utf8') : '';
 if (stage === '04' && (!notes.trim() || Buffer.byteLength(notes) > 4000)) {
   throw new Error('Visual diagnosis must be nonempty and at most 4,000 bytes');
 }

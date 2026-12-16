@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keep graphify's query stamp outside the candidate tree.
+set -eu
+test "$#" = 4 && test "$1" = query && test "$3" = --budget && test "$4" = 300 || exit 2
+mkdir -p "$HOME/.agentkit/index/graphify-out"
+cp graphify-out/graph.json "$HOME/.agentkit/index/graphify-out/graph.json"
+cd "$HOME/.agentkit/index"
+exec /home/jozsef/.local/share/uv/tools/graphifyy/bin/graphify "$@"

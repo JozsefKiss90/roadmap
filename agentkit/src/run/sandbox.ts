@@ -25,13 +25,13 @@ export function installRelay(dir: string): string {
 }
 
 /** Host side of each permitted endpoint: a Unix socket in the run's socket directory that forwards to the endpoint. */
-export async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void, requests?: RequestLog): Promise<() => void> {
+export async function startForwarders(policy: ResolvedPolicy, netDir: string, log: (entry: object) => void, requests?: RequestLog, gatewaySocket?: string): Promise<() => void> {
   const servers: Server[] = [];
   const open = new Set<Socket>();
   for (const endpoint of policy.network.endpoints) {
     const server = createServer((inner) => {
       log({ kind: 'forward', target: `${endpoint.host}:${endpoint.port}` });
-      const outer = connect(endpoint.port, endpoint.host);
+      const outer = gatewaySocket ? connect(gatewaySocket) : connect(endpoint.port, endpoint.host);
       for (const s of [inner, outer]) {
         open.add(s);
         s.on('close', () => open.delete(s));
@@ -76,6 +76,7 @@ export interface SandboxResult {
 }
 
 export interface SandboxOptions {
+  input?: string;
   timeoutSeconds: number;
   /** Aborting kills the sandbox's process group, as a timeout does. */
   signal?: AbortSignal;
@@ -94,7 +95,9 @@ export function runSandboxed(policy: ResolvedPolicy, run: RunPaths, relay: strin
     'node', ...NODE_FLAGS, relay, ...forwards, '--report', '--', ...command,
   ]);
   return new Promise((done) => {
-    const child = spawn(policy.bwrap, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(policy.bwrap, args, { detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdin.on('error', () => {}); // early sandbox exit closes the input pipe
+    child.stdin.end(options.input);
     const pgid = child.pid ?? null;
     if (pgid !== null) options.onStart?.(pgid);
     let stdout = '';

@@ -153,8 +153,10 @@ export async function runPreflight(
     log('preflight: resolving the profile configuration in the sandbox');
     const resolved = await sandboxed(pfConfig.resolve_config);
     const resolvedText = commandStdout(resolved);
-    writeFileSync(join(raw, 'resolved-config.json'), resolvedText);
-    writeFileSync(join(raw, 'resolved-config.stderr.txt'), resolved.stderr);
+    if (!arm.mechanisms?.includes('controlled-dispatch')) {
+      writeFileSync(join(raw, 'resolved-config.json'), resolvedText);
+      writeFileSync(join(raw, 'resolved-config.stderr.txt'), resolved.stderr);
+    }
     let sources: ConfigSource[] | null = null;
     try {
       const parsed: unknown = JSON.parse(resolvedText);

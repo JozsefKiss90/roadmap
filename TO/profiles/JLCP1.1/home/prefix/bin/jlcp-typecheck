@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$PWD
+mkdir -p "$HOME/.agentkit/log-run"
+cd "$HOME/.agentkit/log-run"
+exec "$root/scripts/q" rez-types -- npm --prefix "$root/.scratch/jarvis-network-panel-design/prototype" run typecheck

@@ -250,7 +250,7 @@ function sandboxExecutor(policy: ResolvedPolicy, workspace: string, scratch: str
   const home = join(scratch, 'home');
   mkdirSync(home, { recursive: true });
   const relay = installRelay(scratch);
-  const offline: ResolvedPolicy = { ...policy, network: { endpoints: [] } };
+  const offline: ResolvedPolicy = { ...policy, pass_env: [], network: { endpoints: [] } };
   return {
     sandboxed: true,
     async run(command, env, timeoutSeconds, logFile, log) {

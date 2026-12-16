@@ -110,7 +110,17 @@ export interface RunTask {
 
 export type CacheMode = 'cold' | 'warm' | 'session_switch';
 
+/** Optional host-side controller. Never loaded from a task or the agent's clone. */
+export interface RunController {
+  socket: string;
+  prepare(paths: RunPaths, relay: string): Promise<void>;
+  start(): number;
+  stop(): string | null | Promise<string | null>;
+  signal: AbortSignal;
+}
+
 export interface RunInputs {
+  controller?: RunController;
   task: RunTask;
   arm: Arm;
   runId: string;
@@ -240,6 +250,10 @@ function cacheCondition(state: CacheState, inputs: RunInputs, now: Date): Record
 export async function runTask(config: RunnerConfig, inputs: RunInputs, options: { signal?: AbortSignal } = {}): Promise<RunResult> {
   const { task, arm, runId } = inputs;
   const measured = inputs.measured ?? true;
+  const control = inputs.controller;
+  if (arm.mechanisms?.includes('controlled-dispatch') && (!measured || !control?.socket)) {
+    throw new RunnerRefused('controlled arm requires measured controller dispatch');
+  }
   const cacheMode = inputs.cacheMode ?? 'cold';
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) throw new RunnerError(`run id ${runId} is not a plain name`);
   const repo = config.repos[task.repo];
@@ -250,7 +264,8 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   const layout = runLayout(join(config.runs_dir, runId));
   if (existsSync(layout.runDir)) throw new RunnerError(`run folder ${layout.runDir} already exists`);
 
-  const started = new Date();
+  let started = new Date();
+  let agentEnd: Date | undefined;
   const record: Record<string, unknown> = {
     schema_version: 1,
     run_id: runId,
@@ -277,7 +292,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     const ended = new Date();
     record.ended_at = ended.toISOString();
     const measurements: Record<string, Measurement> = {
-      M04: { value: (ended.getTime() - started.getTime()) / 1000, unit: 's', source: 'agentkit run: wall clock from start to end of the run' },
+      M04: { value: control && !agentEnd ? 0 : ((agentEnd ?? ended).getTime() - started.getTime()) / 1000, unit: 's', source: control ? 'agent launch to sandbox exit' : 'agentkit run: wall clock from start to end of the run' },
       M24: { value: infra, unit: 'count', source: 'agentkit run' },
     };
     record.measurements = measurements;
@@ -291,7 +306,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
 
   // MET-CON-03, MET-CON-06: nothing has started yet, and nothing will if these fail.
   mkdirSync(layout.raw, { recursive: true });
-  writeFileSync(join(layout.raw, 'prompt.txt'), task.prompt);
+  if (!control) writeFileSync(join(layout.raw, 'prompt.txt'), task.prompt);
   const profileTexts = arm.profile ? textsUnder(arm.profile.source, 'profile') : [];
   const texts = [{ name: 'prompt', text: task.prompt }, ...(inputs.contextPack ? [inputs.contextPack] : []), ...profileTexts];
   const matches = scanForFixtures(texts, { hashes: task.evaluator.fixture_refs.map((f) => f.sha256), markers: config.fixture_markers });
@@ -331,24 +346,27 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
   const lockLog = join(layout.raw, 'gpu-lock.log');
   // MET-PRO-18: the reservation runs from the lock taken to the lock released, which is longer than M04.
   const lockTimes = join(layout.raw, 'gpu-lock.jsonl');
+  let lockOutput = '';
   if (measured) {
     const lock = hook(config, config.gpu_lock.acquire, runId);
+    lockOutput = lock.output;
     if (lock.status !== 0) {
       rmSync(layout.runDir, { recursive: true, force: true });
       throw new RunnerRefused(`GPU lock refused (exit ${lock.status}): ${lock.output}`);
     }
-    appendFileSync(lockLog, `acquired\n${lock.output}\n`);
-    appendFileSync(lockTimes, `${JSON.stringify({ event: 'acquired', at: new Date().toISOString() })}\n`);
   }
-  // MET-MTR M22: `agentkit operator` appends to this; an empty file means no intervention was recorded.
-  writeFileSync(join(layout.raw, 'operator.jsonl'), '');
 
   let stopForwarders = () => {};
   let stopSampler = () => {};
   let stopWatchdog = () => {};
   try {
+    if (measured) {
+      appendFileSync(lockLog, `acquired\n${lockOutput}\n`);
+      appendFileSync(lockTimes, `${JSON.stringify({ event: 'acquired', at: new Date().toISOString() })}\n`);
+    }
+    writeFileSync(join(layout.raw, 'operator.jsonl'), '');
     // MET-PRO-06: what else was running.
-    const ps = spawnSync('ps', ['-eo', 'pid,ppid,user,pcpu,rss,etimes,args', '--sort=-pcpu'], { encoding: 'utf8' });
+    const ps = spawnSync('ps', ['-eo', `pid,ppid,user,pcpu,rss,etimes,${control ? 'comm' : 'args'}`, '--sort=-pcpu'], { encoding: 'utf8' });
     writeFileSync(join(layout.raw, 'background-processes.txt'), ps.stdout ?? '');
     record.host = {
       kernel: release(),
@@ -400,7 +418,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
       { name: 'runner.json', file: config.file },
       { name: 'policy.json', file: config.policy_file },
       ...(config.collect_config ? [{ name: 'collect.json', file: config.collect_config }] : []),
-      ...(inputs.sources?.task ? [{ name: 'task.json', file: inputs.sources.task }] : []),
+      ...(!control && inputs.sources?.task ? [{ name: 'task.json', file: inputs.sources.task }] : []),
       ...(inputs.sources?.arm ? [{ name: 'arm.json', file: inputs.sources.arm }] : []),
       ...(inputs.sources?.experiment ? [{ name: 'experiment.json', file: inputs.sources.experiment }] : []),
     ];
@@ -427,8 +445,11 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     // MET-RUN-07: one line per request to a permitted endpoint, appended as each ends, so a kill loses none already written.
     const requestsFile = join(layout.raw, 'requests.jsonl');
     writeFileSync(requestsFile, '');
-    const requests = new RequestLog((line) => appendFileSync(requestsFile, `${JSON.stringify(line)}\n`), Date.now, config.request_markers ?? {});
-    stopForwarders = await startForwarders(config.policy, layout.net, (entry) => attempts.push(JSON.stringify(entry)), requests);
+    let taskTraffic = !control;
+    const requests = new RequestLog((line) => {
+      if (taskTraffic) appendFileSync(requestsFile, `${JSON.stringify(line)}\n`);
+    }, Date.now, config.request_markers ?? {});
+    stopForwarders = await startForwarders(config.policy, layout.net, (entry) => attempts.push(JSON.stringify(entry)), requests, control?.socket);
     const sandbox: RunPaths = { workspace: layout.workspace, home: layout.home, netDir: layout.net };
 
     // MET-CON-02: indexes are built inside the clone, in the sandbox, never mounted from a live checkout.
@@ -451,7 +472,12 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     if (arm.profile) cpSync(arm.profile.source, join(layout.home, arm.profile.target), { recursive: true });
     const promptFile = join(layout.home, '.agentkit', 'prompt.txt');
     mkdirSync(dirname(promptFile), { recursive: true });
-    writeFileSync(promptFile, task.prompt);
+    if (control) {
+      await control.prepare(sandbox, relay);
+      taskTraffic = true;
+      cache.previous_run_id = `${runId}-canary`;
+      cache.satisfied = true;
+    } else writeFileSync(promptFile, task.prompt);
     const command = arm.command.map((a) =>
       a.split('${PROMPT_FILE}').join(promptFile).split('${RUN_HOME}').join(layout.home).split('${WORKSPACE}').join(layout.workspace),
     );
@@ -481,7 +507,18 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
       },
     });
     stopWatchdog = watchdog.stop;
-    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, { timeoutSeconds: task.timeout, signal: options.signal, onStart, terminate: safety.signal, onOutput: watchdog.output });
+    const timeoutSeconds = control ? control.start() : task.timeout;
+    if (control) {
+      started = new Date();
+      record.started_at = started.toISOString();
+    }
+    const agent: SandboxResult = await runSandboxed(config.policy, sandbox, relay, command, {
+      timeoutSeconds, signal: options.signal, onStart, onOutput: watchdog.output,
+      terminate: control ? AbortSignal.any([control.signal, safety.signal]) : safety.signal,
+      input: control ? task.prompt : undefined,
+    });
+    if (control) agentEnd = new Date();
+    const controlStop = await control?.stop();
     watchdog.stop();
     const stopped = safetyStop as SafetyStop | null;
     record.safety_stop = stopped;
@@ -491,7 +528,7 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     };
     stopSampler();
     stopForwarders();
-    writeFileSync(join(layout.raw, 'agent.log'), `${agent.stdout}\n--- stderr ---\n${agent.stderr}`);
+    writeFileSync(join(layout.raw, 'agent.log'), control ? '' : `${agent.stdout}\n--- stderr ---\n${agent.stderr}`);
     writeFileSync(join(layout.raw, 'attempts.jsonl'), attempts.length ? `${attempts.join('\n')}\n` : '');
     record.agent = { pgid: agent.pgid, exit_status: agent.status, timed_out: agent.timedOut, cancelled: agent.cancelled, terminated: agent.terminated };
 
@@ -516,7 +553,8 @@ export async function runTask(config: RunnerConfig, inputs: RunInputs, options: 
     if (stopped) return fail('infra_failure', `SR-1 ${stopped.condition}, ended in flight: ${stopped.detail}`, 1);
     if (agent.cancelled) return fail('infra_failure', 'cancelled', 1);
     if (health && health.status !== 0) return fail('infra_failure', `the model service failed its health check after the run (exit ${health.status})`, 1);
-    if (agent.timedOut) return fail('timeout', `wall-clock timeout after ${task.timeout} s`);
+    if (agent.timedOut) return fail('timeout', `wall-clock timeout after ${timeoutSeconds} s`);
+    if (controlStop) return fail('failed', controlStop);
     if (agent.status === null) return fail('infra_failure', 'the sandbox did not start', 1);
     if (agent.status !== 0) return fail('failed', `the agent exited ${agent.status}`);
     return finish(null);

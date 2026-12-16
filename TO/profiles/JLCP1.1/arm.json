@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "id": "JLCP1.1",
+  "description": "Measured dispatch via JLCP controller only",
+  "profile": {
+    "source": "home",
+    "target": "."
+  },
+  "mechanisms": [
+    "controlled-dispatch"
+  ],
+  "command": [
+    "sh",
+    "-ec",
+    "prompt=$(cat); test -n \"$prompt\"; exec opencode run --standalone --archived --format json --title agentkit-run \"$prompt\""
+  ],
+  "sampling": {
+    "values": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "seed": 1234
+    }
+  }
+}
