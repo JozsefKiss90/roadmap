@@ -241,3 +241,11 @@ none skipped. Only dispatch and its tests changed in the pinned manifest.
 New fingerprint `fb07a710160acde51ed11e133ff780be6b169170c123a47f503d4cb10d1d8819`.
 Keep the old chain and evidence; a new A window needs fresh owner approval
 and matching campaign evidence. Neither A nor B was launched in this follow-up.
+
+2026-12-16 — Owner approved fresh execution of **A only**, `renderer-a-02`,
+controller `682a16ba`, historical `57b5043` stage 03. Original A limits:
+300,000 logical input, 16,000 generated, 2,700 runner seconds including
+15 s verification, one diagnosed correction within those totals, 1,200 s each
+per setup/evaluation, 300 s cleanup and 7,800 s overall. No capture, no B.
+Same-boot PF `694b50db-5281-4a74-b553-5f853886ba59` re-admitted against
+the unchanged profile, policy and tools. Keep `renderer-a-01` intact.

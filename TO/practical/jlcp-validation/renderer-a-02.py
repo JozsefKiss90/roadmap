@@ -8,10 +8,9 @@ import time
 
 root = Path(__file__).resolve().parents[3]
 state = Path.home() / '.local/state/token-optimisation/jlcp'
-chain = 'renderer-a-01'
+chain = 'renderer-a-02'
 directory = state / ('chain-' + chain)
-prior = state / ('window-' + chain)
-evidence = prior / 'owner-resume'
+evidence = state / ('window-' + chain)
 override = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')) / 'systemd/user/llama-qwen38.service.d/practical-probe.conf'
 service = 'TO/practical/serve.sh'
 guard = 'TO/practical/jlcp-validation/readiness.mjs'
@@ -75,18 +74,11 @@ def main():
     os.chdir(root)
     os.umask(0o077)
     require(not directory.exists(), 'chain already exists')
-    previous = json.loads((prior / 'window.json').read_text())
-    require(previous['chain'] == chain and previous['verdict'] == 'blocked' and
-            previous['start'] == 1797434547.3981268 and not previous['events'] and
-            'serviceSeconds' not in previous and previous['protection'] == 'unchanged',
-            'not the approved pre-launch refusal')
-    start = clock() - (time.time() - previous['start'])
-    require(0 < clock() - start < 1200, 'setup window expired')
-    run('node', guard, 'verify', prior / 'before.json')
+    start = clock()
+    report = {'chain': chain, 'start': time.time(), 'events': [], 'verdict': 'blocked'}
     evidence.mkdir()
     snapshot = evidence / 'before.json'
     run('node', guard, 'snapshot', snapshot)
-    report = {'chain': chain, 'start': previous['start'], 'events': [], 'verdict': 'blocked'}
     owned = False
     try:
         run('node', '--input-type=module', '-e', """
@@ -106,8 +98,8 @@ def main():
             baseline.profile===await verify() && baseline.controller===git('log','-1','--format=%H','--','TO/practical/jlcp') &&
             JSON.stringify(baseline.packet)===JSON.stringify(seal),'baseline drift');
           writeFileSync(process.argv[2],JSON.stringify({pf,baseline,revision:git('rev-parse','HEAD'),
-            chain:'renderer-a-01',variant:'A',limits:{total:7800,cleanup:300,setup:1200,evaluation:1200,attempts:2}}),{flag:'wx'});
-        """, state / 'a-readiness-4LLoHM/report.json', evidence / 'campaign.json')
+            chain:process.argv[3],variant:'A',limits:{total:7800,cleanup:300,setup:1200,evaluation:1200,attempts:2}}),{flag:'wx'});
+        """, state / 'a-readiness-LGXiin/report.json', evidence / 'campaign.json', chain)
         require(not override.exists() and not override.is_symlink() and
                 all(active(u) in ('inactive', 'failed') for u in ['llama-qwen38', 'llama-qwen38-p']),
                 'serving slot not free')
@@ -134,7 +126,7 @@ def main():
                 run('node', guard, 'verify', snapshot)
                 report['protection'] = 'unchanged'
             finally:
-                report.update(seconds=clock()-start, cleanupSeconds=clock()-cleanup+previous['cleanupSeconds'])
+                report.update(seconds=clock()-start, cleanupSeconds=clock()-cleanup)
                 (evidence / 'window.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report), flush=True)
                 require(report['seconds'] <= 7800 and report['cleanupSeconds'] <= 300, 'window exceeded')
