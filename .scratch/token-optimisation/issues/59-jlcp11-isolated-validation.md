@@ -162,3 +162,22 @@ root cause remains unproven and no security settings were weakened. Readiness is
 inventories and frozen-original checks are unchanged over the readiness checks.
 See [readiness report](../diagnostics/jlcp11-readiness-2026-12-16.md) for evidence,
 coverage gaps and the authorised-host-operator handoff. No live run started.
+
+2026-12-16 — A readiness follow-up, **offline only**. Kernel audit now confirms
+AppArmor `unprivileged_userns` denied Bubblewrap `net_admin` and `setpcap`
+(`.scratch/.logs/a-host-20261216-155002.log`). Added and syntax-checked an
+executable-specific [temporary profile and runbook](../../../TO/practical/jlcp-validation/README.md#a-local-namespace-remediation-and-offline-rehearsal).
+Owner chose to continue offline; no privileged load or host change was made.
+The [A rehearsal](../../../TO/practical/jlcp-validation/a-ready.mjs) verified
+the original controller/tool pins, exact packet and evaluator, historical
+one-commit archive (5,489 entries), seven protected hashes, ancestor graph and
+seven REZ Markdown cache references. The expanded plan has nine read-only
+sources and only workspace, private home and network directory writable.
+Evidence: `~/.local/state/token-optimisation/jlcp/a-readiness-MVwGDG/report.json`.
+Protected inventories and frozen original unchanged. JLCP/readiness fixtures:
+18 pass, 0 fail, 0 skip (`.scratch/.logs/a-tests-20261216-155657.log`).
+**Blocked at namespace startup**: actual sandbox probes and the 42 previously
+skipped Agentkit cases remain unverified. Pending: administrator remediation,
+effective sandbox/forwarding and PF evidence, owner-reviewed campaign limits
+and runtime enforcement, authenticated provider/MTP and cleanup checks. No
+experiment, inference, service change or profile rebaseline authorised.

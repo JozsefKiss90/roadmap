@@ -9,7 +9,7 @@ and its owner gates remain controlling.
 Run from the repository root with the pinned Node runtime:
 
 ```sh
-scripts/q jlcp59-tests -- node --test TO/practical/jlcp-validation/readiness.test.mjs TO/practical/jlcp/controller.test.mjs
+scripts/q jlcp59-tests -- node --test TO/practical/jlcp-validation/*.test.mjs TO/practical/jlcp/controller.test.mjs
 evidence="$HOME/.local/state/token-optimisation/jlcp/<unique-readiness-id>"
 scripts/q jlcp59-before -- node TO/practical/jlcp-validation/readiness.mjs snapshot "$evidence/before.json"
 scripts/q jlcp59-audit -- node TO/practical/jlcp-validation/readiness.mjs audit "$evidence/readiness.json"
@@ -69,3 +69,58 @@ historical tree/graph leakage review, sealed packets and campaign budgets, a fre
 same-boot PF, authenticated MTP admission, D's durable review pause, and E's reviewed
 unseen adapter. Host sandbox failures must be resolved by an authorised operator
 without dropping namespace isolation.
+
+## A: local namespace remediation and offline rehearsal
+
+The kernel audit on 2026-12-16 recorded a transition into `unprivileged_userns`
+and AppArmor denials of `setpcap` and `net_admin` for Bubblewrap in the same
+second as the failing minimal probe. The previous UID-map comparison is not
+proof that a second, independent restriction exists.
+
+`jlcp-bwrap` is an Ubuntu 24.04 AppArmor profile for the system `/usr/bin/bwrap`
+executable. **It affects all local users invoking that executable**, not just A.
+It permits user namespaces without switching off the global AppArmor restriction.
+Review locally before use. From the repository root, an administrator can load
+it temporarily (until reboot or removal). `-a` adds, never replaces; stop if an
+existing policy conflicts. Do not supply a sudo password to the agent.
+
+```sh
+scripts/q a-parser -- /usr/sbin/apparmor_parser -Q -T TO/practical/jlcp-validation/jlcp-bwrap
+sudo apparmor_parser -a -T TO/practical/jlcp-validation/jlcp-bwrap
+scripts/q a-offline -- node TO/practical/jlcp-validation/a-ready.mjs
+scripts/q a-agentkit -- npm run agentkit:test
+```
+
+Inspect the Agentkit totals: a successful process with critical skips still
+blocks A. To unload **only if you added this exact profile**, after all sandbox
+work has stopped, use `sudo apparmor_parser -R TO/practical/jlcp-validation/jlcp-bwrap`.
+Recheck the active host policy and PF before measurement; temporary success does
+not survive removal or a reboot.
+
+The rehearsal verifies the existing pins, initial A packet and evaluator, and
+builds an external one-commit historical clone. It checks the complete archive
+tree, protected files, graph provenance, graph cache references, known solution
+markers and the expanded mount plan. It uses no completed candidate or preceding
+experiment. The graph checks are specific to the pinned tree, not a general
+solution detector. Seven Markdown cache files reference REZ, including the
+stage-02 sampler interface. Unresolved graph labels cover external modules, a
+fixture path and a historical design document; they do not supply a renderer.
+
+Only when the namespace probe works does it attempt private-home isolation,
+offline dependencies, effective config, bounded graph query and reserved
+typecheck inside Bubblewrap. These checks disable provider forwarding and use a
+synthetic credential. They cannot establish actual network isolation or canary
+success. The clone is deleted in `finally`; an exclusive evidence directory
+under `~/.local/state/token-optimisation/jlcp/a-readiness-*` retains `before.json`
+and `report.json`. A zero exit means **offline-only**, never launch permission.
+
+Before any live window, review the evidence against the actual runner (which
+also strips files, sets up forwarding, and acquires a lease). The rehearsal's
+static checks are not controller enforcement. The proposed A envelope for owner
+review is 2,700 s cumulative runner including the 15 s verification reserve,
+300,000 logical input and 16,000 generated tokens, at most two setups of 1,200 s
+each including canary, two evaluations of 1,200 s each, zero capture time and
+300 s total cleanup, with **7,800 s total wall time** from admission. No new
+allowance on resume. This proposal is neither approved nor enforced by the
+current pinned controller. Explicitly review the enforcement/rebaseline and
+resource window before A.

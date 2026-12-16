@@ -1,0 +1,7 @@
+# Ubuntu 24.04: allow the packaged Bubblewrap launcher to create user namespaces.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile jlcp-bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
