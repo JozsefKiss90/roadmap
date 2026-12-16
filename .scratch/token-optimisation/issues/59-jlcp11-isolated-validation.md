@@ -249,3 +249,10 @@ controller `682a16ba`, historical `57b5043` stage 03. Original A limits:
 per setup/evaluation, 300 s cleanup and 7,800 s overall. No capture, no B.
 Same-boot PF `694b50db-5281-4a74-b553-5f853886ba59` re-admitted against
 the unchanged profile, policy and tools. Keep `renderer-a-01` intact.
+
+2026-12-16 — [Fresh A report](../diagnostics/jlcp11-renderer-a-02.md):
+`renderer-a-02` **blocked before task launch**. The pinned-file canary
+returned valid usage (56 input, 1 generated). Another gateway request triggered
+`concurrent or premature dispatch`. No task generation, candidate or evaluation.
+GPU released, service reset, assets unchanged. A remains incomplete. Stopped
+for owner review; no retry or B.
