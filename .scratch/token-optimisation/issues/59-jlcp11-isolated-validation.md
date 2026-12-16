@@ -260,3 +260,20 @@ for owner review; no retry or B.
 2026-12-16 — Owner approved the narrow canary/controller fixture rebaseline
 and one authenticated one-token probe through the sandboxed OpenCode gateway.
 Admission only: stop before task launch and release the lease and service.
+
+2026-12-16 — **Canary continuation blocker resolved** in `69e8c2ac`.
+The real OpenCode stub fixture reproduced the refusal by changing only the
+finish reason from `stop` to `length`. OpenCode requested a continuation
+after the gateway closed. A valid one-token admission now returns a terminal
+acknowledgement to the client while preserving real usage and provider finish
+in the receipt. Task streaming and refusal of additional requests remain in
+force. New fingerprint `7860e65afc5c922cefbdade4d581fc97ddf2088c2288a90b00e871b06d53eef9`.
+
+22 offline tests passed, zero skipped. Same-boot PF admitted; isolated live
+`prepare` passed with a `length` finish, pinned file, 56 input / 1 generated,
+369 ms, no refusal and zero task requests. GPU release and reset exited 0;
+port free, override removed, service inactive, protected inventories unchanged.
+Evidence under `~/.local/state/token-optimisation/jlcp/`:
+`unblock-1797446166/probe/result.json` and `a-readiness-69iGAW/report.json`
+(fresh passing rehearsal). Prior chains remain blocked historical records.
+Fresh A execution requires a new owner-approved window; no renderer retry or B.
