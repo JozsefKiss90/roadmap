@@ -221,3 +221,9 @@ one diagnosed correction maximum. Two setups and two evaluations at most
 (1,200 seconds each), 300 seconds cleanup, no capture, 7,800 seconds overall.
 Use original A packet, external isolated workspace and isolated refs. Stop after
 the report, including on refusal or failure. No B–E or live asset integration.
+
+2026-12-16 — First A admission refused before service startup: Firefox reopened.
+No GPU lease, inference or model attempt. Inventories unchanged. Original receipt
+retained at `~/.local/state/token-optimisation/jlcp/window-renderer-a-01/window.json`.
+Owner confirmed Firefox closed and explicitly authorised one pre-launch resume
+under the original clock and remaining budgets, same chain, no extra allowance.
