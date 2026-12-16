@@ -151,3 +151,14 @@ replaces the completed asset.
 2026-12-16 — Ticket created at owner request. Planning only: no experiment,
 service change, GPU lease, inference or replay was started. Original REZ work
 remains complete. Experiments are validation artifacts, not replacement assets.
+
+2026-12-16 — Owner selected **readiness gates only**, not experiment A or the
+complete sequence. Added standalone offline readiness/protection/layout tools and
+six tests without modifying the pinned profile/controller or refreshing manifests.
+Combined JLCP/readiness tests: 15 pass, 0 fail, 0 skip. Agentkit: 198 pass, 0 fail,
+42 skip. Direct namespace probes reproduce loopback and UID-map permission errors;
+root cause remains unproven and no security settings were weakened. Readiness is
+**blocked**, and the acceptance checkboxes remain open. Live panel/prototype
+inventories and frozen-original checks are unchanged over the readiness checks.
+See [readiness report](../diagnostics/jlcp11-readiness-2026-12-16.md) for evidence,
+coverage gaps and the authorised-host-operator handoff. No live run started.
