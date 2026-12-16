@@ -213,3 +213,11 @@ logs `.scratch/.logs/pf59-pinned-20261216-161549.log` and
 `.scratch/.logs/pf59-admission-20261216-161700.log`. Stub released 8081;
 protected inventories and frozen original unchanged. No model replay or GPU
 lease. Campaign enforcement, owner approval and live checks remain pending.
+
+2026-12-16 — Owner explicitly approved **A only**, chain `renderer-a-01`,
+JLCP1.1 at `8804a417`, base `57b5043`, stage 03, current exclusive window.
+300,000 logical input / 16,000 generated / 2,700 runner seconds cumulative,
+one diagnosed correction maximum. Two setups and two evaluations at most
+(1,200 seconds each), 300 seconds cleanup, no capture, 7,800 seconds overall.
+Use original A packet, external isolated workspace and isolated refs. Stop after
+the report, including on refusal or failure. No B–E or live asset integration.
