@@ -181,3 +181,24 @@ skipped Agentkit cases remain unverified. Pending: administrator remediation,
 effective sandbox/forwarding and PF evidence, owner-reviewed campaign limits
 and runtime enforcement, authenticated provider/MTP and cleanup checks. No
 experiment, inference, service change or profile rebaseline authorised.
+
+2026-12-16 — **Sandbox verification passed on this boot.** The owner reported
+`jlcp-bwrap` already loaded; both namespace probes passed. Agentkit: 240 pass,
+0 failures, 0 skips, including all 42 former skips. The first historical A
+rehearsal exposed a missing Graphify interpreter alias (exit 127). Owner approved
+the narrow rebaseline `8804a417`: recreate uv's minor-version symlink inside
+Bubblewrap, pointing to the existing read-only 3.13.18 mount. No new host mount.
+New fingerprint `cec3f2cdfd52a58ed5304fccfd12259f7d35388651ec131c3e9cd363a11fc2a7`.
+Earlier PFs and chain fingerprints cannot be reused.
+
+JLCP/readiness: 18 pass, no skips. Historical rehearsal passed private mounts,
+offline dependencies, effective config, bounded graph query and typecheck
+(2.173 s / 15 s). Evidence: `~/.local/state/token-optimisation/jlcp/a-readiness-4LLoHM/report.json`.
+Separate Agentkit isolation selftest: 34/34 passed with historical `57b5043`
+and an ephemeral loopback stub because 8081 was occupied. That diagnostic is
+**not** the pinned PF. Final live inventories and frozen original unchanged.
+Logs under `.scratch/.logs/`: `sandbox59-agentkit-20261216-160734.log`,
+`sandbox59-tests-20261216-161007.log`, `sandbox59-verified-20261216-161020.log`,
+`sandbox59-isolation-20261216-161118.log`, `sandbox59-final-20261216-161157.log`.
+No experiment, inference or service change. Still require a fresh pinned PF
+with port 8081 free, campaign enforcement/approval and live admission gates.
