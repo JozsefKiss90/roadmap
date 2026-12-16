@@ -284,3 +284,9 @@ stage 03 at `57b5043`. Original limits: 300,000 logical input, 16,000 generated,
 2,700 cumulative runner seconds including verification, one diagnosed correction
 at most, 1,200 s each per setup/evaluation, 300 s cleanup, 7,800 s overall.
 No capture, integration or B. Preserve both refused admissions and stop after A.
+
+2026-12-16 — [A-03 report](../diagnostics/jlcp11-renderer-a-03.md):
+admission passed; **bounded task failure** at `denied tool` on the first
+settled completion (16,767 input, 980 generated; M04 31.965 s). No edit,
+correction, evaluation or publication. GPU released, service reset, protected
+inventories and original unchanged. A reported; owner review pending. No B.
