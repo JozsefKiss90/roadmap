@@ -256,3 +256,7 @@ returned valid usage (56 input, 1 generated). Another gateway request triggered
 `concurrent or premature dispatch`. No task generation, candidate or evaluation.
 GPU released, service reset, assets unchanged. A remains incomplete. Stopped
 for owner review; no retry or B.
+
+2026-12-16 — Owner approved the narrow canary/controller fixture rebaseline
+and one authenticated one-token probe through the sandboxed OpenCode gateway.
+Admission only: stop before task launch and release the lease and service.

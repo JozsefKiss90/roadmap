@@ -149,10 +149,15 @@ const modelFile = pins().tools[4].path.replace(/^~/, homedir());
 test('canary accepts only the configured ID or the exact pinned file and requires integer usage', () => {
   const model = 'local-qwen38';
   const reply = { model, usage: { prompt_tokens: 56, completion_tokens: 1 },
-    choices: [{ message: { role: 'assistant', content: '' } }] };
+    choices: [{ message: { role: 'assistant', content: '' }, finish_reason: 'stop' }] };
   const validate = changes => validateCanary({ ...reply, ...changes }, model);
-  assert.deepEqual(validate({}), { identity: 'provider-id', input: 56, generated: 1 });
-  assert.deepEqual(validate({ model: modelFile }), { identity: 'pinned-file', input: 56, generated: 1 });
+  assert.deepEqual(validate({}), { identity: 'provider-id', finish: 'stop', input: 56, generated: 1 });
+  assert.deepEqual(validate({ model: modelFile }), { identity: 'pinned-file', finish: 'stop', input: 56, generated: 1 });
+  for (const finish_reason of [undefined, 'tool_calls', 'content_filter']) {
+    assert.throws(() => validate({ choices: [{ ...reply.choices[0], finish_reason }] }), /response mismatch/);
+  }
+  assert.throws(() => validate({ choices: [{ finish_reason: 'length',
+    message: { role: 'assistant', tool_calls: [{}] } }] }), /response mismatch/);
   for (const other of [null, '', modelFile.split('/').at(-1), `${modelFile}.other`, `other${modelFile}`]) {
     assert.throws(() => validate({ model: other }), /canary model mismatch/);
   }
@@ -168,7 +173,7 @@ test('canary accepts only the configured ID or the exact pinned file and require
 
 // Real pinned OpenCode client against an ephemeral loopback stub. No host configuration,
 // inference, credentials, GPU lock or dependency on namespace support.
-for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model']) test(`OpenCode isolation and provider gate (${status})`, async t => {
+for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model', 'length']) test(`OpenCode isolation and provider gate (${status})`, async t => {
   const { workspace, state } = fixture(t);
   const home = tmp(t);
   cpSync(join(child, 'home'), home, { recursive: true });
@@ -194,6 +199,9 @@ for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model'
       { tokens: [1, 2, 3] } : { id: 'stub', model: status === 'interrupted' ? 'local-qwen38' : modelFile, created: 1,
         choices: [{ message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }],
         usage: { prompt_tokens: 3, completion_tokens: 1 } };
+    if (status === 'length' && requests.length === 1) {
+      reply.choices[0] = { message: { role: 'assistant', content: '', reasoning_content: 'I' }, finish_reason: 'length' };
+    }
     if (status === 'wrong-model' || (status === 'wrong-task-model' && requests.length === 4)) reply.model = '/untrusted/other.gguf';
     if (reply.choices && (requests.length === 4 || requests.length === 7)) {
       const tool = requests.length === 4 ? call('read1', 'read', { path: join(workspace, 'AGENTS.md') }) :
@@ -241,7 +249,7 @@ for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model'
   if (status === 'wrong-model') {
     await assert.rejects(prepare, /canary model mismatch/);
     assert.equal(requests.length, 1);
-    assert.deepEqual({ ...state.canary, ms: 0 }, { identity: 'mismatch', input: 3, generated: 1, ms: 0 });
+    assert.deepEqual({ ...state.canary, ms: 0 }, { identity: 'mismatch', finish: 'stop', input: 3, generated: 1, ms: 0 });
     assert.equal(state.settled, 0);
     return;
   }
@@ -252,6 +260,9 @@ for (const status of [200, 401, 'interrupted', 'wrong-model', 'wrong-task-model'
     return;
   }
   await prepare;
+  assert.equal(state.canary.finish, status === 'length' ? 'length' : 'stop');
+  assert.deepEqual(requests, [{ path: '/v1/chat/completions', cap: 1 }]);
+  assert.equal(state.settled, 0);
   gateway.start();
   if (status === 'wrong-task-model') {
     await client(packet.task.prompt);

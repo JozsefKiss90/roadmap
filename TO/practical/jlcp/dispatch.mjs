@@ -26,7 +26,9 @@ export function responseIdentity(actual, requested) {
 
 function canaryEvidence(reply, requested) {
   const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+  const finish = reply?.choices?.[0]?.finish_reason;
   return { identity: responseIdentity(reply?.model, requested),
+    finish: ['stop', 'length'].includes(finish) ? finish : 'unexpected',
     input: count(reply?.usage?.prompt_tokens), generated: count(reply?.usage?.completion_tokens) };
 }
 
@@ -35,8 +37,10 @@ export function validateCanary(reply, requested) {
   check(evidence.identity !== 'mismatch', 'canary model mismatch');
   check(evidence.input > 0, 'canary prompt usage mismatch');
   check(evidence.generated === 1, 'canary completion usage mismatch');
-  check(reply.choices?.length === 1 && reply.choices[0]?.message?.role === 'assistant' &&
-    !reply.choices[0].message.tool_calls?.length, 'canary response mismatch');
+  const message = reply.choices?.[0]?.message;
+  check(evidence.finish !== 'unexpected' && Array.isArray(reply.choices) && reply.choices.length === 1 &&
+    message?.role === 'assistant' && !message.function_call &&
+    (message.tool_calls == null || (Array.isArray(message.tool_calls) && !message.tool_calls.length)), 'canary response mismatch');
   return evidence;
 }
 export function effective(sources, home) {
@@ -123,7 +127,9 @@ export async function dispatch({ config, state, packet, save, restore, dispatche
   const server = createServer(async (req, res) => {
     if (busy || phase === 'closed' || failure) {
       res.writeHead(409).end();
-      stop('concurrent or premature dispatch');
+      state.rejectedDispatch ??= { phase, busy, priorFailure: Boolean(failure),
+        route: req.method === 'POST' && req.url === '/v1/chat/completions' ? 'chat' : 'other' };
+      stop(busy ? 'concurrent dispatch' : 'dispatch outside active phase');
       return;
     }
     busy = true;
@@ -146,7 +152,10 @@ export async function dispatch({ config, state, packet, save, restore, dispatche
         save();
         validateCanary(reply, body.model);
         phase = 'closed';
-        stream(res, reply);
+        // The admission transaction is complete at one token. A length finish
+        // would ask OpenCode to continue it. Send a terminal acknowledgement
+        // only after validation; retain real usage and finish in the receipt.
+        stream(res, { ...reply, choices: [{ message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }] });
         return;
       }
       const requested = wire(body, packet.instructions);
