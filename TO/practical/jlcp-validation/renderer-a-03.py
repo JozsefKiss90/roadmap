@@ -8,7 +8,7 @@ import time
 
 root = Path(__file__).resolve().parents[3]
 state = Path.home() / '.local/state/token-optimisation/jlcp'
-chain = 'renderer-a-02'
+chain = 'renderer-a-03'
 directory = state / ('chain-' + chain)
 evidence = state / ('window-' + chain)
 override = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')) / 'systemd/user/llama-qwen38.service.d/practical-probe.conf'
@@ -99,7 +99,7 @@ def main():
             JSON.stringify(baseline.packet)===JSON.stringify(seal),'baseline drift');
           writeFileSync(process.argv[2],JSON.stringify({pf,baseline,revision:git('rev-parse','HEAD'),
             chain:process.argv[3],variant:'A',limits:{total:7800,cleanup:300,setup:1200,evaluation:1200,attempts:2}}),{flag:'wx'});
-        """, state / 'a-readiness-LGXiin/report.json', evidence / 'campaign.json', chain)
+        """, state / 'a-readiness-69iGAW/report.json', evidence / 'campaign.json', chain)
         require(not override.exists() and not override.is_symlink() and
                 all(active(u) in ('inactive', 'failed') for u in ['llama-qwen38', 'llama-qwen38-p']),
                 'serving slot not free')

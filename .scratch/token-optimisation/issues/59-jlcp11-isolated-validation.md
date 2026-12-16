@@ -277,3 +277,10 @@ Evidence under `~/.local/state/token-optimisation/jlcp/`:
 `unblock-1797446166/probe/result.json` and `a-readiness-69iGAW/report.json`
 (fresh passing rehearsal). Prior chains remain blocked historical records.
 Fresh A execution requires a new owner-approved window; no renderer retry or B.
+
+2026-12-16 — Owner approved fresh A only, `renderer-a-03`, and confirmed
+Firefox closed. Controller `69e8c2ac`, rehearsal `a-readiness-69iGAW`,
+stage 03 at `57b5043`. Original limits: 300,000 logical input, 16,000 generated,
+2,700 cumulative runner seconds including verification, one diagnosed correction
+at most, 1,200 s each per setup/evaluation, 300 s cleanup, 7,800 s overall.
+No capture, integration or B. Preserve both refused admissions and stop after A.
