@@ -9,12 +9,14 @@
  * recolours them, and while the bloom source pass has swapped the mesh's colours for their source colours
  * it draws in those. So the grains follow every state the tiles had, with no change to the factories.
  *
- * Every grain is additive with no depth write, in its tile's colour on a seeded deep-to-bright ramp
+ * Every grain is additive with no depth write (on the light scene's paper it multiplies instead, at the
+ * look's light.particleDensity: scene-paint.ts), in its tile's colour on a seeded deep-to-bright ramp
  * (no hot step: the owner's "no white dots"), shimmering at its own phase, the edge cohort beating on
  * the shared pulse's shape at the ring's own, slower rate (`grains.beatHz`); a band of light may travel round the disc. Under reduced motion none of it moves.
  */
 import * as THREE from 'three';
 import { beatAt, PULSE, PULSE_HZ } from './pulse.ts';
+import { paintInScene } from './scene-paint.ts';
 import { segmentGrains, tileGrains, type TileGrainLook } from './tile-grains.ts';
 
 const vertexShader = /* glsl */ `
@@ -54,8 +56,8 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function grainMaterial(name: string, look: TileGrainLook): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
+function grainMaterial(name: string, look: TileGrainLook): { material: THREE.ShaderMaterial; release(): void } {
+  const material = new THREE.ShaderMaterial({
     name,
     uniforms: {
       uSource: { value: 0 }, uTime: PULSE.uTime, uMotion: PULSE.uMotion, uBeat: { value: 0 }, uBeatHz: { value: look.beatHz.value },
@@ -68,6 +70,7 @@ function grainMaterial(name: string, look: TileGrainLook): THREE.ShaderMaterial 
     vertexShader, fragmentShader,
     transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
   });
+  return { material, release: paintInScene(material, look.light.particleDensity.value) };
 }
 
 const viewport = new THREE.Vector2();
@@ -112,7 +115,7 @@ export function mirrorTiles(mesh: THREE.InstancedMesh, look: TileGrainLook): { p
   attribute(geometry, 'aScale', scale, 1);
   attribute(geometry, 'aEdge', edge, 1);
   const alphaAttribute = attribute(geometry, 'aAlpha', alpha, 1);
-  const material = grainMaterial(`${mesh.name}:grains`, look);
+  const { material, release } = grainMaterial(`${mesh.name}:grains`, look);
   const points = new THREE.Points(geometry, material);
   points.name = `${mesh.name}:grains`;
   points.frustumCulled = false;
@@ -178,7 +181,7 @@ export function mirrorTiles(mesh: THREE.InstancedMesh, look: TileGrainLook): { p
     if (now) copy(now, now === screen ? colour : bloom);
     geometry.setDrawRange(0, mesh.count * per);
   };
-  return { points, dispose() { mesh.remove(points); geometry.dispose(); material.dispose(); } };
+  return { points, dispose() { release(); mesh.remove(points); geometry.dispose(); material.dispose(); } };
 }
 
 /** An outline's segments drawn as grains, each segment with its own alpha (`setAlpha`), in one colour. */
@@ -192,7 +195,7 @@ export function segmentPoints(name: string, segments: readonly number[], look: T
   attribute(geometry, 'aScale', g.scale, 1);
   attribute(geometry, 'aEdge', new Float32Array(n).fill(1), 1);
   const alpha = attribute(geometry, 'aAlpha', new Float32Array(n), 1);
-  const material = grainMaterial(`${name}:grains`, look);
+  const { material, release } = grainMaterial(`${name}:grains`, look);
   const points = new THREE.Points(geometry, material);
   points.name = `${name}:grains`;
   points.frustumCulled = false;
@@ -210,6 +213,6 @@ export function segmentPoints(name: string, segments: readonly number[], look: T
       for (let i = first * perEdge; i < (first + count) * perEdge; i += 1) alpha.setX(i, value);
       alpha.needsUpdate = true;
     },
-    dispose() { geometry.dispose(); material.dispose(); },
+    dispose() { release(); geometry.dispose(); material.dispose(); },
   };
 }

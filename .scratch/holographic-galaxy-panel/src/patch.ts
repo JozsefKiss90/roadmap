@@ -3,13 +3,14 @@
  *
  * - advances the shared pulse (pulse.ts);
  * - applies, once per object, the moves of moves.ts MATERIAL_MOVES that are material settings rather
- *   than look numbers: additive blending, and the pulse, hot core or travelling band added to a
+ *   than look numbers: additive blending (multiply on the light scene's paper, scene-paint.ts), and the pulse, hot core or travelling band added to a
  *   built-in material's fragment (chained after any onBeforeCompile the factory already set);
  * - exposes the scene, read-only, to the capture script (window.__holo).
  */
 import * as THREE from 'three';
 import { MATERIAL_MOVES, NO_BAND, type MaterialMove } from './moves.ts';
 import { PULSE, tickPulse } from './pulse.ts';
+import { paintInScene } from './scene-paint.ts';
 
 interface Options { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera }
 
@@ -58,7 +59,8 @@ function apply(object: THREE.Object3D) {
   const material = (object as THREE.Mesh).material as THREE.Material | undefined;
   if (!move || !material || Array.isArray(material) || done.has(material)) return;
   done.add(material);
-  if (move.additive) { material.blending = THREE.AdditiveBlending; material.depthWrite = false; material.transparent = true; }
+  // additive on the void, multiply on paper (L9.7): the scene blend, in the scene's theme
+  if (move.additive) { material.depthWrite = false; material.transparent = true; paintInScene(material); }
   if (move.shimmer || move.hot || move.band) addToShader(material, move);
   material.needsUpdate = true;
 }

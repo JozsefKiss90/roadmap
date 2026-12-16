@@ -28,6 +28,10 @@ before(async () => {
     "export { spokeTiles } from '@proto/assets/l2-meander-border/spokes.ts';",
     "export { crystalShape, crystalGeometry } from '@proto/assets/l4-cluster-cartouche/crystal.ts';",
     "export { p } from '@proto/look/param.ts';",
+    "export { paintInScene, setSceneTheme, sceneTheme } from '@holo/scene-paint.ts';",
+    "export { isSceneMultiply } from '@proto/look/blend.ts';",
+    "export { ShaderMaterial, AdditiveBlending } from 'three';",
+    "export { default as crystalLook } from '@proto/look/assets/l4-cluster-cartouche.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
   ].join('\n'));
   const code = await bundleModule(entry);
@@ -59,7 +63,8 @@ test('a line takes its own row: exact names first, then a prefix row ending in a
     assert.equal(m.lineRow(name), null, `the crystal draws no line (${name}): its edges, glint, pads and focus ring are grains`);
   }
   assert.equal(m.lineRow('sigil-ring:outline'), null, 'the dial draws no line: its outline is grains');
-  assert.equal(m.lineRow('constellation-arcs').code, 'L4.2');
+  assert.equal(m.lineRow('constellation-arcs'), null, 'the L4.2 brackets are not drawn');
+  assert.equal(m.lineRow('tool-star:outline').code, 'L5.1');
   assert.equal(m.lineRow('focus-halo:0').code, 'L8.2');
   assert.equal(m.lineRow('crystals'), null);
 });
@@ -277,4 +282,29 @@ test('extend adds a new branch of params, and refuses one today\'s look already 
   assert.ok(Object.isFrozen(grown.params));
   const first = Object.keys(today.params)[0];
   assert.throws(() => m.extend(today, first, { a: m.p(1) }), /already/);
+});
+
+test('light theme: a grain material adds light on the void and multiplies the paper, in the theme it is registered in and every one after', () => {
+  const frag = 'void main() { gl_FragColor = vec4(1.0); }';
+  const before = new m.ShaderMaterial({ fragmentShader: frag });
+  const release = m.paintInScene(before, 2.5);
+  m.setSceneTheme('dark');
+  assert.equal(before.blending, m.AdditiveBlending, 'dark: additive');
+  m.setSceneTheme('light');
+  assert.ok(m.isSceneMultiply(before), 'light: multiply on paper');
+  assert.equal(before.defines.SCENE_DENSITY, '2.5000', 'its own paper density');
+  const late = new m.ShaderMaterial({ fragmentShader: frag });
+  m.paintInScene(late);
+  assert.ok(m.isSceneMultiply(late), 'registered while light: painted light at once');
+  release();
+  m.setSceneTheme('dark');
+  assert.ok(m.isSceneMultiply(before), 'released: no longer repainted');
+  assert.equal(late.blending, m.AdditiveBlending);
+  assert.equal(m.sceneTheme(), 'dark');
+});
+
+test('light theme: every grain look stains the paper densely enough to read (a paper density of 1 or more)', () => {
+  for (const [key, { grains }] of Object.entries(m.GRAIN_TILES)) assert.ok(grains.light.particleDensity.value >= 1, key);
+  const C = m.crystalLook.params.grains.light;
+  for (const part of ['lit', 'unlit', 'floor']) assert.ok(C[part].value >= 1, `crystal ${part}`);
 });

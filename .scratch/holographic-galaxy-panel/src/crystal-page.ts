@@ -1,6 +1,7 @@
 /**
  * crystal.html: the hero crystal (L4.1, and L5.3, which wraps the same factory) in close-up, lit and
- * unlit, at 1×, 2× and 4× its size in the panel at 1440 px, on the dark theme. Each cell is the L4.1
+ * unlit, at 1×, 2× and 4× its size in the panel at 1440 px, on the dark theme, or on the light scene's
+ * paper with `#theme=light` (L9.7: the grains multiply the paper toward their deep violets). Each cell is the L4.1
  * factory as the mock-up builds it (the copied factory, the revised look and the line shader),
  * given one tile at the origin, drawn through the panel's own bloom (L9.1, revised). The camera turns
  * slowly round the crystal so the view-angle colour shift shows; under reduced motion it holds still
@@ -12,6 +13,7 @@ import { EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import * as THREE from 'three';
 import type { Cartouche } from '@proto/layout/index.ts';
 import { look } from '@proto/look/index.ts';
+import type { Theme } from '@proto/contract.ts';
 import { LayerBloomEffect } from '@proto/effects/l9-selective-bloom/effect.ts';
 import { createClusterCartouche } from '@proto/assets/l4-cluster-cartouche/factory.ts';
 import { crystalSize } from '@proto/assets/l4-cluster-cartouche/crystal.ts';
@@ -20,7 +22,11 @@ import { createVoidBackdrop } from '@proto/assets/l0-void-backdrop/factory.ts';
 import own from '@holo/overrides/look/assets/l4-cluster-cartouche.ts';
 import { reducedMotion, tickPulse } from './pulse.ts';
 
-const theme = 'dark' as const;
+const theme: Theme = new URLSearchParams(location.hash.slice(1)).get('theme') === 'light' ? 'light' : 'dark';
+document.documentElement.dataset.theme = theme;
+// the scene follows the page here, as the panel's does once L9.7 is on
+const sceneLook = { ...look, sceneTheme: theme };
+document.querySelector('.theme-name')!.textContent = theme;
 const P = own.params;
 /** How tall a lit crystal stands in the panel at 1440 px (the design loop's pass 4 capture), CSS px. */
 const PANEL_PX = 30;
@@ -40,9 +46,9 @@ function cell(host: HTMLElement, lit: boolean, scale: number): Cell {
   renderer.setClearColor(look.colour(theme, 'spaceVoid'));
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const handle = createClusterCartouche({ cartouches: [tile(lit)], lit: lit ? ['LIT'] : [], theme }, look);
+  const handle = createClusterCartouche({ cartouches: [tile(lit)], lit: lit ? ['LIT'] : [], theme }, sceneLook);
   // the panel's own void (L0.1, revised) behind the crystal, as in the panel
-  const backdrop = createVoidBackdrop({ theme }, look);
+  const backdrop = createVoidBackdrop({ theme }, sceneLook);
   scene.add(backdrop.group, handle.group);
   // the crystal as tall on screen as in the panel, times the scale
   const h = lit ? P.size.lit.h.value : P.size.unlit.h.value;
@@ -51,7 +57,7 @@ function cell(host: HTMLElement, lit: boolean, scale: number): Cell {
   const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.01, 200);
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new LayerBloomEffect(scene, camera, look);
+  const bloom = new LayerBloomEffect(scene, camera, sceneLook);
   bloom.setSceneTheme(theme);
   composer.addPass(new EffectPass(camera, bloom));
   composer.setSize(width, height, false);

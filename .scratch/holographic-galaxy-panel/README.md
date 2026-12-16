@@ -1,12 +1,14 @@
 # Holographic galaxy panel: mock-up
 
-The Jarvis Network Panel in the language of Rez Infinite: one REZ move per asset type, dark theme only.
-The brief is `PROMPT.md`.
+The Jarvis Network Panel in the language of Rez Infinite: one REZ move per asset type. The brief is
+`PROMPT.md`. It asked for the dark theme only. The owner later asked for the light theme too (2026-12-15:
+"apply the light mode switch"), so the page's Light | Dark keys switch the whole panel, as L9.7
+light-scene does today.
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole Jarvis page at 1440 × 900 with the mock-up panel, at rest, cluster 3B focused. Opens offline. Any fragment replaces the default focus (for example `#theme=dark` gives the unfocused rest). |
-| `crystal.html` | The hero crystal (L4.1, L5.3), lit and unlit, at 1×, 2× and 4×. |
+| `index.html` | The whole Jarvis page at 1440 × 900 with the mock-up panel, at rest, cluster 3B focused. Opens offline. Any fragment replaces the default focus (for example `#theme=dark` gives the unfocused rest). Dark by default; the Light key, or `#theme=light`, gives the light scene. |
+| `crystal.html` | The hero crystal (L4.1, L5.3), lit and unlit, at 1×, 2× and 4×. Dark; `#theme=light` draws it on paper. |
 | `compare.png` | Three panels at the same framing: the design loop's pass 4, today's sources (the mock-up's starting point) and the mock-up. Pass 4 predates the sphere, the pyramids and the 864-tool data, so the middle panel shows what the mock-up itself changes. |
 | `changes.md` | One line per asset: the attribute, the old and new values and the look param each maps to. Generated from the code. |
 | `captures/` | The PNGs `capture.mjs` takes (`today.html` is built, not kept). |
@@ -34,6 +36,12 @@ the prototype modules at the same path, and puts that bundle in the page:
   the factories and their states are unchanged. Their numbers are new `grains` branches of those looks.
 - `src/overrides/meta/effects.ts` and `src/patch.ts`: before each render, these advance the shared pulse
   (`src/pulse.ts`, twice L3.5's `face.rate`) and apply the moves that are material settings.
+- `src/scene-paint.ts`: the light theme for what the mock-up adds. L9.7 is approved in the prototype, so on
+  a light page the scene turns to paper and every once-additive sprite multiplies the paper toward its
+  colour instead (`look/blend.ts` `sceneBlend`). The grain materials and the additive material moves
+  register here, and the effects override repaints them when the panel changes the scene theme. The
+  crystal factory blends its own grains in its `setTheme`. Each grain look's `light` branch sets how
+  densely it stains the paper. The colours are each role's light palette value, today's deeper violets.
 - The HUD's CSS numbers come from the revised L2.4 and L8.3 to L8.6 look files. `src/hud.css` holds
   L8.8's.
 

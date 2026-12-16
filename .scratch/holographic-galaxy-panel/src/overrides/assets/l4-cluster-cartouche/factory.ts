@@ -58,6 +58,7 @@ import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } f
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
 import { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';
 import { PULSE } from '@holo/pulse.ts';
+import { sceneBlend } from '../../look/blend.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
   /** The tiles, from clusterCartouches(data, layout). */
@@ -383,6 +384,10 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const setTheme = (_theme: Theme) => {
     const theme = look.sceneTheme;
     painted = theme;
+    // L9.7: additive on the void, multiply on paper, each at its paper density
+    sceneBlend(grainsLit.material, theme, Gr.light.lit.value);
+    sceneBlend(grainsUnlit.material, theme, Gr.light.unlit.value);
+    sceneBlend(floorMaterial, theme, Gr.light.floor.value);
     const colour = (key: string) => look.colour(theme, key);
     grainsLit.material.uniforms.uDeep!.value.copy(colour(C.grainDeep));
     grainsLit.material.uniforms.uBright!.value.copy(colour(C.grainBright));

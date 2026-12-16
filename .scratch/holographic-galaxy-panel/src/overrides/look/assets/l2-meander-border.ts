@@ -33,6 +33,8 @@ export default extend(revise(today, { bloomEmission: p(3.8, 1.5, 4.5) }), 'grain
    * one in each authority band row) stay lit and glowing.
    */
   plain: { alpha: p(0.35, 0.1, 1), bloom: p(0, 0, 1) },
+  /** L9.7 light scene: on paper the grains multiply toward their colour; this scales their alpha there (L3.5's light.particleDensity), so a sparse ring still stains the paper. */
+  light: { particleDensity: p(3.5, 1, 6) },
   /** No band on the spokes. */
   band: { gain: p(0, 0, 2), speed: p(0, 0, 0.2), width: p(0.14, 0.05, 0.3) },
 });

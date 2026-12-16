@@ -26,6 +26,8 @@ export default extend(revise(today, { bloomEmission: p(4, 1.5, 4.5) }), 'grains'
    * the shared pulse's shape, slower than its 2.4 Hz, so the ring's flash comes seldom).
    */
   emission: p(2.6, 1, 3), shimmer: p(0.25, 0, 0.4), rate: p(1.2, 0.8, 1.6), pulse: p(0, 0, 0.5), beatHz: p(0.4, 0.2, 2.4),
+  /** L9.7 light scene: on paper the grains multiply toward their colour; this scales their alpha there (L3.5's light.particleDensity), so a sparse ring still stains the paper. */
+  light: { particleDensity: p(3.5, 1, 6) },
   /** L3.5's band, round the ring (one band a turn): emission gain, speed (turns/s), width (share of a turn). */
   band: { gain: p(1.6, 0, 2), speed: p(0.08, 0, 0.2), width: p(0.14, 0.05, 0.3) },
 });

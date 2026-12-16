@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Holographic galaxy panel mock-up: the hero crystal (L4.1 cluster-cartouche, L5.3 cluster-icon) in
-  close-up. Built by build.mjs from src/crystal-page.ts; dark theme only. Lit above, unlit below; 1x is
+  close-up. Built by build.mjs from src/crystal-page.ts; dark theme, or light with #theme=light. Lit above, unlit below; 1x is
   the crystal's size in the panel at 1440 px. Reduced motion: the camera holds and the edges hold at
   their mean brightness.
 -->
@@ -14,17 +14,22 @@
   html, body { margin: 0; height: 100%; background: #05040c; color: #c9c3e6; font: 500 12px/1.4 ui-monospace, "JetBrains Mono", monospace; }
   body { display: grid; grid-template-rows: auto 1fr auto; padding: 20px 24px; box-sizing: border-box; gap: 14px; }
   h1 { margin: 0; font: 600 13px/1 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #e9e2ff; }
-  h1 span { color: #8b83b3; font-weight: 500; letter-spacing: .08em; text-transform: none; margin-left: 12px; }
+  h1 > span { color: #8b83b3; font-weight: 500; letter-spacing: .08em; text-transform: none; margin-left: 12px; }
   .grid { display: grid; grid-template-columns: 64px repeat(3, 1fr); grid-template-rows: auto 1fr 1fr; gap: 10px; min-height: 0; }
   .head { color: #8b83b3; letter-spacing: .12em; text-transform: uppercase; align-self: end; }
   .row { writing-mode: vertical-rl; rotate: 180deg; justify-self: center; align-self: center; color: #8b83b3; letter-spacing: .14em; text-transform: uppercase; }
   [data-cell] { position: relative; min-height: 0; border: 1px solid rgba(201, 182, 255, .22); background: #05040c; overflow: hidden; }
   [data-cell] canvas { display: block; width: 100%; height: 100%; }
   footer { color: #8b83b3; max-width: 1100px; }
+  /* the light scene (#theme=light): paper (light spaceVoid), ink */
+  [data-theme=light] body { background: #f5f5fc; color: #2a2346; }
+  [data-theme=light] h1 { color: #1b1433; }
+  [data-theme=light] :is(h1 > span, .head, .row, footer) { color: #5a527a; }
+  [data-theme=light] [data-cell] { border-color: rgba(73, 2, 154, .22); background: #f5f5fc; }
 </style>
 </head>
 <body>
-<h1>The obsidian crystal <span>L4.1 cluster-cartouche · L5.3 cluster-icon · light grains, edges of light, holographic shift · dark</span></h1>
+<h1>The obsidian crystal <span>L4.1 cluster-cartouche · L5.3 cluster-icon · light grains, edges of light, holographic shift · <span class="theme-name">dark</span></span></h1>
 <div class="grid">
   <span></span><span class="head">1× · as in the panel</span><span class="head">2×</span><span class="head">4×</span>
   <span class="row">Lit</span><div data-cell="lit:1"></div><div data-cell="lit:2"></div><div data-cell="lit:4"></div>

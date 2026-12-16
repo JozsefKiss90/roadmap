@@ -26,8 +26,7 @@ export interface Row { code: string; move: Partial<LineMove> }
 /** Vector lines (look.lines), by the line's name. A name ending in ':' matches every name it starts. */
 export const LINE_MOVES: Readonly<Record<string, Row>> = Object.freeze({
   // the hero (L4.1) draws no line: its edges, glint, pads and focus ring are all grains (grains.floor);
-  // nor does the dial (L2.3): its outline is grains (tile-grains.ts GRAIN_OUTLINES)
-  'constellation-arcs': { code: 'L4.2', move: { shimmer: 0.4, shimmerPx: 0.5 } },
+  // nor does the dial (L2.3): its outline is grains (tile-grains.ts GRAIN_OUTLINES); the L4.2 brackets are not drawn
   'tool-star:outline': { code: 'L5.1', move: { hot: 0.6 } },
   'need-glyph': { code: 'L5.2', move: { hot: 0.35 } },
   'free-note': { code: 'L5.5', move: { hot: 0.7 } },

@@ -1,5 +1,2 @@
 /* L8.8 panel header: theme.ts HEADER_NUMBERS.dark.rimAlpha 0.45 -> 0.9, its 1 px line luminous (it has no look file). */
 [data-theme=dark] [data-region=centre] { --rh-rim-alpha: 90%; }
-
-/* Dark mode only: the prototype bar's Light | Dark keys are not part of the mock-up. */
-#proto .seg:has([data-set="theme=light"]) { display: none; }

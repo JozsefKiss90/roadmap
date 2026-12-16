@@ -55,9 +55,15 @@ const grown = extend(revised, 'grains', {
   /** The glint: the edge cohort's alpha gain where the light runs. */
   glint: { gain: p(2.5, 1, 4) },
   /** The holographic shift at the rim, cyan to magenta by seed: low. */
-  chroma: p(0.35, 0, 0.5),
+  chroma: p(0.18, 0, 0.5),
   /** An unlit crystal's grains: their light and alpha (its edge cohort's luminance stays a third of the lit's at most). */
-  unlit: { emission: p(0.5, 0.3, 0.7), alpha: p(0.7, 0.5, 1) },
+  unlit: { emission: p(0.65, 0.3, 0.8), alpha: p(0.7, 0.5, 1) },
+  /**
+   * L9.7 light scene: on paper the grains multiply toward their colour (deep violets in the light palette);
+   * these scale their alpha there, lit, unlit and floor (L3.5's light.particleDensity), so the hollow body
+   * still reads as a stain of grains and the unlit one stays the fainter.
+   */
+  light: { lit: p(4, 1, 6), unlit: p(3, 1, 6), floor: p(3, 1, 6) },
   /**
    * The floor: the projector pads and the focus ring as rings of light grains, not lines. Grains per ring
    * (the pads' inner and outer, the focus ring), their radial σ (world units, the pads' radii are today's
@@ -77,20 +83,21 @@ const grown = extend(revised, 'grains', {
 });
 
 /**
- * Colour roles, all existing palette names (colours are named only in look files). The pads and the focus
- * ring take dial.lit (#C455FF, the owner's ultraviolet-magenta) in place of crystal.edge's pale lavender. The
- * grains' ramp is deep to bright, as L3.5's amber to gold: lit, crystal.edgeUnlitVivid to dial.lit; unlit,
- * crystal.tintUnlit to crystal.edgeUnlitVivid. The hot step is crystal.edge's pale lavender, not white
- * (the owner's standing "no white dots"). The rim shift uses the L1.4 rim-glow roles, unused since the
- * rim stacks gave way to the tier pyramids.
+ * Colour roles, all existing palette names (colours are named only in look files). Deeper and more purple,
+ * not pink (the owner's request, 2026-12-15: "too pink ... push the crystals into a deeper and more purple
+ * hue"): the pads and the focus ring take cyber.violet (#905CFF) in place of crystal.edge's pale lavender
+ * (dial.lit's magenta before). The grains' ramp is deep to bright, as L3.5's amber to gold: lit,
+ * crystal.tintUnlit (#3C14A8) to cyber.violet; unlit, crystal.tintUnlit to crystal.edgeUnlitVivid. The hot
+ * step is crystal.edge's pale lavender, not white (the owner's standing "no white dots"). The rim shift
+ * runs from the L1.4 rim-glow cyan to dial.lit's violet-magenta (rim-glow magenta's pink before), at a lower strength.
  */
 export default Object.freeze({
   ...grown,
   colours: Object.freeze({
     ...grown.colours,
-    edge: 'dialLit',
-    grainDeep: 'crystalEdgeUnlitVivid', grainBright: 'dialLit', grainHot: 'crystalEdge',
+    edge: 'cyberViolet',
+    grainDeep: 'crystalTintUnlit', grainBright: 'cyberViolet', grainHot: 'crystalEdge',
     grainDeepUnlit: 'crystalTintUnlit', grainBrightUnlit: 'crystalEdgeUnlitVivid',
-    chromaCyan: 'rimGlowCyan', chromaMagenta: 'rimGlowMagenta',
+    chromaCyan: 'rimGlowCyan', chromaMagenta: 'dialLit',
   }),
 });

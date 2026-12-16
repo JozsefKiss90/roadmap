@@ -7,12 +7,15 @@
  *                                        framing of the design loop's pass-4-rest-1440-dark.png
  *   captures/mock-focus-1440-dark.png    the page as it opens (#focus=3B), motion on
  *   captures/page-focus-1440-dark.png    the whole 1440 x 900 page as it opens
- *   captures/crystal-*.png               crystal.html, motion on and reduced
+ *   captures/crystal-*.png               crystal.html, motion on and reduced (dark), and crystal-light.png
+ *   captures/mock-rest-1440-light.png    the rest frame on the light scene (L9.7, #theme=light)
+ *   captures/page-focus-1440-light.png   the whole page as it opens, light
  *   captures/today-rest-1440-dark.png    today's sources (captures/today.html), the same framing
  *   compare.png                          pass 4, today's sources and the mock-up, side by side
  *
  * and prints the measured checks: no page errors, the pulse at 0 under reduced motion and beating
- * without it, and the unlit crystal edge cohort's luminance against the lit one's (a third at most).
+ * without it, the unlit crystal edge cohort's luminance against the lit one's (a third at most), and
+ * the Light | Dark keys: they show, and switching repaints every grain (multiply on paper, additive on the void).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -94,8 +97,45 @@ const beats = (page) => page.evaluate(async () => {
   check('focused page opens clean', errors.length === 0, errors.join(' | ') || 'no errors');
   const hash = await page.evaluate(() => location.hash);
   check('opens focused on 3B, dark', new URLSearchParams(hash.slice(1)).get('focus') === '3B' && new URLSearchParams(hash.slice(1)).get('theme') === 'dark', hash);
-  check('no theme toggle', await page.evaluate(() => [...document.querySelectorAll('#proto [data-set^="theme="]')].every((b) => !b.offsetParent)), 'the Light | Dark keys are hidden');
+  check('the theme toggle shows', await page.evaluate(() => { const keys = [...document.querySelectorAll('#proto [data-set^="theme="]')]; return keys.length === 2 && keys.every((b) => !!b.offsetParent); }), 'the Light | Dark keys');
+  // switch to light and back: every grain object follows the scene (L9.7)
+  const blends = () => page.evaluate(() => {
+    const out = [];
+    window.__holo.scene.traverse((o) => { if (o.name.endsWith(':grains') || o.name.startsWith('crystals:')) out.push(o.material.blending === 5 && o.material.blendSrc === 208 ? 'multiply' : o.material.blending === 2 ? 'additive' : `other ${o.material.blending}`); });
+    return { scene: document.querySelector('[data-scene]')?.dataset.scene, blends: [...new Set(out)], count: out.length };
+  });
+  await page.click('#proto [data-set="theme=light"]');
+  await page.waitForTimeout(500);
+  const light = await blends();
+  await page.click('#proto [data-set="theme=dark"]');
+  await page.waitForTimeout(500);
+  const dark = await blends();
+  check('Light key: the scene turns to paper and every grain multiplies', light.scene === 'light' && light.blends.join() === 'multiply' && light.count >= 7, JSON.stringify(light));
+  check('Dark key: back to the void, every grain additive', dark.scene === 'dark' && dark.blends.join() === 'additive', JSON.stringify(dark));
   check('motion: the pulse beats', new Set(seen.map((b) => b.toFixed(3))).size > 3, `${new Set(seen.map((b) => b.toFixed(2))).size} distinct beat values in 12 samples`);
+  await context.close();
+}
+
+// ---------- the light scene (L9.7): the rest frame and the page as it opens ----------
+{
+  const { page, context, errors } = await open(`${index}#theme=light`, { reduced: true });
+  await panelShot(page, 'mock-rest-1440-light.png');
+  check('light rest page opens clean', errors.length === 0, errors.join(' | ') || 'no errors');
+  await context.close();
+}
+{
+  const { page, context, errors } = await open(`${index}#focus=3B&theme=light`, { reduced: false });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: path.join(out, 'page-focus-1440-light.png') });
+  const scene = await page.evaluate(() => document.querySelector('[data-scene]')?.dataset.scene);
+  check('light focused page opens clean, on a light scene', errors.length === 0 && scene === 'light', errors.join(' | ') || `scene ${scene}`);
+  await context.close();
+}
+{
+  const { page, context, errors } = await open(`${crystal}#theme=light`, { reduced: false });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(out, 'crystal-light.png') });
+  check('crystal page opens clean (light)', errors.length === 0, errors.join(' | ') || 'no errors');
   await context.close();
 }
 
