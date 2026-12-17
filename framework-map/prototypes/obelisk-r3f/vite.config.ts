@@ -153,11 +153,15 @@ export default defineConfig({
   root: import.meta.dirname,
   define: { __BUILD_ID__: JSON.stringify(buildId()) },
   plugins: [obeliskData(), viteSingleFile({ removeViteModuleLoader: true })],
-  resolve: { dedupe: ['three', 'react', 'react-dom'] },
+  resolve: {
+    dedupe: ['three', 'react', 'react-dom'],
+    // The obsidian bipyramid's stand-in grains are L3.5's own point set (src/virtual.d.ts).
+    alias: { 'l35:bipyramid': fileURLToPath(new URL('../../../.scratch/jarvis-network-panel-design/prototype/src/assets/l3-rez-bipyramid/bipyramid.ts', import.meta.url)) },
+  },
   build: {
     outDir: 'dist',
-    // Two pages are built, one at a time, into the same folder: the stack (obelisk-r3f.html) and the
-    // close-up asset (ENTRY=obsidian-asset.html).
+    // The pages are built one at a time into the same folder: the stack (obelisk-r3f.html) and the
+    // close-ups (ENTRY=obsidian-asset.html, obelisk-asset.html, bipyramid-asset.html).
     emptyOutDir: false,
     rolldownOptions: { input: process.env.ENTRY ?? 'obelisk-r3f.html' },
   },

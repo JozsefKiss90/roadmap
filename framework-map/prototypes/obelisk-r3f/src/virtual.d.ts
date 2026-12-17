@@ -88,3 +88,16 @@ declare module 'virtual:obelisk-data' {
   const data: ObeliskData;
   export default data;
 }
+
+/**
+ * L3.5's particle maths (.scratch/jarvis-network-panel-design/prototype, assets/l3-rez-bipyramid/bipyramid.ts),
+ * read from its own file through vite.config.ts's alias. Declared here because that prototype is typed
+ * under laxer settings than this one; only the part the obsidian bipyramid uses is named.
+ */
+declare module 'l35:bipyramid' {
+  export function bipyramidParticles(
+    seed: string,
+    halfWidth: number,
+    halfHeight: number,
+  ): { positions: Float32Array; scale: Float32Array; seed: Float32Array; kind: Float32Array };
+}
