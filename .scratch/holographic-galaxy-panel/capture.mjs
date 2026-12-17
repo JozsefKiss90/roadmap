@@ -15,7 +15,8 @@
  *
  * and prints the measured checks: no page errors, the pulse at 0 under reduced motion and beating
  * without it, the unlit crystal edge cohort's luminance against the lit one's (a third at most), and
- * the Light | Dark keys: they show, and switching repaints every grain (multiply on paper, additive on the void).
+ * the Light | Dark keys: they show, and switching repaints every grain outside the obsidian (multiply on paper,
+ * additive on the void), while the crystal grains inside it stay additive.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -98,20 +99,27 @@ const beats = (page) => page.evaluate(async () => {
   const hash = await page.evaluate(() => location.hash);
   check('opens focused on 3B, dark', new URLSearchParams(hash.slice(1)).get('focus') === '3B' && new URLSearchParams(hash.slice(1)).get('theme') === 'dark', hash);
   check('the theme toggle shows', await page.evaluate(() => { const keys = [...document.querySelectorAll('#proto [data-set^="theme="]')]; return keys.length === 2 && keys.every((b) => !!b.offsetParent); }), 'the Light | Dark keys');
-  // switch to light and back: every grain object follows the scene (L9.7)
-  const blends = () => page.evaluate(() => {
-    const out = [];
-    window.__holo.scene.traverse((o) => { if (o.name.endsWith(':grains') || o.name.startsWith('crystals:')) out.push(o.material.blending === 5 && o.material.blendSrc === 208 ? 'multiply' : o.material.blending === 2 ? 'additive' : `other ${o.material.blending}`); });
-    return { scene: document.querySelector('[data-scene]')?.dataset.scene, blends: [...new Set(out)], count: out.length };
-  });
+  // switch to light and back: every grain object outside the obsidian follows the scene (L9.7); the crystal
+  // grains inside the obsidian (issue 01) stay additive, since inside the stone it is dark in either theme
+  const inStone = new Set(['crystals:grains', 'crystals:grains-unlit']);
+  const blends = () => page.evaluate((inside) => {
+    const out = [], stone = [];
+    const kind = (m) => m.blending === 5 && m.blendSrc === 208 ? 'multiply' : m.blending === 2 ? 'additive' : `other ${m.blending}`;
+    window.__holo.scene.traverse((o) => {
+      if (!(o.name.endsWith(':grains') || o.name.startsWith('crystals:'))) return;
+      (inside.includes(o.name) ? stone : out).push(kind(o.material));
+    });
+    return { scene: document.querySelector('[data-scene]')?.dataset.scene, blends: [...new Set(out)], count: out.length, stone: [...new Set(stone)], stoneCount: stone.length };
+  }, [...inStone]);
   await page.click('#proto [data-set="theme=light"]');
   await page.waitForTimeout(500);
   const light = await blends();
   await page.click('#proto [data-set="theme=dark"]');
   await page.waitForTimeout(500);
   const dark = await blends();
-  check('Light key: the scene turns to paper and every grain multiplies', light.scene === 'light' && light.blends.join() === 'multiply' && light.count >= 7, JSON.stringify(light));
-  check('Dark key: back to the void, every grain additive', dark.scene === 'dark' && dark.blends.join() === 'additive', JSON.stringify(dark));
+  check('Light key: the scene turns to paper and every grain outside the obsidian multiplies', light.scene === 'light' && light.blends.join() === 'multiply' && light.count >= 5, JSON.stringify(light));
+  check('Light key: the crystal grains inside the obsidian stay additive', light.stone.join() === 'additive' && light.stoneCount === 2, JSON.stringify(light));
+  check('Dark key: back to the void, every grain additive', dark.scene === 'dark' && dark.blends.join() === 'additive' && dark.stone.join() === 'additive', JSON.stringify(dark));
   check('motion: the pulse beats', new Set(seen.map((b) => b.toFixed(3))).size > 3, `${new Set(seen.map((b) => b.toFixed(2))).size} distinct beat values in 12 samples`);
   await context.close();
 }

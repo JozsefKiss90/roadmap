@@ -11,6 +11,7 @@ light-scene does today.
 | `crystal.html` | The hero crystal (L4.1, L5.3), lit and unlit, at 1×, 2× and 4×. Dark; `#theme=light` draws it on paper. |
 | `compare.png` | Three panels at the same framing: the design loop's pass 4, today's sources (the mock-up's starting point) and the mock-up. Pass 4 predates the sphere, the pyramids and the 864-tool data, so the middle panel shows what the mock-up itself changes. |
 | `changes.md` | One line per asset: the attribute, the old and new values and the look param each maps to. Generated from the code. |
+| `issues/` | Tickets for the mock-up. `01-obsidian-cluster-crystals.md`: the tier pyramids' obsidian body for the L4.1 crystals. |
 | `captures/` | The PNGs `capture.mjs` takes (`today.html` is built, not kept). |
 
 ## How it is made
@@ -27,7 +28,14 @@ the prototype modules at the same path, and puts that bundle in the page:
   factory, with the glass passes, edge lines and glint line replaced by light grains on the same hull
   (L3.5's construction), and the pad and focus-ring lines by rings of floor grains: the edges are the edge cohort's light, so the crystal is one REZ symbol class
   with the sphere and the pyramids. Its grains' numbers are a new
-  `grains` branch of the L4.1 look, added with `src/revise.ts` `extend`.
+  `grains` branch of the L4.1 look, added with `src/revise.ts` `extend`. Each crystal is also an obsidian
+  stone, with the grains as its hologram (issue 01, the tier pyramids' design below). One instanced body and
+  shine per crystal size, placed as the pick proxy is, built on the master hull. The hull is grown by the
+  grains' largest clamped jitter (2.5σ, plus a tenth) and flat-shaded (`grownHull`, `flatHull`, tested). The
+  crystals' shine is 0.4 of the pyramids' (`SHELL.crystalShine`): their near-upright facets meet the side
+  walls at grazing angles and would otherwise read as grey stones. A dimmed cluster's shine dims with it
+  (per-instance colour). The crystal grains paint as on the void in either theme; the floor grains follow
+  the scene.
 - `src/overrides/assets/kit/voxel.ts`, `src/overrides/assets/l2-sigil-ring/outline.ts`, `src/tile-grains.ts`
   and `src/grain-mirror.ts`: today's voxel kit and dial outline, except that the L3.1 authority rings,
   the L2.2 spokes and the L2.3 dial (and its outline) are drawn as light grains. Each tile gets an edge
@@ -40,8 +48,21 @@ the prototype modules at the same path, and puts that bundle in the page:
   a light page the scene turns to paper and every once-additive sprite multiplies the paper toward its
   colour instead (`look/blend.ts` `sceneBlend`). The grain materials and the additive material moves
   register here, and the effects override repaints them when the panel changes the scene theme. The
-  crystal factory blends its own grains in its `setTheme`. Each grain look's `light` branch sets how
+  crystal factory blends its own grains in its `setTheme`, the floor's by the scene theme and the crystals'
+  (inside the obsidian) always additive. Each grain look's `light` branch sets how
   densely it stains the paper. The colours are each role's light palette value, today's deeper violets.
+- `src/overrides/meta/tier-pyramids.ts` and `src/obsidian-shell.ts`: the obsidian bipyramid asset
+  (`framework-map/prototypes/obelisk-r3f/bipyramid-asset.html`) over each L3.5 tier pyramid. The shell has
+  the same eight sharp faces, 3% larger than the grains' hull, and is a child of each pyramid's grains, so it
+  shares their place, turn and scale. Its body is solid and dark. The far faces are opaque and write depth,
+  on the bloom layer too, so the stone hides everything behind it, glow included. Only its own grains
+  show, glowing inside it: they lie in front of the far faces. The near faces add only their reflections,
+  drawn over the grains. Inside the stone it is dark in either theme, so the grains always paint as on
+  the void (additive, dark colours); on paper they would multiply into the black. The panel has no
+  environment, so the shell reflects the asset's own studio, turned with the camera so every face shows
+  from any viewpoint. The panel's pyramids are steeper than L3.5, so a dim ceiling, floor and side walls
+  are added to that studio. `window.holoGhost` (`place(from, at)`, `pyramids()`, `crystals()`) puts the
+  ghost camera at a pyramid or a crystal for close-up captures.
 - The HUD's CSS numbers come from the revised L2.4 and L8.3 to L8.6 look files. `src/hud.css` holds
   L8.8's.
 

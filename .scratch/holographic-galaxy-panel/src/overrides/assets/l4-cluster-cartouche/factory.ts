@@ -13,7 +13,13 @@
  *   - the projector pads and the focus ring are light grains too, one floor object (`crystals:floor`): rings
  *     of grains on the floor, in the crystal's ramp, shimmering and beating on the shared pulse, the focus
  *     ring's brightest seeds stepping hot, each ring a derby volume rising off the floor. The asset draws no line at all;
- *   - under reduced motion, no shimmer, beat or band: the grains hold their mean (and, as today, no focus ring).
+ *   - under reduced motion, no shimmer, beat or band: the grains hold their mean (and, as today, no focus ring);
+ *   - each crystal is an obsidian stone with the grains as its hologram (issue 01, the tier pyramids' design,
+ *     src/obsidian-shell.ts): an opaque dark body (the hull's far faces, on the bloom layer too) hides what lies
+ *     behind the crystal, its glow included, and its own grains glow inside; the near faces add their shine
+ *     after the grains, less on a dimmed cluster. The hull is grown by the grains' largest jitter, so no grain
+ *     falls behind the body. Inside the stone it is dark in either theme, so the crystal grains always paint
+ *     as on the void; the floor grains, outside the stone, keep the scene theme.
  * The numbers are the revised look's (overrides/look/assets/l4-cluster-cartouche.ts, `grains`).
  *
  * L4.1 cluster-cartouche v4 (ticket 35, spec revision 3 D7): one vertical holographic obsidian
@@ -58,6 +64,7 @@ import { CRYSTAL_BASE, crystalGeometry, crystalShape, crystalSize, glintEdge } f
 import { cartoucheFlags, cartoucheSubject, type TileFlags } from './lit.ts';
 import { crystalGrains, GRAIN, ringGrains } from '@holo/crystal-grains.ts';
 import { PULSE } from '@holo/pulse.ts';
+import { createShells, flatHull, grownHull, SHELL } from '@holo/obsidian-shell.ts';
 import { sceneBlend } from '../../look/blend.ts';
 
 export interface ClusterCartoucheProps extends AssetProps {
@@ -302,6 +309,40 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const grainsLit = grainObject(true), grainsUnlit = grainObject(false);
   const viewport = new THREE.Vector2();
 
+  // ---------- the obsidian: a body and a shine per crystal, at the size it shows ----------
+  // A facet or edge grain stands off the hull by a clamped ±2.5σ draw of its jitter (crystal-grains.ts);
+  // the hull grows by the larger of the two, and a tenth more, so no grain falls behind the body.
+  const shells = createShells(look.layers);
+  const stoneFor = (on: boolean) => {
+    const reach = 2.5 * Math.max(Gr.jitter.value, Gr.jitterEdge.value) * (on ? lit : unlit).w * 1.1;
+    const hull = crystalGeometry('obsidian', on);
+    const grown = grownHull(hull, reach);
+    hull.dispose();
+    const flat = flatHull(grown);
+    grown.dispose();
+    return shells.instanced(flat, Math.max(1, n), P.renderOrder.front.value + 1);
+  };
+  const stoneLit = stoneFor(true), stoneUnlit = stoneFor(false);
+  const stones = [stoneLit.body, stoneLit.shine, stoneUnlit.body, stoneUnlit.shine];
+  for (const mesh of stones) mesh.count = n;
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const at = new THREE.Matrix4(), gain = new THREE.Color();
+  const placeStone = (i: number, on: boolean, dim: boolean) => {
+    const t = tiles[i]!;
+    at.makeTranslation(t.world[0], CRYSTAL_BASE, t.world[2]);
+    for (const [stone, shows] of [[stoneLit, on], [stoneUnlit, !on]] as const) {
+      stone.body.setMatrixAt(i, shows ? at : hidden);
+      stone.shine.setMatrixAt(i, shows ? at : hidden);
+      stone.shine.setColorAt(i, gain.setScalar(SHELL.crystalShine * (dim ? P.states.dim.value : 1)));
+    }
+  };
+  const stonesChanged = () => {
+    for (const mesh of stones) mesh.instanceMatrix.needsUpdate = true;
+    for (const stone of [stoneLit, stoneUnlit]) if (stone.shine.instanceColor) stone.shine.instanceColor.needsUpdate = true;
+  };
+  tiles.forEach((_, i) => placeStone(i, false, false));
+  stonesChanged();
+
   // ---------- the floor: the projector pads and the focus ring, light grains (no line) ----------
   const PAD = P.pad, G = P.glint, U = P.pulse, F = Gr.floor;
   const glintAt: [P3, P3][] = [];
@@ -340,7 +381,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       uRingAlpha: { value: new THREE.Vector3(PAD.innerAlpha.value, PAD.outerAlpha.value, U.alpha.value) },
       uPadGain: { value: new THREE.Vector3(P.states.hoverAlpha.value, P.states.focusAlpha.value, P.states.dim.value) },
       uFocusRing: { value: new THREE.Vector4() },
-      uDeep: { value: new THREE.Color() }, uBright: { value: new THREE.Color() }, uHot: shared.uHot,
+      uDeep: { value: new THREE.Color() }, uBright: { value: new THREE.Color() }, uHot: { value: new THREE.Color() },
       uHotThreshold: { value: F.hotThreshold.value }, uEmission: { value: F.emission.value * (props.faceEmission ?? 1) },
     },
     defines: { CRYSTALS: String(Math.max(1, n)) },
@@ -376,7 +417,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
 
   const group = new THREE.Group();
   group.name = 'l4-cluster-cartouche';
-  group.add(grainsUnlit.points, grainsLit.points, floor, proxy);
+  group.add(grainsUnlit.points, grainsLit.points, floor, proxy, ...stones);
 
   // ---------- theme: the scene is painted in the scene theme whatever the page's (D6) ----------
   let painted: Theme = look.sceneTheme;
@@ -384,20 +425,23 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
   const setTheme = (_theme: Theme) => {
     const theme = look.sceneTheme;
     painted = theme;
-    // L9.7: additive on the void, multiply on paper, each at its paper density
-    sceneBlend(grainsLit.material, theme, Gr.light.lit.value);
-    sceneBlend(grainsUnlit.material, theme, Gr.light.unlit.value);
+    // L9.7: additive on the void, multiply on paper, each at its paper density. Inside the obsidian it is
+    // dark in either theme, so the crystal grains paint as on the void; the floor grains follow the scene.
+    sceneBlend(grainsLit.material, 'dark', Gr.light.lit.value);
+    sceneBlend(grainsUnlit.material, 'dark', Gr.light.unlit.value);
     sceneBlend(floorMaterial, theme, Gr.light.floor.value);
+    const inside = (key: string) => look.colour('dark', key);
     const colour = (key: string) => look.colour(theme, key);
-    grainsLit.material.uniforms.uDeep!.value.copy(colour(C.grainDeep));
-    grainsLit.material.uniforms.uBright!.value.copy(colour(C.grainBright));
-    grainsUnlit.material.uniforms.uDeep!.value.copy(colour(C.grainDeepUnlit));
-    grainsUnlit.material.uniforms.uBright!.value.copy(colour(C.grainBrightUnlit));
-    shared.uHot.value.copy(colour(C.grainHot));
-    shared.uChromaCyan.value.copy(colour(C.chromaCyan));
-    shared.uChromaMagenta.value.copy(colour(C.chromaMagenta));
+    grainsLit.material.uniforms.uDeep!.value.copy(inside(C.grainDeep));
+    grainsLit.material.uniforms.uBright!.value.copy(inside(C.grainBright));
+    grainsUnlit.material.uniforms.uDeep!.value.copy(inside(C.grainDeepUnlit));
+    grainsUnlit.material.uniforms.uBright!.value.copy(inside(C.grainBrightUnlit));
+    shared.uHot.value.copy(inside(C.grainHot));
+    shared.uChromaCyan.value.copy(inside(C.chromaCyan));
+    shared.uChromaMagenta.value.copy(inside(C.chromaMagenta));
     floorMaterial.uniforms.uDeep!.value.copy(colour(C.grainDeep));
     floorMaterial.uniforms.uBright!.value.copy(colour(C.edge));
+    floorMaterial.uniforms.uHot!.value.copy(colour(C.grainHot));
   };
   setTheme(props.theme);
 
@@ -428,8 +472,10 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       if (f.lit) { litIds.push(t.id); litList.push(i); }
       state[i]!.set(+f.lit, +f.hover, +f.focus, +f.dim);
       placeProxy(i, f.lit);
+      placeStone(i, f.lit, f.dim);
     });
     proxy.instanceMatrix.needsUpdate = true;
+    stonesChanged();
     proxy.computeBoundingSphere();
     proxy.userData.lit = litIds;
     legend.end();
@@ -494,6 +540,7 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       anyLit: litList.length > 0,
       bloom: 'lit grains (their edge cohort and glint among them); never the floor grains',
       floorGrains: floorGeometry.getAttribute('position')?.count ?? 0,
+      obsidian: 'body: the grown hull\'s far faces, opaque, on the bloom layer as an occluder; shine: its near faces, after the grains',
     },
   }));
 
@@ -532,6 +579,8 @@ export const createClusterCartouche: AssetFactory<ClusterCartoucheProps> = (prop
       proxyGeometry.dispose();
       proxyMaterial.dispose();
       proxy.dispose();
+      for (const mesh of stones) mesh.dispose();
+      shells.dispose();
     },
   };
 };

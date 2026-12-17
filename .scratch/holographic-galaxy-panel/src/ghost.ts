@@ -178,6 +178,34 @@ export function installGhost(host: HTMLElement, panel: Panel): void {
   window.addEventListener('blur', () => held.clear());
   document.addEventListener('pointerlockchange', () => { drag = null; paintHelp(); });
 
+  // The capture hook: enters ghost mode and stands the camera at `from`, looking at `at` (world units).
+  // `pyramids()` gives the tier pyramids' world centres and `crystals()` the cluster crystals' feet, to frame a close-up.
+  (window as unknown as { holoGhost: unknown }).holoGhost = {
+    place(from: THREE.Vector3Tuple, at: THREE.Vector3Tuple) {
+      set(true, false);
+      ghost.pos.set(...from);
+      const d = new THREE.Vector3(...at).sub(ghost.pos).normalize();
+      ghost.yaw = Math.atan2(-d.x, -d.z);
+      ghost.pitch = Math.asin(THREE.MathUtils.clamp(d.y, -1, 1));
+      invalidate();
+    },
+    pyramids(): THREE.Vector3Tuple[] {
+      const group = panel.inner.scene.getObjectByName('tier-pyramids');
+      return (group?.children ?? []).map((p) => p.getWorldPosition(new THREE.Vector3()).toArray());
+    },
+    /** Each cluster crystal's foot (world units), its id and whether it is lit, read from its pick proxy. */
+    crystals(): { id: string; lit: boolean; at: THREE.Vector3Tuple }[] {
+      const proxy = panel.inner.scene.getObjectByName('cluster-cartouches');
+      if (!(proxy instanceof THREE.InstancedMesh)) return [];
+      const ids = proxy.userData.ids as string[], lit = new Set(proxy.userData.lit as string[]), m = new THREE.Matrix4();
+      return ids.map((id, i) => {
+        proxy.getMatrixAt(i, m);
+        const at = new THREE.Vector3().setFromMatrixPosition(m).applyMatrix4(proxy.matrixWorld);
+        return { id, lit: lit.has(id), at: at.toArray() };
+      });
+    },
+  };
+
   document.documentElement.dataset.ghost = 'off';
   if (new URLSearchParams(location.hash.slice(1)).get('ghost') === 'on') panel.whenAtRest(() => set(true, false));
 }

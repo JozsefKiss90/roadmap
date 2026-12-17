@@ -31,6 +31,7 @@ before(async () => {
     "export { paintInScene, setSceneTheme, sceneTheme } from '@holo/scene-paint.ts';",
     "export { isSceneMultiply } from '@proto/look/blend.ts';",
     "export { ShaderMaterial, AdditiveBlending } from 'three';",
+    "export { grownHull, flatHull } from '@holo/obsidian-shell.ts';",
     "export { default as crystalLook } from '@proto/look/assets/l4-cluster-cartouche.ts';",
     ...lookIds.map((id, i) => `export { default as look${i} } from '@proto/look/assets/${id}.ts';`),
   ].join('\n'));
@@ -307,4 +308,33 @@ test('light theme: every grain look stains the paper densely enough to read (a p
   for (const [key, { grains }] of Object.entries(m.GRAIN_TILES)) assert.ok(grains.light.particleDensity.value >= 1, key);
   const C = m.crystalLook.params.grains.light;
   for (const part of ['lit', 'unlit', 'floor']) assert.ok(C[part].value >= 1, `crystal ${part}`);
+});
+
+test('obsidian shell: the grown crystal hull clears every facet by the margin, and by no more than it needs at the nearest', () => {
+  const hull = m.crystalGeometry('ANY', true);
+  const margin = 0.004;
+  const before = planes(hull), after = planes(m.grownHull(hull, margin));
+  assert.equal(after.length, before.length);
+  const gaps = before.map(([, d], i) => after[i][1] - d);
+  for (const [i, g] of gaps.entries()) assert.ok(g >= margin - 1e-7, `facet ${i} clears by ${g}`);
+  assert.ok(Math.abs(Math.min(...gaps) - margin) < 1e-7, `the nearest facet clears by ${Math.min(...gaps)}`);
+});
+
+test('obsidian shell: the flat hull gives each corner its own facet\'s outward normal, so every edge stays sharp', () => {
+  const hull = m.flatHull(m.crystalGeometry('ANY', true));
+  const pos = hull.getAttribute('position'), nor = hull.getAttribute('normal');
+  assert.ok(nor, 'a normal per vertex');
+  const c = [0, 0, 0];
+  for (let i = 0; i < pos.count; i += 1) { c[0] += pos.getX(i) / pos.count; c[1] += pos.getY(i) / pos.count; c[2] += pos.getZ(i) / pos.count; }
+  const facets = planes(hull);
+  let f = 0;
+  for (let t = 0; t < pos.count; t += 3) {
+    const [n] = facets[f++];
+    for (let k = 0; k < 3; k += 1) {
+      const v = [nor.getX(t + k), nor.getY(t + k), nor.getZ(t + k)];
+      assert.ok(Math.abs(v[0] * n[0] + v[1] * n[1] + v[2] * n[2] - 1) < 1e-5, `triangle ${t / 3} corner ${k} takes its facet's normal`);
+    }
+    const p = [pos.getX(t) - c[0], pos.getY(t) - c[1], pos.getZ(t) - c[2]];
+    assert.ok(n[0] * p[0] + n[1] * p[1] + n[2] * p[2] > 0, `triangle ${t / 3} faces out`);
+  }
 });
