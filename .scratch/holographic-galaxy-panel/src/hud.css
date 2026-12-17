@@ -1,2 +1,37 @@
 /* L8.8 panel header: theme.ts HEADER_NUMBERS.dark.rimAlpha 0.45 -> 0.9, its 1 px line luminous (it has no look file). */
 [data-theme=dark] [data-region=centre] { --rh-rim-alpha: 90%; }
+
+/* Ghost mode (src/ghost.ts): the key under the panel's controls, and the help strip while flying. */
+.holo-ghost-key { position: absolute; right: 12px; top: calc(12px + var(--ctl-key-height, 26px) + 8px); z-index: 2; height: var(--ctl-key-height, 26px); padding: 0 10px;
+  font: 500 var(--ctl-text, 11px)/1 var(--mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--hud-mute, #9aa); cursor: pointer;
+  background: color-mix(in srgb, var(--hud-glass, #000) 70%, transparent); border: 1px solid color-mix(in srgb, var(--hud-neon, #8cf) 35%, transparent); }
+.holo-ghost-key:hover { color: var(--hud-text, #fff); border-color: var(--hud-neon, #8cf); }
+.holo-ghost-key.on { color: var(--hud-text, #fff); border-color: var(--hud-neon, #8cf); box-shadow: inset 0 -2px 0 var(--hud-neon, #8cf); }
+.holo-ghost-key:focus-visible { outline: 2px solid var(--hud-neon, #8cf); outline-offset: 2px; }
+.holo-ghost-help { display: none; position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; pointer-events: none; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+  font: 500 var(--hint-text, 11px)/16px var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--hud-mute, #9aa); }
+.holo-ghost-help b { color: var(--hud-neon, #8cf); letter-spacing: .18em; }
+.holo-ghost-help span { background: color-mix(in srgb, var(--hud-glass, #000) 60%, transparent); padding: 1px 7px; }
+.holo-ghost .holo-ghost-help { display: flex; }
+/* flying through the disc, the screen-anchored labels and the cluster word only get in the way */
+html[data-ghost=on] [data-region=centre] :is(.g-labels, .si-tags, .g-focus, .g-hover, .g-word, .g-hint) { visibility: hidden; }
+.holo-ghost canvas { cursor: crosshair; }
+/* Ghost mode fills the window with the galaxy panel alone: the rest of the Jarvis page, the panel's header
+   and its HUD (legend, controls, labels, cluster word, hint) go; the Ghost key and the help strip stay. The
+   region itself is fixed (its own transform would make a fixed child sit inside it), and the stage keeps its
+   glow and scan lines behind the canvas. */
+html[data-ghost=on], html[data-ghost=on] body { overflow: hidden !important; }
+html[data-ghost=on] body { visibility: hidden; }
+html[data-ghost=on] [data-region=centre] { visibility: visible; position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; z-index: 2147483000; border-radius: 0 !important; }
+html[data-ghost=on] [data-region=centre] > :not(.stagebody) { display: none !important; }
+html[data-ghost=on] [data-region=centre] > .stagebody { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; }
+html[data-ghost=on] [data-region=centre] .stagebody > :not(.holo-ghost, :has(.holo-ghost)) { visibility: hidden; }
+html[data-ghost=on] .holo-ghost { inset: 0 !important; }
+html[data-ghost=on] .holo-ghost-key { top: 12px; }
+/* on the light scene the help strip and the key sit on paper */
+:is([data-scene=light], [data-theme=light]) .holo-ghost-help { color: #3d3a52; }
+:is([data-scene=light], [data-theme=light]) .holo-ghost-help b { color: #4a2cf0; }
+:is([data-scene=light], [data-theme=light]) .holo-ghost-help span { background: rgb(255 255 255 / .78); }
+:is([data-scene=light], [data-theme=light]) .holo-ghost-key { color: #3d3a52; background: rgb(255 255 255 / .85); border-color: rgb(74 44 240 / .45); }
+:is([data-scene=light], [data-theme=light]) .holo-ghost-key.on { color: #1d1830; border-color: #4a2cf0; box-shadow: inset 0 -2px 0 #4a2cf0; }

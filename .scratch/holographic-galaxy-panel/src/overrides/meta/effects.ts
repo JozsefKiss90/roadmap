@@ -7,6 +7,7 @@
 import { createEffects as createToday } from '@proto/meta/effects.ts';
 import { framePatch } from '../../patch.ts';
 import { setSceneTheme } from '../../scene-paint.ts';
+import { ghostApply } from '@holo/ghost.ts';
 
 export { tierFromFragment, effectApproved } from '@proto/meta/effects.ts';
 export type { TierSource } from '@proto/meta/effects.ts';
@@ -17,7 +18,8 @@ export function createEffects(options: Options) {
   const today = createToday(options);
   const patch = framePatch(options);
   setSceneTheme(options.look.sceneTheme);
-  const render = (dt: number) => { patch(); today.render(dt); };
+  // ghost mode (../../ghost.ts) puts its camera back over whatever the panel's tick did to it
+  const render = (dt: number) => { ghostApply(options.camera); patch(); today.render(dt); };
   const paint: typeof today.setSceneTheme = (theme) => { setSceneTheme(theme); today.setSceneTheme(theme); };
   // a proxy, not a spread: `tier` is a getter and must stay live
   return new Proxy(today, {

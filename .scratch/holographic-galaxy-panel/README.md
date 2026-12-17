@@ -48,6 +48,29 @@ the prototype modules at the same path, and puts that bundle in the page:
 Under `prefers-reduced-motion` the beat is 0 and the clock stops. The edges hold at their mean brightness
 and nothing vibrates.
 
+## Ghost mode
+
+`index.html` has a free-flying camera for close-ups anywhere in the galaxy. Press **G**, or click the
+**Ghost · G** key under the panel's controls. `#ghost=on` starts in ghost mode once the reveal rests.
+
+| Input | Does |
+|---|---|
+| W A S D | fly forward and back, strafe left and right (forward follows where you look) |
+| Q / E | down / up |
+| mouse | look (click the panel to capture the mouse); without capture, drag or use the arrow keys |
+| Shift / Alt | 4× faster / 4× slower while held |
+| wheel | flying speed, shown in the help strip |
+| Esc | frees the mouse; a second Esc leaves ghost mode |
+| G | leaves ghost mode, and the orbit camera comes back where it was |
+
+The camera has no distance, tilt or pan limits, and it passes through everything. The near plane drops
+to 0.01, so you can look inside a crystal. While ghost mode is on, the galaxy panel fills the whole window
+and everything else goes: the rest of the Jarvis page, the panel's header, and its HUD (legend, controls,
+labels, cluster word, hint). Only the Ghost key (top right) and the help strip stay. The orbit, picking,
+hover, lean and the R/Esc keys are withheld, and the idle drift holds still. Leaving puts the panel back
+in the page at its own size. For true screen fullscreen, press F11 as well. `src/ghost.ts` holds it all. `src/overrides/meta/panel.ts` installs it on today's panel,
+and the effects override's render puts the ghost camera in place before each frame.
+
 ## Commands
 
 Run these from this folder. They use the prototype's `node_modules`, read-only.
