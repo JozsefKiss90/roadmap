@@ -338,3 +338,18 @@ test('obsidian shell: the flat hull gives each corner its own facet\'s outward n
     assert.ok(n[0] * p[0] + n[1] * p[1] + n[2] * p[2] > 0, `triangle ${t / 3} faces out`);
   }
 });
+
+test('obsidian shell: every crystal grain, jittered to its clamp, lies inside the hull grown by the factory\'s margin', () => {
+  // the factory grows one hull for every cluster by 2.5σ of the larger jitter, and a tenth more
+  for (const lit of [true, false]) {
+    const jitter = 0.01, jitterEdge = 0.02, margin = 2.5 * Math.max(jitter, jitterEdge) * 1.1;
+    const grown = planes(m.grownHull(m.crystalGeometry('ANY', lit), margin));
+    for (const id of ['0A', '3B', '7C']) {
+      const g = m.crystalGrains(`${id}:x`, m.crystalGeometry(id, lit), m.crystalShape(id, lit), { facet: 400, edge: 300, inner: 60 }, jitter, jitterEdge);
+      for (let i = 0; i < g.kind.length; i += 1) {
+        const p = [g.positions[3 * i], g.positions[3 * i + 1], g.positions[3 * i + 2]];
+        assert.ok(outside(grown, p) <= 1e-6, `${lit ? 'lit' : 'unlit'} ${id} grain ${i} stands ${outside(grown, p)} outside`);
+      }
+    }
+  }
+});

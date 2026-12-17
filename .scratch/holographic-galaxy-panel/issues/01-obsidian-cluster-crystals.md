@@ -78,16 +78,16 @@ afterwards (compare `captures/shell-*-dark.png` and `-light.png` before and afte
 
 ## Acceptance
 
-- [ ] Every crystal shows a solid dark body. Objects and glow behind a crystal are hidden; its own grains
+- [x] Every crystal shows a solid dark body. Objects and glow behind a crystal are hidden; its own grains
       glow inside it, near and far side, dark and light theme.
-- [ ] The near faces shine with sharp, distinct facets, from the orbit camera and in ghost close-ups from
+- [x] The near faces shine with sharp, distinct facets, from the orbit camera and in ghost close-ups from
       several sides (use `window.holoGhost.place`, `pyramids()`, or an equivalent hook for a crystal).
-- [ ] Lit and unlit sizes, hover, focus, dim, the focus pulse and picking behave as before.
-- [ ] Tier pyramids are unchanged after the `obsidian-shell.ts` refactor.
-- [ ] `node --test mockup.test.mjs` passes, `tsc -p .` is clean, `node build.mjs` builds, and
+- [x] Lit and unlit sizes, hover, focus, dim, the focus pulse and picking behave as before.
+- [x] Tier pyramids are unchanged after the `obsidian-shell.ts` refactor.
+- [x] `node --test mockup.test.mjs` passes, `tsc -p .` is clean, `node build.mjs` builds, and
       `node capture.mjs` passes its checks with no page errors. Its unlit/lit edge luminance check may
       need its expectation revisited now that the body sits behind the grains; say so if it moves.
-- [ ] README: the crystal section says the crystal is an obsidian body with a grain overlay. New captures
+- [x] README: the crystal section says the crystal is an obsidian body with a grain overlay. New captures
       `captures/crystal-obsidian-{dark,light}.png` plus a ghost close-up.
 
 ## Comments
@@ -101,3 +101,9 @@ Built with the owner defaults: unlit crystals also get the body, the shine follo
 - The crystal grains always paint dark. The floor grains keep the theme, including their own hot colour.
 - Deviation: the crystal shine is 0.4 of the pyramids' (`SHELL.crystalShine`). At full strength the upright facets reflect the side walls at grazing angles, so the stones read as grey.
 - `capture.mjs`: the Light-key blend check is split in two. Grains outside the obsidian multiply, and the 2 crystal grain objects stay additive. Captures: `captures/crystal-obsidian-{rest,lit,unlit,lit-side}-{dark,light}.png`.
+- Pyramids unchanged by the refactor: `obsidian-shell.ts` was new in this same change, so git has no earlier version to compare. I retook `captures/shell-*` after the refactor and they match the shots taken before it.
+- The capture.mjs check that unlit edge luminance stays at most a third of lit still passes (unlit/lit = 0.132), so its expectation did not move.
+- Captures deviation: the ticket asked for `crystal-obsidian-{dark,light}.png`. I delivered four views per theme instead (`rest`, `lit`, `unlit`, `lit-side`), which include the ghost close-ups.
+- Shine and dim: the shine gain switches as soon as `paint` runs; it does not ease in.
+- A test now grows the hull with the factory's margin rule and checks that every grain of three clusters, lit and unlit, lies inside it.
+- Not covered: the L5.3 legend icon reuses this factory, so it now carries the stone too. Its legend slot ("Cluster, at the rim") already showed no visible icon before this change, in both themes, so this is not a regression and is left for a later ticket.

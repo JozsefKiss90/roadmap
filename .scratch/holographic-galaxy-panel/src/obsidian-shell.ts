@@ -13,6 +13,10 @@
  * the camera, as a photographer's lights go round with the camera: whatever the heading and the tilt, the
  * room stands to the view as it stands to the asset page's rest view, so a pyramid never shows only the
  * dark back of the room.
+ *
+ * SHELL's hull and surface, the first six STUDIO panels and shellGeometry() copy Bipyramid.tsx's BIPYRAMID,
+ * BIPYRAMID_STUDIO and bipyramidGeometry() (the two are built apart): the asset is the source of truth, so
+ * retune it there first and copy the numbers here.
  */
 import * as THREE from 'three';
 
@@ -39,10 +43,10 @@ export const SHELL = {
   restEye: [1.1, 0.66, 2.9],
 } as const;
 
-interface Panel { colour: string; strength: number; position: [number, number, number]; size: [number, number] }
+interface StudioPanel { colour: string; strength: number; position: [number, number, number]; size: [number, number] }
 
 /** The obsidian bipyramid's studio, as the asset has it, and the panel's fills. */
-const STUDIO: Panel[] = [
+const STUDIO: StudioPanel[] = [
   { colour: '#E6EBF2', strength: 2.4, position: [-3, 15, 9], size: [9, 3.5] },
   { colour: '#E6EBF2', strength: 0.3, position: [5.5, 4, -16], size: [8, 16] },
   { colour: '#E6EBF2', strength: 3.2, position: [-13, 9, 2], size: [2, 14] },
@@ -169,7 +173,10 @@ function surface(): THREE.MeshPhysicalMaterial {
   return m;
 }
 
-/** The studio, once per renderer: every shell drawn by it reflects the same room. */
+/**
+ * The studio, once per renderer: every shell drawn by it reflects the same room. A set's dispose() leaves
+ * it, since other sets on the renderer share it; it lives as long as the renderer (the panel has one).
+ */
 const rooms = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
 const roomFor = (renderer: THREE.WebGLRenderer): THREE.Texture => {
   let room = rooms.get(renderer);

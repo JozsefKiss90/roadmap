@@ -1,7 +1,7 @@
 /**
  * Photographs the built close-up asset (dist/bipyramid-asset.html).
  *
- * Usage, from this folder: node scripts/asset-shot.mjs [out.png] [fragment] [WxH] [scale]
+ * Usage, from this folder: node scripts/bipyramid-shot.mjs [out.png] [fragment] [WxH] [scale]
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
