@@ -1,14 +1,14 @@
 {
  "meta": {
   "title": "Hermes OS tool discovery: meta framework",
-  "generated": "2026-12-12",
+  "generated": "2026-12-23",
   "note": "Repository facts (existence, stars, last commit, licence file) were read on 2026-11-17. Decisions marked \"Proposed here\" are recommendations, not accepted ADRs.",
   "counts": {
-   "tools": 881,
+   "tools": 889,
    "clusters": 57,
    "tiers": 8,
    "needs": 33,
-   "edges": 1733
+   "edges": 1748
   },
   "edge_types": [
    "contains",
@@ -303,7 +303,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 12,
+   "tools": 13,
    "layout": {
     "z": 0,
     "sector": 1,
@@ -436,7 +436,7 @@
    "hosting": "Hub",
    "stream": "Enable",
    "gate": "Admission review for third-party skills",
-   "tools": 63,
+   "tools": 64,
    "layout": {
     "z": 1,
     "sector": 0,
@@ -633,7 +633,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 8,
+   "tools": 9,
    "layout": {
     "z": 2,
     "sector": 3,
@@ -677,7 +677,7 @@
    "hosting": "Cloud",
    "stream": "OS",
    "gate": "Guarded: account access",
-   "tools": 16,
+   "tools": 17,
    "layout": {
     "z": 2,
     "sector": 5,
@@ -809,7 +809,7 @@
    "hosting": "Spoke",
    "stream": "Deliver",
    "gate": "None",
-   "tools": 13,
+   "tools": 14,
    "layout": {
     "z": 3,
     "sector": 5,
@@ -830,7 +830,7 @@
    "hosting": "Hub",
    "stream": "GTM",
    "gate": "None",
-   "tools": 42,
+   "tools": 43,
    "layout": {
     "z": 3,
     "sector": 6,
@@ -917,7 +917,7 @@
    "hosting": "Spoke",
    "stream": "Enable",
    "gate": "None",
-   "tools": 19,
+   "tools": 20,
    "layout": {
     "z": 3,
     "sector": 10,
@@ -1133,7 +1133,7 @@
    "hosting": "Hub",
    "stream": "OS",
    "gate": "None",
-   "tools": 14,
+   "tools": 15,
    "layout": {
     "z": 5,
     "sector": 0,
@@ -2148,12 +2148,12 @@
    "origin": "tools.md",
    "repo": "google-research/harness2",
    "url": "https://github.com/google-research/harness2",
-   "stars": 24123,
-   "last_commit": "2026-11-01",
+   "stars": 32885,
+   "last_commit": "2026-11-02",
    "licence": "Apache-2.0",
-   "verification": "Verified 2026-11-17",
+   "verification": "Verified 2026-12-23",
    "note": null,
-   "size": 5.38
+   "size": 5.52
   },
   {
    "id": "tool:archon",
@@ -29933,6 +29933,262 @@
    "verification": "Verified 2026-12-12",
    "note": "Token-optimisation E9 (INF-30 to INF-34, AI repository); trialled in test profiles only, never in the production inference profile.",
    "size": 6.14
+  },
+  {
+   "id": "tool:ontology-anything",
+   "type": "tool",
+   "label": "Ontology Anything",
+   "tier": "T5",
+   "cluster": "5A",
+   "kind": "CLI",
+   "capability": "Extracts entities and relations from documents, images, audio and video against a schema, and keeps the source of every fact",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "gogoymh/ontology-anything",
+   "url": "https://github.com/gogoymh/ontology-anything",
+   "stars": 1827,
+   "last_commit": "2026-12-23",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-23",
+   "note": "Also runs as an HTTP and gRPC service. Sends what it cannot read offline to an LLM. Does the same job as OntoGPT.",
+   "size": 4.26
+  },
+  {
+   "id": "tool:llmfit",
+   "type": "tool",
+   "label": "llmfit",
+   "tier": "T0",
+   "cluster": "0B",
+   "kind": "CLI",
+   "capability": "Detects the CPU, RAM and GPU of a machine and ranks which local models and quantisations will run well on it",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "AlexsJones/llmfit",
+   "url": "https://github.com/AlexsJones/llmfit",
+   "stars": 41865,
+   "last_commit": "2026-12-23",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-23",
+   "note": "Its speeds are estimates until a benchmark is run on the machine itself.",
+   "size": 5.62
+  },
+  {
+   "id": "tool:learnharness",
+   "type": "tool",
+   "label": "LearnHarness",
+   "tier": "T3",
+   "cluster": "3K",
+   "kind": "App (desktop)",
+   "capability": "Agents measure what a learner understands, then plan, teach and practise from there to the goal, with a knowledge graph across sessions",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "M"
+   ],
+   "used_by": [
+    "M",
+    "D",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "Enable",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "amosblomqvist/learnharness",
+   "url": "https://github.com/amosblomqvist/learnharness",
+   "stars": 18980,
+   "last_commit": "2026-12-20",
+   "licence": "AGPL-3.0",
+   "verification": "Verified 2026-12-23",
+   "note": "Runs on provider keys, an installed Claude Code CLI or a local model server.",
+   "size": 5.28
+  },
+  {
+   "id": "tool:openlauncher",
+   "type": "tool",
+   "label": "OpenLauncher",
+   "tier": "T2",
+   "cluster": "2G",
+   "kind": "App",
+   "capability": "Minimalist open-source Android home screen with fuzzy app search and no internet permission",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Client",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "bonfiglioalessio/openLauncher",
+   "url": "https://github.com/bonfiglioalessio/openLauncher",
+   "stars": 267,
+   "last_commit": "2026-12-23",
+   "licence": "GPL-3.0",
+   "verification": "Verified 2026-12-23",
+   "note": "Android only. A phone launcher with no agent features.",
+   "size": 3.43
+  },
+  {
+   "id": "tool:cinetic",
+   "type": "tool",
+   "label": "Cinetic",
+   "tier": "T3",
+   "cluster": "3G",
+   "kind": "Skill library",
+   "capability": "Motion-design skill for coding agents that scripts, animates, scores and checks launch films and feature demos",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D"
+   ],
+   "hosting": "Spoke",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "Leonxlnx/cinetic",
+   "url": "https://github.com/Leonxlnx/cinetic",
+   "stars": 11236,
+   "last_commit": "2026-12-19",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-23",
+   "note": "Does the same job as claude-motion. The older Cinetic 2 kit renders with Remotion, which has its own licence terms.",
+   "size": 5.05
+  },
+  {
+   "id": "tool:homelab-diagram",
+   "type": "tool",
+   "label": "homelab-diagram",
+   "tier": "T3",
+   "cluster": "3F",
+   "kind": "Web app",
+   "capability": "Browser editor for network diagrams that knows switch ports, VLANs, servers and VMs, drawn by hand or by an AI over MCP",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "D"
+   ],
+   "used_by": [
+    "D",
+    "A"
+   ],
+   "hosting": "Spoke",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "Goblinmine/homelab-diagram",
+   "url": "https://github.com/Goblinmine/homelab-diagram",
+   "stars": 3679,
+   "last_commit": "2026-12-22",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-23",
+   "note": null,
+   "size": 4.57
+  },
+  {
+   "id": "tool:avoid-ai-writing",
+   "type": "tool",
+   "label": "avoid-ai-writing",
+   "tier": "T1",
+   "cluster": "1A",
+   "kind": "Skill",
+   "capability": "Audits and rewrites prose to remove AI writing patterns, with detect-only and edit-in-place modes and voice profiles",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A",
+    "D",
+    "M"
+   ],
+   "hosting": "Hub",
+   "stream": "GTM",
+   "gate": "Admission review for third-party skills",
+   "origin": "Discovery",
+   "repo": "conorbronsdon/avoid-ai-writing",
+   "url": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "stars": 6868,
+   "last_commit": "2026-12-22",
+   "licence": "MIT",
+   "verification": "Verified 2026-12-23",
+   "note": "Does the same job as no-ai-slop. Its rules are calibrated for English.",
+   "size": 4.84
+  },
+  {
+   "id": "tool:agent-substrate",
+   "type": "tool",
+   "label": "Agent Substrate",
+   "tier": "T2",
+   "cluster": "2D",
+   "kind": "Platform",
+   "capability": "Zero-trust runtime that runs many sandboxed agents on Kubernetes in gVisor or microVMs, and keeps credentials outside the sandbox",
+   "decision_class": "Optional / benchmark",
+   "decision": "Optional / benchmark",
+   "decision_source": "Proposed here",
+   "best_fit": false,
+   "operated_by": [
+    "A"
+   ],
+   "used_by": [
+    "A"
+   ],
+   "hosting": "Hub",
+   "stream": "OS",
+   "gate": "None",
+   "origin": "Discovery",
+   "repo": "agent-substrate/substrate",
+   "url": "https://github.com/agent-substrate/substrate",
+   "stars": 9249,
+   "last_commit": "2026-12-22",
+   "licence": "Apache-2.0",
+   "verification": "Verified 2026-12-23",
+   "note": "Needs a Kubernetes cluster.",
+   "size": 4.97
   }
  ],
  "edges": [
@@ -38577,6 +38833,87 @@
    "source": "0B",
    "target": "tool:speculative-decoding-mtp",
    "type": "contains"
+  },
+  {
+   "source": "5A",
+   "target": "tool:ontology-anything",
+   "type": "contains"
+  },
+  {
+   "source": "0B",
+   "target": "tool:llmfit",
+   "type": "contains"
+  },
+  {
+   "source": "tool:llmfit",
+   "target": "N28",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3K",
+   "target": "tool:learnharness",
+   "type": "contains"
+  },
+  {
+   "source": "tool:learnharness",
+   "target": "N10",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:learnharness",
+   "target": "N32",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "2G",
+   "target": "tool:openlauncher",
+   "type": "contains"
+  },
+  {
+   "source": "3G",
+   "target": "tool:cinetic",
+   "type": "contains"
+  },
+  {
+   "source": "tool:cinetic",
+   "target": "N23",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "3F",
+   "target": "tool:homelab-diagram",
+   "type": "contains"
+  },
+  {
+   "source": "1A",
+   "target": "tool:avoid-ai-writing",
+   "type": "contains"
+  },
+  {
+   "source": "tool:avoid-ai-writing",
+   "target": "N33",
+   "type": "serves",
+   "best_fit": false
+  },
+  {
+   "source": "tool:avoid-ai-writing",
+   "target": "3H",
+   "type": "implements"
+  },
+  {
+   "source": "2D",
+   "target": "tool:agent-substrate",
+   "type": "contains"
+  },
+  {
+   "source": "tool:agent-substrate",
+   "target": "N25",
+   "type": "serves",
+   "best_fit": false
   },
   {
    "source": "tool:codegraph-colbymchenry-codegraph",

@@ -1,0 +1,10 @@
+queried_repo	http_status	resolved_repo	stars	github_description
+gogoymh/ontology-anything	200	gogoymh/ontology-anything	1827	Turn any data (text, PDF, Office, HWP, images, audio, video) into a verified, schema-grounded ontology with provenance — stateless Rust CLI, HTTP & gRPC engine.
+AlexsJones/llmfit	200	AlexsJones/llmfit	41865	Hundreds of models & providers. One command to find what runs on your hardware.
+amosblomqvist/learnharness	200	amosblomqvist/learnharness	18980	Agent harness for learning difficult things.
+google-research/harness2	200	google-research/harness2	32885	
+bonfiglioalessio/openLauncher	200	bonfiglioalessio/openLauncher	267	Minimalist, fast Niagara-inspired Android launcher built with Kotlin and Jetpack Compose
+Leonxlnx/cinetic	200	Leonxlnx/cinetic	11236	Cinematic launch films and motion design from code, directed by your coding agent.
+Goblinmine/homelab-diagram	200	Goblinmine/homelab-diagram	3679	Browser editor for homelab network diagrams that knows switch ports, VLANs, servers and VMs. Describe your lab or let an AI do it, then fine-tune by drag and drop. C#/Blazor.
+conorbronsdon/avoid-ai-writing	200	conorbronsdon/avoid-ai-writing	6868	Skill that audits and rewrites content to remove AI writing patterns. Use it with your favorite agents including Claude Code, OpenClaw, Codex, and Hermes.
+agent-substrate/substrate	200	agent-substrate/substrate	9249	Agent Substrate: the core system
